@@ -31,7 +31,7 @@ public class PlanEntitlements implements Entitlements {
     /** ADM-034's closed module list. */
     public static final List<String> MODULES = List.of("queue_eta", "whatsapp_booking", "emr_erx", "billing",
             "pharmacy_external", "pharmacy_inhouse", "lab", "packages", "branded_site", "hr", "insurance", "ipd",
-            "patient_app", "ai_safety");
+            "patient_app", "ai_safety", "own_whatsapp_number");
     /** Switchable features: the modules plus the kill-only WhatsApp bot. */
     public static final Set<String> FEATURES;
     static {

@@ -380,6 +380,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("organization.privacy_notice.published.v1"); // IDC-003: Idc003PrivacyNoticeApiTest
         expected.remove("billing.refund.approved.v1"); // FIN-013: Fin013RefundApiTest
         expected.remove("comms.sender.throttled.v1"); // COM-021: produced by services/comms-gateway
+        expected.remove("comms.sender.activated.v1"); // COM-017: produced by services/comms-gateway
         expected.remove("comms.usage.reported.v1"); // COM-015: produced by services/comms-gateway
         expected.remove("scheduling.booking.routed.v1"); // ACC-009/010: Acc009BookingRoutingApiTest, Acc010BookingRequestsApiTest
         expected.remove("scheduling.appointment.no_show.v1"); // ACC-025: Acc025NoShowApiTest
@@ -455,6 +456,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
             }
         }
         referenced.add(DomainEventType.SENDER_THROTTLED.name()); // COM-021: produced by services/comms-gateway, not by backend main code
+        referenced.add(DomainEventType.SENDER_ACTIVATED.name()); // COM-017: produced by services/comms-gateway, not by backend main code
         Set<String> missing = Arrays.stream(DomainEventType.values()).map(Enum::name).filter(n -> !referenced.contains(n))
                 .collect(Collectors.toCollection(TreeSet::new));
         assertThat(missing).as("catalogue types no business action publishes").isEmpty();

@@ -233,6 +233,9 @@ app:
     otp-template: ${WHATSAPP_OTP_TEMPLATE:nabd_login_otp}
     otp-language: ${WHATSAPP_OTP_LANGUAGE:en}
     log-otp: ${WHATSAPP_LOG_OTP:false}         # OtpLoggingGuard refuses to boot in prod when true; the sender no longer logs codes
+    embedded-signup: # COM-017: Meta's JS SDK app and configuration ids for the clinic's Connect WhatsApp button (public ids, set per environment; blank = button says not available)
+      app-id: ${WHATSAPP_EMBEDDED_APP_ID:}
+      config-id: ${WHATSAPP_EMBEDDED_CONFIG_ID:}
   comms:
     gateway: # COM-009: blank base-url = no gateway, OTPs use the in-process sender
       base-url: ${COMMS_GATEWAY_URL:}

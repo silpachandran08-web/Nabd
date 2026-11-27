@@ -275,5 +275,44 @@
       "planRequired": "This policy has no plan, so the patient's share is not known.",
       "visitBilled": "This visit is already billed, so its cover can no longer be changed."
     }
+  },
+  "whatsappConnect": {
+    "title": "Your own WhatsApp number",
+    "lead": "Connect your clinic's WhatsApp Business number so patients see your clinic's name on every message. Until your number is active, messages keep going from Nabd's shared number.",
+    "loading": "Loading your WhatsApp connection",
+    "loadFailed": "Couldn't load your WhatsApp connection.",
+    "retry": "Try again",
+    "connect": "Connect WhatsApp",
+    "connecting": "Connecting...",
+    "codeLabel": "Authenticator code",
+    "upgrade": "Your plan does not include your own WhatsApp number.",
+    "upgradeNamed": "Your plan does not include your own WhatsApp number. The {plan} plan does.",
+    "seePlans": "See plans and modules",
+    "unavailable": "Connecting is not switched on for this environment yet. Nabd's team will let you know when it is.",
+    "progress": "Connection progress",
+    "steps": {
+      "connected": "Connected",
+      "verifying": "Meta is verifying",
+      "active": "Active"
+    },
+    "number": "Number",
+    "name": "Display name",
+    "templates": "Message templates",
+    "templatesOf": "{done} of {total} sent to Meta",
+    "quality": "Quality",
+    "restricted": "Meta has restricted this number. Messages keep going from Nabd's shared number. Contact Nabd support.",
+    "sharedFallback": "Right now your messages go from Nabd's shared number. They switch to your own number the moment it is active.",
+    "errors": {
+      "cancelled": "The WhatsApp window was closed before it finished. Nothing was connected.",
+      "sdk": "Couldn't load Meta's sign-up window. Check your connection and try again.",
+      "network": "Couldn't reach the server. Nothing was connected.",
+      "notEntitled": "Your plan does not include your own WhatsApp number.",
+      "exists": "This clinic already has its own WhatsApp number connected.",
+      "codeInvalid": "Meta did not accept the sign-up. Start again from the beginning.",
+      "unavailable": "WhatsApp connection is not available right now. Try again in a few minutes.",
+      "stepUp": "The authenticator code was not accepted. Enter a fresh code.",
+      "notOwner": "Only the clinic owner can connect a WhatsApp number.",
+      "generic": "Couldn't connect WhatsApp. Try again."
+    }
   }
 }

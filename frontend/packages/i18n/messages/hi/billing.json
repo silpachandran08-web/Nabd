@@ -279,7 +279,8 @@
       "insurance": "बीमा",
       "ipd": "भर्ती मरीज़ देखभाल",
       "patient_app": "मरीज़ ऐप",
-      "ai_safety": "AI सुरक्षा जाँच"
+      "ai_safety": "AI सुरक्षा जाँच",
+      "own_whatsapp_number": "अपना WhatsApp नंबर"
     }
   },
   "whiteGlove": {

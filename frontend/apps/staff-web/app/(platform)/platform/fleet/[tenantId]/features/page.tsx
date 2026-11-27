@@ -13,7 +13,7 @@ import RoleDenied from "../../../../../components/platform/RoleDenied";
 type Override = { code: string; state: "on" | "off" | "kill"; reason: string; setAt: string; expiresAt: string | null };
 
 // Server: PlanEntitlements.FEATURES.
-const FEATURES = ["queue_eta", "whatsapp_booking", "whatsapp_bot", "emr_erx", "billing", "pharmacy_external", "pharmacy_inhouse", "lab", "packages", "branded_site", "hr", "insurance", "ipd", "patient_app", "ai_safety"];
+const FEATURES = ["queue_eta", "whatsapp_booking", "whatsapp_bot", "emr_erx", "billing", "pharmacy_external", "pharmacy_inhouse", "lab", "packages", "branded_site", "hr", "insurance", "ipd", "patient_app", "ai_safety", "own_whatsapp_number"];
 
 export default function TenantFeaturesPage() {
   const { tenantId } = useParams<{ tenantId: string }>();

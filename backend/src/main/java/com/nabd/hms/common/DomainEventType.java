@@ -45,6 +45,7 @@ public enum DomainEventType {
     PRIVACY_NOTICE_PUBLISHED("organization.privacy_notice.published.v1", "core/organization"),
     BOOKING_ROUTED("scheduling.booking.routed.v1", "core/scheduling"),
     SENDER_THROTTLED("comms.sender.throttled.v1", "core/messaging"),
+    SENDER_ACTIVATED("comms.sender.activated.v1", "core/messaging"),
     ATTACHMENT_SCANNED("shared.attachment.scanned.v1", "core/shared"),
     CALENDAR_CHANGED("organization.calendar.changed.v1", "core/organization"),
     PATIENT_LINK_OPENED("patient.link.opened.v1", "core/patient"),
