@@ -10,6 +10,8 @@ COPY backend/pom.xml backend/pom.xml
 COPY backend/src backend/src
 # pom.xml packs ../db/classification.yaml into the jar (OPS-020)
 COPY db/classification.yaml db/classification.yaml
+# IDC-027: pom.xml packs ../policies/bundle (the Cedar platform policies) into the jar
+COPY policies/bundle policies/bundle
 RUN mvn -B -q -f backend/pom.xml package -Dmaven.test.skip=true
 
 FROM eclipse-temurin:21-jre-alpine AS layers

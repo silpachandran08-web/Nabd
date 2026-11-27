@@ -1943,6 +1943,9 @@ schemas:
       batch_id: operational
       outcome: operational
       device_family: operational
+      policy_version: operational
+      decision: operational
+      policy_ids: operational
     phi_read_volume_alerts:
       id: operational
       tenant_id: operational

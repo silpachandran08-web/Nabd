@@ -143,7 +143,7 @@ class NursingRepository {
     List<VaccineRecordRow> listVaccineRecords(com.nabd.hms.clinical.ReadScope scope, Instant from, Instant to) {
         return jdbc.query("SELECT " + VACCINE_COLS + " FROM vaccine_records WHERE tenant_id = ? " +
                         "AND administered_at >= ? AND administered_at < ? " +
-                        scope.gate("vaccine_records.patient_id", "vaccine_records.tenant_id") + "ORDER BY administered_at DESC",
+                        scope.listPrefilter("vaccine_records.patient_id", "vaccine_records.tenant_id") + "ORDER BY administered_at DESC",
                 (rs, i) -> mapVaccine(rs), scope.tenantId(), java.sql.Timestamp.from(from), java.sql.Timestamp.from(to));
     }
 

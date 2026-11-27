@@ -33,7 +33,8 @@ public class PhiReadRecorder {
     /** One request's read. patientIds empty means "resolve from queueEntryLookup". No clinical content, identifiers only. */
     record Read(UUID tenantId, UUID actorId, UUID sessionId, boolean clinician, UUID breakGlassGrantId, String purpose,
                 String resourceType, UUID resourceId, String endpoint, String ip, String requestId, List<UUID> patientIds,
-                UUID queueEntryLookup, boolean list, long readAtMillis) {
+                UUID queueEntryLookup, boolean list, long readAtMillis, String policyVersion, String decision,
+                List<String> policyIds) {
     }
 
     private static final Logger log = LoggerFactory.getLogger(PhiReadRecorder.class);

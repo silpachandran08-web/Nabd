@@ -179,7 +179,8 @@ public class NursingController {
     @GetMapping("/vaccine-records/today")
     @PreAuthorize("hasAuthority('nursing:view')")
     public List<VaccineRecordResponse> vaccineRecordsToday(@AuthenticationPrincipal Jwt jwt) {
-        return vaccineRecordService.listToday(scopes.resolve(jwt)); // IDC-001: consent + own-patients gate in the list SQL
+        var scope = scopes.resolve(jwt);
+        return scopes.permitted(scope, vaccineRecordService.listToday(scope), VaccineRecordResponse::patientId); // IDC-027: policy decides every row
     }
 
     /** NUR-019: same permission as GET /queue; patient/vitals sub-objects follow patients:view / clinical:view. */

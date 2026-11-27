@@ -185,6 +185,13 @@
       <version>2.1.1</version>
       <scope>test</scope>
     </dependency>
+    <!-- IDC-027: Cedar policy engine (ADR 0019, IDC-026 spike). uber = the jar that carries the JNI native libraries. -->
+    <dependency>
+      <groupId>com.cedarpolicy</groupId>
+      <artifactId>cedar-java</artifactId>
+      <version>4.11.0</version>
+      <classifier>uber</classifier>
+    </dependency>
   </dependencies>
 
   <build>
@@ -199,6 +206,11 @@
         <includes>
           <include>classification.yaml</include>
         </includes>
+      </resource>
+      <!-- IDC-027: the platform policy bundle (policies/bundle) ships in the jar, so a build and its policies cannot drift apart -->
+      <resource>
+        <directory>../policies/bundle</directory>
+        <targetPath>policies</targetPath>
       </resource>
     </resources>
     <plugins>

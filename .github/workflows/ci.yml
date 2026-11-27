@@ -32,6 +32,7 @@ jobs:
               - 'backend/**'
               - 'db/**'
               - 'api/**'
+              - 'policies/**'  # IDC-027: the backend loads policies/bundle, so a policy-only change runs its tests
               - 'Dockerfile'
               - '.github/**'
             frontend:
@@ -89,8 +90,9 @@ jobs:
       - name: Pilot UAT pack complete (OPS-049) and its tools
         run: python3 scripts/ci/uat_pack.py check && python3 scripts/ci/test_ops049_uat.py
 
-  # IDC-026: Cedar policies in policies/ must validate against the schema (a schema error fails this job). Not a required
-  # check yet (its name does not start with "stage"): IDC-027 makes it required when the product starts loading policies/.
+  # IDC-026/IDC-027: Cedar policies in policies/ and policies/bundle/ (the bundle the backend loads) must validate against their
+  # schema; a schema error fails this job on every PR and push to main. The job itself is not a required check yet (its name
+  # does not start with "stage", see scripts/ci/test_ci.py): the required stage2-unit also validates the bundle (PolicyBundleTest).
   cedar-validate:
     runs-on: ubuntu-latest
     timeout-minutes: 5
