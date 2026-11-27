@@ -1315,6 +1315,16 @@ schemas:
       buyer_gstin: financial
       change_seq: operational
       updated_at: operational
+    lab_accession_sequences:
+      id: operational
+      tenant_id: operational
+      sequence_date: operational
+      next_number: operational
+    lab_container_order:
+      id: operational
+      tenant_id: operational
+      container_name: operational
+      draw_sequence: operational
     lab_order_items:
       id: operational
       tenant_id: operational
@@ -1346,6 +1356,7 @@ schemas:
       cancel_reason: phi
       change_seq: operational
       updated_at: operational
+      due_at: operational
     lab_panel_tests:
       tenant_id: operational
       panel_id: operational
@@ -1375,6 +1386,28 @@ schemas:
       critical_high: operational
       text_range: operational
       effective_from: operational
+    lab_sample_items:
+      id: operational
+      tenant_id: operational
+      sample_id: operational
+      order_item_id: operational
+    lab_samples:
+      id: operational
+      tenant_id: operational
+      order_id: operational
+      accession: operational
+      container: operational
+      sample_type: operational
+      collected_by: operational
+      collected_at: operational
+      fasting_hours: phi
+      non_fasting: phi
+      status: operational
+      received_by: operational
+      received_at: operational
+      rejection_reason: phi  # free text
+      location: operational
+      updated_at: operational
     lab_tests:
       id: operational
       tenant_id: operational

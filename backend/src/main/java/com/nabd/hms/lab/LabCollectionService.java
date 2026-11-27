@@ -168,7 +168,9 @@ public class LabCollectionService {
     /**
      * Fetch a sample label as PDF. The spec allows both ZPL (printer command) and HTML rendering; we render HTML via SimplePdf.
      */
-    public byte[] sampleLabel(UUID tenantId, String accession) {
+    @Transactional(readOnly = true)
+    public byte[] sampleLabel(String accession) {
+        UUID tenantId = tenantContext.current();
         Optional<SampleRow> sampleOpt = samples.findByAccession(tenantId, accession);
         if (sampleOpt.isEmpty()) throw ApiException.notFound("Sample not found.");
         SampleRow sample = sampleOpt.get();

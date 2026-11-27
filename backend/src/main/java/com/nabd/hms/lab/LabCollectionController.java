@@ -1,7 +1,6 @@
 package com.nabd.hms.lab;
 
 import com.nabd.hms.common.CurrentStaff;
-import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.lab.LabCollectionDtos.CollectionRequest;
 import com.nabd.hms.lab.LabCollectionDtos.CollectionResponse;
 import com.nabd.hms.shared.Idempotent;
@@ -28,11 +27,9 @@ import java.util.UUID;
 public class LabCollectionController {
 
     private final LabCollectionService service;
-    private final TenantContext tenantContext;
 
-    LabCollectionController(LabCollectionService service, TenantContext tenantContext) {
+    LabCollectionController(LabCollectionService service) {
         this.service = service;
-        this.tenantContext = tenantContext;
     }
 
     /** Collect samples for an order. 404 order not found, 409 already-collected. */
@@ -49,8 +46,7 @@ public class LabCollectionController {
     @GetMapping("/v1/lab/samples/{accession}/label")
     @PreAuthorize("hasAuthority('lab:collect')")
     public ResponseEntity<byte[]> label(@AuthenticationPrincipal Jwt jwt, @PathVariable String accession) {
-        UUID tenantId = tenantContext.current();
-        byte[] pdf = service.sampleLabel(tenantId, accession);
+        byte[] pdf = service.sampleLabel(accession);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore())
                 .header("Content-Disposition", "inline; filename=\"sample-label.pdf\"").body(pdf);
     }

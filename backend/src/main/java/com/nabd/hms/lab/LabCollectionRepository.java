@@ -50,7 +50,7 @@ class LabCollectionRepository {
                         + "collected_at, fasting_hours, non_fasting, status) "
                         + "VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id",
                 UUID.class, tenantId, orderId, accession, container, sampleType, collectedBy,
-                collectedAt, fastingHours, nonFasting, "collected");
+                java.sql.Timestamp.from(collectedAt), fastingHours, nonFasting, "collected");
     }
 
     /** Link a sample to an order item. */

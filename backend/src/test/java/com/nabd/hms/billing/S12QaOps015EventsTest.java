@@ -416,6 +416,12 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("reporting.export.created.v1"); // ADM-047: Adm047ReportsLibraryApiTest
         expected.remove("lab.catalogue.changed.v1"); // PHL-041: Phl041LabCatalogueApiTest
         expected.remove("lab.order.placed.v1"); // PHL-043: Phl043LabOrderApiTest
+        expected.remove("lab.order.status_changed.v1"); // PHL-043: published on cancel, Phl043LabOrderApiTest
+        expected.remove("lab.sample.collected.v1"); // PHL-045: LabCollectionApiTest
+        expected.remove("billing.einvoice.accepted.v1"); // FIN-011: Fin011EinvoiceApiTest
+        expected.remove("billing.insurance.coverage_set.v1"); // FIN-036: Fin036InsuranceApiTest
+        expected.remove("patient.branch_link.created.v1"); // PLT-024: Plt024BrandDirectoryApiTest
+        expected.remove("reporting.ops_alert.raised.v1"); // ADM-042: Adm042LiveOpsSseApiTest
         assertThat(seen).isEqualTo(expected);
 
         String all = inTenantTx(t, () -> jdbc.queryForObject("SELECT string_agg(envelope::text, ' ') FROM outbox_cloudevents WHERE tenant_id = ?", String.class, t));
