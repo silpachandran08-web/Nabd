@@ -7,6 +7,7 @@ import com.nabd.hms.lab.LabWorklistRepository.StatusCounts;
 import com.nabd.hms.lab.LabWorklistRepository.WorklistOrder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +24,7 @@ public class LabWorklistService {
         this.repo = repo;
     }
 
+    @Transactional(readOnly = true)
     public Worklist getWorklist(Jwt jwt, String status, String priority, String source) {
         UUID tenantId = UUID.fromString(jwt.getClaimAsString("tenant_id"));
 

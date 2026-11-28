@@ -18,4 +18,4 @@ UPDATE lab_orders o SET due_at =
     JOIN lab_order_items i ON i.test_id = t.id AND i.order_id = o.id
   ), 1440) || ' minutes')::interval;
 
--- migration-lint allow: table created this sprint (V3630)
+-- migration-lint: allow MIG-001 lab_orders was created this sprint (V3630) and never applied to production, so the index rebuild is cheap
