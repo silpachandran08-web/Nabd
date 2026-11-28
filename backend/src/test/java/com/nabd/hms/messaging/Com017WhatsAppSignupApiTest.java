@@ -243,7 +243,7 @@ class Com017WhatsAppSignupApiTest extends S16E16FakeServicesBase {
         onboardingStatus = 422;
         onboardingReply = "{\"error\":\"META_CODE_INVALID\"}";
         ResponseEntity<Map> bad = signup(c);
-        assertThat(bad.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(bad.getStatusCode().value()).isEqualTo(422); // enum constant renamed UNPROCESSABLE_CONTENT in newer Spring
         assertThat(bad.getBody().get("type")).asString().contains("meta-code-invalid");
 
         onboardingStatus = 502;
