@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:nabd:event-schema:insurance.coverage.set.v1",
-  "title": "insurance.coverage.set.v1",
+  "$id": "urn:nabd:event-schema:billing.insurance.coverage_set.v1",
+  "title": "billing.insurance.coverage_set.v1",
   "description": "The desk marked a visit insured or self-pay. Ids and the mode only: consumers that need the policy or the payer read them through the insurance module.",
   "type": "object",
   "additionalProperties": false,
