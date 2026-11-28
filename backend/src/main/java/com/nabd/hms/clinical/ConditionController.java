@@ -64,6 +64,7 @@ public class ConditionController {
     @GetMapping("/conditions/due")
     @PreAuthorize("hasAuthority('clinical:view')")
     public List<DueConditionResponse> due(@AuthenticationPrincipal Jwt jwt) {
-        return service.due(scopes.resolve(jwt));
+        ReadScope scope = scopes.resolve(jwt);
+        return scopes.permitted(scope, service.due(scope), DueConditionResponse::patientId); // IDC-027: policy decides every row
     }
 }

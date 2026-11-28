@@ -26,8 +26,8 @@ class PhiReadRepository {
         Timestamp at = new Timestamp(r.readAtMillis());
         jdbc.batchUpdate("""
                 INSERT INTO phi_read_log (tenant_id, read_at, actor_type, actor_id, session_id, patient_id, resource_type, resource_id,
-                                          endpoint, purpose_code, break_glass_grant_id, ip, request_id)
-                VALUES (?,?,'staff',?,?,?,?,?,?,?,?,?::inet,?)""", patients, 100, (ps, p) -> {
+                                          endpoint, purpose_code, break_glass_grant_id, ip, request_id, policy_version, decision, policy_ids)
+                VALUES (?,?,'staff',?,?,?,?,?,?,?,?,?::inet,?,?,?,?)""", patients, 100, (ps, p) -> {
             ps.setObject(1, r.tenantId());
             ps.setTimestamp(2, at);
             ps.setObject(3, r.actorId());
@@ -40,6 +40,9 @@ class PhiReadRepository {
             ps.setObject(10, r.breakGlassGrantId());
             ps.setString(11, r.ip());
             ps.setString(12, r.requestId());
+            ps.setString(13, r.policyVersion());
+            ps.setString(14, r.decision());
+            ps.setArray(15, r.policyIds() == null ? null : ps.getConnection().createArrayOf("text", r.policyIds().toArray()));
         });
     }
 

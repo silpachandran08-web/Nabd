@@ -36,6 +36,9 @@ public class EncounterListController {
                                   @RequestParam(required = false) Integer limit,
                                   @RequestParam(required = false) String cursor) {
         // Selects no diagnosis or other clinical free text, so there is nothing for FieldGrantMasker to drop.
-        return service.list(scopes.resolve(jwt), state, from, to, com.nabd.hms.common.PageRequest.limit(limit), cursor);
+        ReadScope scope = scopes.resolve(jwt);
+        EncounterListPage page = service.list(scope, state, from, to, com.nabd.hms.common.PageRequest.limit(limit), cursor);
+        // IDC-027: the SQL prefilter shaped the page; the policy engine decides every row that leaves.
+        return new EncounterListPage(scopes.permitted(scope, page.data(), EncounterListModels.EncounterListItem::patientId), page.page());
     }
 }

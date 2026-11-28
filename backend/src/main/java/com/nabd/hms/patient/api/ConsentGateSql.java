@@ -23,4 +23,16 @@ public final class ConsentGateSql {
                 + "ELSE NOT EXISTS (SELECT 1 FROM consents cg_w WHERE cg_w.tenant_id = " + t + " AND cg_w.patient_id = " + p
                 + " AND cg_w.consent_type = 'data_processing' AND cg_w.withdrawn_at IS NOT NULL) END ";
     }
+
+    /**
+     * IDC-027: the same consent state as {@link #gate}, as raw columns (cf_default_deny, cf_granted, cf_emergency, cf_withdrawn)
+     * for a SELECT list, so the policy engine decides what the state means and this class only reports it.
+     */
+    public static String facts(String p, String t) {
+        return "(SELECT cf_t.consent_default_deny FROM tenants cf_t WHERE cf_t.id = " + t + ") AS cf_default_deny, "
+                + "COALESCE(" + newest("cf_d", p, t, "data_processing", "cf_d.withdrawn_at IS NULL") + ", false) AS cf_granted, "
+                + "COALESCE(" + newest("cf_e", p, t, "treatment", "cf_e.withdrawn_at IS NULL AND cf_e.evidence->>'basis' = 'emergency'") + ", false) AS cf_emergency, "
+                + "EXISTS (SELECT 1 FROM consents cf_w WHERE cf_w.tenant_id = " + t + " AND cf_w.patient_id = " + p
+                + " AND cf_w.consent_type = 'data_processing' AND cf_w.withdrawn_at IS NOT NULL) AS cf_withdrawn";
+    }
 }

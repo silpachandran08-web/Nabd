@@ -44,7 +44,7 @@ class EncounterListRepository {
                 LEFT JOIN clinical_notes n ON n.queue_entry_id = q.id AND n.tenant_id = q.tenant_id
                 LEFT JOIN prescriptions rx ON rx.queue_entry_id = q.id AND rx.tenant_id = q.tenant_id
                 WHERE q.tenant_id = ? AND q.doctor_id = ? AND q.status IN ('in_consult', 'checkout_pending', 'completed')
-                """).append(scope.gate("q.patient_id", "q.tenant_id"));
+                """).append(scope.listPrefilter("q.patient_id", "q.tenant_id"));
         List<Object> params = new ArrayList<>(List.of(scope.tenantId(), scope.staffId()));
         if (from != null) {
             sql.append("AND q.queue_date >= ? ");

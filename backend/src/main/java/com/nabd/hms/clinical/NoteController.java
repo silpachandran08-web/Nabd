@@ -41,7 +41,7 @@ public class NoteController {
     @PreAuthorize("hasAuthority('clinical:view')")
     public NoteResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID queueEntryId) {
         ReadScope scope = scopes.resolve(jwt);
-        scopes.requireVisit(scope, queueEntryId);
+        scopes.requireNote(scope, queueEntryId);
         return FieldGrantMasker.note(scope, service.get(scope.tenantId(), queueEntryId));
     }
 
@@ -74,7 +74,7 @@ public class NoteController {
     @PreAuthorize("hasAuthority('clinical:view')")
     public List<NoteAmendmentResponse> listAmendments(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID queueEntryId) {
         ReadScope scope = scopes.resolve(jwt);
-        scopes.requireVisit(scope, queueEntryId);
+        scopes.requireNote(scope, queueEntryId);
         return FieldGrantMasker.amendments(scope, service.listAmendments(scope.tenantId(), queueEntryId));
     }
 

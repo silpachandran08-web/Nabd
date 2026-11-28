@@ -282,7 +282,8 @@ public class StaffService {
     public CallerInfo getCallerInfo(UUID tenantId, UUID staffId) {
         tenantContext.set(tenantId);
         StaffRow row = staffRepo.findById(tenantId, staffId).orElseThrow(ApiException::notFound);
-        return new CallerInfo(row.scope(), row.emailVerified(), row.mobileVerified(), row.fieldGrants());
+        String roleCode = row.roleId() == null ? null : roleRepo.findById(tenantId, row.roleId()).map(RoleRow::presetCode).orElse(null);
+        return new CallerInfo(row.scope(), row.emailVerified(), row.mobileVerified(), row.fieldGrants(), roleCode);
     }
 
     private StaffResponse toResponse(StaffRow row) {

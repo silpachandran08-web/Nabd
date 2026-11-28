@@ -233,7 +233,7 @@ class Ops025Image(unittest.TestCase):
 
     def test_management_port_exposure_and_flyway_in_application_yml(self):
         y = yml("backend/src/main/resources/application.yml")
-        self.assertEqual(y["management"]["endpoints"]["web"]["exposure"]["include"], "health,prometheus")
+        self.assertEqual(y["management"]["endpoints"]["web"]["exposure"]["include"], "health,info,prometheus")
         self.assertIn("8081", str(y["management"]["server"]["port"]))
         self.assertIs(y["spring"]["flyway"]["enabled"], False)
         self.assertEqual(y["server"]["shutdown"], "graceful")

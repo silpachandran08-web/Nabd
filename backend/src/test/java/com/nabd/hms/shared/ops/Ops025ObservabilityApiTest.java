@@ -79,7 +79,7 @@ class Ops025ObservabilityApiTest extends ApiTestBase {
             assertThat(get(apiPort, p).statusCode()).isIn(401, 403, 404);
         }
         assertThat(get(mgmtPort, "/v1/auth/login").statusCode()).isEqualTo(404); // and the API is not on the management port
-        // only health and prometheus are exposed; an unexposed path is outside the permitAll actuator chain so the main chain answers 401 (never 200)
+        // only health, info and prometheus are exposed; an unexposed path is outside the permitAll actuator chain so the main chain answers 401 (never 200)
         assertThat(get(mgmtPort, "/actuator/env").statusCode()).isIn(401, 404);
     }
 

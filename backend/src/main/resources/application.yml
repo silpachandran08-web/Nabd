@@ -72,7 +72,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,prometheus
+        include: health,info,prometheus
   # OPS-027: the 500 ms / 2 s buckets the latency SLOs read (http_server_requests_seconds_bucket{le="0.5"}).
   metrics:
     distribution:

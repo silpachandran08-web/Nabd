@@ -82,13 +82,15 @@ class PhiReadCapture implements ResponseBodyAdvice<Object> {
         }
         UUID bg = uuid(jwt.getClaimAsString("bg"));
         List<String> perms = jwt.getClaimAsStringList("permissions");
+        PhiReadDecisions.Noted decided = PhiReadDecisions.of(http); // IDC-027: null when no PEP decision was made for this read
         recorder.submit(new PhiReadRecorder.Read(
                 UUID.fromString(jwt.getClaimAsString("tenantId")), uuid(jwt.getSubject()), uuid(jwt.getClaimAsString("sid")),
                 perms != null && perms.contains("clinical:edit"), bg, bg != null ? "break_glass" : ann.purpose(), ann.value(),
                 queueEntryId != null ? queueEntryId : uuid(vars.get("id")),
                 (String) http.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE), RequestMeta.clientIp(http),
                 MDC.get(RequestCorrelationFilter.MDC_KEY), List.copyOf(patients), patients.isEmpty() ? queueEntryId : null,
-                ann.value().endsWith("_list"), java.time.Instant.now(clock).toEpochMilli()));
+                ann.value().endsWith("_list"), java.time.Instant.now(clock).toEpochMilli(),
+                decided == null ? null : decided.version(), decided == null ? null : "permit", PhiReadDecisions.ids(decided)));
     }
 
     /** The body's own {key} component, else that component of each element of the body (or of its first list component). */

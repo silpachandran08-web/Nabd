@@ -34,7 +34,7 @@ def main():
     f = check_dockerfile(open("Dockerfile").read())
     y = yaml.safe_load(open("backend/src/main/resources/application.yml"))
     m = y["management"]
-    if m["endpoints"]["web"]["exposure"]["include"] != "health,prometheus": f.append("only health,prometheus may be exposed")
+    if m["endpoints"]["web"]["exposure"]["include"] != "health,info,prometheus": f.append("only health,info,prometheus may be exposed")
     if "8081" not in str(m["server"]["port"]): f.append("management port must default to 8081")
     if y["server"]["shutdown"] != "graceful": f.append("server.shutdown must be graceful")
     if y["spring"]["lifecycle"]["timeout-per-shutdown-phase"] != "25s": f.append("shutdown phase timeout must be 25s (OPS-053; OPS-025 spec said 20s, decision pending)")

@@ -1,0 +1,19 @@
+// IDC-027: schema of the clinical-read policy bundle (the real model; ../nabd.cedarschema is the IDC-026 spike and is not loaded).
+// The PEP (ClinicalReadScope) builds these entities from database facts for ONE request; policy text is never built from input.
+namespace Nabd {
+  // role = roles.preset_code of the caller's role, or "custom" when the role has no preset code
+  entity Staff { role: String, scope: String, verified: Bool };
+  // exists = false when no such patient in the caller's tenant (so a missing patient is denied like a hidden one)
+  entity Patient {
+    exists: Bool,
+    consentDefaultDeny: Bool,
+    consentGranted: Bool,
+    emergencyBasis: Bool,
+    consentWithdrawn: Bool,
+    treatedBy: Set<Staff>
+  };
+  // breakGlass is true only for an access token carrying the PLT-012 bg claim
+  type ReadContext = { breakGlass: Bool };
+  // readNote = the note body and its amendments; readPatient = every other clinical read of one patient's data
+  action readPatient, readNote appliesTo { principal: [Staff], resource: [Patient], context: ReadContext };
+}
