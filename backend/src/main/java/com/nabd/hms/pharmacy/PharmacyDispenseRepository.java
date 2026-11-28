@@ -49,9 +49,9 @@ class PharmacyDispenseRepository {
                 "ORDER BY scanned_at DESC LIMIT 1", (rs, i) -> rs.getObject(1, UUID.class), t, prescriptionId).stream().findFirst().orElse(null);
     }
 
-    void complete(UUID t, UUID id, UUID prescriptionId, UUID entryId, UUID patientId, String prescriberName, UUID verifiedBy, String status) {
-        jdbc.update("UPDATE dispenses SET prescription_id = ?, worklist_entry_id = ?, patient_id = ?, prescriber_name = ?, verified_by = ?, " +
-                "status = ? WHERE tenant_id = ? AND id = ?", prescriptionId, entryId, patientId, prescriberName, verifiedBy, status, t, id);
+    void complete(UUID t, UUID id, UUID prescriptionId, UUID entryId, UUID patientId, String prescriberName, String prescriberRegNo, UUID verifiedBy, String status) {
+        jdbc.update("UPDATE dispenses SET prescription_id = ?, worklist_entry_id = ?, patient_id = ?, prescriber_name = ?, prescriber_reg_no = ?, verified_by = ?, " +
+                "status = ? WHERE tenant_id = ? AND id = ?", prescriptionId, entryId, patientId, prescriberName, prescriberRegNo, verifiedBy, status, t, id);
     }
 
     /** One row per batch the stock took the invoice's units from (the movements are the truth), linked to its prescription and invoice line. */

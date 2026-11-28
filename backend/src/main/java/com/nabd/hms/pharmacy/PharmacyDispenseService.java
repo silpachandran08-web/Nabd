@@ -8,6 +8,7 @@ import com.nabd.hms.common.DomainEventType;
 import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.iam.api.ActorDirectory;
+import com.nabd.hms.iam.api.PractitionerRecords;
 import com.nabd.hms.pharmacy.api.DispenseInvoicing;
 import com.nabd.hms.pharmacy.api.StockCommands;
 import com.nabd.hms.pharmacy.dto.DispenseDtos;
@@ -47,10 +48,11 @@ public class PharmacyDispenseService {
     private final EventPublisher events;
     private final AuditService audit;
     private final ActorDirectory actors;
+    private final PractitionerRecords practitioners;
 
     PharmacyDispenseService(PharmacyWorklistRepository entries, PharmacyWorklistService worklist, PharmacyDispenseRepository repo, PharmacyRepository items,
                             RxGateRepository rxLines, SignedRxLines rx, StockCommands stock, DispenseInvoicing invoicing, TenantContext tenant,
-                            EventPublisher events, AuditService audit, ActorDirectory actors) {
+                            EventPublisher events, AuditService audit, ActorDirectory actors, PractitionerRecords practitioners) {
         this.entries = entries;
         this.worklist = worklist;
         this.repo = repo;
@@ -63,10 +65,11 @@ public class PharmacyDispenseService {
         this.events = events;
         this.audit = audit;
         this.actors = actors;
+        this.practitioners = practitioners;
     }
 
     /** The pre-filled bill: every signed line of the prescription with its mapped item (null = "choose item"), the quantity to dispense and the FEFO batches. */
-    @Transactional(readOnly = true)
+    // not readOnly: findItem row-locks the item (FOR UPDATE), which Postgres refuses in a read-only transaction
     public DispenseDtos.Proposal proposal(UUID worklistEntryId, UUID prescriptionId) {
         UUID t = tenant.current();
         PharmacyWorklistRepository.EntryRow entry = entry(t, worklistEntryId, prescriptionId);
@@ -75,7 +78,7 @@ public class PharmacyDispenseService {
         Map<UUID, BigDecimal> done = rxLines.dispensed(t, lines.stream().map(SignedRxLines.Line::prescriptionItemId).toList());
         List<DispenseDtos.ProposalLine> out = new ArrayList<>();
         for (SignedRxLines.Line l : lines) {
-            BigDecimal left = l.quantity() == null ? BigDecimal.ZERO : l.quantity().subtract(done.getOrDefault(l.prescriptionItemId(), BigDecimal.ZERO)).max(BigDecimal.ZERO);
+            BigDecimal left = RxGate.remaining(RxGate.allowance(l.quantity(), l.refills()), done.get(l.prescriptionItemId())); // refills count, as in the gate
             Integer sig = RxQuantity.propose(l.dosage(), l.frequency(), l.duration(), l.sigPattern());
             Integer qty = left.signum() == 0 ? null : sig == null ? left.intValue() : Math.min(sig, left.intValue());
             PharmacyWorklistRepository.ItemRow hit = mapped.get(l.prescriptionItemId());
@@ -159,7 +162,8 @@ public class PharmacyDispenseService {
         repo.insertLines(t, id, issued.invoiceId());
         String entryStatus = entries.find(t, entry.id()).map(PharmacyWorklistRepository.EntryRow::status).orElse("partially_dispensed");
         String status = "dispensed".equals(entryStatus) ? "dispensed" : "partially_dispensed";
-        repo.complete(t, id, entry.prescriptionId(), entry.id(), signed.patientId(), entry.doctorName(), repo.verifiedBy(t, entry.prescriptionId()), status);
+        String regNo = practitioners.find(List.of(signed.doctorId())).stream().findFirst().map(PractitionerRecords.Practitioner::registrationNo).orElse(null);
+        repo.complete(t, id, entry.prescriptionId(), entry.id(), signed.patientId(), entry.doctorName(), regNo, repo.verifiedBy(t, entry.prescriptionId()), status);
         DispenseDtos.View view = repo.find(t, id).orElseThrow();
         ActorDirectory.Actor actor = actors.findActor(t, staffId).orElseThrow(() -> ApiException.notFound(NOT_FOUND));
         audit.record(t, "staff", staffId, actor.name(), actor.role(), ip, "pharmacy.dispensed", "dispense", id, null,

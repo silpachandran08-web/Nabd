@@ -53,7 +53,7 @@ export default function DispenseRxOverlay({ entryId, onClose }: { entryId: strin
   const lines = useMemo(() => quoteLines(rows), [rows]);
   const linesKey = JSON.stringify(lines);
   useEffect(() => {
-    if (!canQuote || lines.length === 0) { setQuote(null); return; }
+    if (!canQuote || lines.length === 0) return; // no lines: `totals` below ignores the last quote
     const ctl = new AbortController();
     api.post<QuoteResponse>("/billing/quotes", { lines }, { signal: ctl.signal }).then(setQuote).catch(() => { if (!ctl.signal.aborted) setQuote(null); });
     return () => ctl.abort();
@@ -71,7 +71,7 @@ export default function DispenseRxOverlay({ entryId, onClose }: { entryId: strin
     setPicking(null);
   }
 
-  const totals = quote?.totals;
+  const totals = lines.length > 0 ? quote?.totals : undefined;
   const currency = quote?.currency ?? "INR";
   const money = (minor: number | undefined) => formatMoney(minor ?? 0, currency, { minor: true });
   const ready = canDispense(rows) && !busy && !done && (!canQuote || !!totals || lines.length === 0);

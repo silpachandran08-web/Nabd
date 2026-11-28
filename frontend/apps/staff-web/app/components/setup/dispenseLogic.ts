@@ -34,8 +34,9 @@ export function canDispense(rows: readonly Row[]): boolean {
 export const quoteLines = (rows: readonly Row[]) => rows.filter((r) => rowState(r) === "ready" && r.chargeCode).map((r) => ({ chargeCode: r.chargeCode as string, quantity: r.qty }));
 
 /** POST /pharmacy/dispenses body. Lines already dispensed in full are left out; a skipped line carries its reason. */
+type BodyLine = { prescriptionItemId: string; itemId?: string | null; qty?: number; notDispensedReason?: string };
 export function dispenseBody(entryId: string, rows: readonly Row[], cashMinor?: number) {
-  const lines = rows.flatMap((r) => {
+  const lines = rows.flatMap((r): BodyLine[] => {
     const s = rowState(r);
     if (s === "skipped") return [{ prescriptionItemId: r.prescriptionItemId, notDispensedReason: r.reason.trim() }];
     return s === "ready" ? [{ prescriptionItemId: r.prescriptionItemId, itemId: r.itemId, qty: r.qty }] : [];

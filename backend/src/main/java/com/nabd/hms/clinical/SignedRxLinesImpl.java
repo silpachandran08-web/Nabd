@@ -24,11 +24,11 @@ class SignedRxLinesImpl implements SignedRxLines {
 
     @Override
     public List<Line> forVisit(UUID queueEntryId) {
-        return jdbc.query("SELECT pi.id, pi.drug_id, pi.drug_name, pi.quantity, pi.dosage, pi.frequency, pi.duration, pi.sig_pattern FROM prescription_items pi " +
+        return jdbc.query("SELECT pi.id, pi.drug_id, pi.drug_name, pi.quantity, pi.dosage, pi.frequency, pi.duration, pi.sig_pattern, pi.refills_allowed FROM prescription_items pi " +
                         "JOIN prescriptions pr ON pr.id = pi.prescription_id AND pr.tenant_id = pi.tenant_id " +
                         "WHERE pr.tenant_id = ? AND pr.queue_entry_id = ? AND pr.status = 'signed' ORDER BY pr.signed_at, pi.display_order",
                 (rs, i) -> new Line(rs.getObject("id", UUID.class), rs.getString("drug_id"), rs.getString("drug_name"), rs.getBigDecimal("quantity"),
-                        rs.getString("dosage"), rs.getString("frequency"), rs.getString("duration"), rs.getString("sig_pattern")),
+                        rs.getString("dosage"), rs.getString("frequency"), rs.getString("duration"), rs.getString("sig_pattern"), rs.getInt("refills_allowed")),
                 tenant.current(), queueEntryId);
     }
 

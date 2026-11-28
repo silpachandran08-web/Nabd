@@ -177,8 +177,9 @@ class Phl014DispenseApiTest extends ApiTestBase {
         List<Map<String, Object>> hist = (List<Map<String, Object>>) history.getBody().get("items");
         assertThat(hist).hasSize(1);
         assertThat(hist.get(0)).containsEntry("prescriberId", c.staff().id().toString()).containsEntry("dispensedBy", c.staff().id().toString())
-                .containsEntry("prescriberName", "Dr " + su().queryForObject("SELECT name FROM staff WHERE id = ?", String.class, c.staff().id()).replaceFirst("^Dr\\.? ", ""));
+                .containsEntry("prescriberName", su().queryForObject("SELECT name FROM staff WHERE id = ?", String.class, c.staff().id()));
         assertThat(history.getBody().get("nextCursor")).isNull();
+        assertThat(su().queryForObject("SELECT prescriber_reg_no FROM dispenses WHERE id = ?::uuid", String.class, dispenseId.toString())).isNotBlank(); // the prescriber's council number
 
         // audit row and event (ids and quantities only)
         assertThat(count("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'pharmacy.dispensed' AND entity_id = ?::uuid", c.t(), dispenseId.toString())).isEqualTo(1);
@@ -219,9 +220,9 @@ class Phl014DispenseApiTest extends ApiTestBase {
         Clinic c = clinic();
         UUID a = item(c, "Er alpha", null);
         receive(c, a, 30, 200);
-        item(c, "Er mapped", null); // never received: out of stock
+        receive(c, item(c, "Er mapped", null), 5, 200); // a mapped line the pharmacist will not dispense
         String qe = visit(c, "Errors Patient");
-        List<String> rx = sign(c, qe, new Object[]{"Er alpha", 10}, new Object[]{"Er unknown brand", 10});
+        List<String> rx = sign(c, qe, new Object[]{"Er alpha", 10}, new Object[]{"Er unknown brand", 10}, new Object[]{"Er mapped", 10});
         String entry = entryId(c);
 
         assertThat(dispense(c, UUID.randomUUID().toString(), entry, List.of(line(rx.get(0), a, 10))).getStatusCode()).as("not claimed").isEqualTo(HttpStatus.CONFLICT);
@@ -238,9 +239,10 @@ class Phl014DispenseApiTest extends ApiTestBase {
         assertThat(over.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(String.valueOf(over.getBody().get("type"))).endsWith("rx-quantity-exhausted");
 
-        // the second line is marked not dispensed: the first is billed and the entry stays open (partially dispensed)
+        // the other lines are marked not dispensed: the first is billed and the entry stays open (partially dispensed)
         Map<String, Object> skipped = new HashMap<>(Map.of("prescriptionItemId", rx.get(1), "notDispensedReason", "Brand not available"));
-        ResponseEntity<Map> part = dispense(c, UUID.randomUUID().toString(), entry, List.of(line(rx.get(0), a, 10), skipped));
+        Map<String, Object> skipped2 = new HashMap<>(Map.of("prescriptionItemId", rx.get(2), "notDispensedReason", "Patient has it"));
+        ResponseEntity<Map> part = dispense(c, UUID.randomUUID().toString(), entry, List.of(line(rx.get(0), a, 10), skipped, skipped2));
         assertThat(part.getStatusCode()).as("%s", part.getBody()).isEqualTo(HttpStatus.CREATED);
         assertThat(part.getBody()).containsEntry("status", "partially_dispensed");
     }
