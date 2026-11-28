@@ -7,8 +7,10 @@ import java.util.UUID;
 /** PHL-018: the lines of the signed prescription(s) of one visit, so checkout can offer the in-house ones. */
 public interface SignedRxLines {
 
-    /** @param drugId the coded drug master id, null for a free-text line; @param quantity prescribed quantity, null when the doctor set none */
-    record Line(UUID prescriptionItemId, String drugId, String drugName, BigDecimal quantity) {
+    /** @param drugId the coded drug master id, null for a free-text line; @param quantity prescribed quantity, null when the doctor set none;
+     *  PHL-014: dosage ("1 tab"), frequency ("BD"), duration ("5 days") and sigPattern ("1-0-1") as the doctor typed them, for the proposed quantity */
+    record Line(UUID prescriptionItemId, String drugId, String drugName, BigDecimal quantity, String dosage, String frequency, String duration,
+                String sigPattern) {
     }
 
     /** Signed lines of the queue entry in the caller's tenant, in prescription order; drafts are never returned. */

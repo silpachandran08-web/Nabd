@@ -15,13 +15,15 @@ import styles from "./worklist.module.css";
 export default function WorklistBoard() {
   const w = usePharmacyWorklist();
   const { can } = usePermissions();
-  const canOpen = can("billing:view"); // dispensing happens on the visit's billing screen
+  const canDispense = can("pharmacy:dispense"); // PHL-014: one-action dispense into a pre-filled bill
+  const canOpen = can("billing:view") || canDispense; // otherwise dispensing happens on the visit's billing screen
   const router = useRouter();
   const titles = useRef<(HTMLButtonElement | null)[]>([]);
   const focus = useRef(-1);
   const columns = COLUMNS.map((c) => ({ ...c, items: columnEntries(w.entries ?? [], c.statuses) }));
   const ordered = columns.flatMap((c) => c.items);
-  const openable = (e: WorklistEntry) => canOpen && !!e.queueEntryId;
+  const openable = (e: WorklistEntry) => canOpen && (canDispense || !!e.queueEntryId);
+  const openHref = (e: WorklistEntry) => (canDispense ? `/pharmacy/dispense?entry=${e.id}` : `/checkout/${e.queueEntryId}`);
   const keyed = ordered.filter(openable);
 
   const board = useRef<HTMLElement>(null);
@@ -62,7 +64,7 @@ export default function WorklistBoard() {
                       <div className={styles.head}>
                         {openable(e)
                           ? <button type="button" ref={(el) => { titles.current[i] = el; }} className={styles.open} onFocus={() => { focus.current = i; }}
-                              onClick={() => router.push(`/checkout/${e.queueEntryId}`)}>{cardTitle(e)}</button>
+                              onClick={() => router.push(openHref(e))}>{cardTitle(e)}</button>
                           : <strong>{cardTitle(e)}</strong>}
                         <span className={styles.time}>{new Date(e.signedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                       </div>

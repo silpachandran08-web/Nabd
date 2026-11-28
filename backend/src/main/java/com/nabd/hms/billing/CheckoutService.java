@@ -258,7 +258,13 @@ public class CheckoutService {
 
     @Transactional
     public InvoiceResponse otcCheckout(UUID tenantId, UUID staffId, boolean canDiscount, String ip, CheckoutRequest req) {
-        tenantContext.set(tenantId);
+        tenantContext.set(tenantId); // the bound tenant stays at this baselined call site; counterSale runs inside an already bound one
+        return counterSale(tenantId, staffId, canDiscount, ip, req, true);
+    }
+
+    /** PHL-014: a prescription dispense is the same sale but not an "OTC sale completed" for the event consumers (otcEvent false). */
+    @Transactional
+    public InvoiceResponse counterSale(UUID tenantId, UUID staffId, boolean canDiscount, String ip, CheckoutRequest req, boolean otcEvent) {
         requireOtcAvailable(tenantId);
         InvoiceResponse inv = standaloneInvoice(tenantId, staffId, null, req, "OTC", canDiscount, false, ip);
         // PHL-019: the counter takes the money with the sale (split tender = several rows); all of it or the sale rolls back
@@ -272,7 +278,7 @@ public class CheckoutService {
             }
             for (PaymentRequest p : payments) inv = recordPayment(tenantId, inv.id(), staffId, p, null);
         }
-        eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.PHARMACY_OTC_SALE_COMPLETED, inv.id(), java.util.Map.of(
+        if (otcEvent) eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.PHARMACY_OTC_SALE_COMPLETED, inv.id(), java.util.Map.of(
                 "invoiceId", inv.id(), "lineCount", inv.lineItems().size(),
                 "totalMinor", Money.of(inv.total(), inv.currency()).amountMinor(), "currency", inv.currency()));
         return inv;
