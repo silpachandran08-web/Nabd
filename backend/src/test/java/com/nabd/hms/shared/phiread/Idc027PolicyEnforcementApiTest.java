@@ -92,7 +92,7 @@ class Idc027PolicyEnforcementApiTest extends ApiTestBase {
         SeededTenant t = seedTenant();
         UUID fullRole = seedFullAccessRole(t.id());
         SeededStaff doc = seedStaff(t, fullRole, "p27d@a.com", "+919820000002", false);
-        UUID recRole = seedFullAccessRole(t.id());
+        UUID recRole = seedRole(t.id(), "Reception", false, fullGrant("clinical"), fullGrant("patients"), fullGrant("queue")); // the Owner role name is taken by fullRole
         su.update("UPDATE roles SET preset_code = 'receptionist' WHERE id = ?", recRole);
         SeededStaff rec = seedStaff(t, recRole, "p27r@a.com", "+919820000003", false);
         String docToken = loginAndGetAccessToken(doc);
@@ -100,7 +100,9 @@ class Idc027PolicyEnforcementApiTest extends ApiTestBase {
         String p = patient(docToken, "Floor Pat", "+919990027002");
         String q = checkIn(docToken, p, doc.id());
 
-        assertThat(get(docToken, "/v1/clinical/notes/" + q, null).getStatusCode()).isEqualTo(HttpStatus.OK);
+        exchange("/v1/clinical/notes/" + q, HttpMethod.PATCH, authedJsonBody(docToken, Map.of("subjective", "Fever")), Map.class);
+        ResponseEntity<Map> dr = get(docToken, "/v1/clinical/notes/" + q, null);
+        assertThat(dr.getStatusCode()).as(String.valueOf(dr.getBody()) + " q=" + q).isEqualTo(HttpStatus.OK);
         for (String path : List.of("/v1/clinical/notes/" + q, "/v1/clinical/notes/" + q + "/amendments")) {
             ResponseEntity<Map> r = get(recToken, path, null);
             assertThat(r.getStatusCode()).as(path).isEqualTo(HttpStatus.FORBIDDEN);
