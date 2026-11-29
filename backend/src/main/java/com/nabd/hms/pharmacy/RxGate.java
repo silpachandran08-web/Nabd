@@ -46,9 +46,11 @@ public class RxGate {
     private final PharmacyWorklistRepository worklist;
     private final PaperRxService paper;
     private final ScheduleCounterService counter;
+    private final com.nabd.hms.common.ClinicClock clock;
 
     RxGate(RxGateRepository repo, RxGateBlockRecorder recorder, com.nabd.hms.common.TenantContext tenantContext, PharmacyWorklistRepository worklist,
-           PaperRxService paper, ScheduleCounterService counter) {
+           PaperRxService paper, ScheduleCounterService counter, com.nabd.hms.common.ClinicClock clock) {
+        this.clock = clock;
         this.counter = counter;
         this.paper = paper;
         this.worklist = worklist;
@@ -115,10 +117,25 @@ public class RxGate {
                         "The prescription for " + l.chargeCode() + " has passed its validity date and can no longer be dispensed.");
             }
         }
+        // PHL-015: a new fill (the earlier ones are complete) may not start before last fill + the refill interval
+        Map<UUID, Instant> nextRefill = worklist.nextRefillAt(tenantId, requested.keySet().toArray(UUID[]::new));
+        Instant now = clock.now();
         for (Line l : lines) {
             if (l.prescriptionItemId() == null) continue;
             RxItemRow row = rows.get(l.prescriptionItemId());
             BigDecimal done = dispensed.getOrDefault(row.id(), BigDecimal.ZERO);
+            Instant next = nextRefill.get(row.id());
+            // a request that goes past the end of the current fill (complete or not) starts a new fill
+            boolean newFill = false;
+            if (row.quantity() != null && row.quantity().signum() > 0 && done.signum() > 0) {
+                BigDecimal fills = done.divideToIntegralValue(row.quantity());
+                BigDecimal boundary = done.remainder(row.quantity()).signum() == 0 ? done : fills.add(BigDecimal.ONE).multiply(row.quantity());
+                newFill = done.add(BigDecimal.valueOf(requested.get(row.id()))).compareTo(boundary) > 0;
+            }
+            if (next != null && newFill && now.isBefore(next)) {
+                block(tenantId, staffId, ip, l, "refill-too-soon", "Refill too soon",
+                        "The next fill of " + l.chargeCode() + " is allowed from " + next + ".");
+            }
             BigDecimal after = done.add(BigDecimal.valueOf(requested.get(row.id())));
             BigDecimal allowed = allowance(row.quantity(), row.refills());
             // A line with no prescribed quantity has nothing to dispense against (fail safe).

@@ -119,7 +119,7 @@ export default function DispenseRxOverlay({ entryId, onClose }: { entryId: strin
           <>
             {proposal.patientName && <p className={styles.msg}>{proposal.patientName}</p>}
             <table className={styles.table}>
-              <thead><tr><th scope="col">{t("colDrug")}</th><th scope="col">{t("colItem")}</th><th scope="col">{t("colQty")}</th><th scope="col">{t("colPrice")}</th></tr></thead>
+              <thead><tr><th scope="col">{t("colDrug")}</th><th scope="col">{t("colItem")}</th><th scope="col">{t("colRemaining")}</th><th scope="col">{t("colQty")}</th><th scope="col">{t("colPrice")}</th></tr></thead>
               <tbody>
                 {rows.map((r) => {
                   const s = rowState(r);
@@ -149,6 +149,7 @@ export default function DispenseRxOverlay({ entryId, onClose }: { entryId: strin
                           </label>
                         )}
                       </td>
+                      <td>{r.remainingQty}</td>
                       <td>{s === "ready" || s === "out-of-stock" ? (
                         <input className={styles.qty} type="number" min={1} max={r.remainingQty} aria-label={t("colQty")} value={r.qty || ""}
                                onChange={(e) => patch(r.prescriptionItemId, { qty: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />

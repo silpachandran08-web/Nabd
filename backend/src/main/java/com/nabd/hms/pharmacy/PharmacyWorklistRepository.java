@@ -35,7 +35,13 @@ class PharmacyWorklistRepository {
                     Instant signedAt, String status, UUID claimedBy, String claimedByName, Instant validUntil, Instant createdAt) {
     }
 
-    record LineRow(UUID entryId, UUID prescriptionItemId, UUID itemId, BigDecimal qty) {
+    /** refills: dispenses allowed after the first (0 for an entry made before PHL-015). */
+    record LineRow(UUID entryId, UUID prescriptionItemId, UUID itemId, BigDecimal qty, int refills) {
+    }
+
+    /** PHL-015: an open entry with at least one fill, for the open-balances list. */
+    record BalanceRow(UUID id, UUID prescriptionId, UUID patientId, String patientName, Instant signedAt, Instant lastFillAt, Integer intervalDays,
+                      Instant notifiedAt, String status) {
     }
 
     record ItemRow(UUID id, String name, String drugId) {
@@ -78,14 +84,14 @@ class PharmacyWorklistRepository {
 
     /** Idempotent on the prescription: empty when the entry already exists (a redelivered event). */
     Optional<UUID> insert(UUID tenantId, UUID prescriptionId, UUID patientId, UUID queueEntryId, UUID doctorId, Instant signedAt,
-                          UUID[] prescriptionItemIds, UUID[] itemIds, String[] qtys, Instant validUntil) {
+                          UUID[] prescriptionItemIds, UUID[] itemIds, String[] qtys, Integer[] refills, Integer refillInterval, Instant validUntil) {
         return jdbc.query("INSERT INTO pharmacy_worklist_entries (tenant_id, prescription_id, patient_id, queue_entry_id, doctor_id, signed_at, " +
-                        "lines, valid_until) SELECT ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::timestamptz, " +
-                        "jsonb_agg(jsonb_build_object('prescriptionItemId', x.p, 'itemId', x.i, 'qty', x.q::numeric) ORDER BY x.o), ?::timestamptz " +
-                        "FROM unnest(?::uuid[], ?::uuid[], ?::text[]) WITH ORDINALITY AS x(p, i, q, o) " +
+                        "lines, valid_until, refill_count_allowed, refill_interval_days) SELECT ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::timestamptz, " +
+                        "jsonb_agg(jsonb_build_object('prescriptionItemId', x.p, 'itemId', x.i, 'qty', x.q::numeric, 'refills', x.r) ORDER BY x.o), ?::timestamptz, " +
+                        "max(x.r), ?::int FROM unnest(?::uuid[], ?::uuid[], ?::text[], ?::int[]) WITH ORDINALITY AS x(p, i, q, r, o) " +
                         "ON CONFLICT (tenant_id, prescription_id) DO NOTHING RETURNING id",
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, prescriptionId, patientId, queueEntryId, doctorId, Timestamp.from(signedAt),
-                validUntil == null ? null : Timestamp.from(validUntil), prescriptionItemIds, itemIds, qtys).stream().findFirst();
+                validUntil == null ? null : Timestamp.from(validUntil), refillInterval, prescriptionItemIds, itemIds, qtys, refills).stream().findFirst();
     }
 
     /** Newest signed first, keyset on (signed_at, id). */
@@ -107,15 +113,15 @@ class PharmacyWorklistRepository {
     /** The race-safe claim: one statement, so of two concurrent claims exactly one changes the row. */
     boolean claim(UUID tenantId, UUID id, UUID staffId) {
         return jdbc.update("UPDATE pharmacy_worklist_entries SET status = 'in_progress', claimed_by = ?, claimed_at = now(), updated_at = now() " +
-                "WHERE tenant_id = ? AND id = ? AND status = 'new' AND (valid_until IS NULL OR valid_until > now())", staffId, tenantId, id) == 1;
+                "WHERE tenant_id = ? AND id = ? AND status IN ('new', 'partially_dispensed') AND (valid_until IS NULL OR valid_until > now())", staffId, tenantId, id) == 1;
     }
 
     List<LineRow> lines(UUID tenantId, UUID[] entryIds) {
-        return jdbc.query("SELECT w.id, (l ->> 'prescriptionItemId')::uuid AS pi, (l ->> 'itemId')::uuid AS item, (l ->> 'qty')::numeric AS qty " +
+        return jdbc.query("SELECT w.id, (l ->> 'prescriptionItemId')::uuid AS pi, (l ->> 'itemId')::uuid AS item, (l ->> 'qty')::numeric AS qty, COALESCE((l ->> 'refills')::int, 0) AS refills " +
                         "FROM pharmacy_worklist_entries w CROSS JOIN LATERAL jsonb_array_elements(w.lines) WITH ORDINALITY AS x(l, o) " +
                         "WHERE w.tenant_id = ? AND w.id = ANY (?) ORDER BY w.id, x.o",
                 (rs, i) -> new LineRow(rs.getObject("id", UUID.class), rs.getObject("pi", UUID.class), rs.getObject("item", UUID.class),
-                        rs.getBigDecimal("qty")), tenantId, entryIds);
+                        rs.getBigDecimal("qty"), rs.getInt("refills")), tenantId, entryIds);
     }
 
     Map<UUID, String> itemNames(UUID tenantId, UUID[] itemIds) {
@@ -149,6 +155,71 @@ class PharmacyWorklistRepository {
                         "CROSS JOIN LATERAL jsonb_array_elements(w.lines) l WHERE w.tenant_id = ? AND " + STATUS + " = 'expired' " +
                         "AND (l ->> 'prescriptionItemId')::uuid = ANY (?)",
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, prescriptionItemIds));
+    }
+
+    /** PHL-015: a dispense was billed against the entry: one more fill, now. */
+    void recordFill(UUID tenantId, UUID id, Instant at) {
+        jdbc.update("UPDATE pharmacy_worklist_entries SET fills_done = fills_done + 1, last_fill_at = ?, updated_at = now() WHERE tenant_id = ? AND id = ?",
+                Timestamp.from(at), tenantId, id);
+    }
+
+    /** PHL-015: of these prescription lines, when each may next be refilled (last fill + interval); only entries with both are listed. */
+    Map<UUID, Instant> nextRefillAt(UUID tenantId, UUID[] prescriptionItemIds) {
+        Map<UUID, Instant> out = new HashMap<>();
+        jdbc.query("SELECT (l ->> 'prescriptionItemId')::uuid AS pi, w.last_fill_at + w.refill_interval_days * interval '1 day' AS next " +
+                        "FROM pharmacy_worklist_entries w CROSS JOIN LATERAL jsonb_array_elements(w.lines) l " +
+                        "WHERE w.tenant_id = ? AND w.refill_interval_days IS NOT NULL AND w.last_fill_at IS NOT NULL " +
+                        "AND (l ->> 'prescriptionItemId')::uuid = ANY (?)",
+                (RowCallbackHandler) rs -> out.put(rs.getObject("pi", UUID.class), rs.getTimestamp("next").toInstant()), tenantId, prescriptionItemIds);
+        return out;
+    }
+
+    /** PHL-015: a line of w.lines that still has something to give (prescribed x (1 + refills) above what is billed on non-void invoices). */
+    private static final String LINE_OPEN = "((l ->> 'prescriptionItemId') IS NULL OR EXISTS (SELECT 1 FROM prescription_items pi WHERE pi.tenant_id = w.tenant_id " +
+            "AND pi.id = (l ->> 'prescriptionItemId')::uuid AND pi.quantity * (1 + pi.refills_allowed) > COALESCE((SELECT SUM(li.quantity) FROM invoice_line_items li " +
+            "JOIN invoices iv ON iv.id = li.invoice_id AND iv.tenant_id = li.tenant_id WHERE li.tenant_id = w.tenant_id AND li.prescription_item_id = pi.id " +
+            "AND iv.status <> 'void'), 0)))";
+
+    /** PHL-015: open, unexpired entries with at least one fill, newest signed first, keyset on (signed_at, id); itemId (nullable) keeps entries holding that item. */
+    List<BalanceRow> balances(UUID tenantId, UUID itemId, Cursor before, int limit) {
+        return jdbc.query("SELECT w.id, w.prescription_id, w.patient_id, p.name AS patient_name, w.signed_at, w.last_fill_at, w.refill_interval_days, " +
+                        "w.balance_notified_at, w.status FROM pharmacy_worklist_entries w LEFT JOIN patients p ON p.id = w.patient_id AND p.tenant_id = w.tenant_id " +
+                        "WHERE w.tenant_id = ? AND w.fills_done > 0 AND w.status = ANY (?) AND (w.valid_until IS NULL OR w.valid_until > now()) " +
+                        "AND (?::uuid IS NULL OR EXISTS (SELECT 1 FROM jsonb_array_elements(w.lines) l WHERE (l ->> 'itemId')::uuid = ?::uuid AND " + LINE_OPEN + ")) " +
+                        "AND (?::timestamptz IS NULL OR (w.signed_at, w.id) < (?::timestamptz, ?::uuid)) ORDER BY w.signed_at DESC, w.id DESC LIMIT ?",
+                (rs, i) -> new BalanceRow(rs.getObject("id", UUID.class), rs.getObject("prescription_id", UUID.class), rs.getObject("patient_id", UUID.class),
+                        rs.getString("patient_name"), rs.getTimestamp("signed_at").toInstant(), instant(rs.getTimestamp("last_fill_at")),
+                        (Integer) rs.getObject("refill_interval_days"), instant(rs.getTimestamp("balance_notified_at")), rs.getString("status")),
+                tenantId, OPEN, itemId, itemId, before == null ? null : Timestamp.from(before.createdAt()),
+                before == null ? null : Timestamp.from(before.createdAt()), before == null ? null : before.id(), limit);
+    }
+
+    /** One balance by id (same filter as the list), row-locked so a double click notifies once. */
+    Optional<BalanceRow> lockBalance(UUID tenantId, UUID id) {
+        return jdbc.query("SELECT w.id, w.prescription_id, w.patient_id, NULL::text AS patient_name, w.signed_at, w.last_fill_at, w.refill_interval_days, " +
+                        "w.balance_notified_at, w.status FROM pharmacy_worklist_entries w " +
+                        "WHERE w.tenant_id = ? AND w.id = ? AND w.fills_done > 0 AND w.status = ANY (?) AND (w.valid_until IS NULL OR w.valid_until > now()) FOR UPDATE",
+                (rs, i) -> new BalanceRow(rs.getObject("id", UUID.class), rs.getObject("prescription_id", UUID.class), rs.getObject("patient_id", UUID.class),
+                        null, rs.getTimestamp("signed_at").toInstant(), instant(rs.getTimestamp("last_fill_at")),
+                        (Integer) rs.getObject("refill_interval_days"), instant(rs.getTimestamp("balance_notified_at")), rs.getString("status")),
+                tenantId, id, OPEN).stream().findFirst();
+    }
+
+    void markNotified(UUID tenantId, UUID id, Instant at) {
+        jdbc.update("UPDATE pharmacy_worklist_entries SET balance_notified_at = ?, updated_at = now() WHERE tenant_id = ? AND id = ?", Timestamp.from(at), tenantId, id);
+    }
+
+    String patientFirstName(UUID tenantId, UUID patientId) {
+        String name = jdbc.query("SELECT name FROM patients WHERE tenant_id = ? AND id = ?", (rs, i) -> rs.getString(1), tenantId, patientId).stream().findFirst().orElse("");
+        return name.isBlank() ? "" : name.trim().split("\\s+")[0];
+    }
+
+    /** Distinct open, unexpired entries with a fill whose lines hold any of these items: the GRN's "balances waiting". */
+    int countWaiting(UUID tenantId, UUID[] itemIds) {
+        Integer n = jdbc.queryForObject("SELECT count(*) FROM pharmacy_worklist_entries w WHERE w.tenant_id = ? AND w.fills_done > 0 AND w.status = ANY (?) " +
+                "AND (w.valid_until IS NULL OR w.valid_until > now()) AND EXISTS (SELECT 1 FROM jsonb_array_elements(w.lines) l WHERE (l ->> 'itemId')::uuid = ANY (?) AND " + LINE_OPEN + ")",
+                Integer.class, tenantId, OPEN, itemIds);
+        return n == null ? 0 : n;
     }
 
     void setStatus(UUID tenantId, UUID id, String status) {

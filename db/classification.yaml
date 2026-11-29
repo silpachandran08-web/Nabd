@@ -2005,6 +2005,11 @@ schemas:
       created_at: operational
       updated_at: operational
       change_seq: operational
+      refill_count_allowed: operational
+      refill_interval_days: operational
+      fills_done: operational
+      last_fill_at: operational
+      balance_notified_at: operational
     rx_verifications:
       id: operational
       tenant_id: operational

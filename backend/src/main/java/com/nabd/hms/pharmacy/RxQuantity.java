@@ -62,7 +62,8 @@ final class RxQuantity {
         return null;
     }
 
-    private static Integer days(String d) {
+    /** @return the duration of a sig in days ("5 days", "2 weeks"), or null when it cannot be read */
+    static Integer days(String d) {
         if (d == null) return null;
         Matcher m = DURATION.matcher(d.trim());
         if (!m.find()) return null;

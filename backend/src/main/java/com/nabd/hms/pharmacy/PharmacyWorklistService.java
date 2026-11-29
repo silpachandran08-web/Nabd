@@ -84,12 +84,17 @@ public class PharmacyWorklistService implements RxValidity {
         Map<UUID, PharmacyWorklistRepository.ItemRow> hits = match(t, lines);
         List<UUID> lineIds = new ArrayList<>(), itemIds = new ArrayList<>();
         List<String> qtys = new ArrayList<>();
+        List<Integer> refills = new ArrayList<>();
+        Integer interval = null; // PHL-015: the shortest sig duration of a refillable line; shortcut: unreadable durations leave no interval, so no spacing is enforced
         for (SignedRxLines.Line l : lines) {
             PharmacyWorklistRepository.ItemRow hit = hits.get(l.prescriptionItemId());
             if (hit != null) {
                 lineIds.add(l.prescriptionItemId());
                 itemIds.add(hit.id());
                 qtys.add(l.quantity().toPlainString());
+                refills.add(l.refills());
+                Integer d = l.refills() > 0 ? RxQuantity.days(l.duration()) : null;
+                if (d != null && d > 0 && (interval == null || d < interval)) interval = d;
             }
         }
         if (lineIds.isEmpty()) {
@@ -99,7 +104,7 @@ public class PharmacyWorklistService implements RxValidity {
         Integer days = repo.validityDays(t, items.tenantMarket(t), ids);
         Instant validUntil = days == null ? null : signed.signedAt().plus(Duration.ofDays(days));
         repo.insert(t, prescriptionId, signed.patientId(), queueEntryId, signed.doctorId(), signed.signedAt(), lineIds.toArray(UUID[]::new), ids,
-                        qtys.toArray(String[]::new), validUntil)
+                        qtys.toArray(String[]::new), refills.toArray(Integer[]::new), interval, validUntil)
                 .ifPresent(id -> events.publish(t, DomainEventType.PHARMACY_WORKLIST_ENTRY_CREATED, id,
                         Map.of("entryId", id, "prescriptionId", prescriptionId)));
     }
@@ -178,7 +183,7 @@ public class PharmacyWorklistService implements RxValidity {
         if ("expired".equals(e.status())) {
             throw expired();
         }
-        if (e.claimedBy() != null) {
+        if ("in_progress".equals(e.status()) && e.claimedBy() != null) {
             String name = e.claimedByName() == null ? "another pharmacist" : e.claimedByName();
             Map<String, Object> extras = new LinkedHashMap<>();
             extras.put("claimedBy", e.claimedBy());
@@ -198,8 +203,13 @@ public class PharmacyWorklistService implements RxValidity {
         for (PharmacyWorklistRepository.EntryRow e : repo.lockOpenWithLines(t, prescriptionItemIds.toArray(UUID[]::new))) {
             List<PharmacyWorklistRepository.LineRow> lines = repo.lines(t, new UUID[]{e.id()});
             Map<UUID, BigDecimal> done = rxLines.dispensed(t, lines.stream().map(PharmacyWorklistRepository.LineRow::prescriptionItemId).toList());
-            boolean all = lines.stream().allMatch(l -> done.getOrDefault(l.prescriptionItemId(), BigDecimal.ZERO).compareTo(l.qty()) >= 0);
+            // PHL-015: "all" counts the refills, so an entry with fills left stays open for the next visit
+            boolean all = lines.stream().allMatch(l -> done.getOrDefault(l.prescriptionItemId(), BigDecimal.ZERO)
+                    .compareTo(RxGate.allowance(l.qty(), l.refills())) >= 0);
             boolean any = lines.stream().anyMatch(l -> done.getOrDefault(l.prescriptionItemId(), BigDecimal.ZERO).signum() > 0);
+            if (any) {
+                repo.recordFill(t, e.id(), clock.now());
+            }
             String to = all ? "dispensed" : any ? "partially_dispensed" : null;
             if (to != null && !to.equals(e.status())) {
                 repo.setStatus(t, e.id(), to);
@@ -224,7 +234,7 @@ public class PharmacyWorklistService implements RxValidity {
         return view(t, List.of(repo.find(t, id).orElseThrow(() -> ApiException.notFound(NOT_FOUND)))).get(0);
     }
 
-    private List<WorklistDtos.Entry> view(UUID t, List<PharmacyWorklistRepository.EntryRow> rows) {
+    List<WorklistDtos.Entry> view(UUID t, List<PharmacyWorklistRepository.EntryRow> rows) {
         if (rows.isEmpty()) {
             return List.of();
         }
@@ -236,7 +246,8 @@ public class PharmacyWorklistService implements RxValidity {
         Map<UUID, List<WorklistDtos.Line>> byEntry = new LinkedHashMap<>();
         for (PharmacyWorklistRepository.LineRow l : lines) {
             byEntry.computeIfAbsent(l.entryId(), k -> new ArrayList<>()).add(new WorklistDtos.Line(l.prescriptionItemId(), names.get(l.itemId()),
-                    l.qty(), done.getOrDefault(l.prescriptionItemId(), BigDecimal.ZERO), usable.getOrDefault(l.itemId(), 0) > 0));
+                    l.qty(), done.getOrDefault(l.prescriptionItemId(), BigDecimal.ZERO), usable.getOrDefault(l.itemId(), 0) > 0,
+                    RxGate.remaining(RxGate.allowance(l.qty(), l.refills()), done.get(l.prescriptionItemId()))));
         }
         return rows.stream().map(r -> new WorklistDtos.Entry(r.id(), r.prescriptionId(), r.queueEntryId(), r.token(), r.patientName(),
                 r.doctorName(), r.signedAt(), r.status(), r.claimedBy(), r.claimedByName(), r.validUntil(),

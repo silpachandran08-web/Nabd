@@ -9,11 +9,12 @@ import { api, ApiError, errorText, intentKeys } from "../../lib/api";
 import { clinicToday } from "../../lib/clinicTime";
 import { useClinicTimeZone } from "../../lib/useClinicTimeZone";
 import { formatNumber } from "@nabd/i18n";
+import BalanceReadyBanner from "./BalanceReadyBanner";
 import { billTotal, effectiveRate, emptyRow, isBlank, rowProblem, toBody, type ReceiptRow } from "../../lib/goodsReceipt";
 
 const FIX2 = { min: 2, max: 2 };
 type Item = { id: string; name: string; code: string; active: boolean };
-type Posted = { receiptId: string; subtotal: number; batches: { batchNo: string; effectivePurchaseRate: number; unitsReceived: number; stockAfter: number }[] };
+type Posted = { receiptId: string; subtotal: number; balancesWaiting?: number; batches: { itemId: string; batchNo: string; effectivePurchaseRate: number; unitsReceived: number; stockAfter: number }[] };
 
 const COLS: { key: keyof ReceiptRow; label: string; mode?: "decimal" | "numeric"; ph?: string }[] = [
   { key: "batchNo", label: "Batch" }, { key: "expiry", label: "Expiry", ph: "MM/YY" }, { key: "mrp", label: "MRP", mode: "decimal" },
@@ -80,6 +81,7 @@ export default function GoodsReceiptGrid() {
     return (
       <div role="status" data-testid="grn-done">
         <p>Bill posted: {posted.batches.length} {posted.batches.length === 1 ? "line" : "lines"}, total {formatNumber(posted.subtotal, FIX2)}.</p>
+        <BalanceReadyBanner count={posted.balancesWaiting ?? 0} itemIds={[...new Set(posted.batches.map((b) => b.itemId))]} />
         <button type="button" className={styles.btnPrimary} onClick={() => { setPosted(null); setRows([emptyRow()]); setBill(""); }}>Enter another bill</button>{" "}
         <Link href="/pharmacy">Back to Pharmacy</Link>
       </div>

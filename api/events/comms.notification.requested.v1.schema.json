@@ -42,7 +42,8 @@
         "package_session_nudge",
         "package_expiry",
         "package_grace",
-        "lab_fasting"
+        "lab_fasting",
+        "rx_balance_ready"
       ]
     },
     "priority": {
