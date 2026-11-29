@@ -2634,6 +2634,38 @@ schemas:
       stopped_on: phi
       recorded_by: operational
       recorded_at: operational
+    alert_tier_versions:
+      id: operational
+      region: operational
+      version: operational
+      status: operational
+      cso_ack_ref: operational
+      created_by: operational
+      activated_at: operational
+    alert_tiers:
+      region: operational
+      version: operational
+      kind: operational
+      severity: operational
+      tier: operational
+    rx_alert_events:
+      id: operational
+      tenant_id: operational
+      prescription_id: operational
+      item_id: operational
+      line_key: phi
+      warning_key: phi
+      rule_id: operational
+      kind: operational
+      severity: operational
+      tier: operational
+      shown_at: operational
+      decision: operational
+      reason_code: operational
+      decided_by: operational
+      decided_at: operational
+      kb_version: operational
+      dictionary_version: operational
     service_points:
       id: operational
       tenant_id: operational

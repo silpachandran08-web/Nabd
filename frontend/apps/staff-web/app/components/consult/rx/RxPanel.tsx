@@ -10,7 +10,7 @@ import Icon from "../../ui/Icon";
 import StatusPill from "../../ui/StatusPill";
 import { can } from "../../../lib/permissions";
 import { getIdentity } from "../../../lib/session";
-import { age, type AuthedFetch, type PatientDetail, type Row } from "../shared";
+import { age, type AuthedFetch, type PatientDetail, type Row, type RxWarning as Warning } from "../shared";
 import type { ClinicalContext } from "../clinical";
 import DoseCalculator from "../DoseCalculator";
 import FavouriteRxSetsPanel from "../FavouriteRxSetsPanel";
@@ -20,6 +20,8 @@ import MedicinesList from "../MedicinesList";
 import RxPad from "../RxPad";
 import RxWarnings, { OverrideDialog, WARNING_TITLE_ID } from "../RxWarnings";
 import RxInteractionWarnings from "../RxInteractionWarnings";
+import InterruptiveAlert from "./InterruptiveAlert";
+import { nextInterruptive } from "./alertTier";
 import { rxItemLine } from "../shared";
 import { openWarningCount } from "./rxLogic";
 import type { RxPad as Pad } from "./useRxPad";
@@ -46,6 +48,9 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
     el?.focus();
     el?.select();
   };
+  // CLN-033: only a warning the server tiered interruptive opens the modal, and only for someone who can decide; the rest stay inline.
+  const interrupt = !signed && mayDecideRx && !signing.override && !rxDirty ? nextInterruptive(rxItems, signing.dismissed) : null;
+  const pick = mayDecideRx && !signed ? (index: number, w: Warning, code: string) => void signing.pickReason(index, w, code) : undefined;
   return (
     <>
       <div className={`${styles.card} ${styles.cardPad24}`}>
@@ -94,9 +99,10 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
               onOverride={mayDecideRx ? (warning) => signing.askOverride(i, warning) : undefined}
               onChangeMedicine={() => focusDrug(i)}
               onRemove={rxItems.length > 1 ? () => pad.removeRxItem(i) : undefined}
+              onPick={pick && ((w, code) => pick(i, w, code))} busy={signing.deciding}
               source={rxSource}
             />
-            <RxInteractionWarnings item={item} locked={signed} onOverride={mayDecideRx ? (warning) => signing.askOverride(i, warning) : undefined} onChangeMedicine={() => focusDrug(i)} onRemove={rxItems.length > 1 ? () => pad.removeRxItem(i) : undefined} />
+            <RxInteractionWarnings item={item} locked={signed} onOverride={mayDecideRx ? (warning) => signing.askOverride(i, warning) : undefined} onChangeMedicine={() => focusDrug(i)} onRemove={rxItems.length > 1 ? () => pad.removeRxItem(i) : undefined} onPick={pick && ((w, code) => pick(i, w, code))} busy={signing.deciding} />
           </div>
         ))}
         {!signed && <button type="button" className={styles.backBtn} onClick={pad.addRxItem}>{tx("addDrug")}</button>}
@@ -167,8 +173,13 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
         </Dialog>
       )}
 
+      {interrupt && rxItems[interrupt.index] && (
+        <InterruptiveAlert warning={interrupt.warning} itemName={rxItems[interrupt.index].drugName} busy={signing.deciding} error={signing.alertError}
+          onPick={(code) => void signing.pickReason(interrupt.index, interrupt.warning, code)} onDismiss={() => signing.dismissAlert(interrupt.index, interrupt.warning)} />
+      )}
+
       {signing.override && rxItems[signing.override.index] && (
-        <OverrideDialog item={rxItems[signing.override.index]} warning={signing.override.warning} doctorName={getIdentity()?.staffName ?? ""} busy={rxSaving} error={signing.overrideError}
+        <OverrideDialog item={rxItems[signing.override.index]} warning={signing.override.warning} doctorName={getIdentity()?.staffName ?? ""} busy={rxSaving || signing.deciding} error={signing.overrideError}
           onConfirm={signing.confirmOverride} onClose={() => signing.setOverride(null)} />
       )}
     </>

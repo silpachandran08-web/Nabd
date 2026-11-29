@@ -1201,5 +1201,24 @@
       "rxUnsigned": "sign the prescription",
       "noteEmpty": "write a note"
     }
+  },
+  "rxInteractions": {
+    "with": {
+      "draft": "With {drug} (line {line} of this prescription)",
+      "rx": "With {drug} (a running prescription)",
+      "reported": "With {drug} (reported by the patient)"
+    },
+    "totalDailyDose": "Total daily dose: {dose}",
+    "why": "Why?",
+    "mechanism": "Mechanism",
+    "management": "Advice",
+    "source": "Source",
+    "notChecked": "Not checked for interactions: this line is free text, not a medicine from the list."
+  },
+  "rxAlertTier": {
+    "title": "This combination needs a decision now",
+    "pickReason": "Choose a reason. Keys 1 to {n} also work.",
+    "decideLater": "Decide later (the line stays unresolved and signing stays blocked)",
+    "quickReason": "One-tap reason"
   }
 }

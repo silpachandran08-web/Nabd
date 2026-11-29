@@ -97,13 +97,15 @@ public class PrescriptionService {
     private final PrescriptionPrintRepository printRepo;
     private final RxValidityRules validity;
     private final RxInteractionChecker interactions;
+    private final AlertTierService alertTiers;
 
     PrescriptionService(PrescriptionRepository repo, AllergyRepository allergyRepo, VitalsRepository vitalsRepo,
                          AuditService auditService, TenantContext tenantContext, ClinicClock clock, ObjectMapper objectMapper,
                          SafetyDictionaryService dictionaries, ClinicalAuthority clinicalAuthority, EventPublisher eventPublisher, ActorDirectory actors,
                          DrugCoding coding, RxSafetyService safety, RxDocumentService rxDocuments, PrescriptionPrintRepository printRepo,
-                         RxValidityRules validity, RxInteractionChecker interactions) {
+                         RxValidityRules validity, RxInteractionChecker interactions, AlertTierService alertTiers) {
         this.interactions = interactions;
+        this.alertTiers = alertTiers;
         this.validity = validity;
         this.rxDocuments = rxDocuments;
         this.printRepo = printRepo;
@@ -200,9 +202,12 @@ public class PrescriptionService {
 
         // CLN-032: interaction and duplicate-therapy findings of every coded line against the lines above it and the
         // patient's active medicines (nothing when no knowledge base is active for the region).
-        List<List<RxSafetyService.Finding>> cross = interactions.check(tenantId, owner.patientId(), prescriptionId, items.stream()
+        RxInteractionChecker.Result crossResult = interactions.check(tenantId, owner.patientId(), prescriptionId, items.stream()
                 .map(i -> new RxInteractionChecker.Line(blankToNull(i.drugId()), lineName(i.drugName(), i.brandName()), i.sigPattern())).toList(),
-                today, null).findings();
+                today, null);
+        List<List<RxSafetyService.Finding>> cross = crossResult.findings();
+        AlertTierService.Tiers tiers = alertTiers.forRegion(dict.region());
+        List<DecisionMade> made = new ArrayList<>();
         List<PrescriptionItemRow> rows = new ArrayList<>();
         List<StoredDecision> kept = new ArrayList<>();
         int lineNo = 0;
@@ -218,7 +223,7 @@ public class PrescriptionService {
             }
             List<RxSafetyService.Finding> findings = new ArrayList<>(safety.checkLine(item.drugName(), item.brandName(), codes, allergies, profile, dict, today));
             findings.addAll(cross.get(lineNo++));
-            for (RxSafetyService.Finding d : findings) {
+            for (RxSafetyService.Finding d : findings.stream().map(tiers::apply).toList()) {
                 if (!d.requiresDecision()) {
                     continue;
                 }
@@ -242,9 +247,11 @@ public class PrescriptionService {
                         clinicalAuthority.require(tenantId, owner.doctorId(), callerStaffId, callerCanApprove,
                                 "record a warning decision on this prescription");
                         StoredDecision fresh = new StoredDecision(d.kind(), requested.reasonCode(), note, d.matched(), d.severity(),
-                                callerStaffId.toString(), actor.name(), clock.now().toString());
+                                callerStaffId.toString(), actor.name(), clock.now().toString(), d.tier(),
+                                ruleId(d.kind(), d.severity(), d.matched()), crossResult.kb(), dict.label());
                         decisions.add(fresh);
-                        auditDecision(tenantId, callerStaffId, actor, ipAddress, prescriptionId, item, fresh, "made");
+                        auditDecision(tenantId, callerStaffId, actor, ipAddress, prescriptionId, item.drugName(), item.dosage(), item.frequency(), item.duration(), fresh);
+                        made.add(new DecisionMade(alertOf(item.drugName(), d.kind(), d.severity(), d.matched(), d.tier()), fresh));
                     }
                 } else if (prior != null) {
                     decisions.add(prior);
@@ -276,7 +283,115 @@ public class PrescriptionService {
         }
 
         repo.replaceItems(tenantId, prescriptionId, rows);
-        return toResponse(tenantId, repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound));
+        PrescriptionResponse saved = toResponse(tenantId, repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound), dict);
+        syncAlerts(tenantId, saved, dict.label(), callerStaffId);
+        for (DecisionMade m : made) {
+            repo.recordAlertDecision(tenantId, prescriptionId, null, m.alert(), m.decision().reasonCode(), callerStaffId, m.decision().kbVersion(), dict.label());
+            publishAlert(tenantId, prescriptionId, m.alert().ruleId(), m.alert().tier(), "overridden", m.decision().reasonCode());
+        }
+        return saved;
+    }
+
+    /** CLN-033: a decision made in this save, for its rx_alert_events row. */
+    private record DecisionMade(PrescriptionRepository.AlertShown alert, StoredDecision decision) {
+    }
+
+    /** CLN-033: POST .../items/{itemId}/decisions. The one decision on one warning of one line: the licence rule of a PATCH
+     * decision, the same stored form and audit, plus the rx_alert_events row and event. 422 REASON_NOT_ALLOWED when the reason
+     * is not on the warning's list (an advisory warning takes none); repeating the same decision changes nothing. */
+    @Transactional
+    public Map<String, Object> decide(UUID tenantId, UUID queueEntryId, UUID itemId, UUID callerStaffId, boolean callerCanApprove,
+                                      String ipAddress, String warningKey, String reasonCode, String note) {
+        tenantContext.set(tenantId);
+        QueueEntryOwner owner = repo.findQueueEntryOwner(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
+        if (!mayDecide(owner, callerStaffId, callerCanApprove)) {
+            throw notPrescriber("record a warning decision on");
+        }
+        clinicalAuthority.require(tenantId, owner.doctorId(), callerStaffId, callerCanApprove, "record a warning decision on this prescription");
+        allergyRepo.lockRegister(tenantId, owner.patientId());
+        PrescriptionRow row = repo.lockByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
+        if ("signed".equals(row.status())) {
+            throw new ApiException(HttpStatus.CONFLICT, "prescription-signed", "Prescription already signed",
+                    "This prescription is signed and can no longer be edited.");
+        }
+        SafetyDictionary dict = dictionaryFor(tenantId);
+        PrescriptionResponse current = toResponse(tenantId, row, dict);
+        PrescriptionItemResponse item = current.items().stream().filter(i -> itemId.equals(i.id())).findFirst()
+                .orElseThrow(ApiException::notFound);
+        RxWarningResponse w = item.warnings().stream().filter(x -> x.warningKey().equals(warningKey)).findFirst()
+                .orElseThrow(() -> ApiException.notFound("No such warning on this line."));
+        if (w.reasonOptions().stream().noneMatch(o -> o.code().equals(reasonCode))) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "REASON_NOT_ALLOWED", "Reason not allowed",
+                    "'" + reasonCode + "' is not an accepted reason for this warning.");
+        }
+        String cleanNote = note == null || note.isBlank() ? null : note.trim();
+        if (w.decision() != null && reasonCode.equals(w.decision().reasonCode()) && Objects.equals(cleanNote, w.decision().note())) {
+            return Map.of("warningKey", warningKey, "resolved", true);
+        }
+        ActorDirectory.Actor actor = actors.findActor(tenantId, callerStaffId).orElseThrow(ApiException::notFound);
+        PrescriptionItemRow stored = repo.findItems(tenantId, row.id()).stream().filter(i -> itemId.equals(i.id())).findFirst()
+                .orElseThrow(ApiException::notFound);
+        StoredDecision fresh = new StoredDecision(w.kind(), reasonCode, cleanNote, w.matched(), w.severity(), callerStaffId.toString(),
+                actor.name(), clock.now().toString(), w.tier(), ruleId(w.kind(), w.severity(), w.matched()),
+                current.interactionKb(), dict.label());
+        List<StoredDecision> decisions = new ArrayList<>(parseDecisions(stored.overridesJson()).stream()
+                .filter(d -> !(d.kind().equals(w.kind()) && RxSafetyService.sameMatch(d.matched(), w.matched()))).toList());
+        decisions.add(fresh);
+        repo.updateOverrides(tenantId, itemId, toJson(decisions), allergyLabel(decisions));
+        auditDecision(tenantId, callerStaffId, actor, ipAddress, row.id(), stored.drugName(), stored.dosage(), stored.frequency(), stored.duration(), fresh);
+        PrescriptionRepository.AlertShown alert = alertOf(stored.drugName(), w.kind(), w.severity(), w.matched(), w.tier());
+        repo.recordAlertDecision(tenantId, row.id(), itemId, alert, reasonCode, callerStaffId, fresh.kbVersion(), dict.label());
+        publishAlert(tenantId, row.id(), alert.ruleId(), alert.tier(), "overridden", reasonCode);
+        return Map.of("warningKey", warningKey, "resolved", true);
+    }
+
+    /** CLN-033: GET /v1/clinical/alert-tiers for the clinic's region. */
+    @Transactional
+    public Map<String, Object> alertTiers(UUID tenantId) {
+        tenantContext.set(tenantId);
+        return alertTiers.effective(dictionaryFor(tenantId).region());
+    }
+
+    // ── CLN-033: rx_alert_events ─────────────────────────────────────────
+
+    /** Rule id of a warning: kind and severity, or the pair for an interaction or duplicate (the knowledge base's own names,
+     * so it carries nothing of the patient; an allergen or a drug-master match would). Safe for the event schema's pattern. */
+    static String ruleId(String kind, String severity, String matched) {
+        String tail = RxInteractionRules.isInteractionKind(kind) && matched != null
+                ? matched.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9 +/_.,()-]", "_") : severity;
+        return kind + ":" + (tail.length() > 160 ? tail.substring(0, 160) : tail);
+    }
+
+    /** The key of a warning on its line, shown to the client and used by the decision endpoint. */
+    static String warningKey(String kind, String matched) {
+        return kind + ":" + (matched == null ? "" : matched.trim().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    private static PrescriptionRepository.AlertShown alertOf(String drugName, String kind, String severity, String matched, String tier) {
+        return new PrescriptionRepository.AlertShown(drugName.trim().toLowerCase(java.util.Locale.ROOT), warningKey(kind, matched),
+                ruleId(kind, severity, matched), kind, severity, tier);
+    }
+
+    /** Opens a row for every warning of the saved prescription and closes the rows of warnings that are gone. */
+    private void syncAlerts(UUID tenantId, PrescriptionResponse saved, String dictionaryVersion, UUID by) {
+        List<PrescriptionRepository.AlertShown> shown = saved.items().stream().flatMap(i -> i.warnings().stream()
+                .map(w -> alertOf(i.drugName(), w.kind(), w.severity(), w.matched(), w.tier()))).toList();
+        repo.openAlerts(tenantId, saved.id(), shown, saved.interactionKb(), dictionaryVersion);
+        String[] live = shown.stream().map(a -> a.lineKey() + (char) 31 + a.warningKey()).toArray(String[]::new);
+        String[] lines = saved.items().stream().map(i -> i.drugName().trim().toLowerCase(java.util.Locale.ROOT)).toArray(String[]::new);
+        repo.closeGoneAlerts(tenantId, saved.id(), live, lines, by)
+                .forEach(c -> publishAlert(tenantId, saved.id(), c.ruleId(), c.tier(), c.decision(), null));
+    }
+
+    private void publishAlert(UUID tenantId, UUID prescriptionId, String ruleId, String tier, String decision, String reasonCode) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("ruleId", ruleId);
+        data.put("tier", tier);
+        data.put("decision", decision);
+        if (reasonCode != null) {
+            data.put("reasonCode", reasonCode);
+        }
+        eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.RX_ALERT_DECIDED, prescriptionId, data);
     }
 
     /** NB-114 / DOC-035: a doctor's saved combo of drugs. scope "mine" (default) is private, "shared" is visible to the
@@ -548,6 +663,9 @@ public class PrescriptionService {
             // Cannot happen while we hold the row lock on a draft; never write a "signed" audit row for a no-op.
             return toResponse(tenantId, repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound));
         }
+        syncAlerts(tenantId, current, dict.label(), callerStaffId);
+        repo.ignoreAdvisories(tenantId, row.id(), callerStaffId)
+                .forEach(c -> publishAlert(tenantId, row.id(), c.ruleId(), c.tier(), c.decision(), null));
         ActorDirectory.Actor actor = actors.findActor(tenantId, callerStaffId).orElseThrow(ApiException::notFound);
         List<Map<String, Object>> finalItems = current.items().stream().map(i -> {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -624,6 +742,8 @@ public class PrescriptionService {
         boolean signed = "signed".equals(p.status());
         RxValidityRules.RuleSet rules = signed ? null : validity.effective(dict.region(), dict.version());
         List<PrescriptionWarningResponse> flat = new ArrayList<>();
+        // CLN-033: a signed prescription keeps the built-in rules (its stored decisions say which tier they were made under)
+        AlertTierService.Tiers tiers = signed ? AlertTierService.Tiers.BASELINE : alertTiers.forRegion(dict.region());
         List<PrescriptionItemRow> rows = repo.findItems(tenantId, p.id());
         // CLN-032: a signed prescription is checked as of its signing day against what was signed before it.
         RxInteractionChecker.Result cross = interactions.check(tenantId, p.patientId(), p.id(), rows.stream()
@@ -641,7 +761,7 @@ public class PrescriptionService {
                     DrugCoding.Codes codes = coding.codes(i.drugId()).orElse(null);
                     List<RxSafetyService.Finding> findings = new ArrayList<>(safety.checkLine(i.drugName(), i.brandName(), codes, allergies, profile, dict, today));
                     findings.addAll(cross.findings().get(lineIndex));
-                    for (RxSafetyService.Finding d : findings) {
+                    for (RxSafetyService.Finding d : findings.stream().map(tiers::apply).toList()) {
                         StoredDecision held = !d.requiresDecision() ? null : stored.stream()
                                 .filter(s -> s.kind().equals(d.kind()) && RxSafetyService.sameMatch(s.matched(), d.matched())
                                         && RxSafetyChecks.reasonLabel(d.kind(), s.reasonCode()) != null)
@@ -655,7 +775,8 @@ public class PrescriptionService {
                                 d.requiresDecision() ? RxSafetyChecks.reasonOptions(d.kind()) : List.<RxReasonOption>of(), held == null ? null : view(held),
                                 x == null ? null : x.otherLineRef(), x == null ? null : x.otherDrug(), x == null ? null : x.otherFrom(),
                                 x == null ? null : x.mechanism(), x == null ? null : x.management(), x == null ? null : x.source(),
-                                x == null ? null : x.sourceRef(), x == null ? null : x.totalDailyDose()));
+                                x == null ? null : x.sourceRef(), x == null ? null : x.totalDailyDose(),
+                                held != null && held.tier() != null ? held.tier() : d.tier(), warningKey(d.kind(), d.matched())));
                         switch (d.kind()) {
                             case RxSafetyChecks.KIND_ALLERGY -> allergyWarning = d.message();
                             case RxSafetyChecks.KIND_PREGNANCY -> pregnancyWarning = d.message();
@@ -763,7 +884,9 @@ public class PrescriptionService {
 
     /** Decision as stored in prescription_items.overrides (by/at are stamped by the server, never by the client). */
     record StoredDecision(String kind, String reasonCode, String note, String matched, String severity, String by,
-                           String byName, String at) {
+                           String byName, String at,
+                           // CLN-033: what the decision was made under; null on a decision stored before it
+                           String tier, String ruleId, String kbVersion, String dictionaryVersion) {
     }
 
     private static final TypeReference<List<StoredDecision>> DECISIONS = new TypeReference<>() {
@@ -821,12 +944,14 @@ public class PrescriptionService {
     }
 
     private void auditDecision(UUID tenantId, UUID staffId, ActorDirectory.Actor actor, String ip, UUID prescriptionId,
-                               PrescriptionItemRequest item, StoredDecision d, String phase) {
+                               String drugName, String dosage, String frequency, String duration, StoredDecision d) {
         Map<String, Object> after = new LinkedHashMap<>();
-        after.put("drugName", item.drugName());
-        after.put("dosage", item.dosage());
-        after.put("frequency", item.frequency());
-        after.put("duration", item.duration());
+        after.put("drugName", drugName);
+        after.put("dosage", dosage);
+        after.put("frequency", frequency);
+        after.put("duration", duration);
+        after.put("tier", d.tier());
+        after.put("ruleId", d.ruleId());
         after.put("warningKind", d.kind());
         after.put("matched", d.matched());
         after.put("severity", d.severity());
