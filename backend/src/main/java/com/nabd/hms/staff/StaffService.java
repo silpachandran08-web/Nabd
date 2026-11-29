@@ -55,11 +55,14 @@ public class StaffService {
     private final Clock clock;
     private final com.nabd.hms.common.ClinicClock clinicClock;
     private final com.nabd.hms.organization.api.Entitlements entitlements;
+    private final com.nabd.hms.shared.integration.ControlPlaneLink controlPlane;
 
     StaffService(StaffRepository staffRepo, RoleRepository roleRepo, TenantContext tenantContext,
                  PasswordEncoder pinEncoder, StepUpVerifier stepUpVerifier, AuditService auditService,
                  GrantAuthority grantAuthority, EventPublisher eventPublisher, Clock clock,
-                 com.nabd.hms.common.ClinicClock clinicClock, com.nabd.hms.organization.api.Entitlements entitlements) {
+                 com.nabd.hms.common.ClinicClock clinicClock, com.nabd.hms.organization.api.Entitlements entitlements,
+                 com.nabd.hms.shared.integration.ControlPlaneLink controlPlane) {
+        this.controlPlane = controlPlane;
         this.entitlements = entitlements;
         this.clock = clock;
         this.clinicClock = clinicClock;
@@ -122,6 +125,10 @@ public class StaffService {
         } catch (DataIntegrityViolationException e) {
             throw staffConflict(e);
         }
+
+        String region = java.util.Objects.requireNonNullElse(clinicClock.region(tenantId), "IN");
+        controlPlane.registerLoginRoute(req.email(), region); // PLT-063: global sign-in finds this person's region; runs after commit
+        controlPlane.registerLoginRoute(mobile, region);
 
         StaffRow row = staffRepo.findById(tenantId, id).orElseThrow();
         log.info("staff {} invited by {} (tenant {}, role {})", id, invitedBy, tenantId, req.roleId());

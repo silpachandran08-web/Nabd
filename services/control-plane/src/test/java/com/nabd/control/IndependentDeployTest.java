@@ -40,12 +40,17 @@ class IndependentDeployTest {
         }
     }
 
-    /** NFR "Core unaffected by a Control Plane outage", the phase 1 part: Core has no address of this service to call. */
+    /**
+     * NFR "Core unaffected by a Control Plane outage", the phase 1 part: Core has no address of this service to call.
+     * PLT-063 adds the one optional link (login routes, fleet view): its address and token may appear only as blank-default
+     * environment placeholders, never as a configured value, and Core runs unchanged with them empty.
+     */
     @Test
     void coreHasNoConfiguredWayToCallTheControlPlane() throws IOException {
         try (Stream<Path> files = Files.walk(ROOT.resolve("backend/src/main/resources"))) {
             for (Path f : files.filter(p -> p.getFileName().toString().matches("application.*\\.(yml|yaml|properties)")).toList()) {
-                assertFalse(Files.readString(f).toUpperCase().matches("(?s).*CONTROL[-_.]?PLANE[-_.]?(URL|HOST|TOKEN).*"), f + " configures a call to the Control Plane");
+                String yml = Files.readString(f).replace("${CONTROL_PLANE_URL:}", "").replace("${CONTROL_PLANE_TOKEN:}", "");
+                assertFalse(yml.toUpperCase().matches("(?s).*CONTROL[-_.]?PLANE[-_.]?(URL|HOST|TOKEN).*"), f + " configures a call to the Control Plane");
             }
         }
     }

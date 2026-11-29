@@ -43,6 +43,19 @@ public final class InternalCaller {
         return id;
     }
 
+    /** PLT-063: the scope of the Control Plane's token that lets it read this cell's regional aggregate. */
+    public static final String OPS_SCOPE = "ops:read";
+
+    /** @throws ApiException 403 unless the caller is a service whose token carries the ops:read scope. */
+    public static ServiceIdentity opsReader() {
+        ServiceIdentity id = current();
+        List<String> scopes = ((Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getClaimAsStringList("scp");
+        if (scopes == null || !scopes.contains(OPS_SCOPE)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Forbidden", "This service identity may not read the regional summary.");
+        }
+        return id;
+    }
+
     public static ServiceIdentity from(Jwt jwt) {
         List<String> raw = jwt.getClaimAsStringList("tenants");
         Set<UUID> tenants = raw == null ? Set.of() : raw.stream().map(InternalCaller::uuidOrNull).filter(java.util.Objects::nonNull).collect(Collectors.toUnmodifiableSet());

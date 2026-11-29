@@ -49,11 +49,18 @@ public class ProvisioningSaga {
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     private final CellClient cells;
+    /** PLT-063: absent in unit tests that build the saga by hand; the owner's login route is recorded once the clinic is live. */
+    private com.nabd.control.router.LoginRouter loginRouter;
 
     public ProvisioningSaga(JdbcTemplate jdbc, ObjectMapper json, CellClient cells) {
         this.jdbc = jdbc;
         this.json = json;
         this.cells = cells;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setLoginRouter(com.nabd.control.router.LoginRouter loginRouter) {
+        this.loginRouter = loginRouter;
     }
 
     // ---- API ----
@@ -197,7 +204,17 @@ public class ProvisioningSaga {
                 }
                 jdbc.update("UPDATE master.provisioning_jobs SET created_tenant_id = ? WHERE id = ?", created, j.id);
             }
-            default -> withRetry(() -> cells.step(j.cell, key(j, step, state), j.plannedTenantId, step));
+            default -> {
+                withRetry(() -> cells.step(j.cell, key(j, step, state), j.plannedTenantId, step));
+                if (step.equals("go_live") && loginRouter != null) {
+                    try { // a route that cannot be written must not undo a live clinic: the owner can still sign in on the cell's own host
+                        loginRouter.register(j.ownerEmail, j.region);
+                        loginRouter.register(j.ownerMobile, j.region);
+                    } catch (RuntimeException e) {
+                        // nothing to record: the message could carry the identifier
+                    }
+                }
+            }
         }
     }
 

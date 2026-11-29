@@ -34,3 +34,8 @@ control-plane:
   # cells.urls.in: ${CONTROL_CELL_IN_URL:} is bound from the environment in the deployment, not here.
   cells:
     token: ${CONTROL_CELL_TOKEN:}
+# PLT-063: the global login router. peppers.<REGION>, hosts.<REGION> and the internal token are bound from the environment in the deployment.
+login-router:
+  internal-token: ${LOGIN_ROUTER_INTERNAL_TOKEN:}
+  resolve-per-minute: ${LOGIN_ROUTER_RESOLVE_PER_MINUTE:30}
+  allowed-origins: ${LOGIN_ROUTER_ALLOWED_ORIGINS:}

@@ -194,3 +194,12 @@
 .branchDot4 { background: var(--nb-chart-4); }
 .branchDot5 { background: var(--nb-chart-5); }
 .branchDot6 { background: var(--nb-chart-6); }
+
+/* PLT-063: the country choices of the global sign-in */
+.regionList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
