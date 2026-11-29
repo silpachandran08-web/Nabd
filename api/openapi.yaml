@@ -4385,6 +4385,42 @@ paths:
         "403": { description: "Forbidden (problem+json). not-prescriber, not-licensed-clinician, licence-expired or break-glass-cannot-sign, see summary", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "409": { description: Conflict (problem+json), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
+  /clinical/prescriptions/{queueEntryId}/items/{itemId}/decisions:
+    post:
+      tags: [Clinical]
+      summary: "CLN-033. Record the reason for one warning of one line (the same licence rule, stored form and audit as a decision in the PATCH, which stays for one release). Only the visit's doctor or a clinical:approve holder (403 not-prescriber, then the CLN-005 licence rule). 422 REASON_NOT_ALLOWED when the reason is not on the warning's reasonOptions (an advisory warning takes none). Stores rule id, tier, knowledge-base and dictionary version, reason code and clinician, writes an rx_alert_events row and publishes clinical.rx_alert.decided.v1. Repeating the same decision changes nothing. 409 prescription-signed once signed."
+      x-required-permission: clinical:edit
+      x-permission-check: "visit doctor or clinical:approve, plus CLN-005 licence (see summary)"
+      parameters:
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+        - { name: queueEntryId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: itemId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [warningKey, reasonCode]
+              properties:
+                warningKey: { type: string, maxLength: 200 }
+                reasonCode: { type: string, maxLength: 60 }
+                note: { type: [string, "null"], maxLength: 500 }
+      responses:
+        "200": { description: Recorded, content: { application/json: { schema: { type: object, required: [warningKey, resolved], properties: { warningKey: { type: string }, resolved: { type: boolean } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: "Forbidden (problem+json). not-prescriber, not-licensed-clinician or licence-expired", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "prescription-signed (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "REASON_NOT_ALLOWED (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /clinical/alert-tiers:
+    get:
+      tags: [Clinical]
+      summary: "CLN-033. The alert tiers in effect for the caller's tenant region (the active version; version 0 = none, every answer is today's built-in rule) and the reason list per kind. Reference data, no PHI."
+      x-required-permission: clinical:view
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AlertTiers" } } } }
+
   /clinical/safety-dictionary:
     get:
       tags: [Clinical]
@@ -7424,6 +7460,8 @@ components:
         matched: { type: [string, "null"] }
         requiresDecision: { type: boolean }
         resolved: { type: boolean }
+        tier: { type: [string, "null"], enum: [interruptive, required_decision, advisory, null], description: "CLN-033. How the warning is presented: interruptive = modal, required_decision = inline chip that blocks signing until a reason, advisory = inline, no reason. From the region's active alert tier version; never lower than today's gate." }
+        warningKey: { type: [string, "null"], description: "CLN-033. The key of this warning on its line; send it to POST .../items/{itemId}/decisions." }
         reasonOptions:
           type: array
           items: { type: object, properties: { code: { type: string }, label: { type: string } } }
@@ -7437,6 +7475,17 @@ components:
             by: { type: string, format: uuid }
             byName: { type: [string, "null"] }
             at: { type: string, format: date-time }
+    AlertTiers:
+      type: object
+      required: [version, tiers, reasons]
+      properties:
+        version: { type: integer }
+        tiers:
+          type: array
+          items: { type: object, required: [kind, severity, tier], properties: { kind: { type: string }, severity: { type: string }, tier: { type: string, enum: [interruptive, required_decision, advisory] } } }
+        reasons:
+          type: object
+          additionalProperties: { type: array, items: { type: object, properties: { code: { type: string }, label: { type: string } } } }
     PrescriptionWarning:
       type: object
       required: [itemIndex, kind, severity, message]

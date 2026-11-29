@@ -13,13 +13,19 @@ import static com.nabd.hms.clinical.AllergyModels.AllergyRow;
  */
 public interface RxSafetyService {
 
-    /** One finding on a line. requiresDecision = signing is blocked until a named reason is recorded. */
+    /** One finding on a line. requiresDecision = signing is blocked until a named reason is recorded. tier (CLN-033) is
+     * null as the checks return a finding (requiresDecision is then the built-in rule) and set by AlertTierService.apply. */
     record Finding(String kind, String severity, String message, String matched, boolean requiresDecision,
-                   RxInteractionRules.Detail interaction) {
+                   RxInteractionRules.Detail interaction, String tier) {
 
         /** Allergy, pregnancy and controlled findings: no other medicine involved. */
         Finding(String kind, String severity, String message, String matched, boolean requiresDecision) {
-            this(kind, severity, message, matched, requiresDecision, null);
+            this(kind, severity, message, matched, requiresDecision, null, null);
+        }
+
+        Finding(String kind, String severity, String message, String matched, boolean requiresDecision,
+                RxInteractionRules.Detail interaction) {
+            this(kind, severity, message, matched, requiresDecision, interaction, null);
         }
     }
 

@@ -78,7 +78,7 @@ test("a decision on an interaction or duplicate names its warning; allergy, preg
   assert.equal(decisionMatch(warning()), "alpha + beta");
   assert.equal(decisionMatch(warning({ kind: "duplicate", matched: "same class: T" })), "same class: T");
   assert.equal(decisionMatch(allergy), undefined);
-  assert.match(src("components/consult/rx/useRxSigning.ts"), /matched: decisionMatch\(override\.warning\)/);
+  assert.match(src("components/consult/rx/useRxSigning.ts"), /matched: decisionMatch\(warning\)/);
   assert.match(src("components/consult/rx/useRxPad.ts"), /matched: overrides\.matched/);
 });
 

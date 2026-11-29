@@ -21,6 +21,8 @@ export type RxWarning = {
   // (otherLineRef = 0-based line of this prescription, null for an active medicine), why, what to do, "<KB> <month>".
   otherLineRef?: number | null; otherDrug?: string | null; otherFrom?: "draft" | "rx" | "reported" | null;
   mechanism?: string | null; management?: string | null; source?: string | null; sourceRef?: string | null; totalDailyDose?: string | null;
+  // CLN-033: how it is presented (the region's alert tier) and the key the decision endpoint takes; absent on an older server
+  tier?: "interruptive" | "required_decision" | "advisory" | null; warningKey?: string | null;
 };
 export type RxDecisionInput = { kind: string; reasonCode: string; note?: string; matched?: string };
 export type PrescriptionItem = {

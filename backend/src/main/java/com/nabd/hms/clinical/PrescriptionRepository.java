@@ -115,6 +115,67 @@ class PrescriptionRepository {
                 validityDays, refillsAllowed, tenantId, itemId);
     }
 
+    /** CLN-033: replaces the stored decisions of one line (the decision endpoint; a save re-inserts whole lines instead). */
+    int updateOverrides(UUID tenantId, UUID itemId, String overridesJson, String allergyOverrideReason) {
+        return jdbc.update("UPDATE prescription_items SET overrides = ?::jsonb, allergy_override_reason = ? WHERE tenant_id = ? AND id = ?",
+                overridesJson, allergyOverrideReason, tenantId, itemId);
+    }
+
+    // ── CLN-033: rx_alert_events (one row per warning shown on a line; see V3880) ──
+
+    /** A warning on a line as the prescriber sees it; lineKey and warningKey are the row's identity. */
+    record AlertShown(String lineKey, String warningKey, String ruleId, String kind, String severity, String tier) {
+    }
+
+    /** A row that was just closed: what the CLN-033 event carries. */
+    record AlertClosed(String ruleId, String tier, String decision, String reasonCode) {
+    }
+
+    /** Opens a row per warning not seen before; a row closed by a change or removal reopens when the warning is back.
+     * The tier follows the current version; an overridden or ignored row is left as it is. */
+    void openAlerts(UUID tenantId, UUID prescriptionId, List<AlertShown> shown, String kbVersion, String dictionaryVersion) {
+        jdbc.batchUpdate("INSERT INTO rx_alert_events (tenant_id, prescription_id, line_key, warning_key, rule_id, kind, severity, tier, "
+                        + "kb_version, dictionary_version) VALUES (?,?,?,?,?,?,?,?,?,?) "
+                        + "ON CONFLICT (tenant_id, prescription_id, line_key, warning_key) DO UPDATE SET tier = EXCLUDED.tier, "
+                        + "shown_at = now(), decision = NULL, reason_code = NULL, decided_by = NULL, decided_at = NULL, "
+                        + "kb_version = EXCLUDED.kb_version, dictionary_version = EXCLUDED.dictionary_version "
+                        + "WHERE rx_alert_events.decision IN ('line_removed', 'line_changed')",
+                shown.stream().map(a -> new Object[]{tenantId, prescriptionId, a.lineKey(), a.warningKey(), a.ruleId(), a.kind(),
+                        a.severity(), a.tier(), kbVersion, dictionaryVersion}).toList());
+    }
+
+    /** The doctor's decision (overridden), whether or not the row was opened first. */
+    void recordAlertDecision(UUID tenantId, UUID prescriptionId, UUID itemId, AlertShown a, String reasonCode, UUID by,
+                             String kbVersion, String dictionaryVersion) {
+        jdbc.update("INSERT INTO rx_alert_events (tenant_id, prescription_id, item_id, line_key, warning_key, rule_id, kind, severity, tier, "
+                        + "decision, reason_code, decided_by, decided_at, kb_version, dictionary_version) "
+                        + "VALUES (?,?,?,?,?,?,?,?,?,'overridden',?,?,now(),?,?) "
+                        + "ON CONFLICT (tenant_id, prescription_id, line_key, warning_key) DO UPDATE SET item_id = EXCLUDED.item_id, "
+                        + "tier = EXCLUDED.tier, decision = 'overridden', reason_code = EXCLUDED.reason_code, decided_by = EXCLUDED.decided_by, "
+                        + "decided_at = now(), kb_version = EXCLUDED.kb_version, dictionary_version = EXCLUDED.dictionary_version",
+                tenantId, prescriptionId, itemId, a.lineKey(), a.warningKey(), a.ruleId(), a.kind(), a.severity(), a.tier(),
+                reasonCode, by, kbVersion, dictionaryVersion);
+    }
+
+    /** Closes the rows whose warning is gone from the saved prescription: line_changed when its line is still there,
+     * line_removed when not (an overridden row whose decision was withdrawn closes the same way). live = "line_key US warning_key". */
+    List<AlertClosed> closeGoneAlerts(UUID tenantId, UUID prescriptionId, String[] liveKeys, String[] liveLines, UUID by) {
+        return jdbc.query("UPDATE rx_alert_events SET decision = CASE WHEN line_key = ANY(?::text[]) THEN 'line_changed' ELSE 'line_removed' END, "
+                        + "reason_code = NULL, decided_by = ?, decided_at = now() WHERE tenant_id = ? AND prescription_id = ? "
+                        + "AND (decision IS NULL OR decision = 'overridden') "
+                        + "AND NOT ((line_key || chr(31) || warning_key) = ANY(?::text[])) RETURNING rule_id, tier, decision, reason_code",
+                (rs, i) -> new AlertClosed(rs.getString("rule_id"), rs.getString("tier"), rs.getString("decision"), rs.getString("reason_code")),
+                liveLines, by, tenantId, prescriptionId, liveKeys);
+    }
+
+    /** At signing: an advisory warning still open was shown and signed past. */
+    List<AlertClosed> ignoreAdvisories(UUID tenantId, UUID prescriptionId, UUID by) {
+        return jdbc.query("UPDATE rx_alert_events SET decision = 'ignored_advisory', decided_by = ?, decided_at = now() "
+                        + "WHERE tenant_id = ? AND prescription_id = ? AND decision IS NULL AND tier = 'advisory' RETURNING rule_id, tier, decision, reason_code",
+                (rs, i) -> new AlertClosed(rs.getString("rule_id"), rs.getString("tier"), rs.getString("decision"), rs.getString("reason_code")),
+                by, tenantId, prescriptionId);
+    }
+
     /** Returns affected rows (0 = it was not a draft); the caller audits only when a row actually changed.
      * DOC-R3: the allergy snapshot is written in the same UPDATE as the status flip. V51's trigger refuses any later
      * UPDATE of a signed row, so this is the only moment it can be written. */

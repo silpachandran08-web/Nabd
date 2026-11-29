@@ -7,6 +7,7 @@ import { formatClinicDate, formatClinicTime } from "../../lib/clinicTime";
 import { useClinicTimeZone } from "../../lib/useClinicTimeZone";
 import { WARNING_TITLE_ID } from "./RxWarnings";
 import { interactionCards, lineNotChecked } from "./rx/interactionWarnings";
+import ReasonChips from "./rx/ReasonChips";
 import type { PrescriptionItem, RxWarning } from "./shared";
 import s from "./consultParts.module.css";
 import x from "./RxInteractionWarnings.module.css";
@@ -20,11 +21,13 @@ const KIND_ICON = { ddi: "bolt", duplicate: "plusSquare" } as const;
  * and minor ones are advisory. Everything shown is the server's answer. There is deliberately NO "no interactions" state:
  * with no knowledge base this renders nothing, and a free-text line that could not be checked says so. */
 export default function RxInteractionWarnings({
-  item, locked, onOverride, onChangeMedicine, onRemove,
+  item, locked, onOverride, onChangeMedicine, onRemove, onPick, busy = false,
 }: {
   item: PrescriptionItem; locked: boolean;
   /** Absent for someone who may not record a decision: the button is then not rendered. */
   onOverride?: (w: RxWarning) => void; onChangeMedicine: () => void; onRemove?: () => void;
+  /** CLN-033: the one-tap reasons; absent for someone who may not decide. */
+  onPick?: (w: RxWarning, reasonCode: string) => void; busy?: boolean;
 }) {
   const t = useTranslations("consult.rxInteractions");
   const tw = useTranslations("consult.rxWarnings");
@@ -60,6 +63,7 @@ export default function RxInteractionWarnings({
               </span>
             )}
             {open && !locked && onOverride && <span className={s.muted}>{tw("anOverrideLogsTheWarning")}</span>}
+            {open && !locked && onPick && <ReasonChips warning={w} busy={busy} onPick={(code) => onPick(w, code)} />}
             {open && !locked && (
               <span className={s.row}>
                 <button type="button" className={s.btn} onClick={onChangeMedicine}>{tw("changeMedicine")}</button>

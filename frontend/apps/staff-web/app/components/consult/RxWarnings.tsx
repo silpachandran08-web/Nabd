@@ -7,6 +7,7 @@ import Icon from "../ui/Icon";
 import StatusPill from "../ui/StatusPill";
 import { rxItemLine, type PrescriptionItem, type RxWarning } from "./shared";
 import { genericWarnings } from "./rx/interactionWarnings";
+import ReasonChips from "./rx/ReasonChips";
 import s from "./consultParts.module.css";
 
 /** Glossary ids (packages/i18n/glossary): the warning title is a clinical term, so every screen shows the same reviewed wording. */
@@ -30,13 +31,15 @@ const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-GB",
  * A recorded decision is shown with its reason, who and when. Advisory warnings (moderate/mild allergy)
  * stay visible but do not block. Nothing here clears a warning: only the server's answer does. */
 export default function RxWarnings({
-  item, locked, onOverride, onChangeMedicine, onRemove, source,
+  item, locked, onOverride, onChangeMedicine, onRemove, onPick, busy = false, source,
 }: {
   item: PrescriptionItem; locked: boolean;
   /** CLN-004: "Source: Nabd CSO dictionary IN v1"; undefined while loading, null when unavailable. */
   source?: string | null;
   /** Absent for someone who may not record a decision (not the visit's doctor, no clinical:approve): the button is then not rendered. */
   onOverride?: (w: RxWarning) => void; onChangeMedicine: () => void; onRemove?: () => void;
+  /** CLN-033: the one-tap reasons; absent for someone who may not decide. */
+  onPick?: (w: RxWarning, reasonCode: string) => void; busy?: boolean;
 }) {
   const t = useTranslations("consult.rxWarnings");
   const g = useTranslations("glossary");
@@ -61,6 +64,7 @@ export default function RxWarnings({
                 </span>
               )}
               {open && !locked && onOverride && <span className={s.muted}>{t("anOverrideLogsTheWarning")}</span>}
+              {open && !locked && onPick && <ReasonChips warning={w} busy={busy} onPick={(code) => onPick(w, code)} />}
               {open && !locked && (
                 <span className={s.row}>
                   <button type="button" className={s.btn} onClick={onChangeMedicine}>{t("changeMedicine")}</button>

@@ -17,6 +17,7 @@ public enum DomainEventType {
     DOCTOR_DELAY_CHANGED("scheduling.doctor_delay.changed.v1", "core/scheduling"),
     DOCTOR_STATUS_CHANGED("scheduling.doctor_status.changed.v1", "core/scheduling"),
     RX_SIGNED("clinical.rx.signed.v1", "core/clinical"),
+    RX_ALERT_DECIDED("clinical.rx_alert.decided.v1", "core/clinical"),
     ALLERGY_CHANGED("clinical.allergy.changed.v1", "core/clinical"),
     INVOICE_PAID("billing.invoice.paid.v1", "core/billing"),
     /** PLT-035: the visit's bill was settled at its terminal billing stop (checkout). Consumer: queue.InvoiceSettledConsumer (visit status). */

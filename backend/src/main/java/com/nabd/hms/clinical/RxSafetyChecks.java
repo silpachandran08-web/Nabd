@@ -39,7 +39,11 @@ final class RxSafetyChecks {
             case RxInteractionRules.KIND_DDI -> List.of(
                     new RxReasonOption("benefit_outweighs_risk", "Clinical benefit outweighs risk"),
                     new RxReasonOption("no_suitable_alternative", "No suitable therapeutic alternative"),
-                    new RxReasonOption("monitoring_arranged", "Patient will be monitored"));
+                    new RxReasonOption("monitoring_arranged", "Patient will be monitored"),
+                    // CLN-033: the codes stay valid for decisions stored before these were added
+                    new RxReasonOption("monitored_combination", "Combination monitored on purpose"),
+                    new RxReasonOption("dose_adjusted", "Dose adjusted for the combination"),
+                    new RxReasonOption("specialist_advice", "Specialist advised the combination"));
             case RxInteractionRules.KIND_DUPLICATE -> List.of(
                     new RxReasonOption("intended_combination", "Intended combination"),
                     new RxReasonOption("continuing_existing", "Continuing or renewing the existing medicine"),

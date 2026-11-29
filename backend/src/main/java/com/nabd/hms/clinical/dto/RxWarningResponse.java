@@ -10,10 +10,12 @@ import java.util.List;
  * (contraindicated and major require a decision). The other medicine is otherDrug, from the draft (otherFrom "draft",
  * otherLineRef = its 0-based position in items) or an active medicine (otherFrom "rx" | "reported", otherLineRef null).
  * mechanism, management and sourceRef are the knowledge base's own text (any may be null); source is "<KB> <month>";
- * totalDailyDose is set on a duplicate ingredient when every strength and pattern is known. All null for other kinds. */
+ * totalDailyDose is set on a duplicate ingredient when every strength and pattern is known. All null for other kinds.
+ * CLN-033: tier is interruptive | required_decision | advisory (requiresDecision is false exactly for advisory); warningKey
+ * names this warning on its line for POST .../items/{itemId}/decisions. */
 public record RxWarningResponse(String kind, String severity, String message, String matched,
                                  boolean requiresDecision, boolean resolved, List<RxReasonOption> reasonOptions,
                                  RxDecisionView decision,
                                  Integer otherLineRef, String otherDrug, String otherFrom, String mechanism, String management,
-                                 String source, String sourceRef, String totalDailyDose) {
+                                 String source, String sourceRef, String totalDailyDose, String tier, String warningKey) {
 }

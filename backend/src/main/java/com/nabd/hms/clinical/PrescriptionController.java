@@ -69,6 +69,25 @@ public class PrescriptionController {
         return service.sign(tenantId, queueEntryId, staffId, canApprove(jwt), RequestMeta.clientIp(http));
     }
 
+    /** CLN-033: the request of a one-warning decision. */
+    @io.swagger.v3.oas.annotations.media.Schema(name = "RxAlertDecisionRequest")
+    public record DecisionRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 200) String warningKey,
+                                  @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 60) String reasonCode,
+                                  @jakarta.validation.constraints.Size(max = 500) String note) {
+    }
+
+    /** CLN-033: one reason on one warning of one line (same licence rule and stored form as a decision in the PATCH, which stays
+     * for one release); 422 REASON_NOT_ALLOWED, 403 NOT_PRESCRIBER; Idempotency-Key makes a retried tap run once. */
+    @com.nabd.hms.shared.Idempotent
+    @PostMapping("/prescriptions/{queueEntryId}/items/{itemId}/decisions")
+    @PreAuthorize("hasAuthority('clinical:edit')")
+    public java.util.Map<String, Object> decide(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @AuthenticationPrincipal Jwt jwt,
+                                                @PathVariable UUID queueEntryId, @PathVariable UUID itemId,
+                                                @Valid @RequestBody DecisionRequest req, HttpServletRequest http) {
+        return service.decide(tenantId, queueEntryId, itemId, staffId, canApprove(jwt), RequestMeta.clientIp(http),
+                req.warningKey(), req.reasonCode(), req.note());
+    }
+
     /** CLN-024: the validity / refill rules by drug class in effect for the clinic's region (reference data, no patient data). */
     @GetMapping("/rx-validity-rules")
     @ClinicalReadScope.NoPatientData
