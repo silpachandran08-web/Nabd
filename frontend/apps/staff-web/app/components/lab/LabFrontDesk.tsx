@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import styles from "../../(clinic)/setup/setup.module.css";
 import lab from "./lab.module.css";
 import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
-import { api, ApiError, errorText, reasonText } from "../../lib/api";
+import { api, ApiError, errorText, intentKeys, reasonText } from "../../lib/api";
 import { getPermissions } from "../../lib/session";
 import type { LabPanel, LabTestPage } from "../../lib/labCatalogue";
 import {
@@ -91,11 +91,15 @@ export default function LabFrontDesk() {
     } catch (e) { setError(errorText(e, t("lookupFailed"))); }
   }
 
+  const keys = useRef(intentKeys()); // one Idempotency-Key per registration: a retry after a timeout re-sends it, so it cannot book twice
+
   async function register() {
     if (stop || busy) return;
     setBusy(true); setError(null);
     try {
-      setPlaced(await api.post<Placed>("/lab/walk-ins", walkInBody(state)));
+      const body = walkInBody(state);
+      setPlaced(await api.post<Placed>("/lab/walk-ins", body, { idempotencyKey: keys.current.get("walkin", body) }));
+      keys.current.done("walkin");
     } catch (e) {
       const dupPatient = e instanceof ApiError && e.status === 409 && /possible-duplicate/.test(String(e.problem?.type ?? ""));
       if (dupPatient) { setAskSamePerson(true); setError(t("duplicatePatient")); }

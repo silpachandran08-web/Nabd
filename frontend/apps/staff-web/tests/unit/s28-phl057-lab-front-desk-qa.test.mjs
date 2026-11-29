@@ -137,6 +137,8 @@ test("rules: age and phone edges, duplicate pairs, and the request body", () => 
 });
 
 // FEF-008: one Idempotency-Key per money/registration intent; a retry re-sends the SAME key (app/lib/idempotency.ts keyFor/keyedPost).
-test("a failed or timed-out Register re-sends the same Idempotency-Key", { skip: "PHL-057-D2 open: LabFrontDesk uses api.post, which mints a fresh Idempotency-Key per call, so a retry after a timeout or a lost response books a second order, invoice and payment. Use keyFor/keyedPost from app/lib/idempotency.ts and dropKey on success" }, () => {
-  assert.match(comp, /keyedPost|keyFor\(/);
+test("a failed or timed-out Register re-sends the same Idempotency-Key", () => {
+  assert.match(comp, /intentKeys\(\)/);
+  assert.match(comp, /idempotencyKey: keys\.current\.get\(/);
+  assert.match(comp, /keys\.current\.done\(/);
 });

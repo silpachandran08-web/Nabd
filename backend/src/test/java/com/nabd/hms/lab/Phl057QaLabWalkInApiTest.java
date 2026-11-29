@@ -505,7 +505,6 @@ class Phl057QaLabWalkInApiTest extends ApiTestBase {
 
     /** The table CHECKs want name_key 2..120 chars and reg_no 2..40; the DTO accepts a one-character name and a one-character regNo. */
     @Test
-    @Disabled("PHL-057-D1 open: a referrer name that strips to under 2 characters ('A', 'Dr A') or a 1-char regNo trips the lab_referring_doctors CHECK and answers 500 instead of 400. Confirmed by a run: 500 unmapped integrity violation")
     void d1_referrerNamesThatFailTheTableChecksAnswer400() {
         Clinic c = clinic();
         String a = test(c, "A1C", 450);

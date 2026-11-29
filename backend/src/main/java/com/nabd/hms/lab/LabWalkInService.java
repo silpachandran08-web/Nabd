@@ -89,6 +89,12 @@ public class LabWalkInService {
         if (ref != null && ref.id() != null) {
             referrerId = referrers.find(tenantId, ref.id()).orElseThrow(() -> ApiException.notFound("Referring doctor not found.")).id();
         } else if (ref != null && ref.name() != null && !ref.name().isBlank()) {
+            String key = LabReferringDoctorRepository.nameKey(ref.name());
+            String reg = LabReferringDoctorRepository.regKey(ref.regNo());
+            if (key.length() < 2 || ref.name().strip().length() > 120 || (reg != null && (reg.length() < 2 || reg.length() > 40))) { // the table CHECKs would be a 500
+                throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
+                        "The referring doctor's name needs at least 2 characters and a registration number 2 to 40.");
+            }
             Match m = referrers.matchOrCreate(tenantId, staffId, ref.name(), ref.regNo());
             referrerId = m.id();
             referrerCreated = m.created();
