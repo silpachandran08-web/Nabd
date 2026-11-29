@@ -16,9 +16,9 @@ class QueuePatientData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        return List.of(Table.of("appointments", "patient_id", "acted_by_patient_id").omit("session_token"),
-                Table.of("queue_entries", "patient_id", "acted_by_patient_id"),
-                Table.of("waitlist_entries"),
-                Table.of("delay_broadcast_recipients").omit("message_ref"));
+        return List.of(Table.of("appointments", "patient_id", "acted_by_patient_id").omit("session_token").retain("clinical"),
+                Table.of("queue_entries", "patient_id", "acted_by_patient_id").retain("clinical"),
+                Table.of("waitlist_entries").delete(),
+                Table.of("delay_broadcast_recipients").omit("message_ref").delete());
     }
 }

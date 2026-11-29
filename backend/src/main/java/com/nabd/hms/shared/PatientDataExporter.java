@@ -18,6 +18,9 @@ public interface PatientDataExporter {
 
     List<Table> tables();
 
+    /** PLT-048: what an erasure does with a table. UNSET is never executed (nothing is deleted by default); Plt048ErasureRegistryTest fails while one is left. */
+    enum Erasure { UNSET, DELETE, RETAIN, DEIDENTIFY }
+
     /**
      * One table. Names are code constants (never request data). {@code patientColumns}: the row is the patient's when any of them
      * holds the patient's id. A child table ({@code parent} set) has no patient column of its own: its rows are exported when
@@ -25,10 +28,11 @@ public interface PatientDataExporter {
      * the table that holds the patient column (for a child: its parent). {@code omit}: columns never exported (secrets, hashes, storage keys); binary
      * columns are always left out. {@code excludedReason} set = declared but not exported.
      */
-    record Table(String name, List<String> patientColumns, String parent, String parentKey, String filter, Set<String> omit, String excludedReason) {
+    record Table(String name, List<String> patientColumns, String parent, String parentKey, String filter, Set<String> omit, String excludedReason,
+                 Erasure erasure, String retentionClass) {
 
         public static Table of(String name, String... patientColumns) {
-            return new Table(name, patientColumns.length == 0 ? List.of("patient_id") : List.of(patientColumns), null, null, null, Set.of(), null);
+            return new Table(name, patientColumns.length == 0 ? List.of("patient_id") : List.of(patientColumns), null, null, null, Set.of(), null, Erasure.UNSET, null);
         }
 
         /** Rows of {@code name} whose {@code parentKey} is the id of an exported row of {@code parent}. */
@@ -36,19 +40,34 @@ public interface PatientDataExporter {
             if (parent.parent() != null || parent.excludedReason() != null) {
                 throw new IllegalArgumentException("the parent of " + name + " must be an exported table with a patient column");
             }
-            return new Table(name, parent.patientColumns(), parent.name(), parentKey, parent.filter(), Set.of(), null);
+            return new Table(name, parent.patientColumns(), parent.name(), parentKey, parent.filter(), Set.of(), null, Erasure.UNSET, null);
         }
 
         public static Table excluded(String name, String reason) {
-            return new Table(name, List.of(), null, null, null, Set.of(), reason);
+            return new Table(name, List.of(), null, null, null, Set.of(), reason, Erasure.UNSET, null);
         }
 
         public Table where(String predicate) {
-            return new Table(name, patientColumns, parent, parentKey, predicate, omit, excludedReason);
+            return new Table(name, patientColumns, parent, parentKey, predicate, omit, excludedReason, erasure, retentionClass);
         }
 
         public Table omit(String... columns) {
-            return new Table(name, patientColumns, parent, parentKey, filter, Set.copyOf(Arrays.asList(columns)), excludedReason);
+            return new Table(name, patientColumns, parent, parentKey, filter, Set.copyOf(Arrays.asList(columns)), excludedReason, erasure, retentionClass);
+        }
+
+        /** PLT-048: erasure deletes this table's rows of the patient (children first). */
+        public Table delete() {
+            return new Table(name, patientColumns, parent, parentKey, filter, omit, excludedReason, Erasure.DELETE, null);
+        }
+
+        /** PLT-048: erasure keeps the rows (restricted) for a legal period; {@code retentionClass} is one of clinical, tax, audit, consent. */
+        public Table retain(String retentionClass) {
+            return new Table(name, patientColumns, parent, parentKey, filter, omit, excludedReason, Erasure.RETAIN, retentionClass);
+        }
+
+        /** PLT-048: the patients table itself: identity columns are removed, the row stays. */
+        public Table deidentify() {
+            return new Table(name, patientColumns, parent, parentKey, filter, omit, excludedReason, Erasure.DEIDENTIFY, null);
         }
 
         public boolean exported() {

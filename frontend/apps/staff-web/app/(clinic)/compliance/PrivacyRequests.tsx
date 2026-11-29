@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, Skeleton } from "../../components/ui/StateViews
 import { api, ApiError } from "../../lib/api";
 import { formatClinicDate } from "../../lib/clinicTime";
 import { useClinicTimeZone } from "../../lib/useClinicTimeZone";
+import ErasureReview from "./ErasureReview";
 import { countdown, FILTERS, loadProblem, queueQuery, type DsrItem, type Filter } from "./privacyRules";
 
 // PLT-047 (prototype 'owner.privacy'). Matches GET /v1/privacy/requests (compliance:view; the page is already gated on it).
@@ -20,6 +21,7 @@ export default function PrivacyRequests() {
   const [items, setItems] = useState<DsrItem[] | null>(null);
   const [next, setNext] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [review, setReview] = useState<DsrItem | null>(null);
   const [now, setNow] = useState(0); // "days left" is judged as of the last load (render must stay pure)
 
   const load = useCallback(async (cursor?: string) => {
@@ -65,12 +67,16 @@ export default function PrivacyRequests() {
                   <div className={styles.muted}>{t(`type.${r.type}`)} · {t(`channel.${r.channel}`)}{r.requesterType === "caregiver" ? ` · ${t("byGuardian")}` : ""}</div>
                   <div className={styles.muted}>{t("received", { date: formatClinicDate(r.receivedAt, undefined, tz) })} · {t("due", { date: formatClinicDate(r.dueAt, undefined, tz) })}</div>
                   {c.key !== "closed" && <div className={styles.muted}>{t(`status.${r.status}`)}{r.reminded ? ` · ${t("reminded")}` : ""}</div>}
+                  {r.type === "erasure" && c.key !== "closed" && (
+                    <div className={styles.actions}><button type="button" className={styles.secondary} onClick={() => setReview(r)}>{t("erasure.review")}</button></div>
+                  )}
                 </article>
               );
             })}
             {next && <button type="button" className={styles.secondary} onClick={() => load(next)}>{t("loadMore")}</button>}
           </>
         )}
+      {review && <ErasureReview item={review} onClose={() => setReview(null)} onChanged={() => void load()} />}
     </section>
   );
 }

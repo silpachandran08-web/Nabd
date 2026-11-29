@@ -108,7 +108,11 @@ public enum DomainEventType {
     /** PLT-047: a data subject request (DSR) was received for export. Subject id, clinics, submission date, deadline, status only. */
     PATIENT_DSR_RECEIVED("patient.dsr.received.v1", "core/patient"),
     /** PLT-047: a patient data export package was built and secured (72h OTP link issued). Package id, link, expiry only. */
-    PATIENT_DSR_EXPORT_READY("patient.dsr.export_ready.v1", "core/patient");
+    PATIENT_DSR_EXPORT_READY("patient.dsr.export_ready.v1", "core/patient"),
+    /** PLT-048: the owner approved an erasure request; it runs at executeAt (at least 48 hours later). Ids and the time only. */
+    PATIENT_ERASURE_SCHEDULED("patient.erasure.scheduled.v1", "core/patient"),
+    /** PLT-048: an erasure finished and every module reported done. Ids and the kinds of data kept (no patient data). */
+    PATIENT_ERASURE_COMPLETED("patient.erasure.completed.v1", "core/patient");
 
     private final String type;
     private final String source;

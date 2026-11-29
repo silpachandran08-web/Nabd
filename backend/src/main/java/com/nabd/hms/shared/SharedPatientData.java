@@ -16,8 +16,8 @@ class SharedPatientData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        return List.of(Table.of("file_objects").omit("storage_key", "quarantine_key"),
+        return List.of(Table.of("file_objects").omit("storage_key", "quarantine_key").retain("clinical"),
                 // the list of who accessed the record (PLT-039): one row per read
-                Table.of("phi_read_log").omit("ip", "session_id", "request_id", "batch_id"));
+                Table.of("phi_read_log").omit("ip", "session_id", "request_id", "batch_id").retain("audit"));
     }
 }

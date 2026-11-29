@@ -16,6 +16,6 @@ class PharmacyPatientData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        return List.of(Table.of("pharmacy_worklist_entries"));
+        return List.of(Table.of("pharmacy_worklist_entries").retain("clinical"));
     }
 }

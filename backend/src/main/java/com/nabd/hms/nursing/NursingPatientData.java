@@ -16,11 +16,11 @@ class NursingPatientData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        Table orders = Table.of("administration_orders");
+        Table orders = Table.of("administration_orders").retain("clinical");
         return List.of(orders,
-                Table.child("administration_records", "order_id", orders),
-                Table.of("procedure_orders"),
-                Table.of("procedure_consents"),
-                Table.of("vaccine_records"));
+                Table.child("administration_records", "order_id", orders).retain("clinical"),
+                Table.of("procedure_orders").retain("clinical"),
+                Table.of("procedure_consents").retain("consent"),
+                Table.of("vaccine_records").retain("clinical"));
     }
 }

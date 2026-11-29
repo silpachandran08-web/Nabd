@@ -20,6 +20,7 @@ tags:
   - name: Auth
   - name: Owners
   - name: Staff
+  - name: Privacy
   - name: Realtime
   - name: Roles
   - name: Tenants
@@ -1022,6 +1023,95 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { description: "Forbidden. owner-only (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
+  /privacy/requests/{id}/approve-erasure:
+    post:
+      tags: [Privacy]
+      summary: Owner approves an erasure request (PLT-048) - schedules it at least 48 hours ahead and tells the patient; nothing is deleted by this call
+      description: >
+        Needs a step-up token whose target is "erasure-approve:" plus the request id; a token is good for one approval.
+        The execution time is stored with a CHECK (approved + 48 h). A worker executes the request after that time, module by module,
+        and the request stays in_progress, with the failing step visible, until every module and the final verification are done.
+        A legal hold answers 409 LEGAL_HOLD (the refusal is audited and the patient is told once).
+      x-required-permission: compliance:approve
+      x-step-up: true
+      parameters:
+        - { $ref: "#/components/parameters/PathId" }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+        - { name: X-Step-Up-Token, in: header, required: false, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { note: { type: string, maxLength: 500 } }
+      responses:
+        "200":
+          description: Scheduled; the patient gets the 48-hour notice (WhatsApp utility template, no PHI)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scheduledFor]
+                properties: { scheduledFor: { type: string, format: date-time } }
+        "403": { description: "step-up-required (missing, wrong target, or already used)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "LEGAL_HOLD (a legal hold stops it) or INVALID_STATE (not an erasure request waiting for approval)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "NO_MOBILE (the notice cannot be sent) or TEMPLATE_NOT_SENDABLE (notice template not approved)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
+  /privacy/requests/{id}/erasure-preview:
+    get:
+      tags: [Privacy]
+      summary: Dry run for an erasure request (PLT-048) - what is deleted, de-identified or retained per data class, and where the saga stands
+      description: Read only. Never deletes. Lists per module and table the action and the number of the patient's rows, the retention periods that apply, and each module step (status, attempts, last error class).
+      x-required-permission: compliance:view
+      parameters: [{ $ref: "#/components/parameters/PathId" }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requestId, status, tables, retention, steps]
+                properties:
+                  requestId: { type: string, format: uuid }
+                  patientId: { type: string, format: uuid }
+                  status: { type: string }
+                  approvedAt: { type: string, format: date-time, nullable: true }
+                  scheduledFor: { type: string, format: date-time, nullable: true }
+                  noticeSentAt: { type: string, format: date-time, nullable: true }
+                  blockedReason: { type: string, nullable: true }
+                  tables:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        module: { type: string }
+                        table: { type: string }
+                        action: { type: string, enum: [delete, retain, deidentify, none] }
+                        dataClass: { type: string, nullable: true, enum: [clinical, tax, audit, consent] }
+                        rows: { type: integer, format: int64 }
+                  retention:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        dataClass: { type: string }
+                        years: { type: integer, nullable: true }
+                        basis: { type: string }
+                  steps:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        module: { type: string }
+                        status: { type: string, enum: [pending, done, failed] }
+                        attempts: { type: integer }
+                        lastError: { type: string, nullable: true }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "INVALID_STATE (not an erasure request)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
   /staff/{id}/suspend:
     post:
       tags: [Staff]

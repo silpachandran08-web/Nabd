@@ -229,7 +229,7 @@ class PatientRepository {
     /** Summary rows joined to their patient, through the same consent and doctor-scope gates as every patient read. */
     private static final String REGISTRY_FROM = """
             FROM patient_registry_summary s JOIN patients ON patients.tenant_id = s.tenant_id AND patients.id = s.patient_id
-            WHERE s.tenant_id = ?
+            WHERE s.tenant_id = ? AND patients.erased_at IS NULL
             """ + CONSENT_GATE + SCOPE_GATE;
 
     /** OPS-008: every filter's count (ignoring q) and matchedTotal (filter + q) in one pass over the tenant's summary rows. */
