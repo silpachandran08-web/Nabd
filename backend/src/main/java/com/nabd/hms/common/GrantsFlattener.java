@@ -29,7 +29,7 @@ public final class GrantsFlattener {
             // catalogue and QC (the lab manager).
             if ("lab".equals(g.module())) {
                 if (g.create()) out.add("lab:order");
-                if (g.edit()) out.addAll(List.of("lab:collect", "lab:result"));
+                if (g.edit()) out.addAll(List.of("lab:collect", "lab:result", "lab:register")); // PHL-057: the front desk walk-in
                 if (g.approve()) out.addAll(List.of("lab:validate", "lab:release"));
                 if (g.delete()) out.addAll(List.of("lab:catalogue", "lab:qc"));
             }

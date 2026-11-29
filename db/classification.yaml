@@ -1357,6 +1357,7 @@ schemas:
       change_seq: operational
       updated_at: operational
       due_at: operational
+      invoice_id: operational  # PHL-057: the walk-in invoice
     lab_panel_tests:
       tenant_id: operational
       panel_id: operational
@@ -1386,6 +1387,14 @@ schemas:
       critical_high: operational
       text_range: operational
       effective_from: operational
+    lab_referring_doctors:
+      id: operational
+      tenant_id: operational
+      name: pii  # a doctor's name, typed at the front desk
+      name_key: pii
+      reg_no: pii
+      created_by: operational
+      created_at: operational
     lab_results:
       id: operational
       tenant_id: operational

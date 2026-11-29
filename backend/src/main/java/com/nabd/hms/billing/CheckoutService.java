@@ -266,8 +266,27 @@ public class CheckoutService {
     @Transactional
     public InvoiceResponse counterSale(UUID tenantId, UUID staffId, boolean canDiscount, String ip, CheckoutRequest req, boolean otcEvent) {
         requireOtcAvailable(tenantId);
-        InvoiceResponse inv = standaloneInvoice(tenantId, staffId, null, req, "OTC", canDiscount, false, ip);
-        // PHL-019: the counter takes the money with the sale (split tender = several rows); all of it or the sale rolls back
+        InvoiceResponse inv = settle(tenantId, staffId, standaloneInvoice(tenantId, staffId, null, req, "OTC", canDiscount, false, ip), req);
+        if (otcEvent) eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.PHARMACY_OTC_SALE_COMPLETED, inv.id(), java.util.Map.of(
+                "invoiceId", inv.id(), "lineCount", inv.lineItems().size(),
+                "totalMinor", Money.of(inv.total(), inv.currency()).amountMinor(), "currency", inv.currency()));
+        return inv;
+    }
+
+    /** PHL-057: a patient-bound invoice with no visit (the lab desk's walk-in); catalogue lines only, payments taken with it. */
+    @Transactional
+    public InvoiceResponse directInvoice(UUID tenantId, UUID staffId, String ip, UUID patientId, CheckoutRequest req) {
+        InvoiceResponse inv = standaloneInvoice(tenantId, staffId, patientId, req, "walk-in", false, false, ip);
+        List<PaymentRequest> pay = req.payments();
+        if (pay != null && pay.size() == 1 && pay.get(0).amount() == null) { // one payment without an amount: the whole bill, tax included
+            PaymentRequest p = pay.get(0);
+            req = new CheckoutRequest(req.lineItems(), req.discount(), req.discounts(), req.buyerGstin(), req.discountApprovalId(), List.of(new PaymentRequest(p.method(), inv.total(), p.reference())));
+        }
+        return settle(tenantId, staffId, inv, req);
+    }
+
+    /** PHL-019: the counter takes the money with the sale (split tender = several rows); all of it or the sale rolls back. */
+    private InvoiceResponse settle(UUID tenantId, UUID staffId, InvoiceResponse inv, CheckoutRequest req) {
         List<PaymentRequest> payments = req.payments() == null ? List.of() : req.payments();
         if (!payments.isEmpty()) {
             BigDecimal tendered = payments.stream().map(PaymentRequest::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -278,9 +297,6 @@ public class CheckoutService {
             }
             for (PaymentRequest p : payments) inv = recordPayment(tenantId, inv.id(), staffId, p, null);
         }
-        if (otcEvent) eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.PHARMACY_OTC_SALE_COMPLETED, inv.id(), java.util.Map.of(
-                "invoiceId", inv.id(), "lineCount", inv.lineItems().size(),
-                "totalMinor", Money.of(inv.total(), inv.currency()).amountMinor(), "currency", inv.currency()));
         return inv;
     }
 

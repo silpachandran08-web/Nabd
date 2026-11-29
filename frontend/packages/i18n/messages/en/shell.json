@@ -196,6 +196,10 @@
       "label": "Worklist",
       "short": "Worklist"
     },
+    "lab-front-desk": {
+      "label": "Front desk",
+      "short": "Front desk"
+    },
     "lab-collect": {
       "label": "Sample collection",
       "short": "Collect"
@@ -1148,6 +1152,84 @@
       "locked": "Validated: it can no longer be changed here.",
       "commentLabel": "Comment for {name}",
       "valueLabel": "Result for {name}"
+    },
+    "frontDesk": {
+      "title": "Front desk",
+      "subtitle": "Register a walk-in, note the referring doctor, pick the tests and take payment. Ctrl+Enter registers.",
+      "noAccess": "You do not have access to the lab front desk.",
+      "loading": "Loading the test list",
+      "loadFailed": "Could not load the test list.",
+      "retry": "Try again",
+      "patient": "Patient",
+      "phone": "Phone number",
+      "phoneHint": "Type the phone and press Enter",
+      "lookup": "Find",
+      "lookupFailed": "Could not look the patient up.",
+      "picked": "{name} ({mrn}), {age} years",
+      "change": "Change",
+      "matches": "Patients with this phone",
+      "match": "{name} ({mrn}), {age} years",
+      "newPatient": "New patient",
+      "noMatch": "No patient has this phone. Enter the details below.",
+      "name": "Name",
+      "age": "Age in years",
+      "sex": "Sex",
+      "choose": "Choose",
+      "sexes": {
+        "female": "Female",
+        "male": "Male",
+        "other": "Other"
+      },
+      "newError": {
+        "name": "Enter the name.",
+        "phone": "Enter a phone number.",
+        "age": "Enter the age in years.",
+        "minor": "Patients under 19 are registered at the patient desk, with the date of birth and a guardian.",
+        "gender": "Choose the sex."
+      },
+      "duplicatePatient": "A patient with this phone and a similar name is already registered. Pick them from the phone matches, or confirm this is another person.",
+      "notSamePerson": "This is another person with the same phone",
+      "referrer": "Referring doctor",
+      "referrerLabel": "Doctor's name",
+      "referrerHint": "Optional. Type the name; pick a suggestion if it appears",
+      "referrerSuggestions": "Doctors already on file",
+      "referrerNote": "A doctor not on file is added when you register.",
+      "tests": "Tests",
+      "find": "Find a test or panel",
+      "findHint": "Name or code; Enter adds the first match",
+      "results": "Matching tests and panels",
+      "panel": "Panel",
+      "noResults": "No test or panel matches.",
+      "noCatalogue": "No tests are priced yet.",
+      "noCatalogueHint": "Add tests in the test catalogue first.",
+      "remove": "Remove {name}",
+      "removeShort": "Remove",
+      "duplicate": "{a} and {b} include the same test. Remove one before billing.",
+      "payment": "Payment",
+      "total": "Total",
+      "totalNote": "Before any tax; the invoice shows the final amount.",
+      "method": "Paid by",
+      "methods": {
+        "upi": "UPI",
+        "cash": "Cash",
+        "card": "Card",
+        "other": "Other"
+      },
+      "payRef": "Payment reference (optional)",
+      "register": "Register and bill",
+      "registering": "Registering",
+      "shortcutHint": "Ctrl+Enter",
+      "blocked": {
+        "patient": "Look up the patient by phone, or enter a new patient.",
+        "newPatient": "Complete the new patient's name, age and sex.",
+        "tests": "Add at least one test.",
+        "duplicate": "Remove the repeated test first."
+      },
+      "registerFailed": "Could not register the walk-in. Nothing was billed.",
+      "done": "Registered and paid. Invoice {invoice}, {total}.",
+      "pending": "Samples to collect: {count}",
+      "toCollection": "Collect samples",
+      "next": "Next walk-in"
     }
   },
   "branch": {

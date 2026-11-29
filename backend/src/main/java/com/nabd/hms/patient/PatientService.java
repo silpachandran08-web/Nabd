@@ -284,6 +284,43 @@ public class PatientService {
         return toResponse(repo.findById(tenantId, id).orElseThrow());
     }
 
+    /** PHL-057: a walk-in at the lab desk is typed with name, phone, age and sex only. One match row of the phone lookup. */
+    public record WalkInMatch(UUID id, String name, String mrn, String gender, int ageYears) {
+    }
+
+    /** PHL-057: active patients on this phone (E.164 for the clinic country), oldest first, at most 5; empty for a phone that is not valid. */
+    @Transactional(readOnly = true)
+    public List<WalkInMatch> walkInMatches(UUID tenantId, String rawPhone) {
+        String phone = PhoneNumbers.e164OrNull(rawPhone, repo.region(tenantId));
+        if (phone == null) return List.of();
+        LocalDate today = clock.today(tenantId);
+        return repo.walkInMatches(tenantId, phone).stream()
+                .map(r -> new WalkInMatch(r.id(), r.name(), r.mrn(), r.gender(), java.time.Period.between(r.dob(), today).getYears())).toList();
+    }
+
+    /**
+     * PHL-057: registers an adult from the lab desk with name, phone, age and sex. The age becomes a year of birth (1 January,
+     * dob_year_only), like a paper card. shortcut: under 19 is refused, a child needs the full date and a guardian at the registration desk.
+     * A likely duplicate (same phone, similar name) answers 409 unless the desk confirmed it is another person.
+     */
+    @Transactional
+    public UUID registerWalkIn(UUID tenantId, UUID staffId, String name, String phone, int ageYears, String gender, boolean confirmedNotDuplicate) {
+        int thisYear = clock.today(tenantId).getYear();
+        if (ageYears < 19 || ageYears > 120) {
+            throw invalidField("ageYears", ageYears < 19 ? "under 19: register at the patient desk with the date of birth and a guardian"
+                    : "must be at most 120");
+        }
+        Object out = register(tenantId, staffId, new PatientWriteRequest(name.strip(), phone, LocalDate.of(thisYear - ageYears, 1, 1), gender,
+                null, null, null, confirmedNotDuplicate, null, false, null, null, null, null));
+        if (!(out instanceof PatientResponse created)) {
+            throw new ApiException(HttpStatus.CONFLICT, "possible-duplicate-patient", "Patient may already exist",
+                    "A patient with this phone and a similar name is already registered. Pick them from the phone matches, or confirm this is another person.");
+        }
+        repo.markYearOnlyDob(tenantId, created.id());
+        audit(tenantId, staffId, "patient.registered_walk_in", created.id(), null, Map.of("source", "lab_walk_in"));
+        return created.id();
+    }
+
     private static final String PAPER_IMPORT = "paper_import";
 
     /**

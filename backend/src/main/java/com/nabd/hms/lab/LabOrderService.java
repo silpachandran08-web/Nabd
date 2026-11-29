@@ -126,33 +126,9 @@ public class LabOrderService {
                     "This visit is already billed and closed, so the tests cannot be added to its bill. Open a new visit to order them.");
         }
 
-        // testId -> the panel it was ordered through (null = on its own), in the order the doctor picked
-        Map<UUID, UUID> lines = new LinkedHashMap<>();
-        Map<UUID, PanelRow> panels = new HashMap<>();
-        boolean anyPanel = req.items().stream().anyMatch(i -> i.panelId() != null);
-        if (anyPanel) catalogue.panels(tenantId).forEach(p -> panels.put(p.id(), p));
-        List<PanelTestRow> links = anyPanel ? catalogue.panelTests(tenantId) : List.of();
-        for (ItemRequest it : req.items()) {
-            if ((it.testId() == null) == (it.panelId() == null)) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "Each item is one test or one panel.");
-            }
-            if (it.testId() != null) {
-                add(lines, it.testId(), null);
-                continue;
-            }
-            PanelRow p = panels.get(it.panelId());
-            if (p == null || !p.active()) throw inactive();
-            links.stream().filter(l -> l.panelId().equals(p.id())).forEach(l -> add(lines, l.testId(), p.id()));
-        }
-        Map<UUID, TestRow> tests = new HashMap<>();
-        catalogue.testsByIds(tenantId, lines.keySet()).forEach(t -> tests.put(t.id(), t));
-        if (lines.isEmpty() || tests.size() != lines.size() || tests.values().stream().anyMatch(t -> !t.active())) throw inactive();
-
-        // one head per test ordered on its own and one per panel, in order
-        Set<UUID> headIds = new LinkedHashSet<>();
-        lines.forEach((testId, panelId) -> headIds.add(panelId == null ? tests.get(testId).chargeItemId() : panels.get(panelId).chargeItemId()));
-        Map<UUID, Charge> heads = charges.find(headIds);
-        if (headIds.stream().anyMatch(h -> heads.get(h) == null || !heads.get(h).active())) throw inactive();
+        Expanded ex = expand(tenantId, req.items(), false);
+        Set<UUID> headIds = ex.headIds();
+        Map<UUID, Charge> heads = ex.heads();
 
         UUID orderId = orders.insertOrder(tenantId, patient.id(), req.encounterId(), visitId, staffId, visitId == null ? "walk_in" : "consult",
                 req.priority(), kind, blankToNull(req.clinicalNote()), req.fastingHours());
@@ -160,18 +136,11 @@ public class LabOrderService {
         if (billable) {
             visitCharges.add(tenantId, visitId, CHARGE_SOURCE, orderId, List.copyOf(headIds)).forEach(p -> chargeRef.put(p.chargeItemId(), p.id()));
         }
-        List<ItemRow> rows = new ArrayList<>();
-        Set<UUID> priced = new HashSet<>();
-        lines.forEach((testId, panelId) -> {
-            UUID head = panelId == null ? tests.get(testId).chargeItemId() : panels.get(panelId).chargeItemId();
-            // a panel is one charge: its first test row carries the panel price, the others 0.00
-            BigDecimal price = priced.add(head) ? heads.get(head).baseAmount() : BigDecimal.ZERO;
-            rows.add(new ItemRow(null, orderId, testId, panelId, "ordered", price, chargeRef.get(head)));
-        });
+        List<ItemRow> rows = itemRows(orderId, ex, chargeRef);
         orders.insertItems(tenantId, orderId, rows);
 
         events.publish(tenantId, DomainEventType.LAB_ORDER_PLACED, orderId, Map.of("orderId", orderId, "patientRef", patientRefs.refFor(patient.id()),
-                "priority", req.priority(), "testCount", rows.size()));
+                "priority", req.priority(), "testCount", rows.size(), "source", visitId == null ? "walk_in" : "consult"));
         String notice = req.fastingHours() == null ? null : fastingNotice(orderId, patient, req.fastingHours());
         List<LabOrderDtos.Charge> charged = !billable ? List.of()
                 : headIds.stream().map(heads::get).map(c -> new LabOrderDtos.Charge(c.code(), c.name(), c.baseAmount())).toList();
@@ -339,11 +308,63 @@ public class LabOrderService {
                 List.of(patient.name().trim().split("\\s+")[0], String.valueOf(hours)), null, null, null, "lab-fasting:" + orderId)).status();
     }
 
-    private static void add(Map<UUID, UUID> lines, UUID testId, UUID panelId) {
+    /** What an order's items come to: each test and the panel it came through, the active catalogue rows, and the price-list heads to bill. */
+    record Expanded(Map<UUID, UUID> lines, Map<UUID, TestRow> tests, Map<UUID, PanelRow> panels, Set<UUID> headIds, Map<UUID, Charge> heads) {
+    }
+
+    /**
+     * Panels expanded into tests, every test checked active, one head per test ordered on its own and one per panel. A test in the
+     * order twice (alone and inside a panel, or in two panels) is a 422 duplicate-test, or for the desk's walk-in (PHL-057) a 409
+     * duplicate-test-in-order, so the screen can show it before anything is billed.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    Expanded expand(UUID tenantId, List<ItemRequest> items, boolean walkIn) {
+        // testId -> the panel it was ordered through (null = on its own), in the order the doctor picked
+        Map<UUID, UUID> lines = new LinkedHashMap<>();
+        Map<UUID, PanelRow> panels = new HashMap<>();
+        boolean anyPanel = items.stream().anyMatch(i -> i.panelId() != null);
+        if (anyPanel) catalogue.panels(tenantId).forEach(p -> panels.put(p.id(), p));
+        List<PanelTestRow> links = anyPanel ? catalogue.panelTests(tenantId) : List.of();
+        for (ItemRequest it : items) {
+            if ((it.testId() == null) == (it.panelId() == null)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "Each item is one test or one panel.");
+            }
+            if (it.testId() != null) {
+                add(lines, it.testId(), null, walkIn);
+                continue;
+            }
+            PanelRow p = panels.get(it.panelId());
+            if (p == null || !p.active()) throw inactive();
+            links.stream().filter(l -> l.panelId().equals(p.id())).forEach(l -> add(lines, l.testId(), p.id(), walkIn));
+        }
+        Map<UUID, TestRow> tests = new HashMap<>();
+        catalogue.testsByIds(tenantId, lines.keySet()).forEach(t -> tests.put(t.id(), t));
+        if (lines.isEmpty() || tests.size() != lines.size() || tests.values().stream().anyMatch(t -> !t.active())) throw inactive();
+
+        Set<UUID> headIds = new LinkedHashSet<>();
+        lines.forEach((testId, panelId) -> headIds.add(panelId == null ? tests.get(testId).chargeItemId() : panels.get(panelId).chargeItemId()));
+        Map<UUID, Charge> heads = charges.find(headIds);
+        if (headIds.stream().anyMatch(h -> heads.get(h) == null || !heads.get(h).active())) throw inactive();
+        return new Expanded(lines, tests, panels, headIds, heads);
+    }
+
+    /** One row per test; a panel is one charge: its first test row carries the panel price, the others 0.00. */
+    List<ItemRow> itemRows(UUID orderId, Expanded ex, Map<UUID, UUID> chargeRef) {
+        List<ItemRow> rows = new ArrayList<>();
+        Set<UUID> priced = new HashSet<>();
+        ex.lines().forEach((testId, panelId) -> {
+            UUID head = panelId == null ? ex.tests().get(testId).chargeItemId() : ex.panels().get(panelId).chargeItemId();
+            BigDecimal price = priced.add(head) ? ex.heads().get(head).baseAmount() : BigDecimal.ZERO;
+            rows.add(new ItemRow(null, orderId, testId, panelId, "ordered", price, chargeRef.get(head)));
+        });
+        return rows;
+    }
+
+    private static void add(Map<UUID, UUID> lines, UUID testId, UUID panelId, boolean walkIn) {
         if (lines.containsKey(testId)) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "duplicate-test", "Test ordered twice",
-                    "A test is in this order more than once (on its own or inside a panel). Remove the repeat and order again.",
-                    Map.of("code", "DUPLICATE_TEST", "testId", testId.toString()));
+            throw new ApiException(walkIn ? HttpStatus.CONFLICT : HttpStatus.UNPROCESSABLE_CONTENT, walkIn ? "duplicate-test-in-order" : "duplicate-test",
+                    "Test ordered twice", "A test is in this order more than once (on its own or inside a panel). Remove the repeat and order again.",
+                    Map.of("code", walkIn ? "DUPLICATE_TEST_IN_ORDER" : "DUPLICATE_TEST", "testId", testId.toString()));
         }
         lines.put(testId, panelId);
     }
