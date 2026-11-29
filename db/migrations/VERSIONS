@@ -274,3 +274,4 @@ V3810 IDC-027
 # Central version allocation. One line per reserved version: V<n> <owner squad/story>.
 # and to be greater than the highest version on main. Reserve a number here first, in its own PR.
 V3800 PHL-014
+V3830 PHL-047

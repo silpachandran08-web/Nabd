@@ -53,7 +53,7 @@ modules:
   lab:
     # PHL-041: the test and panel catalogue. Prices live on charge_catalogue and are read and written through
     # organization.api.ChargeCatalogue, never by SQL from here. PHL-045: sample collection and accession tracking.
-    owns: [lab_accession_sequences, lab_container_order, lab_order_items, lab_orders, lab_panel_tests, lab_panels, lab_reference_ranges, lab_sample_items, lab_samples, lab_tests, lab_settings]
+    owns: [lab_accession_sequences, lab_container_order, lab_order_items, lab_orders, lab_panel_tests, lab_panels, lab_reference_ranges, lab_results, lab_sample_items, lab_samples, lab_tests, lab_settings]
     reads: [tenants]  # PHL-043: the lab order sheet names the clinic; PHL-042: lab_reference_ranges
   insurance:
     # FIN-036: payers, plans, patient policies and the visit coverage
