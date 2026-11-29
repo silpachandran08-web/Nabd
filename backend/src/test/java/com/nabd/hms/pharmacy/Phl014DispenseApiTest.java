@@ -262,4 +262,40 @@ class Phl014DispenseApiTest extends ApiTestBase {
         assertThat(count("SELECT count(*) FROM dispenses WHERE tenant_id = ?", c.t())).isZero();
         assertThat(count("SELECT stock_qty FROM charge_catalogue WHERE id = ?", a)).isEqualTo(3);
     }
+
+    // ---------------- QA additions: a second key cannot re-dispense an exhausted line; another tenant cannot dispense or preview ----------------
+
+    @Test
+    void aSecondDispenseOfAnExhaustedLineWithADifferentKeyIsRefusedAndWritesNothing() {
+        Clinic c = clinic();
+        UUID a = item(c, "Qa alpha", null), b = item(c, "Qa beta", null);
+        receive(c, a, 40, 200);
+        receive(c, b, 40, 200);
+        List<String> rx = sign(c, visit(c, "Twice Patient"), new Object[]{"Qa alpha", 10}, new Object[]{"Qa beta", 10});
+        String entry = entryId(c);
+        claim(c, entry);
+        Map<String, Object> skip = new HashMap<>(Map.of("prescriptionItemId", rx.get(1), "notDispensedReason", "later"));
+        assertThat(dispense(c, UUID.randomUUID().toString(), entry, List.of(line(rx.get(0), a, 10), skip)).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        ResponseEntity<Map> again = dispense(c, UUID.randomUUID().toString(), entry, List.of(line(rx.get(0), a, 10), skip));
+        assertThat(again.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(String.valueOf(again.getBody().get("type"))).endsWith("rx-quantity-exhausted");
+        assertThat(count("SELECT count(*) FROM invoices WHERE tenant_id = ?", c.t())).isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM dispenses WHERE tenant_id = ?", c.t())).isEqualTo(1);
+        assertThat(count("SELECT stock_qty FROM charge_catalogue WHERE id = ?", a)).isEqualTo(30);
+    }
+
+    @Test
+    void anotherTenantCannotPreviewOrDispenseThisClinicsEntry() {
+        Clinic c = clinic();
+        UUID a = item(c, "Xt alpha", null);
+        receive(c, a, 30, 200);
+        List<String> rx = sign(c, visit(c, "Tenant Patient"), new Object[]{"Xt alpha", 10});
+        String entry = entryId(c);
+        claim(c, entry);
+        Clinic other = clinic();
+        assertThat(proposal(other, entry).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(dispense(other, UUID.randomUUID().toString(), entry, List.of(line(rx.get(0), a, 10))).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(count("SELECT count(*) FROM invoices WHERE tenant_id IN (?, ?)", c.t(), other.t())).isZero();
+        assertThat(count("SELECT stock_qty FROM charge_catalogue WHERE id = ?", a)).isEqualTo(30);
+    }
 }
