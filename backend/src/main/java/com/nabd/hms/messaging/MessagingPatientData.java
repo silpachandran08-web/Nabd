@@ -17,7 +17,7 @@ class MessagingPatientData implements PatientDataExporter {
     @Override
     public List<Table> tables() {
         // message metadata only: template, language, status and times; never the rendered parameters
-        return List.of(Table.of("whatsapp_messages").omit("params", "wamid", "error"),
-                Table.of("notification_requests", "recipient_patient_id", "about_patient_id").omit("params_enc", "dedupe_key"));
+        return List.of(Table.of("whatsapp_messages").omit("params", "wamid", "error").delete(),
+                Table.of("notification_requests", "recipient_patient_id", "about_patient_id").omit("params_enc", "dedupe_key").delete());
     }
 }

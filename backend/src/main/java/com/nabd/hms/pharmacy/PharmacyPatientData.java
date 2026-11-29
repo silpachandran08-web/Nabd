@@ -16,6 +16,7 @@ class PharmacyPatientData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        return List.of(Table.of("pharmacy_worklist_entries"));
+        return List.of(Table.of("pharmacy_worklist_entries").retain("clinical"),
+                Table.of("dispenses").retain("clinical")); // PLT-048-D1: dispenses was declared by no module
     }
 }

@@ -1821,6 +1821,9 @@ schemas:
       change_seq: operational
       updated_at: operational
     patients:
+      erased_at: operational  # PLT-048
+      restricted: operational  # PLT-048: clinical records kept under a retention period, access limited
+      pseudonymous_ref: pii  # PLT-048: shown instead of the name after an erasure; derived from the ids, no personal data
       brand_directory_opt_out: pii  # PLT-024: the patient's choice not to be found from sibling branches
       registration_source: operational
       profile_completed_at: operational
@@ -2215,6 +2218,38 @@ schemas:
       reminded_at: operational
       closure_reason: operational
       created_by: operational
+      erasure_approved_at: operational
+      erasure_approved_by: operational
+      erasure_note: phi  # PLT-048: free text the owner writes when approving
+      erasure_execute_at: operational
+      erasure_notice_at: operational
+      erasure_step_up_id: operational
+      erasure_blocked_reason: operational  # a code (LEGAL_HOLD), never the hold's text
+      erasure_hold_notified_at: operational
+    erasure_steps:
+      id: operational
+      tenant_id: operational
+      request_id: operational
+      module: operational
+      status: operational
+      attempts: operational
+      last_error: operational  # PLT-048: an exception class name, never a message (it could carry values)
+      updated_at: operational
+    erasure_retention_rules:
+      region_code: operational
+      data_class: operational
+      retain_years: operational
+      basis: operational
+    legal_holds:
+      id: operational
+      tenant_id: operational
+      scope: operational
+      patient_id: pii
+      reason: phi  # PLT-049 shape: free text of the hold
+      placed_by: operational
+      placed_at: operational
+      released_by: operational
+      released_at: operational
     dsr_request_events:
       id: operational
       tenant_id: operational

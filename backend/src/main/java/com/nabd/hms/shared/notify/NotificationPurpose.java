@@ -72,7 +72,13 @@ public enum NotificationPurpose {
     /** ADM-020: the owner is told the clinic was suspended or is being offboarded (staff recipient); 1 param: the new status. */
     TENANT_STATUS_CHANGED("tenant_status_changed", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PLT-047: a patient's privacy request has used 75% of its legal period (staff recipient: the owners); 1 param: whole days left. No patient data. */
-    DSR_DUE_REMINDER("dsr_due_reminder", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
+    DSR_DUE_REMINDER("dsr_due_reminder", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** PLT-048: 48 hours before an erasure runs (the person who asked; utility, no consent needed); 1 param: the date it runs. No clinical or personal content. */
+    ERASURE_NOTICE("erasure_notice", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** PLT-048: the erasure is paused by a legal hold; no params (the reason stays with the clinic and the DPO). */
+    ERASURE_ON_HOLD("erasure_on_hold", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** PLT-048: the erasure is done; 2 params: what was erased and what is kept with how long (data classes only, no patient data). */
+    ERASURE_COMPLETED("erasure_completed", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
 
     private final String code;
     private final ConsentClass consentClass;

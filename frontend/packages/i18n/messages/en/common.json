@@ -314,5 +314,92 @@
       "notOwner": "Only the clinic owner can connect a WhatsApp number.",
       "generic": "Couldn't connect WhatsApp. Try again."
     }
+  },
+  "privacyRequests": {
+    "title": "Privacy requests",
+    "intro": "Patients' requests for a copy of their data, a correction or erasure. Each has a legal due date; the soonest is first. A request that is 75% through its time is flagged and reminded.",
+    "filter": {
+      "open": "Open",
+      "all": "All"
+    },
+    "typeFilter": "Request type",
+    "type": {
+      "all": "All types",
+      "access": "Copy of data",
+      "correction": "Correction",
+      "erasure": "Erasure"
+    },
+    "loading": "Loading privacy requests",
+    "loadError": "Couldn't load privacy requests. Try again.",
+    "forbidden": "You don't have access to privacy requests.",
+    "empty": "No privacy requests",
+    "emptyHint": "When a patient asks for their data on WhatsApp or at the desk, it appears here with its due date.",
+    "chip": {
+      "overdue": "{days, plural, one {# day} other {# days}} overdue",
+      "dueSoon": "Due soon, {days, plural, one {# day} other {# days}} left",
+      "daysLeft": "{days, plural, one {# day} other {# days}} left"
+    },
+    "status": {
+      "received": "Received",
+      "verifying": "Checking identity",
+      "in_progress": "In progress",
+      "awaiting_notice": "Waiting for notice",
+      "completed": "Completed",
+      "rejected": "Closed without action",
+      "extended": "Extended"
+    },
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "web": "Patient web",
+      "desk": "Desk"
+    },
+    "byGuardian": "asked by a guardian",
+    "received": "Received {date}",
+    "due": "Due {date}",
+    "reminded": "Reminder sent",
+    "loadMore": "Load more",
+    "erasure": {
+      "review": "Review erasure",
+      "title": "Erasure for {name}",
+      "loading": "Loading the erasure review",
+      "loadError": "Couldn't load the erasure review. Try again.",
+      "intro": "Nothing is deleted when you approve. The patient is told on WhatsApp first, and the erasure runs only after 48 hours.",
+      "blocked": "A legal hold stops this erasure. The patient has been told why. It can be approved after the hold is released.",
+      "scheduled": "Runs after {date}",
+      "awaitingNotice": "Awaiting notice: the patient has been told and can still contact the clinic.",
+      "erasedHeading": "Deleted or de-identified",
+      "erasedLine": "{rows, plural, one {# row} other {# rows}} deleted (messages, marketing, waitlists and similar).",
+      "deidentifiedLine": "{rows, plural, one {# row} other {# rows}} de-identified (name, phone and contact details).",
+      "retainedHeading": "Kept by law, restricted",
+      "retainedNone": "Nothing has to be kept for this patient.",
+      "class": {
+        "clinical": "Clinical records ({rows, plural, one {# row} other {# rows}}):",
+        "tax": "Invoices and tax records ({rows, plural, one {# row} other {# rows}}):",
+        "audit": "Audit and read logs, shown by a pseudonymous reference ({rows, plural, one {# row} other {# rows}}):",
+        "consent": "Consent records ({rows, plural, one {# row} other {# rows}}):"
+      },
+      "years": "kept for {years, plural, one {# year} other {# years}}.",
+      "asLawRequires": "kept for the period the law requires.",
+      "stepsHeading": "Progress by module",
+      "step": {
+        "pending": "waiting",
+        "done": "done",
+        "failed": "failed, will retry"
+      },
+      "attempts": "{n, plural, one {# try} other {# tries}}",
+      "noteLabel": "Note (optional, not shared with the patient)",
+      "codeLabel": "Authenticator code",
+      "approve": "Approve erasure",
+      "approving": "Approving",
+      "problem": {
+        "legalHold": "A legal hold stops this erasure. The patient has been told.",
+        "invalidState": "This request cannot be approved now. Refresh the list.",
+        "noMobile": "The person who asked has no mobile number on file, so the notice cannot be sent. Add one first.",
+        "templateNotSendable": "The erasure notice template is not approved yet. Ask Nabd support.",
+        "stepUp": "The code was already used. Enter a fresh code.",
+        "forbidden": "You don't have permission to approve an erasure.",
+        "generic": "Couldn't approve. Nothing was changed."
+      }
+    }
   }
 }

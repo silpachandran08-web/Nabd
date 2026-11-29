@@ -17,6 +17,6 @@ class IamPatientData implements PatientDataExporter {
     @Override
     public List<Table> tables() {
         // emergency (break-glass) access to this patient's record: part of "who accessed my record"
-        return List.of(Table.of("break_glass_grants").omit("session_id", "device_label", "review_note"));
+        return List.of(Table.of("break_glass_grants").omit("session_id", "device_label", "review_note").retain("audit"));
     }
 }

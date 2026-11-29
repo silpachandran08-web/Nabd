@@ -16,7 +16,7 @@ class IdentityPatientData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        return List.of(Table.of("patient_identifiers").omit("blind_index"), // value_enc is binary and never exported; last4 is
-                Table.of("abdm_share_requests"));
+        return List.of(Table.of("patient_identifiers").omit("blind_index").delete(), // value_enc is binary and never exported; last4 is
+                Table.of("abdm_share_requests").retain("consent"));
     }
 }

@@ -16,15 +16,15 @@ class BillingPatientData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        Table invoices = Table.of("invoices");
+        Table invoices = Table.of("invoices").retain("tax");
         return List.of(invoices,
-                Table.child("invoice_line_items", "invoice_id", invoices),
-                Table.child("invoice_discounts", "invoice_id", invoices),
-                Table.child("invoice_payments", "invoice_id", invoices).omit("idempotency_key", "gateway_ref", "payer_ref"),
-                Table.child("credit_notes", "invoice_id", invoices),
-                Table.child("refund_requests", "invoice_id", invoices),
-                Table.child("invoice_write_offs", "invoice_id", invoices),
-                Table.of("claim_packs"),
-                Table.of("dues_reminders").omit("message_ref"));
+                Table.child("invoice_line_items", "invoice_id", invoices).retain("tax"),
+                Table.child("invoice_discounts", "invoice_id", invoices).retain("tax"),
+                Table.child("invoice_payments", "invoice_id", invoices).omit("idempotency_key", "gateway_ref", "payer_ref").retain("tax"),
+                Table.child("credit_notes", "invoice_id", invoices).retain("tax"),
+                Table.child("refund_requests", "invoice_id", invoices).retain("tax"),
+                Table.child("invoice_write_offs", "invoice_id", invoices).retain("tax"),
+                Table.of("claim_packs").retain("tax"),
+                Table.of("dues_reminders").omit("message_ref").delete());
     }
 }
