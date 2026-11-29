@@ -1822,6 +1822,29 @@ schemas:
       lines: operational
       created_by: operational
       created_at: operational
+      prescription_id: operational
+      worklist_entry_id: operational
+      patient_id: operational
+      customer_ref: pii
+      prescriber_name: pii
+      prescriber_reg_no: pii
+      dispensed_by: operational
+      verified_by: operational
+      status: operational
+      dispensed_at: operational
+    dispense_lines:
+      id: operational
+      tenant_id: operational
+      dispense_id: operational
+      prescription_item_id: operational
+      item_id: operational
+      batch_id: operational
+      qty: operational
+      schedule_class_snapshot: operational
+      substituted_from_item_id: operational
+      substitution_reason: operational
+      fefo_override_reason: operational
+      invoice_line_id: operational
     goods_receipts:
       id: operational
       tenant_id: operational

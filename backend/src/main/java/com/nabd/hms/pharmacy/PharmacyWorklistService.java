@@ -81,12 +81,11 @@ public class PharmacyWorklistService implements RxValidity {
         if (lines.isEmpty()) {
             return;
         }
-        List<PharmacyWorklistRepository.ItemRow> stocked = items(t, lines);
+        Map<UUID, PharmacyWorklistRepository.ItemRow> hits = match(t, lines);
         List<UUID> lineIds = new ArrayList<>(), itemIds = new ArrayList<>();
         List<String> qtys = new ArrayList<>();
         for (SignedRxLines.Line l : lines) {
-            PharmacyWorklistRepository.ItemRow hit = stocked.stream().filter(i -> l.drugId() != null && l.drugId().equals(i.drugId())).findFirst()
-                    .orElseGet(() -> stocked.stream().filter(i -> norm(i.name()).equals(norm(l.drugName()))).findFirst().orElse(null));
+            PharmacyWorklistRepository.ItemRow hit = hits.get(l.prescriptionItemId());
             if (hit != null) {
                 lineIds.add(l.prescriptionItemId());
                 itemIds.add(hit.id());
@@ -119,6 +118,20 @@ public class PharmacyWorklistService implements RxValidity {
         UUID[] ids = lines.isEmpty() ? new UUID[0] : items(t, lines).stream().map(PharmacyWorklistRepository.ItemRow::id).toArray(UUID[]::new);
         Integer days = ids.length == 0 ? null : repo.validityDays(t, items.tenantMarket(t), ids);
         return days == null ? null : signed.signedAt().plus(Duration.ofDays(days));
+    }
+
+    /** PHL-018's rule: the stocked in-house item behind each prescription line (coded drug first, then the name); lines with none are absent. */
+    Map<UUID, PharmacyWorklistRepository.ItemRow> match(UUID t, List<SignedRxLines.Line> lines) {
+        List<PharmacyWorklistRepository.ItemRow> stocked = items(t, lines);
+        Map<UUID, PharmacyWorklistRepository.ItemRow> out = new LinkedHashMap<>();
+        for (SignedRxLines.Line l : lines) {
+            PharmacyWorklistRepository.ItemRow hit = stocked.stream().filter(i -> l.drugId() != null && l.drugId().equals(i.drugId())).findFirst()
+                    .orElseGet(() -> stocked.stream().filter(i -> norm(i.name()).equals(norm(l.drugName()))).findFirst().orElse(null));
+            if (hit != null) {
+                out.put(l.prescriptionItemId(), hit);
+            }
+        }
+        return out;
     }
 
     private List<PharmacyWorklistRepository.ItemRow> items(UUID t, List<SignedRxLines.Line> lines) {

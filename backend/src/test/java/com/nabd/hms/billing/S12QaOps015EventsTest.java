@@ -392,6 +392,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("pharmacy.stock_take.posted.v1"); // PHL-010: Phl010StockTakeApiTest
         expected.remove("pharmacy.worklist.entry_created.v1"); // PHL-012: Phl012WorklistApiTest
         expected.remove("pharmacy.worklist.status_changed.v1"); // PHL-012: Phl012WorklistApiTest
+        expected.remove("pharmacy.dispensed.v1"); // PHL-014: Phl014DispenseApiTest
         expected.remove("pharmacy.return.accepted.v1"); // PHL-011: Phl011PharmacyReturnApiTest
         expected.remove("patient.proxy.changed.v1"); // IDC-013: Idc013ProxyChangeApiTest
         expected.remove("patient.guardian.handover_due.v1"); // IDC-012: Idc012ProfileClaimApiTest

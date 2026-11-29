@@ -58,6 +58,6 @@ test("the board polls while there is no stream and keeps the list on refetch; it
   assert.match(panel, /\{boardMode\(mode\) \? <WorklistBoard \/> :/);
   const board = readFileSync(new URL("../../app/components/setup/WorklistBoard.tsx", import.meta.url), "utf8");
   assert.match(board, /\{e\.status === "new" && \(/, "Start only on a new entry");
-  assert.match(board, /const openable = \(e: WorklistEntry\) => canOpen && !!e\.queueEntryId/, "the open link is absent without billing:view");
+  assert.match(board, /const openable = \(e: WorklistEntry\) => canOpen && \(canDispense \|\| !!e\.queueEntryId\)/, "the open link is absent without billing:view");
   assert.match(board, /label="Out of stock"/);
 });

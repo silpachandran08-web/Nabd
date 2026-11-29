@@ -96,7 +96,10 @@ export default function RxScanOverlay({ onClose }: { onClose: () => void }) {
   }
 
   const status = result?.kind === "server" ? result.v.status : result?.r.status;
-  const canDispense = can("billing:view");
+  const canDispense = can("billing:view") || can("pharmacy:dispense");
+  // PHL-014: pharmacy:dispense holders with a worklist entry dispense into a pre-filled bill; others keep the checkout route.
+  const dispenseHref = (v: { queueEntryId?: string; worklistEntryId?: string }) =>
+    can("pharmacy:dispense") && v.worklistEntryId ? `/pharmacy/dispense?entry=${v.worklistEntryId}` : `/checkout/${v.queueEntryId}`;
 
   return (
     <Dialog title="Scan prescription QR" onClose={onClose}>
@@ -141,9 +144,9 @@ export default function RxScanOverlay({ onClose }: { onClose: () => void }) {
                   )}
                   <div className={styles.actions}>
                     {result.v.worklistEntryId && <button type="button" className={styles.secondary} onClick={() => showOnWorklist(result.v.worklistEntryId as string)}>Show on worklist</button>}
-                    {canDispense && result.v.queueEntryId && (
+                    {canDispense && (result.v.queueEntryId || (can("pharmacy:dispense") && result.v.worklistEntryId)) && (
                       <button type="button" className={styles.primary} disabled={result.v.status !== "valid"}
-                              onClick={() => router.push(`/checkout/${result.v.queueEntryId}`)}>Dispense</button>
+                              onClick={() => router.push(dispenseHref(result.v))}>Dispense</button>
                     )}
                     {result.v.status !== "valid" && <span className={styles.hint}>{result.v.status === "expired" ? "Expired prescriptions cannot be dispensed." : "Nothing is left to dispense."}</span>}
                   </div>

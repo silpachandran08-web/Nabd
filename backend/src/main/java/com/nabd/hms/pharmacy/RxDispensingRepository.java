@@ -16,8 +16,8 @@ class RxDispensingRepository {
     }
 
     UUID insertDispense(UUID tenantId, UUID invoiceId, String linesJson, UUID actorId) {
-        return jdbc.queryForObject("INSERT INTO dispenses (tenant_id, invoice_id, source, lines, created_by) VALUES (?,?,'nabd_rx',?::jsonb,?) RETURNING id",
-                UUID.class, tenantId, invoiceId, linesJson, actorId);
+        return jdbc.queryForObject("INSERT INTO dispenses (tenant_id, invoice_id, source, lines, created_by, dispensed_by) VALUES (?,?,'nabd_rx',?::jsonb,?,?) RETURNING id",
+                UUID.class, tenantId, invoiceId, linesJson, actorId, actorId);
     }
 
     int shortfall(UUID tenantId, UUID invoiceId, UUID itemId) {
