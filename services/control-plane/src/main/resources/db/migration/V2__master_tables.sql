@@ -240,6 +240,19 @@ CREATE TABLE master.platform_invoices (
 );
 CREATE INDEX idx_platform_invoices_tenant ON master.platform_invoices USING btree (tenant_id, issued_at DESC, id DESC);
 
+CREATE TABLE master.provisioning_command_log (
+  idempotency_key uuid NOT NULL,
+  step text NOT NULL,
+  tenant_id uuid NOT NULL,
+  request_hash text NOT NULL,
+  state jsonb DEFAULT '{}'::jsonb NOT NULL,
+  result jsonb DEFAULT '{}'::jsonb NOT NULL,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  CONSTRAINT provisioning_command_log_pkey PRIMARY KEY (idempotency_key),
+  CONSTRAINT provisioning_command_log_step_check CHECK ((step = ANY (ARRAY['create_tenant'::text, 'seed_presets'::text, 'invite_owner'::text, 'copy_config'::text, 'go_live'::text, 'compensate'::text, 'lifecycle'::text])))
+);
+CREATE INDEX provisioning_command_log_tenant_idx ON master.provisioning_command_log USING btree (tenant_id, step, created_at DESC);
+
 CREATE TABLE master.provisioning_job_steps (
   id uuid DEFAULT gen_random_uuid() NOT NULL,
   job_id uuid NOT NULL,

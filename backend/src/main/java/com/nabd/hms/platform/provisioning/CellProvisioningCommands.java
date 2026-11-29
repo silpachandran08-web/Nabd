@@ -47,6 +47,7 @@ import java.util.function.Supplier;
  * The tenant row is created in this cell only, and only when the region's cell is this one (app.cell).
  */
 @Service
+@org.springframework.transaction.annotation.Transactional // the repository calls are inside the claim's transaction (TenancyRulesTest)
 class CellProvisioningCommands {
 
     private static final Logger log = LoggerFactory.getLogger(CellProvisioningCommands.class);

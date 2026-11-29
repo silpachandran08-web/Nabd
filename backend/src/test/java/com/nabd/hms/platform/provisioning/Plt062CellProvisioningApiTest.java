@@ -106,13 +106,21 @@ class Plt062CellProvisioningApiTest extends ApiTestBase {
                 Integer.class, id)).isEqualTo(1);
         assertThat(post(cp(), UUID.randomUUID(), base + "/provisioning-steps/bogus", null).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
-        // a failure later in the saga: the Control Plane undoes the cell steps, newest first
-        for (String step : List.of("go_live", "invite_owner", "seed_presets", "create_tenant")) {
-            UUID key = UUID.randomUUID();
-            assertThat(post(cp(), key, base + "/compensations/" + step, null).getStatusCode()).as(step).isEqualTo(HttpStatus.OK);
-            assertThat(post(cp(), key, base + "/compensations/" + step, null).getStatusCode()).as(step + " replay").isEqualTo(HttpStatus.OK);
+        // a failure before go_live (it is the last step): the Control Plane undoes the cell steps, newest first
+        UUID other = UUID.randomUUID();
+        assertThat(post(cp(), UUID.randomUUID(), "/internal/v1/tenants", createBody(other, "undo-" + other.toString().substring(0, 8))).getStatusCode())
+                .isEqualTo(HttpStatus.CREATED);
+        String otherBase = "/internal/v1/tenants/" + other;
+        for (String step : List.of("seed_presets", "invite_owner")) {
+            assertThat(post(cp(), UUID.randomUUID(), otherBase + "/provisioning-steps/" + step, null).getStatusCode()).as(step).isEqualTo(HttpStatus.OK);
         }
-        assertThat(tenants(id)).isZero();
+        for (String step : List.of("invite_owner", "seed_presets", "create_tenant")) {
+            UUID key = UUID.randomUUID();
+            assertThat(post(cp(), key, otherBase + "/compensations/" + step, null).getStatusCode()).as(step).isEqualTo(HttpStatus.OK);
+            assertThat(post(cp(), key, otherBase + "/compensations/" + step, null).getStatusCode()).as(step + " replay").isEqualTo(HttpStatus.OK);
+        }
+        assertThat(tenants(other)).isZero();
+        assertThat(tenants(id)).isEqualTo(1);
     }
 
     @Test
