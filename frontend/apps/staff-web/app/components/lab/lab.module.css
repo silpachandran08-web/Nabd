@@ -88,3 +88,22 @@
 .narrow {
   max-inline-size: 12ch;
 }
+
+/* PHL-047: result entry grid. Flag pills carry a word as well as a colour. */
+.flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 32px;
+  padding-inline: var(--nb-space-8);
+  border-radius: var(--nb-radius-md);
+  font-weight: 600;
+  background: var(--nb-surface-3);
+}
+.flagN { background: var(--nb-ok-tint); color: var(--nb-ok-500); }
+.flagL, .flagH { background: var(--nb-warn-tint); color: var(--nb-warn-500); }
+.flagC { background: var(--nb-danger-tint); color: var(--nb-danger-500); }
+.delta { color: var(--nb-danger-500); font-size: 12px; font-weight: 600; }
+.rowError { color: var(--nb-danger-500); font-size: 12px; }
+.wide { min-inline-size: 16ch; }

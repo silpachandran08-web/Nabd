@@ -1096,6 +1096,58 @@
         "overlap": "Bands {row} and {other} cover the same patients. Change the sex or the ages so that each patient fits one band.",
         "invalid": "Band {row} is not valid. Check its ages, and that its limits rise from critical low to critical high."
       }
+    },
+    "results": {
+      "title": "Result entry",
+      "subtitle": "Type each value and press Tab. The flag and the reference range show at once; the value is saved when you leave the box.",
+      "accession": "Accession number",
+      "accessionHint": "Scan or type the accession of the sample",
+      "open": "Open",
+      "loading": "Loading the result sheet",
+      "loadFailed": "Couldn't load the sample.",
+      "notFound": "No sample with this accession.",
+      "empty": "This sample has no tests to enter.",
+      "emptyHint": "Check the accession number.",
+      "noAccess": "Entering results needs the lab result permission.",
+      "patientLine": "Sample {accession}",
+      "col": {
+        "test": "Test",
+        "value": "Result",
+        "unit": "Unit",
+        "flag": "Flag",
+        "range": "Reference range",
+        "previous": "Previous",
+        "comment": "Comment"
+      },
+      "flag": {
+        "N": "Normal",
+        "L": "Low",
+        "H": "High",
+        "C": "Critical"
+      },
+      "flagShort": {
+        "N": "N",
+        "L": "L",
+        "H": "H",
+        "C": "C!"
+      },
+      "noRange": "No range",
+      "calculated": "Calculated",
+      "calculatedHint": "Calculated from the other results; it cannot be typed.",
+      "notCalculated": "Waiting for the values it is calculated from.",
+      "delta": "Delta check failed: differs from the previous result by {pct}%",
+      "deltaNoPct": "Delta check failed against the previous result",
+      "previousOf": "{value} on {date}",
+      "none": "None",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "commentRequired": "Outside the measurable range: add a comment, for example the dilution.",
+      "invalid": "Enter a number.",
+      "saveFailed": "Couldn't save this result.",
+      "retry": "Try again",
+      "locked": "Validated: it can no longer be changed here.",
+      "commentLabel": "Comment for {name}",
+      "valueLabel": "Result for {name}"
     }
   },
   "branch": {
