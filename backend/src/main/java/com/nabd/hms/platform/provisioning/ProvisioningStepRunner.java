@@ -115,6 +115,17 @@ class ProvisioningStepRunner {
         return result;
     }
 
+    /** PLT-062: runs one step for a command from the Control Plane. The caller (CellProvisioningCommands) holds the idempotency
+     * record in the same transaction, so this skips the job-step bookkeeping of {@link #run}, which needs a master.provisioning_jobs row. */
+    @Transactional
+    StepResult command(Job job, String stepName, com.nabd.hms.common.ConfigBundle.Bundle bundle) {
+        return execute(job, stepName, bundle);
+    }
+
+    /** What create_tenant made; the in-process saga keeps these on its job row, the cell command keeps them in its command log. */
+    record Created(UUID tenantId, UUID ownerId, UUID brandId, boolean ownerNew, boolean brandNew) {
+    }
+
     private StepResult execute(Job job, String stepName, com.nabd.hms.common.ConfigBundle.Bundle bundle) {
         return switch (stepName) {
             case "copy_config" -> {
@@ -128,6 +139,11 @@ class ProvisioningStepRunner {
                 createTenant(job);
                 yield StepResult.NONE;
             }
+            case "seed_presets" -> { // PLT-062: the cell command name of seed_masters
+                seedMasters(job);
+                yield StepResult.NONE;
+            }
+            case "invite_owner" -> inviteOwner(job); // PLT-062: the cell command name of verify_invite_owner
             case "migrate_schema" -> {
                 // No-op by design: tenancy here is shared-schema + RLS (app.tenant_id), not
                 // schema-per-tenant, so there is no per-tenant schema to migrate — the global
@@ -220,7 +236,7 @@ class ProvisioningStepRunner {
                 job.id(), job.createdTenantId(), job.ownerNewlyCreated(), job.brandNewlyCreated());
     }
 
-    private void createTenant(Job job) {
+    Created createTenant(Job job) {
         Optional<UUID> existingOwner = repo.findOwnerByEmail(job.ownerEmail());
         boolean ownerIsNew = existingOwner.isEmpty();
         UUID ownerId = existingOwner.orElseGet(() -> ownerSeeds.create(job.ownerName(), job.ownerEmail()));
@@ -242,12 +258,14 @@ class ProvisioningStepRunner {
         UUID brandId = existingBrand.orElseGet(() -> repo.insertBrand(ownerId, job.brandName()));
 
         UUID tenantId = job.isBranch() ? repo.insertBranchTenant(job.branch(), job.tenantSlug(), job.tenantName(), brandId)
-                : repo.insertTenant(job.tenantSlug(), job.tenantName(), job.region(), brandId);
+                : repo.insertTenant(job.createdTenantId() == null ? UUID.randomUUID() : job.createdTenantId(), // PLT-062: the Control Plane chose the id
+                        job.tenantSlug(), job.tenantName(), job.region(), brandId);
         if (job.pharmacy() || job.lab()) repo.setFacilityType(tenantId, job.edition()); // PHL-032, PHL-056 (never true for an add-branch job)
         repo.setJobCreatedRefs(job.id(), tenantId, ownerId, brandId);
         repo.setJobCreationFlags(job.id(), ownerIsNew, brandIsNew);
         tenantKeys.provision(tenantId, job.region()); // PLT-045: the tenant's DEK exists before any patient row can be written
         log.info("provisioning job {} created tenant {} (owner {}, brand {})", job.id(), tenantId, ownerId, brandId);
+        return new Created(tenantId, ownerId, brandId, ownerIsNew, brandIsNew);
     }
 
     /** PLT-016: seeds the preset role bundles from the iam preset catalogue (RolePresets). */

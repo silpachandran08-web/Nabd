@@ -276,6 +276,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         }
         Set<String> expected = Arrays.stream(DomainEventType.values()).map(DomainEventType::type).collect(Collectors.toCollection(TreeSet::new));
         expected.remove(DomainEventType.TENANT_REGION_PINNED.type()); // published by provisioning go-live: Ops061RegionsApiTest
+        expected.remove(DomainEventType.TENANT_PROVISIONED.type()); // PLT-062: published by the cell go_live command, Plt062CellProvisioningApiTest
         expected.remove(DomainEventType.TENANT_STATUS_CHANGED.type()); // ADM-020: operator-plane lifecycle move, Adm020LifecycleApiTest
         expected.remove(DomainEventType.NOTIFICATION_REQUESTED.type()); // COM-004: produced by NotificationService, contract-tested in NotificationContractApiTest
         expected.remove(DomainEventType.NOTIFICATION_CANCELLED.type());

@@ -24,11 +24,15 @@ import java.util.regex.Pattern;
  * configured header (the ingress must strip any client-supplied copy). If the token carries cnf.x5t#S256 (RFC 8705) it must
  * match that thumbprint, so a stolen token is useless without the key.
  * (2) Tenant allow-list: a service token may only call /internal/v1/tenants/{tid}/... for a tid in its own tenants claim (403).
- * Operator tokens (the operator-driven /internal endpoints) skip (2); their own permissions decide.
+ * Operator tokens (the operator-driven /internal endpoints) skip (2); their own permissions decide. So does a token with the
+ * provisioner scope (PLT-062, the Control Plane) on the provisioning command paths only.
  */
 public class InternalCallerFilter extends OncePerRequestFilter {
 
     private static final Pattern TENANT_PATH = Pattern.compile("^/internal/v1/tenants/([^/]+)(/.*)?$");
+
+    /** PLT-062: the Control Plane's commands name clinics that its token cannot list (it creates them); its scope is checked by the controller. */
+    private static final Pattern PROVISIONER_PATH = Pattern.compile("^/internal/v1/tenants/[^/]+/(lifecycle|compensations/[^/]+|provisioning-steps/[^/]+)$");
 
     private final boolean requireCert;
     private final String certHeader;
@@ -58,7 +62,8 @@ public class InternalCallerFilter extends OncePerRequestFilter {
                 return;
             }
             Matcher m = TENANT_PATH.matcher(req.getRequestURI());
-            if (m.matches() && !allowed(jwt, m.group(1))) {
+            boolean provisioner = com.nabd.hms.iam.api.InternalCaller.isProvisioner(jwt.getToken()) && PROVISIONER_PATH.matcher(req.getRequestURI()).matches();
+            if (m.matches() && !provisioner && !allowed(jwt, m.group(1))) {
                 SecurityConfig.problem(res, 403, "forbidden", "Forbidden", "This service identity may not act for that clinic.");
                 return;
             }

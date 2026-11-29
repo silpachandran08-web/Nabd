@@ -41,16 +41,19 @@ public class TenantFeed {
     private final ControlPlaneProperties props;
     private final MeterRegistry meters;
     private final TenantDirectory directory;
+    private final com.nabd.control.provisioning.ProvisioningSaga saga;
     private final ConcurrentHashMap<String, Integer> attempts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Long> lastPending = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> groups = new ConcurrentHashMap<>();
 
-    TenantFeed(StringRedisTemplate valkey, ObjectMapper json, ControlPlaneProperties props, MeterRegistry meters, TenantDirectory directory) {
+    TenantFeed(StringRedisTemplate valkey, ObjectMapper json, ControlPlaneProperties props, MeterRegistry meters, TenantDirectory directory,
+               com.nabd.control.provisioning.ProvisioningSaga saga) {
         this.valkey = valkey;
         this.json = json;
         this.props = props;
         this.meters = meters;
         this.directory = directory;
+        this.saga = saga;
     }
 
     @Scheduled(fixedDelay = 1000)
@@ -128,6 +131,11 @@ public class TenantFeed {
                     directory.region(tenant(ce), d.path("regionCode").asString(""), d.path("cell").asString(""));
             case "organization.branch.created.v1" ->
                     directory.brand(tenant(ce), UUID.fromString(d.path("brandId").asString("")), UUID.fromString(d.path("ownerId").asString("")));
+            case "organization.tenant.provisioned.v1" -> { // PLT-062: the cell confirms the saga's last step
+                java.util.List<String> steps = new java.util.ArrayList<>();
+                d.path("steps").forEach(n -> steps.add(n.asString("")));
+                saga.cellConfirmed(tenant(ce), d.path("cell").asString(""), steps);
+            }
             default -> { }
         }
     }

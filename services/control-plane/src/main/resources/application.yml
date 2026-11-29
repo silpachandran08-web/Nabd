@@ -30,3 +30,7 @@ control-plane:
     source-url: ${CONTROL_COPY_SOURCE_URL:}
     source-user: ${CONTROL_COPY_SOURCE_USER:}
     source-password: ${CONTROL_COPY_SOURCE_PASSWORD:}
+  # PLT-062: the regional cells' internal API (cell code -> base URL) and the service token the provisioning saga sends.
+  # cells.urls.in: ${CONTROL_CELL_IN_URL:} is bound from the environment in the deployment, not here.
+  cells:
+    token: ${CONTROL_CELL_TOKEN:}

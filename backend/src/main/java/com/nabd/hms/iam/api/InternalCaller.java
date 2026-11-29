@@ -26,6 +26,23 @@ public final class InternalCaller {
         throw new ApiException(HttpStatus.UNAUTHORIZED, "unauthenticated", "Unauthenticated", "A service identity is required.");
     }
 
+    /** PLT-062: the scope of the Control Plane's token that lets it create clinics and move them through their lifecycle in this cell. */
+    public static final String PROVISIONER_SCOPE = "tenants:provision";
+
+    public static boolean isProvisioner(Jwt jwt) {
+        List<String> scopes = jwt.getClaimAsStringList("scp");
+        return scopes != null && scopes.contains(PROVISIONER_SCOPE);
+    }
+
+    /** @throws ApiException 403 unless the caller is a service whose token carries the provisioner scope (an Edge or Comms token never does). */
+    public static ServiceIdentity provisioner() {
+        ServiceIdentity id = current();
+        if (!(SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof Jwt jwt) || !isProvisioner(jwt)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Forbidden", "This service identity may not provision clinics.");
+        }
+        return id;
+    }
+
     public static ServiceIdentity from(Jwt jwt) {
         List<String> raw = jwt.getClaimAsStringList("tenants");
         Set<UUID> tenants = raw == null ? Set.of() : raw.stream().map(InternalCaller::uuidOrNull).filter(java.util.Objects::nonNull).collect(Collectors.toUnmodifiableSet());
