@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import styles from "./login.module.css";
 import type { Field, LoginAction, LoginState } from "./loginMachine";
 import { branchColorIndex } from "../../lib/branches";
+import type { RouterRegion } from "../../lib/loginRouter";
 
 type ViewProps = { s: LoginState; dispatch: Dispatch<LoginAction> };
 const fieldOf = (dispatch: Dispatch<LoginAction>, name: Field) => (value: string) => dispatch({ type: "field", name, value });
@@ -295,6 +296,49 @@ export function SignInView({ s, dispatch, onSubmit, onRetry, signedOut, accessCh
           {t("signIn.otpInstead")}
         </button>
         <Link className={styles.linkBtn} href="/owner/login">{t("signIn.ownerLink")}</Link>
+      </div>
+    </main>
+  );
+}
+
+/** PLT-063: global sign-in, step 1. The identifier goes to the login router, which sends the browser to its regional host. */
+export function IdentifierView({ s, dispatch, onSubmit }: ViewProps & { onSubmit: (e: FormEvent) => void }) {
+  const t = useTranslations("login");
+  return (
+    <main className={styles.page}>
+      <div className={styles.card}>
+        <h1 className={styles.title}>{t("signIn.title")}</h1>
+        <p className={styles.subtitle}>{t("router.subtitle")}</p>
+        {s.formError && <div className={styles.formError} role="alert">{s.formError}</div>}
+        <form onSubmit={onSubmit} noValidate>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="identifier">{t("router.identifier")}</label>
+            <input id="identifier" className={styles.input} value={s.identifier} autoComplete="username" autoFocus required
+              onChange={(e) => fieldOf(dispatch, "identifier")(e.target.value)} />
+          </div>
+          <button className={styles.submit} type="submit" disabled={s.loading || !s.identifier.trim()}>{s.loading ? t("router.finding") : t("router.next")}</button>
+        </form>
+      </div>
+    </main>
+  );
+}
+
+/** PLT-063: the router does not know this identifier (or says nothing more): choose the country the clinic is in. */
+export function RegionPickView({ s, dispatch, onPick }: ViewProps & { onPick: (r: RouterRegion) => void }) {
+  const t = useTranslations("login");
+  const names = new Intl.DisplayNames(undefined, { type: "region" });
+  const nameOf = (code: string) => { try { return names.of(code) ?? code; } catch { return code; } };
+  return (
+    <main className={styles.page}>
+      <div className={styles.card}>
+        <h1 className={styles.title}>{t("router.chooseTitle")}</h1>
+        <p className={styles.subtitle}>{t("router.chooseSubtitle")}</p>
+        <ul className={styles.regionList}>
+          {s.regions.map((r) => (
+            <li key={r.code}><button className={styles.submit} type="button" onClick={() => onPick(r)}>{nameOf(r.code)}</button></li>
+          ))}
+        </ul>
+        <button className={styles.linkBtn} type="button" onClick={() => dispatch({ type: "open", view: "identifier" })}>{t("router.back")}</button>
       </div>
     </main>
   );

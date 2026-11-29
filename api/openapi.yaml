@@ -125,6 +125,48 @@ paths:
           description: Account locked (exponential backoff in effect)
           content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
 
+  /login-router/resolve:
+    post:
+      tags: [Auth]
+      summary: "PLT-063 (ADR-09). Global sign-in, identifier step: which regional host does this staff email or mobile sign in on? Served by the Control Plane; the identifier is only ever compared by regional HMAC."
+      security: []
+      x-required-permission: public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier]
+              properties:
+                identifier: { type: string, maxLength: 254, description: "Staff email or mobile number" }
+      responses:
+        "200":
+          description: >
+            The same status and body shape for a known and an unknown identifier (no enumeration): regionHost is null when
+            nothing is registered and the caller then picks a country from regions. Limited per IP (429).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [regionHost, regions]
+                properties:
+                  regionHost: { type: [string, "null"], description: "Host to continue sign-in on, e.g. in.nabd.health" }
+                  regionCode: { type: [string, "null"] }
+                  regions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string, description: "ISO 3166 country code" }
+                        host: { type: string }
+        "400":
+          description: VALIDATION - blank identifier
+          content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+        "429":
+          description: Too many lookups from this address
+          content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+
   /auth/otp/request:
     post:
       tags: [Auth]
@@ -1416,6 +1458,46 @@ paths:
                             countryCode: { type: string }
                             nsnLength: { type: array, items: { type: integer } }
                         cell: { type: string }
+
+  /platform/territories/fleet:
+    get:
+      tags: [Platform]
+      summary: "PLT-063. Federated operator view: one row per region cell with regional aggregates only (no patient-level field). A region whose cell cannot be reached is available=false; the others still load."
+      x-required-permission: territories:view
+      responses:
+        "200":
+          description: Fleet view (controlPlaneAvailable=false and no regions when the Control Plane itself is unreachable)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  controlPlaneAvailable: { type: boolean }
+                  regions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        cell: { type: string }
+                        region: { type: [string, "null"] }
+                        available: { type: boolean }
+                        summary:
+                          type: [object, "null"]
+                          properties:
+                            tenants: { type: integer }
+                            facilities: { type: integer }
+                            sloStatus: { type: string, enum: [OK, DEGRADED] }
+                            auditChain:
+                              type: object
+                              properties:
+                                verifyRuns: { type: integer }
+                                verifyFailures: { type: integer }
+                            queueLag:
+                              type: object
+                              properties:
+                                pending: { type: integer }
+                                dead: { type: integer }
+                                oldestPendingSeconds: { type: integer }
 
   /platform/regions:
     get:

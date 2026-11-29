@@ -105,5 +105,14 @@
     "title": "Choose a branch",
     "subtitle": "You work in more than one branch. Pick the one to open now.",
     "entering": "Opening…"
+  },
+  "router": {
+    "subtitle": "Enter your work email or mobile number and we will take you to your country's sign-in.",
+    "identifier": "Email or mobile number",
+    "next": "Continue",
+    "finding": "Finding your region…",
+    "chooseTitle": "Choose your country",
+    "chooseSubtitle": "Pick the country your clinic is in.",
+    "back": "Back"
   }
 }

@@ -14,6 +14,11 @@ schemas:
       status_version: operational
       created_at: operational
       updated_at: operational
+    login_routes:
+      identifier_hmac: operational
+      region: operational
+      cell: operational
+      updated_at: operational
   master:
     slug_reservations:
       slug: operational

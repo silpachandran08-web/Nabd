@@ -18,6 +18,7 @@ import { loadSoloMode } from "../../shell/soloMode";
 import { LOCALE_COOKIE } from "@nabd/i18n";
 import { initialLogin, loginReducer, problemAction, signInAction, type LoginProblem, type MfaChallenge, type MfaSetupRequired, type TokenPair } from "./loginMachine";
 import { selectBody, type BranchChoice } from "../../lib/branches";
+import { RouterSteps, ROUTER_ENABLED } from "./RouterSteps";
 import { BranchPickView, ForgotView, MfaSetupView, MfaVerifyView, OtpView, PinChangeView, SignInView } from "./LoginViews";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/v1";
@@ -25,7 +26,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/
 export default function LoginPage() {
   const router = useRouter();
   const t = useTranslations("login");
-  const [s, dispatch] = useReducer(loginReducer, initialLogin);
+  const [s, dispatch] = useReducer(loginReducer, initialLogin, (i) => (ROUTER_ENABLED ? { ...i, view: "identifier" as const } : i));
   const { view, tenantSlug, email, pin, challenge, setupRequired, code, useRecovery, mobilePhone, resetToken, newPin } = s;
   const mounted = useHasMounted();
   const signedOut = mounted && !!safeReturnTo(new URLSearchParams(window.location.search).get("returnTo"));
@@ -282,6 +283,7 @@ export default function LoginPage() {
     }
   }
 
+  if (view === "identifier" || view === "regionPick") return <RouterSteps s={s} dispatch={dispatch} onError={failed} onProblem={applyProblem} onSlow={slow} />;
   if (view === "pinChange") return <PinChangeView s={s} dispatch={dispatch} onSubmit={submitPinChange} />;
   if (view === "branchPick" && s.branchChoice) return <BranchPickView s={s} dispatch={dispatch} onPick={(id) => void pickBranch(id)} />;
   if (view === "mfaSetup" || view === "mfaSetupDone") return <MfaSetupView s={s} dispatch={dispatch} onSubmit={submitMfaSetupConfirm} />;

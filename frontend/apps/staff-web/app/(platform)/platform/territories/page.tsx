@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, Skeleton } from "../../../components/ui/StateVi
 import RoleDenied from "../../../components/platform/RoleDenied";
 import { formatMoney } from "@nabd/domain";
 import { isForbidden, platformApi, platformError } from "../platformApi";
+import RouterCard from "./RouterCard";
 
 // Matches GET /v1/platform/territories (TerritoryController). Region-level, not state-level — tenants
 // only carry a region (IN/AE/SA/QA), no state/city field, and there's no aggregator-demand data yet (NB-227).
@@ -63,6 +64,8 @@ export default function TerritoriesPage() {
           Data residency is not a sales territory: it is pinned once per installation and never changes. Territories are purely commercial.
         </p>
       </div>
+
+      {!forbidden && <RouterCard />}
 
       {loading ? (
         <Skeleton rows={5} label="Loading territories" />

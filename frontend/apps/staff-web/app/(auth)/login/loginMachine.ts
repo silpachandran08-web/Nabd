@@ -4,6 +4,7 @@
 import type { Problem } from "@nabd/api-client/types";
 import { lockedMinutes } from "../../lib/pinPolicy.ts";
 import { isBranchChoice, type BranchChoice } from "../../lib/branches.ts";
+import type { RouterRegion } from "../../lib/loginRouter.ts";
 
 // Matches POST /v1/auth/login's oneOf response (api/openapi.yaml) and RFC 7807 Problem errors.
 export type TokenPair = { accessToken: string; refreshToken: string; expiresIn: number };
@@ -13,13 +14,14 @@ export type MfaSetupRequired = { setupToken: string; expiresIn: number };
 export type LoginProblem = Problem & { retryAfterSeconds?: number };
 
 export type View = "login" | "mfaVerify" | "mfaSetup" | "mfaSetupDone" | "forgotRequest" | "forgotConfirm" | "forgotDone"
-  | "otpRequest" | "otpVerify" | "pinChange" | "branchPick";
+  | "otpRequest" | "otpVerify" | "pinChange" | "branchPick" | "identifier" | "regionPick"; // PLT-063: identifier / regionPick = the global sign-in router steps
 
 export type LoginState = {
   view: View;
   tenantSlug: string; email: string; pin: string; mobilePhone: string; resetToken: string; newPin: string; code: string;
   challenge: MfaChallenge | null; setupRequired: MfaSetupRequired | null;
   branchChoice: BranchChoice | null; // PLT-023: signed in, works in more than one branch: pick one
+  identifier: string; regions: RouterRegion[]; // PLT-063: global sign-in: the email or mobile typed, and the countries to choose from
 
   useRecovery: boolean; // PLT-004: sign in with a one-time recovery code
   secretBase32: string; otpauthUri: string; recoveryCodes: string[];
@@ -27,11 +29,11 @@ export type LoginState = {
   loading: boolean; slow: boolean; timedOut: boolean;
 };
 
-export type Field = "tenantSlug" | "email" | "pin" | "mobilePhone" | "resetToken" | "newPin" | "code";
+export type Field = "identifier" | "tenantSlug" | "email" | "pin" | "mobilePhone" | "resetToken" | "newPin" | "code";
 
 export type LoginAction =
   | { type: "field"; name: Field; value: string }
-  | { type: "open"; view: "forgotRequest" | "otpRequest" } // links under the sign-in form
+  | { type: "open"; view: "forgotRequest" | "otpRequest" | "identifier" } // links under the sign-in form
   | { type: "submit"; login?: boolean } // a request starts; the PIN sign-in also clears field errors and the timeout
   | { type: "slow" } // the sign-in request is taking long
   | { type: "settled" } // the request finished, whatever the outcome
@@ -50,11 +52,12 @@ export type LoginAction =
   | { type: "otpSent" }
   | { type: "forgotSent" }
   | { type: "forgotDone" }
+  | { type: "regions"; regions: RouterRegion[] } // PLT-063: the router did not know the identifier: choose a country
   | { type: "back" };
 
 export const initialLogin: LoginState = {
   view: "login", tenantSlug: "", email: "", pin: "", mobilePhone: "", resetToken: "", newPin: "", code: "",
-  challenge: null, setupRequired: null, branchChoice: null, useRecovery: false, secretBase32: "", otpauthUri: "", recoveryCodes: [],
+  challenge: null, setupRequired: null, branchChoice: null, identifier: "", regions: [], useRecovery: false, secretBase32: "", otpauthUri: "", recoveryCodes: [],
   fieldErrors: {}, formError: null, loading: false, slow: false, timedOut: false,
 };
 
@@ -80,6 +83,7 @@ export function loginReducer(s: LoginState, a: LoginAction): LoginState {
     case "otpSent": return { ...s, view: "otpVerify" };
     case "forgotSent": return { ...s, view: "forgotConfirm" };
     case "forgotDone": return { ...s, view: "forgotDone" };
+    case "regions": return { ...s, regions: a.regions, view: "regionPick", formError: null };
     case "back": return { ...s, view: "login", challenge: null, setupRequired: null, branchChoice: null, code: "", pin: "", formError: null };
   }
 }

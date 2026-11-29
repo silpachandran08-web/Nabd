@@ -46,6 +46,11 @@ abstract class ControlPlaneTestBase {
         r.add("spring.flyway.password", POSTGRES::getPassword);
         r.add("spring.data.redis.url", VALKEY::url);
         r.add("management.server.port", () -> "0");
+        r.add("login-router.peppers.IN", () -> "pepper-in");
+        r.add("login-router.peppers.AE", () -> "pepper-ae");
+        r.add("login-router.hosts.IN", () -> "in.test.nabd");
+        r.add("login-router.hosts.AE", () -> "ae.test.nabd");
+        r.add("login-router.internal-token", () -> "router-token");
     }
 
     @Autowired StringRedisTemplate valkey;
