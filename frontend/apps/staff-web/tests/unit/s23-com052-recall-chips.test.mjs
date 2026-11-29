@@ -36,7 +36,7 @@ test("the chips live in the consult follow-up panel (not a shell) and the close 
   assert.match(fu, /<RecallChips entryId=\{entryId\}/);
   assert.doesNotMatch(fu, /reminderNotAvailableYetNo/);
   assert.equal(en.followUpPanel.reminderNotAvailableYetNo, undefined);
-  assert.match(src("components/consult/visit/VisitWorkspace.tsx"), /canSetRecall=\{entry\.doctorId === selfId && can\("clinical:edit"\)\}/);
+  assert.match(src("components/consult/visit/VisitWorkspace.tsx"), /const canSetRecall = entry\.doctorId === selfId && can\("clinical:edit"\);[^]*canSetRecall=\{canSetRecall\}/);
   assert.match(src("components/consult/closeout/CloseOutPanel.tsx"), /<strong>\{tx\("recall"\)\}<\/strong>/);
   assert.ok(en.closeOutPanel.recallSet && en.closeOutPanel.recallBooked);
 });

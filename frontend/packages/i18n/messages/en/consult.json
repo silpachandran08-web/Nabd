@@ -204,7 +204,8 @@
     "amendReasonHint": "At least 5 characters. The signed note stays as it is; the amendment is added to it.",
     "saveAmendment": "Save amendment",
     "cancel": "Cancel",
-    "amended": "Amendment saved."
+    "amended": "Amendment saved.",
+    "favouriteChips": "Your favourite diagnoses"
   },
   "doctorOrders": {
     "doctorOrdersNurseRecords": "Doctor orders, nurse records",
@@ -972,7 +973,10 @@
     "sentToCheckout": "Sent to checkout",
     "signAndSend": "Sign note and send to checkout",
     "saveFailedStay": "Couldn't save the note. It is kept on this device; stay on this page and try again.",
-    "saveFailedSwitch": "Couldn't save the note, so the patient was not switched. Your changes are kept on this device; try again."
+    "saveFailedSwitch": "Couldn't save the note, so the patient was not switched. Your changes are kept on this device; try again.",
+    "done": "Done",
+    "quickMode": "Quick mode",
+    "loadingMode": "Loading the consult layout"
   },
   "stepRail": {
     "consultationSteps": "Consultation steps",
@@ -1181,5 +1185,21 @@
     },
     "printing": "Preparing",
     "sheetOpened": "The order sheet opened in a new tab."
+  },
+  "quickConsult": {
+    "title": "Quick consult",
+    "fullNote": "Full note",
+    "noReason": "No reason was recorded at check-in.",
+    "complaints": "Complaints",
+    "loadingChips": "Loading your complaint chips",
+    "chipsFailed": "Couldn't load your complaint chips. You can still type the complaint.",
+    "retry": "Retry",
+    "noChips": "No complaint chips yet. Save a note template with a Subjective text (full note) and it appears here.",
+    "doneNeeds": "Before Done: {items}.",
+    "blocker": {
+      "noDiagnosis": "add a diagnosis",
+      "rxUnsigned": "sign the prescription",
+      "noteEmpty": "write a note"
+    }
   }
 }

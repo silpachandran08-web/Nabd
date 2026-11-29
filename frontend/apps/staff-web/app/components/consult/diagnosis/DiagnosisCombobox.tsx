@@ -20,14 +20,17 @@ import rx from "../RxPad.module.css";
 import s from "./diagnosis.module.css";
 
 const DEBOUNCE_MS = 200;
+const MAX_FAVOURITE_CHIPS = 8;
 type ListState = { load: "loading" | "ok" | "error"; version: string | null; source: string | null };
 type Find = { query: string; options: Icd10Item[]; open: boolean; active: number; state: "idle" | "loading" | "done" | "error" };
 const NO_FIND: Find = { query: "", options: [], open: false, active: -1, state: "idle" };
 
 export type DiagnosisVisit = { entryId: string; locked: boolean; canAmend: boolean };
 
-export default function DiagnosisCombobox({ visit, value, onChange, disabled, inputClassName }: {
+export default function DiagnosisCombobox({ visit, value, onChange, disabled, inputClassName, favouriteChips = false }: {
   visit: DiagnosisVisit; value: string; onChange: (v: string) => void; disabled: boolean; inputClassName: string;
+  /** CLN-045 quick consult: the doctor's favourites as one-tap chips above the search (picked ones drop out). */
+  favouriteChips?: boolean;
 }) {
   const t = useTranslations("consult.diagnosisCombobox");
   const g = useTranslations("glossary");
@@ -179,6 +182,16 @@ export default function DiagnosisCombobox({ visit, value, onChange, disabled, in
       {list.version !== null
         ? <p className={s.meta}>{t(sourceKey(list.source), { version: list.version })}</p>
         : <p className={s.meta}>{t("noListForNewCodes")}</p>}
+
+      {favouriteChips && canSearch && withoutPicked(favs, shown).length > 0 && (
+        <div className={p.row} role="group" aria-label={t("favouriteChips")} data-testid="quick-diagnosis-chips">
+          {withoutPicked(favs, shown).slice(0, MAX_FAVOURITE_CHIPS).map((it) => (
+            <button key={it.code} type="button" className={`${p.chip} ${p.chipTouch}`} disabled={busy} onClick={() => pick(it)}>
+              <span className={s.code}>{it.code}</span>{it.title}
+            </button>
+          ))}
+        </div>
+      )}
 
       {canSearch && (
         <div className={s.search}>

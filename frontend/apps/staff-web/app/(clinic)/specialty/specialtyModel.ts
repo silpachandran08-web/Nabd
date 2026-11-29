@@ -6,7 +6,7 @@ export type QuickAction = { id: string; href: string; label: Localized; writes?:
 export type Widget = { id: string; label: Localized };
 /** CLN-043: my-day widget ids (FRD home widgets) and the Today-list options of the profile. */
 export type MyDayConfig = { widgets: string[]; visitTypeChips?: boolean; ageInMonthsUnder2?: boolean };
-export type SpecialtyConfig = { module?: string; widgets: Widget[]; quickActions: QuickAction[]; fieldSets: unknown[]; templatePack: string | null; myDay?: MyDayConfig };
+export type SpecialtyConfig = { module?: string; widgets: Widget[]; quickActions: QuickAction[]; fieldSets: unknown[]; templatePack: string | null; myDay?: MyDayConfig; quickConsult?: boolean };
 export type MySpecialty = {
   primary: string | null;
   secondary: string | null;

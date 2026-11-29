@@ -20,19 +20,28 @@ type Props = {
   onOpenRx: () => void; onFollowUp: (label: string | null | undefined) => void;
   /** COM-052: the visit doctor may set the recall; its state feeds the close summary. */
   canSetRecall: boolean; onRecall: (r: Recall | null | undefined) => void;
+  /** CLN-045: quick consult shows the prescription and the follow-up in its own column, so they are not repeated here. */
+  quick?: boolean;
 };
 
-export default function ToolsAside({ entry, patient, authedFetch, rxItems, rxStatus, onOpenRx, onFollowUp, canSetRecall, onRecall }: Props) {
+/** The follow-up panel with its recall chips; the quick-consult column mounts the same one. */
+export function FollowUp({ entry, authedFetch, onFollowUp, canSetRecall, onRecall }: Pick<Props, "entry" | "authedFetch" | "onFollowUp" | "canSetRecall" | "onRecall">) {
+  return (
+    <PanelBoundary panel="followUp">
+      <FollowUpPanel key={entry.id} authedFetch={authedFetch} entryId={entry.id} doctorId={entry.doctorId} patientId={entry.patientId} onBooked={onFollowUp} canBook={can("queue:create")}
+        recall={{ canSet: canSetRecall, canView: can("clinical:view"), onChange: onRecall }} />
+    </PanelBoundary>
+  );
+}
+
+export default function ToolsAside({ entry, patient, authedFetch, rxItems, rxStatus, onOpenRx, onFollowUp, canSetRecall, onRecall, quick = false }: Props) {
   const t = useTranslations("consult.toolsAside");
   return (
     <aside className={styles.tools} aria-label={t("contextualTools")}>
-      <PanelBoundary panel="rxSummary"><RxSummary items={rxItems} status={rxStatus} onOpen={onOpenRx} /></PanelBoundary>
+      {!quick && <PanelBoundary panel="rxSummary"><RxSummary items={rxItems} status={rxStatus} onOpen={onOpenRx} /></PanelBoundary>}
       <PanelBoundary panel="orders"><DoctorOrders authedFetch={authedFetch} queueEntryId={entry.id} /></PanelBoundary>
       <PanelBoundary panel="labTests"><LabTestsCard key={entry.id} entry={entry} /></PanelBoundary>
-      <PanelBoundary panel="followUp">
-        <FollowUpPanel key={entry.id} authedFetch={authedFetch} entryId={entry.id} doctorId={entry.doctorId} patientId={entry.patientId} onBooked={onFollowUp} canBook={can("queue:create")}
-          recall={{ canSet: canSetRecall, canView: can("clinical:view"), onChange: onRecall }} />
-      </PanelBoundary>
+      {!quick && <FollowUp {...{ entry, authedFetch, onFollowUp, canSetRecall, onRecall }} />}
       <section className={p.card} aria-label={t("package")}>
         <h3 className={p.cardTitle}>{t("package")}</h3>
         {patient && patient.activePackages > 0
