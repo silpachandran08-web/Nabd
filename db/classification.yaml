@@ -1386,6 +1386,29 @@ schemas:
       critical_high: operational
       text_range: operational
       effective_from: operational
+    lab_results:
+      id: operational
+      tenant_id: operational
+      order_item_id: operational
+      sample_id: operational
+      test_id: phi  # which test was done for a patient
+      patient_id: pii
+      value_numeric: phi  # the result itself
+      value_text: phi
+      unit: operational
+      comment: phi  # free text
+      flag: phi
+      delta_flag: phi
+      range_version: operational
+      calculated: operational
+      source: operational
+      status: operational
+      version: operational
+      entered_by: operational
+      entered_at: operational
+      validated_by: operational
+      validated_at: operational
+      released_at: operational
     lab_sample_items:
       id: operational
       tenant_id: operational
@@ -1426,6 +1449,12 @@ schemas:
       active: operational
       sensitive: operational
       auto_release_to_patient: operational
+      delta_limit_abs: operational
+      delta_limit_pct: operational
+      delta_window_days: operational
+      measurable_low: operational
+      measurable_high: operational
+      calculation: operational
       created_at: operational
       updated_at: operational
       change_seq: operational

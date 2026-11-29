@@ -90,6 +90,8 @@ public enum DomainEventType {
     LAB_ORDER_PLACED("lab.order.placed.v1", "core/lab"),
     /** PHL-045: samples were collected for a lab order. Order and sample ids. */
     LAB_SAMPLE_COLLECTED("lab.sample.collected.v1", "core/lab"),
+    /** PHL-047: results of a sample were entered or changed (not yet validated). Order, sample and result ids only, no values. */
+    LAB_RESULT_ENTERED("lab.result.entered.v1", "core/lab"),
     /** PHL-044: an order's status changed in the worklist (ordered -> collected -> ...). Ids only, no PHI. */
     LAB_ORDER_STATUS_CHANGED("lab.order.status_changed.v1", "core/lab"),
     /** ADM-042: an alert of the owner's live operations board became active (doctor late, pharmacy wait, booking requests waiting). A code and a severity only. */

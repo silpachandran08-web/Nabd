@@ -1,6 +1,11 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import LabResults from "../../../components/lab/LabResults";
 import PlannedScreen from "../../../shell/PlannedScreen";
 
-// FEF-057 route skeleton: the owning squad fills it (navRegistry names the owner).
+// PHL-047: result entry. ?sample=<accession or sample id> opens a sample directly (from the worklist).
 export default function Page() {
-  return <PlannedScreen id="lab-results" />;
+  const sample = useSearchParams().get("sample") || "";
+  return <PlannedScreen id="lab-results"><LabResults initialRef={sample} /></PlannedScreen>;
 }

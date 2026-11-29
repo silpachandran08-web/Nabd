@@ -59,6 +59,12 @@ class LabCollectionRepository {
                 tenantId, sampleId, orderItemId);
     }
 
+    /** PHL-047: a sample by id (result entry). */
+    Optional<SampleRow> findById(UUID tenantId, UUID id) {
+        return jdbc.query("SELECT " + SAMPLE_COLS + " FROM lab_samples WHERE tenant_id = ? AND id = ?", SAMPLE, tenantId, id)
+                .stream().findFirst();
+    }
+
     /** Find a sample by accession. */
     Optional<SampleRow> findByAccession(UUID tenantId, String accession) {
         return jdbc.query("SELECT " + SAMPLE_COLS + " FROM lab_samples WHERE tenant_id = ? AND accession = ?",

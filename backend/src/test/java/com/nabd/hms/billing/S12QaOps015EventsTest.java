@@ -420,6 +420,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("lab.order.placed.v1"); // PHL-043: Phl043LabOrderApiTest
         expected.remove("lab.order.status_changed.v1"); // PHL-043: published on cancel, Phl043LabOrderApiTest
         expected.remove("lab.sample.collected.v1"); // PHL-045: LabCollectionApiTest
+        expected.remove("lab.result.entered.v1"); // PHL-047: Phl047LabResultsApiTest
         expected.remove("billing.einvoice.accepted.v1"); // FIN-011: Fin011EinvoiceApiTest
         expected.remove("billing.insurance.coverage_set.v1"); // FIN-036: Fin036InsuranceApiTest
         expected.remove("patient.branch_link.created.v1"); // PLT-024: Plt024BrandDirectoryApiTest
