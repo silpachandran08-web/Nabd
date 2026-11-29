@@ -118,6 +118,9 @@ test("per-profile snapshot: which widgets render today for each of the 9 profile
 
 test("the consult bar sits above the note", () => {
   const ws = src("components/consult/visit/VisitWorkspace.tsx");
-  assert.match(ws, /<div className=\{styles\.centerCol\}>\n {10}<QuickActionBar \/>\n[^]*?<StepRail/);
+  // QA (CLN-045): the bar stays the FIRST child of the centre column, above both layouts (full: StepRail, quick: QuickConsult)
+  const col = ws.slice(ws.indexOf("<div className={styles.centerCol}>"));
+  assert.match(col, /^<div className=\{styles\.centerCol\}>\n {10}<QuickActionBar \/>\n/);
+  assert.ok(col.indexOf("<QuickActionBar />") < col.indexOf("<StepRail") && col.indexOf("<QuickActionBar />") < col.indexOf("<QuickConsult"));
   assert.match(src("components/consult/specialty/QuickActionBar.tsx"), /quickBar\(useSpecialtyMe\(\)\.data, locale\)/);
 });
