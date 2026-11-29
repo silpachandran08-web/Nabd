@@ -106,6 +106,12 @@ class Plt062CellProvisioningApiTest extends ApiTestBase {
                 Integer.class, id)).isEqualTo(1);
         assertThat(post(cp(), UUID.randomUUID(), base + "/provisioning-steps/bogus", null).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
+        // a clinic that went live is not undone by the saga: refused with 409 TENANT_LIVE (not a 500 from the audit/outbox foreign keys), still there
+        for (String step : List.of("go_live", "create_tenant")) {
+            assertThat(post(cp(), UUID.randomUUID(), base + "/compensations/" + step, null).getStatusCode()).as(step).isEqualTo(HttpStatus.CONFLICT);
+        }
+        assertThat(tenants(id)).isEqualTo(1);
+
         // a failure before go_live (it is the last step): the Control Plane undoes the cell steps, newest first
         UUID other = UUID.randomUUID();
         assertThat(post(cp(), UUID.randomUUID(), "/internal/v1/tenants", createBody(other, "undo-" + other.toString().substring(0, 8))).getStatusCode())
@@ -120,7 +126,42 @@ class Plt062CellProvisioningApiTest extends ApiTestBase {
             assertThat(post(cp(), key, otherBase + "/compensations/" + step, null).getStatusCode()).as(step + " replay").isEqualTo(HttpStatus.OK);
         }
         assertThat(tenants(other)).isZero();
-        assertThat(tenants(id)).isEqualTo(1);
+    }
+
+    @Test
+    void aBranchRunsCopyConfigFromItsSourceInTheSameBrandAndRegionAndAPlainClinicRefusesIt() {
+        UUID src = UUID.randomUUID(), branch = UUID.randomUUID();
+        String srcSlug = "src-" + src.toString().substring(0, 8), brSlug = "br-" + branch.toString().substring(0, 8);
+        Map<String, Object> srcBody = createBody(src, srcSlug);
+        assertThat(post(cp(), UUID.randomUUID(), "/internal/v1/tenants", srcBody).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        String srcBase = "/internal/v1/tenants/" + src;
+        for (String step : List.of("seed_presets", "invite_owner", "go_live")) {
+            assertThat(post(cp(), UUID.randomUUID(), srcBase + "/provisioning-steps/" + step, null).getStatusCode()).as(step).isEqualTo(HttpStatus.OK);
+        }
+        // a clinic that is not a branch has nothing to copy
+        assertThat(post(cp(), UUID.randomUUID(), srcBase + "/provisioning-steps/copy_config", null).getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+
+        // the branch: same owner as the source brand, same region, config copied from the source
+        Map<String, Object> brBody = new java.util.HashMap<>(createBody(branch, brSlug));
+        brBody.put("ownerContact", srcBody.get("ownerContact"));
+        brBody.put("branch", Map.of("sourceTenantId", src.toString(), "code", "B2", "address", "2 Branch Road", "copySections", List.of()));
+        assertThat(post(cp(), UUID.randomUUID(), "/internal/v1/tenants", brBody).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        String brBase = "/internal/v1/tenants/" + branch;
+        for (String step : List.of("seed_presets", "invite_owner", "copy_config", "go_live")) {
+            UUID key = UUID.randomUUID();
+            assertThat(post(cp(), key, brBase + "/provisioning-steps/" + step, null).getStatusCode()).as(step).isEqualTo(HttpStatus.OK);
+            assertThat(post(cp(), key, brBase + "/provisioning-steps/" + step, null).getHeaders().getFirst("Idempotent-Replayed")).as(step).isEqualTo("true");
+        }
+        assertThat(su.queryForObject("SELECT t.brand_id = s.brand_id FROM tenants t, tenants s WHERE t.id = ? AND s.id = ?", Boolean.class, branch, src)).isTrue();
+
+        // a branch in another region than its brand is refused
+        UUID wrong = UUID.randomUUID();
+        Map<String, Object> wrongBody = new java.util.HashMap<>(brBody);
+        wrongBody.put("tenantId", wrong.toString());
+        wrongBody.put("slug", "wr-" + wrong.toString().substring(0, 8));
+        wrongBody.put("region", "SA");
+        assertThat(post(cp(), UUID.randomUUID(), "/internal/v1/tenants", wrongBody).getStatusCode()).isIn(HttpStatus.CONFLICT, HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(tenants(wrong)).isZero();
     }
 
     @Test

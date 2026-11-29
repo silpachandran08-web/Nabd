@@ -78,6 +78,7 @@ class CellProvisioningCommands {
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     private final TransactionTemplate tx;
+    private final TransactionTemplate isolated;
     private final String cell;
 
     CellProvisioningCommands(CellCommandLog commands, ProvisioningStepRunner runner, ProvisioningRepository repo, TenantLifecycleService lifecycle,
@@ -94,6 +95,8 @@ class CellProvisioningCommands {
         this.jdbc = jdbc;
         this.json = json;
         this.tx = new TransactionTemplate(txManager);
+        this.isolated = new TransactionTemplate(txManager);
+        this.isolated.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.cell = cell == null ? "" : cell.trim();
     }
 
@@ -137,7 +140,8 @@ class CellProvisioningCommands {
             state.put("brandId", created.brandId().toString());
             state.put("ownerNew", created.ownerNew());
             state.put("brandNew", created.brandNew());
-            audit.record(created.tenantId(), null, null, "platform_tenant.cell_created", "tenant", created.tenantId(),
+            // no tenant_id on the audit row: it would reference the tenant row that a compensation deletes
+            audit.record(null, null, null, "platform_tenant.cell_created", "tenant", created.tenantId(),
                     Map.of("region", region, "cell", regionCell, "slug", req.slug().toLowerCase()));
             return new Outcome(Map.of("tenantId", created.tenantId().toString()), state, List.of());
         });
@@ -170,7 +174,9 @@ class CellProvisioningCommands {
                     if (!job.isBranch()) {
                         throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "NOT_A_BRANCH", "Not a branch", "copy_config applies to a branch clinic only.");
                     }
-                    runner.command(job, "copy_config", runner.bundleFor(job, "copy_config"));
+                    // the export binds its transaction to the SOURCE clinic, so it runs in its own transaction before this one binds the new clinic (see bundleFor)
+                    var bundle = isolated.execute(st -> runner.bundleFor(job, "copy_config"));
+                    runner.command(job, "copy_config", bundle);
                 }
                 default -> { // go_live
                     runner.command(job, "go_live", null);
@@ -196,6 +202,10 @@ class CellProvisioningCommands {
             var created = commands.liveCreate(tenantId);
             String status = "nothing_to_undo";
             if (created.isPresent()) {
+                if (("go_live".equals(step) || "create_tenant".equals(step)) && commands.completedSteps(tenantId).contains("go_live")) {
+                    // a live clinic has audit and outbox rows that pin its tenant row (and sessions may exist): it is not undone by the saga but offboarded by a lifecycle move
+                    throw new ApiException(HttpStatus.CONFLICT, "TENANT_LIVE", "Clinic is live", "A clinic that went live cannot be undone by the provisioning saga; offboard it instead.");
+                }
                 runner.undo(jobOf(created.get(), tenantId), undoAs);
                 if ("create_tenant".equals(step)) {
                     commands.markCreateCompensated(tenantId);
@@ -291,13 +301,13 @@ class CellProvisioningCommands {
                     "JOIN brands br ON br.id = t.brand_id JOIN owners ow ON ow.id = br.owner_id WHERE t.id = ?", b.sourceTenantId()).stream().findFirst()
                     .orElseThrow(() -> new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "SOURCE_TENANT_NOT_HERE", "Source clinic not in this cell",
                             "A branch is created in the same cell as its source clinic."));
-            if (!region.equals(source.get("region_code"))) { // a brand's clinics all live in the brand's region (PLT-062 AC7)
+            if (!region.equals(String.valueOf(source.get("region_code")))) { // a brand's clinics all live in the brand's region (PLT-062 AC7)
                 throw new ApiException(HttpStatus.CONFLICT, "REGION_PINNED", "Region pinned", "A branch must be in its brand's region, " + source.get("region_code") + ".");
             }
-            if (!o.email().equalsIgnoreCase((String) source.get("owner_email"))) {
+            if (!o.email().equalsIgnoreCase(String.valueOf(source.get("owner_email")))) {
                 throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "OWNER_MISMATCH", "Owner mismatch", "The branch owner must be the owner of the source clinic's brand.");
             }
-            brandName = (String) source.get("brand_name");
+            brandName = String.valueOf(source.get("brand_name"));
             branch = new Branch(b.sourceTenantId(), null, req.tenantId(), b.code(), b.address(), req.timezone(),
                     b.copySections() == null ? List.of() : b.copySections());
         }
