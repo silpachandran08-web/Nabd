@@ -68,6 +68,7 @@ class StockCommandsImpl implements StockCommands {
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY, noRollbackFor = ApiException.class) // a preview: a refusal writes nothing, so a caller may catch it (PHL-014 proposal)
     public List<Pick> pick(UUID itemId, int qty, Integer courseDays) {
         requirePositive(qty);
         if (courseDays != null && courseDays < 1) {
