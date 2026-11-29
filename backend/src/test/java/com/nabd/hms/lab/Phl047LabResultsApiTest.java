@@ -342,4 +342,13 @@ class Phl047LabResultsApiTest extends ApiTestBase {
         assertThat(save(a.owner(), s, entry(UUID.randomUUID().toString(), "4.2", null)).getStatusCode()).as("item not on the sample").isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(one(a, "SELECT count(*) FROM lab_results WHERE tenant_id = ?", Integer.class, a.t().id())).isEqualTo(1);
     }
+
+    // QA: V3830 requires measurable_low < measurable_high; equal limits must be a 422 from the service, never a 500 from the CHECK
+    @Test
+    @org.junit.jupiter.api.Disabled("PHL-047 defect found by QA: LabResultService.saveRules lets low == high through (only > is checked), V3830 CHECK rejects it, response is 500. Enable once saveRules uses >= 0.")
+    void qaEqualMeasurableLimitsAreRejectedNotA500() {
+        Clinic c = clinic();
+        String id = test(c, "EQ", null, "mg/dL");
+        assertThat(rules(c.owner(), id, Map.of("measurableLow", 5, "measurableHigh", 5)).getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
 }

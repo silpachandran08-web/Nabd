@@ -93,4 +93,57 @@ class LabResultRulesTest {
         Map<String, Input> none = Map.of(LabResultRules.ALBUMIN, new Input(d("7.0"), "g/dL"), LabResultRules.PROTEIN, new Input(d("7.0"), "g/dL"));
         assertThat(LabResultRules.compute(LabResultRules.AG, none, null, null, 2)).as("no globulin").isEmpty();
     }
+
+    // ---- QA (independent values, computed outside the code under test with the published CKD-EPI 2021 / Friedewald / A:G formulas) ----
+
+    @Test
+    void qaFlagsAtTheBoundariesStoreTheRightCode() {
+        var band = new com.nabd.hms.lab.LabRangeDtos.RangeBand("any", 0, null, d("4.0"), d("11.0"), d("2.0"), d("30.0"), null);
+        java.util.function.Function<String, String> code = v -> LabResultRules.flagCode(LabRangeEvaluator.evaluate(java.util.List.of(band), null, 9000, d(v)).flag());
+        assertThat(code.apply("4.0")).as("equal to low is normal").isEqualTo("N");
+        assertThat(code.apply("3.99")).isEqualTo("L");
+        assertThat(code.apply("11.0")).as("equal to high is normal").isEqualTo("N");
+        assertThat(code.apply("11.01")).isEqualTo("H");
+        assertThat(code.apply("2.0")).as("equal to critical low is critical").isEqualTo("C");
+        assertThat(code.apply("2.01")).isEqualTo("L");
+        assertThat(code.apply("30.0")).as("equal to critical high is critical").isEqualTo("C");
+        assertThat(code.apply("29.99")).isEqualTo("H");
+    }
+
+    @Test
+    void qaDeltaBoundariesAbsoluteAndPercentAndDirection() {
+        assertThat(LabResultRules.deltaFails(d("1.5"), d("1.0"), d("0.5"), null)).as("abs equal to the limit passes").isFalse();
+        assertThat(LabResultRules.deltaFails(d("1.51"), d("1.0"), d("0.5"), null)).isTrue();
+        assertThat(LabResultRules.deltaFails(d("0.5"), d("1.0"), null, d("50"))).as("-50% equal to the limit passes").isFalse();
+        assertThat(LabResultRules.deltaFails(d("0.49"), d("1.0"), null, d("50"))).isTrue();
+        assertThat(LabResultRules.deltaFails(d("1.0"), d("1.0"), null, null)).as("no limit never fails").isFalse();
+        assertThat(LabResultRules.deltaFails(d("2.1"), d("1.0"), null, d("50"))).as("AC2 values").isTrue();
+        assertThat(LabResultRules.deltaFails(d("-3"), d("-2"), null, d("50"))).as("negative previous uses its magnitude: +50% passes").isFalse();
+    }
+
+    @Test
+    void qaEgfrIndependentGoldenValues() {
+        // CKD-EPI 2021 reference values (Python, same published formula and constants)
+        assertThat(LabResultRules.compute(LabResultRules.EGFR, Map.of(LabResultRules.CREATININE, mgdl("0.9")), "M", 30, 1)).contains(d("117.8"));
+        assertThat(LabResultRules.compute(LabResultRules.EGFR, Map.of(LabResultRules.CREATININE, mgdl("0.7")), "F", 30, 1)).contains(d("119.2"));
+        assertThat(LabResultRules.compute(LabResultRules.EGFR, Map.of(LabResultRules.CREATININE, mgdl("1.0")), "F", 65, 1)).contains(d("62.5"));
+        assertThat(LabResultRules.compute(LabResultRules.EGFR, Map.of(LabResultRules.CREATININE, mgdl("0.5")), "F", 25, 1)).contains(d("133.4"));
+        assertThat(LabResultRules.compute(LabResultRules.EGFR, Map.of(LabResultRules.CREATININE, mgdl("5.0")), "M", 70, 1)).contains(d("11.7"));
+        assertThat(LabResultRules.compute(LabResultRules.EGFR, Map.of(LabResultRules.CREATININE, mgdl("1.0")), "M", 18, 1)).as("18 is an adult").isPresent();
+        assertThat(LabResultRules.compute(LabResultRules.EGFR, Map.of(LabResultRules.CREATININE, mgdl("0")), "M", 40, 1)).as("zero creatinine").isEmpty();
+        assertThat(LabResultRules.compute(LabResultRules.EGFR, Map.of(LabResultRules.CREATININE, new Input(d("1.0"), "g/L")), "M", 40, 1)).as("unknown unit").isEmpty();
+    }
+
+    @Test
+    void qaFriedewaldEdgesAndAgRatio() {
+        Map<String, Input> neg = Map.of(LabResultRules.TC, mgdl("100"), LabResultRules.HDL, mgdl("80"), LabResultRules.TG, mgdl("150"));
+        assertThat(LabResultRules.compute(LabResultRules.LDL, neg, "M", 40, 1)).as("100-80-30 < 0: no LDL").isEmpty();
+        Input tc = new Input(d("6.0"), "mmol/L"), hdl = new Input(d("1.0"), "mmol/L");
+        assertThat(LabResultRules.compute(LabResultRules.LDL, Map.of(LabResultRules.TC, tc, LabResultRules.HDL, hdl, LabResultRules.TG, new Input(d("4.5"), "mmol/L")), null, null, 2))
+                .as("TG 4.5 mmol/L is still allowed").contains(d("2.95"));
+        assertThat(LabResultRules.compute(LabResultRules.LDL, Map.of(LabResultRules.TC, tc, LabResultRules.HDL, hdl, LabResultRules.TG, new Input(d("4.51"), "mmol/L")), null, null, 2))
+                .as("TG above 4.5 mmol/L").isEmpty();
+        Map<String, Input> ag = Map.of(LabResultRules.ALBUMIN, new Input(d("45"), "g/L"), LabResultRules.PROTEIN, new Input(d("72"), "g/L"));
+        assertThat(LabResultRules.compute(LabResultRules.AG, ag, null, null, 2)).as("45 / (72-45)").contains(d("1.67"));
+    }
 }
