@@ -119,7 +119,7 @@ export default function DispenseRxOverlay({ entryId, onClose }: { entryId: strin
           <>
             {proposal.patientName && <p className={styles.msg}>{proposal.patientName}</p>}
             <table className={styles.table}>
-              <thead><tr><th>{t("colDrug")}</th><th>{t("colItem")}</th><th>{t("colQty")}</th><th>{t("colPrice")}</th></tr></thead>
+              <thead><tr><th scope="col">{t("colDrug")}</th><th scope="col">{t("colItem")}</th><th scope="col">{t("colQty")}</th><th scope="col">{t("colPrice")}</th></tr></thead>
               <tbody>
                 {rows.map((r) => {
                   const s = rowState(r);
