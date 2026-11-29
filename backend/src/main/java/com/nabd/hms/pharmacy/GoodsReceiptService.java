@@ -35,9 +35,11 @@ public class GoodsReceiptService {
     private final ClinicClock clock;
     private final AuditService audit;
     private final ActorDirectory actors;
+    private final PharmacyWorklistRepository worklist;
 
     GoodsReceiptService(GoodsReceiptRepository repo, StockCommands stock, TenantContext tenant, ClinicClock clock, AuditService audit,
-                        ActorDirectory actors) {
+                        ActorDirectory actors, PharmacyWorklistRepository worklist) {
+        this.worklist = worklist;
         this.repo = repo;
         this.stock = stock;
         this.tenant = tenant;
@@ -93,7 +95,9 @@ public class GoodsReceiptService {
         String[] actor = actors.findActor(tenantId, staffId).map(a -> new String[]{a.name(), a.role()}).orElse(new String[]{"Unknown", "Unknown"});
         audit.record(tenantId, "staff", staffId, actor[0], actor[1], ip, "pharmacy.goods_receipt_posted", "goods_receipt", receiptId, null,
                 Map.of("lineCount", req.lines().size(), "subtotal", subtotal));
-        return new GoodsReceiptResponse(receiptId, name, bill, req.billDate(), subtotal, batches);
+        // PHL-015: patients still waiting for a balance of what just arrived
+        int waiting = worklist.countWaiting(tenantId, batches.stream().map(GoodsReceiptResponse.Batch::itemId).distinct().toArray(UUID[]::new));
+        return new GoodsReceiptResponse(receiptId, name, bill, req.billDate(), subtotal, batches, waiting);
     }
 
     private static ApiException duplicate() {

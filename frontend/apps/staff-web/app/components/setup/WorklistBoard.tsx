@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import StatusPill from "../ui/StatusPill";
 import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { usePermissions } from "../../lib/usePermissions";
-import { cardTitle, COLUMNS, columnEntries, lineText, moveFocus, type WorklistEntry } from "./worklistLogic";
+import { cardTitle, COLUMNS, columnEntries, lineText, moveFocus, qtyLeft, type WorklistEntry } from "./worklistLogic";
 import { usePharmacyWorklist } from "./usePharmacyWorklist";
 import styles from "./worklist.module.css";
 
@@ -74,15 +74,15 @@ export default function WorklistBoard() {
                         {e.lines.map((l) => (
                           <li key={l.prescriptionItemId} className={styles.line}>
                             <span>{lineText(l)}</span>
-                            {!l.inStock && l.qtyDispensed < l.qtyPrescribed && <StatusPill tone="danger" label="Out of stock" />}
+                            {!l.inStock && qtyLeft(l) > 0 && <StatusPill tone="danger" label="Out of stock" />}
                           </li>
                         ))}
                       </ul>
                       {w.notice?.id === e.id && <div className={`${styles.notice} ${w.notice.tone === "warn" ? styles.noticeWarn : ""}`} role="status">{w.notice.text}</div>}
                       <div className={styles.actions}>
-                        {e.status === "new" && (
+                        {(e.status === "new" || e.status === "partially_dispensed") && (
                           <button type="button" className={styles.primary} disabled={w.busy === e.id} onClick={() => void w.start(e)}>
-                            {w.busy === e.id ? "Starting…" : "Start"}
+                            {w.busy === e.id ? "Starting…" : e.status === "new" ? "Start" : "Continue"}
                           </button>
                         )}
                       </div>

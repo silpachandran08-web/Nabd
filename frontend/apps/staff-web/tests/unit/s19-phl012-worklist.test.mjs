@@ -7,13 +7,14 @@ import { LIVE_RESOURCES, resourcesFor } from "../../../../packages/api-client/ss
 
 const e = (id, status, signedAt) => ({ id, status, signedAt, lines: [] });
 
-test("columns: New, In progress (incl. partly given), Ready; oldest first inside a column", () => {
+test("columns: New, In progress, Partially dispensed (PHL-015), Ready; oldest first inside a column", () => {
   const all = [e("c", "new", "2026-11-03T10:02:00Z"), e("a", "new", "2026-11-03T10:00:00Z"), e("p", "partially_dispensed", "2026-11-03T09:00:00Z"),
     e("i", "in_progress", "2026-11-03T09:30:00Z"), e("d", "dispensed", "2026-11-03T08:00:00Z"), e("x", "expired", "2026-11-03T07:00:00Z")];
-  assert.deepEqual(COLUMNS.map((c) => c.title), ["New", "In progress", "Ready"]);
+  assert.deepEqual(COLUMNS.map((c) => c.title), ["New", "In progress", "Partially dispensed", "Ready"]);
   assert.deepEqual(columnEntries(all, COLUMNS[0].statuses).map((x) => x.id), ["a", "c"]);
-  assert.deepEqual(columnEntries(all, COLUMNS[1].statuses).map((x) => x.id), ["p", "i"]);
-  assert.deepEqual(columnEntries(all, COLUMNS[2].statuses).map((x) => x.id), ["d"]);
+  assert.deepEqual(columnEntries(all, COLUMNS[1].statuses).map((x) => x.id), ["i"]);
+  assert.deepEqual(columnEntries(all, COLUMNS[2].statuses).map((x) => x.id), ["p"]);
+  assert.deepEqual(columnEntries(all, COLUMNS[3].statuses).map((x) => x.id), ["d"]);
   assert.equal(COLUMNS.some((c) => c.statuses.includes("expired")), false, "an expired entry is on no column");
 });
 
@@ -21,7 +22,7 @@ test("a card shows the token and the first name only", () => {
   assert.equal(cardTitle({ token: 12, patientName: "Meera  Nair" }), "T-12 · Meera");
   assert.equal(cardTitle({ token: null, patientName: null }), "Patient");
   assert.equal(lineText({ drug: "Amoxicillin 500", qtyPrescribed: 10, qtyDispensed: 0 }), "Amoxicillin 500 × 10");
-  assert.equal(lineText({ drug: null, qtyPrescribed: 10, qtyDispensed: 4 }), "Medicine × 10 (4 of 10 given)");
+  assert.equal(lineText({ drug: null, qtyPrescribed: 10, qtyDispensed: 4 }), "Medicine × 10 (4 given, 6 left)");
 });
 
 test("a lost Start says who has it; an expired Rx says so", () => {
@@ -57,7 +58,7 @@ test("the board polls while there is no stream and keeps the list on refetch; it
   assert.match(panel, /const boardMode = \(mode: PharmacyMode\) => mode === "in_house" && can\("pharmacy:dispense"\)/);
   assert.match(panel, /\{boardMode\(mode\) \? <WorklistBoard \/> :/);
   const board = readFileSync(new URL("../../app/components/setup/WorklistBoard.tsx", import.meta.url), "utf8");
-  assert.match(board, /\{e\.status === "new" && \(/, "Start only on a new entry");
+  assert.match(board, /\{\(e\.status === "new" \|\| e\.status === "partially_dispensed"\) && \(/, "Start only on a new entry; Continue on a partly given one (PHL-015)");
   assert.match(board, /const openable = \(e: WorklistEntry\) => canOpen && \(canDispense \|\| !!e\.queueEntryId\)/, "the open link is absent without billing:view");
   assert.match(board, /label="Out of stock"/);
 });

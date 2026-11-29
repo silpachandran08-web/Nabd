@@ -318,7 +318,7 @@ class S19QaPhl012WorklistApiTest extends ApiTestBase {
                 new HashMap<>(Map.of("chargeCode", code(a), "quantity", 2, "prescriptionItemId", rx.get(0)))))), Map.class);
         assertThat(bill.getStatusCode()).as("%s", bill.getBody()).isEqualTo(HttpStatus.OK);
         assertThat(items(c.token(), "").get(0)).containsEntry("status", "partially_dispensed");
-        assertThat(slug(claim(c.token(), id))).isEqualTo("not-claimable");
+        assertThat(claim(c.token(), id).getStatusCode()).as("PHL-015: a partly given entry is claimable again").isEqualTo(HttpStatus.OK);
         receive(c, b, 3);
         ResponseEntity<Map> rest = exchange("/v1/billing/otc-checkout", HttpMethod.POST, authedJsonBody(c.token(), Map.of("lineItems", List.of(
                 Map.of("chargeCode", code(b), "quantity", 1, "prescriptionItemId", rx.get(1))))), Map.class);

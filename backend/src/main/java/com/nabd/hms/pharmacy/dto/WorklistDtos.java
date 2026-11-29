@@ -15,7 +15,8 @@ public final class WorklistDtos {
 
     /** One in-house line. inStock: the item has usable stock (active, unexpired batches); false shows "out of stock" inline. */
     @Schema(name = "PharmacyWorklistLine")
-    public record Line(UUID prescriptionItemId, String drug, BigDecimal qtyPrescribed, BigDecimal qtyDispensed, boolean inStock) {
+    public record Line(UUID prescriptionItemId, String drug, BigDecimal qtyPrescribed, BigDecimal qtyDispensed, boolean inStock,
+                       BigDecimal qtyRemaining) { // PHL-015: what may still be dispensed, refills counted
     }
 
     /** status: new, in_progress, partially_dispensed, dispensed, cancelled or expired. */

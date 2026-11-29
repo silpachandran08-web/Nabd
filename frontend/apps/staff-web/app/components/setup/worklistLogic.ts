@@ -2,7 +2,8 @@
 import type { PharmacyWorklistEntry, PharmacyWorklistLine } from "@nabd/api-client/generated";
 import type { Full } from "../../lib/gen";
 
-export type WorklistLine = Full<PharmacyWorklistLine, "drug">;
+// qtyRemaining (PHL-015) is not in the generated client until it is regenerated; the fallback below keeps old servers working
+export type WorklistLine = Full<PharmacyWorklistLine, "drug"> & { qtyRemaining?: number };
 export type WorklistEntry = Omit<Full<PharmacyWorklistEntry, "queueEntryId" | "token" | "patientName" | "doctorName" | "claimedBy" | "claimedByName" | "validUntil">, "lines"> & { lines: WorklistLine[] };
 
 /** The SSE resource the pharmacy.worklist topic makes stale (packages/api-client/sse resourcesFor). */
@@ -14,7 +15,8 @@ export const MAX_OPEN_PAGES = 5;
 
 export const COLUMNS = [
   { key: "new", title: "New", statuses: ["new"] },
-  { key: "progress", title: "In progress", statuses: ["in_progress", "partially_dispensed"] },
+  { key: "progress", title: "In progress", statuses: ["in_progress"] },
+  { key: "partial", title: "Partially dispensed", statuses: ["partially_dispensed"] }, // PHL-015: a balance waits for a later visit
   { key: "ready", title: "Ready", statuses: ["dispensed"] },
 ] as const;
 
@@ -29,8 +31,11 @@ export function cardTitle(e: Pick<WorklistEntry, "token" | "patientName">): stri
   return e.token != null ? `T-${e.token} · ${first}` : first;
 }
 
+/** What may still be dispensed on a line, refills counted (the server's qtyRemaining; prescribed minus given for an older server). */
+export const qtyLeft = (l: WorklistLine): number => l.qtyRemaining ?? Math.max(l.qtyPrescribed - l.qtyDispensed, 0);
+
 export function lineText(l: WorklistLine): string {
-  const done = l.qtyDispensed > 0 ? ` (${l.qtyDispensed} of ${l.qtyPrescribed} given)` : "";
+  const done = l.qtyDispensed > 0 ? ` (${l.qtyDispensed} given, ${qtyLeft(l)} left)` : "";
   return `${l.drug ?? "Medicine"} × ${l.qtyPrescribed}${done}`;
 }
 

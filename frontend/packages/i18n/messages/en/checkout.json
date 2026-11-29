@@ -357,6 +357,7 @@
     "colDrug": "Prescribed",
     "colItem": "Item and batches",
     "colQty": "Qty",
+    "colRemaining": "Left",
     "colPrice": "Amount",
     "chooseItem": "Choose item",
     "change": "Change",
@@ -380,5 +381,12 @@
     "partial": "Some lines were not dispensed; the prescription stays open for them.",
     "receipt": "80 mm receipt",
     "printReceipt": "Print receipt"
+  },
+  "balances": {
+    "waiting": "Balances waiting: {count}",
+    "notify": "Send \"ready for pickup\"",
+    "sending": "Sending…",
+    "sent": "Messages asked for: {accepted}. Skipped: {skipped} (already told, or opted out).",
+    "failed": "Couldn't send the messages. Try again."
   }
 }
