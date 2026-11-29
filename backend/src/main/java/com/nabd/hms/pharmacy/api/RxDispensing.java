@@ -30,4 +30,7 @@ public interface RxDispensing {
     /** Writes the dispenses row (source nabd_rx) and one stock_discrepancies row per shortfall line; no-op for an empty list.
      * PHL-012: also moves the worklist entries holding the prescription lines to partially_dispensed or dispensed. */
     void record(UUID invoiceId, UUID actorId, List<Line> lines);
+
+    /** PHL-022: writes the Schedule H1 register entries for the invoice's H1 stock legs, in this transaction. Call after the lines are in; safe to repeat. */
+    void registerIssues(UUID invoiceId, UUID actorId);
 }

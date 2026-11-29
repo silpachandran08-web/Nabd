@@ -187,6 +187,7 @@ class CheckoutRepository {
                     issued == null ? null : issued.scheduleClass(), issued == null ? null : issued.batchId(), item.paperRxLineId());
         }
         dispensing.record(invoiceId, staffId, dispensed); // PHL-018: dispenses row + stock discrepancies
+        dispensing.registerIssues(invoiceId, staffId); // PHL-022: Schedule H1 register, same transaction
     }
 
     int nextLineItemOrder(UUID tenantId, UUID invoiceId) {

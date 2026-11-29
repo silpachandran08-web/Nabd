@@ -293,6 +293,7 @@ export type ExpiryReport = { asOf?: string; lines?: Array<ExpiryReportLine>; tot
 export type ExpiryReportLine = { batchId?: string; batchNo?: string; daysToExpiry?: number; expiryDate?: string; itemId?: string; itemName?: string; purchaseRate?: number; qtyOnHand?: number; suggestedAction?: string; valueAtRisk?: number; };
 export type ExportJobResponse = { createdAt?: string; errorMessage?: string; exportType?: string; id?: string; resultUrl?: string; status?: string; };
 export type ExtendRequest = { newValidityEnd: string; reason: string; };
+export type ExternalLabSheetRequest = { clinicalNote?: string; fastingHours?: number; labName?: string; priority?: string; tests: Array<string>; };
 export type FacilityCheckInConfig = { checkinCode?: string; geofenceRadiusM?: number; geofenceRequired?: boolean; lat?: number; lng?: number; walkinAllowed?: boolean; whatsappNumber?: string; };
 export type FamilyMemberAdd = { caregiverRef: string; dob: string; name: string; phone?: string; relation: string; sex?: string; };
 export type FamilyMemberAdded = { memberRef?: string; proxyStatus?: string; };
@@ -405,6 +406,18 @@ export type KillRequest = { active?: boolean; reason: string; };
 export type Kpi = { format?: string; key?: string; label?: string; value?: number; };
 export type LabImportRequest = { dryRun?: boolean; pack: string; };
 export type LabImportResult = { created: number; dryRun: boolean; pack: string; reviewNote?: string; reviewed: boolean; skipped: Array<string>; toCreate: Array<string>; };
+export type LabOrder = { accessionHint: string; cancellable: boolean; clinicalNote?: string; destinationKind: string; fastingHours?: number; id: string; items: Array<LabOrderItem>; orderedAt: string; orderingDoctorId?: string; patientId: string; priority: string; queueEntryId?: string; status: string; total: number; };
+export type LabOrderCancelRequest = { reason: string; };
+export type LabOrderCancelled = { chargesAlreadyBilled: number; chargesRemoved: number; orderId: string; status: string; };
+export type LabOrderCharge = { amount: number; chargeCode: string; name: string; };
+export type LabOrderDestination = { kind: string; partnerLabId?: string; };
+export type LabOrderFavourite = { code: string; id: string; kind: string; name: string; orders: number; price: number; };
+export type LabOrderFavourites = { items: Array<LabOrderFavourite>; };
+export type LabOrderItem = { code: string; id: string; name: string; panelId?: string; panelName?: string; price: number; status: string; testId: string; };
+export type LabOrderItemRequest = { panelId?: string; testId?: string; };
+export type LabOrderList = { items: Array<LabOrder>; };
+export type LabOrderPlaced = { accessionHint: string; charges: Array<LabOrderCharge>; fastingNotice?: string; orderId: string; };
+export type LabOrderRequest = { clinicalNote?: string; destination: LabOrderDestination; encounterId?: string; fastingHours?: number; items: Array<LabOrderItemRequest>; patientId: string; priority: string; queueEntryId?: string; };
 export type LabOutsourced = { partnerLabId: string; };
 export type LabPanel = { active: boolean; chargeCode: string; chargeItemId: string; code: string; discount: number; id: string; name: string; price: number; tests: Array<LabPanelTest>; testsTotal: number; };
 export type LabPanelList = { items: Array<LabPanel>; };
@@ -556,6 +569,9 @@ export type PharmacyItemIndexEntry = { class?: string; code?: string; generic?: 
 export type PharmacyItemResponse = { active?: boolean; code?: string; coldChain?: boolean; drugId?: string; genericName?: string; gtin?: string; hsnCode?: string; id?: string; inHouse?: boolean; isRx?: boolean; mrp?: number; name?: string; packSize?: number; price?: number; priceInclusiveOfTax?: boolean; register?: string; reorderLevel?: number; returnable?: boolean; scheduleClass?: string; stockQty?: number; taxRatePercent?: number; unit?: string; zeroRated?: boolean; };
 export type PharmacyItemStatusRequest = { active: boolean; reason?: string; };
 export type PharmacyItemWriteRequest = { coldChain?: boolean; drugMasterId?: string; genericName?: string; gtin?: string; hsnCode?: string; inHouse?: boolean; isRx?: boolean; mrp?: number; name: string; packSize?: number; price: number; priceInclusiveOfTax?: boolean; reorderLevel?: number; returnable?: boolean; scheduleClass?: string; stockQty?: number; taxRatePercent?: number; unit?: string; zeroRated?: boolean; };
+export type PharmacyRegisterCorrectionRequest = { correctsEntryId?: string; field: string; newValue: string; reason: string; };
+export type PharmacyRegisterEntry = { batchId?: string; batchNo?: string; correctionField?: string; correctionReason?: string; correctsEntryId?: string; correctsSeq?: number; entryDate?: string; entryKind?: string; id?: string; itemId?: string; itemName?: string; patientAddress?: string; patientName?: string; prescriberName?: string; prescriberRegNo?: string; qty?: number; recordedAt?: string; recordedBy?: string; registerType?: string; retainUntil?: string; runningBalance?: number; rxRef?: string; seq?: number; };
+export type PharmacyRegisterPage = { entries?: Array<PharmacyRegisterEntry>; nextCursor?: string; };
 export type PharmacyReturnLine = { condition: string; invoiceLineId: string; qty?: number; };
 export type PharmacyReturnRequest = { invoiceId: string; lines: Array<PharmacyReturnLine>; note?: string; refundMethod?: string; };
 export type PharmacyReturnResponse = { amount: number; currency: string; refundId: string; refundTo: Array<RefundTarget>; status: string; };
@@ -1089,6 +1105,7 @@ export type Operations = {
   ClinicalDocumentController_listForVisit: { method: "get"; path: "/v1/clinical/visits/{queueEntryId}/documents"; permission: "clinical:view"; pathParams: { queueEntryId: string; }; query: never; body: never; response: Array<DocumentResponse> };
   ClinicalDocumentController_create: { method: "post"; path: "/v1/clinical/visits/{queueEntryId}/documents"; permission: "clinical:edit"; pathParams: { queueEntryId: string; }; query: never; body: CreateRequest; response: DocumentResponse };
   ClinicalDocumentController_summaryPrefill: { method: "get"; path: "/v1/clinical/visits/{queueEntryId}/documents/summary-prefill"; permission: "clinical:view"; pathParams: { queueEntryId: string; }; query: never; body: never; response: SummaryPrefillResponse };
+  LabOrderController_externalSheet: { method: "post"; path: "/v1/clinical/visits/{queueEntryId}/lab-order-sheet"; permission: "clinical:edit"; pathParams: { queueEntryId: string; }; query: never; body: ExternalLabSheetRequest; response: string };
   VisitSummaryController_get: { method: "get"; path: "/v1/clinical/visits/{queueEntryId}/summary"; permission: "clinical:view"; pathParams: { queueEntryId: string; }; query: never; body: never; response: VisitSummaryResponse };
   AttachmentController_list: { method: "get"; path: "/v1/clinical/visits/{visitId}/attachments"; permission: "clinical:view"; pathParams: { visitId: string; }; query: never; body: never; response: VisitAttachmentList };
   AttachmentController_attach: { method: "post"; path: "/v1/clinical/visits/{visitId}/attachments"; permission: "clinical:edit"; pathParams: { visitId: string; }; query: never; body: AttachmentCreateRequest; response: AttachmentCreateResponse };
@@ -1152,6 +1169,11 @@ export type Operations = {
   InsuranceController_coverage: { method: "get"; path: "/v1/insurance/visits/{visitId}/coverage"; permission: "insurance:view"; pathParams: { visitId: string; }; query: never; body: never; response: Coverage };
   InsuranceController_setCoverage: { method: "put"; path: "/v1/insurance/visits/{visitId}/coverage"; permission: "insurance:edit"; pathParams: { visitId: string; }; query: never; body: CoverageRequest; response: Coverage };
   LabController_importCatalogue: { method: "post"; path: "/v1/lab/catalogue/imports"; permission: "lab:catalogue"; pathParams: never; query: never; body: LabImportRequest; response: LabImportResult };
+  LabOrderController_favourites: { method: "get"; path: "/v1/lab/order-favourites"; permission: "lab:order"; pathParams: never; query: never; body: never; response: LabOrderFavourites };
+  LabOrderController_forVisit: { method: "get"; path: "/v1/lab/orders"; permission: "lab:order"; pathParams: never; query: { queueEntryId: string; }; body: never; response: LabOrderList };
+  LabOrderController_place: { method: "post"; path: "/v1/lab/orders"; permission: "lab:order"; pathParams: never; query: never; body: LabOrderRequest; response: LabOrderPlaced };
+  LabOrderController_cancel: { method: "post"; path: "/v1/lab/orders/{id}/cancel"; permission: "lab:order"; pathParams: { id: string; }; query: never; body: LabOrderCancelRequest; response: LabOrderCancelled };
+  LabOrderController_sheet: { method: "get"; path: "/v1/lab/orders/{id}/sheet"; permission: "lab:order"; pathParams: { id: string; }; query: never; body: never; response: string };
   LabController_panels: { method: "get"; path: "/v1/lab/panels"; permission: "lab:view"; pathParams: never; query: never; body: never; response: LabPanelList };
   LabController_createPanel: { method: "post"; path: "/v1/lab/panels"; permission: "lab:catalogue"; pathParams: never; query: never; body: LabPanelRequest; response: LabPanel };
   LabController_tests: { method: "get"; path: "/v1/lab/tests"; permission: "lab:view"; pathParams: never; query: { q?: string; cursor?: string; limit?: number; }; body: never; response: LabTestPage };
@@ -1283,6 +1305,9 @@ export type Operations = {
   PharmacyController_picks: { method: "post"; path: "/v1/pharmacy/picks"; permission: "pharmacy:view"; pathParams: never; query: never; body: FefoPickRequest; response: FefoPickResponse };
   QuarantineController_bin: { method: "get"; path: "/v1/pharmacy/quarantine"; permission: "pharmacy:view"; pathParams: never; query: never; body: never; response: QuarantineBin };
   GoodsReceiptController_post: { method: "post"; path: "/v1/pharmacy/receipts"; permission: "pharmacy:edit"; pathParams: never; query: never; body: GoodsReceiptRequest; response: GoodsReceiptResponse };
+  ControlledRegisterController_list: { method: "get"; path: "/v1/pharmacy/registers/{type}"; permission: "pharmacy:register"; pathParams: { type: string; }; query: { from?: string; to?: string; cursor?: string; limit?: number; }; body: never; response: PharmacyRegisterPage };
+  ControlledRegisterController_correct: { method: "post"; path: "/v1/pharmacy/registers/{type}/corrections"; permission: "pharmacy:register"; pathParams: { type: string; }; query: never; body: PharmacyRegisterCorrectionRequest; response: PharmacyRegisterEntry };
+  ControlledRegisterController_export: { method: "get"; path: "/v1/pharmacy/registers/{type}/export"; permission: "pharmacy:register"; pathParams: { type: string; }; query: { from?: string; to?: string; format?: string; }; body: never; response: string };
   StockAlertController_expiryReport: { method: "get"; path: "/v1/pharmacy/reports/expiry"; permission: "pharmacy:view"; pathParams: never; query: { withinDays?: number; format?: string; }; body: never; response: ExpiryReport };
   QuarantineController_valuation: { method: "get"; path: "/v1/pharmacy/reports/valuation"; permission: "pharmacy:view"; pathParams: never; query: never; body: never; response: StockValuation };
   PharmacyReturnController_create: { method: "post"; path: "/v1/pharmacy/returns"; permission: "billing:edit"; pathParams: never; query: never; body: PharmacyReturnRequest; response: PharmacyReturnResponse };
@@ -1589,6 +1614,7 @@ export type Permission =
   | "insurance:view"
   | "kb_import:edit"
   | "lab:catalogue"
+  | "lab:order"
   | "lab:validate"
   | "lab:view"
   | "messaging_operations:override"
@@ -1609,6 +1635,7 @@ export type Permission =
   | "pharmacy:adjust_approve"
   | "pharmacy:dispense"
   | "pharmacy:edit"
+  | "pharmacy:register"
   | "pharmacy:view"
   | "pricing_packaging:view"
   | "queue:create"

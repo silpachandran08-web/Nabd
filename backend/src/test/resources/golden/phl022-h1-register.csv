@@ -1,0 +1,3 @@
+Sl No,Date,Patient name,Patient address,Prescriber name,Prescriber reg no,Drug,Batch no,Qty,Entry kind,Corrects sl no
+"{SEQ1}","{DATE}","{PATIENT}","","Dr Test Prescriber","{REG}","Golden H1 Item","{BATCH}","1","issue",""
+"{SEQ2}","{DATE}","Asha Rao","12 Lake Road, Pune","Dr Corrected","REG-CORRECTED","Golden H1 Item","{BATCH}","1","correction","{SEQ1}"

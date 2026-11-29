@@ -1,0 +1,121 @@
+package com.nabd.hms.pharmacy;
+
+import com.nabd.hms.pharmacy.dto.RegisterDtos;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+
+import java.sql.Date;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** PHL-022: controlled_register_entries (append-only) and its gapless counter. */
+@Repository
+class ControlledRegisterRepository {
+
+    /** An IN_H1 stock-movement leg of an invoice that has no register row yet, with everything the row needs from the Rx behind it. */
+    record Pending(UUID movementId, UUID itemId, UUID batchId, int qty, Integer balance, UUID patientId, String paperCustomer,
+                   String prescriberName, String prescriberRegNo, String rxRef) {
+    }
+
+    /** The original row a correction copies; patient fields still ciphertext. */
+    record Stored(UUID id, String registerType, UUID itemId, UUID batchId, int qty, Integer runningBalance, byte[] nameEnc, byte[] addressEnc,
+                  String prescriberName, String prescriberRegNo, String rxRef, UUID movementId) {
+    }
+
+    private final JdbcTemplate jdbc;
+
+    ControlledRegisterRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** Per batch leg, oldest first. The Rx link tells where prescriber and patient come from: an e-Rx (signer + registration no), a paper Rx, or none (counter). */
+    List<Pending> pendingH1(UUID t, UUID invoiceId) {
+        return jdbc.query("SELECT * FROM (SELECT DISTINCT ON (m.id) m.seq, m.id, m.item_id, m.batch_id, -m.delta AS qty, m.qty_after, " +
+                "COALESCE(pr.patient_id, i.patient_id) AS patient_id, pp.customer_name, COALESCE(sg.name, pp.prescriber_name) AS prescriber_name, " +
+                "COALESCE(pr.signed_by_registration_no, pp.prescriber_reg_no) AS prescriber_reg_no, COALESCE(pr.id, pp.id)::text AS rx_ref " +
+                "FROM pharmacy_stock_movements m JOIN invoices i ON i.id = m.invoice_id AND i.tenant_id = m.tenant_id " +
+                "JOIN invoice_line_items li ON li.tenant_id = m.tenant_id AND li.invoice_id = m.invoice_id AND li.charge_catalogue_id = m.item_id " +
+                "AND li.schedule_class = 'IN_H1' " +
+                "LEFT JOIN prescription_items pi ON pi.id = li.prescription_item_id AND pi.tenant_id = li.tenant_id " +
+                "LEFT JOIN prescriptions pr ON pr.id = pi.prescription_id AND pr.tenant_id = pi.tenant_id " +
+                "LEFT JOIN staff sg ON sg.id = pr.signed_by AND sg.tenant_id = pr.tenant_id " +
+                "LEFT JOIN paper_prescription_lines ppl ON ppl.id = li.paper_rx_line_id AND ppl.tenant_id = li.tenant_id " +
+                "LEFT JOIN paper_prescriptions pp ON pp.id = ppl.paper_rx_id AND pp.tenant_id = ppl.tenant_id " +
+                "WHERE m.tenant_id = ? AND m.invoice_id = ? AND m.kind = 'dispense' " +
+                "AND NOT EXISTS (SELECT 1 FROM controlled_register_entries e WHERE e.tenant_id = m.tenant_id AND e.movement_id = m.id) " +
+                "ORDER BY m.id) x ORDER BY x.seq",
+                (rs, n) -> new Pending(rs.getObject("id", UUID.class), rs.getObject("item_id", UUID.class), rs.getObject("batch_id", UUID.class),
+                        rs.getInt("qty"), rs.getObject("qty_after", Integer.class), rs.getObject("patient_id", UUID.class),
+                        rs.getString("customer_name"), rs.getString("prescriber_name"), rs.getString("prescriber_reg_no"), rs.getString("rx_ref")),
+                t, invoiceId);
+    }
+
+    /** name and address of a patient, for the register row (the row stores them encrypted). */
+    Optional<String[]> patient(UUID t, UUID patientId) {
+        if (patientId == null) {
+            return Optional.empty();
+        }
+        return jdbc.query("SELECT name, address FROM patients WHERE tenant_id = ? AND id = ?",
+                (rs, n) -> new String[]{rs.getString(1), rs.getString(2)}, t, patientId).stream().findFirst();
+    }
+
+    /** Next number of the register; the counter row is locked by this statement until the transaction ends, so numbers are gapless. */
+    long nextSeq(UUID t, String registerType) {
+        return jdbc.queryForObject("INSERT INTO controlled_register_counters (tenant_id, register_type, last_seq) VALUES (?, ?, 1) " +
+                "ON CONFLICT (tenant_id, register_type) DO UPDATE SET last_seq = controlled_register_counters.last_seq + 1 RETURNING last_seq",
+                Long.class, t, registerType);
+    }
+
+    void insert(UUID id, UUID t, String registerType, long seq, String kind, UUID itemId, UUID batchId, int qty, Integer balance, UUID movementId,
+                UUID invoiceId, byte[] nameEnc, byte[] addressEnc, String prescriberName, String prescriberRegNo, String rxRef, UUID recordedBy,
+                java.time.Instant recordedAt, LocalDate entryDate, UUID corrects, String correctionField, String correctionReason, LocalDate retainUntil) {
+        jdbc.update("INSERT INTO controlled_register_entries (id, tenant_id, register_type, seq, entry_kind, item_id, batch_id, qty, running_balance, " +
+                        "movement_id, invoice_id, patient_name_enc, patient_address_enc, prescriber_name, prescriber_reg_no, rx_ref, recorded_by, recorded_at, " +
+                        "entry_date, corrects_entry_id, correction_field, correction_reason, retain_until) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                id, t, registerType, seq, kind, itemId, batchId, qty, balance, movementId, invoiceId, nameEnc, addressEnc, prescriberName, prescriberRegNo,
+                rxRef, recordedBy, java.sql.Timestamp.from(recordedAt), Date.valueOf(entryDate), corrects, correctionField, correctionReason, Date.valueOf(retainUntil));
+    }
+
+    Optional<Stored> find(UUID t, String registerType, UUID id) {
+        return jdbc.query("SELECT id, register_type, item_id, batch_id, qty, running_balance, patient_name_enc, patient_address_enc, prescriber_name, " +
+                        "prescriber_reg_no, rx_ref, movement_id FROM controlled_register_entries WHERE tenant_id = ? AND register_type = ? AND id = ?",
+                (rs, n) -> new Stored(rs.getObject("id", UUID.class), rs.getString("register_type"), rs.getObject("item_id", UUID.class),
+                        rs.getObject("batch_id", UUID.class), rs.getInt("qty"), rs.getObject("running_balance", Integer.class),
+                        rs.getBytes("patient_name_enc"), rs.getBytes("patient_address_enc"), rs.getString("prescriber_name"),
+                        rs.getString("prescriber_reg_no"), rs.getString("rx_ref"), rs.getObject("movement_id", UUID.class)), t, registerType, id).stream().findFirst();
+    }
+
+    /** Statutory order (seq) within [from, to] by entry date, after {@code afterSeq}; callers decrypt the patient columns. */
+    List<Row> page(UUID t, String registerType, LocalDate from, LocalDate to, long afterSeq, int limit) {
+        return jdbc.query(SELECT_ROW + "WHERE e.tenant_id = ? AND e.register_type = ? AND e.entry_date BETWEEN ? AND ? AND e.seq > ? ORDER BY e.seq LIMIT ?",
+                ROW, t, registerType, Date.valueOf(from), Date.valueOf(to), afterSeq, limit);
+    }
+
+    private static final String SELECT_ROW = "SELECT e.*, c.name AS item_name, b.batch_no, (SELECT k.seq FROM controlled_register_entries k WHERE k.id = e.corrects_entry_id) AS corrects_seq " +
+            "FROM controlled_register_entries e JOIN charge_catalogue c ON c.id = e.item_id LEFT JOIN stock_batches b ON b.id = e.batch_id ";
+
+    private static final RowMapper<Row> ROW = (rs, n) -> new Row(rs.getObject("id", UUID.class), rs.getLong("seq"), rs.getString("register_type"), rs.getString("entry_kind"),
+                rs.getObject("item_id", UUID.class), rs.getString("item_name"), rs.getObject("batch_id", UUID.class), rs.getString("batch_no"), rs.getInt("qty"),
+                rs.getObject("running_balance", Integer.class), rs.getBytes("patient_name_enc"), rs.getBytes("patient_address_enc"),
+                rs.getString("prescriber_name"), rs.getString("prescriber_reg_no"), rs.getString("rx_ref"), rs.getObject("recorded_by", UUID.class),
+                rs.getTimestamp("recorded_at").toInstant(), rs.getDate("entry_date").toLocalDate(), rs.getObject("corrects_entry_id", UUID.class),
+                rs.getString("correction_field"), rs.getString("correction_reason"), rs.getDate("retain_until").toLocalDate(), rs.getObject("corrects_seq", Long.class));
+
+    Optional<Row> one(UUID t, String registerType, UUID id) {
+        return jdbc.query(SELECT_ROW + "WHERE e.tenant_id = ? AND e.register_type = ? AND e.id = ?", ROW, t, registerType, id).stream().findFirst();
+    }
+
+    /** A row as stored: patient name and address are still ciphertext. */
+    record Row(UUID id, long seq, String registerType, String entryKind, UUID itemId, String itemName, UUID batchId, String batchNo, int qty,
+               Integer runningBalance, byte[] nameEnc, byte[] addressEnc, String prescriberName, String prescriberRegNo, String rxRef, UUID recordedBy,
+               java.time.Instant recordedAt, LocalDate entryDate, UUID correctsEntryId, String correctionField, String correctionReason,
+               LocalDate retainUntil, Long correctsSeq) {
+        RegisterDtos.Entry toEntry(String name, String address) {
+            return new RegisterDtos.Entry(id, seq, registerType, entryKind, itemId, itemName, batchId, batchNo, qty, runningBalance, name, address,
+                    prescriberName, prescriberRegNo, rxRef, recordedBy, recordedAt, entryDate, correctsEntryId, correctsSeq, correctionField, correctionReason, retainUntil);
+        }
+    }
+}

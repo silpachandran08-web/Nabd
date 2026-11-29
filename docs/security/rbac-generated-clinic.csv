@@ -148,6 +148,8 @@ owner,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 owner,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,allow
 owner,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+owner,GET /v1/pharmacy/registers/{type},pharmacy:register,allow
+owner,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,allow
 owner,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 owner,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
 owner,GET /v1/pharmacy/returns/bill,billing:edit,allow
@@ -203,6 +205,7 @@ owner,GET /v1/reports/money,reports:view,allow
 owner,GET /v1/reports/no-show-risk,reports:view,allow
 owner,GET /v1/reports/overview,reports:view,allow
 owner,GET /v1/reports/overview/flow,reports:view,allow
+owner,GET /v1/reports/packages,reports:view,allow
 owner,GET /v1/reports/packages,reports:view,allow
 owner,GET /v1/reports/retention,reports:view,allow
 owner,GET /v1/reports/sources,reports:view,allow
@@ -420,6 +423,7 @@ owner,POST /v1/pharmacy/paper-prescriptions/uploads/{id}/complete,pharmacy:dispe
 owner,POST /v1/pharmacy/paper-prescriptions/{id}/photo-url,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/picks,pharmacy:view,allow
 owner,POST /v1/pharmacy/receipts,pharmacy:edit,allow
+owner,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,allow
 owner,POST /v1/pharmacy/returns,billing:edit,allow
 owner,POST /v1/pharmacy/rx-lines/search,billing:create,allow
 owner,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,allow
@@ -674,6 +678,8 @@ owner_doctor,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+owner_doctor,GET /v1/pharmacy/registers/{type},pharmacy:register,allow
+owner_doctor,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,allow
 owner_doctor,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/returns/bill,billing:edit,allow
@@ -729,6 +735,7 @@ owner_doctor,GET /v1/reports/money,reports:view,allow
 owner_doctor,GET /v1/reports/no-show-risk,reports:view,allow
 owner_doctor,GET /v1/reports/overview,reports:view,allow
 owner_doctor,GET /v1/reports/overview/flow,reports:view,allow
+owner_doctor,GET /v1/reports/packages,reports:view,allow
 owner_doctor,GET /v1/reports/packages,reports:view,allow
 owner_doctor,GET /v1/reports/retention,reports:view,allow
 owner_doctor,GET /v1/reports/sources,reports:view,allow
@@ -946,6 +953,7 @@ owner_doctor,POST /v1/pharmacy/paper-prescriptions/uploads/{id}/complete,pharmac
 owner_doctor,POST /v1/pharmacy/paper-prescriptions/{id}/photo-url,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/picks,pharmacy:view,allow
 owner_doctor,POST /v1/pharmacy/receipts,pharmacy:edit,allow
+owner_doctor,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,allow
 owner_doctor,POST /v1/pharmacy/returns,billing:edit,allow
 owner_doctor,POST /v1/pharmacy/rx-lines/search,billing:create,allow
 owner_doctor,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,allow
@@ -1200,6 +1208,8 @@ doctor,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 doctor,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+doctor,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
+doctor,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
 doctor,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 doctor,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
 doctor,GET /v1/pharmacy/returns/bill,billing:edit,deny-403
@@ -1255,6 +1265,7 @@ doctor,GET /v1/reports/money,reports:view,allow
 doctor,GET /v1/reports/no-show-risk,reports:view,allow
 doctor,GET /v1/reports/overview,reports:view,allow
 doctor,GET /v1/reports/overview/flow,reports:view,allow
+doctor,GET /v1/reports/packages,reports:view,allow
 doctor,GET /v1/reports/packages,reports:view,allow
 doctor,GET /v1/reports/retention,reports:view,allow
 doctor,GET /v1/reports/sources,reports:view,allow
@@ -1472,6 +1483,7 @@ doctor,POST /v1/pharmacy/paper-prescriptions/uploads/{id}/complete,pharmacy:disp
 doctor,POST /v1/pharmacy/paper-prescriptions/{id}/photo-url,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/picks,pharmacy:view,allow
 doctor,POST /v1/pharmacy/receipts,pharmacy:edit,deny-403
+doctor,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
 doctor,POST /v1/pharmacy/returns,billing:edit,deny-403
 doctor,POST /v1/pharmacy/rx-lines/search,billing:create,deny-403
 doctor,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,deny-403
@@ -1726,6 +1738,8 @@ nurse,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 nurse,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+nurse,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
+nurse,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
 nurse,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 nurse,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
 nurse,GET /v1/pharmacy/returns/bill,billing:edit,deny-403
@@ -1781,6 +1795,7 @@ nurse,GET /v1/reports/money,reports:view,deny-403
 nurse,GET /v1/reports/no-show-risk,reports:view,deny-403
 nurse,GET /v1/reports/overview,reports:view,deny-403
 nurse,GET /v1/reports/overview/flow,reports:view,deny-403
+nurse,GET /v1/reports/packages,reports:view,deny-403
 nurse,GET /v1/reports/packages,reports:view,deny-403
 nurse,GET /v1/reports/retention,reports:view,deny-403
 nurse,GET /v1/reports/sources,reports:view,deny-403
@@ -1998,6 +2013,7 @@ nurse,POST /v1/pharmacy/paper-prescriptions/uploads/{id}/complete,pharmacy:dispe
 nurse,POST /v1/pharmacy/paper-prescriptions/{id}/photo-url,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/picks,pharmacy:view,allow
 nurse,POST /v1/pharmacy/receipts,pharmacy:edit,deny-403
+nurse,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
 nurse,POST /v1/pharmacy/returns,billing:edit,deny-403
 nurse,POST /v1/pharmacy/rx-lines/search,billing:create,deny-403
 nurse,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,deny-403
@@ -2252,6 +2268,8 @@ receptionist,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+receptionist,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
+receptionist,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
 receptionist,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/returns/bill,billing:edit,allow
@@ -2307,6 +2325,7 @@ receptionist,GET /v1/reports/money,reports:view,deny-403
 receptionist,GET /v1/reports/no-show-risk,reports:view,deny-403
 receptionist,GET /v1/reports/overview,reports:view,deny-403
 receptionist,GET /v1/reports/overview/flow,reports:view,deny-403
+receptionist,GET /v1/reports/packages,reports:view,deny-403
 receptionist,GET /v1/reports/packages,reports:view,deny-403
 receptionist,GET /v1/reports/retention,reports:view,deny-403
 receptionist,GET /v1/reports/sources,reports:view,deny-403
@@ -2524,6 +2543,7 @@ receptionist,POST /v1/pharmacy/paper-prescriptions/uploads/{id}/complete,pharmac
 receptionist,POST /v1/pharmacy/paper-prescriptions/{id}/photo-url,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/picks,pharmacy:view,allow
 receptionist,POST /v1/pharmacy/receipts,pharmacy:edit,deny-403
+receptionist,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
 receptionist,POST /v1/pharmacy/returns,billing:edit,allow
 receptionist,POST /v1/pharmacy/rx-lines/search,billing:create,allow
 receptionist,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,deny-403
@@ -2778,6 +2798,8 @@ frontdesk_vitals,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+frontdesk_vitals,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
+frontdesk_vitals,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
 frontdesk_vitals,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/returns/bill,billing:edit,allow
@@ -2833,6 +2855,7 @@ frontdesk_vitals,GET /v1/reports/money,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/no-show-risk,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/overview,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/overview/flow,reports:view,deny-403
+frontdesk_vitals,GET /v1/reports/packages,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/packages,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/retention,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/sources,reports:view,deny-403
@@ -3050,6 +3073,7 @@ frontdesk_vitals,POST /v1/pharmacy/paper-prescriptions/uploads/{id}/complete,pha
 frontdesk_vitals,POST /v1/pharmacy/paper-prescriptions/{id}/photo-url,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/picks,pharmacy:view,allow
 frontdesk_vitals,POST /v1/pharmacy/receipts,pharmacy:edit,deny-403
+frontdesk_vitals,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
 frontdesk_vitals,POST /v1/pharmacy/returns,billing:edit,allow
 frontdesk_vitals,POST /v1/pharmacy/rx-lines/search,billing:create,allow
 frontdesk_vitals,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,deny-403
@@ -3304,6 +3328,8 @@ lab_technician,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,deny-40
 lab_technician,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/quarantine,pharmacy:view,deny-403
+lab_technician,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
+lab_technician,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
 lab_technician,GET /v1/pharmacy/reports/expiry,pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/reports/valuation,pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/returns/bill,billing:edit,deny-403
@@ -3359,6 +3385,7 @@ lab_technician,GET /v1/reports/money,reports:view,deny-403
 lab_technician,GET /v1/reports/no-show-risk,reports:view,deny-403
 lab_technician,GET /v1/reports/overview,reports:view,deny-403
 lab_technician,GET /v1/reports/overview/flow,reports:view,deny-403
+lab_technician,GET /v1/reports/packages,reports:view,deny-403
 lab_technician,GET /v1/reports/packages,reports:view,deny-403
 lab_technician,GET /v1/reports/retention,reports:view,deny-403
 lab_technician,GET /v1/reports/sources,reports:view,deny-403
@@ -3576,6 +3603,7 @@ lab_technician,POST /v1/pharmacy/paper-prescriptions/uploads/{id}/complete,pharm
 lab_technician,POST /v1/pharmacy/paper-prescriptions/{id}/photo-url,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/picks,pharmacy:view,deny-403
 lab_technician,POST /v1/pharmacy/receipts,pharmacy:edit,deny-403
+lab_technician,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
 lab_technician,POST /v1/pharmacy/returns,billing:edit,deny-403
 lab_technician,POST /v1/pharmacy/rx-lines/search,billing:create,deny-403
 lab_technician,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,deny-403

@@ -31,9 +31,11 @@ class RxDispensingImpl implements RxDispensing {
     private final AuditService audit;
     private final ActorDirectory actors;
     private final PharmacyWorklistService worklist;
+    private final ControlledRegisterService registers;
 
     RxDispensingImpl(StockCommands stock, PharmacyRepository items, RxDispensingRepository repo, TenantContext tenant, AuditService audit,
-                     ActorDirectory actors, PharmacyWorklistService worklist) {
+                     ActorDirectory actors, PharmacyWorklistService worklist, ControlledRegisterService registers) {
+        this.registers = registers;
         this.worklist = worklist;
         this.stock = stock;
         this.items = items;
@@ -59,6 +61,11 @@ class RxDispensingImpl implements RxDispensing {
         StockCommands.StockResult r = take > 0 ? stock.issue(itemId, take, invoiceId, "Dispensed at checkout") : null;
         String cls = r != null ? r.scheduleClass() : items.scheduleClassOf(tenant.current(), itemId).orElse(null);
         return new Issued(cls, qty - take, r == null ? null : r.batchId());
+    }
+
+    @Override
+    public void registerIssues(UUID invoiceId, UUID actorId) {
+        registers.recordIssues(invoiceId, actorId);
     }
 
     @Override
