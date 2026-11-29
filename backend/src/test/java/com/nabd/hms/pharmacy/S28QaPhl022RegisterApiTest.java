@@ -391,17 +391,14 @@ class S28QaPhl022RegisterApiTest extends ApiTestBase {
     }
 
     @Test
-    @Disabled("PHL-022-D1 open: two corrections of the same original each copy the ORIGINAL row, so the second silently drops the first (patient name restored, new address kept or vice versa)")
     void PHL_022_D1_open_secondCorrectionOfTheSameOriginalKeepsTheFirstCorrection() {
         Ctx c = ctx();
         sellH1(c, h1(c, "Qa Lost Fix H1"), "Meera Nair");
         Map<String, Object> o = entries(c.token()).get(0);
         assertThat(correct(c.token(), "IN_H1", o.get("id"), "patient_name", "Meera K Nair").getStatusCode()).isEqualTo(HttpStatus.CREATED);
         ResponseEntity<Map> second = correct(c.token(), "IN_H1", o.get("id"), "patient_address", "2 Second Road");
-        assertThat(second.getStatusCode()).isIn(HttpStatus.CREATED, HttpStatus.CONFLICT);
-        if (second.getStatusCode() == HttpStatus.CREATED) {
-            assertThat(second.getBody()).containsEntry("patientName", "Meera K Nair").containsEntry("patientAddress", "2 Second Road");
-        }
+        assertThat(second.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(second.getBody()).containsEntry("patientName", "Meera K Nair").containsEntry("patientAddress", "2 Second Road");
     }
 
     @Test
@@ -540,7 +537,6 @@ class S28QaPhl022RegisterApiTest extends ApiTestBase {
     }
 
     @Test
-    @Disabled("PHL-022-D4 open: voiding an H1 invoice puts the units back in stock but the register keeps the issue row and writes no reversing/correcting entry, so the register overstates what was dispensed")
     void PHL_022_D4_open_voidOfAnH1InvoiceLeavesAReferencingEntryInTheRegister() {
         Ctx c = ctx();
         String invoice = sellH1(c, h1(c, "Qa Void H1"), "Meera Nair");
@@ -548,7 +544,7 @@ class S28QaPhl022RegisterApiTest extends ApiTestBase {
         assertThat(v.getStatusCode()).as("%s", v.getBody()).isEqualTo(HttpStatus.OK);
         List<Map<String, Object>> e = entries(c.token());
         assertThat(e).hasSize(2);
-        assertThat(e.get(1)).containsEntry("correctsEntryId", e.get(0).get("id"));
+        assertThat(e.get(1)).containsEntry("correctsEntryId", e.get(0).get("id")).containsEntry("entryKind", "void");
     }
 
     // ---- gapless numbering under load; idempotent writer ------------------------------------------------------------------

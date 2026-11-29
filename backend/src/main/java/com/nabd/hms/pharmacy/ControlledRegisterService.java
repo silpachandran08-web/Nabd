@@ -79,6 +79,17 @@ public class ControlledRegisterService {
         }
     }
 
+    /** A voided invoice never reached the patient: each of its issue rows gets a 'void' row that refers to it. Joins the void transaction. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordVoids(UUID invoiceId, UUID actorId, String reason) {
+        UUID t = tenant.current();
+        for (ControlledRegisterRepository.Stored o : repo.unvoidedIssues(t, invoiceId)) {
+            append(t, UuidV7.next(), o.registerType(), "void", o.itemId(), o.batchId(), o.qty(), o.runningBalance(), null, invoiceId,
+                    dec(t, o.id(), "patient_name", o.nameEnc()), dec(t, o.id(), "patient_address", o.addressEnc()), o.prescriberName(), o.prescriberRegNo(),
+                    o.rxRef(), actorId, o.id(), null, reason);
+        }
+    }
+
     private void append(UUID t, UUID id, String type, String kind, UUID itemId, UUID batchId, int qty, Integer balance, UUID movementId, UUID invoiceId,
                         String patientName, String patientAddress, String prescriberName, String prescriberRegNo, String rxRef, UUID actorId,
                         UUID corrects, String correctionField, String correctionReason) {
@@ -155,12 +166,13 @@ public class ControlledRegisterService {
         }
         ControlledRegisterRepository.Stored o = repo.find(t, type, req.correctsEntryId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "The register entry to correct was not found."));
-        String name = dec(t, o.id(), "patient_name", o.nameEnc());
-        String address = dec(t, o.id(), "patient_address", o.addressEnc());
-        String pName = o.prescriberName();
-        String pReg = o.prescriberRegNo();
-        String rx = o.rxRef();
-        int qty = o.qty();
+        ControlledRegisterRepository.Stored cur = repo.latestCorrection(t, type, o.id()).orElse(o); // PHL-022-D1: keep earlier corrections of the same entry
+        String name = dec(t, cur.id(), "patient_name", cur.nameEnc());
+        String address = dec(t, cur.id(), "patient_address", cur.addressEnc());
+        String pName = cur.prescriberName();
+        String pReg = cur.prescriberRegNo();
+        String rx = cur.rxRef();
+        int qty = cur.qty();
         String v = req.newValue().strip();
         switch (req.field()) {
             case "patient_name" -> name = v;
@@ -171,7 +183,7 @@ public class ControlledRegisterService {
             default -> qty = parseQty(v);
         }
         UUID id = UuidV7.next();
-        append(t, id, type, "correction", o.itemId(), o.batchId(), qty, o.runningBalance(), null, null, name, address, pName, pReg, rx, actorId,
+        append(t, id, type, "correction", o.itemId(), o.batchId(), qty, cur.runningBalance(), null, null, name, address, pName, pReg, rx, actorId,
                 o.id(), req.field(), req.reason().strip());
         ActorDirectory.Actor a = actors.findActor(t, actorId).orElseThrow(() -> ApiException.notFound("Staff not found."));
         audit.record(t, "staff", actorId, a.name(), a.role(), ip, "pharmacy.register_corrected", "controlled_register_entry", id, null,

@@ -9,7 +9,7 @@ CREATE TABLE controlled_register_entries (
   tenant_id            uuid NOT NULL REFERENCES tenants (id),
   register_type        text NOT NULL CHECK (register_type IN ('IN_H1', 'IN_X', 'IN_NDPS', 'SA_CONTROLLED', 'SA_SEMI_CONTROLLED', 'AE_CD', 'AE_SCD', 'QA_CD')),
   seq                  bigint NOT NULL CHECK (seq > 0),
-  entry_kind           text NOT NULL CHECK (entry_kind IN ('issue', 'receipt', 'adjustment', 'return_out', 'write_off', 'correction')),
+  entry_kind           text NOT NULL CHECK (entry_kind IN ('issue', 'receipt', 'adjustment', 'return_out', 'write_off', 'correction', 'void')),
   item_id              uuid NOT NULL REFERENCES charge_catalogue (id),
   batch_id             uuid REFERENCES stock_batches (id),
   qty                  int NOT NULL CHECK (qty > 0),
@@ -31,7 +31,7 @@ CREATE TABLE controlled_register_entries (
   correction_reason    text,
   retain_until         date NOT NULL,
   CONSTRAINT controlled_register_entries_seq_uq UNIQUE (tenant_id, register_type, seq),
-  CONSTRAINT controlled_register_entries_correction_ck CHECK ((entry_kind = 'correction') = (corrects_entry_id IS NOT NULL))
+  CONSTRAINT controlled_register_entries_correction_ck CHECK ((entry_kind IN ('correction', 'void')) = (corrects_entry_id IS NOT NULL))
 );
 -- migration-lint: allow MIG-001 new empty table, CONCURRENTLY hangs the Flyway transaction
 CREATE INDEX idx_controlled_register_entries_list ON controlled_register_entries (tenant_id, register_type, entry_date, seq);

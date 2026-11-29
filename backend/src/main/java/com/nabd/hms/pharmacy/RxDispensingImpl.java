@@ -69,6 +69,11 @@ class RxDispensingImpl implements RxDispensing {
     }
 
     @Override
+    public void registerVoids(UUID invoiceId, UUID actorId, String reason) {
+        registers.recordVoids(invoiceId, actorId, reason);
+    }
+
+    @Override
     public int shortfallOf(UUID invoiceId, UUID itemId) {
         return repo.shortfall(tenant.current(), invoiceId, itemId);
     }

@@ -33,4 +33,7 @@ public interface RxDispensing {
 
     /** PHL-022: writes the Schedule H1 register entries for the invoice's H1 stock legs, in this transaction. Call after the lines are in; safe to repeat. */
     void registerIssues(UUID invoiceId, UUID actorId);
+
+    /** PHL-022: a voided invoice's register issue rows get a referencing 'void' row, in the void transaction. */
+    void registerVoids(UUID invoiceId, UUID actorId, String reason);
 }

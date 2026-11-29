@@ -260,6 +260,11 @@ class CheckoutRepository {
                 tenantId, invoiceId).stream().findFirst();
     }
 
+    /** PHL-022: Schedule H1 register rows of a voided invoice. */
+    void registerVoids(UUID invoiceId, UUID staffId, String reason) {
+        dispensing.registerVoids(invoiceId, staffId, reason);
+    }
+
     void markInvoiceVoid(UUID tenantId, UUID invoiceId, UUID staffId, String reason) {
         jdbc.update("UPDATE invoices SET status = 'void', voided_at = now(), voided_by = ?, void_reason = ? " +
                 "WHERE tenant_id = ? AND id = ?", staffId, reason, tenantId, invoiceId);

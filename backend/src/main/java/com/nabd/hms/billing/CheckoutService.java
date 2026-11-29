@@ -664,6 +664,7 @@ public class CheckoutService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "reason-required", "Reason required", "A reason is required to void an invoice.");
         }
         List<Object[]> restored = repo.restockInvoiceLines(tenantId, invoiceId, staffId, "Invoice " + inv.invoiceNumber() + " voided: " + reason);
+        repo.registerVoids(invoiceId, staffId, reason);
         repo.markInvoiceVoid(tenantId, invoiceId, staffId, reason);
         String[] actor = actors.findActor(tenantId, staffId).map(a -> new String[]{a.name(), a.role()}).orElse(new String[]{"Unknown", "Unknown"});
         java.util.Map<String, Object> after = new java.util.LinkedHashMap<>();

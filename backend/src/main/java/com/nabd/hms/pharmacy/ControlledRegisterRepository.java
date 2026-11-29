@@ -88,6 +88,21 @@ class ControlledRegisterRepository {
                         rs.getString("prescriber_reg_no"), rs.getString("rx_ref"), rs.getObject("movement_id", UUID.class)), t, registerType, id).stream().findFirst();
     }
 
+    /** The newest correction of an entry, so a second correction builds on the first instead of the original (PHL-022-D1). */
+    Optional<Stored> latestCorrection(UUID t, String registerType, UUID id) {
+        return jdbc.query("SELECT id FROM controlled_register_entries WHERE tenant_id = ? AND register_type = ? AND corrects_entry_id = ? " +
+                "AND entry_kind = 'correction' ORDER BY seq DESC LIMIT 1", (rs, n) -> rs.getObject(1, UUID.class), t, registerType, id)
+                .stream().findFirst().flatMap(c -> find(t, registerType, c));
+    }
+
+    /** Issue rows of an invoice that no void row refers to yet. */
+    List<Stored> unvoidedIssues(UUID t, UUID invoiceId) {
+        return jdbc.query("SELECT e.id FROM controlled_register_entries e WHERE e.tenant_id = ? AND e.invoice_id = ? AND e.entry_kind = 'issue' " +
+                "AND NOT EXISTS (SELECT 1 FROM controlled_register_entries v WHERE v.tenant_id = e.tenant_id AND v.corrects_entry_id = e.id AND v.entry_kind = 'void') " +
+                "ORDER BY e.seq", (rs, n) -> rs.getObject(1, UUID.class), t, invoiceId)
+                .stream().flatMap(i -> find(t, "IN_H1", i).stream()).toList();
+    }
+
     /** Statutory order (seq) within [from, to] by entry date, after {@code afterSeq}; callers decrypt the patient columns. */
     List<Row> page(UUID t, String registerType, LocalDate from, LocalDate to, long afterSeq, int limit) {
         return jdbc.query(SELECT_ROW + "WHERE e.tenant_id = ? AND e.register_type = ? AND e.entry_date BETWEEN ? AND ? AND e.seq > ? ORDER BY e.seq LIMIT ?",
