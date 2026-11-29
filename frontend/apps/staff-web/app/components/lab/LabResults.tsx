@@ -89,7 +89,7 @@ export default function LabResults({ initialRef = "" }: { initialRef?: string })
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead><tr>
-                  <th>{t("col.test")}</th><th>{t("col.value")}</th><th>{t("col.unit")}</th><th>{t("col.flag")}</th><th>{t("col.range")}</th><th>{t("col.previous")}</th>
+                  <th scope="col">{t("col.test")}</th><th scope="col">{t("col.value")}</th><th scope="col">{t("col.unit")}</th><th scope="col">{t("col.flag")}</th><th scope="col">{t("col.range")}</th><th scope="col">{t("col.previous")}</th>
                 </tr></thead>
                 <tbody>
                   {sheet.rows.map((r) => {
