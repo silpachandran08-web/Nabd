@@ -400,6 +400,22 @@ class PatientRepository {
                 id, tenantId, name, phone, Date.valueOf(dob), gender, guardianId, address, nationalIdEnc, synthetic);
     }
 
+    record WalkInRow(UUID id, String name, String mrn, String gender, LocalDate dob) {
+    }
+
+    /** PHL-057: the phone lookup at the lab desk. */
+    List<WalkInRow> walkInMatches(UUID tenantId, String phoneE164) {
+        return jdbc.query("SELECT id, name, mrn, gender, dob FROM patients WHERE tenant_id = ? AND phone = ? AND status = 'active' "
+                        + "ORDER BY created_at LIMIT 5",
+                (rs, i) -> new WalkInRow(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("mrn"), rs.getString("gender"),
+                        rs.getDate("dob").toLocalDate()), tenantId, phoneE164);
+    }
+
+    /** PHL-057: the date of birth of a walk-in is a year only. */
+    void markYearOnlyDob(UUID tenantId, UUID id) {
+        jdbc.update("UPDATE patients SET dob_year_only = true WHERE tenant_id = ? AND id = ?", tenantId, id);
+    }
+
     /** ADM-014: marks a row just inserted from a paper card (year of birth only, optional card note). */
     void markPaperImport(UUID tenantId, UUID id, String note) {
         jdbc.update("UPDATE patients SET registration_source = 'paper_import', dob_year_only = true, paper_note = ? WHERE tenant_id = ? AND id = ?",

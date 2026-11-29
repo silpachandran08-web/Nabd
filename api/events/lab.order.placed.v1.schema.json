@@ -42,6 +42,14 @@
       "minimum": 1,
       "description": "Tests the lab performs for this order (a panel counts as its tests)."
     },
+    "source": {
+      "type": "string",
+      "enum": [
+        "consult",
+        "walk_in"
+      ],
+      "description": "Where the order began: a doctor's consult, or the lab front desk's walk-in (PHL-057). Absent on events written before PHL-057."
+    },
     "version": {
       "type": "integer",
       "minimum": 1,
@@ -55,6 +63,7 @@
       "patientRef": "pr_3f9a1c2b7d",
       "priority": "stat",
       "testCount": 4,
+      "source": "consult",
       "version": 1
     }
   ]

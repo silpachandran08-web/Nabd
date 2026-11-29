@@ -41,9 +41,20 @@ class LabOrderRepository {
 
     UUID insertOrder(UUID tenantId, UUID patientId, UUID encounterId, UUID queueEntryId, UUID doctorId, String source, String priority,
                      String destinationKind, String clinicalNote, Integer fastingHours) {
+        return insertOrder(tenantId, patientId, encounterId, queueEntryId, doctorId, source, priority, destinationKind, clinicalNote, fastingHours, null);
+    }
+
+    /** PHL-057: referringDoctorId is the doctor the front desk typed at a walk-in. */
+    UUID insertOrder(UUID tenantId, UUID patientId, UUID encounterId, UUID queueEntryId, UUID doctorId, String source, String priority,
+                     String destinationKind, String clinicalNote, Integer fastingHours, UUID referringDoctorId) {
         return jdbc.queryForObject("INSERT INTO lab_orders (tenant_id, patient_id, encounter_id, queue_entry_id, ordering_doctor_id, source, priority, "
-                        + "destination_kind, clinical_note, fasting_hours) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id", UUID.class,
-                tenantId, patientId, encounterId, queueEntryId, doctorId, source, priority, destinationKind, clinicalNote, fastingHours);
+                        + "destination_kind, clinical_note, fasting_hours, referring_doctor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?) RETURNING id", UUID.class,
+                tenantId, patientId, encounterId, queueEntryId, doctorId, source, priority, destinationKind, clinicalNote, fastingHours, referringDoctorId);
+    }
+
+    /** PHL-057: the walk-in's invoice, set once when the order is made. */
+    void setInvoice(UUID tenantId, UUID orderId, UUID invoiceId) {
+        jdbc.update("UPDATE lab_orders SET invoice_id = ? WHERE tenant_id = ? AND id = ?", invoiceId, tenantId, orderId);
     }
 
     /** Rows in display order (the order the doctor picked them; a panel's tests in the panel's order). */
