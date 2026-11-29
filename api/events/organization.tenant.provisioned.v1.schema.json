@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:organization.tenant.provisioned.v1",
+  "title": "organization.tenant.provisioned.v1",
+  "description": "The regional cell finished a Control Plane provisioning saga for a clinic (PLT-062): the clinic exists in this cell only. The Control Plane marks the job cell-confirmed from it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "cell",
+    "steps",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "cell": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,15}$"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "create_tenant",
+          "seed_presets",
+          "invite_owner",
+          "copy_config",
+          "go_live"
+        ]
+      },
+      "description": "The saga steps the cell executed for this clinic, in order."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "cell": "in",
+      "steps": [
+        "create_tenant",
+        "seed_presets",
+        "invite_owner",
+        "go_live"
+      ],
+      "version": 1
+    }
+  ]
+}

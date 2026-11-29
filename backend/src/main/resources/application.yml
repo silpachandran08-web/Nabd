@@ -111,6 +111,9 @@ logging:
     com.nabd.hms: INFO
 
 app:
+  # PLT-062: the cell this instance is (regions.cell, e.g. 'in'). A Control Plane command to create a clinic whose region belongs to
+  # another cell is refused 422 WRONG_CELL. Empty = single-cell deployment, accepts every region.
+  cell: ${APP_CELL:}
   master-cutover-check:
     # PLT-061: boot guard for after the Control Plane cut-over. OFF by default (the platform package still writes
     # master.* from Core today); switch ON with true once the writers have moved to the Control Plane. Core then

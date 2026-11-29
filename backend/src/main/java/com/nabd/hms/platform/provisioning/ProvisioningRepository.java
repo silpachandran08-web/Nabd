@@ -298,8 +298,7 @@ class ProvisioningRepository {
     }
 
     /** Unique on slug — callers must translate the resulting DuplicateKeyException into a readable step failure. */
-    UUID insertTenant(String slug, String name, String region, UUID brandId) {
-        UUID id = UUID.randomUUID();
+    UUID insertTenant(UUID id, String slug, String name, String region, UUID brandId) {
         // timezone is left out: the V1991 trigger gives a new clinic its region's zone
         jdbc.update("INSERT INTO tenants (id, slug, name, region_code, status, brand_id) VALUES (?,?,?,?,'provisioning',?)",
                 id, slug, name, region, brandId);
@@ -315,6 +314,10 @@ class ProvisioningRepository {
                         "FROM tenants s WHERE s.id = ?",
                 b.plannedTenantId(), slug, name, brandId, b.timezone(), b.code(), name, b.address(), b.sourceTenantId());
         return b.plannedTenantId();
+    }
+
+    void setTimezone(UUID tenantId, String timezone) {
+        jdbc.update("UPDATE tenants SET timezone = ? WHERE id = ?", timezone, tenantId);
     }
 
     /** Mirrors ApiTestBase's seedFullAccessRole shape — full grants on every module an Owner's shadow staff row needs. */

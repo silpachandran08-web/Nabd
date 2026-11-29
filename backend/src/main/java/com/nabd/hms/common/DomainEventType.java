@@ -26,6 +26,8 @@ public enum DomainEventType {
     CONSENT_CHANGED("consent.changed.v1", "core/patient"),
     ORGANIZATION_CONFIG_CHANGED("organization.config.changed.v1", "core/organization"),
     TENANT_REGION_PINNED("organization.tenant.region_pinned.v1", "core/organization"),
+    /** PLT-062: the cell finished a Control Plane provisioning saga (go_live command). Consumer: control-plane/provisioning (marks the job cell-confirmed). */
+    TENANT_PROVISIONED("organization.tenant.provisioned.v1", "core/organization"),
     /** ADM-020: every tenant lifecycle move (TenantLifecycleService). Consumers: comms-gateway, control-plane/subscriptions. */
     TENANT_STATUS_CHANGED("organization.tenant.status_changed.v1", "core/organization"),
     ORGANIZATION_BRANCH_CREATED("organization.branch.created.v1", "core/organization"),

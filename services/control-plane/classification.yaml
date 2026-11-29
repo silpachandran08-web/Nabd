@@ -15,6 +15,23 @@ schemas:
       created_at: operational
       updated_at: operational
   master:
+    slug_reservations:
+      slug: operational
+      tenant_id: operational
+      job_id: operational
+      created_at: operational
+    tenant_lifecycle_requests:
+      id: operational
+      tenant_id: operational
+      cell: operational
+      to_status: operational
+      reason: operational
+      requested_by: operational
+      approved_by: operational
+      status: operational
+      result_code: operational
+      created_at: operational
+      decided_at: operational
     activation_steps:
       tenant_id: operational
       step: operational
@@ -144,6 +161,14 @@ schemas:
       status: operational
       change_id: operational
       issued_at: operational
+    provisioning_command_log:
+      idempotency_key: operational
+      step: operational
+      tenant_id: operational
+      request_hash: operational
+      state: pii # owner and brand ids, owner contact details: no PHI
+      result: pii
+      created_at: operational
     provisioning_job_steps:
       id: operational
       job_id: operational
@@ -184,6 +209,9 @@ schemas:
       copy_sections: operational
       step_up_id: operational
       edition: operational
+      cell: operational
+      saga_state: operational
+      approvals: operational
     regulatory_watch_entries:
       id: operational
       source: operational
