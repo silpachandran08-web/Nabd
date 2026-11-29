@@ -292,6 +292,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("patient.dsr.received.v1"); // PLT-047: Plt047DsrApiTest
         expected.remove("patient.dsr.export_ready.v1"); // PLT-047: produced by the export worker, Plt047DsrExportApiTest
         expected.remove(DomainEventType.SENDER_THROTTLED.type()); // COM-021: produced by services/comms-gateway (QualityEventsDbTest)
+        expected.remove(DomainEventType.SENDER_ACTIVATED.type()); // COM-017: produced by services/comms-gateway (Com017OnboardingDbTest)
         expected.remove(DomainEventType.USAGE_REPORTED.type()); // COM-015: produced by services/comms-gateway (Com015UsageTest)
         expected.remove(DomainEventType.ATTACHMENT_SCANNED.type()); // PLT-029: produced by the file scan worker, Plt029FilesApiTest
         expected.remove(DomainEventType.PATIENT_LINK_OPENED.type()); // PLT-041: written by LinkOpenRecorder when the secure-link service reports an open, Plt041LinkOpenApiTest

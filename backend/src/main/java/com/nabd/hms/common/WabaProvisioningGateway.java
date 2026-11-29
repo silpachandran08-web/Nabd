@@ -1,9 +1,8 @@
 package com.nabd.hms.common;
 
 /**
- * WhatsApp Business Account provisioning lives in the Messaging Platform epic (E17) / NB-188, not
- * built yet. This interface is the seam: swap {@link LoggingWabaProvisioningGateway} for a real
- * implementation once WABA onboarding lands, without touching the provisioning job engine.
+ * The provisioning job's WhatsApp step. COM-017: a clinic's own number is connected later by its owner (embedded signup), so the step
+ * only has to leave the clinic able to send: {@link SharedNumberWabaProvisioningGateway} in prod, {@link LoggingWabaProvisioningGateway} elsewhere.
  */
 public interface WabaProvisioningGateway {
     void provisionNumber(String tenantSlug);

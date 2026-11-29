@@ -37,6 +37,11 @@ public abstract class S16E16FakeServicesBase extends ApiTestBase {
     /** COM-015: the fake gateway's answer to GET /internal/v1/usage (set by the COM-015 test). */
     public static volatile String usageReply = "{\"month\":\"2026-11\",\"channels\":[],\"whatsappCount\":0}";
 
+    /** COM-017: the fake gateway's answer to /internal/v1/senders/onboarding (status, body) and the bodies it received. */
+    public static volatile int onboardingStatus = 202;
+    public static volatile String onboardingReply = "{\"senderAccountId\":\"" + UUID.randomUUID() + "\",\"status\":\"verifying\"}";
+    public static final List<String> ONBOARDING_BODIES = new CopyOnWriteArrayList<>();
+
     private static final HttpServer RAZORPAY = server(ex -> {
         String good = "Basic " + Base64.getEncoder().encodeToString((KEY_ID + ":" + KEY_SECRET).getBytes(StandardCharsets.UTF_8));
         String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
@@ -47,10 +52,18 @@ public abstract class S16E16FakeServicesBase extends ApiTestBase {
     });
 
     private static final HttpServer COMMS = server(ex -> {
-        ex.getRequestBody().readAllBytes();
+        String commsBody = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         COMMS_SEEN.add(ex.getRequestMethod() + " " + ex.getRequestURI() + " tenant=" + ex.getRequestHeaders().getFirst("X-Tenant-Id"));
         if (!COMMS_TOKEN.equals(ex.getRequestHeaders().getFirst("X-Internal-Token"))) return new Reply(401, "{}");
         String path = ex.getRequestURI().getPath();
+        if (path.endsWith("/internal/v1/senders/onboarding")) {
+            if ("POST".equals(ex.getRequestMethod())) {
+                ONBOARDING_BODIES.add(commsBody);
+                return new Reply(onboardingStatus, onboardingReply);
+            }
+            return new Reply(200, "[{\"id\":\"" + UUID.randomUUID() + "\",\"kind\":\"TENANT\",\"displayPhone\":\"+914000099999\",\"displayName\":\"Test Clinic\","
+                    + "\"status\":\"verifying\",\"qualityRating\":\"GREEN\",\"tier\":\"TIER_250\",\"templatesSubmitted\":2,\"templatesTotal\":3,\"extra\":1}]");
+        }
         if (path.endsWith("/health")) {
             return new Reply(200, "{\"senders\":[{\"id\":\"" + UUID.randomUUID() + "\",\"kind\":\"TENANT\",\"displayPhone\":\"+914000012345\",\"status\":\"active\",\"rating\":\"YELLOW\","
                     + "\"quality\":\"Medium\",\"tier\":\"TIER_1K\",\"tierLabel\":\"1,000 patients a day\",\"throttleMode\":\"bulk_paused\",\"blockRate7d\":[0,0,0,0,0.02,0.03,0.01],"

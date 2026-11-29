@@ -2,9 +2,11 @@ package com.nabd.hms.common;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-/** ponytail: logs instead of provisioning — no WhatsApp Business API credentials until NB-188 is built. */
+/** Dev and test only (COM-017): the prod profile uses {@link SharedNumberWabaProvisioningGateway}, and {@link WabaGatewayGuard} refuses to boot with this one. */
+@Profile("!prod")
 @Component
 public class LoggingWabaProvisioningGateway implements WabaProvisioningGateway {
 

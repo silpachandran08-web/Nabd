@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:comms.sender.activated.v1",
+  "title": "comms.sender.activated.v1",
+  "description": "A clinic's own WhatsApp sender became active: Meta approved its display name and the number is connected (COM-017). From now on the clinic's notifications go out on it, not on the shared Nabd sender.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tenantId", "senderAccountId", "at", "version"],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "The clinic that owns the sender."
+    },
+    "senderAccountId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "at": { "type": "string", "format": "date-time", "description": "When the sender turned active." },
+    "version": { "type": "integer", "minimum": 1, "description": "Always 1: a sender activates once." }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "senderAccountId": "66666666-6666-4666-8666-666666666666",
+      "at": "2026-11-27T10:15:00Z",
+      "version": 1
+    }
+  ]
+}
