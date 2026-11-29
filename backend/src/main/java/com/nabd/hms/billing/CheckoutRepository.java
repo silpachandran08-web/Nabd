@@ -187,6 +187,7 @@ class CheckoutRepository {
                     issued == null ? null : issued.scheduleClass(), issued == null ? null : issued.batchId(), item.paperRxLineId());
         }
         dispensing.record(invoiceId, staffId, dispensed); // PHL-018: dispenses row + stock discrepancies
+        dispensing.registerIssues(invoiceId, staffId); // PHL-022: Schedule H1 register, same transaction
     }
 
     int nextLineItemOrder(UUID tenantId, UUID invoiceId) {
@@ -257,6 +258,11 @@ class CheckoutRepository {
         return jdbc.query("SELECT invoice_number, status, paid FROM invoices WHERE tenant_id = ? AND id = ? FOR UPDATE",
                 (rs, i) -> new VoidableInvoice(rs.getString("invoice_number"), rs.getString("status"), rs.getBigDecimal("paid")),
                 tenantId, invoiceId).stream().findFirst();
+    }
+
+    /** PHL-022: Schedule H1 register rows of a voided invoice. */
+    void registerVoids(UUID invoiceId, UUID staffId, String reason) {
+        dispensing.registerVoids(invoiceId, staffId, reason);
     }
 
     void markInvoiceVoid(UUID tenantId, UUID invoiceId, UUID staffId, String reason) {

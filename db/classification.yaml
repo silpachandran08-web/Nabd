@@ -1873,6 +1873,36 @@ schemas:
       verified_by: operational
       status: operational
       dispensed_at: operational
+    controlled_register_entries:
+      id: operational
+      tenant_id: operational
+      register_type: operational
+      seq: operational
+      entry_kind: operational
+      item_id: operational
+      batch_id: operational
+      qty: operational
+      running_balance: operational
+      dispense_line_id: operational
+      movement_id: operational
+      invoice_id: operational
+      patient_name_enc: phi
+      patient_address_enc: phi
+      prescriber_name: pii
+      prescriber_reg_no: pii
+      rx_ref: operational
+      witness_staff_id: operational
+      recorded_by: operational
+      recorded_at: operational
+      entry_date: operational
+      corrects_entry_id: operational
+      correction_field: operational
+      correction_reason: pii
+      retain_until: operational
+    controlled_register_counters:
+      tenant_id: operational
+      register_type: operational
+      last_seq: operational
     dispense_lines:
       id: operational
       tenant_id: operational
