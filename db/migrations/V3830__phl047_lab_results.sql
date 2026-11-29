@@ -16,7 +16,7 @@ ALTER TABLE lab_tests
   ADD COLUMN measurable_low    numeric,
   ADD COLUMN measurable_high   numeric,
   ADD COLUMN calculation       text CHECK (calculation IN ('LDL_FRIEDEWALD', 'EGFR_CKD_EPI', 'AG_RATIO')),
-  ADD CONSTRAINT lab_tests_measurable_order CHECK (measurable_low IS NULL OR measurable_high IS NULL OR measurable_low < measurable_high);
+  ADD CONSTRAINT lab_tests_measurable_order CHECK (measurable_low IS NULL OR measurable_high IS NULL OR measurable_low < measurable_high) NOT VALID;
 
 CREATE TABLE lab_results (
   id            uuid PRIMARY KEY DEFAULT uuid_v7(),

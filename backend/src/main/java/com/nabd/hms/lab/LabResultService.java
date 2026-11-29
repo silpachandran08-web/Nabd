@@ -53,6 +53,7 @@ import java.util.UUID;
  * NEEDS LAB REVIEW: the formulas, the LOINC mapping of their inputs and every limit are for the lab director to confirm.
  */
 @Service
+@Transactional
 public class LabResultService {
 
     private static final int HISTORY = 6;

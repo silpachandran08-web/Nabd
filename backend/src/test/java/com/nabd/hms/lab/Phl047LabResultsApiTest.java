@@ -29,7 +29,7 @@ class Phl047LabResultsApiTest extends ApiTestBase {
     private static final AtomicInteger SEQ = new AtomicInteger((int) (System.nanoTime() % 400_000) + 100_000);
     private static final String[] MODULES = {"staff", "patients", "queue", "setup", "clinical", "billing", "reports", "pharmacy", "departments", "lab"};
 
-    private record Clinic(SeededTenant t, String owner, String doctor) {
+    private record Clinic(SeededTenant t, String owner, String doctor, String ownerStaffId) {
     }
 
     /** A collected sample: its id, accession, patient and the order item of each test (by code). */
@@ -48,7 +48,7 @@ class Phl047LabResultsApiTest extends ApiTestBase {
         ModuleGrant[] docGrants = Arrays.stream(MODULES).map(m -> "lab".equals(m) ? new ModuleGrant("lab", true, true, false, false, false, false, false)
                 : fullGrant(m)).toArray(ModuleGrant[]::new);
         SeededStaff d = seedStaff(t, seedRole(t.id(), "Doctor", true, docGrants), "d" + SEQ.incrementAndGet() + "@p47.test", phone(), false);
-        return new Clinic(t, loginAndGetAccessToken(o), loginAndGetAccessToken(d));
+        return new Clinic(t, loginAndGetAccessToken(o), loginAndGetAccessToken(d), o.id().toString());
     }
 
     private String test(Clinic c, String code, String loinc, String unit) {
@@ -76,7 +76,8 @@ class Phl047LabResultsApiTest extends ApiTestBase {
 
     private String patient(Clinic c) {
         ResponseEntity<Map> p = exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.owner(), Map.of("name", "Result Person" + SEQ.incrementAndGet(),
-                "phone", phone(), "dob", "1975-06-15", "gender", "male")), Map.class);
+                // dob varies per patient: identical name + dob would trip the duplicate-patient check (409 candidates)
+                "phone", phone(), "dob", java.time.LocalDate.of(1960, 1, 1).plusDays(SEQ.get() % 9000).toString(), "gender", "male")), Map.class);
         assertThat(p.getStatusCode().is2xxSuccessful()).as("%s", p.getBody()).isTrue();
         return (String) p.getBody().get("id");
     }
@@ -84,10 +85,7 @@ class Phl047LabResultsApiTest extends ApiTestBase {
     /** Orders the given tests (id by code) for a patient and collects them all in one tube. */
     private Sample sample(Clinic c, String patientId, LinkedHashMap<String, String> tests) {
         ResponseEntity<Map> q = exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(c.owner(), Map.of("patientId", patientId,
-                "doctorId", c.t().id().toString())), Map.class);
-        if (!q.getStatusCode().is2xxSuccessful()) {
-            q = exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(c.owner(), Map.of("patientId", patientId)), Map.class);
-        }
+                "doctorId", c.ownerStaffId())), Map.class);
         assertThat(q.getStatusCode().is2xxSuccessful()).as("%s", q.getBody()).isTrue();
         String entry = (String) q.getBody().get("id");
         List<Map<String, Object>> items = new ArrayList<>();
@@ -158,6 +156,7 @@ class Phl047LabResultsApiTest extends ApiTestBase {
             assertThat(row.get("deltaFlag")).isEqualTo(false);
             assertThat(row.get("calculated")).isEqualTo(false);
         }
+        System.out.println("PHL047_AC1_SAVE_8_VALUES_MS=" + ms);
         assertThat(ms).as("save of 8 values, ms").isLessThan(300);
 
         // the grid shows each row with its range and what is saved
