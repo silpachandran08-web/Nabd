@@ -38,11 +38,23 @@ public class AlertTierService {
     private static final Logger log = LoggerFactory.getLogger(AlertTierService.class);
 
     /** The active tiers of a region. version 0 = none active (every answer is the built-in rule). */
+    /** The tiers V3880 seeds as version 1 (today's behaviour). Keep in step with the migration. */
+    static final Map<String, String> V1_DEFAULTS = Map.ofEntries(
+            Map.entry("allergy:severe", INTERRUPTIVE), Map.entry("allergy:moderate", ADVISORY), Map.entry("allergy:mild", ADVISORY),
+            Map.entry("pregnancy:severe", INTERRUPTIVE), Map.entry("pregnancy:caution", REQUIRED), Map.entry("controlled:caution", REQUIRED),
+            Map.entry("ddi:contraindicated", INTERRUPTIVE), Map.entry("ddi:major", INTERRUPTIVE),
+            Map.entry("ddi:moderate", ADVISORY), Map.entry("ddi:minor", ADVISORY),
+            Map.entry("duplicate:contraindicated", REQUIRED), Map.entry("duplicate:major", REQUIRED),
+            Map.entry("duplicate:moderate", ADVISORY), Map.entry("duplicate:minor", ADVISORY));
+
     record Tiers(int version, Map<String, String> byKey) {
         static final Tiers BASELINE = new Tiers(0, Map.of());
 
         String tier(String kind, String severity, boolean builtInRequiresDecision) {
             String t = byKey.get(kind + ":" + severity);
+            if (t == null && version > 0) {
+                t = V1_DEFAULTS.get(kind + ":" + severity); // a version that names only some rows keeps the shipped tier for the rest
+            }
             if (t == null) {
                 return builtInRequiresDecision ? REQUIRED : ADVISORY;
             }

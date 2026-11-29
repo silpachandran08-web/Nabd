@@ -43,7 +43,7 @@ export default function InterruptiveAlert({ warning, itemName, busy, error, onPi
         <p className={s.muted}>{t("pickReason", { n: warning.reasonOptions.length })}</p>
         <div className={s.stack}>
           {warning.reasonOptions.map((o, i) => (
-            <button key={o.code} type="button" className={s.btn} disabled={busy} onClick={() => onPick(o.code)}>
+            <button key={o.code} type="button" className={`${s.btn} ${s.reasonBtn}`} disabled={busy} onClick={() => onPick(o.code)}>
               {i < 9 ? `${i + 1}. ` : ""}{o.label}
             </button>
           ))}

@@ -11,7 +11,7 @@ SET lock_timeout = '5s';
 -- set to advisory: alert_tier_activate refuses it and the application clamps it again when it reads. A tier may be
 -- STRICTER than the floor. The floor is the one place SQL repeats what RxSafetyChecks / RxInteractionRules decide.
 
-CREATE FUNCTION alert_tier_floor(p_kind text, p_severity text) RETURNS text
+CREATE OR REPLACE FUNCTION alert_tier_floor(p_kind text, p_severity text) RETURNS text
   LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
   SELECT CASE
     WHEN p_kind = 'allergy' AND p_severity = 'severe' THEN 'required_decision'
@@ -20,7 +20,7 @@ CREATE FUNCTION alert_tier_floor(p_kind text, p_severity text) RETURNS text
     ELSE 'advisory'
   END $$;
 
-CREATE TABLE alert_tier_versions (
+CREATE TABLE IF NOT EXISTS alert_tier_versions (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   region        text NOT NULL CHECK (region IN ('IN', 'SA', 'AE', 'QA')),
   version       int  NOT NULL CHECK (version >= 1),
@@ -30,9 +30,9 @@ CREATE TABLE alert_tier_versions (
   activated_at  timestamptz NOT NULL DEFAULT now(),
   UNIQUE (region, version)
 );
-CREATE UNIQUE INDEX alert_tier_one_active ON alert_tier_versions (region) WHERE status = 'active';
+CREATE UNIQUE INDEX IF NOT EXISTS alert_tier_one_active ON alert_tier_versions (region) WHERE status = 'active';
 
-CREATE TABLE alert_tiers (
+CREATE TABLE IF NOT EXISTS alert_tiers (
   region   text NOT NULL,
   version  int  NOT NULL,
   kind     text NOT NULL CHECK (kind IN ('allergy', 'pregnancy', 'controlled', 'ddi', 'duplicate')),
@@ -47,7 +47,8 @@ CREATE TABLE alert_tiers (
 -- what needs a decision now keeps needing one (the most severe ones as interruptive), what is advisory now stays advisory.
 -- NEEDS CSO REVIEW: the tier of each row is the CSO's to change by activating a new version.
 INSERT INTO alert_tier_versions (region, version, status, cso_ack_ref, created_by)
-SELECT r, 1, 'active', 'SEED-V3880 (current behaviour, needs CSO review)', 'migration V3880' FROM unnest(ARRAY['IN', 'SA', 'AE', 'QA']) r;
+SELECT r, 1, 'active', 'SEED-V3880 (current behaviour, needs CSO review)', 'migration V3880' FROM unnest(ARRAY['IN', 'SA', 'AE', 'QA']) r
+ON CONFLICT (region, version) DO NOTHING;
 INSERT INTO alert_tiers (region, version, kind, severity, tier)
 SELECT r, 1, t.kind, t.severity, t.tier
   FROM unnest(ARRAY['IN', 'SA', 'AE', 'QA']) r,
@@ -57,7 +58,8 @@ SELECT r, 1, t.kind, t.severity, t.tier
                ('ddi', 'contraindicated', 'interruptive'), ('ddi', 'major', 'interruptive'),
                ('ddi', 'moderate', 'advisory'), ('ddi', 'minor', 'advisory'),
                ('duplicate', 'contraindicated', 'required_decision'), ('duplicate', 'major', 'required_decision'),
-               ('duplicate', 'moderate', 'advisory'), ('duplicate', 'minor', 'advisory')) AS t (kind, severity, tier);
+               ('duplicate', 'moderate', 'advisory'), ('duplicate', 'minor', 'advisory')) AS t (kind, severity, tier)
+ON CONFLICT (region, version, kind, severity) DO NOTHING;
 
 -- The version switch: one transaction. p_rows = [{"kind","severity","tier"}]. Outcomes: activated | cso_required | empty |
 -- invalid (a row with an unknown kind, severity or tier, or a repeated pair) | below_floor (advisory where a decision is
@@ -101,7 +103,7 @@ END $$;
 -- being changed or removed, or at signing for an advisory one. item_id has no foreign key: a save re-inserts the lines,
 -- so the row is keyed by the line's drug name (line_key) and the warning (warning_key) instead.
 -- warning_key and line_key carry patient data (an allergen, a medicine); rule_id does not (see classification).
-CREATE TABLE rx_alert_events (
+CREATE TABLE IF NOT EXISTS rx_alert_events (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(), -- shortcut: v4, not the v7 the append-heavy partitioning wants; partition by month later
   tenant_id          uuid NOT NULL REFERENCES tenants(id),
   prescription_id    uuid NOT NULL REFERENCES prescriptions(id),
@@ -121,7 +123,7 @@ CREATE TABLE rx_alert_events (
   dictionary_version text,
   UNIQUE (tenant_id, prescription_id, line_key, warning_key)
 );
-CREATE INDEX idx_rx_alert_events_rule ON rx_alert_events (tenant_id, rule_id, shown_at);
+CREATE INDEX IF NOT EXISTS idx_rx_alert_events_rule ON rx_alert_events (tenant_id, rule_id, shown_at);
 SELECT enforce_tenant_rls('rx_alert_events');
 
 REVOKE ALL ON FUNCTION alert_tier_activate(text, jsonb, text, text) FROM PUBLIC;

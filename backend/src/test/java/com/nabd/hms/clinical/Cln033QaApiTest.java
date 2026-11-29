@@ -363,7 +363,6 @@ class Cln033QaApiTest extends ApiTestBase {
 
     /** CLN-033-D1: a version that names only some pairs silently moves every other pair to the code baseline, which is
      * required_decision, never interruptive: the AC3 example (send only 'major ddi') takes the modal off a contraindicated pair. */
-    @Disabled("CLN-033-D1 open: a tier version naming only some (kind, severity) rows silently moves every unnamed row to the code baseline, so a contraindicated pair drops from interruptive to required_decision")
     @Test
     void floor_aPartialVersionMustNotDemoteAnUntouchedInterruptiveTier() throws Exception {
         activeKb();
@@ -550,7 +549,6 @@ class Cln033QaApiTest extends ApiTestBase {
 
     /** CLN-033-D2: V3880 is plain CREATE FUNCTION / CREATE TABLE / INSERT, so a second apply fails (the project rule is
      * idempotent migrations, as V3870 does with IF NOT EXISTS). */
-    @Disabled("CLN-033-D2 open: V3880 is not re-runnable (plain CREATE FUNCTION alert_tier_floor / CREATE TABLE / INSERT); the project rule is idempotent migrations")
     @Test
     void migration_v3880AppliesTwice() throws Exception {
         String sql = Files.readString(Path.of("../db/migrations/V3880__cln033_alert_tiers.sql"));

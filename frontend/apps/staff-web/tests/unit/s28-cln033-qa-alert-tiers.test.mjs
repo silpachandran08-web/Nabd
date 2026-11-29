@@ -120,10 +120,11 @@ test("strings: en has every key the new components use; hi and ar have no consul
 
 // CLN-033-D3: the new one-tap reasons are the primary action on a clinical-safety alert and inherit `.btn` (36px).
 // SKILL section 4: 44 px touch targets.
-test("touch targets: the reason buttons are at least 44px high", { skip: "CLN-033-D3 open: ReasonChips and the modal reason buttons use .btn (min-height 36px), under the 44px touch-target rule" }, () => {
+test("touch targets: the reason buttons are at least 44px high", () => {
   const css = src("components/consult/consultParts.module.css");
-  const btn = css.match(/^\.btn \{[^}]*min-height: (\d+)px/m);
-  assert.ok(btn && Number(btn[1]) >= 44, `.btn min-height is ${btn?.[1]}px`);
+  const btn = css.match(/^\.btn\.reasonBtn \{[^}]*min-height: (\d+)px/m);
+  assert.ok(btn && Number(btn[1]) >= 44, `.reasonBtn min-height is ${btn?.[1]}px`);
+  for (const f of ["components/consult/rx/ReasonChips.tsx", "components/consult/rx/InterruptiveAlert.tsx"]) assert.match(src(f), /s\.btn\} \$\{s\.reasonBtn/, f);
 });
 
 test("logical CSS: the new components add no physical left/right/margin-left/-right", () => {
