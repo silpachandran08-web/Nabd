@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { nextPatient } from "@nabd/domain";
 import { can } from "../../../lib/permissions";
+import { useSpecialtyMe } from "../../../(clinic)/specialty/useSpecialtyMe";
+import { Skeleton } from "../../ui/StateViews";
 import { combineSave, useAnySectionDirty } from "../draftStatus";
 import Icon from "../../ui/Icon";
 import AllergyRegister from "../AllergyRegister";
@@ -26,7 +28,9 @@ import NoteBanners from "../note/NoteBanners";
 import { AssessStep, ExamineStep, PlanField, ReasonStep } from "../note/NoteSteps";
 import { saveBadge } from "../note/SaveBadge";
 import { useNoteEditor } from "../note/useNoteEditor";
-import ToolsAside from "../orders/ToolsAside";
+import ToolsAside, { FollowUp } from "../orders/ToolsAside";
+import QuickConsult from "../quick/QuickConsult";
+import { doneBlockers, isQuick, quickEnabled, readMode, saveMode, type Mode } from "../quick/quickModel";
 import type { Recall } from "../recall";
 import RxConflictDialog from "../rx/RxConflictDialog";
 import RxPanel from "../rx/RxPanel";
@@ -69,6 +73,13 @@ export default function VisitWorkspace(w: WorkspaceProps) {
   const [rxDismissed, setRxDismissed] = useState<RxConflict | null>(null); // "Decide later" hides that Rx conflict until "Review differences"
   const [shellError, setShellError] = useState<string | null>(null);
   const [wf, dispatch] = useReducer(workflowReducer, w.initialStep, initialWorkflow);
+  // CLN-045: quick consult is a layout over the same note, diagnosis and Rx state, offered only when the doctor's profile enables it.
+  const me = useSpecialtyMe();
+  const quickAllowed = quickEnabled(me.data);
+  const [mode, setModeState] = useState<Mode>(() => readMode(typeof window === "undefined" ? undefined : window.localStorage));
+  const setMode = (m: Mode) => { setModeState(m); saveMode(window.localStorage, m); };
+  const quick = isQuick(mode, quickAllowed);
+  const modePending = mode !== "full" && me.isPending; // not known yet: neither layout is guessed
 
   const { ctx, reload: reloadCtx } = useClinicalContext(authedFetch, unavailable ? null : entry.patientId, entry.id);
   const n = useNoteEditor(authedFetch, entry.id, setNotice);
@@ -155,6 +166,16 @@ export default function VisitWorkspace(w: WorkspaceProps) {
   const next = view.closedOut ? nextPatient(w.rows, entry.id, selfId, w.canStartRow) : null;
   const primaryLabel = closeOut.completing ? tx("working") : view.handoffPending ? tx("retryHandoff") : view.closedOut ? tx("sentToCheckout") : tx("signAndSend");
   const field = { note: n.note, disabled: fieldsDisabled, onChange: n.updateField };
+  const full = !quick && !modePending;
+  const blockers = doneBlockers(view.issues);
+  const doneLabel = quick && !view.closedOut && !view.handoffPending && !closeOut.completing ? tx("done") : primaryLabel;
+  const rxPanel = (
+    <PanelBoundary panel="rx">
+      <RxPanel entry={entry} patient={patient} authedFetch={authedFetch} ctx={ctx} reloadCtx={reloadCtx} pad={pad} signing={signing}
+        mayDecideRx={mayDecideRx} signBlocked={signBlockCode(pad.signAuthority)} rxSource={w.rxSource} drugKb={w.drugKb} />
+    </PanelBoundary>
+  );
+  const canSetRecall = entry.doctorId === selfId && can("clinical:edit");
 
   return (
     <main className={`${styles.page} ${styles.pageWide}`}>
@@ -171,27 +192,39 @@ export default function VisitWorkspace(w: WorkspaceProps) {
 
         <div className={styles.centerCol}>
           <QuickActionBar />
-          <StepRail step={wf.step} onGoto={(step) => dispatch({ type: "goto", step })} />
-          <PanelBoundary panel="timeline">
+          {modePending && <Skeleton rows={4} label={tx("loadingMode")} />}
+          {full && quickAllowed && <div><button type="button" className={styles.backBtn} data-testid="quick-mode-on" onClick={() => setMode("quick")}>{tx("quickMode")}</button></div>}
+          {full && <StepRail step={wf.step} onGoto={(step) => dispatch({ type: "goto", step })} />}
+          {full && <PanelBoundary panel="timeline">
             <TimelinePanel entry={entry} ctx={ctx} lastSavedAt={n.lastSavedAt} dirty={n.dirty} saveState={n.saveState} online={n.online} signedAt={n.signedAt} noteSigned={locked} amendments={amend.amendments} />
-          </PanelBoundary>
+          </PanelBoundary>}
           {locked && <SignedBanner canAmend={mayAmendNote} open={wf.showAmend} onToggle={() => dispatch({ type: "amend", open: !wf.showAmend })} />}
           {wf.showAmend && mayAmendNote && <AmendForm a={amend} />}
           <AmendHistory a={amend} />
 
-          {wf.step === "reason" && <PanelBoundary panel="reason"><ReasonStep entry={entry} ctx={ctx} onRetry={reloadCtx} onNext={() => dispatch({ type: "goto", step: "examine" })} /></PanelBoundary>}
-          {wf.step === "examine" && <ExamineStep {...field} entry={entry} patient={patient} authedFetch={authedFetch} locked={locked} noteLoaded={n.noteLoad === "ok"} onOpenDental={() => dispatch({ type: "dental", open: true })} />}
-          {wf.step === "assess" && <AssessStep {...field} visit={{ entryId: entry.id, locked, canAmend: mayAmendNote }} />}
-          {wf.step === "plan" && (
+          {quick && (
+            <QuickConsult entry={entry} ctx={ctx} onRetryCtx={reloadCtx} note={n.note} disabled={fieldsDisabled} onChange={n.updateField}
+              visit={{ entryId: entry.id, locked, canAmend: mayAmendNote }} blockers={locked ? [] : blockers}
+              onFull={() => { setMode("full"); dispatch({ type: "goto", step: "examine" }); }} rx={rxPanel}
+              followUp={<FollowUp {...{ entry, authedFetch, onFollowUp: setFollowUpLabel, canSetRecall, onRecall: setRecall }} />} />
+          )}
+          {quick && locked && (
+            <PanelBoundary panel="closeout">
+              <CloseOutPanel entry={entry} patient={patient} authedFetch={authedFetch} view={view} noteSigned={locked} diagnosis={n.note.diagnosis}
+                rxItems={pad.rxItems} rxStatus={pad.rxStatus} followUpLabel={followUpLabel} recall={recall} closeAck={wf.closeAck}
+                onAck={(value) => dispatch({ type: "closeAck", value })} onGoToRx={() => { setMode("full"); dispatch({ type: "goto", step: "plan" }); }} />
+            </PanelBoundary>
+          )}
+          {full && wf.step === "reason" && <PanelBoundary panel="reason"><ReasonStep entry={entry} ctx={ctx} onRetry={reloadCtx} onNext={() => dispatch({ type: "goto", step: "examine" })} /></PanelBoundary>}
+          {full && wf.step === "examine" && <ExamineStep {...field} entry={entry} patient={patient} authedFetch={authedFetch} locked={locked} noteLoaded={n.noteLoad === "ok"} onOpenDental={() => dispatch({ type: "dental", open: true })} />}
+          {full && wf.step === "assess" && <AssessStep {...field} visit={{ entryId: entry.id, locked, canAmend: mayAmendNote }} />}
+          {full && wf.step === "plan" && (
             <>
               <PlanField {...field} />
-              <PanelBoundary panel="rx">
-                <RxPanel entry={entry} patient={patient} authedFetch={authedFetch} ctx={ctx} reloadCtx={reloadCtx} pad={pad} signing={signing}
-                  mayDecideRx={mayDecideRx} signBlocked={signBlockCode(pad.signAuthority)} rxSource={w.rxSource} drugKb={w.drugKb} />
-              </PanelBoundary>
+              {rxPanel}
             </>
           )}
-          {wf.step === "close" && (
+          {full && wf.step === "close" && (
             <PanelBoundary panel="closeout">
               <CloseOutPanel entry={entry} patient={patient} authedFetch={authedFetch} view={view} noteSigned={locked} diagnosis={n.note.diagnosis}
                 rxItems={pad.rxItems} rxStatus={pad.rxStatus} followUpLabel={followUpLabel} recall={recall} closeAck={wf.closeAck}
@@ -202,12 +235,12 @@ export default function VisitWorkspace(w: WorkspaceProps) {
 
         <ToolsAside entry={entry} patient={patient} authedFetch={authedFetch} rxItems={pad.rxItems} rxStatus={pad.rxStatus}
           onOpenRx={() => dispatch({ type: "goto", step: "plan" })} onFollowUp={setFollowUpLabel}
-          canSetRecall={entry.doctorId === selfId && can("clinical:edit")} onRecall={setRecall} />
+          canSetRecall={canSetRecall} onRecall={setRecall} quick={quick} />
       </div>
 
-      <ActionBar badge={badge} step={wf.step} closedOut={view.closedOut} locked={locked} canEditNote={canEditNote} noteLoaded={n.noteLoad === "ok"} mayAmend={mayAmendNote} mayDecideRx={mayDecideRx}
+      <ActionBar badge={badge} step={quick ? "close" : wf.step} closedOut={view.closedOut} locked={locked} canEditNote={canEditNote} noteLoaded={n.noteLoad === "ok"} mayAmend={mayAmendNote} mayDecideRx={mayDecideRx}
         entryStatus={entry.status} saveState={n.saveState} dirty={n.dirty} hasConflict={!!n.conflict} completing={closeOut.completing}
-        signedBlocked={view.issues.length > 0 && !wf.closeAck} primaryLabel={primaryLabel} canTransfer={can("queue:edit")} next={next}
+        signedBlocked={quick ? blockers.length > 0 : view.issues.length > 0 && !wf.closeAck} primaryLabel={doneLabel} canTransfer={can("queue:edit")} next={next}
         onAmend={() => { dispatch({ type: "amend", open: true }); window.scrollTo({ top: 0, behavior: "smooth" }); }}
         onOutputs={() => dispatch({ type: "goto", step: "close" })} onNext={(r) => void switchTo(r)} onBack={() => void close()}
         onSaveDraft={() => void n.saveNote()} onTransfer={() => void transfer.openTransfer()} onCloseStep={() => dispatch({ type: "goto", step: "close" })} onComplete={() => void closeOut.completeConsultation()} />

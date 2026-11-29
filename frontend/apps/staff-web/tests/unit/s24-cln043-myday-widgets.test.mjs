@@ -118,6 +118,6 @@ test("per-profile snapshot: which widgets render today for each of the 9 profile
 
 test("the consult bar sits above the note", () => {
   const ws = src("components/consult/visit/VisitWorkspace.tsx");
-  assert.match(ws, /<div className=\{styles\.centerCol\}>\n {10}<QuickActionBar \/>\n {10}<StepRail/);
+  assert.match(ws, /<div className=\{styles\.centerCol\}>\n {10}<QuickActionBar \/>\n[^]*?<StepRail/);
   assert.match(src("components/consult/specialty/QuickActionBar.tsx"), /quickBar\(useSpecialtyMe\(\)\.data, locale\)/);
 });
