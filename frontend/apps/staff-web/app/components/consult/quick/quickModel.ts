@@ -31,15 +31,27 @@ export function phraseChips(templates: Tpl[] | null | undefined): PhraseChip[] {
     .slice(0, MAX_PHRASE_CHIPS).map((t) => ({ id: t.id, label: t.name, text: t.subjective.trim() }));
 }
 
-/** A chip is "on" when its text is already in the Subjective field, so a second tap takes it out again (never a duplicate). */
-export const hasPhrase = (subjective: string, text: string): boolean => text.trim() !== "" && subjective.includes(text.trim());
+/** Where the chip text sits in Subjective as a whole block (start or after a blank line, end or before a blank line), or -1.
+ * A substring inside the doctor's own sentence ("Fever" in "Fever for 3 days") is not the chip. */
+function blockAt(subjective: string, t: string): number {
+  for (let i = subjective.indexOf(t); i !== -1; i = subjective.indexOf(t, i + 1)) {
+    const startsBlock = i === 0 || /\n[ \t]*\n[ \t]*$/.test(subjective.slice(0, i));
+    const rest = subjective.slice(i + t.length);
+    if (startsBlock && (/^\s*$/.test(rest) || /^[ \t]*\n[ \t]*\n/.test(rest))) return i;
+  }
+  return -1;
+}
 
-/** Tap = append after a blank line (what the doctor typed is kept); tap again = remove exactly that text. */
+/** A chip is "on" when its text is already a whole block of the Subjective field, so a second tap takes it out again (never a duplicate). */
+export const hasPhrase = (subjective: string, text: string): boolean => text.trim() !== "" && blockAt(subjective, text.trim()) !== -1;
+
+/** Tap = append after a blank line (what the doctor typed is kept); tap again = remove exactly that block. */
 export function togglePhrase(subjective: string, text: string): string {
   const t = text.trim();
   if (t === "") return subjective;
-  if (!hasPhrase(subjective, t)) return subjective.trim() === "" ? t : `${subjective.replace(/\s+$/, "")}\n\n${t}`;
-  return subjective.replace(t, "").replace(/\n{3,}/g, "\n\n").trim();
+  const i = blockAt(subjective, t);
+  if (i === -1) return subjective.trim() === "" ? t : `${subjective.replace(/\s+$/, "")}\n\n${t}`;
+  return (subjective.slice(0, i) + subjective.slice(i + t.length)).replace(/\n{3,}/g, "\n\n").trim();
 }
 
 /** What keeps Done disabled in quick mode: a diagnosis is needed and a started prescription must be signed first (the full

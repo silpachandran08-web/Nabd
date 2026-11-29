@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { doneBlockers, MODE_KEY, readMode, saveMode, togglePhrase } from "../../app/components/consult/quick/quickModel.ts";
+import { doneBlockers, hasPhrase, MODE_KEY, readMode, saveMode, togglePhrase } from "../../app/components/consult/quick/quickModel.ts";
 import { closeView } from "../../app/components/consult/closeout/closeLogic.ts";
 
 const consultDir = fileURLToPath(new URL("../../app/components/consult/", import.meta.url));
@@ -94,7 +94,11 @@ test("QA: quick-mode UI is token/logical-CSS only and keeps 44 px targets (no ne
   assert.match(ui, /htmlFor="subjective"/);
 });
 
-// DEFECT (low): a chip whose text is a substring of what the doctor typed shows as "on"; tapping it deletes that part of the typed text.
-test("QA defect CLN-045-D1: tapping a chip never edits text the chip did not add", { skip: "CLN-045-D1 open: togglePhrase removes the first substring match from doctor-typed text" }, () => {
-  assert.equal(togglePhrase("Fever for 3 days, no rash", "Fever"), "Fever for 3 days, no rash");
+// Was defect D1 (fixed): a chip whose text is only a substring of typed text must not show as on or delete typed text.
+test("QA defect CLN-045-D1: tapping a chip never edits text the chip did not add", () => {
+  const typed = "Fever for 3 days, no rash";
+  assert.equal(hasPhrase(typed, "Fever"), false);
+  const on = togglePhrase(typed, "Fever");
+  assert.equal(on, typed + "\n\nFever");
+  assert.equal(togglePhrase(on, "Fever"), typed);
 });
