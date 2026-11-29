@@ -2,7 +2,7 @@
 
 // PLT-063 (ADR-09): the global sign-in's identifier and country steps; the requests live here to keep page.tsx thin.
 import type { Dispatch, FormEvent } from "react";
-import { loginFetch } from "../../lib/loginFetch";
+import { loginFetch, readJson } from "../../lib/loginFetch";
 import { hostUrl, routeTarget, type RouterAnswer, type RouterRegion } from "../../lib/loginRouter";
 import type { LoginAction, LoginProblem, LoginState } from "./loginMachine";
 import { IdentifierView, RegionPickView } from "./LoginViews";
@@ -23,8 +23,8 @@ export function RouterSteps({ s, dispatch, onError, onProblem, onSlow }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier: s.identifier }),
       }, onSlow, 5000);
-      if (!res.ok) { onProblem(res.status, (await res.json().catch(() => ({}))) as LoginProblem); return; }
-      const target = routeTarget((await res.json()) as RouterAnswer, window.location);
+      if (!res.ok) { onProblem(res.status, await readJson<LoginProblem>(res).catch(() => ({}) as LoginProblem)); return; }
+      const target = routeTarget(await readJson<RouterAnswer>(res), window.location);
       if (target.kind === "redirect") window.location.assign(target.url); // the identifier never goes in the URL
       else if (target.kind === "here") dispatch({ type: "back" });
       else dispatch({ type: "regions", regions: target.regions });

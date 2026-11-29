@@ -58,7 +58,9 @@ public class FleetController {
         try {
             Map<String, Object> s = cells.summary(cell);
             Map<String, Object> out = new LinkedHashMap<>();
-            for (String k : List.of("tenants", "facilities", "sloStatus")) out.put(k, s.get(k));
+            out.put("tenants", number(s.get("tenants")));
+            out.put("facilities", number(s.get("facilities")));
+            out.put("sloStatus", status(s.get("sloStatus")));
             out.put("auditChain", pick(s.get("auditChain"), "verifyRuns", "verifyFailures"));
             out.put("queueLag", pick(s.get("queueLag"), "pending", "dead", "oldestPendingSeconds"));
             e.put("available", true);
@@ -70,9 +72,22 @@ public class FleetController {
         return e;
     }
 
+    /** Only a plain number passes; anything else (a nested object, text) makes the cell's answer unusable. */
+    private static Number number(Object v) {
+        if (v instanceof Number n) return n;
+        throw new IllegalArgumentException("not a number");
+    }
+
+    /** A short upper-case status word such as OK or DEGRADED; free text or an object cannot carry patient data through. */
+    private static String status(Object v) {
+        if (v instanceof String s && s.matches("[A-Z_]{1,20}")) return s;
+        throw new IllegalArgumentException("not a status");
+    }
+
     private static Map<String, Object> pick(Object nested, String... keys) {
+        if (!(nested instanceof Map<?, ?> m)) throw new IllegalArgumentException("missing object");
         Map<String, Object> out = new LinkedHashMap<>();
-        for (String k : keys) out.put(k, nested instanceof Map<?, ?> m ? m.get(k) : null);
+        for (String k : keys) out.put(k, number(m.get(k)));
         return out;
     }
 }

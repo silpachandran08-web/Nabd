@@ -38,3 +38,4 @@ control-plane:
 login-router:
   internal-token: ${LOGIN_ROUTER_INTERNAL_TOKEN:}
   resolve-per-minute: ${LOGIN_ROUTER_RESOLVE_PER_MINUTE:30}
+  allowed-origins: ${LOGIN_ROUTER_ALLOWED_ORIGINS:}

@@ -33,8 +33,9 @@ public class LoginRouter {
 
     public LoginRouter(JdbcTemplate jdbc, LoginRouterProperties props) {
         this.jdbc = jdbc;
-        props.peppers().forEach((k, v) -> peppers.put(k.toUpperCase(Locale.ROOT), v));
-        props.hosts().forEach((k, v) -> hosts.put(k.toUpperCase(Locale.ROOT), v));
+        // a region whose env var is present but blank is left out (it cannot be HMACed or followed) instead of failing every resolve
+        props.peppers().forEach((k, v) -> { if (v != null && !v.isBlank()) peppers.put(k.toUpperCase(Locale.ROOT), v); });
+        props.hosts().forEach((k, v) -> { if (v != null && !v.isBlank()) hosts.put(k.toUpperCase(Locale.ROOT), v); });
     }
 
     /** Email: trimmed and lower-cased. Mobile: digits with an optional leading plus. Null when nothing usable is left. */

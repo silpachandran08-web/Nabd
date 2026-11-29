@@ -7,7 +7,6 @@ import com.nabd.control.ops.FleetController;
 import com.nabd.control.router.LoginRouter;
 import com.nabd.control.router.LoginRouterController;
 import com.nabd.control.router.LoginRouterProperties;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -155,8 +154,6 @@ class Plt063QaLoginRouterTest extends ControlPlaneTestBase {
     // ---- defects (disabled so the branch stays green) ----
 
     @Test
-    @Disabled("DEFECT QA-063-1 (high for AC1 if the router host differs from the sign-in host): the Control Plane has no CORS configuration and the page calls "
-            + "it cross-origin with a JSON POST, so the browser preflight gets no Access-Control-Allow-Origin. Enable once CORS exists (or the call is same-origin by contract).")
     void thePreflightFromTheGlobalSignInOriginIsAnswered() throws Exception {
         var req = java.net.http.HttpRequest.newBuilder(java.net.URI.create(rest.getRootUri() + "/v1/login-router/resolve"))
                 .method("OPTIONS", java.net.http.HttpRequest.BodyPublishers.noBody())
@@ -167,8 +164,6 @@ class Plt063QaLoginRouterTest extends ControlPlaneTestBase {
     }
 
     @Test
-    @Disabled("DEFECT QA-063-2 (medium): the fleet projection copies the five top-level keys by name but not their values, so a cell can put a nested "
-            + "object (e.g. patient fields) under tenants/sloStatus/verifyRuns and it is forwarded to the operator console. Constrain values to numbers and an enum.")
     void aCellCannotSmuggleNestedFieldsThroughAnAllowedKey() throws Exception {
         var props = new ControlPlaneProperties(List.of("in"), "c", new ControlPlaneProperties.Copy("", "", "", ""),
                 new ControlPlaneProperties.Cells(Map.of("in", "http://in"), "t"));
@@ -180,8 +175,6 @@ class Plt063QaLoginRouterTest extends ControlPlaneTestBase {
     }
 
     @Test
-    @Disabled("DEFECT QA-063-3 (low): a cell that answers 200 with an empty or foreign JSON object is shown as available with all-null aggregates "
-            + "instead of unavailable. The projection should require the five keys.")
     void aCellAnsweringWithoutTheSummaryIsUnavailable() throws Exception {
         var props = new ControlPlaneProperties(List.of("in"), "c", new ControlPlaneProperties.Copy("", "", "", ""),
                 new ControlPlaneProperties.Cells(Map.of("in", "http://in"), "t"));
@@ -191,8 +184,6 @@ class Plt063QaLoginRouterTest extends ControlPlaneTestBase {
     }
 
     @Test
-    @Disabled("DEFECT QA-063-4 (low): a blank pepper (env var present but empty) makes every resolve throw IllegalArgumentException (HTTP 500) and "
-            + "there is no start-up validation of peppers/hosts. Fail at boot or skip a region without a pepper.")
     void aBlankPepperDoesNotBreakResolve() {
         var props = new LoginRouterProperties(Map.of("IN", ""), Map.of("IN", "in.test.nabd"), "t", 30);
         var r = new LoginRouter(jdbc, props).resolve("a@b.test");

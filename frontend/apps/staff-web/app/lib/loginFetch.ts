@@ -27,3 +27,6 @@ export async function loginFetch(url: string, init: RequestInit, onSlow: () => v
     clearTimeout(hard);
   }
 }
+
+/** The JSON body of a sign-in response; rejects when it is not JSON (callers decide what that means). */
+export const readJson = <T>(r: Response): Promise<T> => r.json() as Promise<T>;

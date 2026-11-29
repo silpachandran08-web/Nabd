@@ -51,6 +51,8 @@ abstract class ControlPlaneTestBase {
         r.add("login-router.hosts.IN", () -> "in.test.nabd");
         r.add("login-router.hosts.AE", () -> "ae.test.nabd");
         r.add("login-router.internal-token", () -> "router-token");
+        r.add("login-router.resolve-per-minute", () -> "1000"); // the shared test server must not trip the per-IP limit; the limit has its own tests
+        r.add("login-router.allowed-origins", () -> "https://signin.nabd.example");
     }
 
     @Autowired StringRedisTemplate valkey;
