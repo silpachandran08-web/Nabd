@@ -202,8 +202,8 @@ class CellProvisioningCommands {
             var created = commands.liveCreate(tenantId);
             String status = "nothing_to_undo";
             if (created.isPresent()) {
-                if (("go_live".equals(step) || "create_tenant".equals(step)) && commands.completedSteps(tenantId).contains("go_live")) {
-                    // a live clinic has audit and outbox rows that pin its tenant row (and sessions may exist): it is not undone by the saga but offboarded by a lifecycle move
+                if (commands.completedSteps(tenantId).contains("go_live")) {
+                    // no step of a live clinic is undone (D1: undoing invite_owner or seed_presets would delete its owner and roles). It has audit and outbox rows that pin its tenant row (and sessions may exist): it is not undone by the saga but offboarded by a lifecycle move
                     throw new ApiException(HttpStatus.CONFLICT, "TENANT_LIVE", "Clinic is live", "A clinic that went live cannot be undone by the provisioning saga; offboard it instead.");
                 }
                 runner.undo(jobOf(created.get(), tenantId), undoAs);

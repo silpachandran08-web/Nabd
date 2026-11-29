@@ -78,7 +78,6 @@ class Plt062QaSagaTest extends ControlPlaneTestBase {
     }
 
     /** D2: create_tenant executed in the cell but every send lost its answer: the saga fails the job without undoing create_tenant (it is not "completed"), and retry() uses a new key, so the cell says TENANT_EXISTS for ever. */
-    @Disabled("QA defect D2: a step whose outcome is unknown (retries exhausted) is not compensated, and retry cannot recover (TENANT_EXISTS)")
     @Test
     void aCreateWhoseAnswerWasLostEveryTimeIsRecoverableByRetry() {
         LossyCell in = new LossyCell("create_tenant", 3);
@@ -91,7 +90,6 @@ class Plt062QaSagaTest extends ControlPlaneTestBase {
     }
 
     /** D1 at the saga: go_live ran in the cell, the answer was lost 3 times, the saga undoes invite_owner and seed_presets of a clinic that is live. */
-    @Disabled("QA defect D1: unknown outcome of go_live leads to compensation of invite_owner/seed_presets on a possibly live clinic")
     @Test
     void aGoLiveWhoseAnswerWasLostIsNeverFollowedByUndoOfEarlierStepsOnTheLiveClinic() {
         LossyCell in = new LossyCell("go_live", 3);

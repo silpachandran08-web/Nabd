@@ -224,7 +224,6 @@ class Plt062QaCellProvisioningTest extends ApiTestBase {
      * live clinic (and deleteSeededRoles its roles). This happens when the Control Plane's go_live response is lost three times: it
      * fails the job and compensates invite_owner and seed_presets first, on a clinic that is live. Remove @Disabled once the cell refuses.
      */
-    @Disabled("QA defect D1: compensation of invite_owner/seed_presets is not refused on a live clinic (production fix needed)")
     @Test
     void compensatingInviteOwnerOrSeedPresetsOfALiveClinicIsRefusedAndItsStaffSurvive() {
         UUID id = created("live-");

@@ -102,7 +102,9 @@ public class ProvisioningSaga {
                 execute(j, step, state);
             } catch (CellException e) {
                 state.put("failed", Map.of("step", step, "code", e.code(), "message", String.valueOf(e.getMessage()), "retryable", e.retryable()));
-                compensate(j, state);
+                // go_live with no answer may have committed: undoing the earlier steps of a possibly live clinic would delete its owner, so retry() asks again with the same key
+                if (step.equals("go_live") && e.retryable()) state.put("outcomeUnknown", true);
+                else compensate(j, state);
                 save(jobId, "failed", state);
                 return view(jobId);
             }
@@ -119,12 +121,15 @@ public class ProvisioningSaga {
         Row j = load(jobId);
         if (!"failed".equals(j.status)) throw new CellException(409, "NOT_FAILED", "Only a failed job can be retried.", false);
         Map<String, Object> state = j.state;
-        compensate(j, state);
-        if (!pending(state).isEmpty()) { // still cannot undo: stay failed, say so
-            save(jobId, "failed", state);
-            return view(jobId);
+        boolean unknown = state.remove("outcomeUnknown") != null; // same attempt, same keys: a go_live that did commit replays its stored answer
+        if (!unknown) {
+            compensate(j, state);
+            if (!pending(state).isEmpty()) { // still cannot undo: stay failed, say so
+                save(jobId, "failed", state);
+                return view(jobId);
+            }
+            state.put("attempt", attempt(state) + 1);
         }
-        state.put("attempt", attempt(state) + 1);
         state.remove("failed");
         save(jobId, "queued", state);
         return run(jobId);
@@ -182,8 +187,15 @@ public class ProvisioningSaga {
                 jdbc.update("UPDATE master.provisioning_jobs SET cell = ? WHERE id = ?", cellOf(j.region), j.id);
             }
             case "create_tenant" -> {
-                Map<String, Object> out = withRetry(() -> cells.createTenant(j.cell, key(j, step, state), createBody(j, state)));
-                jdbc.update("UPDATE master.provisioning_jobs SET created_tenant_id = ? WHERE id = ?", UUID.fromString(String.valueOf(out.get("tenantId"))), j.id);
+                UUID created;
+                try {
+                    created = UUID.fromString(String.valueOf(withRetry(() -> cells.createTenant(j.cell, key(j, step, state), createBody(j, state))).get("tenantId")));
+                } catch (CellException e) {
+                    // the id is ours (planned by this job): a create whose answer was lost earlier already exists in the cell
+                    if (!"TENANT_EXISTS".equals(e.code())) throw e;
+                    created = j.plannedTenantId;
+                }
+                jdbc.update("UPDATE master.provisioning_jobs SET created_tenant_id = ? WHERE id = ?", created, j.id);
             }
             default -> withRetry(() -> cells.step(j.cell, key(j, step, state), j.plannedTenantId, step));
         }
