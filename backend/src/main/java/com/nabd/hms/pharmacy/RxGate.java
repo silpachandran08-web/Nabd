@@ -125,8 +125,14 @@ public class RxGate {
             RxItemRow row = rows.get(l.prescriptionItemId());
             BigDecimal done = dispensed.getOrDefault(row.id(), BigDecimal.ZERO);
             Instant next = nextRefill.get(row.id());
-            if (next != null && row.quantity() != null && row.quantity().signum() > 0 && done.signum() > 0
-                    && done.remainder(row.quantity()).signum() == 0 && now.isBefore(next)) {
+            // a request that goes past the end of the current fill (complete or not) starts a new fill
+            boolean newFill = false;
+            if (row.quantity() != null && row.quantity().signum() > 0 && done.signum() > 0) {
+                BigDecimal fills = done.divideToIntegralValue(row.quantity());
+                BigDecimal boundary = done.remainder(row.quantity()).signum() == 0 ? done : fills.add(BigDecimal.ONE).multiply(row.quantity());
+                newFill = done.add(BigDecimal.valueOf(requested.get(row.id()))).compareTo(boundary) > 0;
+            }
+            if (next != null && newFill && now.isBefore(next)) {
                 block(tenantId, staffId, ip, l, "refill-too-soon", "Refill too soon",
                         "The next fill of " + l.chargeCode() + " is allowed from " + next + ".");
             }

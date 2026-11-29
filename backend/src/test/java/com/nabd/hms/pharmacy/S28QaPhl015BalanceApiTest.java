@@ -252,7 +252,6 @@ class S28QaPhl015BalanceApiTest extends ApiTestBase {
     }
 
     @Test
-    @Disabled("PHL-015-D1 open: a dispense that straddles the fill boundary skips the refill-interval check (RxGate only checks when done % qty == 0), so 25 then 35 gives all 60 on day 1")
     void dispenseStraddlingTheFillBoundaryStillWaitsTheRefillInterval() {
         Clinic c = clinic();
         UUID a = item(c, "Strad alpha");
@@ -285,7 +284,6 @@ class S28QaPhl015BalanceApiTest extends ApiTestBase {
     }
 
     @Test
-    @Disabled("PHL-015-D2 open: countWaiting/open-balances?itemId match any line holding the item, even one already given in full, so a GRN over-counts balancesWaiting")
     void aGrnForAnItemWhoseLineIsFullyGivenDoesNotCountTheBalanceWaiting() {
         Clinic c = clinic();
         UUID a = item(c, "Twoline alpha"), b = item(c, "Twoline beta");
