@@ -259,7 +259,6 @@ class Plt048QaApiTest extends ApiTestBase {
         assertThat(r.getStatusCode().is2xxSuccessful()).isFalse();
     }
 
-    @Disabled("PLT-048-D2 open: a patient row merged into the erased patient keeps the original name and phone (registry only matches id = the survivor)")
     @Test
     void aMergedDuplicateOfTheErasedPatientIsDeIdentifiedToo() throws Exception {
         Clinic c = clinic();
@@ -275,7 +274,6 @@ class Plt048QaApiTest extends ApiTestBase {
 
     // ---------------------------------------------------------------- fail closed
 
-    @Disabled("PLT-048-D1 open: a table with a patient column no module declared (base: dispenses, lab_orders, lab_results, patient_branch_links, patient_policies, patient_reported_medicines) is skipped and the request still completes; it must fail closed (Plt047ExportRegistryTest is red on base so nothing guards it)")
     @Test
     void aTableWithAPatientColumnThatNoModuleDeclaredIsNotSilentlyLeftBehind() throws Exception {
         Clinic c = clinic();

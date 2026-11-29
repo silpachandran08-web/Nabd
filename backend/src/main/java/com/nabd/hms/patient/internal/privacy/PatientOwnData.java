@@ -22,6 +22,7 @@ class PatientOwnData implements PatientDataExporter {
                 Table.of("chat_added_members", "member_patient_id", "caregiver_patient_id").delete(),
                 Table.of("chat_consents", "attached_patient_id").omit("phone_hash", "wamid").delete(),
                 Table.of("patient_notification_preferences").delete(),
+                Table.of("patient_branch_links").delete(), // PLT-048-D1: was declared by no module
                 Table.of("patient_merges", "survivor_patient_id", "duplicate_patient_id").retain("audit"),
                 Table.of("patient_desk_tasks", "patient_id", "caregiver_patient_id").delete(),
                 Table.of("profile_claims", "patient_id", "guardian_patient_id").omit("token_hash", "otp_hash", "otp_expires_at", "otp_attempts", "otp_challenge_id").delete(),

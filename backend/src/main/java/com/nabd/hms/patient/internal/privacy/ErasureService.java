@@ -62,6 +62,7 @@ public class ErasureService {
     /** The step-up token must name this request: "erasure-approve:" + request id. */
     public static final String STEP_UP_TARGET = "erasure-approve:";
     /** The patient module runs last, inside {@link #finish}. */
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ErasureService.class);
     static final String LAST_MODULE = "patient";
     static final String HOLD = "LEGAL_HOLD";
     private static final Pattern IDENT = Pattern.compile("[a-z_][a-z0-9_]*");
@@ -352,6 +353,7 @@ public class ErasureService {
                 throw new StepFailure(e.module());
             }
         }
+        undeclaredPatientTables(); // fail closed (PLT-048-D1): a table with a patient column no module declared would be left behind unnoticed
         PatientDataExporter own = exporter(LAST_MODULE);
         Contact contact = contact(tenant, r.requesterId()); // read before the patient row is cleared: the requester may be the patient
         Set<String> retained = retainedClasses(tenant, r.patientId());
@@ -367,7 +369,11 @@ public class ErasureService {
         jdbc.update("UPDATE patients SET name = ?, phone = '', email = NULL, address = NULL, national_id_enc = NULL, guardian_id = NULL, paper_note = NULL, legacy_record_no = NULL, "
                         + "dob = date_trunc('year', dob)::date, dob_year_only = true, status = 'erased', erased_at = ?, restricted = ?, pseudonymous_ref = ? WHERE tenant_id = ? AND id = ?",
                 pseudonym(r.patientId()), Timestamp.from(at), retained.contains("clinical") || retained.contains("tax"), pseudonym(r.patientId()), tenant, r.patientId());
-        jdbc.update("DELETE FROM patient_registry_summary WHERE tenant_id = ? AND patient_id = ?", tenant, r.patientId());
+        // PLT-048-D2: a record merged into this patient is the same person; it keeps no name, phone or identity either
+        jdbc.update("UPDATE patients SET name = ?, phone = '', email = NULL, address = NULL, national_id_enc = NULL, guardian_id = NULL, paper_note = NULL, legacy_record_no = NULL, "
+                        + "dob = date_trunc('year', dob)::date, dob_year_only = true WHERE tenant_id = ? AND merged_into_id = ?", pseudonym(r.patientId()), tenant, r.patientId());
+        jdbc.update("DELETE FROM patient_registry_summary WHERE tenant_id = ? AND (patient_id = ? OR patient_id IN (SELECT id FROM patients WHERE tenant_id = ? AND merged_into_id = ?))",
+                tenant, r.patientId(), tenant, r.patientId());
         if (remaining(tenant, r.patientId(), own) > 0) {
             throw new StepFailure(LAST_MODULE);
         }
@@ -448,6 +454,20 @@ public class ErasureService {
             }
             Q q = scope(tenant, patient, t);
             jdbc.update("DELETE FROM " + q.from() + " WHERE " + q.where(), q.args().toArray());
+        }
+    }
+
+    /** Throws (the step fails, the request stays in_progress) when a table has a patient column that no module's registry names. */
+    private void undeclaredPatientTables() {
+        Set<String> declared = new LinkedHashSet<>();
+        exporters.forEach(e -> e.tables().forEach(t -> declared.add(t.name())));
+        List<String> missing = jdbc.queryForList("""
+                SELECT DISTINCT k.relname::text FROM pg_class k JOIN pg_attribute a ON a.attrelid = k.oid AND NOT a.attisdropped AND a.attnum > 0
+                WHERE k.relnamespace = 'public'::regnamespace AND k.relkind IN ('r', 'p') AND NOT k.relispartition
+                  AND (a.attname = 'patient_id' OR a.attname LIKE '%\\_patient\\_id')""", String.class).stream().filter(n -> !declared.contains(n)).sorted().toList();
+        if (!missing.isEmpty()) {
+            log.error("erasure blocked: tables with a patient column that no module declares: {}", missing); // table names only
+            throw new StepFailure(LAST_MODULE);
         }
     }
 
