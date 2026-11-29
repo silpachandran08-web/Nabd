@@ -339,8 +339,8 @@ public class LabResultService {
     public Rules saveRules(UUID staffId, String ip, UUID testId, Rules req) {
         UUID tenantId = tenantContext.current();
         if (results.tests(tenantId, List.of(testId)).isEmpty()) throw ApiException.notFound("Lab test not found.");
-        if (req.measurableLow() != null && req.measurableHigh() != null && req.measurableLow().compareTo(req.measurableHigh()) > 0) {
-            throw unprocessable("invalid-limits", "INVALID_LIMITS", "Limits not valid", "The measurable low limit is above the high limit.");
+        if (req.measurableLow() != null && req.measurableHigh() != null && req.measurableLow().compareTo(req.measurableHigh()) >= 0) {
+            throw unprocessable("invalid-limits", "INVALID_LIMITS", "Limits not valid", "The measurable low limit must be below the high limit.");
         }
         if ((req.deltaLimitAbs() != null || req.deltaLimitPct() != null) != (req.deltaWindowDays() != null)) {
             throw unprocessable("invalid-limits", "INVALID_LIMITS", "Limits not valid", "A delta limit needs a window in days, and a window needs a delta limit.");

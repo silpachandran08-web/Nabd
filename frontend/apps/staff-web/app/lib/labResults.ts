@@ -24,8 +24,8 @@ export function parseValue(s: string): number | null {
 /** The flag of a value against the patient's band, as the server computes it: null without a limit that applies. */
 export function preview(v: number | null, band?: RangeBand | null): Flag | null {
   if (v == null || !band) return null;
-  if (band.criticalLow != null && v < band.criticalLow) return "C";
-  if (band.criticalHigh != null && v > band.criticalHigh) return "C";
+  if (band.criticalLow != null && v <= band.criticalLow) return "C";
+  if (band.criticalHigh != null && v >= band.criticalHigh) return "C";
   if (band.low != null && v < band.low) return "L";
   if (band.high != null && v > band.high) return "H";
   return band.low == null && band.high == null ? null : "N";

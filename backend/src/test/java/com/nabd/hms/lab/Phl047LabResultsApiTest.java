@@ -345,7 +345,6 @@ class Phl047LabResultsApiTest extends ApiTestBase {
 
     // QA: V3830 requires measurable_low < measurable_high; equal limits must be a 422 from the service, never a 500 from the CHECK
     @Test
-    @org.junit.jupiter.api.Disabled("PHL-047 defect found by QA: LabResultService.saveRules lets low == high through (only > is checked), V3830 CHECK rejects it, response is 500. Enable once saveRules uses >= 0.")
     void qaEqualMeasurableLimitsAreRejectedNotA500() {
         Clinic c = clinic();
         String id = test(c, "EQ", null, "mg/dL");
