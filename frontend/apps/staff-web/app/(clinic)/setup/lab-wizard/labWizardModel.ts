@@ -9,6 +9,7 @@ export type LabSetup = {
   pathologistRegistrationNo: string | null;
   letterheadLines: string | null;
   printerTestedAt: string | null;
+  singlePersonValidation?: boolean; // PHL-048
   catalogueTests: number;
   activeTests: number;
 };
@@ -42,11 +43,12 @@ export function labWizardSteps(s: LabSetup, p: ProfileFacts | null): WizardStep[
 }
 export const requiredLeft = (steps: WizardStep[]): number => steps.filter((x) => !x.optional && !x.done).length;
 
-/** PUT /lab/setup replaces all four fields, so a step sends what the server has plus its own edit. */
-export type SetupBody = { accreditationNo: string | null; pathologistStaffId: string | null; pathologistRegistrationNo: string | null; letterheadLines: string | null };
+/** PUT /lab/setup replaces every field (a missing single-person flag is false), so a step sends what the server has plus its own edit. */
+export type SetupBody = { accreditationNo: string | null; pathologistStaffId: string | null; pathologistRegistrationNo: string | null; letterheadLines: string | null; singlePersonValidation: boolean };
 export function setupBody(s: LabSetup, edits: Partial<SetupBody>): SetupBody {
-  const b = { accreditationNo: s.accreditationNo, pathologistStaffId: s.pathologistStaffId, pathologistRegistrationNo: s.pathologistRegistrationNo, letterheadLines: s.letterheadLines, ...edits };
-  return { accreditationNo: text(b.accreditationNo), pathologistStaffId: b.pathologistStaffId || null, pathologistRegistrationNo: text(b.pathologistRegistrationNo), letterheadLines: text(b.letterheadLines) };
+  const b = { accreditationNo: s.accreditationNo, pathologistStaffId: s.pathologistStaffId, pathologistRegistrationNo: s.pathologistRegistrationNo, letterheadLines: s.letterheadLines, singlePersonValidation: !!s.singlePersonValidation, ...edits };
+  return { accreditationNo: text(b.accreditationNo), pathologistStaffId: b.pathologistStaffId || null, pathologistRegistrationNo: text(b.pathologistRegistrationNo), letterheadLines: text(b.letterheadLines),
+    singlePersonValidation: !!b.singlePersonValidation };
 }
 
 export const LETTERHEAD_MAX_LINES = 6;

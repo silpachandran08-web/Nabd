@@ -10409,6 +10409,94 @@ paths:
       tags:
       - lab
       x-required-permission: lab:catalogue
+  /v1/lab/results/{id}/amendments:
+    post:
+      operationId: LabValidationController_amend
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabAmendmentRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabAmended"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:validate
+  /v1/lab/samples/{id}/validation:
+    post:
+      operationId: LabValidationController_validate
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabValidationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabValidated"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:validate
   /v1/lab/tests:
     get:
       operationId: LabController_tests
@@ -10603,6 +10691,44 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/LabRangeSet"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:validate
+  /v1/lab/validation:
+    get:
+      operationId: LabValidationController_queue
+      parameters:
+      - in: query
+        name: view
+        required: false
+        schema:
+          type: string
+          default: pending
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabValidationQueue"
           description: OK
         "401":
           content:
@@ -32390,6 +32516,42 @@ components:
           type: string
         value:
           type: number
+    LabAmended:
+      type: object
+      properties:
+        flag:
+          type: string
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          format: int32
+      required:
+      - id
+      - version
+    LabAmendmentRequest:
+      type: object
+      properties:
+        pin:
+          type: string
+          minLength: 1
+          pattern: "^[0-9]{4,8}$"
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+          pattern: "^[^\\x00-\\x1F\\x7F]*$"
+        value:
+          type: number
+        valueText:
+          type: string
+          maxLength: 200
+          minLength: 0
+          pattern: "^[^\\x00-\\x1F\\x7F]*$"
+      required:
+      - pin
+      - reason
     LabImportRequest:
       type: object
       properties:
@@ -33002,6 +33164,123 @@ components:
           type: number
           exclusiveMinimum: true
           minimum: 0
+    LabValidated:
+      type: object
+      properties:
+        resultIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        selfValidated:
+          type: boolean
+      required:
+      - resultIds
+      - selfValidated
+    LabValidationQueue:
+      type: object
+      properties:
+        samples:
+          type: array
+          items:
+            $ref: "#/components/schemas/LabValidationSample"
+        singlePersonValidation:
+          type: boolean
+      required:
+      - samples
+      - singlePersonValidation
+    LabValidationRequest:
+      type: object
+      properties:
+        comment:
+          type: string
+          maxLength: 500
+          minLength: 0
+          pattern: "^[^\\x00-\\x1F\\x7F]*$"
+        pin:
+          type: string
+          minLength: 1
+          pattern: "^[0-9]{4,8}$"
+        resultIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+          minItems: 0
+      required:
+      - pin
+      - resultIds
+    LabValidationResult:
+      type: object
+      properties:
+        calculated:
+          type: boolean
+        comment:
+          type: string
+        deltaFlag:
+          type: boolean
+        flag:
+          type: string
+        id:
+          type: string
+          format: uuid
+        ownEntry:
+          type: boolean
+        qcStatus:
+          type: string
+        status:
+          type: string
+          description: "entered, released or amended"
+        testCode:
+          type: string
+        testName:
+          type: string
+        unit:
+          type: string
+        value:
+          type: number
+        valueText:
+          type: string
+      required:
+      - calculated
+      - deltaFlag
+      - id
+      - ownEntry
+      - qcStatus
+      - status
+      - testCode
+      - testName
+    LabValidationSample:
+      type: object
+      properties:
+        accession:
+          type: string
+        collectedAt:
+          type: string
+          format: date-time
+        orderId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        priority:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/LabValidationResult"
+        sampleId:
+          type: string
+          format: uuid
+      required:
+      - accession
+      - orderId
+      - patientId
+      - priority
+      - results
+      - sampleId
     LateArrivalRequest:
       type: object
       properties:

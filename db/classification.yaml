@@ -1418,6 +1418,26 @@ schemas:
       validated_by: operational
       validated_at: operational
       released_at: operational
+    lab_result_versions:  # PHL-048: every version of a result, append-only
+      id: operational
+      tenant_id: operational
+      result_id: operational
+      version: operational
+      value_numeric: phi  # the result itself
+      value_text: phi
+      flag: phi
+      reason: phi  # free text
+      changed_by: operational
+      changed_at: operational
+    lab_settings:  # PHL-056, PHL-048
+      tenant_id: operational
+      accreditation_no: operational
+      pathologist_staff_id: operational
+      pathologist_registration_no: operational
+      letterhead_lines: operational
+      printer_tested_at: operational
+      updated_at: operational
+      single_person_validation: operational
     lab_sample_items:
       id: operational
       tenant_id: operational

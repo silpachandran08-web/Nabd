@@ -97,6 +97,10 @@ public enum DomainEventType {
     LAB_SAMPLE_COLLECTED("lab.sample.collected.v1", "core/lab"),
     /** PHL-047: results of a sample were entered or changed (not yet validated). Order, sample and result ids only, no values. */
     LAB_RESULT_ENTERED("lab.result.entered.v1", "core/lab"),
+    /** PHL-048: a pathologist validated (and so released) results of a sample. Order, sample and result ids and whether one is critical; no values. */
+    LAB_RESULT_VALIDATED("lab.result.validated.v1", "core/lab"),
+    /** PHL-048: a released result was amended to a new version; the ordering doctor and the patient are told (PHL-049). Ids and the version only. */
+    LAB_RESULT_AMENDED("lab.result.amended.v1", "core/lab"),
     /** PHL-044: an order's status changed in the worklist (ordered -> collected -> ...). Ids only, no PHI. */
     LAB_ORDER_STATUS_CHANGED("lab.order.status_changed.v1", "core/lab"),
     /** ADM-042: an alert of the owner's live operations board became active (doctor late, pharmacy wait, booking requests waiting). A code and a severity only. */

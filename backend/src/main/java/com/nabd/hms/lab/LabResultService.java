@@ -97,6 +97,17 @@ public class LabResultService {
         return new Who(sex, (int) ChronoUnit.DAYS.between(d.dob(), day), Period.between(d.dob(), day).getYears());
     }
 
+    /** PHL-048: the flag and range version an amended value gets, exactly as a save would set them. */
+    record Reflagged(String flag, int rangeVersion) {
+    }
+
+    Reflagged reflag(UUID tenantId, UUID patientId, Instant collectedAt, UUID testId, BigDecimal value) {
+        if (value == null) return new Reflagged(null, 0);
+        Who w = who(tenantId, patientId, collectedAt);
+        Flagged f = ranges.flag(testId, w.sex(), w.ageDays(), value);
+        return new Reflagged(LabResultRules.flagCode(f.evaluation().flag()), f.version());
+    }
+
     private static ApiException conflict(String slug, String title, String detail) {
         return new ApiException(HttpStatus.CONFLICT, slug, title, detail);
     }

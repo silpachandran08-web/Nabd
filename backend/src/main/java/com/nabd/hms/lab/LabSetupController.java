@@ -32,12 +32,14 @@ import java.util.UUID;
 @RequestMapping("/v1/lab")
 public class LabSetupController {
 
-    /** Every field is the new value: one left out (null) or blank is cleared. letterheadLines: up to 6 lines printed under the lab's name. */
+    /** Every field is the new value: one left out (null) or blank is cleared. letterheadLines: up to 6 lines printed under the lab's name.
+     * singlePersonValidation (PHL-048): a one-person lab may validate results it entered itself; each such validation is flagged in the audit. */
     @Schema(name = "LabSetupRequest")
     public record SetupRequest(@Size(max = 40) @Pattern(regexp = LabDtos.TEXT) String accreditationNo,
                                UUID pathologistStaffId,
                                @Size(max = 80) @Pattern(regexp = LabDtos.TEXT) String pathologistRegistrationNo,
-                               @Size(max = 400) @Pattern(regexp = "^[^\\x00-\\x09\\x0B-\\x1F\\x7F]*$") String letterheadLines) {
+                               @Size(max = 400) @Pattern(regexp = "^[^\\x00-\\x09\\x0B-\\x1F\\x7F]*$") String letterheadLines,
+                               boolean singlePersonValidation) {
     }
 
     /** activeTests: tests that have a price and can be billed (an imported starter test is inactive until it is priced). */
@@ -45,7 +47,8 @@ public class LabSetupController {
     public record Setup(String accreditationNo, UUID pathologistStaffId, String pathologistName, String pathologistRegistrationNo,
                         String letterheadLines, Instant printerTestedAt,
                         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int catalogueTests,
-                        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int activeTests) {
+                        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int activeTests,
+                        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean singlePersonValidation) {
     }
 
     /** csv: lines of code,price (a header line "code,price", # notes, further columns and a line with no price are skipped).
