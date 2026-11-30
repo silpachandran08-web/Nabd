@@ -134,7 +134,7 @@ export default function LabValidate() {
       {amending && (
         <AmendDialog result={amending} onClose={() => setAmending(null)} onDone={(a) => {
           setAmending(null);
-          setNotice(`${amending.testName} amended: version ${a.version} is now current; earlier versions are kept and the doctor is notified.`);
+          setNotice(`${amending.testName} amended: version ${a.version} is now current; earlier versions are kept. Tell the ordering doctor: automatic notice is not built yet.`);
           void load(view);
         }} />
       )}

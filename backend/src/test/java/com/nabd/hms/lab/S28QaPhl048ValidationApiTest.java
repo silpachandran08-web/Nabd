@@ -404,7 +404,6 @@ class S28QaPhl048ValidationApiTest extends ApiTestBase {
 
     // TC12 / D2
     @Test
-    @Disabled("PHL-048-D2 open")
     void aResultCorrectedOnEntryIsStillVersion2AfterItsFirstAmendment() {
         Clinic c = clinic();
         Sample s = sample(c, new LinkedHashMap<>(Map.of("K", test(c, "K", "3.5", "5.1", "6.5"))));

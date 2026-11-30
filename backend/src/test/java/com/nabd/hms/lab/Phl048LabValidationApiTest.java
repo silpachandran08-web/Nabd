@@ -169,7 +169,7 @@ class Phl048LabValidationApiTest extends ApiTestBase {
                 Integer.class, s.id())).isEqualTo(1);
         String event = one(c, "SELECT envelope::text FROM outbox_cloudevents WHERE tenant_id = ? AND envelope->>'type' = 'lab.result.validated.v1' "
                 + "AND envelope->'data'->>'sampleId' = ?", String.class, c.t().id(), s.id());
-        assertThat(event).contains("\"critical\": true").doesNotContain("6.6");
+        assertThat(event).contains("\"critical\": true").doesNotContain("value"); // no result value (PHI); "6.6" alone also matched the timestamp
         assertThat(exchange("/v1/lab/results/" + ids.get("K"), HttpMethod.GET, authed(c.doctor()), Map.class).getStatusCode()).as("released to the doctor").isEqualTo(HttpStatus.OK);
         ResponseEntity<Map> again = validate(c.pathologist(), s, List.copyOf(ids.values()), STAFF_PIN);
         assertThat(again.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);

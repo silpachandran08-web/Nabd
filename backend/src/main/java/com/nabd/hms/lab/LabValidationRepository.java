@@ -76,24 +76,26 @@ class LabValidationRepository {
     }
 
     /**
-     * Writes the new value as version n+1 and marks the result amended. A result released before versions were kept gets its
-     * current value stored as version n first, so no released value is ever lost.
+     * Writes the new value as released version n+1 and marks the result amended. A result released before versions were kept gets
+     * its current value stored as version 1 first, so no released value is ever lost. Released versions are numbered from
+     * lab_result_versions, not from lab_results.version (that one also counts corrections made before validation).
      */
     int amend(UUID tenantId, UUID id, BigDecimal value, String valueText, String flag, int rangeVersion, String reason, UUID staffId) {
         jdbc.update("INSERT INTO lab_result_versions (tenant_id, result_id, version, value_numeric, value_text, flag, changed_by, changed_at) "
-                + "SELECT tenant_id, id, version, value_numeric, value_text, flag, coalesce(validated_by, entered_by), coalesce(released_at, now()) "
+                + "SELECT tenant_id, id, 1, value_numeric, value_text, flag, coalesce(validated_by, entered_by), coalesce(released_at, now()) "
                 + "FROM lab_results r WHERE tenant_id = ? AND id = ? AND NOT EXISTS (SELECT 1 FROM lab_result_versions v "
-                + "WHERE v.tenant_id = r.tenant_id AND v.result_id = r.id AND v.version = r.version)", tenantId, id);
-        int version = jdbc.queryForObject("UPDATE lab_results SET value_numeric = ?, value_text = ?, flag = ?, range_version = ?, status = 'amended', "
+                + "WHERE v.tenant_id = r.tenant_id AND v.result_id = r.id)", tenantId, id);
+        jdbc.queryForObject("UPDATE lab_results SET value_numeric = ?, value_text = ?, flag = ?, range_version = ?, status = 'amended', "
                 + "version = version + 1 WHERE tenant_id = ? AND id = ? AND status IN ('released', 'amended') RETURNING version", Integer.class,
                 value, valueText, flag, rangeVersion, tenantId, id);
-        snapshot(tenantId, id, reason, staffId);
-        return version;
+        return snapshot(tenantId, id, reason, staffId);
     }
 
-    private void snapshot(UUID tenantId, UUID id, String reason, UUID staffId) {
-        jdbc.update("INSERT INTO lab_result_versions (tenant_id, result_id, version, value_numeric, value_text, flag, reason, changed_by) "
-                + "SELECT tenant_id, id, version, value_numeric, value_text, flag, ?, ? FROM lab_results WHERE tenant_id = ? AND id = ?",
-                reason, staffId, tenantId, id);
+    /** Appends the result's current value as the next released version (1 at release) and returns that version. */
+    private int snapshot(UUID tenantId, UUID id, String reason, UUID staffId) {
+        return jdbc.queryForObject("INSERT INTO lab_result_versions (tenant_id, result_id, version, value_numeric, value_text, flag, reason, changed_by) "
+                + "SELECT r.tenant_id, r.id, (SELECT coalesce(max(v.version), 0) + 1 FROM lab_result_versions v WHERE v.tenant_id = r.tenant_id "
+                + "AND v.result_id = r.id), r.value_numeric, r.value_text, r.flag, ?, ? FROM lab_results r WHERE r.tenant_id = ? AND r.id = ? "
+                + "RETURNING version", Integer.class, reason, staffId, tenantId, id);
     }
 }
