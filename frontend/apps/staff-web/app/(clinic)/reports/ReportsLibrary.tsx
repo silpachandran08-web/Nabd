@@ -14,7 +14,7 @@ import { can } from "../../lib/permissions";
 import { usePaymentMethodLabel } from "../../lib/paymentMethodText";
 import { key as queryKey } from "../../lib/query";
 import { getIdentity } from "../../lib/session";
-import { GROUPS, decodeBase64, defaultRange, framePath, presetRange, rangeProblem, reportHref, tabsOf, visibleReports, words, type Preset } from "./libraryModel";
+import { GROUPS, daySpan, decodeBase64, defaultRange, framePath, presetRange, rangeProblem, reportHref, tabsOf, visibleReports, words, type Preset } from "./libraryModel";
 import ReportTabs from "./ReportTabs";
 import ScheduleDeliver from "./ScheduleDeliver";
 import s from "./library.module.css";
@@ -33,6 +33,7 @@ type Exported = { contentType: string; fileName: string; rows: number; masked: b
 type Export = { state: "idle" } | { state: "busy" } | { state: "done"; rows: number; masked: boolean } | { state: "error"; message: string };
 
 const PRESETS: Preset[] = ["d7", "d30", "month"];
+const SCHEDULE_MAX_DAYS = 92; // ADM-051: the longest period a schedule may cover (ReportScheduleService.MAX_DAYS)
 const dayLabel = (isoDay: string, locale: string) => {
   const [y, m, d] = isoDay.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
@@ -246,7 +247,7 @@ export default function ReportsLibrary() {
                 {(["xlsx", "csv", "pdf"] as const).map((f) => (
                   <button key={f} type="button" className={s.btn} disabled={exp.state === "busy"} onClick={() => void exportAs(f)}>{t(f === "xlsx" ? "excel" : f)}</button>
                 ))}
-                <ScheduleDeliver reportId={def.key} reportTitle={(id) => (t.has(`report_${id}`) ? t(`report_${id}`) : id)} />
+                <ScheduleDeliver reportId={def.key} filters={{ days: Math.min(SCHEDULE_MAX_DAYS, daySpan(from, to)) }} reportTitle={(id) => (t.has(`report_${id}`) ? t(`report_${id}`) : id)} />
               </div>
             </section>
           )}

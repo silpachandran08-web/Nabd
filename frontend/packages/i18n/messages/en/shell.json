@@ -944,7 +944,7 @@
     "schedLast_sent": "last sent {time}",
     "schedLast_pending": "last run {time}, still sending",
     "schedLast_failed": "last run {time}: {failed} delivery failed",
-    "schedFailedBanner": "A scheduled report could not be delivered after 3 retries: {reports}. Check the recipient's email address."
+    "schedFailedBanner": "A scheduled report could not be delivered: {reports}. Check the recipients' email addresses and WhatsApp numbers."
   },
   "lab": {
     "title": "Lab test catalogue",

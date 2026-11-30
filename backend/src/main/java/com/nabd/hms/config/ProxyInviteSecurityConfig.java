@@ -34,6 +34,9 @@ class ProxyInviteSecurityConfig {
                                 .requestMatcher(org.springframework.security.web.util.matcher.AnyRequestMatcher.INSTANCE)))
                 .authorizeHttpRequests(a -> a.anyRequest().permitAll());
         SecurityConfig.resourceServer(http, staffDecoder, converter);
+        // ADM-051-D2: the report link needs no session; a staff bearer of another clinic would bind its tenant to the transaction (500)
+        http.oauth2ResourceServer(o -> o.bearerTokenResolver(req -> req.getRequestURI().startsWith("/v1/public/report-links/")
+                ? null : new org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver().resolve(req)));
         return http.build();
     }
 }

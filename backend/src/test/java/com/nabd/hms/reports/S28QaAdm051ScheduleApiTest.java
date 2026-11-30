@@ -438,7 +438,7 @@ class S28QaAdm051ScheduleApiTest extends ApiTestBase {
     }
 
     /** AC4 / spec "Failed deliveries retry 3 times then alert the owner": a WhatsApp send that the provider finally fails must reach the owner. */
-    @org.junit.jupiter.api.Disabled("ADM-051-D1 open: WhatsApp delivery marked 'sent' when only queued; provider failure never alerts the owner")
+    // ADM-051-D1 fixed by the scrum master
     @Test
     void ac4_whatsAppProviderFailureAlertsTheOwner() {
         Clinic c = clinic();
@@ -507,7 +507,7 @@ class S28QaAdm051ScheduleApiTest extends ApiTestBase {
     }
 
     /** A's link with B's staff session attached: must be the same 401/410 as an anonymous caller, never a 500. */
-    @org.junit.jupiter.api.Disabled("ADM-051-D2 open: public report link + another clinic's Bearer -> 500 TenantMismatchException (ReportLinkController:58/65/82)")
+    // ADM-051-D2 fixed by the scrum master
     @Test
     void crossTenant_foreignStaffSessionOnPublicLinkIsNot500() {
         Clinic a = clinic();
@@ -637,7 +637,7 @@ class S28QaAdm051ScheduleApiTest extends ApiTestBase {
 
     /** A schedule keeps emailing the creator's view of the report to an external address after the creator is suspended. */
     @Test
-    @org.junit.jupiter.api.Disabled("ADM-051-D5 open: suspended creator's schedule keeps emailing external copies (grantsOf ignores staff status)")
+    // ADM-051-D5 fixed by the scrum master
     void security_suspendedCreatorStopsExternalDeliveries() {
         Clinic c = clinic();
         SeededStaff co = c.owner();

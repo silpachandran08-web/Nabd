@@ -130,6 +130,10 @@
    "purpose_referral": "A referral",
    "purpose_second_opinion": "A second opinion",
    "purpose_treatment": "Your treatment",
+   "reportDone": "Download started. The report holds clinic data: keep it private.",
+   "reportDownload": "Download the report",
+   "reportIntro": "This link works until {date} and for {left} more download(s). A code is sent to you for each download.",
+   "reportTitle": "Your scheduled report",
    "retry": "Try again",
    "rxCouncil": "Council",
    "rxDispensed": "Already fully dispensed on {date}",
@@ -256,6 +260,10 @@
    "purpose_referral": "रेफ़रल",
    "purpose_second_opinion": "दूसरी राय",
    "purpose_treatment": "आपका इलाज",
+   "reportDone": "डाउनलोड शुरू हो गया। रिपोर्ट में क्लिनिक का डेटा है: इसे निजी रखें।",
+   "reportDownload": "रिपोर्ट डाउनलोड करें",
+   "reportIntro": "यह लिंक {date} तक और {left} और डाउनलोड के लिए काम करता है। हर डाउनलोड के लिए आपको एक कोड भेजा जाता है।",
+   "reportTitle": "आपकी निर्धारित रिपोर्ट",
    "retry": "फिर कोशिश करें",
    "rxCouncil": "परिषद",
    "rxDispensed": "{date} को पूरी दवा दी जा चुकी है",
@@ -382,6 +390,10 @@
    "purpose_referral": "ಶಿಫಾರಸು",
    "purpose_second_opinion": "ಎರಡನೇ ಅಭಿಪ್ರಾಯ",
    "purpose_treatment": "ನಿಮ್ಮ ಚಿಕಿತ್ಸೆ",
+   "reportDone": "ಡೌನ್‌ಲೋಡ್ ಪ್ರಾರಂಭವಾಗಿದೆ. ವರದಿಯಲ್ಲಿ ಕ್ಲಿನಿಕ್ ಡೇಟಾ ಇದೆ: ಅದನ್ನು ಖಾಸಗಿಯಾಗಿ ಇರಿಸಿ.",
+   "reportDownload": "ವರದಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+   "reportIntro": "ಈ ಲಿಂಕ್ {date} ವರೆಗೆ ಮತ್ತು ಇನ್ನೂ {left} ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಪ್ರತಿ ಡೌನ್‌ಲೋಡ್‌ಗೆ ನಿಮಗೆ ಒಂದು ಕೋಡ್ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
+   "reportTitle": "ನಿಮ್ಮ ನಿಗದಿತ ವರದಿ",
    "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
    "rxCouncil": "ಪರಿಷತ್ತು",
    "rxDispensed": "{date} ರಂದು ಎಲ್ಲ ಔಷಧಿ ನೀಡಲಾಗಿದೆ",
@@ -508,6 +520,10 @@
    "purpose_referral": "రిఫరల్",
    "purpose_second_opinion": "రెండవ అభిప్రాయం",
    "purpose_treatment": "మీ చికిత్స",
+   "reportDone": "డౌన్‌లోడ్ ప్రారంభమైంది. నివేదికలో క్లినిక్ డేటా ఉంది: దానిని గోప్యంగా ఉంచండి.",
+   "reportDownload": "నివేదికను డౌన్‌లోడ్ చేయండి",
+   "reportIntro": "ఈ లింక్ {date} వరకు మరియు మరో {left} డౌన్‌లోడ్‌ల వరకు పనిచేస్తుంది. ప్రతి డౌన్‌లోడ్‌కు మీకు ఒక కోడ్ పంపబడుతుంది.",
+   "reportTitle": "మీ షెడ్యూల్ చేసిన నివేదిక",
    "retry": "మళ్లీ ప్రయత్నించండి",
    "rxCouncil": "కౌన్సిల్",
    "rxDispensed": "{date}న మందులు పూర్తిగా ఇవ్వబడ్డాయి",
@@ -833,6 +849,18 @@
     "purpose_treatment": {
      "status": "unreviewed"
     },
+    "reportDone": {
+     "status": "unreviewed"
+    },
+    "reportDownload": {
+     "status": "unreviewed"
+    },
+    "reportIntro": {
+     "status": "unreviewed"
+    },
+    "reportTitle": {
+     "status": "unreviewed"
+    },
     "retry": {
      "status": "unreviewed"
     },
@@ -1277,6 +1305,18 @@
     "purpose_treatment": {
      "status": "unreviewed"
     },
+    "reportDone": {
+     "status": "unreviewed"
+    },
+    "reportDownload": {
+     "status": "unreviewed"
+    },
+    "reportIntro": {
+     "status": "unreviewed"
+    },
+    "reportTitle": {
+     "status": "unreviewed"
+    },
     "retry": {
      "status": "unreviewed"
     },
@@ -1719,6 +1759,18 @@
      "status": "unreviewed"
     },
     "purpose_treatment": {
+     "status": "unreviewed"
+    },
+    "reportDone": {
+     "status": "unreviewed"
+    },
+    "reportDownload": {
+     "status": "unreviewed"
+    },
+    "reportIntro": {
+     "status": "unreviewed"
+    },
+    "reportTitle": {
      "status": "unreviewed"
     },
     "retry": {
@@ -2269,5 +2321,5 @@
    }
   }
  },
- "version": "30fb1788b4f3"
+ "version": "b444917d2923"
 }

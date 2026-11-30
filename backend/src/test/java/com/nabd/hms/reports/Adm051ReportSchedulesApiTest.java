@@ -4,6 +4,7 @@ import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.EmailSender;
 import com.nabd.hms.common.ModuleGrant;
 import com.nabd.hms.common.OpaqueTokens;
+import com.nabd.hms.common.TenantScope;
 import com.nabd.hms.messaging.NotificationService;
 import com.nabd.hms.support.ApiTestBase;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,7 @@ class Adm051ReportSchedulesApiTest extends ApiTestBase {
 
     @Autowired ReportScheduleJob job;
     @Autowired NotificationService notifications;
+    @Autowired TenantScope tenantScope;
     @Autowired ClinicClock clock;
 
     private static final EmailSender NO_EMAIL = (to, subject, body) -> { };
@@ -189,6 +191,12 @@ class Adm051ReportSchedulesApiTest extends ApiTestBase {
         // audited: the run (system) and the download (the recipient)
         assertThat(su().queryForList("SELECT action FROM audit_log WHERE tenant_id = ? AND entity_id = ?::uuid ORDER BY id", String.class, c.t().id(), id))
                 .contains("report_schedule.created", "report_schedule.run", "report_delivery.downloaded");
+        // ADM-051-D1: the delivery is sent once the provider sent the WhatsApp, not when it was queued
+        UUID req = inTenantTx(c.t().id(), () -> jdbc.queryForObject("SELECT n.id FROM notification_requests n JOIN report_deliveries d ON d.id = n.subject_id "
+                + "WHERE n.purpose = 'report_ready' AND d.recipient_staff_id = ?", UUID.class, c.owner().id()));
+        tenantScope.run(c.t().id(), () -> notifications.deliver(req));
+        su().update("UPDATE whatsapp_messages SET status = 'sent' WHERE id = (SELECT message_id FROM notification_requests WHERE id = ?)", req);
+        job.runOnce(NO_EMAIL);
         Map<String, Object> last = (Map<String, Object>) list(c.token()).get(0).get("lastRun");
         assertThat(last).containsEntry("status", "sent").containsEntry("failedDeliveries", 0).containsEntry("deliveries", 1);
         Instant next = Instant.parse((String) list(c.token()).get(0).get("nextRunAt"));

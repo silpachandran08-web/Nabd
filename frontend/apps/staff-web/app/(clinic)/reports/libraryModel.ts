@@ -64,8 +64,12 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export function rangeProblem(from: string, to: string): "invalid" | "order" | "long" | null {
   if (!DAY.test(from) || !DAY.test(to)) return "invalid";
   if (to < from) return "order";
-  const days = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000 + 1;
-  return days > MAX_DAYS ? "long" : null;
+  return daySpan(from, to) > MAX_DAYS ? "long" : null;
+}
+
+/** Days from..to inclusive (both yyyy-mm-dd). */
+export function daySpan(from: string, to: string): number {
+  return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000 + 1;
 }
 
 /** The deep link other screens use (for example the owner overview tiles): report key plus the same filters. */

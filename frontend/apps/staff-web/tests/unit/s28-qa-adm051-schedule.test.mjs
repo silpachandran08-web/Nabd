@@ -56,7 +56,8 @@ test("the report-download page accepts the 43-char base64url link id and the rep
 });
 
 test("ADM-051 defect: hi/kn/te patient catalogues miss the report keys (raw key names shown; FEF-041 parity broken)",
-  { skip: "ADM-051-D3 open: patient.json report* keys only in en; patient-catalogue.json not rebuilt" }, () => {
+  // ADM-051-D3 fixed by the scrum master
+  () => {
     for (const l of ["hi", "kn", "te"]) {
       const cat = i18n(`${l}/patient.json`);
       for (const k of ["reportTitle", "reportIntro", "reportDownload", "reportDone"]) assert.ok(cat[k]?.trim(), `${l}.${k}`);
@@ -64,7 +65,8 @@ test("ADM-051 defect: hi/kn/te patient catalogues miss the report keys (raw key 
   });
 
 test("ADM-051 defect: the drawer never sends filters (spec: a schedule = report, filters, ...)",
-  { skip: "ADM-051-D4 open: ScheduleDeliver save body has no filters (period/threshold always defaults)" }, () => {
+  // ADM-051-D4 fixed by the scrum master
+  () => {
     const save = drawer.slice(drawer.indexOf("const body = {"), drawer.indexOf("setBusy(true)"));
     assert.match(save, /filters/);
   });

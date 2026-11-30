@@ -80,7 +80,7 @@ public class ReportScheduleService {
     public record Created(UUID scheduleId, Instant nextRunAt) {
     }
 
-    /** status: sent | pending (an email still retrying) | failed (at least one delivery failed for good: the owner's alert). */
+    /** status: sent | pending (an email still retrying, a WhatsApp not yet sent by the provider) | failed (at least one delivery failed for good: the owner's alert). */
     public record LastRun(Instant at, String status, int deliveries, int failedDeliveries) {
     }
 
@@ -245,6 +245,8 @@ public class ReportScheduleService {
         ReportLibraryService.Def def = ReportLibraryService.REGISTRY.get(reportId);
         UUID creator = (UUID) s.get("created_by");
         List<Map<String, Object>> recipients = json.readValue(String.valueOf(s.get("recipients")), new TypeReference<List<Map<String, Object>>>() { });
+        // ADM-051-D5: nothing leaves on behalf of a creator who was suspended or removed; every delivery fails, which alerts the owner
+        boolean creatorActive = jdbc.queryForObject("SELECT count(*) FROM staff WHERE tenant_id = ? AND id = ? AND status = 'active'", Integer.class, tenant, creator) > 0;
         int failed = 0;
         int rows = 0;
         for (Map<String, Object> p : recipients) {
@@ -253,7 +255,7 @@ public class ReportScheduleService {
             if ("whatsapp".equals(channel)) {
                 UUID staff = UUID.fromString((String) p.get("staffId"));
                 StaffRecipient sr = def == null ? null : staffRecipient(tenant, staff, def);
-                if (sr == null || !notifications.sendable(NotificationPurpose.REPORT_READY, "en")) {
+                if (!creatorActive || sr == null || !notifications.sendable(NotificationPurpose.REPORT_READY, "en")) {
                     // no file is stored for a recipient who left, lost the permission or cannot be messaged: the row is the owner's alert
                     insertDelivery(delivery, tenant, scheduleId, runAt, channel, staff, null, "pdf", "", "failed", now);
                     failed++;
@@ -262,7 +264,7 @@ public class ReportScheduleService {
                     rows = Math.max(rows, f.rows().size());
                     String token = OpaqueTokens.generate();
                     String key = store(tenant, delivery, ReportFiles.pdf(f), "pdf");
-                    insertDelivery(delivery, tenant, scheduleId, runAt, channel, staff, null, "pdf", key, "sent", now);
+                    insertDelivery(delivery, tenant, scheduleId, runAt, channel, staff, null, "pdf", key, "pending", now); // sent once the provider is (D1)
                     jdbc.update("UPDATE report_deliveries SET token_hash = ? WHERE id = ?", OpaqueTokens.sha256Hex(token), delivery);
                     notifications.request(new NotificationRequest(NotificationPurpose.REPORT_READY, "report_delivery", delivery, null, sr.mobile(), "en",
                             List.of(downloadUrl(token)), null, null, null, "report-ready:" + delivery));
@@ -270,12 +272,16 @@ public class ReportScheduleService {
             } else {
                 byte[] email = Base64.getDecoder().decode((String) p.get("email"));
                 String address = new String(cipher.decrypt(email, FieldCipher.Aad.of(tenant, "report_schedules", "recipients", scheduleId)), StandardCharsets.UTF_8);
-                ReportFrame f = library.scheduledFrame(tenant, creator, reportId, from, to, threshold, grantsOf(tenant, creator).contains("staff:view"), false);
-                rows = Math.max(rows, f.rows().size());
-                String key = store(tenant, delivery, ReportFiles.xlsx(f), "xlsx");
-                insertDelivery(delivery, tenant, scheduleId, runAt, channel, null,
-                        cipher.encrypt(address.getBytes(StandardCharsets.UTF_8), FieldCipher.Aad.of(tenant, "report_deliveries", "recipient_email", delivery)),
-                        "xlsx", key, "pending", now);
+                byte[] encAddress = cipher.encrypt(address.getBytes(StandardCharsets.UTF_8), FieldCipher.Aad.of(tenant, "report_deliveries", "recipient_email", delivery));
+                if (!creatorActive) {
+                    insertDelivery(delivery, tenant, scheduleId, runAt, channel, null, encAddress, "xlsx", "", "failed", now);
+                    failed++;
+                } else {
+                    ReportFrame f = library.scheduledFrame(tenant, creator, reportId, from, to, threshold, grantsOf(tenant, creator).contains("staff:view"), false);
+                    rows = Math.max(rows, f.rows().size());
+                    String key = store(tenant, delivery, ReportFiles.xlsx(f), "xlsx");
+                    insertDelivery(delivery, tenant, scheduleId, runAt, channel, null, encAddress, "xlsx", key, "pending", now);
+                }
             }
             events.publish(tenant, DomainEventType.REPORTING_REPORT_DELIVERY_REQUESTED, delivery,
                     Map.of("scheduleId", scheduleId, "linkId", delivery, "channel", channel));
@@ -292,6 +298,7 @@ public class ReportScheduleService {
         after.put("to", to.toString());
         after.put("deliveries", recipients.size());
         after.put("failed", failed);
+        if (!creatorActive) after.put("creatorInactive", true);
         after.put("rows", rows);
         after.put("nextRunAt", next.toString());
         audit.record(tenant, "system", null, "report scheduler", "system", null, "report_schedule.run", "report_schedule", scheduleId, null, after);
@@ -341,10 +348,30 @@ public class ReportScheduleService {
         Map<String, Object> d = jdbc.queryForMap("SELECT schedule_id, attempts FROM report_deliveries WHERE id = ?", deliveryId);
         int attempts = (Integer) d.get("attempts");
         if (attempts >= EMAIL_TRIES) {
-            jdbc.update("UPDATE report_deliveries SET status = 'failed', next_attempt_at = NULL, alerted_at = ? WHERE id = ?", Timestamp.from(clock.now()), deliveryId);
-            audit.record(tenantContext.current(), "system", null, "report scheduler", "system", null, "report_schedule.delivery_failed", "report_schedule",
-                    (UUID) d.get("schedule_id"), null, Map.of("deliveryId", deliveryId.toString(), "channel", "email", "attempts", attempts));
+            failedForGood(deliveryId, (UUID) d.get("schedule_id"), Map.of("deliveryId", deliveryId.toString(), "channel", "email", "attempts", attempts));
         }
+    }
+
+    /** ADM-051-D1: a WhatsApp delivery follows its message (the outbox owns the retries): sent once the provider took it, failed and alerted
+     * like an email once the provider gave up. Rows whose link has expired are no longer checked. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void whatsAppOutcomes() {
+        for (Map<String, Object> d : jdbc.queryForList("SELECT id, schedule_id FROM report_deliveries WHERE tenant_id = ? AND channel = 'whatsapp' AND status = 'pending' "
+                + "AND expires_at > ? ORDER BY created_at LIMIT 200 FOR UPDATE SKIP LOCKED", tenantContext.current(), Timestamp.from(clock.now()))) {
+            UUID id = (UUID) d.get("id");
+            String state = notifications.sendState("report_delivery", id);
+            if ("sent".equals(state)) {
+                jdbc.update("UPDATE report_deliveries SET status = 'sent' WHERE id = ?", id);
+            } else if ("failed".equals(state)) {
+                failedForGood(id, (UUID) d.get("schedule_id"), Map.of("deliveryId", id.toString(), "channel", "whatsapp"));
+            }
+        }
+    }
+
+    private void failedForGood(UUID deliveryId, UUID scheduleId, Map<String, Object> after) {
+        jdbc.update("UPDATE report_deliveries SET status = 'failed', next_attempt_at = NULL, alerted_at = ? WHERE id = ?", Timestamp.from(clock.now()), deliveryId);
+        audit.record(tenantContext.current(), "system", null, "report scheduler", "system", null, "report_schedule.delivery_failed", "report_schedule",
+                scheduleId, null, after);
     }
 
     String downloadUrl(String token) {
@@ -441,7 +468,7 @@ public class ReportScheduleService {
     }
 
     private List<String> grantsOf(UUID tenant, UUID staffId) {
-        return jdbc.queryForList("SELECT r.grants::text FROM staff s JOIN roles r ON r.id = s.role_id WHERE s.tenant_id = ? AND s.id = ?", String.class, tenant, staffId)
+        return jdbc.queryForList("SELECT r.grants::text FROM staff s JOIN roles r ON r.id = s.role_id WHERE s.tenant_id = ? AND s.id = ? AND s.status = 'active'", String.class, tenant, staffId)
                 .stream().findFirst().map(this::flatten).orElse(List.of());
     }
 
@@ -460,7 +487,7 @@ public class ReportScheduleService {
         jdbc.update("INSERT INTO report_deliveries (id, tenant_id, schedule_id, run_at, channel, recipient_staff_id, recipient_email, format, object_key, token_hash, "
                         + "expires_at, max_downloads, status, next_attempt_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 id, tenant, schedule, Timestamp.from(runAt), channel, staff, email, format, key, OpaqueTokens.sha256Hex(OpaqueTokens.generate()),
-                Timestamp.from(now.plus(LINK_TTL)), MAX_DOWNLOADS, status, "pending".equals(status) ? Timestamp.from(now) : null);
+                Timestamp.from(now.plus(LINK_TTL)), MAX_DOWNLOADS, status, "pending".equals(status) && "email".equals(channel) ? Timestamp.from(now) : null);
     }
 
     private Map<String, Object> live(String hash, boolean lock) {

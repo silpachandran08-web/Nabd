@@ -20,8 +20,10 @@ type Summary = {
 };
 type Freq = Summary["frequency"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// ADM-051-D4: the on-screen period as a rolling window ending on each run day (the API takes days, at most 92; branch = the clinic)
+type Filters = { days: number };
 
-export default function ScheduleDeliver({ reportId, reportTitle }: { reportId: string; reportTitle: (id: string) => string }) {
+export default function ScheduleDeliver({ reportId, filters, reportTitle }: { reportId: string; filters: Filters; reportTitle: (id: string) => string }) {
   const t = useTranslations("shell.reportsLibrary");
   const locale = useLocale();
   const tz = useClinicTimeZone();
@@ -39,7 +41,7 @@ export default function ScheduleDeliver({ reportId, reportTitle }: { reportId: s
       <button type="button" className={s.btn} onClick={() => setOpen(true)}>{t("schedOpen")}</button>
       {open && (
         <Dialog title={t("schedTitle")} size="drawer" onClose={() => setOpen(false)}>
-          <ScheduleForm reportId={reportId} reportName={reportTitle(reportId)} onSaved={() => void qc.invalidateQueries({ queryKey: queryKey("report-schedules", {}) })} />
+          <ScheduleForm reportId={reportId} filters={filters} reportName={reportTitle(reportId)} onSaved={() => void qc.invalidateQueries({ queryKey: queryKey("report-schedules", {}) })} />
           <h3 className={s.eyebrow}>{t("schedListTitle")}</h3>
           {list.isPending ? <Skeleton rows={3} label={t("loading")} />
             : list.isError ? <ErrorState message={t("schedListFailed")} onRetry={() => void list.refetch()} retryLabel={t("retry")} />
@@ -60,7 +62,7 @@ export default function ScheduleDeliver({ reportId, reportTitle }: { reportId: s
   );
 }
 
-function ScheduleForm({ reportId, reportName, onSaved }: { reportId: string; reportName: string; onSaved: () => void }) {
+function ScheduleForm({ reportId, filters, reportName, onSaved }: { reportId: string; filters: Filters; reportName: string; onSaved: () => void }) {
   const t = useTranslations("shell.reportsLibrary");
   const keys = useRef(intentKeys()); // a retry after a timeout reuses the key; a changed form gets a new one
   const roster = useQuery({ queryKey: queryKey("staff-roster", {}), queryFn: ({ signal }) => api.get<StaffOption[]>("/staff/roster", { signal }), staleTime: 60_000 });
@@ -81,7 +83,7 @@ function ScheduleForm({ reportId, reportName, onSaved }: { reportId: string; rep
     e.preventDefault();
     if (busy || none || badEmail) return;
     const body = {
-      reportId, frequency, time,
+      reportId, filters, frequency, time,
       ...(frequency === "weekly" ? { dayOfWeek } : {}), ...(frequency === "monthly" ? { dayOfMonth } : {}),
       recipients: [...staff.map((staffId) => ({ staffId, channel: "whatsapp" })), ...emailList.map((email) => ({ email, channel: "email" }))],
     };

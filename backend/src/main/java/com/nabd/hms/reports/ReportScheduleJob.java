@@ -15,7 +15,8 @@ import java.util.UUID;
 /**
  * ADM-051: the scheduled-report worker. Each pass runs every due schedule (one transaction each, per clinic, no RLS bypass), then
  * sends due emails after their transaction commits: the body carries the link only, never the report. WhatsApp deliveries go
- * through the notification outbox, which owns their retries. Logs carry ids only.
+ * through the notification outbox, which owns their retries; each pass reads their outcome back (sent, or failed and alerted). Logs
+ * carry ids only.
  */
 @Component
 public class ReportScheduleJob {
@@ -67,6 +68,7 @@ public class ReportScheduleJob {
                 boolean ok = sent;
                 tenantScope.run(tenant, () -> service.emailOutcome(d.deliveryId(), ok));
             }
+            tenantScope.run(tenant, service::whatsAppOutcomes);
         }
         return runs;
     }
