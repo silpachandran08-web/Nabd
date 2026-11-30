@@ -193,9 +193,7 @@ class Com019SwitchoverDbTest {
         assertThat(inbox.recordInbound(day29.tenantId(), SHARED, patient, text(clock.instant())).threadId()).isEqualTo(thread);
 
         clock.advance(Duration.ofDays(2));
-        var day31 = (InboundRouter.Routed) router.route("shared-pn", hash, null);
-        assertThat(day31.tenantId()).as("past the window the moved clinic is no longer a candidate").isEqualTo(older);
-        su.update("DELETE FROM phone_routes WHERE tenant_id = ?", older);
+        // COM-019-D2: past the window the moved clinic is no longer a candidate, and its text is not handed to the older clinic either
         assertThat(router.route("shared-pn", hash, null)).isInstanceOf(InboundRouter.NoRoute.class);
     }
 

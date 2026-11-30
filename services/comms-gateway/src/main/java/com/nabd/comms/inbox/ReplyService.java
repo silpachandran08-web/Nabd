@@ -221,11 +221,15 @@ public class ReplyService {
     private UUID enqueue(UUID tenant, ThreadRow t, UUID staff, String templateName, String language, UUID templateId, byte[] freeText, byte[] params, String idemKey) {
         UUID id = UUID.randomUUID();
         Timestamp now = Timestamp.from(clock.instant());
+        // COM-019: a template goes from the clinic's own number once it moved; free text stays on the thread's number (its 24 h window is there)
+        UUID sender = freeText != null ? t.senderAccount() : jdbc.query("SELECT id FROM sender_accounts WHERE tenant_id = ? AND status = 'active' "
+                + "AND switched_over_at IS NOT NULL ORDER BY switched_over_at DESC LIMIT 1", (rs, i) -> rs.getObject(1, UUID.class), tenant)
+                .stream().findFirst().orElse(t.senderAccount());
         jdbc.update("""
                 INSERT INTO outbound_messages (id, tenant_id, channel, sender_account_id, patient_ref, to_address_enc, to_hash, template_id, template_name, language,
                   params_enc, priority, status, thread_id, free_text_enc, author_staff_ref, idempotency_key, created_at, updated_at)
                 VALUES (?,?, 'whatsapp', ?,?,?,?,?,?,?, ?, 'transactional', 'queued', ?,?,?,?, ?,?)""",
-                id, tenant, t.senderAccount(), t.patientRef(), t.phoneEnc(), t.phoneHash(), templateId, templateName, language, params, t.id(), freeText, staff, idemKey, now, now);
+                id, tenant, sender, t.patientRef(), t.phoneEnc(), t.phoneHash(), templateId, templateName, language, params, t.id(), freeText, staff, idemKey, now, now);
         // staff answered: the patient is no longer waiting, and typing takes the thread from the bot
         jdbc.update("UPDATE inbox_threads SET last_outbound_at = GREATEST(coalesce(last_outbound_at, '-infinity'), ?), waiting_since = NULL, mode = 'human' WHERE id = ?", now, t.id());
         return id;

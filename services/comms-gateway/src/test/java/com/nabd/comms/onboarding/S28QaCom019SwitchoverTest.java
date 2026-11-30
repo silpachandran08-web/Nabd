@@ -24,7 +24,6 @@ import com.nabd.comms.testkit.TestClock;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
@@ -297,7 +296,7 @@ class S28QaCom019SwitchoverTest {
     // ---------------------------------------------------------------- open defects
 
     @Test
-    @Disabled("COM-019-D1 open: after the switch a template reply in the clinic's existing thread still names the shared sender (ReplyService.enqueue uses inbox_threads.sender_account_id, SenderSwitchover never moves it)")
+    // COM-019-D1 fixed by the scrum master
     void d1_theNextTemplateReplyInAnExistingThreadUsesTheNewSender() {
         UUID p = patientThread(tenant, 1, true, false);
         UUID thread = su.queryForObject("SELECT id FROM inbox_threads WHERE tenant_id = ? AND patient_ref = ?", UUID.class, tenant, p);
@@ -312,7 +311,7 @@ class S28QaCom019SwitchoverTest {
     }
 
     @Test
-    @Disabled("COM-019-D2 open: past day 30 a reply meant for the moved clinic falls through to another clinic's older, window-closed route on the shared number (InboundRouter.route filters expired routes before the recency pick)")
+    // COM-019-D2 fixed by the scrum master
     void d2_afterDay30AReplyToTheMovedClinicIsNotHandedToAnotherClinic() {
         byte[] hash = CRYPTO.hash("+966591111111");
         UUID older = UUID.randomUUID();
@@ -329,7 +328,7 @@ class S28QaCom019SwitchoverTest {
     }
 
     @Test
-    @Disabled("COM-019-D3 open: a shared-number route first recorded after the switch (e.g. the in-flight send or a free-text reply) gets expires_at NULL and never expires (JdbcRouteStore.recordOutbound / SenderSwitchover.run)")
+    // COM-019-D3 fixed by the scrum master
     void d3_aSharedRouteRecordedAfterTheSwitchAlsoEndsAtDay30() {
         byte[] hash = CRYPTO.hash("+966592222222");
         activate(service.start(req()).senderAccountId());

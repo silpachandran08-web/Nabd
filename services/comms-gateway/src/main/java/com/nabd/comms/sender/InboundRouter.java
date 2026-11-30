@@ -49,8 +49,8 @@ public class InboundRouter {
         }
         Instant now = clock.instant();
         // COM-019: a clinic that moved to its own number keeps its shared-number routes only until they expire (30 days)
-        List<RouteStore.Route> all = routes.candidates(senderAccountId, phoneHash).stream()
-                .filter(r -> r.routeExpiresAt() == null || r.routeExpiresAt().isAfter(now)).toList();
+        List<RouteStore.Route> candidates = routes.candidates(senderAccountId, phoneHash);
+        List<RouteStore.Route> all = candidates.stream().filter(r -> r.routeExpiresAt() == null || r.routeExpiresAt().isAfter(now)).toList();
         if (all.isEmpty()) {
             return new NoRoute();
         }
@@ -58,6 +58,11 @@ public class InboundRouter {
         if (open.size() > 1) {
             return new AskWhichClinic(open, open.stream().map(t -> tokens.issue(t, ACTION_CHOOSE)).toList());
         }
-        return new Routed(open.isEmpty() ? all.get(0).tenantId() : open.get(0), "recent");
+        if (open.size() == 1) {
+            return new Routed(open.get(0), "recent");
+        }
+        // recency picks the clinic that wrote last; if its route has expired (it moved, COM-019) no older clinic may take the text
+        RouteStore.Route newest = candidates.get(0);
+        return all.contains(newest) ? new Routed(newest.tenantId(), "recent") : new NoRoute();
     }
 }
