@@ -1,5 +1,6 @@
 package com.nabd.hms.clinical.documents;
 
+import com.nabd.hms.clinical.api.SensitivityLabels;
 import com.nabd.hms.iam.api.ActorDirectory;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
@@ -49,9 +50,11 @@ public class ClinicalDocumentService {
     private final ClinicalAuthority clinicalAuthority;
 
     private final ActorDirectory actors;
+    private final SensitivityLabels labeler;
 
     ClinicalDocumentService(ClinicalDocumentRepository repo, AuditService auditService, TenantContext tenantContext,
-                            ObjectMapper objectMapper, ClinicalAuthority clinicalAuthority, ActorDirectory actors) {
+                            ObjectMapper objectMapper, ClinicalAuthority clinicalAuthority, ActorDirectory actors, SensitivityLabels labeler) {
+        this.labeler = labeler;
         this.actors = actors;
         this.clinicalAuthority = clinicalAuthority;
         this.repo = repo;
@@ -94,6 +97,7 @@ public class ClinicalDocumentService {
         VisitInfo visit = repo.findVisit(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
         Map<String, String> body = ClinicalDocumentRules.sanitise(req.type(), req.body());
         UUID id = repo.insert(tenantId, visit, queueEntryId, req.type(), toJson(body), staffId);
+        labeler.label(tenantId, "documents", id); // IDC-028
         return repo.find(tenantId, id).map(this::toResponse).orElseThrow(ApiException::notFound);
     }
 

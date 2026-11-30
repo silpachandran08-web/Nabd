@@ -25,6 +25,7 @@ import CloseOutPanel from "../closeout/CloseOutPanel";
 import { closeView } from "../closeout/closeLogic";
 import { useCloseOut } from "../closeout/useCloseOut";
 import NoteBanners from "../note/NoteBanners";
+import SensitivityControl from "../note/SensitivityControl";
 import { AssessStep, ExamineStep, PlanField, ReasonStep } from "../note/NoteSteps";
 import { saveBadge } from "../note/SaveBadge";
 import { useNoteEditor } from "../note/useNoteEditor";
@@ -201,6 +202,7 @@ export default function VisitWorkspace(w: WorkspaceProps) {
           {locked && <SignedBanner canAmend={mayAmendNote} open={wf.showAmend} onToggle={() => dispatch({ type: "amend", open: !wf.showAmend })} />}
           {wf.showAmend && mayAmendNote && <AmendForm a={amend} />}
           <AmendHistory a={amend} />
+          <SensitivityControl authedFetch={authedFetch} entryId={entry.id} canMark={can("clinical:edit")} refreshKey={n.lastSavedAt} />
 
           {quick && (
             <QuickConsult entry={entry} ctx={ctx} onRetryCtx={reloadCtx} note={n.note} disabled={fieldsDisabled} onChange={n.updateField}

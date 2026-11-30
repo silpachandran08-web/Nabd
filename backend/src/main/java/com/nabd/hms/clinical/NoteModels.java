@@ -1,6 +1,7 @@
 package com.nabd.hms.clinical;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 final class NoteModels {
@@ -10,7 +11,7 @@ final class NoteModels {
 
     record NoteRow(UUID id, UUID queueEntryId, UUID patientId, UUID doctorId, String subjective,
                     String objective, String assessment, String plan, String diagnosis, String status,
-                    Instant signedAt, Instant updatedAt, UUID signedBy) {
+                    Instant signedAt, Instant updatedAt, UUID signedBy, List<String> sensitivity) {
     }
 
     /** The queue entry's own patient/doctor — looked up server-side, never trusted from the client. */

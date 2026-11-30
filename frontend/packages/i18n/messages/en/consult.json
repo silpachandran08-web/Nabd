@@ -1220,5 +1220,30 @@
     "pickReason": "Choose a reason. Keys 1 to {n} also work.",
     "decideLater": "Decide later (the line stays unresolved and signing stays blocked)",
     "quickReason": "One-tap reason"
+  },
+  "sensitivity": {
+    "loading": "Loading sensitivity labels",
+    "loadFailed": "Couldn't load the note's sensitivity labels.",
+    "none": "No sensitivity labels",
+    "chip": "Sensitive: {labels}",
+    "menu": "Note actions",
+    "mark": "Mark sensitive",
+    "categories": "Categories",
+    "reason": "Why it is sensitive",
+    "reasonHint": "5 to 500 characters. Labels set by the department or a diagnosis code stay.",
+    "pickCategory": "Pick at least one category.",
+    "reasonLength": "Give a reason of 5 to 500 characters.",
+    "notAuthor": "Only the note's author or the patient's care team can mark it sensitive.",
+    "saveFailed": "Couldn't save the label. Try again.",
+    "saving": "Saving…",
+    "save": "Save label",
+    "category": {
+      "mental_health": "Mental health",
+      "hiv_sti": "HIV and STI",
+      "reproductive": "Reproductive health",
+      "substance_use": "Substance use",
+      "genetic": "Genetic",
+      "sexual_violence": "Sexual violence"
+    }
   }
 }

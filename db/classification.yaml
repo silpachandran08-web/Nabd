@@ -544,6 +544,7 @@ schemas:
       generated_by: operational
       created_at: operational
     chronic_conditions:
+      sensitivity: phi
       id: operational
       tenant_id: operational
       patient_id: pii
@@ -609,6 +610,7 @@ schemas:
       draft: pii            # ADM-007: a step's in-progress form (doctor names and phones)
       version: operational
     clinical_documents:
+      sensitivity: phi
       id: operational
       tenant_id: operational
       patient_id: pii
@@ -624,6 +626,7 @@ schemas:
       created_at: operational
       updated_at: operational
     clinical_notes:
+      sensitivity: phi
       id: operational
       tenant_id: operational
       queue_entry_id: operational
@@ -1396,6 +1399,7 @@ schemas:
       created_by: operational
       created_at: operational
     lab_results:
+      sensitivity: phi
       id: operational
       tenant_id: operational
       order_item_id: operational
@@ -1753,6 +1757,7 @@ schemas:
       created_at: operational
       retain_until: operational
     patient_allergies:
+      sensitivity: phi
       unconfirmed: operational
       id: operational
       tenant_id: operational
@@ -2148,6 +2153,7 @@ schemas:
       revoked_by: operational
       created_at: operational
     prescriptions:
+      sensitivity: phi
       id: operational
       tenant_id: operational
       queue_entry_id: operational
@@ -2756,6 +2762,13 @@ schemas:
       decided_at: operational
       kb_version: operational
       dictionary_version: operational
+    sensitivity_backfill_progress:
+      tenant_id: operational
+      resource: operational
+      last_id: operational
+      rows_done: operational
+      started_at: operational
+      finished_at: operational
     service_points:
       id: operational
       tenant_id: operational

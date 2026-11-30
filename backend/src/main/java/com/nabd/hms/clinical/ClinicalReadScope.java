@@ -87,6 +87,12 @@ public class ClinicalReadScope implements VisitReadGate {
         enforce(scope, ClinicalReadPolicy.Action.READ_PATIENT, patientId);
     }
 
+    /** IDC-028: the policy model's treatedBy fact (the caller is the doctor of one of the patient's appointments or visits). */
+    @Transactional(readOnly = true)
+    public boolean treatedBy(ReadScope scope, UUID patientId) {
+        return facts(scope, List.of(patientId)).get(patientId).treatedByStaff();
+    }
+
     /** Gate resolved through the visit's patient (queue_entries.patient_id). */
     @Transactional(readOnly = true)
     public void requireVisit(ReadScope scope, UUID queueEntryId) {

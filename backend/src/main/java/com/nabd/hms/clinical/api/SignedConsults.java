@@ -19,7 +19,7 @@ public interface SignedConsults {
 
     /** @param authorId who signed (the visit's doctor when the signer was not recorded); @param amendments oldest first */
     record Note(UUID id, UUID patientId, UUID authorId, Instant signedAt, String subjective, String objective, String assessment, String plan,
-                String diagnosis, List<Amendment> amendments) {
+                String diagnosis, List<Amendment> amendments, List<String> sensitivity) {
     }
 
     record RxLine(UUID id, String drugName, String brandName, String dosage, String sigPattern, String frequency, String duration, String route,
@@ -27,7 +27,7 @@ public interface SignedConsults {
     }
 
     /** @param prescriberId who signed (the visit's doctor when the signer was not recorded); @param lines in prescription order */
-    record Prescription(UUID prescriberId, Instant signedAt, List<RxLine> lines) {
+    record Prescription(UUID prescriberId, Instant signedAt, List<RxLine> lines, List<String> sensitivity) {
     }
 
     /** @param prescription null when the visit has no signed prescription */

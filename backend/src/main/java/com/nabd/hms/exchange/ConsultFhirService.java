@@ -80,10 +80,10 @@ class ConsultFhirService implements ConsultFhir {
                 new Encounter(v.encounterId(), v.status(), v.startedAt(), v.doctorId()),
                 new Note(n.id(), n.authorId(), n.signedAt(), n.subjective(), n.objective(), n.assessment(), n.plan(), n.diagnosis(),
                         n.amendments().stream().map(a -> new Amendment(a.at(), a.authorId(), a.reason(), a.subjective(), a.objective(), a.assessment(),
-                                a.plan(), a.diagnosis())).toList()),
+                                a.plan(), a.diagnosis())).toList(), n.sensitivity()),
                 rx == null ? null : new Prescription(rx.prescriberId(), rx.signedAt(), rx.lines().stream().map(l -> new RxLine(l.id(), l.drugName(),
                         l.brandName(), l.dosage(), l.sigPattern(), l.frequency(), l.duration(), l.route(), l.instructions(), l.quantity(),
-                        l.quantityUnit())).toList()),
+                        l.quantityUnit())).toList(), rx.sensitivity()),
                 practitioners.find(staff).stream().map(p -> new Practitioner(p.id(), p.name(), p.hprId(), p.registrationNo())).toList()));
     }
 }

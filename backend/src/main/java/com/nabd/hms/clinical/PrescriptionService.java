@@ -99,11 +99,14 @@ public class PrescriptionService {
     private final RxInteractionChecker interactions;
     private final AlertTierService alertTiers;
 
+    private final SensitivityLabeler labeler;
+
     PrescriptionService(PrescriptionRepository repo, AllergyRepository allergyRepo, VitalsRepository vitalsRepo,
                          AuditService auditService, TenantContext tenantContext, ClinicClock clock, ObjectMapper objectMapper,
                          SafetyDictionaryService dictionaries, ClinicalAuthority clinicalAuthority, EventPublisher eventPublisher, ActorDirectory actors,
                          DrugCoding coding, RxSafetyService safety, RxDocumentService rxDocuments, PrescriptionPrintRepository printRepo,
-                         RxValidityRules validity, RxInteractionChecker interactions, AlertTierService alertTiers) {
+                         RxValidityRules validity, RxInteractionChecker interactions, AlertTierService alertTiers, SensitivityLabeler labeler) {
+        this.labeler = labeler;
         this.interactions = interactions;
         this.alertTiers = alertTiers;
         this.validity = validity;
@@ -191,6 +194,7 @@ public class PrescriptionService {
             throw new ApiException(HttpStatus.CONFLICT, "prescription-signed", "Prescription already signed",
                     "This prescription is signed and can no longer be edited.");
         }
+        labeler.label(tenantId, SensitivityLabeler.Resource.PRESCRIPTIONS, prescriptionId); // IDC-028: the visit department's floor
 
         List<AllergyRow> allergies = allergyRepo.findActiveByPatient(tenantId, owner.patientId());
         PrescriptionRepository.PatientProfile profile = repo.findPatientProfile(tenantId, owner.patientId()).orElse(null);
