@@ -1,5 +1,6 @@
 package com.nabd.hms.clinical;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.clinical.dto.ActiveMedicinesResponse;
 import com.nabd.hms.common.ClinicClock;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ import java.util.regex.Pattern;
  * (a refill is another course). The end day itself still counts. A duration that cannot be read ("SOS", "till review",
  * blank) has NO known end and the line stays current: a needless warning is preferred to a missed one.
  */
+@PrimaryOnly // OPS-011: safety read, never from the replica
 @Service
 public class ActiveMedicinesService {
 

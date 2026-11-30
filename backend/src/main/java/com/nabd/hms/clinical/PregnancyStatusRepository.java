@@ -1,5 +1,6 @@
 package com.nabd.hms.clinical;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@PrimaryOnly // OPS-011: safety read, never from the replica
 @Repository
 class PregnancyStatusRepository {
 

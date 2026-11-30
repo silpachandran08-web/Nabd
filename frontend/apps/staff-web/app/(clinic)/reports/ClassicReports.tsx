@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import styles from "./reports.module.css";
 import Link from "next/link";
 import { getIdentity } from "../../lib/session";
+import { formatClinicTime } from "../../lib/clinicTime";
 import { can } from "../../lib/permissions";
 import StatusPill from "../../components/ui/StatusPill";
 import { paymentMethodLabel } from "@nabd/domain";
@@ -39,6 +40,8 @@ type Money = {
   collected: number; billsRaised: number; taxCollected: number; noShows: number; bookings: number; waitingNow: number | null;
   // count: payments per tender (added with OWN-023); optional so an older backend still renders.
   tender: { method: string; amount: number; count?: number }[]; topServices: { name: string; revenue: number }[];
+  // OPS-011: set only when the figures came from a lagging read replica (the time the data is current to).
+  asOf?: string | null;
 };
 // GET /v1/billing/day-close — only the fields the Day close card reads.
 type DayClose = {
@@ -261,6 +264,7 @@ export default function ClassicReports() {
           <div className={styles.hero}>
             <div className={styles.heroLabel}>Collections — selected period</div>
             <div className={styles.heroValue}>{cur.format(Number(m.collected))}</div>
+            {m.asOf && <div className={styles.statSub} role="note">as of {formatClinicTime(m.asOf)}</div>}
           </div>
           <div className={styles.stats4}>
             <div className={styles.tileInfo}>

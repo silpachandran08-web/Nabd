@@ -8,6 +8,9 @@ import com.nabd.hms.reports.dto.MoneyResponse;
 import com.nabd.hms.reports.dto.OverviewResponse;
 import com.nabd.hms.reports.dto.PackagesReportResponse;
 import com.nabd.hms.common.RequestMeta;
+import com.nabd.hms.shared.persistence.ReadReplica;
+import org.springframework.beans.factory.ObjectProvider;
+import java.time.Instant;
 import com.nabd.hms.reports.dto.BillingLeakageResponse;
 import com.nabd.hms.reports.dto.DailyMoneyResponse;
 import com.nabd.hms.reports.dto.DoctorPunctualityResponse;
@@ -36,10 +39,12 @@ public class ReportsController {
 
     private final ReportsService service;
     private final FlowOverviewService flowOverview;
+    private final ObjectProvider<ReadReplica> replica;
 
-    ReportsController(ReportsService service, FlowOverviewService flowOverview) {
+    ReportsController(ReportsService service, FlowOverviewService flowOverview, ObjectProvider<ReadReplica> replica) {
         this.service = service;
         this.flowOverview = flowOverview;
+        this.replica = replica;
     }
 
     @GetMapping("/overview")
@@ -67,7 +72,10 @@ public class ReportsController {
     @PreAuthorize("hasAuthority('reports:view')")
     public MoneyResponse money(@CurrentTenant UUID callerTenantId, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         UUID tenantId = callerTenantId;
-        return service.money(tenantId, service.range(tenantId, 0, from, to));
+        MoneyResponse body = service.money(tenantId, service.range(tenantId, 0, from, to));
+        ReadReplica rr = replica.getIfAvailable(); // OPS-011: absent unless a replica is configured
+        Instant asOf = rr == null ? null : rr.asOf();
+        return asOf == null ? body : body.withAsOf(asOf);
     }
 
     /** from/to (clinic days, inclusive) win over days; days alone keeps the old "last N days" window. */

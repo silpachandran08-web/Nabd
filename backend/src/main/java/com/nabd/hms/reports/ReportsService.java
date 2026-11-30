@@ -165,7 +165,7 @@ public class ReportsService {
                 repo.collectedOn(tenantId, start, end), repo.invoiceCountOn(tenantId, start, end),
                 repo.taxBilledBetween(tenantId, start, end), bookings[1], bookings[0],
                 includesToday ? repo.waitingNow(tenantId, today) : null,
-                repo.tenderBetween(tenantId, start, end), repo.topServicesBetween(tenantId, start, end, 5));
+                repo.tenderBetween(tenantId, start, end), repo.topServicesBetween(tenantId, start, end, 5), null);
     }
 
     /** OWN-026 Reports → Packages for a period of clinic days (inclusive). No revenue recognition split. */
