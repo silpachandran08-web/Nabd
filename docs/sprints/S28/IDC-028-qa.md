@@ -6,4 +6,4 @@
 - Tests run: S28QaIdc028SensitivityApiTest 9 run (8 pass, D1 fails as expected, now @Disabled); with Idc028SensitivityApiTest, SensitivityRulesTest, FhirMapperTest, TenancyRulesTest: 33 run, only TenancyRulesTest 2 fail (+1 QA-fixture NPE since fixed). staff-web `node --test` s28-idc028: 6/6.
 - TenancyRulesTest: run on integ-s28 base fd50f912 gives the same 2 failures with identical call-site lists (PrescriptionService.alertTiers/decide; PrescriptionService.syncAlerts, ControlledRegisterService.append): pre-existing, not IDC-028.
 - Gaps: spec patient_conditions is chronic_conditions; allergies never auto-labelled (no rule); labelDraftNotes also labels older unsigned drafts; facility floor (IDC-029) and <5 ms NFR not verified; no-PHI-in-logs by code read only; UI not run in a browser.
-- Commit: see `git log -1 -- docs/sprints/S28/IDC-028-qa.md` on team/s28-e14.
+- Commit: 13082b7b. D1 fixed by the scrum master in e429666b (QA class 9/9 green).
