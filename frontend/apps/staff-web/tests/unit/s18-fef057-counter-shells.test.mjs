@@ -12,7 +12,7 @@ const entWith = (codes) => ({ modules: MODULES.map((code) => ({ code, enabled: c
 const ALL = entWith(MODULES);
 const without = (...off) => entWith(MODULES.filter((m) => !off.includes(m)));
 const BILLING = ["billing:view", "billing:create", "billing:edit", "billing:approve", "queue:view", "packages:view", "patients:view"];
-const PHARMACIST = ["pharmacy:view", "pharmacy:create", "pharmacy:edit", "pharmacy:register", "billing:view", "billing:create"];
+const PHARMACIST = ["pharmacy:view", "pharmacy:create", "pharmacy:edit", "pharmacy:register", "pharmacy:purchase", "billing:view", "billing:create"];
 const LAB = [LAB_GRANT, "lab:validate"]; // PHL-048: Validation needs lab:validate
 const ids = (n) => n.items.map((i) => i.id);
 const nav = (perms, ent) => navFor({ perms, owner: false, ent });
@@ -69,7 +69,7 @@ test("module not entitled: the item is absent, and a role left with nothing fall
   assert.ok(!ids(noLab).some((x) => x.startsWith("lab-")));
   // Unknown entitlements (loading, failed): built screens stay, planned skeletons stay absent.
   assert.deepEqual(ids(nav(BILLING, null)), ["billing-checkout", "billing-packages", "billing-dayclose"]);
-  assert.deepEqual(ids(nav(PHARMACIST, null)), ["ph-dispense", "ph-pos", "ph-stock", "ph-registers", "ph-insights"]); // PHL-008 built insights, PHL-022 the registers
+  assert.deepEqual(ids(nav(PHARMACIST, null)), ["ph-dispense", "ph-pos", "ph-stock", "ph-purchase", "ph-registers", "ph-insights"]); // PHL-008 built insights, PHL-022 the registers, PHL-025 purchase
   const off = { modules: [{ code: "lab", enabled: false }], killedFeatures: [], seatLimit: null };
   assert.equal(nav(LAB, off).role, "reception", "lab module switched off: no lab shell");
   assert.deepEqual(ids(nav(LAB, off)), ["account"]);
