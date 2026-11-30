@@ -55,14 +55,16 @@ public class AppointmentService {
     private final com.nabd.hms.patient.api.ProxyAccess proxy; // IDC-011
     private final com.nabd.hms.engagement.api.RecallBookings recalls; // COM-052
     private final com.nabd.hms.shared.booking.PackageSessionPort packageSessions; // COM-044: a booking that ends gives its package session back
+    private final com.nabd.hms.shared.booking.BookingDepositPort deposits; // FIN-021-D2: the deposit follows a moved booking
 
     AppointmentService(AppointmentRepository repo, ScheduleRepository scheduleRepo, QueueRepository queueRepo,
                         WaitlistService waitlistService, TenantContext tenantContext, ClinicClock clock,
                         SlotValidator slotValidator, EventPublisher events,
                         com.nabd.hms.shared.notify.NotificationPort notifications, com.nabd.hms.queue.api.ReasonCodes reasons, AppointmentChangeNotifier changeNotifier,
                         com.nabd.hms.patient.api.ProxyAccess proxy, com.nabd.hms.engagement.api.RecallBookings recalls,
-                        com.nabd.hms.shared.booking.PackageSessionPort packageSessions) {
+                        com.nabd.hms.shared.booking.PackageSessionPort packageSessions, com.nabd.hms.shared.booking.BookingDepositPort deposits) {
         this.packageSessions = packageSessions;
+        this.deposits = deposits;
         this.recalls = recalls;
         this.reasons = reasons;
         this.changeNotifier = changeNotifier;
@@ -196,6 +198,7 @@ public class AppointmentService {
     void cancelClinicInitiated(UUID tenantId, AppointmentRow current, UUID newAppointmentId) {
         repo.cancel(tenantId, current.id(), "clinic_initiated");
         packageSessions.moveAppointment(current.id(), newAppointmentId);
+        deposits.appointmentMoved(tenantId, current.id(), newAppointmentId);
         notifications.cancelBySubject("appointment", current.id(), com.nabd.hms.shared.notify.CancelReason.SUBJECT_CHANGED);
         published(tenantId, DomainEventType.APPOINTMENT_CANCELLED, current.id(), current.doctorId(), current.startTime(), "cancelled",
                 Map.of("by", "system", "reasonCode", "clinic_initiated", "cancelledAt", clock.now()));
@@ -216,6 +219,7 @@ public class AppointmentService {
         try {
             UUID newId = repo.insert(tenantId, current.patientId(), current.doctorId(), req.newStartTime(), newEnd, current.isFollowUp(), callerStaffId == null ? "system" : "staff");
             packageSessions.moveAppointment(id, newId); // COM-044: the booked package session follows the appointment
+            deposits.appointmentMoved(tenantId, id, newId);
             log.info("appointment {} rescheduled to {} (new id {}) by {}", id, req.newStartTime(), newId, callerStaffId);
             published(tenantId, DomainEventType.APPOINTMENT_RESCHEDULED, newId, current.doctorId(), req.newStartTime(), "scheduled",
                     Map.of("previousAppointmentId", id, "previousStartTime", current.startTime(),

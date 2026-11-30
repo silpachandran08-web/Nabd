@@ -564,7 +564,11 @@ class BookingFlow {
         done.put("lang", l);
         String when = dateLabel(c, ctx, slot), at = timeLabel(c, ctx, slot);
         if ("CONFIRMED".equals(b.status())) {
-            return new Outcome(State.DONE, done, BookingCopy.t(l, "done.confirmed", doctorName(c, ctx), when, at, content(c).profile().clinicName()));
+            String reply = BookingCopy.t(l, "done.confirmed", doctorName(c, ctx), when, at, content(c).profile().clinicName());
+            if (b.deposit() != null) { // FIN-021: Core only offers the link for a confirmed booking
+                reply += "\n" + BookingCopy.t(l, "done.deposit", b.deposit().amount(), b.deposit().url());
+            }
+            return new Outcome(State.DONE, done, reply);
         }
         long minutes = b.slaDueAt() == null ? 10 : Math.max(1, (Duration.between(clock.instant(), b.slaDueAt()).getSeconds() + 59) / 60);
         return new Outcome(State.DONE, done, BookingCopy.t(l, "done.requested", doctorName(c, ctx), when, at, minutes));

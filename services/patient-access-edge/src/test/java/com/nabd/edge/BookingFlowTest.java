@@ -384,6 +384,25 @@ class BookingFlowTest extends BookingTestBase {
         assertFalse(text().contains("is confirmed"));
     }
 
+    // ---- FIN-021: the booking deposit link ---------------------------------------------------------------------------------------------
+
+    @Test
+    void aConfirmedBookingWithADepositSendsThePaymentLinkAndAmount_andWithoutOneTheReplyIsUnchanged() {
+        Clinic c = clinic("Xray", "Asia/Kolkata");
+        say(c, "Hi"); tap(c, "Book"); tap(c, "Me"); tapAt(c, 0); tapAt(c, 0); tap(c, "Confirm");
+        String plain = text();
+        assertTrue(plain.contains("is confirmed") && !plain.contains("\n") && !plain.contains("deposit") && !plain.contains("https://"), plain);
+
+        Clinic d = clinic("Yankee", "Asia/Kolkata");
+        UP.bookMode = "deposit";
+        say(d, "Hi"); tap(d, "Book"); tap(d, "Me"); tapAt(d, 0); tapAt(d, 0); tap(d, "Confirm");
+        String[] lines = text().split("\n");
+        assertEquals("DONE", state(d));
+        assertEquals(2, lines.length, text());
+        assertTrue(lines[0].startsWith("Your appointment is confirmed: Dr Shah Y") && lines[0].endsWith(", Yankee."), lines[0]); // the confirmed line as before
+        assertEquals("Please pay the booking deposit of 500.00 INR here: https://pay.example.test/i/abc123", lines[1]);
+    }
+
     // ---- criterion 12: clinic zone ------------------------------------------------------------------------------------------------------
 
     @Test

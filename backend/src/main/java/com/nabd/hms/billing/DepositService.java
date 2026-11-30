@@ -83,4 +83,14 @@ class DepositService implements BookingDepositPort {
         return policies.policyValue(tenantId, "booking_deposit_amount").map(String::trim).filter(v -> v.matches("\\d{1,12}"))
                 .map(Long::parseLong).orElse(0L);
     }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // inside the reschedule tx
+    public void appointmentMoved(UUID tenantId, UUID fromAppointmentId, UUID toAppointmentId) {
+        int moved = advances.moveDeposits(tenantId, fromAppointmentId, toAppointmentId, clock.now());
+        int links = advances.moveDepositIntents(tenantId, fromAppointmentId, toAppointmentId);
+        if (moved + links == 0) return;
+        audit.record(tenantId, "system", null, "Booking deposit", "System", null, "billing.deposit_moved", "appointment", toAppointmentId,
+                Map.of("appointmentId", fromAppointmentId), Map.of("appointmentId", toAppointmentId, "advances", moved, "intents", links));
+    }
 }

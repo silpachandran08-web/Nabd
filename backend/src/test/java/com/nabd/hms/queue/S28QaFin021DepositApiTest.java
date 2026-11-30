@@ -3,7 +3,6 @@ package com.nabd.hms.queue;
 import com.nabd.hms.billing.FakePaymentGateway;
 import com.nabd.hms.common.DomainEventType;
 import com.nabd.hms.shared.events.consumer.EventConsumer;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
@@ -247,7 +246,7 @@ class S28QaFin021DepositApiTest extends BookingRequestTestBase {
 
     // FIN-021-D1: a deposit whose refund is in flight is still 'held', so a checkout before the gateway confirms applies it too: the patient gets the money twice
     @Test
-    @Disabled("FIN-021-D1 open") // High: double credit (refund in flight + applied at checkout)
+    // FIN-021-D1 fixed by the scrum master's fix agent
     void aDepositBeingRefundedIsNotAlsoAppliedAtCheckout() {
         Paid p = paidDeposit();
         Clinic c = p.c();
@@ -260,7 +259,7 @@ class S28QaFin021DepositApiTest extends BookingRequestTestBase {
 
     // FIN-021-D2: a rescheduled booking leaves the deposit on the old appointment id, so a timely cancel of the new appointment refunds nothing (AC4)
     @Test
-    @Disabled("FIN-021-D2 open") // Medium: AC4 fails for rescheduled bookings
+    // FIN-021-D2 fixed by the scrum master's fix agent
     void aTimelyCancelAfterARescheduleRefundsTheDeposit() {
         Paid p = paidDeposit();
         Clinic c = p.c();
@@ -274,7 +273,7 @@ class S28QaFin021DepositApiTest extends BookingRequestTestBase {
 
     // FIN-021-D2 (same root cause): a no-show on the rescheduled appointment does not forfeit the deposit (AC5)
     @Test
-    @Disabled("FIN-021-D2 open") // Medium: AC5 fails for rescheduled bookings
+    // FIN-021-D2 fixed by the scrum master's fix agent
     void aNoShowAfterARescheduleForfeitsTheDeposit() {
         Paid p = paidDeposit();
         Clinic c = p.c();

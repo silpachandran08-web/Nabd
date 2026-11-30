@@ -113,9 +113,33 @@ class GatewayRefundRepository {
                 .stream().findFirst();
     }
 
+    /** Held advances that can be applied: locked, then any with a refund in flight dropped (FIN-021-D1). */
     List<Advance> lockHeld(UUID tenantId, UUID patientId) {
         return jdbc.query("SELECT " + ADVANCE_COLS + " FROM patient_advances WHERE tenant_id = ? AND patient_id = ? AND status = 'held' " +
-                "ORDER BY created_at, id FOR UPDATE", ADVANCE, tenantId, patientId);
+                "ORDER BY created_at, id FOR UPDATE", ADVANCE, tenantId, patientId).stream().filter(a -> !refundInFlight(a.id())).toList();
+    }
+
+    /** Call after locking the advance: a separate statement takes a fresh snapshot, so it sees a refund committed while we waited on the lock. */
+    boolean refundInFlight(UUID advanceId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM gateway_refunds WHERE advance_id = ? AND status = 'processing')",
+                Boolean.class, advanceId));
+    }
+
+    /** FIN-021-D2: a reschedule gives the visit a new appointment id; the deposit and its payment link follow it. */
+    int moveDeposits(UUID tenantId, UUID fromAppointmentId, UUID toAppointmentId, Instant at) {
+        return jdbc.update("UPDATE patient_advances SET appointment_id = ?, updated_at = ? WHERE tenant_id = ? AND appointment_id = ? AND source = 'deposit'",
+                toAppointmentId, Timestamp.from(at), tenantId, fromAppointmentId);
+    }
+
+    int moveDepositIntents(UUID tenantId, UUID fromAppointmentId, UUID toAppointmentId) {
+        return jdbc.update("UPDATE payment_intents SET purpose_ref = ? WHERE tenant_id = ? AND purpose = 'deposit' AND purpose_ref = ?",
+                toAppointmentId, tenantId, fromAppointmentId);
+    }
+
+    /** FIN-021-D5: a refund whose gateway answer we never stored, found by our own id echoed back as the receipt. */
+    Optional<Refund> lockUnconfirmed(UUID id, String provider) {
+        return jdbc.query("SELECT " + REFUND_COLS + " FROM gateway_refunds WHERE id = ? AND provider = ? AND provider_refund_id IS NULL FOR UPDATE",
+                REFUND, id, provider).stream().findFirst();
     }
 
     Optional<Advance> lockDeposit(UUID tenantId, UUID appointmentId) {

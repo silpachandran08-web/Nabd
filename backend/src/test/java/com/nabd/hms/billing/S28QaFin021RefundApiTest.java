@@ -1,7 +1,6 @@
 package com.nabd.hms.billing;
 
 import com.nabd.hms.billing.document.S15BillingTestBase;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -173,7 +172,7 @@ class S28QaFin021RefundApiTest extends S15BillingTestBase {
 
     // FIN-021-D3: an amount too large for a long (minor units) is a 500 (ArithmeticException from Money.of), not 4xx
     @Test
-    @Disabled("FIN-021-D3 open") // Low: 500 instead of 4xx on an out-of-range amount
+    // FIN-021-D3 fixed by the scrum master's fix agent
     void aHugeAmountIs4xxNot500() {
         Fx f = paidByGateway();
         String req = approved(f, f.paymentId(), 400);

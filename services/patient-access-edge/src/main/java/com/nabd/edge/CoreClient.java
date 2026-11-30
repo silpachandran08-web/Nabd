@@ -222,8 +222,22 @@ public class CoreClient {
         return out;
     }
 
-    /** One of: the booking, or a refusal Core explains with a code. */
-    public record Booking(String status, java.time.Instant slaDueAt) {
+    /** One of: the booking, or a refusal Core explains with a code. FIN-021: {@code deposit} is null unless Core asks for one. */
+    public record Booking(String status, java.time.Instant slaDueAt, Deposit deposit) {
+    }
+
+    /** FIN-021: the clinic's deposit payment link for a confirmed booking (the gateway's page, the amount; no patient data). */
+    public record Deposit(String url, long amountMinor, String currency) {
+        /** Major units and the currency code, e.g. "500.00 INR". */
+        public String amount() {
+            int digits;
+            try {
+                digits = Math.max(0, java.util.Currency.getInstance(currency).getDefaultFractionDigits());
+            } catch (IllegalArgumentException e) {
+                digits = 2;
+            }
+            return java.math.BigDecimal.valueOf(amountMinor, digits).toPlainString() + " " + currency;
+        }
     }
 
     public static final class SlotTaken extends RuntimeException {
@@ -255,7 +269,10 @@ public class CoreClient {
         try {
             JsonNode n = json.readTree(http.post(base + "/internal/v1/tenants/" + tenantId + "/booking-requests", json.writeValueAsString(m), idempotencyKey));
             String sla = n.path("slaDueAt").asString("");
-            return new Booking(n.path("status").asString(""), sla.isEmpty() ? null : java.time.Instant.parse(sla));
+            JsonNode d = n.path("deposit");
+            String url = d.path("url").asString("");
+            Deposit deposit = url.startsWith("https://") ? new Deposit(url, d.path("amountMinor").asLong(0), d.path("currency").asString("")) : null;
+            return new Booking(n.path("status").asString(""), sla.isEmpty() ? null : java.time.Instant.parse(sla), deposit);
         } catch (Http.UpstreamStatusException e) {
             if (e.status == 409 && (e.body.contains("SLOT_TAKEN") || e.body.contains("SESSION_FULL"))) {
                 throw new SlotTaken();

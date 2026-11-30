@@ -99,6 +99,7 @@ class DepositEventsConsumer implements EventConsumer {
         scope.run(tenantId, () -> {
             var adv = advances.lockDeposit(tenantId, appointmentId).orElse(null);
             if (adv == null || !"held".equals(adv.status()) || adv.heldMinor() <= 0) return;
+            if (advances.refundInFlight(adv.id())) return; // FIN-021-D1: already on its way back to the patient
             UUID owner = advances.ownerStaff(tenantId).orElseThrow(() -> new IllegalStateException("no active owner to record the no-show fee"));
             BigDecimal standard = regions.region(clock.region(tenantId)).standardTaxRate();
             BigDecimal rate = standard != null ? standard : IN_SERVICE_GST;

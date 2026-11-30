@@ -40,6 +40,12 @@ public class FakePaymentGateway implements PaymentGatewayPort {
     /** FIN-021: while set, refund() is refused outright with this message (the gateway said no before accepting the refund). */
     public static volatile String refuseRefunds;
 
+    /** FIN-021-D5: while set, refund() accepts the refund and then throws (a timeout after the gateway said yes). */
+    public static volatile boolean acceptThenFail;
+
+    /** FIN-021-D5: refunds the gateway accepted, by our refund id (the idempotency key) to tenant; a repeated key is not a second refund. */
+    public static final Map<UUID, UUID> ACCEPTED = new ConcurrentHashMap<>();
+
     /** FIN-021 QA: whether a DB transaction was open on the calling thread at the last refund() / createOrder() (null = not called yet). */
     public static volatile Boolean refundCalledInTx;
     public static volatile Boolean orderCalledInTx;
@@ -48,6 +54,12 @@ public class FakePaymentGateway implements PaymentGatewayPort {
     public static String refundEvent(String eventId, String type, String providerRefundId, long amountMinor, String reason) {
         return "{\"eventId\":\"" + eventId + "\",\"type\":\"" + type + "\",\"ref\":\"" + providerRefundId + "\",\"amount\":" + amountMinor
                 + (reason == null ? "" : ",\"reason\":\"" + reason + "\"") + "}";
+    }
+
+    /** FIN-021-D5: the same, also echoing our refund id as the receipt (what a gateway sends back for a refund we never heard about). */
+    public static String refundEvent(String eventId, String type, String providerRefundId, long amountMinor, String reason, UUID receipt) {
+        String b = refundEvent(eventId, type, providerRefundId, amountMinor, reason);
+        return b.substring(0, b.length() - 1) + ",\"receipt\":\"" + receipt + "\"}";
     }
 
     public static String sign(byte[] secret, String body) {
@@ -87,7 +99,9 @@ public class FakePaymentGateway implements PaymentGatewayPort {
     public Refund refund(UUID tenantId, String gatewayPaymentRef, long amountMinor, String currency, UUID refundId) {
         refundCalledInTx = org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive();
         String refused = refuseRefunds;
-        if (refused != null) throw new IllegalStateException(refused);
+        if (refused != null) throw new PaymentGatewayPort.RefundRefused(refused);
+        ACCEPTED.putIfAbsent(refundId, tenantId);
+        if (acceptThenFail) throw new IllegalStateException("read timed out");
         return new Refund("rfnd_" + refundId.toString().replace("-", ""));
     }
 
@@ -95,6 +109,7 @@ public class FakePaymentGateway implements PaymentGatewayPort {
     public Event parse(byte[] body) {
         JsonNode n = JSON.readTree(body);
         return new Event(n.path("eventId").asString(), n.path("type").asString(), n.path("order").asString(null),
-                n.path("ref").asString(null), n.has("amount") ? n.path("amount").asLong() : null, n.path("reason").asString(null));
+                n.path("ref").asString(null), n.has("amount") ? n.path("amount").asLong() : null, n.path("reason").asString(null),
+                n.path("receipt").asString(null));
     }
 }

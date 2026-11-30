@@ -96,22 +96,35 @@ public class GatewayRefundService {
         return send(tenantId, p);
     }
 
-    /** Calls the gateway outside any transaction, then stores its answer. A refusal fails the row; the desk sees why. */
+    /**
+     * Calls the gateway outside any transaction (p.id() is the idempotency key / receipt), then stores its answer. Only a definite
+     * refusal fails the row; the desk sees why. Any other error may have come after the gateway accepted (FIN-021-D5), so the row stays
+     * processing: it still counts against the refundable room, which blocks a second refund of the same money.
+     * shortcut: an unconfirmed refund stays processing until the webhook names it by receipt; add a fetchRefund status check when a real adapter lands.
+     */
     private GatewayRefundDtos.Started send(UUID tenantId, Pending p) {
+        PaymentGatewayPort.Refund r;
         try {
-            PaymentGatewayPort.Refund r = p.gw().refund(tenantId, p.gatewayRef(), p.amountMinor(), p.currency(), p.id());
-            scope.run(tenantId, () -> repo.accepted(p.id(), r.providerRefundId()));
-            return new GatewayRefundDtos.Started(p.id(), "processing", null);
+            r = p.gw().refund(tenantId, p.gatewayRef(), p.amountMinor(), p.currency(), p.id());
+        } catch (PaymentGatewayPort.RefundRefused | UnsupportedOperationException e) {
+            return refused(tenantId, p, e);
         } catch (RuntimeException e) {
-            log.warn("gateway refund {} refused: {}", p.id(), e.getClass().getSimpleName()); // log-phi-ok: id and exception class
-            String reason = reason(e.getMessage());
-            scope.run(tenantId, () -> {
-                repo.complete(p.id(), "failed", reason, clock.now());
-                audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.gateway_refund_failed", "gateway_refund", p.id(),
-                        Map.of("status", "processing"), Map.of("status", "failed", "reason", reason));
-            });
-            return new GatewayRefundDtos.Started(p.id(), "failed", reason);
+            log.warn("gateway refund {} unconfirmed: {}", p.id(), e.getClass().getSimpleName()); // log-phi-ok: id and exception class
+            return new GatewayRefundDtos.Started(p.id(), "processing", null);
         }
+        scope.run(tenantId, () -> repo.accepted(p.id(), r.providerRefundId()));
+        return new GatewayRefundDtos.Started(p.id(), "processing", null);
+    }
+
+    private GatewayRefundDtos.Started refused(UUID tenantId, Pending p, RuntimeException e) {
+        log.warn("gateway refund {} refused: {}", p.id(), e.getClass().getSimpleName()); // log-phi-ok: id and exception class
+        String reason = reason(e.getMessage());
+        scope.run(tenantId, () -> {
+            if (repo.complete(p.id(), "failed", reason, clock.now()) == 0) return; // a webhook settled it first
+            audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.gateway_refund_failed", "gateway_refund", p.id(),
+                    Map.of("status", "processing"), Map.of("status", "failed", "reason", reason));
+        });
+        return new GatewayRefundDtos.Started(p.id(), "failed", reason);
     }
 
     // ---- cash (desk fallback) -----------------------------------------------------------------------------------------------
@@ -170,17 +183,18 @@ public class GatewayRefundService {
         UUID tenantId = tenantContext.current();
         // An unknown refund id may be a webhook that beat our own write of provider_refund_id: fail so the event is retried.
         GatewayRefundRepository.Refund r = (ev.gatewayRef() == null ? Optional.<GatewayRefundRepository.Refund>empty()
-                : repo.lockByProviderId(provider, ev.gatewayRef())).orElseThrow(() -> new IllegalStateException("unknown refund"));
+                : repo.lockByProviderId(provider, ev.gatewayRef())).or(() -> unconfirmed(provider, ev))
+                .orElseThrow(() -> new IllegalStateException("unknown refund"));
         if (!"processing".equals(r.status())) return;
         if ("refund.failed".equals(ev.type())) {
             String reason = reason(ev.reason());
-            repo.complete(r.id(), "failed", reason, clock.now());
+            if (repo.complete(r.id(), "failed", reason, clock.now()) == 0) return;
             audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.gateway_refund_failed", "gateway_refund", r.id(),
                     Map.of("status", "processing"), Map.of("status", "failed", "reason", reason));
             return;
         }
         if (!"refund.processed".equals(ev.type())) return;
-        repo.complete(r.id(), "processed", null, clock.now());
+        if (repo.complete(r.id(), "processed", null, clock.now()) == 0) return;
         Map<String, Object> data = new HashMap<>();
         data.put("gatewayRefundId", r.id());
         data.put("amountMinor", r.amountMinor());
@@ -197,7 +211,13 @@ public class GatewayRefundService {
                     Map.of("status", "processed", "gatewayRefundId", r.id(), "amountMinor", r.amountMinor(), "invoiceStatus", status));
         } else {
             var adv = repo.lockAdvance(r.advanceId()).orElseThrow();
-            repo.moveAdvance(adv.id(), "held", "refunded", null, clock.now());
+            if (repo.moveAdvance(adv.id(), "held", "refunded", null, clock.now()) == 0) {
+                // FIN-021-D1: the advance left 'held' some other way; record the gateway outcome only, no refund event or message
+                log.warn("deposit refund {} processed for advance {} in status {}", r.id(), adv.id(), adv.status()); // log-phi-ok: ids and status
+                audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.gateway_refund_processed", "gateway_refund", r.id(),
+                        Map.of("status", "processing"), Map.of("status", "processed", "advanceId", adv.id(), "advanceStatus", adv.status()));
+                return;
+            }
             data.put("source", "deposit");
             audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.deposit_refunded", "patient_advance", adv.id(),
                     Map.of("status", adv.status()), Map.of("status", "refunded", "gatewayRefundId", r.id(), "amountMinor", r.amountMinor()));
@@ -207,6 +227,21 @@ public class GatewayRefundService {
                     null, null, List.of(first), null, null, null, "deprefund-" + adv.id())); // blocked (no consent) is fine: the money still went back
         }
         events.publish(tenantId, DomainEventType.GATEWAY_REFUND_PROCESSED, r.id(), data);
+    }
+
+    /** FIN-021-D5: the send failed after the gateway accepted, so we never stored its refund id; the webhook's receipt is our id. */
+    @Transactional(propagation = Propagation.MANDATORY) // runs inside onRefundEvent's tx
+    private Optional<GatewayRefundRepository.Refund> unconfirmed(String provider, PaymentGatewayPort.Event ev) {
+        if (ev.refundRef() == null || ev.gatewayRef() == null) return Optional.empty();
+        UUID id;
+        try {
+            id = UUID.fromString(ev.refundRef());
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+        Optional<GatewayRefundRepository.Refund> r = repo.lockUnconfirmed(id, provider);
+        r.ifPresent(x -> repo.accepted(x.id(), ev.gatewayRef()));
+        return r;
     }
 
     // ---- deposit refund (timely cancel) -------------------------------------------------------------------------------------
@@ -249,7 +284,12 @@ public class GatewayRefundService {
     private long checkRoom(UUID tenantId, RefundRepository.RequestRow req, UUID paymentId, BigDecimal amount) {
         Long allocated = targets(req).get(paymentId);
         if (allocated == null) throw unknownPayment();
-        long minor = Money.of(amount, req.currency()).amountMinor();
+        long minor;
+        try {
+            minor = Money.of(amount, req.currency()).amountMinor();
+        } catch (ArithmeticException e) { // FIN-021-D3: too large for minor units is still just more than can go back
+            throw RefundService.exceeds();
+        }
         if (minor <= 0 || minor > allocated - repo.committedMinor(tenantId, req.id(), paymentId)) throw RefundService.exceeds();
         return minor;
     }

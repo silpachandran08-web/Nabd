@@ -155,6 +155,9 @@ final class FakeUpstreams {
                     if (stored == null) {
                         stored = "requested".equals(bookMode)
                                 ? "{\"appointmentId\":\"" + UUID.randomUUID() + "\",\"status\":\"REQUESTED\",\"slaDueAt\":\"" + java.time.Instant.now().plusSeconds(600) + "\"}"
+                                : "deposit".equals(bookMode) // FIN-021: Core's answer when the clinic asks for a deposit
+                                ? "{\"appointmentId\":\"" + UUID.randomUUID() + "\",\"status\":\"CONFIRMED\",\"deposit\":{\"intentId\":\"" + UUID.randomUUID()
+                                        + "\",\"url\":\"https://pay.example.test/i/abc123\",\"amountMinor\":50000,\"currency\":\"INR\"}}"
                                 : "{\"appointmentId\":\"" + UUID.randomUUID() + "\",\"status\":\"CONFIRMED\"}";
                         bookResults.put(key, stored);
                         if ("drop_once".equals(bookMode)) {

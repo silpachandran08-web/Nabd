@@ -11,4 +11,7 @@ public interface BookingDepositPort {
 
     /** Empty when deposits are off, the patient is not covered by the policy, no gateway is connected, or this booking's deposit is paid. */
     Optional<Offer> offer(UUID tenantId, UUID appointmentId, UUID patientId);
+
+    /** FIN-021-D2: a reschedule gave the booking a new id; its deposit and payment link follow. Runs in the caller's transaction; a repeat does nothing. */
+    void appointmentMoved(UUID tenantId, UUID fromAppointmentId, UUID toAppointmentId);
 }

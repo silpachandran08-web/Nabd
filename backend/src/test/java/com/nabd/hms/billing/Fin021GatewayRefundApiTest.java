@@ -256,4 +256,40 @@ class Fin021GatewayRefundApiTest extends S15BillingTestBase {
         assertThat(inTenantTx(other.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM gateway_refunds", Long.class))).isZero();
         assertThat(inTenantTx(f.e().tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM gateway_refunds", Long.class))).isEqualTo(1);
     }
+
+    // FIN-021-D5: the gateway accepts, then the call times out. The attempt stays processing (still counts), a retry cannot refund
+    // the same money again, and the webhook naming our receipt settles it: one gateway refund, one negative payment.
+    @Test
+    void aTimeoutAfterTheGatewayAcceptedRefundsOnceEvenWhenRetried() {
+        Fx f = paidByGateway();
+        String req = approved(f, f.paymentId(), 400);
+        UUID tenant = f.e().tenant().id();
+        ResponseEntity<Map> first;
+        FakePaymentGateway.acceptThenFail = true;
+        try {
+            first = toSource(f.manager(), req, f.paymentId(), 400);
+        } finally {
+            FakePaymentGateway.acceptThenFail = false;
+        }
+        assertThat(first.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        assertThat(first.getBody()).containsEntry("status", "processing");
+        Object id = first.getBody().get("gatewayRefundId");
+
+        ResponseEntity<Map> retry = toSource(f.manager(), req, f.paymentId(), 400);
+        assertThat(retry.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(retry.getBody().get("code")).isEqualTo("EXCEEDS_REFUNDABLE");
+        assertThat(count("SELECT count(*) FROM gateway_refunds WHERE tenant_id = ?", tenant)).isEqualTo(1);
+        assertThat(FakePaymentGateway.ACCEPTED.values().stream().filter(tenant::equals).count()).isEqualTo(1);
+
+        String body = FakePaymentGateway.refundEvent("rp" + UUID.randomUUID(), "refund.processed", providerId(id), 40000, null,
+                UUID.fromString(id.toString()));
+        assertThat(webhook(f.e(), f.secret(), body).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(su().queryForObject("SELECT status FROM gateway_refunds WHERE id = ?::uuid", String.class, id)).isEqualTo("processed");
+        assertThat(negatives(f)).isEqualTo(1);
+
+        webhook(f.e(), f.secret(), body); // redelivery
+        assertThat(toSource(f.manager(), req, f.paymentId(), 400).getBody().get("code")).isEqualTo("EXCEEDS_REFUNDABLE");
+        assertThat(negatives(f)).isEqualTo(1);
+        assertThat(FakePaymentGateway.ACCEPTED.values().stream().filter(tenant::equals).count()).isEqualTo(1);
+    }
 }
