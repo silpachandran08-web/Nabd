@@ -40,6 +40,10 @@ public class FakePaymentGateway implements PaymentGatewayPort {
     /** FIN-021: while set, refund() is refused outright with this message (the gateway said no before accepting the refund). */
     public static volatile String refuseRefunds;
 
+    /** FIN-021 QA: whether a DB transaction was open on the calling thread at the last refund() / createOrder() (null = not called yet). */
+    public static volatile Boolean refundCalledInTx;
+    public static volatile Boolean orderCalledInTx;
+
     /** FIN-021: the refund webhook body; gatewayRef ("ref") is the provider refund id. */
     public static String refundEvent(String eventId, String type, String providerRefundId, long amountMinor, String reason) {
         return "{\"eventId\":\"" + eventId + "\",\"type\":\"" + type + "\",\"ref\":\"" + providerRefundId + "\",\"amount\":" + amountMinor
@@ -68,6 +72,7 @@ public class FakePaymentGateway implements PaymentGatewayPort {
 
     @Override
     public Order createOrder(UUID tenantId, UUID intentId, long amountMinor, String currency, String kind, Instant expiresAt) {
+        orderCalledInTx = org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive();
         String id = "order_" + intentId.toString().replace("-", "");
         return "qr".equals(kind) ? new Order(id, null, "upi://pay?pa=clinic@bank&am=" + amountMinor + "&tr=" + id)
                 : new Order(id, "https://pay.example.test/" + id, null);
@@ -80,6 +85,7 @@ public class FakePaymentGateway implements PaymentGatewayPort {
 
     @Override
     public Refund refund(UUID tenantId, String gatewayPaymentRef, long amountMinor, String currency, UUID refundId) {
+        refundCalledInTx = org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive();
         String refused = refuseRefunds;
         if (refused != null) throw new IllegalStateException(refused);
         return new Refund("rfnd_" + refundId.toString().replace("-", ""));
