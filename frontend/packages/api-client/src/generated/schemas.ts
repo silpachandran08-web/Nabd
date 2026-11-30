@@ -605,10 +605,19 @@ export const PharmacyCapabilitiesResponseSchema = z.object({ features: z.array(z
 export const PharmacyItemIndexEntrySchema = z.object({ class: z.string().optional(), code: z.string().optional(), generic: z.string().optional(), gtin: z.string().optional(), id: z.string().optional(), isRx: z.boolean().optional(), name: z.string().optional(), onHand: z.number().int().optional(), price: z.number().optional() });
 export const PharmacyItemResponseSchema = z.object({ active: z.boolean().optional(), code: z.string().optional(), coldChain: z.boolean().optional(), drugId: z.string().optional(), genericName: z.string().optional(), gtin: z.string().optional(), hsnCode: z.string().optional(), id: z.string().optional(), inHouse: z.boolean().optional(), isRx: z.boolean().optional(), mrp: z.number().optional(), name: z.string().optional(), packSize: z.number().int().optional(), price: z.number().optional(), priceInclusiveOfTax: z.boolean().optional(), register: z.string().optional(), reorderLevel: z.number().int().optional(), returnable: z.boolean().optional(), scheduleClass: z.string().optional(), stockQty: z.number().int().optional(), taxRatePercent: z.number().optional(), unit: z.string().optional(), zeroRated: z.boolean().optional() });
 export const PharmacyItemStatusRequestSchema = z.object({ active: z.boolean(), reason: z.string().min(0).max(500).optional() });
+export const PharmacyItemSupplierRequestSchema = z.object({ leadTimeDays: z.number().int().gte(0).lte(90).optional(), supplierId: z.string().optional(), supplierPackSize: z.number().int().gte(1).lte(100000).optional() });
 export const PharmacyItemWriteRequestSchema = z.object({ coldChain: z.boolean().optional(), drugMasterId: z.string().min(0).max(80).optional(), genericName: z.string().min(0).max(200).optional(), gtin: z.string().optional(), hsnCode: z.string().optional(), inHouse: z.boolean().optional(), isRx: z.boolean().optional(), mrp: z.number().gte(0).optional(), name: z.string().min(1), packSize: z.number().int().gt(0).optional(), price: z.number().gte(0), priceInclusiveOfTax: z.boolean().optional(), reorderLevel: z.number().int().gte(0).optional(), returnable: z.boolean().optional(), scheduleClass: z.string().min(0).max(40).optional(), stockQty: z.number().int().gte(0).optional(), taxRatePercent: z.number().gte(0).optional(), unit: z.string().min(0).max(40).optional(), zeroRated: z.boolean().optional() });
+export const PharmacyPurchaseOrderLineSchema = z.object({ itemId: z.string().optional(), itemName: z.string().optional(), qty: z.number().int().optional(), suggestedQty: z.number().int().optional() });
+export const PharmacyPurchaseOrderSchema = z.object({ createdAt: z.string().optional(), createdBy: z.string().optional(), drugLicence: z.string().optional(), gstin: z.string().optional(), id: z.string().optional(), lines: z.array(PharmacyPurchaseOrderLineSchema).optional(), paymentTermsDays: z.number().int().optional(), status: z.string().optional(), supplierId: z.string().optional(), supplierName: z.string().optional(), vatNo: z.string().optional() });
+export const PharmacyPurchaseOrderLineRequestSchema = z.object({ itemId: z.string(), qty: z.number().int().gte(1).lte(1000000), suggestedQty: z.number().int().gte(0).optional(), supplierId: z.string() });
+export const PharmacyPurchaseOrdersSchema = z.object({ orders: z.array(PharmacyPurchaseOrderSchema).optional() });
+export const PharmacyPurchaseOrdersRequestSchema = z.object({ lines: z.array(PharmacyPurchaseOrderLineRequestSchema) });
 export const PharmacyRegisterCorrectionRequestSchema = z.object({ correctsEntryId: z.string().optional(), field: z.string().min(0).max(30), newValue: z.string().min(0).max(500), reason: z.string().min(0).max(500) });
 export const PharmacyRegisterEntrySchema = z.object({ batchId: z.string().optional(), batchNo: z.string().optional(), correctionField: z.string().optional(), correctionReason: z.string().optional(), correctsEntryId: z.string().optional(), correctsSeq: z.number().int().optional(), entryDate: z.string().optional(), entryKind: z.string().optional(), id: z.string().optional(), itemId: z.string().optional(), itemName: z.string().optional(), patientAddress: z.string().optional(), patientName: z.string().optional(), prescriberName: z.string().optional(), prescriberRegNo: z.string().optional(), qty: z.number().int().optional(), recordedAt: z.string().optional(), recordedBy: z.string().optional(), registerType: z.string().optional(), retainUntil: z.string().optional(), runningBalance: z.number().int().optional(), rxRef: z.string().optional(), seq: z.number().int().optional() });
 export const PharmacyRegisterPageSchema = z.object({ entries: z.array(PharmacyRegisterEntrySchema).optional(), nextCursor: z.string().optional() });
+export const PharmacyReorderLineSchema = z.object({ itemId: z.string().optional(), itemName: z.string().optional(), leadTimeDays: z.number().int().optional(), onHand: z.number().int().optional(), onOrder: z.number().int().optional(), packSize: z.number().int().optional(), reorderLevel: z.number().int().optional(), suggestedQty: z.number().int().optional(), velocity: z.number().optional() });
+export const PharmacyReorderGroupSchema = z.object({ lines: z.array(PharmacyReorderLineSchema).optional(), supplierId: z.string().optional(), supplierName: z.string().optional() });
+export const PharmacyReorderSuggestionsSchema = z.object({ groups: z.array(PharmacyReorderGroupSchema).optional() });
 export const PharmacyReturnLineSchema = z.object({ condition: z.string(), invoiceLineId: z.string(), qty: z.number().int().gte(1).lte(100000).optional() });
 export const PharmacyReturnRequestSchema = z.object({ invoiceId: z.string(), lines: z.array(PharmacyReturnLineSchema), note: z.string().min(0).max(500).optional(), refundMethod: z.string().optional() });
 export const RefundTargetSchema = z.object({ amount: z.number().gte(0.01), paymentId: z.string() });
@@ -619,6 +628,8 @@ export const PharmacySettingsWriteRequestSchema = z.object({ alertRecipientStaff
 export const PharmacySetupResponseSchema = z.object({ invoicingBlocked: z.boolean().optional(), missingLicenceKeys: z.array(z.string()).optional(), pharmacistInChargeSet: z.boolean().optional(), pharmacistRegistrationSet: z.boolean().optional(), pharmacyEdition: z.boolean().optional(), printerTestedAt: z.string().optional(), region: z.string().optional(), requiredLicenceKeys: z.array(z.string()).optional(), stockedItems: z.number().int().optional() });
 export const PharmacyStockAdjustmentRequestSchema = z.object({ delta: z.number().int().gte(-1000000).lte(1000000).optional(), reason: z.string().min(0).max(500).optional(), reasonCode: z.string().optional(), setTo: z.number().int().gte(0).lte(10000000).optional() });
 export const PharmacyStockMovementResponseSchema = z.object({ actorId: z.string().optional(), actorName: z.string().optional(), delta: z.number().int().optional(), id: z.string().optional(), kind: z.string().optional(), occurredAt: z.string().optional(), qtyAfter: z.number().int().optional(), qtyBefore: z.number().int().optional(), reason: z.string().optional() });
+export const PharmacySupplierSchema = z.object({ active: z.boolean().optional(), drugLicence: z.string().optional(), gstin: z.string().optional(), id: z.string().optional(), leadTimeDays: z.number().int().optional(), name: z.string().optional(), paymentTermsDays: z.number().int().optional(), vatNo: z.string().optional() });
+export const PharmacySupplierRequestSchema = z.object({ drugLicence: z.string().min(0).max(60).optional(), gstin: z.string().min(0).max(20).optional(), leadTimeDays: z.number().int().gte(0).lte(90).optional(), name: z.string().min(0).max(200), paymentTermsDays: z.number().int().gte(0).lte(365).optional(), vatNo: z.string().min(0).max(20).optional() });
 export const PharmacyWorklistLineSchema = z.object({ drug: z.string().optional(), inStock: z.boolean().optional(), prescriptionItemId: z.string().optional(), qtyDispensed: z.number().optional(), qtyPrescribed: z.number().optional() });
 export const PharmacyWorklistEntrySchema = z.object({ claimedBy: z.string().optional(), claimedByName: z.string().optional(), doctorName: z.string().optional(), id: z.string().optional(), lines: z.array(PharmacyWorklistLineSchema).optional(), patientName: z.string().optional(), prescriptionId: z.string().optional(), queueEntryId: z.string().optional(), signedAt: z.string().optional(), status: z.string().optional(), token: z.number().int().optional(), validUntil: z.string().optional() });
 export const PharmacyWorklistPageSchema = z.object({ items: z.array(PharmacyWorklistEntrySchema).optional(), nextCursor: z.string().optional() });
@@ -1311,6 +1322,7 @@ export const operationSchemas = {
   PharmacyController_setStatus: { body: PharmacyItemStatusRequestSchema, response: PharmacyItemResponseSchema },
   PharmacyController_adjustStock: { body: PharmacyStockAdjustmentRequestSchema, response: PharmacyItemResponseSchema },
   PharmacyController_stockMovements: { response: z.array(PharmacyStockMovementResponseSchema) },
+  PurchaseController_setItemSupplier: { body: PharmacyItemSupplierRequestSchema },
   PaperRxController_create: { body: PaperRxCreateRequestSchema, response: PaperRxSchema },
   PaperRxController_prescribers: { response: z.array(PaperRxPrescriberSchema) },
   PaperRxController_initUpload: { body: PaperRxUploadRequestSchema, response: PaperRxUploadSlotSchema },
@@ -1318,11 +1330,14 @@ export const operationSchemas = {
   PaperRxController_completeUpload: { response: PaperRxUploadStatusSchema },
   PaperRxController_photoUrl: { response: PaperRxPhotoUrlSchema },
   PharmacyController_picks: { body: FefoPickRequestSchema, response: FefoPickResponseSchema },
+  PurchaseController_createOrders: { body: PharmacyPurchaseOrdersRequestSchema, response: PharmacyPurchaseOrdersSchema },
+  PurchaseController_order: { response: PharmacyPurchaseOrderSchema },
   QuarantineController_bin: { response: QuarantineBinSchema },
   GoodsReceiptController_post: { body: GoodsReceiptRequestSchema, response: GoodsReceiptResponseSchema },
   ControlledRegisterController_list: { response: PharmacyRegisterPageSchema },
   ControlledRegisterController_correct: { body: PharmacyRegisterCorrectionRequestSchema, response: PharmacyRegisterEntrySchema },
   ControlledRegisterController_export: { response: z.string() },
+  PurchaseController_suggestions: { response: PharmacyReorderSuggestionsSchema },
   StockAlertController_expiryReport: { response: ExpiryReportSchema },
   QuarantineController_valuation: { response: StockValuationSchema },
   PharmacyReturnController_create: { body: PharmacyReturnRequestSchema, response: PharmacyReturnResponseSchema },
@@ -1344,6 +1359,8 @@ export const operationSchemas = {
   StockTakeController_post: { body: StockTakePostRequestSchema, response: StockTakePostedSchema },
   QuarantineController_supplierReturn: { body: SupplierReturnRequestSchema, response: SupplierReturnSchema },
   QuarantineController_supplierReturn_1: { response: SupplierReturnSchema },
+  PurchaseController_suppliers: { response: z.array(PharmacySupplierSchema) },
+  PurchaseController_createSupplier: { body: PharmacySupplierRequestSchema, response: PharmacySupplierSchema },
   PharmacyWorklistController_list: { response: PharmacyWorklistPageSchema },
   PharmacyWorklistController_claim: { response: PharmacyWorklistEntrySchema },
   QuarantineController_writeOff: { body: StockWriteOffRequestSchema, response: StockWriteOffSchema },

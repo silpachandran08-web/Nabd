@@ -1998,6 +1998,48 @@ schemas:
       cold_chain: operational
       reorder_level: operational
       gtin: operational
+      preferred_supplier_id: operational
+      supplier_pack_size: operational
+      lead_time_days: operational
+    pharmacy_item_daily_sales:
+      tenant_id: operational
+      day: operational
+      item_id: operational
+      qty_out: operational
+      updated_at: operational
+    suppliers:
+      id: operational
+      tenant_id: operational
+      name: operational
+      gstin: operational
+      vat_no: operational
+      drug_licence: operational
+      payment_terms_days: operational
+      lead_time_days: operational
+      active: operational
+      created_at: operational
+      updated_at: operational
+    purchase_orders:
+      id: operational
+      tenant_id: operational
+      supplier_id: operational
+      supplier_name: operational
+      gstin: operational
+      vat_no: operational
+      drug_licence: operational
+      payment_terms_days: operational
+      status: operational
+      line_count: operational
+      created_by: operational
+      created_at: operational
+    purchase_order_lines:
+      id: operational
+      tenant_id: operational
+      po_id: operational
+      line_order: operational
+      item_id: operational
+      qty: operational
+      suggested_qty: operational
     pharmacy_schedule_rules:
       market: operational
       schedule_class: operational
