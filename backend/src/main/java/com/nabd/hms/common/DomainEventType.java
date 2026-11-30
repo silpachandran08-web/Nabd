@@ -122,7 +122,9 @@ public enum DomainEventType {
     /** PLT-048: an erasure finished and every module reported done. Ids and the kinds of data kept (no patient data). */
     PATIENT_ERASURE_COMPLETED("patient.erasure.completed.v1", "core/patient"),
     /** IDC-028: a clinical row's sensitivity labels changed (on write, by the author's mark or by the backfill). Ids and category codes only. */
-    CLINICAL_RECORD_SENSITIVITY_CHANGED("clinical.record.sensitivity_changed.v1", "core/clinical");
+    CLINICAL_RECORD_SENSITIVITY_CHANGED("clinical.record.sensitivity_changed.v1", "core/clinical"),
+    /** CLN-011: clinic or doctor clinical defaults changed (field names only, no clinical content). */
+    CLINICAL_SETTINGS_CHANGED("clinical.settings.changed.v1", "core/clinical");
 
     private final String type;
     private final String source;

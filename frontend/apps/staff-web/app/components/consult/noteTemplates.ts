@@ -2,10 +2,9 @@
 // Nothing here is clinical content: templates hold only what the signed-in doctor typed and saved.
 import type { NoteFields } from "./draftStore";
 
-export type NoteTemplate = {
-  id: string; name: string; subjective: string; objective: string; assessment: string; plan: string;
-  tags: string[]; favourite: boolean; createdAt: string; updatedAt: string;
-};
+// The type lives in lib so the templates feature can read it without importing from consult (FEF-013 boundary).
+import type { NoteTemplate } from "../../lib/smartPhrases";
+export type { NoteTemplate };
 
 export const SECTION_KEYS = ["subjective", "objective", "assessment", "plan"] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];

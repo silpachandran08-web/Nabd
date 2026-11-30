@@ -5249,26 +5249,31 @@ paths:
   /clinical/note-templates:
     get:
       tags: [Clinical]
-      summary: The calling doctor's own note templates (favourites first, then by name). Other doctors' templates are never returned. Nothing is pre-loaded - the list is empty until the doctor saves one.
+      summary: The calling doctor's own note templates, then the clinic's shared ones (CLN-011; favourites first, then by name, within each scope). Other doctors' personal templates are never returned. Nothing is pre-loaded - the list is empty until someone saves one. Stays a plain array for existing clients.
       x-required-permission: clinical:view
+      parameters:
+        - { name: scope, in: query, required: false, schema: { type: string, enum: [personal, clinic] } }
+        - { name: specialty, in: query, required: false, schema: { type: string, pattern: "^[a-z0-9_-]{2,40}$" } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/NoteTemplate" } } } } }
     post:
       tags: [Clinical]
-      summary: Save a note template owned by the caller. Name 1-80 chars; each section at most 4000 chars (refused, never truncated); up to 10 doctor-defined tags of at most 30 chars (trimmed, case-insensitive duplicates dropped). At most 100 templates per doctor (409 note-template-limit).
+      summary: Save a note template. scope personal (default) is owned by the caller; scope clinic (CLN-011) is shared with every doctor and needs clinical:approve as well (403 APPROVE_REQUIRED). Name 1-80 chars; each section at most 4000 chars (refused, never truncated); up to 10 doctor-defined tags of at most 30 chars (trimmed, case-insensitive duplicates dropped). At most 100 personal templates per doctor and 300 clinic templates (409 note-template-limit). Audited. Idempotency-Key required.
       x-required-permission: clinical:edit
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/NoteTemplateCreate" } } }
       responses:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/NoteTemplate" } } } }
         "400": { description: "Bad request. 400 invalid-note-template (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "403": { description: "Forbidden (problem+json). APPROVE_REQUIRED: a clinic template or phrase needs clinical:approve", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "409": { description: "Conflict. 409 note-template-limit (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   /clinical/note-templates/{id}:
     patch:
       tags: [Clinical]
-      summary: Change one of the caller's templates. A field that is absent or null is left unchanged (send "" or [] to clear). Used to rename, edit text, edit tags and to mark or unmark a favourite. 404 for another doctor's template.
+      summary: Change one of the caller's templates, or a clinic template (needs clinical:approve, else 403 APPROVE_REQUIRED). A field that is absent or null is left unchanged (send "" or [] to clear); scope never changes. Used to rename, edit text, edit tags and to mark or unmark a favourite. 404 for another doctor's template. Audited with before and after.
       x-required-permission: clinical:edit
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       requestBody:
@@ -5277,15 +5282,76 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/NoteTemplate" } } } }
         "400": { description: "Bad request. 400 invalid-note-template (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "403": { description: "Forbidden (problem+json). APPROVE_REQUIRED: a clinic template or phrase needs clinical:approve", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
     delete:
       tags: [Clinical]
-      summary: Delete one of the caller's templates (notes already written from it are unaffected). 404 for another doctor's template.
+      summary: Delete one of the caller's templates, or a clinic template (needs clinical:approve, else 403 APPROVE_REQUIRED) (notes already written from it are unaffected). 404 for another doctor's template. Audited.
       x-required-permission: clinical:edit
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       responses:
         "204": { description: Deleted }
+        "403": { description: "Forbidden (problem+json). APPROVE_REQUIRED: a clinic template or phrase needs clinical:approve", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
+
+  /clinical/smart-phrases:
+    get:
+      tags: [Clinical]
+      summary: CLN-011 smart phrases visible to the caller - their own personal phrases first, then the clinic's, by code within each. A personal phrase overrides the clinic phrase with the same code when expanded.
+      x-required-permission: clinical:view
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: "#/components/schemas/SmartPhrase" } } } } } } }
+
+  /clinical/smart-phrases/{code}:
+    put:
+      tags: [Clinical]
+      summary: CLN-011 create or replace a smart phrase (upsert, so a retry is harmless). scope personal (default) belongs to the caller; scope clinic is shared and needs clinical:approve (403 APPROVE_REQUIRED). 422 CODE_INVALID unless the code is a dot then 2-12 lower-case letters or digits. At most 300 phrases per owner (409 smart-phrase-limit). Audited with before and after when the text changes.
+      x-required-permission: clinical:edit
+      parameters: [{ name: code, in: path, required: true, schema: { type: string, pattern: "^\\.[a-z0-9]{2,12}$" } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SmartPhrasePut" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SmartPhrase" } } } }
+        "400": { description: "Bad request. 400 invalid-smart-phrase or invalid-note-template (bad scope) (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "403": { description: "Forbidden (problem+json). APPROVE_REQUIRED: a clinic template or phrase needs clinical:approve", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: "Conflict. 409 smart-phrase-limit (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "Unprocessable. 422 CODE_INVALID (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
+  /clinical/settings:
+    get:
+      tags: [Clinical]
+      summary: CLN-011 effective clinical settings, resolved per field doctor > clinic > Nabd default, with the level each value came from. level=clinic returns the clinic view (clinic over Nabd) for the owner's defaults card.
+      x-required-permission: clinical:view | setup:edit
+      parameters: [{ name: level, in: query, required: false, schema: { type: string, enum: [clinic] } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalSettings" } } } }
+
+  /clinical/settings/clinic:
+    patch:
+      tags: [Clinical]
+      summary: CLN-011 the owner sets clinic clinical defaults (non-clinical only). Partial - absent fields are unchanged; a field sent as null clears the clinic value (falls back to the Nabd default). The spec named clinic_setup:edit; the clinic setup permission in the RBAC matrix is setup:edit. A change is audited (before/after) and publishes clinical.settings.changed.v1; a PATCH that changes nothing does neither. Optional Idempotency-Key.
+      x-required-permission: setup:edit
+      parameters: [{ name: Idempotency-Key, in: header, required: false, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalSettingsPatch" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalSettings" } } } }
+        "400": { description: "Bad request. 400 invalid-clinical-settings (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
+  /clinical/settings/me:
+    patch:
+      tags: [Clinical]
+      summary: CLN-011 the calling doctor's own overrides, same shape and rules as the clinic level; null clears an override (falls back to the clinic default). Audited and evented like the clinic level. Optional Idempotency-Key.
+      x-required-permission: clinical:edit
+      parameters: [{ name: Idempotency-Key, in: header, required: false, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalSettingsPatch" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalSettings" } } } }
+        "400": { description: "Bad request. 400 invalid-clinical-settings (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   /files/uploads:
     post:
@@ -7447,6 +7513,9 @@ components:
         favourite: { type: boolean }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+        scope: { type: string, enum: [personal, clinic] }
+        specialtyCode: { type: [string, "null"] }
+        sections: { type: object, additionalProperties: { type: string }, description: "CLN-011 extra named sections beyond SOAP (specialty templates)" }
     NoteTemplateCreate:
       type: object
       required: [name]
@@ -7458,6 +7527,9 @@ components:
         plan: { type: [string, "null"], maxLength: 4000 }
         tags: { type: [array, "null"], maxItems: 10, items: { type: string, maxLength: 30 } }
         favourite: { type: [boolean, "null"] }
+        scope: { type: [string, "null"], enum: [personal, clinic, null] }
+        specialtyCode: { type: [string, "null"], pattern: "^[a-z0-9_-]{2,40}$" }
+        sections: { type: [object, "null"], maxProperties: 12, additionalProperties: { type: string, maxLength: 4000 } }
     NoteTemplateUpdate:
       type: object
       properties:
@@ -7468,6 +7540,51 @@ components:
         plan: { type: [string, "null"], maxLength: 4000 }
         tags: { type: [array, "null"], maxItems: 10, items: { type: string, maxLength: 30 } }
         favourite: { type: [boolean, "null"] }
+        specialtyCode: { type: [string, "null"], pattern: "^[a-z0-9_-]{2,40}$" }
+        sections: { type: [object, "null"], maxProperties: 12, additionalProperties: { type: string, maxLength: 4000 } }
+    SmartPhrase:
+      type: object
+      required: [code, text, scope]
+      properties:
+        code: { type: string, pattern: "^\\.[a-z0-9]{2,12}$" }
+        text: { type: string, maxLength: 2000 }
+        scope: { type: string, enum: [personal, clinic] }
+    SmartPhrasePut:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 2000 }
+        scope: { type: [string, "null"], enum: [personal, clinic, null] }
+    ClinicalSettings:
+      type: object
+      required: [consultMinutes, noteSections, rxPrint, defaultFollowUpDays, source]
+      properties:
+        consultMinutes: { type: integer, minimum: 5, maximum: 120 }
+        noteSections: { type: array, items: { type: string, enum: [subjective, objective, assessment, plan] } }
+        rxPrint:
+          type: object
+          required: [genericFirst, language]
+          properties:
+            genericFirst: { type: boolean }
+            language: { type: string, enum: [en, ar, hi, kn, te] }
+        defaultFollowUpDays: { type: integer, minimum: 0, maximum: 365 }
+        source:
+          type: object
+          description: Level each value came from, keyed consultMinutes, noteSections, rxPrint.genericFirst, rxPrint.language, defaultFollowUpDays.
+          additionalProperties: { type: string, enum: [doctor, clinic, nabd] }
+    ClinicalSettingsPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        consultMinutes: { type: [integer, "null"], minimum: 5, maximum: 120 }
+        noteSections: { type: [array, "null"], minItems: 1, items: { type: string, enum: [subjective, objective, assessment, plan] } }
+        rxPrint:
+          type: [object, "null"]
+          additionalProperties: false
+          properties:
+            genericFirst: { type: [boolean, "null"] }
+            language: { type: [string, "null"], enum: [en, ar, hi, kn, te, null] }
+        defaultFollowUpDays: { type: [integer, "null"], minimum: 0, maximum: 365 }
     ClinicalDocumentUpdate:
       type: object
       properties:
