@@ -71,6 +71,8 @@ owner,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:v
 owner,GET /v1/clinical/rx-sets,clinical:view,allow
 owner,GET /v1/clinical/rx-validity-rules,clinical:view,allow
 owner,GET /v1/clinical/safety-dictionary,clinical:view,allow
+owner,GET /v1/clinical/settings,clinical:view|setup:edit,allow
+owner,GET /v1/clinical/smart-phrases,clinical:view,allow
 owner,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,allow
 owner,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,allow
 owner,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,allow
@@ -282,6 +284,8 @@ owner,PATCH /v1/clinical/note-templates/{id},clinical:edit,deny-403
 owner,PATCH /v1/clinical/notes/{queueEntryId},clinical:edit,deny-403
 owner,PATCH /v1/clinical/prescriptions/{queueEntryId},clinical:edit,deny-403
 owner,PATCH /v1/clinical/rx-sets/{setId},clinical:edit,deny-403
+owner,PATCH /v1/clinical/settings/clinic,setup:edit,allow
+owner,PATCH /v1/clinical/settings/me,clinical:edit,deny-403
 owner,PATCH /v1/clinical/vitals/{queueEntryId},clinical:create|clinical:edit,deny-403
 owner,PATCH /v1/departments/{id},departments:edit,allow
 owner,PATCH /v1/doctors/{id}/delay/{delayId},queue:edit,allow
@@ -514,6 +518,7 @@ owner,PUT /v1/booking-policy/draft,setup:edit,allow
 owner,PUT /v1/clinic/settings/day-start,setup:edit,allow
 owner,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 owner,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
+owner,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
 owner,PUT /v1/doctors/{id}/queue-settings,setup:edit,allow
 owner,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,allow
 owner,PUT /v1/facility/checkin-config,setup:edit,allow
@@ -609,6 +614,8 @@ owner_doctor,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,cli
 owner_doctor,GET /v1/clinical/rx-sets,clinical:view,allow
 owner_doctor,GET /v1/clinical/rx-validity-rules,clinical:view,allow
 owner_doctor,GET /v1/clinical/safety-dictionary,clinical:view,allow
+owner_doctor,GET /v1/clinical/settings,clinical:view|setup:edit,allow
+owner_doctor,GET /v1/clinical/smart-phrases,clinical:view,allow
 owner_doctor,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,allow
 owner_doctor,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,allow
 owner_doctor,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,allow
@@ -820,6 +827,8 @@ owner_doctor,PATCH /v1/clinical/note-templates/{id},clinical:edit,allow
 owner_doctor,PATCH /v1/clinical/notes/{queueEntryId},clinical:edit,allow
 owner_doctor,PATCH /v1/clinical/prescriptions/{queueEntryId},clinical:edit,allow
 owner_doctor,PATCH /v1/clinical/rx-sets/{setId},clinical:edit,allow
+owner_doctor,PATCH /v1/clinical/settings/clinic,setup:edit,allow
+owner_doctor,PATCH /v1/clinical/settings/me,clinical:edit,allow
 owner_doctor,PATCH /v1/clinical/vitals/{queueEntryId},clinical:create|clinical:edit,allow
 owner_doctor,PATCH /v1/departments/{id},departments:edit,allow
 owner_doctor,PATCH /v1/doctors/{id}/delay/{delayId},queue:edit,allow
@@ -1052,6 +1061,7 @@ owner_doctor,PUT /v1/booking-policy/draft,setup:edit,allow
 owner_doctor,PUT /v1/clinic/settings/day-start,setup:edit,allow
 owner_doctor,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 owner_doctor,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
+owner_doctor,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/queue-settings,setup:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,allow
 owner_doctor,PUT /v1/facility/checkin-config,setup:edit,allow
@@ -1147,6 +1157,8 @@ doctor,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:
 doctor,GET /v1/clinical/rx-sets,clinical:view,allow
 doctor,GET /v1/clinical/rx-validity-rules,clinical:view,allow
 doctor,GET /v1/clinical/safety-dictionary,clinical:view,allow
+doctor,GET /v1/clinical/settings,clinical:view|setup:edit,allow
+doctor,GET /v1/clinical/smart-phrases,clinical:view,allow
 doctor,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,allow
 doctor,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,allow
 doctor,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,allow
@@ -1358,6 +1370,8 @@ doctor,PATCH /v1/clinical/note-templates/{id},clinical:edit,allow
 doctor,PATCH /v1/clinical/notes/{queueEntryId},clinical:edit,allow
 doctor,PATCH /v1/clinical/prescriptions/{queueEntryId},clinical:edit,allow
 doctor,PATCH /v1/clinical/rx-sets/{setId},clinical:edit,allow
+doctor,PATCH /v1/clinical/settings/clinic,setup:edit,deny-403
+doctor,PATCH /v1/clinical/settings/me,clinical:edit,allow
 doctor,PATCH /v1/clinical/vitals/{queueEntryId},clinical:create|clinical:edit,allow
 doctor,PATCH /v1/departments/{id},departments:edit,deny-403
 doctor,PATCH /v1/doctors/{id}/delay/{delayId},queue:edit,allow
@@ -1590,6 +1604,7 @@ doctor,PUT /v1/booking-policy/draft,setup:edit,deny-403
 doctor,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 doctor,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 doctor,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
+doctor,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
 doctor,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 doctor,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
 doctor,PUT /v1/facility/checkin-config,setup:edit,deny-403
@@ -1685,6 +1700,8 @@ nurse,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:v
 nurse,GET /v1/clinical/rx-sets,clinical:view,allow
 nurse,GET /v1/clinical/rx-validity-rules,clinical:view,allow
 nurse,GET /v1/clinical/safety-dictionary,clinical:view,allow
+nurse,GET /v1/clinical/settings,clinical:view|setup:edit,allow
+nurse,GET /v1/clinical/smart-phrases,clinical:view,allow
 nurse,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,allow
 nurse,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,allow
 nurse,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,allow
@@ -1896,6 +1913,8 @@ nurse,PATCH /v1/clinical/note-templates/{id},clinical:edit,allow
 nurse,PATCH /v1/clinical/notes/{queueEntryId},clinical:edit,allow
 nurse,PATCH /v1/clinical/prescriptions/{queueEntryId},clinical:edit,allow
 nurse,PATCH /v1/clinical/rx-sets/{setId},clinical:edit,allow
+nurse,PATCH /v1/clinical/settings/clinic,setup:edit,deny-403
+nurse,PATCH /v1/clinical/settings/me,clinical:edit,allow
 nurse,PATCH /v1/clinical/vitals/{queueEntryId},clinical:create|clinical:edit,allow
 nurse,PATCH /v1/departments/{id},departments:edit,deny-403
 nurse,PATCH /v1/doctors/{id}/delay/{delayId},queue:edit,allow
@@ -2128,6 +2147,7 @@ nurse,PUT /v1/booking-policy/draft,setup:edit,deny-403
 nurse,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 nurse,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 nurse,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
+nurse,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
 nurse,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 nurse,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
 nurse,PUT /v1/facility/checkin-config,setup:edit,deny-403
@@ -2223,6 +2243,8 @@ receptionist,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,cli
 receptionist,GET /v1/clinical/rx-sets,clinical:view,deny-403
 receptionist,GET /v1/clinical/rx-validity-rules,clinical:view,deny-403
 receptionist,GET /v1/clinical/safety-dictionary,clinical:view,deny-403
+receptionist,GET /v1/clinical/settings,clinical:view|setup:edit,deny-403
+receptionist,GET /v1/clinical/smart-phrases,clinical:view,deny-403
 receptionist,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-403
 receptionist,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-403
 receptionist,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-403
@@ -2434,6 +2456,8 @@ receptionist,PATCH /v1/clinical/note-templates/{id},clinical:edit,deny-403
 receptionist,PATCH /v1/clinical/notes/{queueEntryId},clinical:edit,deny-403
 receptionist,PATCH /v1/clinical/prescriptions/{queueEntryId},clinical:edit,deny-403
 receptionist,PATCH /v1/clinical/rx-sets/{setId},clinical:edit,deny-403
+receptionist,PATCH /v1/clinical/settings/clinic,setup:edit,deny-403
+receptionist,PATCH /v1/clinical/settings/me,clinical:edit,deny-403
 receptionist,PATCH /v1/clinical/vitals/{queueEntryId},clinical:create|clinical:edit,deny-403
 receptionist,PATCH /v1/departments/{id},departments:edit,deny-403
 receptionist,PATCH /v1/doctors/{id}/delay/{delayId},queue:edit,allow
@@ -2666,6 +2690,7 @@ receptionist,PUT /v1/booking-policy/draft,setup:edit,deny-403
 receptionist,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 receptionist,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 receptionist,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
+receptionist,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
 receptionist,PUT /v1/facility/checkin-config,setup:edit,deny-403
@@ -2761,6 +2786,8 @@ frontdesk_vitals,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority
 frontdesk_vitals,GET /v1/clinical/rx-sets,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/rx-validity-rules,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/safety-dictionary,clinical:view,allow
+frontdesk_vitals,GET /v1/clinical/settings,clinical:view|setup:edit,allow
+frontdesk_vitals,GET /v1/clinical/smart-phrases,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,allow
@@ -2972,6 +2999,8 @@ frontdesk_vitals,PATCH /v1/clinical/note-templates/{id},clinical:edit,deny-403
 frontdesk_vitals,PATCH /v1/clinical/notes/{queueEntryId},clinical:edit,deny-403
 frontdesk_vitals,PATCH /v1/clinical/prescriptions/{queueEntryId},clinical:edit,deny-403
 frontdesk_vitals,PATCH /v1/clinical/rx-sets/{setId},clinical:edit,deny-403
+frontdesk_vitals,PATCH /v1/clinical/settings/clinic,setup:edit,deny-403
+frontdesk_vitals,PATCH /v1/clinical/settings/me,clinical:edit,deny-403
 frontdesk_vitals,PATCH /v1/clinical/vitals/{queueEntryId},clinical:create|clinical:edit,allow
 frontdesk_vitals,PATCH /v1/departments/{id},departments:edit,deny-403
 frontdesk_vitals,PATCH /v1/doctors/{id}/delay/{delayId},queue:edit,allow
@@ -3204,6 +3233,7 @@ frontdesk_vitals,PUT /v1/booking-policy/draft,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
+frontdesk_vitals,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
 frontdesk_vitals,PUT /v1/facility/checkin-config,setup:edit,deny-403
@@ -3299,6 +3329,8 @@ lab_technician,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,c
 lab_technician,GET /v1/clinical/rx-sets,clinical:view,deny-403
 lab_technician,GET /v1/clinical/rx-validity-rules,clinical:view,deny-403
 lab_technician,GET /v1/clinical/safety-dictionary,clinical:view,deny-403
+lab_technician,GET /v1/clinical/settings,clinical:view|setup:edit,deny-403
+lab_technician,GET /v1/clinical/smart-phrases,clinical:view,deny-403
 lab_technician,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-403
 lab_technician,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-403
 lab_technician,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-403
@@ -3510,6 +3542,8 @@ lab_technician,PATCH /v1/clinical/note-templates/{id},clinical:edit,deny-403
 lab_technician,PATCH /v1/clinical/notes/{queueEntryId},clinical:edit,deny-403
 lab_technician,PATCH /v1/clinical/prescriptions/{queueEntryId},clinical:edit,deny-403
 lab_technician,PATCH /v1/clinical/rx-sets/{setId},clinical:edit,deny-403
+lab_technician,PATCH /v1/clinical/settings/clinic,setup:edit,deny-403
+lab_technician,PATCH /v1/clinical/settings/me,clinical:edit,deny-403
 lab_technician,PATCH /v1/clinical/vitals/{queueEntryId},clinical:create|clinical:edit,deny-403
 lab_technician,PATCH /v1/departments/{id},departments:edit,deny-403
 lab_technician,PATCH /v1/doctors/{id}/delay/{delayId},queue:edit,deny-403
@@ -3742,6 +3776,7 @@ lab_technician,PUT /v1/booking-policy/draft,setup:edit,deny-403
 lab_technician,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 lab_technician,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 lab_technician,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
+lab_technician,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
 lab_technician,PUT /v1/facility/checkin-config,setup:edit,deny-403

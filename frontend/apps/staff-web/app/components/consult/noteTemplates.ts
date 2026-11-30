@@ -5,6 +5,8 @@ import type { NoteFields } from "./draftStore";
 export type NoteTemplate = {
   id: string; name: string; subjective: string; objective: string; assessment: string; plan: string;
   tags: string[]; favourite: boolean; createdAt: string; updatedAt: string;
+  /** CLN-011: clinic templates are shared with every doctor; only clinical:approve changes them. */
+  scope?: "personal" | "clinic"; specialtyCode?: string | null; sections?: Record<string, string>;
 };
 
 export const SECTION_KEYS = ["subjective", "objective", "assessment", "plan"] as const;

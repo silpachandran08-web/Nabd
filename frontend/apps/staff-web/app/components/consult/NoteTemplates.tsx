@@ -2,6 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { can } from "../../lib/permissions";
+import { getter, key } from "../../lib/query";
+import type { ClinicalSettings } from "../../lib/smartPhrases";
 import Icon from "../ui/Icon";
 import { Skeleton } from "../ui/StateViews";
 import type { NoteFields } from "./draftStore";
@@ -44,6 +48,10 @@ export default function NoteTemplates({
   const [message, setMessage] = useState<{ kind: "ok" | "warn"; text: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [repeating, setRepeating] = useState(false);
+  // CLN-011: sections the clinic or doctor hid are not filled by a template.
+  const settings = useQuery({ queryKey: key("clinical-settings"), queryFn: getter<ClinicalSettings>("/clinical/settings"), staleTime: 60_000 });
+  const hidden = new Set(SECTION_KEYS.filter((k) => settings.data?.noteSections && !settings.data.noteSections.includes(k)));
+  const approver = can("clinical:approve");
 
   useEffect(() => {
     let cancelled = false;
@@ -66,7 +74,7 @@ export default function NoteTemplates({
 
   function apply(t: NoteTemplate) {
     const merged = mergeSections(note, t);
-    for (const k of SECTION_KEYS) if (merged[k] !== note[k]) onSetField(k, merged[k]);
+    for (const k of SECTION_KEYS) if (!hidden.has(k) && merged[k] !== note[k]) onSetField(k, merged[k]);
     setMessage({ kind: "ok", text: `Template "${t.name}" added to the note. Text you had already written was kept.` });
   }
 
@@ -165,7 +173,7 @@ export default function NoteTemplates({
           )}
         </div>
       </div>
-      <p className={s.scope}>{tx("templatesAreYourOwnOnly")}</p>
+      <p className={s.scope}>Personal templates are yours alone. Clinic templates are shared with every doctor; only approvers change them.</p>
 
       {message && (
         <div className={`${p.notice} ${message.kind === "ok" ? p.noticeOk : p.noticeWarn}`} role="status">
@@ -247,15 +255,19 @@ export default function NoteTemplates({
         </div>
       )}
 
-      {shown.length > 0 && (
+      {([["personal", "Personal"], ["clinic", "Clinic"]] as const).map(([scope, label]) => {
+        const group = shown.filter((t) => (t.scope ?? "personal") === scope);
+        return group.length > 0 && (
+        <div key={scope}>
+        <div className={s.title}>{label}</div>
         <ul className={s.tplList}>
-          {shown.map((t) => (
+          {group.map((t) => (
             <li key={t.id} className={s.tpl}>
               <div className={s.tplTop}>
                 <span className={s.tplName}>{t.name}</span>
                 <div className={s.actions}>
                   <button type="button" className={p.btnPrimary} onClick={() => apply(t)}>{tx("useTemplate")}</button>
-                  {(
+                  {(scope === "personal" || approver) && (
                     <>
                       <button type="button" className={p.btn} aria-pressed={t.favourite} disabled={busy} onClick={() => void toggleFavourite(t)}>
                         {t.favourite ? <><Icon name="check" size={14} /> {" "}{tx("favourite")}</> : tx("addToFavourites")}
@@ -278,7 +290,9 @@ export default function NoteTemplates({
             </li>
           ))}
         </ul>
-      )}
+        </div>
+        );
+      })}
       {templates !== null && templates.length > 0 && shown.length === 0 && <p className={p.muted}>{tx("noTemplatesCarryTheTag", { tagFilter: tagFilter ?? "" })}</p>}
     </section>
   );

@@ -1559,6 +1559,25 @@ schemas:
       favourite: operational
       created_at: operational
       updated_at: operational
+      scope: operational
+      specialty_code: operational
+      sections: operational
+    smart_phrases:
+      id: operational
+      tenant_id: operational
+      doctor_id: operational
+      scope: operational
+      code: operational
+      text: operational
+      updated_by: operational
+      updated_at: operational
+    clinical_settings:
+      id: operational
+      tenant_id: operational
+      doctor_id: operational
+      settings: operational
+      updated_by: operational
+      updated_at: operational
     otp_requests:
       attempts: operational
       id: operational

@@ -17,6 +17,7 @@ import {
   CHECK_IN_MODES, VISIT_TYPES, defaultPolicy, journey, pointerLabel, policyProblem, samePolicy, setIn, showValue,
   type BookingPolicy, type VisitTypeKey,
 } from "../../lib/bookingPolicy";
+import { SOAP, type ClinicalSettings, type NoteSection } from "../../lib/smartPhrases";
 
 type Current = { published: { version: number; config: BookingPolicy; publishedAt?: string } | null; draft: { config: BookingPolicy; updatedAt?: string } | null };
 type Change = { pointer: string; before?: unknown; after?: unknown };
@@ -246,6 +247,8 @@ function Rules() {
         </div>
       </Can>
 
+      <Can permission="setup:edit"><ClinicalDefaults /></Can>
+
       <div className={styles.card}>
         <h2 className={styles.cardTitle}>Version history</h2>
         {versions.length === 0 ? <p>No versions published yet.</p> : (
@@ -260,5 +263,84 @@ function Rules() {
         )}
       </div>
     </main>
+  );
+}
+
+const SECTION_LABEL: Record<NoteSection, string> = { subjective: "Subjective", objective: "Objective", assessment: "Assessment", plan: "Plan" };
+const RX_LANGUAGES: [string, string][] = [["en", "English"], ["ar", "Arabic"], ["hi", "Hindi"], ["kn", "Kannada"], ["te", "Telugu"]];
+type Defaults = Pick<ClinicalSettings, "consultMinutes" | "noteSections" | "rxPrint" | "defaultFollowUpDays">;
+
+/** CLN-011: the clinic's clinical defaults. A doctor's own setting wins over these; these win over Nabd's. */
+function ClinicalDefaults() {
+  const [d, setD] = useState<Defaults | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await api.get<ClinicalSettings>("/clinical/settings?level=clinic");
+      setD({ consultMinutes: r.consultMinutes, noteSections: r.noteSections, rxPrint: r.rxPrint, defaultFollowUpDays: r.defaultFollowUpDays }); setError(null);
+    } catch (e) { setError(reasonText(e, "Could not load the clinical defaults.")); }
+  }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- initial load; state is set after the awaited fetch
+  useEffect(() => { void load(); }, [load]);
+
+  if (error && !d) return <div className={styles.card}><ErrorState message={error} onRetry={() => void load()} /></div>;
+  if (!d) return <div className={styles.card}><Skeleton rows={3} label="Loading clinical defaults" /></div>;
+
+  const minutesOk = Number.isInteger(d.consultMinutes) && d.consultMinutes >= 5 && d.consultMinutes <= 120;
+  const daysOk = Number.isInteger(d.defaultFollowUpDays) && d.defaultFollowUpDays >= 0 && d.defaultFollowUpDays <= 365;
+  const problem = !minutesOk ? "Consult duration must be 5 to 120 minutes." : !daysOk ? "Follow-up must be 0 to 365 days."
+    : d.noteSections.length === 0 ? "Keep at least one note section." : null;
+
+  async function save() {
+    if (!d || problem) return;
+    setBusy(true); setMsg(null);
+    try {
+      await api.patch("/clinical/settings/clinic", d, { idempotencyKey: intents.get("clinical-defaults", d) });
+      intents.done("clinical-defaults");
+      setMsg({ ok: true, text: "Saved. Doctors who set their own value keep it." });
+      await load();
+    } catch (e) { setMsg({ ok: false, text: reasonText(e, "Could not save the clinical defaults.") }); } finally { setBusy(false); }
+  }
+
+  const toggle = (k: NoteSection, on: boolean) => setD({ ...d, noteSections: SOAP.filter((x) => (x === k ? on : d.noteSections.includes(x))) });
+
+  return (
+    <div className={styles.card}>
+      <h2 className={styles.cardTitle}>Clinical defaults</h2>
+      <p className={styles.subtitle}>The clinic&apos;s defaults for every doctor. A doctor&apos;s own setting wins over these.</p>
+      {msg && <div className={msg.ok ? styles.card : styles.errorState} role={msg.ok ? "status" : "alert"}>{msg.text}</div>}
+      <div className={w.grid}>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="cd-minutes">Consult duration (minutes)</label>
+          <input id="cd-minutes" type="number" min={5} max={120} className={`${styles.input} ${w.tap}`} value={d.consultMinutes} onChange={(e) => setD({ ...d, consultMinutes: Number(e.target.value) })} />
+        </div>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="cd-followup">Default follow-up (days)</label>
+          <input id="cd-followup" type="number" min={0} max={365} className={`${styles.input} ${w.tap}`} value={d.defaultFollowUpDays} onChange={(e) => setD({ ...d, defaultFollowUpDays: Number(e.target.value) })} />
+        </div>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="cd-rxlang">Prescription print language</label>
+          <select id="cd-rxlang" className={`${styles.input} ${w.tap}`} value={d.rxPrint.language} onChange={(e) => setD({ ...d, rxPrint: { ...d.rxPrint, language: e.target.value } })}>
+            {RX_LANGUAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </div>
+      </div>
+      <fieldset className={styles.plainFieldset}>
+        <legend className={styles.label}>Note sections shown in the consult</legend>
+        <div className={w.checks}>
+          {SOAP.map((k) => (
+            <label key={k} className={w.check}><input type="checkbox" checked={d.noteSections.includes(k)} onChange={(e) => toggle(k, e.target.checked)} /> {SECTION_LABEL[k]}</label>
+          ))}
+        </div>
+      </fieldset>
+      <label className={w.check}><input type="checkbox" checked={d.rxPrint.genericFirst} onChange={(e) => setD({ ...d, rxPrint: { ...d.rxPrint, genericFirst: e.target.checked } })} /> Print the generic name first on prescriptions</label>
+      {problem && <p role="alert" className={styles.errorState}>{problem}</p>}
+      <div className={w.actionsWrap}>
+        <button type="button" className={`${styles.btnPrimary} ${w.tap}`} disabled={busy || !!problem} onClick={() => void save()}>{busy ? "Saving…" : "Save clinical defaults"}</button>
+      </div>
+    </div>
   );
 }

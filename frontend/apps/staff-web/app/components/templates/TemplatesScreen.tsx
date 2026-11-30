@@ -12,13 +12,14 @@ import type { RxSet, RxSetScope } from "@nabd/domain";
 import { useRxSets } from "../../lib/useRxSets";
 import type { AuthedFetch } from "../../lib/apiClient";
 import styles from "./templates.module.css";
+import TemplatesPhrasesTab from "./TemplatesPhrasesTab";
 import { apiFetch, goLogin } from "../../lib/apiClient";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/v1";
-type Tab = "sets" | "formularies" | "documents";
+type Tab = "sets" | "phrases" | "formularies" | "documents";
 type Filter = "all" | RxSetScope;
 const TABS: { id: Tab; label: string }[] = [
-  { id: "sets", label: "Favourite Rx sets" }, { id: "formularies", label: "Formularies" }, { id: "documents", label: "Documents & letterhead" },
+  { id: "sets", label: "Favourite Rx sets" }, { id: "phrases", label: "Templates & phrases" }, { id: "formularies", label: "Formularies" }, { id: "documents", label: "Documents & letterhead" },
 ];
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" }, { id: "mine", label: "Mine" }, { id: "shared", label: "Shared" }, { id: "standard", label: "Clinic standard" },
@@ -49,6 +50,7 @@ export default function TemplatesScreen() {
       </div>
       <section role="tabpanel" id={`tp-panel-${tab}`} aria-labelledby={`tp-tab-${tab}`} className={styles.panel}>
         {tab === "sets" && <SetsTab authedFetch={authedFetch} />}
+        {tab === "phrases" && <TemplatesPhrasesTab />}
         {tab === "formularies" && (
           <NotAvailable title="Formularies are not available yet"
             body="There is no formulary library in the system yet, so nothing is listed here. Drug suggestions on the prescription pad come from your clinic's pharmacy items and what has been prescribed before." />
