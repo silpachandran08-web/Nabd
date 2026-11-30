@@ -80,7 +80,12 @@ public class SenderLoop {
                 return sent; // token is not refunded: the bucket refills faster than idle lanes matter
             }
             LaneScheduler.Item it = next.get();
-            var result = provider.send(requestOf.apply(it));
+            var request = requestOf.apply(it);
+            if (request == null) { // claimed elsewhere or re-pointed to another sender (OutboundClaim, COM-019)
+                count("skipped");
+                continue;
+            }
+            var result = provider.send(request);
             switch (result) {
                 case Provider.Accepted a -> {
                     consecutiveTransient = 0;

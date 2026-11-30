@@ -44,7 +44,7 @@ class CommsStoreDbTest {
         try (Connection c = DriverManager.getConnection(PG.getJdbcUrl(), PG.getUsername(), PG.getPassword()); Statement s = c.createStatement()) {
             s.execute("CREATE ROLE comms_app LOGIN PASSWORD 'x' NOSUPERUSER NOBYPASSRLS");
             s.execute("CREATE DATABASE core_src");
-            for (String f : new String[] {"V3__outbound_messages.sql", "V4__backfill_markers.sql", "V5__sender_accounts_phone_routes.sql", "V22__template_versions.sql"}) {
+            for (String f : new String[] {"V3__outbound_messages.sql", "V4__backfill_markers.sql", "V5__sender_accounts_phone_routes.sql", "V22__template_versions.sql", "V45__sender_switchover.sql"}) {
                 s.execute(Files.readString(Path.of("src/main/resources/db/migration/" + f)));
             }
             s.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO comms_app");
