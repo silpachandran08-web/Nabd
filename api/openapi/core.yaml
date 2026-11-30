@@ -36155,7 +36155,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PharmacyPurchaseOrderLineRequest"
-          maxItems: 2000
+          maxItems: 10000
           minItems: 0
       required:
       - lines
@@ -36501,11 +36501,15 @@ components:
         leadTimeDays:
           type: integer
           format: int32
+        email:
+          type: string
         name:
           type: string
         paymentTermsDays:
           type: integer
           format: int32
+        phone:
+          type: string
         vatNo:
           type: string
     PharmacySupplierRequest:
@@ -36514,6 +36518,11 @@ components:
         drugLicence:
           type: string
           maxLength: 60
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 200
           minLength: 0
         gstin:
           type: string
@@ -36533,6 +36542,10 @@ components:
           format: int32
           maximum: 365
           minimum: 0
+        phone:
+          type: string
+          maxLength: 30
+          minLength: 0
         vatNo:
           type: string
           maxLength: 20

@@ -68,6 +68,7 @@ public class PurchaseService {
         UUID id;
         try {
             id = repo.insertSupplier(t, name, blankToNull(req.gstin()), blankToNull(req.vatNo()), blankToNull(req.drugLicence()),
+                    blankToNull(req.phone()), blankToNull(req.email()),
                     req.paymentTermsDays() == null ? 30 : req.paymentTermsDays(), req.leadTimeDays() == null ? 2 : req.leadTimeDays());
         } catch (DuplicateKeyException e) {
             throw new ApiException(HttpStatus.CONFLICT, "duplicate-supplier", "Supplier already exists", "A supplier with this name already exists.");
@@ -85,7 +86,7 @@ public class PurchaseService {
     @Transactional
     public void setItemSupplier(UUID staffId, String ip, UUID itemId, PurchaseDtos.ItemSupplierRequest req) {
         UUID t = tenant.current();
-        if (req.supplierId() != null && repo.supplier(t, req.supplierId()).isEmpty()) {
+        if (req.supplierId() != null && repo.supplier(t, req.supplierId()).filter(PurchaseDtos.Supplier::active).isEmpty()) {
             throw notFound("The supplier was not found.");
         }
         if (repo.setItemSupplier(t, itemId, req.supplierId(), req.supplierPackSize(), req.leadTimeDays()) == 0) {

@@ -2,6 +2,7 @@ package com.nabd.hms.pharmacy.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -23,13 +24,14 @@ public final class PurchaseDtos {
     /** gstin (IN) or vatNo (KSA); paymentTermsDays default 30, leadTimeDays default 2. */
     @Schema(name = "PharmacySupplierRequest")
     public record SupplierRequest(@NotBlank @Size(max = 200) String name, @Size(max = 20) String gstin, @Size(max = 20) String vatNo,
-                                  @Size(max = 60) String drugLicence, @Min(0) @Max(365) Integer paymentTermsDays,
+                                  @Size(max = 60) String drugLicence, @Size(max = 30) String phone, @Email @Size(max = 200) String email,
+                                  @Min(0) @Max(365) Integer paymentTermsDays,
                                   @Min(0) @Max(90) Integer leadTimeDays) {
     }
 
     @Schema(name = "PharmacySupplier")
-    public record Supplier(UUID id, String name, String gstin, String vatNo, String drugLicence, int paymentTermsDays, int leadTimeDays,
-                           boolean active) {
+    public record Supplier(UUID id, String name, String gstin, String vatNo, String drugLicence, String phone, String email, int paymentTermsDays,
+                           int leadTimeDays, boolean active) {
     }
 
     /** The item's preferred supplier (null clears it), the supplier's pack size and an item-level lead time override. */
@@ -59,7 +61,7 @@ public final class PurchaseDtos {
 
     /** One draft purchase order is created per supplier in the lines. */
     @Schema(name = "PharmacyPurchaseOrdersRequest")
-    public record OrdersRequest(@NotEmpty @Size(max = 2000) List<@Valid @NotNull OrderLineRequest> lines) {
+    public record OrdersRequest(@NotEmpty @Size(max = 10000) List<@Valid @NotNull OrderLineRequest> lines) {
     }
 
     @Schema(name = "PharmacyPurchaseOrderLine")

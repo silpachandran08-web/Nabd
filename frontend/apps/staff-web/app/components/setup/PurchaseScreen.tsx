@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ph from "./pharmacy.module.css";
 import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
-import { api, errorText } from "../../lib/api";
+import { api, errorText, intentKeys } from "../../lib/api";
 import { EMPTY_SUPPLIER, orderLines, qtyProblem, supplierBody, supplierProblem, taxIds, type SupplierDraft } from "../../lib/purchase";
 import type { PharmacyPurchaseOrder, PharmacyPurchaseOrders, PharmacyReorderSuggestions, PharmacySupplier } from "@nabd/api-client/generated";
 
@@ -42,6 +42,7 @@ function Suggestions({ suppliers }: { suppliers: PharmacySupplier[] }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [created, setCreated] = useState<PharmacyPurchaseOrder[]>([]);
+  const keys = useRef(intentKeys()); // one Idempotency-Key per set of lines: a retry after a timeout cannot draft the POs twice
 
   const load = useCallback(async () => {
     setError(null);
@@ -56,7 +57,8 @@ function Suggestions({ suppliers }: { suppliers: PharmacySupplier[] }) {
   const createPos = async () => {
     setBusy(true); setProblem(null);
     try {
-      const r = await api.post<PharmacyPurchaseOrders>("/pharmacy/purchase-orders", { lines }, { idempotencyKey: crypto.randomUUID() });
+      const r = await api.post<PharmacyPurchaseOrders>("/pharmacy/purchase-orders", { lines }, { idempotencyKey: keys.current.get("pos", { lines }) });
+      keys.current.done("pos");
       setCreated(r.orders ?? []);
       await load();
     } catch (e) { setProblem(errorText(e, "Couldn't create the purchase orders.")); }
@@ -137,6 +139,7 @@ function Suppliers({ rows, error, onRetry, onAdded }: { rows: PharmacySupplier[]
   const [draft, setDraft] = useState<SupplierDraft>(EMPTY_SUPPLIER);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const keys = useRef(intentKeys()); // one key per supplier draft: a retried save replays instead of a 409
   const field = (k: keyof SupplierDraft, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label>{label}<input value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} style={{ minHeight: 44, width: "100%" }} {...extra} /></label>
   );
@@ -147,7 +150,8 @@ function Suppliers({ rows, error, onRetry, onAdded }: { rows: PharmacySupplier[]
     if (p) { setProblem(p); return; }
     setBusy(true); setProblem(null);
     try {
-      await api.post("/pharmacy/suppliers", supplierBody(draft), { idempotencyKey: crypto.randomUUID() });
+      await api.post("/pharmacy/suppliers", supplierBody(draft), { idempotencyKey: keys.current.get("supplier", supplierBody(draft)) });
+      keys.current.done("supplier");
       setDraft(EMPTY_SUPPLIER);
       onAdded();
     } catch (err) { setProblem(errorText(err, "Couldn't save the supplier.")); }
@@ -157,7 +161,7 @@ function Suppliers({ rows, error, onRetry, onAdded }: { rows: PharmacySupplier[]
   return (
     <>
       <form className={ph.formRow} onSubmit={(e) => void save(e)} style={{ marginBottom: 16, alignItems: "end" }} aria-label="Add supplier">
-        {field("name", "Name")}{field("gstin", "GSTIN")}{field("vatNo", "VAT number")}{field("drugLicence", "Drug licence")}
+        {field("name", "Name")}{field("gstin", "GSTIN")}{field("vatNo", "VAT number")}{field("drugLicence", "Drug licence")}{field("phone", "Phone", { type: "tel" })}{field("email", "Email", { type: "email" })}
         {field("paymentTermsDays", "Payment terms (days)", { inputMode: "numeric" })}{field("leadTimeDays", "Lead time (days)", { inputMode: "numeric" })}
         <button type="submit" disabled={busy} style={{ minHeight: 44 }}>Add supplier</button>
         {problem && <span role="alert" className={ph.dim}>{problem}</span>}
@@ -167,10 +171,10 @@ function Suppliers({ rows, error, onRetry, onAdded }: { rows: PharmacySupplier[]
       ) : (
         <div className={ph.rule}>
           <table className={ph.ruleTable}>
-            <thead><tr><th>Supplier</th><th>Tax id</th><th>Drug licence</th><th>Terms</th><th>Lead</th></tr></thead>
+            <thead><tr><th>Supplier</th><th>Tax id</th><th>Drug licence</th><th>Contact</th><th>Terms</th><th>Lead</th></tr></thead>
             <tbody>
               {rows.map((s) => (
-                <tr key={s.id}><td>{s.name}</td><td>{taxIds(s)}</td><td>{s.drugLicence ?? "—"}</td><td>{s.paymentTermsDays} days</td><td>{s.leadTimeDays} d</td></tr>
+                <tr key={s.id}><td>{s.name}</td><td>{taxIds(s)}</td><td>{s.drugLicence ?? "—"}</td><td>{[s.phone, s.email].filter(Boolean).join(" · ") || "—"}</td><td>{s.paymentTermsDays} days</td><td>{s.leadTimeDays} d</td></tr>
               ))}
             </tbody>
           </table>

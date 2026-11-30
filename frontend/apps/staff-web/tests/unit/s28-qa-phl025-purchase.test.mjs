@@ -26,7 +26,8 @@ test("the purchase page is behind pharmacy:purchase", () => {
   assert.match(page, /AccessGate permission="pharmacy:purchase"/);
 });
 
-test("Create POs retried after a lost response reuses its Idempotency-Key", { skip: "PHL-025-D5 open: PurchaseScreen sends a new crypto.randomUUID() key per click, so a retry after a timeout drafts the POs twice" }, () => {
+// PHL-025-D5 fixed by the scrum master
+test("Create POs retried after a lost response reuses its Idempotency-Key", () => {
   const call = screen.split("\n").find((l) => l.includes('"/pharmacy/purchase-orders"'));
   assert.ok(call);
   assert.doesNotMatch(call, /randomUUID/);

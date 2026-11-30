@@ -23,13 +23,14 @@ export function orderLines(groups: SuggestionGroup[], edits: Record<string, stri
 /** What stops a quantity edit, or null ("" or "0" drops the line). */
 export const qtyProblem = (raw: string): string | null => (/^\d{1,7}$/.test(raw.trim()) ? null : "Whole number");
 
-export type SupplierDraft = { name: string; gstin: string; vatNo: string; drugLicence: string; paymentTermsDays: string; leadTimeDays: string };
-export const EMPTY_SUPPLIER: SupplierDraft = { name: "", gstin: "", vatNo: "", drugLicence: "", paymentTermsDays: "30", leadTimeDays: "2" };
+export type SupplierDraft = { name: string; gstin: string; vatNo: string; drugLicence: string; phone: string; email: string; paymentTermsDays: string; leadTimeDays: string };
+export const EMPTY_SUPPLIER: SupplierDraft = { name: "", gstin: "", vatNo: "", drugLicence: "", phone: "", email: "", paymentTermsDays: "30", leadTimeDays: "2" };
 
 /** What stops a supplier being saved, or null. */
 export function supplierProblem(d: SupplierDraft): string | null {
   if (d.name.trim() === "") return "Enter the supplier name.";
   if (d.gstin.trim() !== "" && !/^[0-9A-Z]{15}$/.test(d.gstin.trim().toUpperCase())) return "A GSTIN has 15 letters and digits.";
+  if (d.email.trim() !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return "Enter a valid email address.";
   if (!/^\d{1,3}$/.test(d.paymentTermsDays) || Number(d.paymentTermsDays) > 365) return "Payment terms are 0 to 365 days.";
   if (!/^\d{1,2}$/.test(d.leadTimeDays) || Number(d.leadTimeDays) > 90) return "Lead time is 0 to 90 days.";
   return null;
@@ -41,6 +42,8 @@ export const supplierBody = (d: SupplierDraft) => ({
   ...(d.gstin.trim() ? { gstin: d.gstin.trim().toUpperCase() } : {}),
   ...(d.vatNo.trim() ? { vatNo: d.vatNo.trim() } : {}),
   ...(d.drugLicence.trim() ? { drugLicence: d.drugLicence.trim() } : {}),
+  ...(d.phone.trim() ? { phone: d.phone.trim() } : {}),
+  ...(d.email.trim() ? { email: d.email.trim() } : {}),
   paymentTermsDays: Number(d.paymentTermsDays),
   leadTimeDays: Number(d.leadTimeDays),
 });

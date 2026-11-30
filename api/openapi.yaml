@@ -7698,6 +7698,8 @@ components:
         gstin: { type: string, maxLength: 20 }
         vatNo: { type: string, maxLength: 20 }
         drugLicence: { type: string, maxLength: 60 }
+        phone: { type: string, maxLength: 30 }
+        email: { type: string, format: email, maxLength: 200 }
         paymentTermsDays: { type: integer, minimum: 0, maximum: 365 }
         leadTimeDays: { type: integer, minimum: 0, maximum: 90 }
     PharmacySupplier:
@@ -7708,6 +7710,8 @@ components:
         gstin: { type: string, nullable: true }
         vatNo: { type: string, nullable: true }
         drugLicence: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        email: { type: string, nullable: true }
         paymentTermsDays: { type: integer }
         leadTimeDays: { type: integer }
         active: { type: boolean }
@@ -7751,7 +7755,7 @@ components:
       type: object
       required: [lines]
       properties:
-        lines: { type: array, minItems: 1, maxItems: 2000, items: { $ref: "#/components/schemas/PharmacyPurchaseOrderLineRequest" } }
+        lines: { type: array, minItems: 1, maxItems: 10000, items: { $ref: "#/components/schemas/PharmacyPurchaseOrderLineRequest" } }
     PharmacyPurchaseOrderLine:
       type: object
       properties:

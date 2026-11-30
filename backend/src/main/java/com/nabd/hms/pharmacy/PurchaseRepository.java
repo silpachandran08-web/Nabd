@@ -20,7 +20,7 @@ class PurchaseRepository {
     static final String SALE_KINDS = "('dispense', 'sale', 'restock', 'return_in')";
 
     private static final RowMapper<PurchaseDtos.Supplier> SUPPLIER = (rs, i) -> new PurchaseDtos.Supplier(rs.getObject("id", UUID.class),
-            rs.getString("name"), rs.getString("gstin"), rs.getString("vat_no"), rs.getString("drug_licence"), rs.getInt("payment_terms_days"),
+            rs.getString("name"), rs.getString("gstin"), rs.getString("vat_no"), rs.getString("drug_licence"), rs.getString("phone"), rs.getString("email"), rs.getInt("payment_terms_days"),
             rs.getInt("lead_time_days"), rs.getBoolean("active"));
 
     private final JdbcTemplate jdbc;
@@ -29,9 +29,9 @@ class PurchaseRepository {
         this.jdbc = jdbc;
     }
 
-    UUID insertSupplier(UUID tenantId, String name, String gstin, String vatNo, String licence, int terms, int leadTime) {
-        return jdbc.queryForObject("INSERT INTO suppliers (tenant_id, name, gstin, vat_no, drug_licence, payment_terms_days, lead_time_days) " +
-                "VALUES (?,?,?,?,?,?,?) RETURNING id", UUID.class, tenantId, name, gstin, vatNo, licence, terms, leadTime);
+    UUID insertSupplier(UUID tenantId, String name, String gstin, String vatNo, String licence, String phone, String email, int terms, int leadTime) {
+        return jdbc.queryForObject("INSERT INTO suppliers (tenant_id, name, gstin, vat_no, drug_licence, phone, email, payment_terms_days, lead_time_days) " +
+                "VALUES (?,?,?,?,?,?,?,?,?) RETURNING id", UUID.class, tenantId, name, gstin, vatNo, licence, phone, email, terms, leadTime);
     }
 
     List<PurchaseDtos.Supplier> suppliers(UUID tenantId) {
@@ -51,7 +51,7 @@ class PurchaseRepository {
     /** Recomputes one clinic day of one item from the immutable movement log, so a replay writes the same number. */
     void recomputeDailySales(UUID tenantId, UUID itemId, LocalDate day, Instant from, Instant to) {
         jdbc.update("INSERT INTO pharmacy_item_daily_sales (tenant_id, day, item_id, qty_out) " +
-                "SELECT ?, ?, ?, GREATEST(0, -COALESCE(SUM(delta), 0)) FROM pharmacy_stock_movements " +
+                "SELECT ?, ?, ?, -COALESCE(SUM(delta), 0) FROM pharmacy_stock_movements " +
                 "WHERE tenant_id = ? AND item_id = ? AND kind IN " + SALE_KINDS + " AND occurred_at >= ? AND occurred_at < ? " +
                 "ON CONFLICT (tenant_id, day, item_id) DO UPDATE SET qty_out = EXCLUDED.qty_out, updated_at = now()",
                 tenantId, java.sql.Date.valueOf(day), itemId, tenantId, itemId, Timestamp.from(from), Timestamp.from(to));
@@ -65,7 +65,7 @@ class PurchaseRepository {
     List<Candidate> candidates(UUID tenantId, LocalDate today, UUID supplierId) {
         return jdbc.query("""
                 WITH sales AS (
-                  SELECT item_id, SUM(qty_out) AS q FROM pharmacy_item_daily_sales
+                  SELECT item_id, GREATEST(0, SUM(qty_out)) AS q FROM pharmacy_item_daily_sales
                    WHERE tenant_id = ? AND day > ? AND day <= ? GROUP BY item_id),
                 ordered AS (
                   SELECT l.item_id, SUM(l.qty) AS q FROM purchase_order_lines l JOIN purchase_orders o ON o.id = l.po_id
@@ -75,11 +75,11 @@ class PurchaseRepository {
                        COALESCE(p.supplier_pack_size, 1) AS pack, sp.id AS supplier_id, sp.name AS supplier_name
                   FROM pharmacy_item_profiles p
                   JOIN charge_catalogue c ON c.id = p.item_id
-                  LEFT JOIN suppliers sp ON sp.id = p.preferred_supplier_id
+                  LEFT JOIN suppliers sp ON sp.id = p.preferred_supplier_id AND sp.active
                   LEFT JOIN sales s ON s.item_id = p.item_id
                   LEFT JOIN ordered o ON o.item_id = p.item_id
                  WHERE p.tenant_id = ? AND p.reorder_level IS NOT NULL AND c.active AND p.in_house
-                   AND (?::uuid IS NULL OR p.preferred_supplier_id = ?::uuid)
+                   AND (?::uuid IS NULL OR sp.id = ?::uuid)
                  ORDER BY sp.name NULLS LAST, c.name
                 """, (rs, i) -> new Candidate(rs.getObject("id", UUID.class), rs.getString("name"), rs.getInt("reorder_level"),
                         rs.getInt("on_hand"), rs.getInt("on_order"), rs.getInt("sold30"), rs.getInt("lead_time"), rs.getInt("pack"),

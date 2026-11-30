@@ -6,7 +6,6 @@ import com.nabd.hms.common.OutboxDispatcher;
 import com.nabd.hms.pharmacy.api.StockCommands;
 import com.nabd.hms.pharmacy.api.StockCommands.BatchReceipt;
 import com.nabd.hms.support.ApiTestBase;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
@@ -200,7 +199,7 @@ class S28QaPhl025PurchaseApiTest extends ApiTestBase {
                 c.t(), it, java.sql.Date.valueOf(clock.clinicDate(c.t())))).containsExactly(4);
     }
 
-    @Disabled("PHL-025-D2 open: a return/void on a later day than its sale is floored to 0 per day, so 30-day velocity still counts the reversed sale")
+    // PHL-025-D2 fixed by the scrum master
     @Test
     void d2ASaleReversedTheNextDayDoesNotCountInVelocity() {
         Clinic c = clinic("d2");
@@ -312,7 +311,7 @@ class S28QaPhl025PurchaseApiTest extends ApiTestBase {
                 .containsEntry("supplierName", "QA Riyadh Medical").containsEntry("status", "draft");
     }
 
-    @Disabled("PHL-025-D1 open: supplier phone and email from the spec request are not accepted, stored or returned")
+    // PHL-025-D1 fixed by the scrum master
     @Test
     void d1SupplierPhoneAndEmailFromTheSpecAreStoredAndReturned() {
         Clinic c = clinic("d1");
@@ -382,7 +381,7 @@ class S28QaPhl025PurchaseApiTest extends ApiTestBase {
                 .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
-    @Disabled("PHL-025-D3 open: an item whose preferred supplier is inactive is still suggested under it, and Create POs with the screen's lines is 404 for every supplier")
+    // PHL-025-D3 fixed by the scrum master
     @Test
     void d3InactiveSupplierIsNotOfferedAsOrderable() {
         Clinic c = clinic("d3");
@@ -397,7 +396,7 @@ class S28QaPhl025PurchaseApiTest extends ApiTestBase {
         assertThat(postOrders(c, uiLines(g), UUID.randomUUID().toString()).getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 
-    @Disabled("PHL-025-D4 open: Create POs sends every orderable line in one request and the API caps lines at 2,000, so a large list is 400")
+    // PHL-025-D4 fixed by the scrum master
     @Test
     void d4CreatePosForMoreThan2000SuggestedLinesSucceeds() {
         Clinic c = clinic("d4");

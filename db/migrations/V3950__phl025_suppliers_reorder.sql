@@ -10,6 +10,8 @@ CREATE TABLE suppliers (
   gstin              text CHECK (length(gstin) <= 20),           -- IN
   vat_no             text CHECK (length(vat_no) <= 20),          -- KSA
   drug_licence       text CHECK (length(drug_licence) <= 60),
+  phone              text CHECK (length(phone) <= 30),
+  email              text CHECK (length(email) <= 200),
   payment_terms_days int NOT NULL DEFAULT 30 CHECK (payment_terms_days BETWEEN 0 AND 365),
   lead_time_days     int NOT NULL DEFAULT 2 CHECK (lead_time_days BETWEEN 0 AND 90),
   active             boolean NOT NULL DEFAULT true,
@@ -25,13 +27,14 @@ ALTER TABLE pharmacy_item_profiles
   ADD COLUMN supplier_pack_size int CHECK (supplier_pack_size > 0),
   ADD COLUMN lead_time_days int CHECK (lead_time_days BETWEEN 0 AND 90);
 
--- Units out per clinic day (dispense + counter sale, net of returns in). Recomputed from pharmacy_stock_movements per event,
+-- Units out per clinic day (dispense + counter sale, net of returns in); negative on a day that only reverses an earlier sale,
+-- so the 30-day sum nets it out (the reader floors the sum at 0). Recomputed from pharmacy_stock_movements per event,
 -- so replays write the same number.
 CREATE TABLE pharmacy_item_daily_sales (
   tenant_id  uuid NOT NULL REFERENCES tenants (id),
   day        date NOT NULL,
   item_id    uuid NOT NULL REFERENCES charge_catalogue (id),
-  qty_out    int NOT NULL CHECK (qty_out >= 0),
+  qty_out    int NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id, day, item_id)
 );
