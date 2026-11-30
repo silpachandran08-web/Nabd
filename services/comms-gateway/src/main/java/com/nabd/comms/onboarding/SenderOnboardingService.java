@@ -63,6 +63,7 @@ public class SenderOnboardingService {
     private final Clock clock;
     private final String region;
     private final SecureRandom random = new SecureRandom();
+    private final SenderSwitchover switchover;
 
     public SenderOnboardingService(JdbcTemplate jdbc, TransactionTemplate tx, MetaGraph meta, SenderTokenVault vault, SenderActivatedEvents events, Clock clock,
                                    String region) {
@@ -73,6 +74,7 @@ public class SenderOnboardingService {
         this.events = events;
         this.clock = clock;
         this.region = region;
+        this.switchover = new SenderSwitchover(jdbc);
     }
 
     // ---------------------------------------------------------------- the owner's request
@@ -186,7 +188,8 @@ public class SenderOnboardingService {
                 senderId, senderId));
     }
 
-    /** Verifying: refresh Meta's view of the number and name; approved name = 'active' (event published after commit), declined = 'restricted'. */
+    /** Verifying: refresh Meta's view of the number and name; approved name = 'active' (event published after commit), declined = 'restricted'.
+     *  Becoming active also moves the clinic off the shared number in the same transaction (COM-019, SenderSwitchover). */
     public String poll(UUID senderId) {
         Row s = load(senderId);
         if (s == null || !"verifying".equals(s.status)) {
@@ -196,9 +199,16 @@ public class SenderOnboardingService {
             MetaGraph.PhoneInfo info = meta.phoneInfo(vault.get(s.tokenRef), s.phoneNumberId);
             String next = NAME_OK.contains(String.valueOf(info.nameStatus())) && "CONNECTED".equals(info.status()) ? "active"
                     : NAME_BAD.contains(String.valueOf(info.nameStatus())) ? "restricted" : "verifying";
-            admin(() -> jdbc.update("UPDATE sender_accounts SET status = ?, display_phone = ?, display_name = ?, verification_status = ?, display_name_status = ?, "
-                            + "activated_at = CASE WHEN ? = 'active' THEN ? ELSE activated_at END, updated_at = now() WHERE id = ? AND status = 'verifying'",
-                    next, info.displayPhone(), info.displayName(), info.codeVerificationStatus(), info.nameStatus(), next, Timestamp.from(clock.instant()), senderId));
+            Instant at = clock.instant();
+            admin(() -> {
+                List<UUID> tenant = jdbc.queryForList("UPDATE sender_accounts SET status = ?, display_phone = ?, display_name = ?, verification_status = ?, display_name_status = ?, "
+                                + "activated_at = CASE WHEN ? = 'active' THEN ? ELSE activated_at END, updated_at = now() WHERE id = ? AND status = 'verifying' RETURNING tenant_id",
+                        UUID.class, next, info.displayPhone(), info.displayName(), info.codeVerificationStatus(), info.nameStatus(), next, Timestamp.from(at), senderId);
+                if ("active".equals(next) && !tenant.isEmpty()) {
+                    tenant(tenant.get(0));
+                    switchover.run(tenant.get(0), senderId, at); // COM-019: commits with the activation or not at all
+                }
+            });
         } catch (MetaException e) {
             log.warn("status poll failed for sender {} (http {})", senderId, e.httpStatus());
         }

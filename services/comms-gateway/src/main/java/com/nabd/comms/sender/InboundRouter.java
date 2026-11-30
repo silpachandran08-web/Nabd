@@ -11,6 +11,7 @@ import java.util.UUID;
  * 1. a button payload: its verified token decides, whatever the recency ('token', or 'asked' for a "which clinic" answer);
  * 2. free text: the one clinic with an open 24 h window, else the clinic of the most recent outbound ('recent');
  * 3. two or more open windows: ask "Which clinic?" with one token button per clinic, route nothing yet.
+ * Free text ignores routes past their expiry (COM-019: a clinic's routes end 30 days after it moved to its own number).
  * A payload that fails verification is rejected, never treated as free text (a forged token must not fall back to recency).
  */
 public class InboundRouter {
@@ -46,11 +47,13 @@ public class InboundRouter {
             }
             return new Routed(v.get().tenantId(), ACTION_CHOOSE.equals(v.get().action()) ? "asked" : "token");
         }
-        List<RouteStore.Route> all = routes.candidates(senderAccountId, phoneHash);
+        Instant now = clock.instant();
+        // COM-019: a clinic that moved to its own number keeps its shared-number routes only until they expire (30 days)
+        List<RouteStore.Route> all = routes.candidates(senderAccountId, phoneHash).stream()
+                .filter(r -> r.routeExpiresAt() == null || r.routeExpiresAt().isAfter(now)).toList();
         if (all.isEmpty()) {
             return new NoRoute();
         }
-        Instant now = clock.instant();
         List<UUID> open = all.stream().filter(r -> r.windowExpiresAt().isAfter(now)).map(RouteStore.Route::tenantId).distinct().toList();
         if (open.size() > 1) {
             return new AskWhichClinic(open, open.stream().map(t -> tokens.issue(t, ACTION_CHOOSE)).toList());
