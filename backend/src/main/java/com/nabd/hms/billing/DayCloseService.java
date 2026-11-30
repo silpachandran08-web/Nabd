@@ -1,5 +1,6 @@
 package com.nabd.hms.billing;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.billing.dto.DayCloseHistoryResponse;
 import com.nabd.hms.billing.dto.DayCloseRequest;
@@ -27,6 +28,7 @@ import java.util.UUID;
 /** E15 Billing & Day Close: the day's billing summary, closing it against a cash count, reopening it.
  * FIN-005: close/reopen take any past date, a reopened day closes again (history in day_close_events + audit_log),
  * and close, reopen and every billing write share one per-tenant-day advisory lock. */
+@PrimaryOnly // OPS-011: invoice totals / balances due, never from the replica
 @Service
 public class DayCloseService {
 

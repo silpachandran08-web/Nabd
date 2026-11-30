@@ -9731,3 +9731,4 @@ components:
             properties:
               name: { type: string }
               revenue: { type: number }
+        asOf: { type: [string, "null"], format: date-time, description: "OPS-011. Set only when the figures were read from a replica lagging more than 5 s: the time the data is current to. Null otherwise." }

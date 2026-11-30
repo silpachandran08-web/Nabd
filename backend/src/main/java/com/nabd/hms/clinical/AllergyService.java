@@ -1,5 +1,6 @@
 package com.nabd.hms.clinical;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.iam.api.ActorDirectory;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
@@ -36,6 +37,7 @@ import static com.nabd.hms.clinical.AllergyModels.AssessmentRow;
  * A register entry is never silently overwritten or deleted. A correction or removal needs a reason, keeps
  * the original values in patient_allergy_events (append-only, enforced by trigger) and writes an audit row.
  */
+@PrimaryOnly // OPS-011: safety read, never from the replica
 @Service
 public class AllergyService {
 

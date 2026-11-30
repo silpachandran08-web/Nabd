@@ -1,5 +1,6 @@
 package com.nabd.hms.pharmacy;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.clinical.api.SignedRxLines;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
@@ -30,6 +31,7 @@ import java.util.UUID;
  * DispenseInvoicing port), the FEFO stock movements, the dispense and its batch rows, the worklist status, the audit row and the
  * pharmacy.dispensed.v1 event commit in this one transaction. The Rx gate (PHL-001) still refuses what the prescription does not allow.
  */
+@PrimaryOnly // OPS-011: safety read, never from the replica
 @Service
 @Transactional
 public class PharmacyDispenseService {

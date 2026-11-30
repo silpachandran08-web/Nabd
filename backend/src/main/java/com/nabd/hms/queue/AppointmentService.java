@@ -1,5 +1,6 @@
 package com.nabd.hms.queue;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.Cursor;
@@ -33,6 +34,7 @@ import java.util.UUID;
 import static com.nabd.hms.queue.QueueModels.AppointmentRow;
 import static com.nabd.hms.queue.QueueModels.WorkingHoursRow;
 
+@PrimaryOnly // OPS-011: safety read, never from the replica
 @Service
 public class AppointmentService {
 

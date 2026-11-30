@@ -1,5 +1,6 @@
 package com.nabd.hms.pharmacy;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.clinical.api.DrugMasterLookup;
 import com.nabd.hms.common.ApiException;
@@ -38,6 +39,7 @@ import static com.nabd.hms.pharmacy.PharmacyModels.PharmacyItemRow;
  * (PHL-004); stock changes go through {@link StockCommands} (PHL-003). In-house extras (batches, registers, FEFO) are
  * later stories.
  */
+@PrimaryOnly // OPS-011: safety read, never from the replica
 @Service
 public class PharmacyService {
 

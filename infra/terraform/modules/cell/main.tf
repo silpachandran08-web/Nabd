@@ -41,4 +41,8 @@ module "aws" {
   dr_standby_enabled = var.dr_standby_enabled
   dr_vpc_cidr        = var.dr_vpc_cidr
   dr_azs             = var.dr_azs
+
+  # OPS-011
+  read_replica_enabled        = var.read_replica_enabled
+  read_replica_instance_class = var.read_replica_instance_class
 }

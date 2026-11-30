@@ -1,5 +1,6 @@
 package com.nabd.hms.queue;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.ClinicClock;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,7 @@ import static com.nabd.hms.queue.QueueModels.WorkingHoursRow;
  * grid (anchored to the block start, slot must end by the block end), not a holiday, not on leave, in the future.
  * Reads the database every call (ADR-04: no cached slots at booking).
  */
+@PrimaryOnly // OPS-011: safety read, never from the replica
 @Component
 class SlotValidator {
 

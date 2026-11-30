@@ -1,0 +1,20 @@
+# OPS-011: Prometheus alert rules for the read replica. Metric: pg_replica_lag_seconds (ReadReplica, per API instance; +Inf
+# while the probe fails). Above 30 s the API already serves every read from the primary; above 5 s reports carry asOf.
+# Only exported when app.datasource.replica.url is set. Wiring into the cell's Prometheus is Needs external action.
+groups:
+  - name: nabd-read-replica
+    rules:
+      - alert: NabdReadReplicaLagOver30s
+        expr: max(pg_replica_lag_seconds) > 30
+        for: 1m
+        labels: { severity: page }
+        annotations:
+          summary: "Read replica more than 30 s behind (or unreachable): reads have fallen back to the primary, which now carries the report load"
+          runbook: docs/sprints/S28/OPS-011.md
+      - alert: NabdReadReplicaLagOver5s
+        expr: max(pg_replica_lag_seconds) > 5
+        for: 5m
+        labels: { severity: ticket }
+        annotations:
+          summary: "Read replica more than 5 s behind for 5 minutes: owner reports show 'as of HH:MM'"
+          runbook: docs/sprints/S28/OPS-011.md

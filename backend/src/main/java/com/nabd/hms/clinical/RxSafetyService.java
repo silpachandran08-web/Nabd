@@ -1,5 +1,6 @@
 package com.nabd.hms.clinical;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -11,6 +12,7 @@ import static com.nabd.hms.clinical.AllergyModels.AllergyRow;
  * LocalRulesRxSafetyService is the only implementation (the region safety dictionary plus coded allergy ids); a drug
  * knowledge-base adapter would be a second one.
  */
+@PrimaryOnly // OPS-011: safety read, never from the replica
 public interface RxSafetyService {
 
     /** One finding on a line. requiresDecision = signing is blocked until a named reason is recorded. tier (CLN-033) is

@@ -1,5 +1,6 @@
 package com.nabd.hms.billing.dues;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ClinicClock;
@@ -26,6 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /** FIN-014: invoice list, dues list with ageing, reminders and write-offs. */
+@PrimaryOnly // OPS-011: invoice totals / balances due, never from the replica
 @Service
 public class DuesService {
 

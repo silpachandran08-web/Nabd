@@ -1,5 +1,6 @@
 package com.nabd.hms.clinical;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import static com.nabd.hms.clinical.AllergyModels.AllergyRow;
 
 /** PLT-034: the local-rules RxSafetyService, moved unchanged out of PrescriptionService (rules in RxSafetyChecks). */
+@PrimaryOnly // OPS-011: safety read, never from the replica
 @Component
 class LocalRulesRxSafetyService implements RxSafetyService {
 

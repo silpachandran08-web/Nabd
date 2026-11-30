@@ -1,5 +1,6 @@
 package com.nabd.hms.auth;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.auth.internal.store.StaffDirectoryRepository;
 import com.nabd.hms.auth.internal.breakglass.BreakGlassPolicy;
 import com.nabd.hms.auth.internal.breakglass.BreakGlassSession;
@@ -31,6 +32,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** PLT-012: gated, read-only, 30-minute emergency access. The caller's controller already required clinical:breakGlass. */
+@PrimaryOnly // OPS-011: safety read, never from the replica
 @Service
 public class BreakGlassService {
 

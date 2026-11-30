@@ -1,5 +1,6 @@
 package com.nabd.hms.billing;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.billing.dto.CheckoutContextResponse;
@@ -46,6 +47,7 @@ import static com.nabd.hms.billing.CheckoutModels.QueueEntryContext;
  * raw override. Round-off is to the nearest whole currency unit, matching the wireframe's example.
  * Payment recording is intentionally thin (method + amount, no gateway) — that's NB-168.
  */
+@PrimaryOnly // OPS-011: safety read, never from the replica
 @Service
 public class CheckoutService {
 
