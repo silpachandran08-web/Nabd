@@ -7,7 +7,7 @@ import java.util.UUID;
 /**
  * FIN-020: what the payment-intent flow needs from a gateway adapter (Razorpay, Tap, HyperPay). FIN-019 (gateway connect)
  * supplies the production adapters and the per-tenant credentials; with no connected adapter the desk falls back to
- * recording payments (409 GATEWAY_NOT_CONNECTED). Adapters are called inside the tenant transaction; they hold no card data.
+ * recording payments (409 GATEWAY_NOT_CONNECTED). Adapters are called inside the tenant transaction (refunds: outside it); they hold no card data.
  */
 public interface PaymentGatewayPort {
 
@@ -29,13 +29,29 @@ public interface PaymentGatewayPort {
     /** Reads a verified webhook body. */
     Event parse(byte[] body);
 
+    /**
+     * FIN-021: asks the gateway to send {@code amountMinor} back to the payment {@code gatewayPaymentRef} (full or partial). Called
+     * outside any DB transaction. The outcome arrives later as a signed refund.processed / refund.failed webhook whose gatewayRef
+     * is the returned provider refund id. Throws when the gateway refuses the request outright.
+     */
+    default Refund refund(UUID tenantId, String gatewayPaymentRef, long amountMinor, String currency, UUID refundId) {
+        throw new UnsupportedOperationException("refunds not supported by " + provider());
+    }
+
     record Order(String providerOrderId, String url, String qrPayload) {
     }
 
     record OrderState(boolean paid, boolean failed, String gatewayRef) {
     }
 
-    /** type is one of payment.captured, order.paid, payment.failed; others are stored and ignored. */
-    record Event(String eventId, String type, String providerOrderId, String gatewayRef, Long amountMinor) {
+    record Refund(String providerRefundId) {
+    }
+
+    /** type is one of payment.captured, order.paid, payment.failed, refund.processed, refund.failed (FIN-021: gatewayRef is then
+     * the provider refund id and reason the gateway's failure text); others are stored and ignored. */
+    record Event(String eventId, String type, String providerOrderId, String gatewayRef, Long amountMinor, String reason) {
+        public Event(String eventId, String type, String providerOrderId, String gatewayRef, Long amountMinor) {
+            this(eventId, type, providerOrderId, gatewayRef, amountMinor, null);
+        }
     }
 }

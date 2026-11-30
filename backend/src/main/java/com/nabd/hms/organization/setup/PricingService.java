@@ -285,6 +285,40 @@ public class PricingService {
         return res;
     }
 
+    /** FIN-021: the booking-deposit policy (default off). amount is in major units; it is stored in minor units of the clinic currency. */
+    public record BookingDepositRequest(Boolean enabled, BigDecimal amount, String appliesTo) {
+    }
+
+    /** FIN-021: Owner only (403 NOT_OWNER); writes booking_deposit_enabled / _amount / _applies_to and audits old and new. */
+    @Transactional
+    public com.nabd.hms.organization.setup.dto.PolicyResponse setBookingDeposit(BookingDepositRequest req, UUID actorId, String ip) {
+        UUID tenantId = tenantContext.current();
+        actors.findActor(tenantId, actorId).filter(a -> "Owner".equals(a.role()))
+                .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "NOT_OWNER", "Owner only", "Only the clinic owner can change the booking deposit."));
+        if (req == null || req.enabled() == null || req.amount() == null || req.amount().signum() < 0 || req.amount().compareTo(new BigDecimal("1000000")) > 0
+                || (req.enabled() && req.amount().signum() == 0) || !Set.of("new", "all").contains(req.appliesTo())) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "out-of-range", "Out of range",
+                    "Send enabled, an amount above 0 (when enabled) up to 1,000,000, and appliesTo new or all.");
+        }
+        long minor = com.nabd.hms.shared.money.Money.of(req.amount(), regions.region(market(tenantId)).currency()).amountMinor();
+        if (req.enabled() && minor <= 0) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "out-of-range", "Out of range", "The deposit must be above 0.");
+        }
+        Map<String, String> before = new java.util.LinkedHashMap<>();
+        Map<String, String> after = new java.util.LinkedHashMap<>();
+        String[][] writes = {{"booking_deposit_enabled", String.valueOf(req.enabled())}, {"booking_deposit_amount", String.valueOf(minor)},
+                {"booking_deposit_applies_to", req.appliesTo()}};
+        com.nabd.hms.organization.setup.dto.PolicyResponse res = null;
+        for (String[] w : writes) {
+            before.put(w[0], setupRepo.findPolicyValue(tenantId, w[0]).orElse(""));
+            after.put(w[0], w[1]);
+            var r = setup.updatePolicy(tenantId, actorId, w[0], new com.nabd.hms.organization.setup.dto.PolicyWriteRequest(w[1]));
+            if (res == null) res = r;
+        }
+        record(tenantId, actorId, ip, "setup.booking_deposit_changed", UUID.fromString(res.id()), before, after);
+        return res;
+    }
+
     @Transactional(readOnly = true)
     public ChangePage changes(UUID chargeId, String field, LocalDate from, LocalDate to, String cursor, int limit) {
         UUID tenantId = tenantContext.current();

@@ -415,5 +415,30 @@
     "confirm": "Add branch",
     "adding": "Adding…",
     "addFailed": "The branch could not be added."
+  },
+  "refundSource": {
+    "title": "Refunds to the original payment",
+    "subtitle": "Approved refunds go back to the card or UPI they were paid with. The gateway confirms each one; if it fails, retry or pay in cash.",
+    "loading": "Loading refunds",
+    "loadFailed": "Couldn't load the approved refunds. Try again.",
+    "empty": "No approved refunds waiting.",
+    "sourcesFailed": "Couldn't load this refund's payments.",
+    "actionFailed": "Couldn't start the refund. Try again.",
+    "requestTitle": "Invoice {number} · {amount}",
+    "noSources": "No payments to refund.",
+    "method": "Paid by",
+    "remaining": "Still to refund",
+    "status": "Status",
+    "actions": "Actions",
+    "chip": {
+      "processing": "Processing",
+      "refunded": "Refunded",
+      "failed": "Failed",
+      "toRefund": "To refund"
+    },
+    "failedBecause": "Gateway said: {reason}",
+    "refundToSource": "Refund to source",
+    "retry": "Retry",
+    "paidInCash": "Paid in cash"
   }
 }

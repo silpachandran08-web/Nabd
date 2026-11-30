@@ -156,10 +156,15 @@ public class RefundService {
         UUID creditNoteId = repo.insertCreditNote(tenantId, invoice.id(), requestId, alloc.seriesId(), number, req.currency(), note, staffId);
         for (CreditNoteMath.Reversal r : note.lines()) repo.insertCreditNoteLine(tenantId, creditNoteId, UUID.fromString(r.lineKey()), r);
         Map<UUID, String> methodOf = new HashMap<>();
-        repo.payments(tenantId, invoice.id()).forEach(p -> methodOf.put(p.id(), p.method()));
+        Set<UUID> viaGateway = new java.util.HashSet<>();
+        repo.payments(tenantId, invoice.id()).forEach(p -> {
+            methodOf.put(p.id(), p.method());
+            if (p.gateway() != null) viaGateway.add(p.id());
+        });
         Set<String> methods = new LinkedHashSet<>();
         for (Target t : targets) {
             methods.add(methodOf.get(t.paymentId()));
+            if (viaGateway.contains(t.paymentId())) continue; // FIN-021: paid out by refund-to-source (or cash); recorded when that happens
             repo.insertRefundPayment(tenantId, invoice.id(), methodOf.get(t.paymentId()),
                     BigDecimal.valueOf(-t.amountMinor(), exponent(req.currency())), staffId, requestId, t.paymentId());
         }

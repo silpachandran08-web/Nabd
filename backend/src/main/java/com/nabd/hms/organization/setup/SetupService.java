@@ -226,7 +226,12 @@ public class SetupService implements com.nabd.hms.organization.api.ClinicPolicie
         if ("discount_threshold_percent".equals(policyKey) && !req.value().matches("^(off|100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$")) { // FIN-018
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "out-of-range", "Out of range", "The discount threshold is a percent from 0 to 100 (two decimals at most), or off.");
         }
-        if (policyKey.startsWith("print.default_paper.") && !req.value().matches("^(a4|a5|80mm)$")) { // FEF-046
+        if (("booking_deposit_enabled".equals(policyKey) && !req.value().matches("^(true|false)$"))
+                || ("booking_deposit_amount".equals(policyKey) && !req.value().matches("^\\d{1,12}$"))
+                || ("booking_deposit_applies_to".equals(policyKey) && !req.value().matches("^(new|all)$"))) { // FIN-021: amount in minor units
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "out-of-range", "Out of range", "Booking deposit: enabled true/false, amount in minor units, appliesTo new or all.");
+        }
+                if (policyKey.startsWith("print.default_paper.") && !req.value().matches("^(a4|a5|80mm)$")) { // FEF-046
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "out-of-range", "Out of range", "Default paper must be a4, a5 or 80mm");
         }
         repo.updatePolicy(tenantId, policyKey, req.value());

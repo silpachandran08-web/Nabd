@@ -37,6 +37,15 @@ public class FakePaymentGateway implements PaymentGatewayPort {
         PAID_AT_GATEWAY.add(orderId);
     }
 
+    /** FIN-021: while set, refund() is refused outright with this message (the gateway said no before accepting the refund). */
+    public static volatile String refuseRefunds;
+
+    /** FIN-021: the refund webhook body; gatewayRef ("ref") is the provider refund id. */
+    public static String refundEvent(String eventId, String type, String providerRefundId, long amountMinor, String reason) {
+        return "{\"eventId\":\"" + eventId + "\",\"type\":\"" + type + "\",\"ref\":\"" + providerRefundId + "\",\"amount\":" + amountMinor
+                + (reason == null ? "" : ",\"reason\":\"" + reason + "\"") + "}";
+    }
+
     public static String sign(byte[] secret, String body) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
@@ -70,9 +79,16 @@ public class FakePaymentGateway implements PaymentGatewayPort {
     }
 
     @Override
+    public Refund refund(UUID tenantId, String gatewayPaymentRef, long amountMinor, String currency, UUID refundId) {
+        String refused = refuseRefunds;
+        if (refused != null) throw new IllegalStateException(refused);
+        return new Refund("rfnd_" + refundId.toString().replace("-", ""));
+    }
+
+    @Override
     public Event parse(byte[] body) {
         JsonNode n = JSON.readTree(body);
         return new Event(n.path("eventId").asString(), n.path("type").asString(), n.path("order").asString(null),
-                n.path("ref").asString(null), n.has("amount") ? n.path("amount").asLong() : null);
+                n.path("ref").asString(null), n.has("amount") ? n.path("amount").asLong() : null, n.path("reason").asString(null));
     }
 }

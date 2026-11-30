@@ -58,7 +58,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
     /** events.md section 5: data keys besides tenantId + version (required) and the optional ones (suffix ?). */
     private static final Map<String, List<String>> DOCUMENTED = Map.ofEntries(
             Map.entry("scheduling.appointment.booked.v1", List.of("appointmentId", "doctorId", "startTime", "status")),
-            Map.entry("scheduling.appointment.cancelled.v1", List.of("appointmentId", "doctorId", "startTime", "status", "by?", "reasonCode?")),
+            Map.entry("scheduling.appointment.cancelled.v1", List.of("appointmentId", "doctorId", "startTime", "status", "by?", "reasonCode?", "cancelledAt?")),
             Map.entry("scheduling.appointment.rescheduled.v1", List.of("appointmentId", "doctorId", "startTime", "status", "previousAppointmentId", "previousStartTime", "by?", "reasonCode?")),
             Map.entry("scheduling.appointment.arrived.v1", List.of("appointmentId", "doctorId", "queueEntryId", "status")),
             Map.entry("visit.queue_entry.created.v1", List.of("entryId", "doctorId", "queueDate", "status")),
@@ -72,6 +72,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
             Map.entry("billing.invoice.settled.v1", List.of("invoiceId", "visitId", "settledAt", "settledBy")), // PLT-035
             Map.entry("billing.payment.recorded.v1", List.of("invoiceId", "paymentId", "method", "amountMinor", "currency", "balanceMinor", "status")),
             Map.entry("billing.refund.approved.v1", List.of("refundRequestId", "invoiceId", "amountMinor", "methods")),
+            Map.entry("billing.gateway_refund.processed.v1", List.of("gatewayRefundId", "amountMinor", "source", "refundRequestId?")),
             Map.entry("consent.changed.v1", List.of("patientId", "consentType", "status")),
             Map.entry("organization.config.changed.v1", List.of("configKey", "status")),
             Map.entry("iam.role.changed.v1", List.of("roleId", "status")),
@@ -380,6 +381,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("platform.entitlements.changed.v1"); // PLT-059: operator-plane producer, Plt059EntitlementsApiTest
         expected.remove("organization.privacy_notice.published.v1"); // IDC-003: Idc003PrivacyNoticeApiTest
         expected.remove("billing.refund.approved.v1"); // FIN-013: Fin013RefundApiTest
+        expected.remove("billing.gateway_refund.processed.v1"); // FIN-021: produced by the gateway webhook, Fin021GatewayRefundApiTest
         expected.remove("comms.sender.throttled.v1"); // COM-021: produced by services/comms-gateway
         expected.remove("comms.sender.activated.v1"); // COM-017: produced by services/comms-gateway
         expected.remove("comms.usage.reported.v1"); // COM-015: produced by services/comms-gateway

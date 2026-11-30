@@ -1737,6 +1737,31 @@ paths:
         "200": { description: "The policy", content: { application/json: { schema: { $ref: "#/components/schemas/Policy" } } } }
         "400": { description: "validation-failed" }
 
+  /setup/policies/booking_deposit:
+    put:
+      tags: [Setup]
+      summary: >
+        FIN-021: the booking deposit asked for on WhatsApp and booking-page bookings (default off). Owner only (403 NOT_OWNER). Writes the
+        policies booking_deposit_enabled, booking_deposit_amount (minor units) and booking_deposit_applies_to (new = patients never billed
+        here, all = everyone). A paid deposit is held as an advance and used at checkout; a cancel at least cancellation_window_hours before
+        the start refunds it to the original payment; a no-show forfeits it into a no-show fee invoice. Audit `setup.booking_deposit_changed`.
+      x-required-permission: setup:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled, amount, appliesTo]
+              properties:
+                enabled: { type: boolean }
+                amount: { type: number, minimum: 0, maximum: 1000000, description: "In the clinic currency; more than 0 when enabled" }
+                appliesTo: { type: string, enum: [new, all] }
+      responses:
+        "200": { description: "The booking_deposit_enabled policy", content: { application/json: { schema: { $ref: "#/components/schemas/Policy" } } } }
+        "403": { description: "NOT_OWNER, or no setup:edit" }
+        "422": { description: "out-of-range: amount missing, negative, too large, or 0 while enabled; appliesTo not new/all" }
+
   /setup/charges/changes:
     get:
       tags: [Setup]
@@ -4880,7 +4905,7 @@ paths:
         required: true
         content: { application/json: { schema: { type: object, required: [patientRef, doctorId, slotStart, channel], properties: { patientRef: { type: string }, doctorId: { type: string, format: uuid }, slotStart: { type: string, format: date-time }, visitType: { type: string, enum: [new, follow_up, procedure, tele] }, channel: { type: string, enum: [desk, whatsapp, web, widget, app, call_centre, aggregator] }, triageFlags: { type: array, maxItems: 10, items: { type: string, pattern: "^[a-z0-9_]{1,40}$" } }, group: { type: boolean }, note: { type: string, maxLength: 280 } } } } }
       responses:
-        "201": { description: "{ appointmentId, status: CONFIRMED | REQUESTED, slaDueAt? }", content: { application/json: { schema: { type: object } } } }
+        "201": { description: "{ appointmentId, status: CONFIRMED | REQUESTED, slaDueAt?, deposit? }. FIN-021: deposit { intentId, url, amountMinor, currency } is the booking deposit payment link to show the patient, present only for a CONFIRMED whatsapp/web/widget booking when the clinic's booking deposit is on (and the patient is covered by appliesTo)", content: { application/json: { schema: { type: object } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { description: "Not an aud=internal service token / no client certificate (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "403": { description: "Tenant not allowed, or unknown patientRef (NOT_OWNER) (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
@@ -6165,6 +6190,56 @@ paths:
         "403": { description: "SAME_USER or THRESHOLD_REQUIRES_OWNER" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: "AMOUNT_CHANGED, ALREADY_DECIDED or day-closed" }
+  /billing/refund-requests/{id}/gateway-refund:
+    post:
+      tags: [Billing]
+      summary: >
+        FIN-021: send (part of) an approved refund back to the original gateway payment (UPI/card). The gateway is called outside any
+        transaction; the attempt is `processing` until the signed refund webhook arrives (POST /billing/payment-gateway/webhook/{provider},
+        event refund.processed or refund.failed). Only on refund.processed is the negative payment written (event
+        `billing.gateway_refund.processed.v1`); on refund.failed the reason is kept and the desk can retry or pay cash. A synchronous
+        refusal by the gateway returns 202 with status `failed` and the reason. The amount counts earlier refunds of this request from
+        that payment, cash and gateway, settled or in flight (422 EXCEEDS_REFUNDABLE). Audit `billing.gateway_refund_requested`.
+      x-required-permission: billing:approve
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/RefundToSourceRequest" } } }
+      responses:
+        "202": { description: The refund attempt, content: { application/json: { schema: { $ref: "#/components/schemas/GatewayRefundStarted" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "NOT_GATEWAY_PAYMENT (recorded by hand, e.g. cash), REQUEST_NOT_APPROVED or GATEWAY_NOT_CONNECTED" }
+        "422": { description: "EXCEEDS_REFUNDABLE, or the payment is not one this refund goes back to" }
+  /billing/refund-requests/{id}/cash-refund:
+    post:
+      tags: [Billing]
+      summary: >
+        FIN-021: the desk paid (part of) an approved refund in cash, e.g. after a gateway refund failed. Writes the negative cash payment at
+        once, within what is left on that payment (422 EXCEEDS_REFUNDABLE). 409 REQUEST_NOT_APPROVED, 409 day-closed. Audit `billing.refund_paid_cash`.
+      x-required-permission: billing:approve
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/RefundToSourceRequest" } } }
+      responses:
+        "200": { description: The refund's sources after the cash payment, content: { application/json: { schema: { $ref: "#/components/schemas/RefundSources" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "REQUEST_NOT_APPROVED or day-closed" }
+        "422": { description: EXCEEDS_REFUNDABLE }
+  /billing/refund-requests/{id}/sources:
+    get:
+      tags: [Billing]
+      summary: "FIN-021: per payment this refund goes back to: allocated, refunded, in flight, left, and every gateway attempt with its status and failure reason."
+      x-required-permission: billing:view
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: The refund's sources, content: { application/json: { schema: { $ref: "#/components/schemas/RefundSources" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /billing/refund-requests/{id}/reject:
     post:
       tags: [Billing]
@@ -9453,6 +9528,47 @@ components:
         effectiveTo: { type: [string, "null"], format: date }
         displayOrder: { type: integer, default: 0 }
 
+    RefundToSourceRequest:
+      type: object
+      required: [paymentId, amount]
+      properties:
+        paymentId: { type: string, format: uuid, description: "One of the payments the approved refund goes back to (refundTo)" }
+        amount: { type: number, minimum: 0.01 }
+    GatewayRefundStarted:
+      type: object
+      properties:
+        gatewayRefundId: { type: string, format: uuid }
+        status: { type: string, enum: [processing, failed] }
+        failureReason: { type: string, nullable: true }
+    RefundSources:
+      type: object
+      properties:
+        refundRequestId: { type: string, format: uuid }
+        currency: { type: string }
+        status: { type: string }
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              paymentId: { type: string, format: uuid }
+              method: { type: string }
+              gateway: { type: boolean, description: "Paid through the gateway: can be refunded to source" }
+              allocated: { type: number }
+              refunded: { type: number }
+              processing: { type: number }
+              remaining: { type: number }
+              attempts:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    gatewayRefundId: { type: string, format: uuid }
+                    amount: { type: number }
+                    status: { type: string, enum: [processing, processed, failed] }
+                    failureReason: { type: string, nullable: true }
+                    createdAt: { type: string, format: date-time }
+                    completedAt: { type: string, format: date-time, nullable: true }
     Policy:
       type: object
       properties:

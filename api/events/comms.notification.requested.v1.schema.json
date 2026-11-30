@@ -43,7 +43,8 @@
         "package_expiry",
         "package_grace",
         "lab_fasting",
-        "rx_balance_ready"
+        "rx_balance_ready",
+        "deposit_refunded"
       ]
     },
     "priority": {

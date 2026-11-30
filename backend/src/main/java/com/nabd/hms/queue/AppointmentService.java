@@ -183,7 +183,7 @@ public class AppointmentService {
         notifications.cancelBySubject("appointment", id, com.nabd.hms.shared.notify.CancelReason.SUBJECT_CHANGED); // COM-004: reminders about it are void
         log.info("appointment {} cancelled by {}", id, callerStaffId);
         published(tenantId, DomainEventType.APPOINTMENT_CANCELLED, id, current.doctorId(), current.startTime(), "cancelled",
-                Map.of("by", callerStaffId == null ? "system" : "staff", "reasonCode", req.reasonCode()));
+                Map.of("by", callerStaffId == null ? "system" : "staff", "reasonCode", req.reasonCode(), "cancelledAt", clock.now())); // FIN-021: deposit window
         waitlistService.onSlotFreed(tenantId, current.doctorId(), current.startTime());
         if (callerStaffId != null) {
             changeNotifier.cancelled(tenantId, id, current.patientId(), current.startTime()); // ACC-006
@@ -198,7 +198,7 @@ public class AppointmentService {
         packageSessions.moveAppointment(current.id(), newAppointmentId);
         notifications.cancelBySubject("appointment", current.id(), com.nabd.hms.shared.notify.CancelReason.SUBJECT_CHANGED);
         published(tenantId, DomainEventType.APPOINTMENT_CANCELLED, current.id(), current.doctorId(), current.startTime(), "cancelled",
-                Map.of("by", "system", "reasonCode", "clinic_initiated"));
+                Map.of("by", "system", "reasonCode", "clinic_initiated", "cancelledAt", clock.now()));
         waitlistService.onSlotFreed(tenantId, current.doctorId(), current.startTime());
     }
 

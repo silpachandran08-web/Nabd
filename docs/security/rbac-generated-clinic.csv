@@ -38,6 +38,7 @@ owner,GET /v1/billing/leakage,reports:view,allow
 owner,GET /v1/billing/otc-charges,billing:view,allow
 owner,GET /v1/billing/payment-intents/{id},billing:view,allow
 owner,GET /v1/billing/refund-requests,billing:view,allow
+owner,GET /v1/billing/refund-requests/{id}/sources,billing:view,allow
 owner,GET /v1/billing/tax/guided-picker,setup:view,allow
 owner,GET /v1/booking-policy,queue:view,allow
 owner,GET /v1/booking-policy/versions,queue:view,allow
@@ -348,6 +349,8 @@ owner,POST /v1/billing/invoices/{id}/write-off,billing:approve,allow
 owner,POST /v1/billing/otc-checkout,billing:create,allow
 owner,POST /v1/billing/quotes,billing:view,allow
 owner,POST /v1/billing/refund-requests/{id}/approve,billing:approve,allow
+owner,POST /v1/billing/refund-requests/{id}/cash-refund,billing:approve,allow
+owner,POST /v1/billing/refund-requests/{id}/gateway-refund,billing:approve,allow
 owner,POST /v1/billing/refund-requests/{id}/reject,billing:approve,allow
 owner,POST /v1/booking-policy/draft/apply-preset,setup:edit,allow
 owner,POST /v1/booking-policy/draft/publish,setup:edit,allow
@@ -538,6 +541,7 @@ owner,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,allow
 owner,PUT /v1/setup/checklist/{step}/draft,setup:edit,allow
 owner,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,allow
 owner,PUT /v1/setup/messaging-settings,setup:edit,allow
+owner,PUT /v1/setup/policies/booking_deposit,setup:edit,allow
 owner,PUT /v1/setup/policies/follow_up_window_days,setup:edit,allow
 owner,PUT /v1/specialty/dental/settings,setup:edit,allow
 owner,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,allow
@@ -581,6 +585,7 @@ owner_doctor,GET /v1/billing/leakage,reports:view,allow
 owner_doctor,GET /v1/billing/otc-charges,billing:view,allow
 owner_doctor,GET /v1/billing/payment-intents/{id},billing:view,allow
 owner_doctor,GET /v1/billing/refund-requests,billing:view,allow
+owner_doctor,GET /v1/billing/refund-requests/{id}/sources,billing:view,allow
 owner_doctor,GET /v1/billing/tax/guided-picker,setup:view,allow
 owner_doctor,GET /v1/booking-policy,queue:view,allow
 owner_doctor,GET /v1/booking-policy/versions,queue:view,allow
@@ -891,6 +896,8 @@ owner_doctor,POST /v1/billing/invoices/{id}/write-off,billing:approve,allow
 owner_doctor,POST /v1/billing/otc-checkout,billing:create,allow
 owner_doctor,POST /v1/billing/quotes,billing:view,allow
 owner_doctor,POST /v1/billing/refund-requests/{id}/approve,billing:approve,allow
+owner_doctor,POST /v1/billing/refund-requests/{id}/cash-refund,billing:approve,allow
+owner_doctor,POST /v1/billing/refund-requests/{id}/gateway-refund,billing:approve,allow
 owner_doctor,POST /v1/billing/refund-requests/{id}/reject,billing:approve,allow
 owner_doctor,POST /v1/booking-policy/draft/apply-preset,setup:edit,allow
 owner_doctor,POST /v1/booking-policy/draft/publish,setup:edit,allow
@@ -1081,6 +1088,7 @@ owner_doctor,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,allow
 owner_doctor,PUT /v1/setup/checklist/{step}/draft,setup:edit,allow
 owner_doctor,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,allow
 owner_doctor,PUT /v1/setup/messaging-settings,setup:edit,allow
+owner_doctor,PUT /v1/setup/policies/booking_deposit,setup:edit,allow
 owner_doctor,PUT /v1/setup/policies/follow_up_window_days,setup:edit,allow
 owner_doctor,PUT /v1/specialty/dental/settings,setup:edit,allow
 owner_doctor,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,allow
@@ -1124,6 +1132,7 @@ doctor,GET /v1/billing/leakage,reports:view,allow
 doctor,GET /v1/billing/otc-charges,billing:view,allow
 doctor,GET /v1/billing/payment-intents/{id},billing:view,allow
 doctor,GET /v1/billing/refund-requests,billing:view,allow
+doctor,GET /v1/billing/refund-requests/{id}/sources,billing:view,allow
 doctor,GET /v1/billing/tax/guided-picker,setup:view,deny-403
 doctor,GET /v1/booking-policy,queue:view,allow
 doctor,GET /v1/booking-policy/versions,queue:view,allow
@@ -1434,6 +1443,8 @@ doctor,POST /v1/billing/invoices/{id}/write-off,billing:approve,deny-403
 doctor,POST /v1/billing/otc-checkout,billing:create,deny-403
 doctor,POST /v1/billing/quotes,billing:view,allow
 doctor,POST /v1/billing/refund-requests/{id}/approve,billing:approve,deny-403
+doctor,POST /v1/billing/refund-requests/{id}/cash-refund,billing:approve,deny-403
+doctor,POST /v1/billing/refund-requests/{id}/gateway-refund,billing:approve,deny-403
 doctor,POST /v1/billing/refund-requests/{id}/reject,billing:approve,deny-403
 doctor,POST /v1/booking-policy/draft/apply-preset,setup:edit,deny-403
 doctor,POST /v1/booking-policy/draft/publish,setup:edit,deny-403
@@ -1624,6 +1635,7 @@ doctor,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 doctor,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
 doctor,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
 doctor,PUT /v1/setup/messaging-settings,setup:edit,deny-403
+doctor,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 doctor,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
 doctor,PUT /v1/specialty/dental/settings,setup:edit,deny-403
 doctor,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,allow
@@ -1667,6 +1679,7 @@ nurse,GET /v1/billing/leakage,reports:view,deny-403
 nurse,GET /v1/billing/otc-charges,billing:view,deny-403
 nurse,GET /v1/billing/payment-intents/{id},billing:view,deny-403
 nurse,GET /v1/billing/refund-requests,billing:view,deny-403
+nurse,GET /v1/billing/refund-requests/{id}/sources,billing:view,deny-403
 nurse,GET /v1/billing/tax/guided-picker,setup:view,deny-403
 nurse,GET /v1/booking-policy,queue:view,allow
 nurse,GET /v1/booking-policy/versions,queue:view,allow
@@ -1977,6 +1990,8 @@ nurse,POST /v1/billing/invoices/{id}/write-off,billing:approve,deny-403
 nurse,POST /v1/billing/otc-checkout,billing:create,deny-403
 nurse,POST /v1/billing/quotes,billing:view,deny-403
 nurse,POST /v1/billing/refund-requests/{id}/approve,billing:approve,deny-403
+nurse,POST /v1/billing/refund-requests/{id}/cash-refund,billing:approve,deny-403
+nurse,POST /v1/billing/refund-requests/{id}/gateway-refund,billing:approve,deny-403
 nurse,POST /v1/billing/refund-requests/{id}/reject,billing:approve,deny-403
 nurse,POST /v1/booking-policy/draft/apply-preset,setup:edit,deny-403
 nurse,POST /v1/booking-policy/draft/publish,setup:edit,deny-403
@@ -2167,6 +2182,7 @@ nurse,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 nurse,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
 nurse,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
 nurse,PUT /v1/setup/messaging-settings,setup:edit,deny-403
+nurse,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 nurse,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
 nurse,PUT /v1/specialty/dental/settings,setup:edit,deny-403
 nurse,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-403
@@ -2210,6 +2226,7 @@ receptionist,GET /v1/billing/leakage,reports:view,deny-403
 receptionist,GET /v1/billing/otc-charges,billing:view,allow
 receptionist,GET /v1/billing/payment-intents/{id},billing:view,allow
 receptionist,GET /v1/billing/refund-requests,billing:view,allow
+receptionist,GET /v1/billing/refund-requests/{id}/sources,billing:view,allow
 receptionist,GET /v1/billing/tax/guided-picker,setup:view,deny-403
 receptionist,GET /v1/booking-policy,queue:view,allow
 receptionist,GET /v1/booking-policy/versions,queue:view,allow
@@ -2520,6 +2537,8 @@ receptionist,POST /v1/billing/invoices/{id}/write-off,billing:approve,allow
 receptionist,POST /v1/billing/otc-checkout,billing:create,allow
 receptionist,POST /v1/billing/quotes,billing:view,allow
 receptionist,POST /v1/billing/refund-requests/{id}/approve,billing:approve,allow
+receptionist,POST /v1/billing/refund-requests/{id}/cash-refund,billing:approve,allow
+receptionist,POST /v1/billing/refund-requests/{id}/gateway-refund,billing:approve,allow
 receptionist,POST /v1/billing/refund-requests/{id}/reject,billing:approve,allow
 receptionist,POST /v1/booking-policy/draft/apply-preset,setup:edit,deny-403
 receptionist,POST /v1/booking-policy/draft/publish,setup:edit,deny-403
@@ -2710,6 +2729,7 @@ receptionist,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 receptionist,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
 receptionist,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
 receptionist,PUT /v1/setup/messaging-settings,setup:edit,deny-403
+receptionist,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 receptionist,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
 receptionist,PUT /v1/specialty/dental/settings,setup:edit,deny-403
 receptionist,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-403
@@ -2753,6 +2773,7 @@ frontdesk_vitals,GET /v1/billing/leakage,reports:view,deny-403
 frontdesk_vitals,GET /v1/billing/otc-charges,billing:view,allow
 frontdesk_vitals,GET /v1/billing/payment-intents/{id},billing:view,allow
 frontdesk_vitals,GET /v1/billing/refund-requests,billing:view,allow
+frontdesk_vitals,GET /v1/billing/refund-requests/{id}/sources,billing:view,allow
 frontdesk_vitals,GET /v1/billing/tax/guided-picker,setup:view,deny-403
 frontdesk_vitals,GET /v1/booking-policy,queue:view,allow
 frontdesk_vitals,GET /v1/booking-policy/versions,queue:view,allow
@@ -3063,6 +3084,8 @@ frontdesk_vitals,POST /v1/billing/invoices/{id}/write-off,billing:approve,allow
 frontdesk_vitals,POST /v1/billing/otc-checkout,billing:create,allow
 frontdesk_vitals,POST /v1/billing/quotes,billing:view,allow
 frontdesk_vitals,POST /v1/billing/refund-requests/{id}/approve,billing:approve,allow
+frontdesk_vitals,POST /v1/billing/refund-requests/{id}/cash-refund,billing:approve,allow
+frontdesk_vitals,POST /v1/billing/refund-requests/{id}/gateway-refund,billing:approve,allow
 frontdesk_vitals,POST /v1/billing/refund-requests/{id}/reject,billing:approve,allow
 frontdesk_vitals,POST /v1/booking-policy/draft/apply-preset,setup:edit,deny-403
 frontdesk_vitals,POST /v1/booking-policy/draft/publish,setup:edit,deny-403
@@ -3253,6 +3276,7 @@ frontdesk_vitals,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/messaging-settings,setup:edit,deny-403
+frontdesk_vitals,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/specialty/dental/settings,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-403
@@ -3296,6 +3320,7 @@ lab_technician,GET /v1/billing/leakage,reports:view,deny-403
 lab_technician,GET /v1/billing/otc-charges,billing:view,deny-403
 lab_technician,GET /v1/billing/payment-intents/{id},billing:view,deny-403
 lab_technician,GET /v1/billing/refund-requests,billing:view,deny-403
+lab_technician,GET /v1/billing/refund-requests/{id}/sources,billing:view,deny-403
 lab_technician,GET /v1/billing/tax/guided-picker,setup:view,deny-403
 lab_technician,GET /v1/booking-policy,queue:view,deny-403
 lab_technician,GET /v1/booking-policy/versions,queue:view,deny-403
@@ -3606,6 +3631,8 @@ lab_technician,POST /v1/billing/invoices/{id}/write-off,billing:approve,deny-403
 lab_technician,POST /v1/billing/otc-checkout,billing:create,deny-403
 lab_technician,POST /v1/billing/quotes,billing:view,deny-403
 lab_technician,POST /v1/billing/refund-requests/{id}/approve,billing:approve,deny-403
+lab_technician,POST /v1/billing/refund-requests/{id}/cash-refund,billing:approve,deny-403
+lab_technician,POST /v1/billing/refund-requests/{id}/gateway-refund,billing:approve,deny-403
 lab_technician,POST /v1/billing/refund-requests/{id}/reject,billing:approve,deny-403
 lab_technician,POST /v1/booking-policy/draft/apply-preset,setup:edit,deny-403
 lab_technician,POST /v1/booking-policy/draft/publish,setup:edit,deny-403
@@ -3796,6 +3823,7 @@ lab_technician,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 lab_technician,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
 lab_technician,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
 lab_technician,PUT /v1/setup/messaging-settings,setup:edit,deny-403
+lab_technician,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 lab_technician,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
 lab_technician,PUT /v1/specialty/dental/settings,setup:edit,deny-403
 lab_technician,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-403
