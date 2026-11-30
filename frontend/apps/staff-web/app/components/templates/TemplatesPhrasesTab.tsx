@@ -6,9 +6,7 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { can } from "../../lib/permissions";
 import { api, ApiError } from "../../lib/api";
 import { getter, key, prefix } from "../../lib/query";
-import { PHRASE_CODE, type PhraseScope, type SmartPhrase } from "../../lib/smartPhrases";
-import type { NoteTemplate } from "../consult/noteTemplates";
-import p from "../consult/consultParts.module.css";
+import { PHRASE_CODE, type NoteTemplate, type PhraseScope, type SmartPhrase } from "../../lib/smartPhrases";
 import styles from "./templates.module.css";
 
 type Draft = { code: string; text: string; scope: PhraseScope };
@@ -67,7 +65,7 @@ export default function TemplatesPhrasesTab() {
 
   return (
     <div className={styles.unavailable}>
-      {message && <div className={`${p.notice} ${message.ok ? p.noticeOk : p.noticeWarn}`} role="status"><span>{message.text}</span></div>}
+      {message && <div className={`${styles.notice} ${message.ok ? styles.noticeOk : styles.noticeWarn}`} role="status"><span>{message.text}</span></div>}
 
       <h2 className={styles.unavailableTitle}>Note templates</h2>
       {templates.isPending && <Skeleton rows={2} label="Loading templates" />}
@@ -86,11 +84,11 @@ export default function TemplatesPhrasesTab() {
                   <span>{t.name}{t.specialtyCode ? ` · ${t.specialtyCode}` : ""}</span>
                   {canEditScope(t.scope) && (confirmDelete === t.id ? (
                     <span>
-                      <button type="button" className={p.btn} disabled={busy} onClick={() => void removeTemplate(t)}>Confirm delete</button>{" "}
-                      <button type="button" className={p.btn} onClick={() => setConfirmDelete(null)}>Keep</button>
+                      <button type="button" className={styles.btn} disabled={busy} onClick={() => void removeTemplate(t)}>Confirm delete</button>{" "}
+                      <button type="button" className={styles.btn} onClick={() => setConfirmDelete(null)}>Keep</button>
                     </span>
                   ) : (
-                    <button type="button" className={p.btn} onClick={() => setConfirmDelete(t.id)}>Delete</button>
+                    <button type="button" className={styles.btn} onClick={() => setConfirmDelete(t.id)}>Delete</button>
                   ))}
                 </li>
               ))}
@@ -102,27 +100,27 @@ export default function TemplatesPhrasesTab() {
       <h2 className={styles.unavailableTitle}>Smart phrases</h2>
       <p className={styles.note}>Type a code and a space in a note field to expand it. Your personal phrase wins over a clinic phrase with the same code.</p>
       {editor && !draft && (
-        <button type="button" className={p.btn} onClick={() => setDraft({ code: "", text: "", scope: "personal" })}>New phrase</button>
+        <button type="button" className={styles.btn} onClick={() => setDraft({ code: "", text: "", scope: "personal" })}>New phrase</button>
       )}
       {draft && (
         <div role="group" aria-label="Phrase editor" className={styles.unavailable}>
           <label>Code
-            <input className={p.input} value={draft.code} maxLength={13} placeholder=".fev" onChange={(e) => setDraft({ ...draft, code: e.target.value })} />
+            <input className={styles.input} value={draft.code} maxLength={13} placeholder=".fev" onChange={(e) => setDraft({ ...draft, code: e.target.value })} />
           </label>
           <label>Text
-            <textarea className={p.input} value={draft.text} maxLength={2000} rows={3} onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
+            <textarea className={styles.input} value={draft.text} maxLength={2000} rows={3} onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
           </label>
           {approver && (
             <label>Shared with
-              <select className={p.input} value={draft.scope} onChange={(e) => setDraft({ ...draft, scope: e.target.value as PhraseScope })}>
+              <select className={styles.input} value={draft.scope} onChange={(e) => setDraft({ ...draft, scope: e.target.value as PhraseScope })}>
                 <option value="personal">Only me</option>
                 <option value="clinic">Every doctor in the clinic</option>
               </select>
             </label>
           )}
           <span>
-            <button type="button" className={p.btnPrimary} disabled={busy} onClick={() => void savePhrase()}>{busy ? "Saving…" : "Save phrase"}</button>{" "}
-            <button type="button" className={p.btn} disabled={busy} onClick={() => setDraft(null)}>Cancel</button>
+            <button type="button" className={styles.btnPrimary} disabled={busy} onClick={() => void savePhrase()}>{busy ? "Saving…" : "Save phrase"}</button>{" "}
+            <button type="button" className={styles.btn} disabled={busy} onClick={() => setDraft(null)}>Cancel</button>
           </span>
         </div>
       )}
@@ -139,7 +137,7 @@ export default function TemplatesPhrasesTab() {
                 <li key={`${x.scope}${x.code}`} className={styles.row}>
                   <span><strong>{x.code}</strong> {x.text}</span>
                   {canEditScope(x.scope) && (
-                    <button type="button" className={p.btn} onClick={() => setDraft({ code: x.code, text: x.text, scope: x.scope })}>Edit</button>
+                    <button type="button" className={styles.btn} onClick={() => setDraft({ code: x.code, text: x.text, scope: x.scope })}>Edit</button>
                   )}
                 </li>
               ))}

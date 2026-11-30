@@ -9,6 +9,14 @@ export type ClinicalSettings = {
   defaultFollowUpDays: number; source: Record<string, "doctor" | "clinic" | "nabd">;
 };
 
+/** DOC-027 note template as /v1/clinical/note-templates returns it; shared by the consult and templates features. */
+export type NoteTemplate = {
+  id: string; name: string; subjective: string; objective: string; assessment: string; plan: string;
+  tags: string[]; favourite: boolean; createdAt: string; updatedAt: string;
+  /** CLN-011: clinic templates are shared with every doctor; only clinical:approve changes them. */
+  scope?: PhraseScope; specialtyCode?: string | null; sections?: Record<string, string>;
+};
+
 export const PHRASE_CODE = /^\.[a-z0-9]{2,12}$/;
 export const SOAP: NoteSection[] = ["subjective", "objective", "assessment", "plan"];
 

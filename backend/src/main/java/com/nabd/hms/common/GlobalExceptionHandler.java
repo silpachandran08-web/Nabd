@@ -45,6 +45,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleIntegrity(org.springframework.dao.DataIntegrityViolationException ex) {
         ProblemDetail tenantFk = tenantForeignKey(ex);
         if (tenantFk != null) return withTraceId(tenantFk);
+        if (unstorableText(ex)) return withTraceId(unstorableTextProblem());
         String traceId = MDC.get(RequestCorrelationFilter.MDC_KEY);
         log.error("[{}] unmapped integrity violation: {}", traceId, ex.getMostSpecificCause().getClass().getSimpleName(), ex); // log-phi-ok: exception class name
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -52,6 +53,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setTitle("Unexpected error");
         problem.setDetail("The request could not be saved. Quote the trace id to support.");
         return withTraceId(problem);
+    }
+
+    /** CLN-011-D5: Postgres refuses a NUL character in text (22021) or in jsonb (22P05); that is the client's input, so 400, never 500. */
+    private static boolean unstorableText(org.springframework.dao.DataIntegrityViolationException ex) {
+        return ex.getMostSpecificCause() instanceof java.sql.SQLException sql
+                && ("22021".equals(sql.getSQLState()) || "22P05".equals(sql.getSQLState()));
+    }
+
+    private static ProblemDetail unstorableTextProblem() {
+        ProblemDetail p = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        p.setType(URI.create(TYPE_BASE + "validation"));
+        p.setTitle("Invalid text");
+        p.setDetail("The text contains a character that cannot be stored, such as a NUL character.");
+        return p;
     }
 
     private static final java.util.regex.Pattern TENANT_FK = java.util.regex.Pattern.compile("foreign key constraint \"fk_\\w+?_tenant_(patient|doctor|staff|granted_by|department)\"");

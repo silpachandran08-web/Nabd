@@ -62,13 +62,15 @@ test("the consult honours hidden noteSections in the note steps", () => {
 });
 
 // CLN-011-D2 (Medium): templates/ imports from consult/, the cross-feature edge FEF-012/013 removed (s12-fef013-domain test 290 fails).
-test("templates feature does not import from the consult feature", { skip: "CLN-011-D2 open" }, () => {
+// CLN-011-D2 fixed by the scrum master's fix agent
+test("templates feature does not import from the consult feature", () => {
   assert.doesNotMatch(src("components/templates/TemplatesPhrasesTab.tsx"), /from "\.\.\/consult\//);
 });
 
 // CLN-011-D3 (Low): consult is an i18n-migrated folder (i18next/no-literal-string); CLN-011 replaced tx("templatesAreYourOwnOnly")
 // with an English literal and added literal "Personal"/"Clinic" group labels.
-test("NoteTemplates.tsx has no new English JSX literals", { skip: "CLN-011-D3 open" }, () => {
+// CLN-011-D3 fixed by the scrum master's fix agent
+test("NoteTemplates.tsx has no new English JSX literals", () => {
   const tpl = src("components/consult/NoteTemplates.tsx");
   assert.doesNotMatch(tpl, />Personal templates are yours alone/);
   assert.doesNotMatch(tpl, /\["personal", "Personal"\]/);

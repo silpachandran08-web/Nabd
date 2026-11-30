@@ -58,15 +58,8 @@ public class SmartPhraseService {
             throw NoteTemplateRules.approveRequired();
         }
         UUID owner = clinic ? null : staffId;
-        var cur = repo.find(tenantId, owner, code);
         Phrase after = new Phrase(code, text, scope);
-        if (cur.isPresent()) {
-            if (cur.get().text().equals(text)) {
-                return after; // same text: nothing changed, nothing to audit
-            }
-            repo.updateText(tenantId, cur.get().id(), text, staffId);
-            record(tenantId, staffId, "smart_phrase.updated", cur.get().id(),
-                    new Phrase(code, cur.get().text(), scope), after);
+        if (update(tenantId, staffId, owner, after)) {
             return after;
         }
         if (repo.count(tenantId, owner) >= MAX_PHRASES) {
@@ -74,9 +67,26 @@ public class SmartPhraseService {
                     "You can keep at most " + MAX_PHRASES + " phrases.");
         }
         UUID id = UUID.randomUUID();
-        repo.insert(id, tenantId, owner, scope, code, text, staffId);
-        record(tenantId, staffId, "smart_phrase.created", id, null, after);
+        if (repo.insert(id, tenantId, owner, scope, code, text, staffId)) {
+            record(tenantId, staffId, "smart_phrase.created", id, null, after);
+        } else {
+            update(tenantId, staffId, owner, after); // CLN-011-D4: a concurrent first PUT inserted it; this one is an update
+        }
         return after;
+    }
+
+    /** Updates the existing phrase if there is one (audited only when the text changes); false when none exists yet. */
+    private boolean update(UUID tenantId, UUID staffId, UUID owner, Phrase after) {
+        var cur = repo.find(tenantId, owner, after.code());
+        if (cur.isEmpty()) {
+            return false;
+        }
+        if (!cur.get().text().equals(after.text())) { // same text: nothing changed, nothing to audit
+            repo.updateText(tenantId, cur.get().id(), after.text(), staffId);
+            record(tenantId, staffId, "smart_phrase.updated", cur.get().id(),
+                    new Phrase(after.code(), cur.get().text(), after.scope()), after);
+        }
+        return true;
     }
 
     private void record(UUID tenantId, UUID staffId, String action, UUID id, Object before, Object after) {

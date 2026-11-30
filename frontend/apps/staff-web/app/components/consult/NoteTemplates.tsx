@@ -173,7 +173,7 @@ export default function NoteTemplates({
           )}
         </div>
       </div>
-      <p className={s.scope}>Personal templates are yours alone. Clinic templates are shared with every doctor; only approvers change them.</p>
+      <p className={s.scope}>{tx("templatesAreYourOwnOnly")}</p>
 
       {message && (
         <div className={`${p.notice} ${message.kind === "ok" ? p.noticeOk : p.noticeWarn}`} role="status">
@@ -255,11 +255,11 @@ export default function NoteTemplates({
         </div>
       )}
 
-      {([["personal", "Personal"], ["clinic", "Clinic"]] as const).map(([scope, label]) => {
+      {([["personal", "groupPersonal"], ["clinic", "groupClinic"]] as const).map(([scope, label]) => {
         const group = shown.filter((t) => (t.scope ?? "personal") === scope);
         return group.length > 0 && (
         <div key={scope}>
-        <div className={s.title}>{label}</div>
+        <div className={s.title}>{tx(label)}</div>
         <ul className={s.tplList}>
           {group.map((t) => (
             <li key={t.id} className={s.tpl}>

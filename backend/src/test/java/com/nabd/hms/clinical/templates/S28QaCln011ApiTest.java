@@ -322,7 +322,7 @@ class S28QaCln011ApiTest extends ApiTestBase {
     }
 
     /** Two first writes of the same new code racing each other must not hit uq_smart_phrases_code as a 500. */
-    @Disabled("CLN-011-D4 open")
+    // CLN-011-D4 fixed by the scrum master's fix agent
     @Test
     void concurrentFirstPutsOfOneCodeNever500() throws Exception {
         Fx f = fx("cc");
@@ -501,7 +501,7 @@ class S28QaCln011ApiTest extends ApiTestBase {
     }
 
     /** CLN-011-D1: noteSections containing null hits List.of(..).containsAll(null) in ClinicalSettingsRules.sections -> NPE -> 500. */
-    @Disabled("CLN-011-D1 open")
+    // CLN-011-D1 fixed by the scrum master's fix agent
     @Test
     void nullInsideNoteSectionsIs400() {
         Fx f = fx("nl");
@@ -516,7 +516,7 @@ class S28QaCln011ApiTest extends ApiTestBase {
     }
 
     /** A NUL character in free text is refused by Postgres; it must come back 400, not an unmapped integrity 500. */
-    @Disabled("CLN-011-D5 open")
+    // CLN-011-D5 fixed by the scrum master's fix agent
     @Test
     void nulCharacterInTextIs4xx() {
         Fx f = fx("nu");

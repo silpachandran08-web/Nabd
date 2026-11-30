@@ -46,9 +46,11 @@ class SmartPhraseRepository {
         return n == null ? 0 : n;
     }
 
-    void insert(UUID id, UUID tenantId, UUID ownerId, String scope, String code, String text, UUID updatedBy) {
-        jdbc.update("INSERT INTO smart_phrases (id, tenant_id, doctor_id, scope, code, text, updated_by) VALUES (?,?,?,?,?,?,?)",
-                id, tenantId, ownerId, scope, code, text, updatedBy);
+    /** False when a concurrent first write of the same code won the race (uq_smart_phrases_code); the caller then updates. */
+    boolean insert(UUID id, UUID tenantId, UUID ownerId, String scope, String code, String text, UUID updatedBy) {
+        return jdbc.update("INSERT INTO smart_phrases (id, tenant_id, doctor_id, scope, code, text, updated_by) VALUES (?,?,?,?,?,?,?) " +
+                        "ON CONFLICT (tenant_id, coalesce(doctor_id, '00000000-0000-0000-0000-000000000000'::uuid), code) DO NOTHING",
+                id, tenantId, ownerId, scope, code, text, updatedBy) == 1;
     }
 
     void updateText(UUID tenantId, UUID id, String text, UUID updatedBy) {

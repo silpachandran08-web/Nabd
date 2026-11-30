@@ -145,7 +145,8 @@ public final class ClinicalSettingsRules {
             throw invalid("Choose at least one note section.");
         }
         Set<Object> wanted = new LinkedHashSet<>(list);
-        if (!SOAP.containsAll(wanted)) {
+        // List.of(..).containsAll throws on a null element, so reject nulls first (CLN-011-D1)
+        if (wanted.contains(null) || !SOAP.containsAll(wanted)) {
             throw invalid("Note sections must be among " + SOAP + ".");
         }
         return SOAP.stream().filter(wanted::contains).toList();
