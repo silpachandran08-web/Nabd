@@ -1,5 +1,6 @@
 package com.nabd.hms.billing;
 
+import com.nabd.hms.shared.persistence.PrimaryOnly;
 import com.nabd.hms.billing.dto.PharmacyReturnDtos;
 import com.nabd.hms.billing.dto.RefundRequestRequest;
 import com.nabd.hms.billing.dto.RefundRequestResponse;
@@ -27,6 +28,7 @@ import java.util.UUID;
  * into the batch they were sold from ('return_in'; an expired batch is quarantined), all in one transaction. Lives in billing because
  * billing already depends on pharmacy.api; the stock rules are pharmacy's (ReturnPolicy).
  */
+@PrimaryOnly // OPS-011: invoice totals / balances due, never from the replica
 @Service
 @Transactional
 public class PharmacyReturnService {

@@ -32,6 +32,9 @@ class Ops011PrimaryOnlyRulesTest {
             ROOT + ".queue.SlotValidator",
             ROOT + ".queue.AppointmentService",
             ROOT + ".billing.CheckoutService",
+            ROOT + ".billing.dues.DuesService",
+            ROOT + ".billing.DayCloseService",
+            ROOT + ".billing.PharmacyReturnService",
             ROOT + ".auth.BreakGlassService");
 
     static ArchRule primaryOnly(List<String> names) {

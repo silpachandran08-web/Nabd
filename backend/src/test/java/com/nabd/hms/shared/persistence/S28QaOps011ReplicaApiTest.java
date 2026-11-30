@@ -13,7 +13,6 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -361,7 +360,7 @@ class S28QaOps011ReplicaApiTest extends ApiTestBase {
     // ── AC2 list check: the spec's 'invoice totals' safety read ─────────────
 
     @Test
-    @Disabled("OPS-011-D1 open: readOnly invoice-total reads (DuesService, DayCloseService, PharmacyReturnService) are not @PrimaryOnly, so balances due can be served stale from the replica")
+    // OPS-011-D1 fixed by the scrum master
     void invoiceTotalReadsArePinnedToThePrimary() throws Exception {
         // severity: Low. Collection/refund writes re-read on the primary; the stale figure is the one shown to the desk.
         for (String c : List.of("com.nabd.hms.billing.dues.DuesService", "com.nabd.hms.billing.DayCloseService",
