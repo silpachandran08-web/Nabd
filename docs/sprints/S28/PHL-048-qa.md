@@ -1,0 +1,9 @@
+# PHL-048 QA (independent, test class S28QaPhl048ValidationApiTest, branch team/s28-e13)
+- Verdict: PASS-WITH-GAPS. AC1 MET (validate 1 sample of 20 awaiting, PIN step-up, 403 without lab:validate, idempotent, no release before validation). AC2 MET via engineer test only (ran green, not re-tested by QA). AC3 PARTIAL (v2/v3 versioning, append-only incl. superuser UPDATE/DELETE/TRUNCATE, 409 not-released, cross-tenant/RLS, audit+outbox, no PHI in events/logs all MET; notification missing D1). AC4 PARTIAL (Mockito stub only; LabQcGate is a no-op until PHL-054).
+- PHL-048-D1 Medium: an amendment notifies neither patient nor ordering doctor (only lab.result.amended.v1 in outbox, no consumer); the UI notice still says "the doctor is notified". Test @Disabled, fails when enabled.
+- PHL-048-D2 Low: version numbers continue from entry corrections, so a result corrected before validation is released as v2 with no v1 row and its first amendment becomes v3. Test @Disabled, fails when enabled.
+- Backend run 1: 27 tests (QA 12, Phl048 5, LabValidationQc 2, Phl047 8): 24 pass, 3 fail = D1, D2 and a QA-side assertion bug (fixed in test). Run 2: QA 12 (10 pass, 2 skipped D1/D2) + ApiContractGate 3 (1 fail).
+- Frontend: s28-phl048 .test.mjs 6/6 pass; permission-absent EmptyState, Skeleton, ErrorState+retry and empty state present in LabValidate.tsx (code read).
+- Base: frontend 69 failures pre-existing (base f66b7389 1141/1069/69 vs head 1147/1075/69, identical failing names). ApiContractGate stage5 (undocumented DELETE brand-links unlink, PLT-024) not caused by PHL-048: PHL-048 changes neither BrandDirectoryController nor brand spec paths; not run on base.
+- Not verified: browser run, tsc/eslint, real QC gate, full backend suite, ApiContractGate on base.
+- Commit: see git log (QA commit on team/s28-e13).
