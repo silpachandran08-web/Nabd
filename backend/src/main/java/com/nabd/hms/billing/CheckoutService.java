@@ -75,6 +75,7 @@ public class CheckoutService {
     private final com.nabd.hms.organization.api.ClinicPolicies policies;
     private final DiscountApprovalService approvals; // FIN-018
     private final PayerSplitService payerSplit; // FIN-036
+    private final GatewayRefundRepository advances; // FIN-021
 
     CheckoutService(CheckoutRepository repo, TenantContext tenantContext,
                      OrganizationConfig departmentService, ClinicClock clock, DayCloseService dayClose,
@@ -82,8 +83,9 @@ public class CheckoutService {
                      EventPublisher eventPublisher, BillingPricing pricing, com.nabd.hms.pharmacy.RxGate rxGate, ActorDirectory actors,
                      com.nabd.hms.organization.api.RegionRules regions, SeriesAllocator series,
                      com.nabd.hms.billing.tax.TaxService tax, PaymentActedBy paymentActedBy, com.nabd.hms.organization.api.ClinicPolicies policies,
-                     DiscountApprovalService approvals, PayerSplitService payerSplit) {
+                     DiscountApprovalService approvals, PayerSplitService payerSplit, GatewayRefundRepository advances) {
         this.payerSplit = payerSplit;
+        this.advances = advances;
         this.approvals = approvals;
         this.paymentActedBy = paymentActedBy;
         this.policies = policies;
@@ -227,6 +229,7 @@ public class CheckoutService {
                     invoiceId, queueEntryId, staffId, tenantId, t.total());
         }
         payerSplit.apply(tenantId, queueEntryId, invoiceId); // FIN-036: nothing happens unless the visit is insured
+        applyAdvances(tenantId, invoiceId, ctx.patientId(), staffId); // FIN-021: a held booking deposit pays first
         repo.markProceduresBilled(tenantId, queueEntryId); // NB-146: whatever wasn't already billed at this visit never will be pending again
         repo.markPendingChargesBilled(tenantId, queueEntryId, invoiceId, lineItems.stream().map(LineItemInput::catalogueId).toList()); // PHL-043
 
@@ -246,6 +249,29 @@ public class CheckoutService {
         }
 
         return toInvoiceResponse(tenantId, repo.findInvoice(tenantId, invoiceId).orElseThrow());
+    }
+
+    /**
+     * FIN-021: the patient's held advances (paid booking deposits), oldest first, pay the patient's balance through the FIN-001 path;
+     * the rest stays held. The key carries the amount already used, so a repeated checkpoint never applies the same money twice.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // runs inside the caller's tx / TenantScope.run
+    private void applyAdvances(UUID tenantId, UUID invoiceId, UUID patientId, UUID staffId) {
+        if (patientId == null) return;
+        for (var adv : advances.lockHeld(tenantId, patientId)) {
+            InvoiceRow inv = repo.lockInvoice(tenantId, invoiceId).orElseThrow(ApiException::notFound);
+            long balance = Money.of(inv.due().subtract(inv.paid()), adv.currency()).amountMinor();
+            long use = Math.min(balance, adv.heldMinor());
+            if (use <= 0) return;
+            String key = "adv-" + adv.id() + "-" + adv.appliedMinor();
+            recordPayment(tenantId, invoiceId, staffId, new PaymentRequest("upi", new Money(use, java.util.Currency.getInstance(adv.currency())).amount(),
+                    adv.gatewayRef()), key);
+            advances.tagPayment(tenantId, key, adv.provider(), adv.gatewayRef());
+            long applied = adv.appliedMinor() + use;
+            advances.applied(adv.id(), applied, applied >= adv.amountMinor() ? "applied" : "held", clock.now());
+            auditService.record(tenantId, "staff", staffId, "Staff", "Staff", null, "billing.advance_applied", "invoice", invoiceId, null,
+                    java.util.Map.of("advanceId", adv.id(), "amountMinor", use, "remainingMinor", adv.amountMinor() - applied));
+        }
     }
 
     /** NB-186: a counter sale — no queue entry, no patient, no doctor. Same charge list, same

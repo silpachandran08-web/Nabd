@@ -62,10 +62,15 @@ public class PaymentIntentService {
     private final GuardianLookup guardians;
     private final NotificationPort notifications;
     private final AuditService audit;
+    private final GatewayRefundService gatewayRefunds; // FIN-021
+    private final GatewayRefundRepository advances; // FIN-021
 
     PaymentIntentService(List<PaymentGatewayPort> gateways, PaymentIntentRepository repo, CheckoutRepository checkoutRepo,
                          CheckoutService checkout, TenantContext tenantContext, TenantScope scope, ClinicClock clock,
-                         RegionRules regions, GuardianLookup guardians, NotificationPort notifications, AuditService audit) {
+                         RegionRules regions, GuardianLookup guardians, NotificationPort notifications, AuditService audit,
+                         GatewayRefundService gatewayRefunds, GatewayRefundRepository advances) {
+        this.gatewayRefunds = gatewayRefunds;
+        this.advances = advances;
         this.gateways = gateways;
         this.repo = repo;
         this.checkoutRepo = checkoutRepo;
@@ -187,6 +192,11 @@ public class PaymentIntentService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     void process(String provider, UUID rowId, PaymentGatewayPort.Event ev) {
+        if (ev.type() != null && ev.type().startsWith("refund.")) { // FIN-021: the outcome of a refund to source
+            gatewayRefunds.onRefundEvent(provider, ev);
+            repo.markEventProcessed(rowId, clock.now());
+            return;
+        }
         Optional<UUID> intentId = ev.providerOrderId() == null ? Optional.empty() : repo.idByOrder(provider, ev.providerOrderId());
         if (intentId.isPresent()) {
             switch (ev.type()) {
@@ -212,6 +222,15 @@ public class PaymentIntentService {
         Intent in = repo.lock(intentId).orElseThrow();
         if ("paid".equals(in.status())) {
             return false;
+        }
+        if (in.invoiceId() == null) { // FIN-021: a booking deposit is held as an advance until checkout, not paid into an invoice
+            UUID appointmentId = repo.purposeRef(intentId).orElse(null);
+            UUID advanceId = advances.insertDeposit(tenantId, in.payerRef(), appointmentId, intentId, in.provider(), gatewayRef, in.amountMinor(),
+                    in.currency()).orElse(null);
+            repo.markPaid(intentId, clock.now(), gatewayRef, null);
+            audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.deposit_paid", "appointment", appointmentId,
+                    null, Map.of("intentId", intentId, "advanceId", String.valueOf(advanceId), "amountMinor", in.amountMinor()));
+            return true;
         }
         String key = "gw-" + intentId;
         BigDecimal amount = new Money(in.amountMinor(), Currency.getInstance(in.currency())).amount();

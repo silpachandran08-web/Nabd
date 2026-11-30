@@ -56,6 +56,13 @@ public class PricingController {
         return service.setFollowUpWindow(req.value(), UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
     }
 
+    /** FIN-021: booking deposit on/off, amount and who it applies to. setup:edit and the Owner role (403 NOT_OWNER otherwise). */
+    @PutMapping("/policies/booking_deposit")
+    @PreAuthorize("hasAuthority('setup:edit')")
+    public PolicyResponse bookingDeposit(@AuthenticationPrincipal Jwt jwt, @RequestBody PricingService.BookingDepositRequest req, HttpServletRequest http) {
+        return service.setBookingDeposit(req, UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
+    }
+
     @GetMapping("/price-templates")
     @PreAuthorize("hasAuthority('setup:view')")
     public PricingService.TemplateView priceTemplate(@RequestParam(required = false) String specialty, @RequestParam(required = false) String jurisdiction) {

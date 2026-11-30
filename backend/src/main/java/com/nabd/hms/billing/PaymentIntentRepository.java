@@ -46,6 +46,19 @@ class PaymentIntentRepository {
                 Timestamp.from(expiresAt), createdBy);
     }
 
+    /** FIN-021: a booking-deposit intent: no invoice, purpose_ref is the appointment, the payer is the patient. */
+    void insertDeposit(UUID tenantId, UUID id, UUID appointmentId, String kind, String provider, String orderId, long amountMinor, String currency,
+                       UUID patientId, String url, String qr, Instant expiresAt) {
+        jdbc.update("INSERT INTO payment_intents (id, tenant_id, purpose, purpose_ref, kind, provider, provider_order_id, amount_minor, currency, " +
+                        "payer_kind, payer_ref, url, qr_payload, expires_at) VALUES (?,?,'deposit',?,?,?,?,?,?,'patient',?,?,?,?)",
+                id, tenantId, appointmentId, kind, provider, orderId, amountMinor, currency, patientId, url, qr, Timestamp.from(expiresAt));
+    }
+
+    Optional<UUID> purposeRef(UUID id) {
+        return jdbc.query("SELECT purpose_ref FROM payment_intents WHERE id = ?", (rs, i) -> rs.getObject("purpose_ref", UUID.class), id)
+                .stream().filter(java.util.Objects::nonNull).findFirst();
+    }
+
     String clinicName(UUID tenantId) {
         return jdbc.queryForObject("SELECT name FROM tenants WHERE id = ?", String.class, tenantId);
     }

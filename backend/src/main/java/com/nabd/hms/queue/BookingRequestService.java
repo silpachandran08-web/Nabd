@@ -45,6 +45,9 @@ class BookingRequestService {
     static final Set<String> CHANNELS = Set.of("desk", "whatsapp", "web", "widget", "app", "call_centre", "aggregator");
     static final Set<String> VISIT_TYPES = Set.of("new", "follow_up", "procedure", "tele");
     private static final Duration OFFER_TTL = Duration.ofHours(1);
+    /** FIN-021: patient channels that show the booking deposit link. */
+    private static final Set<String> DEPOSIT_CHANNELS = Set.of("whatsapp", "web", "widget");
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BookingRequestService.class);
 
     @Schema(name = "BookingRequestItem")
     public record Item(UUID appointmentId, Patient patient, UUID doctorId, Instant start, String channel, String reviewReason,
@@ -80,13 +83,15 @@ class BookingRequestService {
     private final ClinicClock clock;
     private final com.nabd.hms.shared.notify.NotificationPort notifications;
     private final com.nabd.hms.shared.booking.PackageSessionPort packageSessions;
+    private final com.nabd.hms.shared.booking.BookingDepositPort deposits;
 
     BookingRequestService(TenantScope tenantScope, TenantContext tenantContext, BookingRequestRepository repo, AppointmentService appointments,
                           AppointmentRepository appointmentRepo, QueueRepository queueRepo, ScheduleRepository scheduleRepo, SlotValidator slotValidator,
                           SlotAlternatives alternatives, WaitlistService waitlist, PatientRefs patientRefs, ActorDirectory actors, AuditService audit,
                           EventPublisher events, ClinicClock clock, com.nabd.hms.shared.notify.NotificationPort notifications,
-                          com.nabd.hms.shared.booking.PackageSessionPort packageSessions) {
+                          com.nabd.hms.shared.booking.PackageSessionPort packageSessions, com.nabd.hms.shared.booking.BookingDepositPort deposits) {
         this.packageSessions = packageSessions;
+        this.deposits = deposits;
         this.tenantScope = tenantScope;
         this.tenantContext = tenantContext;
         this.repo = repo;
@@ -116,8 +121,10 @@ class BookingRequestService {
             throw invalid("triageFlags: at most 10 codes of lower-case letters, digits and _.");
         }
         if (note != null && note.length() > 280) throw invalid("note: at most 280 characters.");
-        return tenantScope.run(tid, () -> {
+        UUID[] patient = new UUID[1];
+        Map<String, Object> routed = tenantScope.run(tid, () -> {
             UUID patientId = patientRefs.patientIdFor(patientRef).orElseThrow(BookingRequestService::notOwner);
+            patient[0] = patientId;
             AppointmentService.requirePatientAndDoctor(appointmentRepo, tid, patientId, doctorId);
             if (packageInstanceId != null) { // COM-044: 'Book session N of M': the patient's own package, a session left, an eligible doctor
                 packageSessions.requireBookable(patientId, packageInstanceId, doctorId);
@@ -165,6 +172,17 @@ class BookingRequestService {
             }
             return out;
         });
+        // FIN-021: after commit (the gateway is called outside any transaction). A failure never undoes the booking.
+        // shortcut: a held (REQUESTED) booking gets no deposit link, even once accepted; add one on accept if clinics ask.
+        if ("CONFIRMED".equals(routed.get("status")) && DEPOSIT_CHANNELS.contains(channel)) {
+            try {
+                deposits.offer(tid, (UUID) routed.get("appointmentId"), patient[0]).ifPresent(d -> routed.put("deposit",
+                        Map.of("intentId", d.intentId(), "url", d.url(), "amountMinor", d.amountMinor(), "currency", d.currency())));
+            } catch (RuntimeException e) {
+                log.warn("booking deposit link not created: {}", e.getClass().getSimpleName());
+            }
+        }
+        return routed;
     }
 
     // ---- ACC-010: the reviewer's inbox ------------------------------------------------------------------------------------

@@ -959,6 +959,9 @@
     "appt_rescheduled": {
      "status": "unreviewed"
     },
+    "deposit_refunded": {
+     "status": "unreviewed"
+    },
     "doctor_delay": {
      "status": "unreviewed"
     },
@@ -1413,6 +1416,9 @@
      "status": "unreviewed"
     },
     "appt_rescheduled": {
+     "status": "unreviewed"
+    },
+    "deposit_refunded": {
      "status": "unreviewed"
     },
     "doctor_delay": {
@@ -1871,6 +1877,9 @@
     "appt_rescheduled": {
      "status": "unreviewed"
     },
+    "deposit_refunded": {
+     "status": "unreviewed"
+    },
     "doctor_delay": {
      "status": "unreviewed"
     },
@@ -2029,6 +2038,24 @@
    },
    "te": {
     "body": "నమస్కారం {{1}}, మీ సందర్శనను {{2}} న {{3}} గంటలకు మార్చాము. ఈ సమయం సరిపోకపోతే దయచేసి మమ్మల్ని సంప్రదించండి.",
+    "category": "UTILITY"
+   }
+  },
+  "deposit_refunded": {
+   "en": {
+    "body": "Hello {{1}}, your appointment was cancelled in time, so we have refunded your booking deposit to your original payment method. It may take a few days to show. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi": {
+    "body": "नमस्ते {{1}}, आपकी अपॉइंटमेंट समय पर रद्द हुई, इसलिए हमने आपकी बुकिंग जमा राशि आपके मूल भुगतान माध्यम में वापस कर दी है। इसे दिखने में कुछ दिन लग सकते हैं। कोई सवाल हो तो क्लिनिक से संपर्क करें।",
+    "category": "UTILITY"
+   },
+   "kn": {
+    "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಅಪಾಯಿಂಟ್ಮೆಂಟ್ ಸಮಯಕ್ಕೆ ರದ್ದಾಗಿದೆ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಬುಕಿಂಗ್ ಠೇವಣಿಯನ್ನು ನಿಮ್ಮ ಮೂಲ ಪಾವತಿ ವಿಧಾನಕ್ಕೆ ಹಿಂತಿರುಗಿಸಿದ್ದೇವೆ. ಕಾಣಿಸಲು ಕೆಲವು ದಿನಗಳು ಬೇಕಾಗಬಹುದು. ಪ್ರಶ್ನೆಗಳಿದ್ದರೆ ಕ್ಲಿನಿಕ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "te": {
+    "body": "నమస్కారం {{1}}, మీ అపాయింట్మెంట్ సమయానికి రద్దు అయింది, కాబట్టి మీ బుకింగ్ డిపాజిట్ ను మీ అసలు చెల్లింపు పద్ధతికి తిరిగి ఇచ్చాము. కనిపించడానికి కొన్ని రోజులు పట్టవచ్చు. సందేహాలు ఉంటే క్లినిక్ ను సంప్రదించండి.",
     "category": "UTILITY"
    }
   },
@@ -2321,5 +2348,5 @@
    }
   }
  },
- "version": "b444917d2923"
+ "version": "335d527ff330"
 }

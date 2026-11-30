@@ -1046,6 +1046,37 @@ schemas:
       gateway_ref: operational
       created_by: operational
       created_at: operational
+    patient_advances:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      source: operational
+      appointment_id: operational
+      payment_intent_id: operational
+      provider: operational
+      gateway_ref: operational
+      amount_minor: financial
+      currency: operational
+      applied_minor: financial
+      status: operational
+      forfeit_invoice_id: operational
+      created_at: operational
+      updated_at: operational
+    gateway_refunds:
+      id: operational
+      tenant_id: operational
+      payment_id: operational
+      advance_id: operational
+      refund_request_id: operational
+      provider: operational
+      provider_refund_id: operational
+      amount_minor: financial
+      currency: operational
+      status: operational
+      failure_reason: operational  # the gateway's error text (no payer details are stored)
+      requested_by: operational
+      created_at: operational
+      completed_at: operational
     gateway_webhook_events:
       id: operational
       tenant_id: operational

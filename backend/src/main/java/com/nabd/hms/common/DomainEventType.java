@@ -24,6 +24,7 @@ public enum DomainEventType {
     INVOICE_SETTLED("billing.invoice.settled.v1", "core/billing"),
     PAYMENT_RECORDED("billing.payment.recorded.v1", "core/billing"),
     REFUND_APPROVED("billing.refund.approved.v1", "core/billing"),
+    GATEWAY_REFUND_PROCESSED("billing.gateway_refund.processed.v1", "core/billing"), // FIN-021
     CONSENT_CHANGED("consent.changed.v1", "core/patient"),
     ORGANIZATION_CONFIG_CHANGED("organization.config.changed.v1", "core/organization"),
     TENANT_REGION_PINNED("organization.tenant.region_pinned.v1", "core/organization"),

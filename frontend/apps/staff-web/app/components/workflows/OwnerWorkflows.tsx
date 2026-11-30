@@ -18,6 +18,9 @@ import {
   type BookingPolicy, type VisitTypeKey,
 } from "../../lib/bookingPolicy";
 import { SOAP, type ClinicalSettings, type NoteSection } from "../../lib/smartPhrases";
+import { formatMoney, minorToDecimal } from "@nabd/i18n";
+import { getIdentity, isOwner } from "../../lib/session";
+import { depositProblem, depositWording } from "../../lib/refundToSource";
 
 type Current = { published: { version: number; config: BookingPolicy; publishedAt?: string } | null; draft: { config: BookingPolicy; updatedAt?: string } | null };
 type Change = { pointer: string; before?: unknown; after?: unknown };
@@ -248,6 +251,7 @@ function Rules() {
       </Can>
 
       <Can permission="setup:edit"><ClinicalDefaults /></Can>
+      <Can permission="setup:edit">{isOwner() && <BookingDeposit />}</Can>
 
       <div className={styles.card}>
         <h2 className={styles.cardTitle}>Version history</h2>
@@ -340,6 +344,81 @@ function ClinicalDefaults() {
       {problem && <p role="alert" className={styles.errorState}>{problem}</p>}
       <div className={w.actionsWrap}>
         <button type="button" className={`${styles.btnPrimary} ${w.tap}`} disabled={busy || !!problem} onClick={() => void save()}>{busy ? "Saving…" : "Save clinical defaults"}</button>
+      </div>
+    </div>
+  );
+}
+
+// FIN-021: the no-show deposit (default off). Owner only, as on the server (PUT /setup/policies/booking_deposit, NOT_OWNER otherwise).
+type Policy = { policyKey: string; value: string };
+type Deposit = { enabled: boolean; amount: string; appliesTo: "new" | "all" };
+const REGION_CURRENCY: Record<string, string> = { IN: "INR", SA: "SAR", KSA: "SAR", AE: "AED", QA: "QAR" };
+
+function BookingDeposit() {
+  const currency = REGION_CURRENCY[getIdentity()?.tenantRegion ?? ""] ?? "INR";
+  const [d, setD] = useState<Deposit | null>(null);
+  const [windowHours, setWindowHours] = useState(2);
+  const [error, setError] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const rows = await api.get<Policy[]>("/setup/policies");
+      const v = (k: string) => rows.find((r) => r.policyKey === k)?.value;
+      setD({ enabled: v("booking_deposit_enabled") === "true", amount: minorToDecimal(v("booking_deposit_amount") || "0", currency),
+        appliesTo: v("booking_deposit_applies_to") === "new" ? "new" : "all" });
+      setWindowHours(Number(v("cancellation_window_hours") ?? 2) || 2); // the server's default window is 2 hours
+      setError(null);
+    } catch (e) { setError(reasonText(e, "Could not load the booking deposit.")); }
+  }, [currency]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- initial load; state is set after the awaited fetch
+  useEffect(() => { void load(); }, [load]);
+
+  if (error && !d) return <div className={styles.card}><ErrorState message={error} onRetry={() => void load()} /></div>;
+  if (!d) return <div className={styles.card}><Skeleton rows={3} label="Loading the booking deposit" /></div>;
+  const problem = depositProblem(d.enabled, d.amount);
+
+  async function save() {
+    if (!d || problem) return;
+    const body = { enabled: d.enabled, amount: d.amount.trim(), appliesTo: d.appliesTo };
+    setBusy(true); setMsg(null);
+    try {
+      await api.put("/setup/policies/booking_deposit", body, { idempotencyKey: intents.get("booking-deposit", body) });
+      intents.done("booking-deposit");
+      setMsg({ ok: true, text: d.enabled ? "Saved. New WhatsApp and booking-page bookings now get a deposit link." : "Saved. Deposits are off; no patient is asked for one." });
+      await load();
+    } catch (e) { setMsg({ ok: false, text: reasonText(e, "Could not save the booking deposit.") }); } finally { setBusy(false); }
+  }
+
+  return (
+    <div className={styles.card}>
+      <h2 className={styles.cardTitle}>Booking deposit</h2>
+      <p className={styles.subtitle}>Ask patients who book on WhatsApp or the booking page to pay a deposit. It is taken off the bill when they come, refunded if they cancel in time, and kept as a no-show fee if they do not come.</p>
+      {msg && <div className={msg.ok ? styles.card : styles.errorState} role={msg.ok ? "status" : "alert"}>{msg.text}</div>}
+      <div className={w.grid}>
+        <label className={w.check}>
+          <input type="checkbox" checked={d.enabled} onChange={(e) => setD({ ...d, enabled: e.target.checked })} /> Ask for a deposit
+        </label>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="bd-amount">Deposit amount ({currency})</label>
+          <input id="bd-amount" inputMode="decimal" className={`${styles.input} ${w.tap}`} value={d.amount} onChange={(e) => setD({ ...d, amount: e.target.value })} />
+        </div>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="bd-applies">Who pays it</label>
+          <select id="bd-applies" className={`${styles.input} ${w.tap}`} value={d.appliesTo} onChange={(e) => setD({ ...d, appliesTo: e.target.value === "new" ? "new" : "all" })}>
+            <option value="all">Every online booking</option>
+            <option value="new">New patients only</option>
+          </select>
+        </div>
+      </div>
+      {problem && <p className={styles.errorState} role="alert">{problem}</p>}
+      <div className={styles.field}>
+        <span className={styles.label}>What the patient sees</span>
+        <p className={styles.hint}>{d.enabled && !problem ? depositWording(formatMoney(d.amount.trim(), currency), windowHours) : "Deposits are off: patients are not asked for one."}</p>
+      </div>
+      <div className={w.actionsWrap}>
+        <button type="button" className={`${styles.btnPrimary} ${w.tap}`} disabled={busy || !!problem} onClick={() => void save()}>Save deposit</button>
       </div>
     </div>
   );

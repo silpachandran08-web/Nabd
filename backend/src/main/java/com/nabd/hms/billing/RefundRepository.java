@@ -26,7 +26,8 @@ class RefundRepository {
     record LineHead(UUID id, String chargeCode, int quantity, Long taxableMinor, BigDecimal lineTotal, BigDecimal ratePercent) {
     }
 
-    record PaymentHead(UUID id, String method, long amountMinor, long refundedMinor) {
+    /** gateway is non-null for a payment taken through a payment gateway (FIN-020): its refund goes back to source (FIN-021). */
+    record PaymentHead(UUID id, String method, long amountMinor, long refundedMinor, String gateway) {
     }
 
     record RequestRow(UUID id, UUID invoiceId, String invoiceNumber, long amountMinor, String currency, String reasonCode, String note,
@@ -120,10 +121,15 @@ class RefundRepository {
     }
 
     List<PaymentHead> payments(UUID tenantId, UUID invoiceId) {
-        return jdbc.query("SELECT p.id, p.method, p.amount_minor, COALESCE((SELECT SUM(-r.amount_minor) FROM invoice_payments r " +
-                        "WHERE r.tenant_id = p.tenant_id AND r.refund_of_payment_id = p.id), 0) AS refunded " +
+        // FIN-021: an approved refund to a gateway payment writes its negative row only when the gateway confirms, so the
+        // approved allocations count as refunded too (whichever is larger).
+        return jdbc.query("SELECT p.id, p.method, p.gateway, p.amount_minor, GREATEST(COALESCE((SELECT SUM(-r.amount_minor) FROM invoice_payments r " +
+                        "WHERE r.tenant_id = p.tenant_id AND r.refund_of_payment_id = p.id), 0), COALESCE((SELECT SUM((t->>'amountMinor')::bigint) " +
+                        "FROM refund_requests q, jsonb_array_elements(q.refund_to) t WHERE q.tenant_id = p.tenant_id AND q.invoice_id = p.invoice_id " +
+                        "AND q.status = 'approved' AND t->>'paymentId' = p.id::text), 0)) AS refunded " +
                         "FROM invoice_payments p WHERE p.tenant_id = ? AND p.invoice_id = ? AND p.kind = 'payment' ORDER BY p.recorded_at, p.id",
-                (rs, i) -> new PaymentHead(rs.getObject("id", UUID.class), rs.getString("method"), rs.getLong("amount_minor"), rs.getLong("refunded")),
+                (rs, i) -> new PaymentHead(rs.getObject("id", UUID.class), rs.getString("method"), rs.getLong("amount_minor"), rs.getLong("refunded"),
+                        rs.getString("gateway")),
                 tenantId, invoiceId);
     }
 

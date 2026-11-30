@@ -51,6 +51,12 @@
       "type": "string",
       "pattern": "^[a-z0-9_]{3,40}$"
     },
+    "cancelledAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "When it was cancelled (FIN-021: the booking-deposit refund window). Absent on events from before it."
+    },
     "version": {
       "type": "integer",
       "minimum": 1,
