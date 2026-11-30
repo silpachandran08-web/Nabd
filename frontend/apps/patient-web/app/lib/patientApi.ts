@@ -35,6 +35,8 @@ export type ProfileClaim = { clinicName: string; firstName: string; guardianFirs
 export type KeepScope = "NONE" | "BOOK_ONLY" | "BOOK_AND_RECORDS";
 /** ADM-015: GET {base}/public/exports/{token} (the owner's data export link; every download needs an OTP to the owner's mobile). */
 export type ExportLink = { clinicName: string; expiresAt: string; downloadsLeft: number };
+/** ADM-051: GET {base}/public/report-links/{token} (a scheduled report; every download needs a code sent to the recipient). */
+export type ReportLink = ExportLink & { format: "pdf" | "xlsx" };
 export type Booking = { doctorName: string; clinicName: string; address?: string | null; startsAt: string; timeZone: string; status: "confirmed" | "held" | "cancelled" };
 /** COM-044: the package card behind its secure link (core: SecureLinkOpenResponse.packageCard). Amounts are in `currency`. */
 export type PackageCard = {
@@ -129,6 +131,10 @@ export const patientApi = (f: Fetch = (...a) => fetch(...a)) => ({
   exportOtp: async (token: string): Promise<void> => { await call(f, `/public/exports/${enc(token)}/otp`, { method: "POST" }); },
   exportDownload: async (token: string, otp: string): Promise<Blob> =>
     (await call(f, `/public/exports/${enc(token)}/download`, { method: "POST", body: JSON.stringify({ otp }) })).blob(),
+  reportLink: async (token: string): Promise<ReportLink> => (await call(f, `/public/report-links/${enc(token)}`)).json(),
+  reportOtp: async (token: string): Promise<void> => { await call(f, `/public/report-links/${enc(token)}/otp`, { method: "POST" }); },
+  reportDownload: async (token: string, otp: string): Promise<Blob> =>
+    (await call(f, `/public/report-links/${enc(token)}/download`, { method: "POST", body: JSON.stringify({ otp }) })).blob(),
   decide: async (consentId: string, token: string, decision: "approve" | "decline", artefactHash: string, key: string): Promise<{ status: string }> =>
     (await call(f, `/exchange/consents/${enc(consentId)}/patient-decision`, { method: "POST", token, idempotencyKey: key, body: JSON.stringify({ decision, artefactHash }) })).json(),
 });

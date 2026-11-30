@@ -211,6 +211,7 @@ owner,GET /v1/reports/overview/flow,reports:view,allow
 owner,GET /v1/reports/packages,reports:view,allow
 owner,GET /v1/reports/packages,reports:view,allow
 owner,GET /v1/reports/retention,reports:view,allow
+owner,GET /v1/reports/schedules,reports:view,allow
 owner,GET /v1/reports/sources,reports:view,allow
 owner,GET /v1/reports/staff-performance,reports:view,allow
 owner,GET /v1/reports/{reportId},reports:view,allow
@@ -464,6 +465,7 @@ owner,POST /v1/queue/{id}/reassign,queue:edit,allow
 owner,POST /v1/queue/{id}/reorder,queue:edit,allow
 owner,POST /v1/queue/{id}/transfer,queue:edit,allow
 owner,POST /v1/reason-codes,setup:edit,allow
+owner,POST /v1/reports/schedules,reports:export,allow
 owner,POST /v1/reports/{reportId}/exports,reports:export,allow
 owner,POST /v1/roles,staff:create,allow
 owner,POST /v1/roles/delegations,staff:edit,allow
@@ -747,6 +749,7 @@ owner_doctor,GET /v1/reports/overview/flow,reports:view,allow
 owner_doctor,GET /v1/reports/packages,reports:view,allow
 owner_doctor,GET /v1/reports/packages,reports:view,allow
 owner_doctor,GET /v1/reports/retention,reports:view,allow
+owner_doctor,GET /v1/reports/schedules,reports:view,allow
 owner_doctor,GET /v1/reports/sources,reports:view,allow
 owner_doctor,GET /v1/reports/staff-performance,reports:view,allow
 owner_doctor,GET /v1/reports/{reportId},reports:view,allow
@@ -1000,6 +1003,7 @@ owner_doctor,POST /v1/queue/{id}/reassign,queue:edit,allow
 owner_doctor,POST /v1/queue/{id}/reorder,queue:edit,allow
 owner_doctor,POST /v1/queue/{id}/transfer,queue:edit,allow
 owner_doctor,POST /v1/reason-codes,setup:edit,allow
+owner_doctor,POST /v1/reports/schedules,reports:export,allow
 owner_doctor,POST /v1/reports/{reportId}/exports,reports:export,allow
 owner_doctor,POST /v1/roles,staff:create,allow
 owner_doctor,POST /v1/roles/delegations,staff:edit,allow
@@ -1283,6 +1287,7 @@ doctor,GET /v1/reports/overview/flow,reports:view,allow
 doctor,GET /v1/reports/packages,reports:view,allow
 doctor,GET /v1/reports/packages,reports:view,allow
 doctor,GET /v1/reports/retention,reports:view,allow
+doctor,GET /v1/reports/schedules,reports:view,allow
 doctor,GET /v1/reports/sources,reports:view,allow
 doctor,GET /v1/reports/staff-performance,reports:view,allow
 doctor,GET /v1/reports/{reportId},reports:view,allow
@@ -1536,6 +1541,7 @@ doctor,POST /v1/queue/{id}/reassign,queue:edit,allow
 doctor,POST /v1/queue/{id}/reorder,queue:edit,allow
 doctor,POST /v1/queue/{id}/transfer,queue:edit,allow
 doctor,POST /v1/reason-codes,setup:edit,deny-403
+doctor,POST /v1/reports/schedules,reports:export,deny-403
 doctor,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 doctor,POST /v1/roles,staff:create,deny-403
 doctor,POST /v1/roles/delegations,staff:edit,deny-403
@@ -1819,6 +1825,7 @@ nurse,GET /v1/reports/overview/flow,reports:view,deny-403
 nurse,GET /v1/reports/packages,reports:view,deny-403
 nurse,GET /v1/reports/packages,reports:view,deny-403
 nurse,GET /v1/reports/retention,reports:view,deny-403
+nurse,GET /v1/reports/schedules,reports:view,deny-403
 nurse,GET /v1/reports/sources,reports:view,deny-403
 nurse,GET /v1/reports/staff-performance,reports:view,deny-403
 nurse,GET /v1/reports/{reportId},reports:view,deny-403
@@ -2072,6 +2079,7 @@ nurse,POST /v1/queue/{id}/reassign,queue:edit,allow
 nurse,POST /v1/queue/{id}/reorder,queue:edit,allow
 nurse,POST /v1/queue/{id}/transfer,queue:edit,allow
 nurse,POST /v1/reason-codes,setup:edit,deny-403
+nurse,POST /v1/reports/schedules,reports:export,deny-403
 nurse,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 nurse,POST /v1/roles,staff:create,deny-403
 nurse,POST /v1/roles/delegations,staff:edit,deny-403
@@ -2355,6 +2363,7 @@ receptionist,GET /v1/reports/overview/flow,reports:view,deny-403
 receptionist,GET /v1/reports/packages,reports:view,deny-403
 receptionist,GET /v1/reports/packages,reports:view,deny-403
 receptionist,GET /v1/reports/retention,reports:view,deny-403
+receptionist,GET /v1/reports/schedules,reports:view,deny-403
 receptionist,GET /v1/reports/sources,reports:view,deny-403
 receptionist,GET /v1/reports/staff-performance,reports:view,deny-403
 receptionist,GET /v1/reports/{reportId},reports:view,deny-403
@@ -2608,6 +2617,7 @@ receptionist,POST /v1/queue/{id}/reassign,queue:edit,allow
 receptionist,POST /v1/queue/{id}/reorder,queue:edit,allow
 receptionist,POST /v1/queue/{id}/transfer,queue:edit,allow
 receptionist,POST /v1/reason-codes,setup:edit,deny-403
+receptionist,POST /v1/reports/schedules,reports:export,deny-403
 receptionist,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 receptionist,POST /v1/roles,staff:create,deny-403
 receptionist,POST /v1/roles/delegations,staff:edit,deny-403
@@ -2891,6 +2901,7 @@ frontdesk_vitals,GET /v1/reports/overview/flow,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/packages,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/packages,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/retention,reports:view,deny-403
+frontdesk_vitals,GET /v1/reports/schedules,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/sources,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/staff-performance,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/{reportId},reports:view,deny-403
@@ -3144,6 +3155,7 @@ frontdesk_vitals,POST /v1/queue/{id}/reassign,queue:edit,allow
 frontdesk_vitals,POST /v1/queue/{id}/reorder,queue:edit,allow
 frontdesk_vitals,POST /v1/queue/{id}/transfer,queue:edit,allow
 frontdesk_vitals,POST /v1/reason-codes,setup:edit,deny-403
+frontdesk_vitals,POST /v1/reports/schedules,reports:export,deny-403
 frontdesk_vitals,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 frontdesk_vitals,POST /v1/roles,staff:create,deny-403
 frontdesk_vitals,POST /v1/roles/delegations,staff:edit,deny-403
@@ -3427,6 +3439,7 @@ lab_technician,GET /v1/reports/overview/flow,reports:view,deny-403
 lab_technician,GET /v1/reports/packages,reports:view,deny-403
 lab_technician,GET /v1/reports/packages,reports:view,deny-403
 lab_technician,GET /v1/reports/retention,reports:view,deny-403
+lab_technician,GET /v1/reports/schedules,reports:view,deny-403
 lab_technician,GET /v1/reports/sources,reports:view,deny-403
 lab_technician,GET /v1/reports/staff-performance,reports:view,deny-403
 lab_technician,GET /v1/reports/{reportId},reports:view,deny-403
@@ -3680,6 +3693,7 @@ lab_technician,POST /v1/queue/{id}/reassign,queue:edit,deny-403
 lab_technician,POST /v1/queue/{id}/reorder,queue:edit,deny-403
 lab_technician,POST /v1/queue/{id}/transfer,queue:edit,deny-403
 lab_technician,POST /v1/reason-codes,setup:edit,deny-403
+lab_technician,POST /v1/reports/schedules,reports:export,deny-403
 lab_technician,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 lab_technician,POST /v1/roles,staff:create,deny-403
 lab_technician,POST /v1/roles/delegations,staff:edit,deny-403

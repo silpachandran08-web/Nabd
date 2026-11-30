@@ -16,6 +16,7 @@ import { key as queryKey } from "../../lib/query";
 import { getIdentity } from "../../lib/session";
 import { GROUPS, decodeBase64, defaultRange, framePath, presetRange, rangeProblem, reportHref, tabsOf, visibleReports, words, type Preset } from "./libraryModel";
 import ReportTabs from "./ReportTabs";
+import ScheduleDeliver from "./ScheduleDeliver";
 import s from "./library.module.css";
 
 // ADM-047: the reports library. Library list left, report right: range filters, KPI tiles (tap opens the rows behind them), the rule,
@@ -245,6 +246,7 @@ export default function ReportsLibrary() {
                 {(["xlsx", "csv", "pdf"] as const).map((f) => (
                   <button key={f} type="button" className={s.btn} disabled={exp.state === "busy"} onClick={() => void exportAs(f)}>{t(f === "xlsx" ? "excel" : f)}</button>
                 ))}
+                <ScheduleDeliver reportId={def.key} reportTitle={(id) => (t.has(`report_${id}`) ? t(`report_${id}`) : id)} />
               </div>
             </section>
           )}

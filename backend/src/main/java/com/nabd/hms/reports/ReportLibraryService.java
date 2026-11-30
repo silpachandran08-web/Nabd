@@ -157,6 +157,19 @@ public class ReportLibraryService {
         if (def.requires() != null && !has(def.requires())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Not allowed", "Your role cannot open this report.");
         }
+        return ctx(tenantId, staffId, def, from, to, branch, cursor, threshold, limit, has("staff:view"), has("patients:view"));
+    }
+
+    /** ADM-051: the frame a scheduled delivery carries. The worker has no request, so the viewer's grants come from the caller: a staff
+     * recipient's own (scope, staff:view, patients:view), or the creator's with names masked for an external address. */
+    ReportFrame scheduledFrame(UUID tenantId, UUID viewerId, String reportId, LocalDate from, LocalDate to, BigDecimal threshold, boolean staffView, boolean patientNames) {
+        Def def = REGISTRY.get(reportId);
+        if (def == null) throw ApiException.notFound("Unknown report.");
+        return build(ctx(tenantId, viewerId, def, from, to, null, null, threshold, EXPORT_CAP, staffView, patientNames));
+    }
+
+    private Ctx ctx(UUID tenantId, UUID staffId, Def def, LocalDate from, LocalDate to, UUID branch, String cursor, BigDecimal threshold, int limit,
+                    boolean staffView, boolean patientNames) {
         if (branch != null && !branch.equals(tenantId)) throw ApiException.notFound("Unknown branch."); // a facility is its own tenant: never another one
         ZoneId zone = clock.zone(tenantId);
         LocalDate today = clock.today(zone);
@@ -170,7 +183,7 @@ public class ReportLibraryService {
         String currency = regions.region(repo.region(tenantId).orElse("IN")).currency();
         BigDecimal min = threshold == null || threshold.signum() < 0 ? BigDecimal.ZERO : threshold;
         return new Ctx(tenantId, staffId, def, f, t, zone, today, ClinicClock.startOf(f, zone), ClinicClock.startOf(t.plusDays(1), zone),
-                teamView(caller.scope(), has("staff:view")), has("patients:view"), min, limit, cursor, currency);
+                teamView(caller.scope(), staffView), patientNames, min, limit, cursor, currency);
     }
 
     private ReportFrame build(Ctx c) {
