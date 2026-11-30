@@ -6395,6 +6395,98 @@ paths:
         "403": { description: Caller lacks queue:view }
 
   # ------------------------------------------------------------- Reports
+  /reports/schedules:
+    post:
+      tags: [Reports]
+      summary: "ADM-051 - schedule a library report daily, weekly (dayOfWeek 1=Monday..7) or monthly (dayOfMonth 1-31; a shorter month runs on its last day) at a clinic-local HH:mm. Recipients: an active staff member of this clinic who holds reports:view and the report's own permission (channel whatsapp: a secure link to a PDF, names shown only if they hold patients:view), or an email address (channel email: a secure link to an Excel file, patient names always masked; never an attachment). filters: days (1-92, the period ending on the run's day; default 1/7/30) and threshold. Each link works 7 days and 3 downloads, each with a fresh OTP. Every run publishes reporting.report_delivery.requested.v1 per recipient and is audited; an email is retried 3 times after the first try, then the delivery is failed and shown to the owner (lastRun.failedDeliveries). Needs an Idempotency-Key."
+      x-required-permission: reports:export
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ReportScheduleRequest" } } }
+      responses:
+        "201":
+          description: Scheduled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scheduleId, nextRunAt]
+                properties:
+                  scheduleId: { type: string, format: uuid }
+                  nextRunAt: { type: string, format: date-time }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Caller lacks reports:export or the report's own permission }
+        "404": { description: Unknown report }
+        "422": { description: "RECIPIENT_NOT_ALLOWED (code): a recipient is not an active staff member of this clinic who may see the report, or is neither a staff WhatsApp nor an email recipient", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    get:
+      tags: [Reports]
+      summary: "ADM-051 - this clinic's report schedules with the next run and the last run (status sent | pending | failed; failedDeliveries > 0 is the owner's alert). Recipient addresses are never returned."
+      x-required-permission: reports:view
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ReportScheduleSummary" }
+        "403": { description: Caller lacks reports:view }
+  /public/report-links/{token}:
+    get:
+      tags: [Reports]
+      security: []
+      summary: "ADM-051 - what a scheduled report link holds (no report data): clinic name, expiry, downloads left, format. 410 report-link-expired."
+      parameters: [{ name: token, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [clinicName, expiresAt, downloadsLeft, format]
+                properties:
+                  clinicName: { type: string }
+                  expiresAt: { type: string, format: date-time }
+                  downloadsLeft: { type: integer }
+                  format: { type: string, enum: [pdf, xlsx] }
+        "410": { description: "Link expired, used 3 times or never delivered" }
+  /public/report-links/{token}/otp:
+    post:
+      tags: [Reports]
+      security: []
+      summary: "ADM-051 - send a 6-digit code to the recipient (WhatsApp to the staff member's mobile, or email to the external address); one every 30 seconds, valid 10 minutes. 429 otp-too-soon, 422 no-mobile, 503 otp-send-failed, 410 expired."
+      parameters: [{ name: token, in: path, required: true, schema: { type: string } }]
+      responses:
+        "202": { description: Code sent }
+        "410": { description: Link expired }
+        "422": { description: The staff recipient has no mobile }
+        "429": { description: A code was sent less than 30 seconds ago }
+        "503": { description: The code could not be sent }
+  /public/report-links/{token}/download:
+    post:
+      tags: [Reports]
+      security: []
+      summary: "ADM-051 - the report file for a valid code (PDF or Excel); counts one of the 3 downloads and is audited. 401 otp-invalid (5 wrong codes end the challenge), 410 expired."
+      parameters: [{ name: token, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [otp]
+              properties:
+                otp: { type: string, pattern: "^[0-9]{6}$" }
+      responses:
+        "200":
+          description: The file
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+        "401": { description: Code wrong or expired }
+        "410": { description: Link expired }
   /reports/money:
     get:
       tags: [Reports]
@@ -8367,6 +8459,53 @@ components:
         creditNoteNumber: { type: [string, "null"] }
         createdAt: { type: string, format: date-time }
         recomputedAmount: { type: [number, "null"] }
+    ReportScheduleRequest:
+      type: object
+      required: [reportId, frequency, time, recipients]
+      properties:
+        reportId: { type: string, description: "A library report id (GET /reports/{reportId})" }
+        filters:
+          type: object
+          additionalProperties: false
+          properties:
+            days: { type: integer, minimum: 1, maximum: 92 }
+            threshold: { type: number, minimum: 0 }
+        frequency: { type: string, enum: [daily, weekly, monthly] }
+        time: { type: string, pattern: "^[0-2][0-9]:[0-5][0-9]$", description: Clinic-local time }
+        dayOfWeek: { type: integer, minimum: 1, maximum: 7, description: "weekly only; 1 = Monday" }
+        dayOfMonth: { type: integer, minimum: 1, maximum: 31, description: "monthly only; a shorter month runs on its last day" }
+        recipients:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: object
+            required: [channel]
+            properties:
+              staffId: { type: string, format: uuid, description: "channel whatsapp" }
+              email: { type: string, format: email, description: "channel email" }
+              channel: { type: string, enum: [whatsapp, email] }
+    ReportScheduleSummary:
+      type: object
+      required: [scheduleId, reportId, frequency, time, recipients, nextRunAt]
+      properties:
+        scheduleId: { type: string, format: uuid }
+        reportId: { type: string }
+        frequency: { type: string, enum: [daily, weekly, monthly] }
+        time: { type: string }
+        dayOfWeek: { type: integer, nullable: true }
+        dayOfMonth: { type: integer, nullable: true }
+        recipients: { type: integer, description: Number of recipients }
+        nextRunAt: { type: string, format: date-time }
+        lastRun:
+          type: object
+          nullable: true
+          required: [at, status, deliveries, failedDeliveries]
+          properties:
+            at: { type: string, format: date-time }
+            status: { type: string, enum: [sent, pending, failed] }
+            deliveries: { type: integer }
+            failedDeliveries: { type: integer }
     Problem:
       type: object
       description: RFC 7807

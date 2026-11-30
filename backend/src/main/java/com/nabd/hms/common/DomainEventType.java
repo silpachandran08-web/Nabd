@@ -90,6 +90,8 @@ public enum DomainEventType {
     ORGANIZATION_OFFBOARDING_ERASED("organization.offboarding.erased.v1", "core/organization"),
     /** ADM-047: a report was exported (Excel, CSV or PDF) through the audited export path. Ids, format and row count only. */
     REPORTING_EXPORT_CREATED("reporting.export.created.v1", "core/reporting"),
+    /** ADM-051: a scheduled report run asked for one delivery (one recipient). Ids and the channel only: no report data, no address. */
+    REPORTING_REPORT_DELIVERY_REQUESTED("reporting.report_delivery.requested.v1", "core/reporting"),
     /** PHL-041: a lab test or panel of the clinic's catalogue was added or changed. Ids only. */
     LAB_CATALOGUE_CHANGED("lab.catalogue.changed.v1", "core/lab"),
     LAB_ORDER_PLACED("lab.order.placed.v1", "core/lab"),

@@ -37,6 +37,8 @@ public enum NotificationPurpose {
     PROFILE_CLAIM_INVITE("profile_claim_invite", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** ADM-015: the owner's data export is ready (staff recipient, no patient consent); 1 param: the download link (OTP-protected). */
     EXPORT_READY("export_ready", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** ADM-051: a scheduled report is ready (staff recipient, no patient consent); 1 param: the OTP-protected link (no report data). */
+    REPORT_READY("report_ready", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** FIN-020: UPI payment link; slots are clinic name, amount and link only (no line items, no diagnosis). */
     PAYMENT_LINK("payment_link", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** COM-044: the package card after a sale; 2 params: first name, the OTP-protected card link (no package name, no amounts). */

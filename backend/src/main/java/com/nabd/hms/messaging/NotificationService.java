@@ -172,6 +172,13 @@ public class NotificationService implements NotificationPort {
 
     @Override
     @Transactional
+    public String sendState(String subjectType, UUID subjectId) {
+        // shortcut: a Comms Gateway tenant (COM-008) leaves the request 'requested', so it reads pending; map its status events here when that cutover goes live
+        return repo.sendState(tenantContext.current(), subjectType, subjectId).orElse("failed");
+    }
+
+    @Override
+    @Transactional
     public int cancelBySubject(String subjectType, UUID subjectId, CancelReason reason) {
         UUID tenantId = tenantContext.current();
         List<UUID> ids = repo.cancelBySubject(tenantId, subjectType, subjectId);

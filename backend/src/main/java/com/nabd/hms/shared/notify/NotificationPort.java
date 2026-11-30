@@ -23,6 +23,12 @@ public interface NotificationPort {
         return java.util.Optional.empty();
     }
 
+    /** ADM-051-D1: where the message about a subject stands: "sent" once the provider took it, "failed" once it gave up (or the
+     * request was cancelled or blocked), else "pending". */
+    default String sendState(String subjectType, UUID subjectId) {
+        return "sent";
+    }
+
     /** IDC-014: does this clinic have an approved template for the purpose? Lets an event consumer skip quietly instead of failing. */
     default boolean sendable(NotificationPurpose purpose, String language) {
         return true;

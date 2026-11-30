@@ -72,6 +72,16 @@ class NotificationRequestRepository {
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, messageId).stream().findFirst();
     }
 
+    /** ADM-051-D1: the outcome of the request about a subject, from its own status and its WhatsApp message's (COM-044 message_id). */
+    Optional<String> sendState(UUID tenantId, String subjectType, UUID subjectId) {
+        return jdbc.query("""
+                SELECT CASE WHEN n.status IN ('cancelled', 'blocked') OR m.status IN ('failed', 'blocked', 'cancelled', 'expired') THEN 'failed'
+                            WHEN m.status IN ('sent', 'delivered', 'read') THEN 'sent' ELSE 'pending' END
+                FROM notification_requests n LEFT JOIN whatsapp_messages m ON m.tenant_id = n.tenant_id AND m.id = n.message_id
+                WHERE n.tenant_id = ? AND n.subject_type = ? AND n.subject_id = ?
+                """, (rs, i) -> rs.getString(1), tenantId, subjectType, subjectId).stream().findFirst();
+    }
+
     /** Latest consent row of the type decides, like WhatsAppMessageRepository.hasMessagingConsent. */
     boolean hasConsent(UUID tenantId, UUID patientId, String consentType) {
         return jdbc.query("""

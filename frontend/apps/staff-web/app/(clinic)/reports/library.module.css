@@ -296,3 +296,37 @@
     flex-basis: 100%;
   }
 }
+
+/* ADM-051: the Schedule & deliver drawer */
+.schedForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-12);
+  margin-block-end: var(--nb-space-16);
+}
+
+.schedSet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.schedCheck {
+  display: flex;
+  align-items: center;
+  gap: var(--nb-space-8);
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--nb-text-primary);
+}
+
+.schedList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-8);
+  margin: 0;
+  padding-inline-start: var(--nb-space-16);
+}
