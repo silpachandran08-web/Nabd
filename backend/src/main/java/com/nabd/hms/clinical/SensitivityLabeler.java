@@ -39,7 +39,14 @@ public class SensitivityLabeler implements SensitivityLabels {
                 + "FROM clinical_notes n JOIN queue_entries q ON q.tenant_id = n.tenant_id AND q.id = n.queue_entry_id" + DEPT
                 + "WHERE n.tenant_id = ? AND n.id = ?"),
         PRESCRIPTIONS("prescriptions", "prescriptions", "SELECT p.patient_id, p.doctor_id AS author_id, p.sensitivity, d.specialty_code AS specialty, "
-                + "NULL::text AS icd FROM prescriptions p LEFT JOIN queue_entries q ON q.tenant_id = p.tenant_id AND q.id = p.queue_entry_id" + DEPT
+                // the visit's coded diagnoses: its note (and amendments) and the conditions recorded during the visit (IDC-028-D1)
+                + "concat_ws(' ', (SELECT string_agg(n.diagnosis, ' ') FROM clinical_notes n WHERE n.tenant_id = p.tenant_id "
+                + "AND n.queue_entry_id = p.queue_entry_id), "
+                + "(SELECT string_agg(a.diagnosis, ' ') FROM note_amendments a JOIN clinical_notes n ON n.tenant_id = a.tenant_id AND n.id = a.note_id "
+                + "WHERE a.tenant_id = p.tenant_id AND n.queue_entry_id = p.queue_entry_id), "
+                + "(SELECT string_agg(c.condition, ' ') FROM chronic_conditions c WHERE c.tenant_id = p.tenant_id AND c.patient_id = p.patient_id "
+                + "AND c.recorded_at >= q.created_at AND (p.signed_at IS NULL OR c.recorded_at <= p.signed_at))) AS icd "
+                + "FROM prescriptions p LEFT JOIN queue_entries q ON q.tenant_id = p.tenant_id AND q.id = p.queue_entry_id" + DEPT
                 + "WHERE p.tenant_id = ? AND p.id = ?"),
         CONDITIONS("conditions", "chronic_conditions", "SELECT c.patient_id, c.recorded_by AS author_id, c.sensitivity, NULL::text AS specialty, "
                 + "c.condition AS icd FROM chronic_conditions c WHERE c.tenant_id = ? AND c.id = ?"),
@@ -94,10 +101,18 @@ public class SensitivityLabeler implements SensitivityLabels {
         }).orElse(Set.of());
     }
 
-    /** AC2: a condition recorded during a visit labels that visit's notes too; the open visits are the patient's draft notes. */
+    /** AC2: a condition recorded during a visit labels that visit's notes and prescriptions too; the open visits are the drafts. */
     void labelDraftNotes(UUID tenantId, UUID patientId) {
         jdbc.queryForList("SELECT id FROM clinical_notes WHERE tenant_id = ? AND patient_id = ? AND status = 'draft'", UUID.class, tenantId, patientId)
                 .forEach(id -> label(tenantId, Resource.NOTES, id));
+        jdbc.queryForList("SELECT id FROM prescriptions WHERE tenant_id = ? AND patient_id = ? AND status = 'draft'", UUID.class, tenantId, patientId)
+                .forEach(id -> label(tenantId, Resource.PRESCRIPTIONS, id));
+    }
+
+    /** IDC-028-D1: a diagnosis written on the visit's note raises the floor of that visit's prescriptions. */
+    void labelVisitPrescriptions(UUID tenantId, UUID queueEntryId) {
+        jdbc.queryForList("SELECT id FROM prescriptions WHERE tenant_id = ? AND queue_entry_id = ?", UUID.class, tenantId, queueEntryId)
+                .forEach(id -> label(tenantId, Resource.PRESCRIPTIONS, id));
     }
 
     Optional<Facts> facts(UUID tenantId, Resource r, UUID id) {

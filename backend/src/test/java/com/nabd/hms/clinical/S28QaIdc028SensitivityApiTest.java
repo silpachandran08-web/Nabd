@@ -11,7 +11,6 @@ import com.nabd.hms.exchange.api.ConsultFhir.Prescription;
 import com.nabd.hms.exchange.api.ConsultFhir.RxLine;
 import com.nabd.hms.exchange.internal.bundle.fhir.FhirMapper;
 import com.nabd.hms.support.ApiTestBase;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
@@ -248,7 +247,9 @@ class S28QaIdc028SensitivityApiTest extends ApiTestBase {
         assertThat(stored(t, "patient_allergies", allergyId)).containsExactly("genetic");
 
         // the floor: unmarking a prescription or a condition keeps the rule-derived labels
-        assertThat(mark(d.token(), "prescriptions", rxId, List.of(), "Not sensitive").getBody().get("sensitivity")).isEqualTo(List.of("mental_health"));
+        // since the D1 fix the visit's F10 condition is part of the draft prescription's floor too
+        assertThat(mark(d.token(), "prescriptions", rxId, List.of(), "Not sensitive").getBody().get("sensitivity"))
+                .isEqualTo(List.of("mental_health", "substance_use"));
         assertThat(mark(d.token(), "conditions", condId, List.of(), "Not sensitive").getBody().get("sensitivity"))
                 .isEqualTo(List.of("mental_health", "substance_use"));
         assertThat(stored(t, "chronic_conditions", condId)).containsExactly("mental_health", "substance_use");
@@ -298,8 +299,7 @@ class S28QaIdc028SensitivityApiTest extends ApiTestBase {
     }
 
     /** IDC-028-D1 (medium): the prescriptions facts query has no ICD source, so an HIV visit's prescription carries no hiv_sti label. */
-    @Disabled("IDC-028-D1 open")
-    @Test
+    @Test // IDC-028-D1 fixed: the prescription takes the visit note's ICD floor
     void d1_aPrescriptionInAVisitCodedB20IsLabelledHivSti() {
         Doc d = doctor(null, "0");
         Visit v = checkIn(d, "05");

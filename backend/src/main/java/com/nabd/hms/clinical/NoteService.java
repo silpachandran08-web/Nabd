@@ -81,6 +81,7 @@ public class NoteService {
         if (!labeler.label(tenantId, SensitivityLabeler.Resource.NOTES, saved.id()).equals(before)) {
             saved = repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
         }
+        labeler.labelVisitPrescriptions(tenantId, queueEntryId);
         return toResponse(saved);
     }
 
@@ -132,6 +133,7 @@ public class NoteService {
         UUID id = repo.insertAmendment(tenantId, note.id(), callerStaffId, req.reason(), req.subjective(),
                 req.objective(), req.assessment(), req.plan(), req.diagnosis());
         labeler.label(tenantId, SensitivityLabeler.Resource.NOTES, note.id()); // IDC-028: an amended diagnosis can raise the floor
+        labeler.labelVisitPrescriptions(tenantId, queueEntryId);
         ActorDirectory.Actor actor = actors.findActor(tenantId, callerStaffId).orElseThrow(ApiException::notFound);
         Map<String, Object> amended = new LinkedHashMap<>();
         amended.put("amendment", req);
