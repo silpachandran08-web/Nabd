@@ -147,7 +147,7 @@ const LAB: NavItem[] = [
   { id: "lab-front-desk", href: "/lab/front-desk", label: "Front desk", short: "Front desk", icon: "users", perms: [LAB_GRANT, "lab:register"], owner: DI, planned: { module: ["lab"] }, keywords: ["walk-in", "register", "billing", "referring doctor"] },
   { id: "lab-collect", href: "/lab/collect", label: "Sample collection", short: "Collect", icon: "syringe", perms: [LAB_GRANT], owner: DI, planned: { module: ["lab"] } },
   { id: "lab-results", href: "/lab/results", label: "Result entry", short: "Results", icon: "pulse", perms: [LAB_GRANT], owner: DI, planned: { module: ["lab"] } },
-  { id: "lab-validate", href: "/lab/validate", label: "Validation", short: "Validate", icon: "check", perms: [LAB_GRANT], owner: DI, planned: { module: ["lab"] } },
+  { id: "lab-validate", href: "/lab/validate", label: "Validation", short: "Validate", icon: "check", perms: [LAB_GRANT, "lab:validate"], owner: DI, planned: { module: ["lab"] } },
   { id: "lab-catalog", href: "/lab/catalog", label: "Test catalogue", short: "Catalogue", icon: "settings", perms: [LAB_GRANT], owner: DI, planned: { module: ["lab"] } },
 ];
 // FEF-056: the solo doctor (owner and the only doctor, no front desk: the clinic's published booking policy is in solo mode, ACC-013).

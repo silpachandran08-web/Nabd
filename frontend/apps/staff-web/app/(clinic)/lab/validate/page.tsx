@@ -1,6 +1,7 @@
 import PlannedScreen from "../../../shell/PlannedScreen";
+import LabValidate from "../../../components/lab/LabValidate";
 
-// FEF-057 route skeleton: the owning squad fills it (navRegistry names the owner).
+// PHL-048: pathologist validation and amendment.
 export default function Page() {
-  return <PlannedScreen id="lab-validate" />;
+  return <PlannedScreen id="lab-validate"><LabValidate /></PlannedScreen>;
 }

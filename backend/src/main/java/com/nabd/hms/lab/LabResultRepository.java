@@ -44,7 +44,8 @@ class LabResultRepository {
             rs.getBoolean("delta_flag"), rs.getInt("range_version"), rs.getBoolean("calculated"), rs.getString("status"), rs.getInt("version"));
 
     private static final String AT = "coalesce(released_at, validated_at, entered_at)";
-    private static final String LIVE = "status IN ('entered', 'validated', 'released')";
+    /** PHL-048: an amended result keeps its id and stays the live result of its item. */
+    private static final String LIVE = "status IN ('entered', 'validated', 'released', 'amended')";
 
     private final JdbcTemplate jdbc;
 
@@ -62,11 +63,11 @@ class LabResultRepository {
                 + "WHERE si.tenant_id = ? AND si.sample_id = ? ORDER BY i.display_order", UUID.class, tenantId, sampleId);
     }
 
-    /** The live (not cancelled or amended) result of every item of an order. */
+    /** The live (not cancelled) result of every item of an order. */
     List<ResultRow> liveOfOrder(UUID tenantId, UUID orderId) {
         return jdbc.query("SELECT r.id, r.order_item_id, r.sample_id, r.test_id, r.patient_id, r.value_numeric, r.value_text, r.unit, r.comment, r.flag, "
                 + "r.delta_flag, r.range_version, r.calculated, r.status, r.version FROM lab_results r JOIN lab_order_items i ON i.id = r.order_item_id "
-                + "WHERE r.tenant_id = ? AND i.order_id = ? AND r.status IN ('entered', 'validated', 'released')", RESULT, tenantId, orderId);
+                + "WHERE r.tenant_id = ? AND i.order_id = ? AND r." + LIVE, RESULT, tenantId, orderId);
     }
 
     Optional<ResultRow> find(UUID tenantId, UUID id) {

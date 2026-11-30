@@ -50,7 +50,7 @@ test("AC1: the lab's staff roles get the lab shell, and the billing desk of a la
   const technician = ["lab:view", "lab:collect", "lab:result", "patients:view", "departments:view"];
   const tech = navFor({ perms: technician, owner: false, ent: ent("lab") });
   assert.equal(tech.role, "lab");
-  assert.ok(tech.items.length === 5 && tech.items.every((i) => i.href.startsWith("/lab")));
+  assert.ok(tech.items.length === 4 && tech.items.every((i) => i.href.startsWith("/lab")), "PHL-048: Validation needs lab:validate");
   const frontDesk = ["patients:view", "patients:create", "patients:edit", "billing:view", "billing:create", "billing:edit", "lab:view", "lab:order", "departments:view"];
   const desk = navFor({ perms: frontDesk, owner: false, ent: ent("lab") });
   assert.deepEqual(desk.roles, ["lab", "billing"]);
@@ -124,11 +124,11 @@ test("six steps in order; accreditation is optional and a pathologist needs a re
 });
 
 test("saving one step keeps the others: PUT /lab/setup replaces all four fields", () => {
-  const cur = setup({ accreditationNo: "MC-0000", pathologistStaffId: "s1", pathologistRegistrationNo: "SYN-1", letterheadLines: "1 Example Road" });
+  const cur = setup({ accreditationNo: "MC-0000", pathologistStaffId: "s1", pathologistRegistrationNo: "SYN-1", letterheadLines: "1 Example Road", singlePersonValidation: true });
   assert.deepEqual(setupBody(cur, { letterheadLines: " 2 Example Road\nExample City " }),
-    { accreditationNo: "MC-0000", pathologistStaffId: "s1", pathologistRegistrationNo: "SYN-1", letterheadLines: "2 Example Road\nExample City" });
-  assert.deepEqual(setupBody(cur, { accreditationNo: "  " }), { accreditationNo: null, pathologistStaffId: "s1", pathologistRegistrationNo: "SYN-1", letterheadLines: "1 Example Road" });
-  assert.deepEqual(setupBody(setup(), { pathologistStaffId: "", pathologistRegistrationNo: "" }), { accreditationNo: null, pathologistStaffId: null, pathologistRegistrationNo: null, letterheadLines: null });
+    { accreditationNo: "MC-0000", pathologistStaffId: "s1", pathologistRegistrationNo: "SYN-1", letterheadLines: "2 Example Road\nExample City", singlePersonValidation: true });
+  assert.deepEqual(setupBody(cur, { accreditationNo: "  " }), { accreditationNo: null, pathologistStaffId: "s1", pathologistRegistrationNo: "SYN-1", letterheadLines: "1 Example Road", singlePersonValidation: true });
+  assert.deepEqual(setupBody(setup(), { pathologistStaffId: "", pathologistRegistrationNo: "" }), { accreditationNo: null, pathologistStaffId: null, pathologistRegistrationNo: null, letterheadLines: null, singlePersonValidation: false });
   const page = src("(clinic)/setup/lab-wizard/page.tsx");
   assert.match(page, /api\.put<LabSetup>\("\/lab\/setup", setupBody\(setup, edits\)\)/);
 });

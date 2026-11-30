@@ -13,7 +13,7 @@ const ALL = entWith(MODULES);
 const without = (...off) => entWith(MODULES.filter((m) => !off.includes(m)));
 const BILLING = ["billing:view", "billing:create", "billing:edit", "billing:approve", "queue:view", "packages:view", "patients:view"];
 const PHARMACIST = ["pharmacy:view", "pharmacy:create", "pharmacy:edit", "pharmacy:register", "billing:view", "billing:create"];
-const LAB = [LAB_GRANT];
+const LAB = [LAB_GRANT, "lab:validate"]; // PHL-048: Validation needs lab:validate
 const ids = (n) => n.items.map((i) => i.id);
 const nav = (perms, ent) => navFor({ perms, owner: false, ent });
 const src = (p) => readFileSync(new URL(`../../app/${p}`, import.meta.url), "utf8");

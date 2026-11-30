@@ -128,8 +128,9 @@ function Accreditation({ setup, save }: { setup: LabSetup; save: Save }) {
 function Pathologist({ setup, staff, save }: { setup: LabSetup; staff: StaffRow[]; save: Save }) {
   const [who, setWho] = useState(setup.pathologistStaffId ?? "");
   const [reg, setReg] = useState(setup.pathologistRegistrationNo ?? "");
+  const [single, setSingle] = useState(!!setup.singlePersonValidation);
   const [busy, setBusy] = useState(false);
-  const submit = async () => { setBusy(true); await save({ pathologistStaffId: who, pathologistRegistrationNo: reg }, "Could not save the pathologist."); setBusy(false); };
+  const submit = async () => { setBusy(true); await save({ pathologistStaffId: who, pathologistRegistrationNo: reg, singlePersonValidation: single }, "Could not save the pathologist."); setBusy(false); };
   // the saved pathologist stays selectable even when the staff list could not be read
   const options = setup.pathologistStaffId && setup.pathologistName && !staff.some((s) => s.id === setup.pathologistStaffId)
     ? [{ id: setup.pathologistStaffId, name: setup.pathologistName, status: "active" }, ...staff] : staff;
@@ -144,6 +145,10 @@ function Pathologist({ setup, staff, save }: { setup: LabSetup; staff: StaffRow[
         </select>
       </div>
       <div className={styles.field}><label className={styles.label} htmlFor="lw-reg">Medical council registration number</label><input id="lw-reg" className={styles.input} value={reg} maxLength={80} onChange={(e) => setReg(e.target.value)} /></div>
+      {/* PHL-048: a one-person lab may validate its own entries; each such validation is flagged in the audit log */}
+      <div className={styles.field}>
+        <label className={`${styles.label} ${w.target}`}><input type="checkbox" checked={single} onChange={(e) => setSingle(e.target.checked)} /> Single-person lab: the person who entered a result may also validate it (flagged in the audit log)</label>
+      </div>
       <button type="submit" className={`${styles.btnPrimary} ${w.target}`} disabled={busy || !who || !reg.trim()}>{busy ? "Saving" : "Save"}</button>
     </form>
   );

@@ -45,8 +45,8 @@ public class LabSetupService {
     private static final String CELLS = ",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)";
 
     private record Row(String accreditationNo, UUID pathologistStaffId, String pathologistRegistrationNo, String letterheadLines,
-                       Instant printerTestedAt) {
-        static final Row NONE = new Row(null, null, null, null, null);
+                       Instant printerTestedAt, boolean singlePersonValidation) {
+        static final Row NONE = new Row(null, null, null, null, null, false);
     }
 
     private record Test(UUID id, String name, UUID chargeItemId, boolean active) {
@@ -89,12 +89,13 @@ public class LabSetupService {
         }
         Row before = row(tenantId);
         Row after = new Row(blankToNull(req.accreditationNo()), req.pathologistStaffId(), blankToNull(req.pathologistRegistrationNo()),
-                letterhead, before.printerTestedAt());
-        jdbc.update("INSERT INTO lab_settings (tenant_id, accreditation_no, pathologist_staff_id, pathologist_registration_no, letterhead_lines) "
-                        + "VALUES (?,?,?,?,?) ON CONFLICT (tenant_id) DO UPDATE SET accreditation_no = EXCLUDED.accreditation_no, "
+                letterhead, before.printerTestedAt(), req.singlePersonValidation());
+        jdbc.update("INSERT INTO lab_settings (tenant_id, accreditation_no, pathologist_staff_id, pathologist_registration_no, letterhead_lines, "
+                        + "single_person_validation) VALUES (?,?,?,?,?,?) ON CONFLICT (tenant_id) DO UPDATE SET accreditation_no = EXCLUDED.accreditation_no, "
                         + "pathologist_staff_id = EXCLUDED.pathologist_staff_id, pathologist_registration_no = EXCLUDED.pathologist_registration_no, "
-                        + "letterhead_lines = EXCLUDED.letterhead_lines, updated_at = now()",
-                tenantId, after.accreditationNo(), after.pathologistStaffId(), after.pathologistRegistrationNo(), after.letterheadLines());
+                        + "letterhead_lines = EXCLUDED.letterhead_lines, single_person_validation = EXCLUDED.single_person_validation, updated_at = now()",
+                tenantId, after.accreditationNo(), after.pathologistStaffId(), after.pathologistRegistrationNo(), after.letterheadLines(),
+                after.singlePersonValidation());
         record(tenantId, actorId, ip, "lab.setup_updated", facts(before), facts(after));
         return view(tenantId, after);
     }
@@ -172,10 +173,10 @@ public class LabSetupService {
     }
 
     private Row row(UUID tenantId) {
-        return jdbc.query("SELECT accreditation_no, pathologist_staff_id, pathologist_registration_no, letterhead_lines, printer_tested_at "
-                        + "FROM lab_settings WHERE tenant_id = ?",
+        return jdbc.query("SELECT accreditation_no, pathologist_staff_id, pathologist_registration_no, letterhead_lines, printer_tested_at, "
+                        + "single_person_validation FROM lab_settings WHERE tenant_id = ?",
                 (rs, i) -> new Row(rs.getString(1), rs.getObject(2, UUID.class), rs.getString(3), rs.getString(4),
-                        rs.getTimestamp(5) == null ? null : rs.getTimestamp(5).toInstant()), tenantId).stream().findFirst().orElse(Row.NONE);
+                        rs.getTimestamp(5) == null ? null : rs.getTimestamp(5).toInstant(), rs.getBoolean(6)), tenantId).stream().findFirst().orElse(Row.NONE);
     }
 
     private Setup view(UUID tenantId, Row r) {
@@ -183,7 +184,7 @@ public class LabSetupService {
                 : actors.findActor(tenantId, r.pathologistStaffId()).map(ActorDirectory.Actor::name).orElse(null);
         Map<String, Object> n = jdbc.queryForMap("SELECT count(*) AS total, count(*) FILTER (WHERE active) AS active FROM lab_tests WHERE tenant_id = ?", tenantId);
         return new Setup(r.accreditationNo(), r.pathologistStaffId(), pathologist, r.pathologistRegistrationNo(), r.letterheadLines(),
-                r.printerTestedAt(), ((Number) n.get("total")).intValue(), ((Number) n.get("active")).intValue());
+                r.printerTestedAt(), ((Number) n.get("total")).intValue(), ((Number) n.get("active")).intValue(), r.singlePersonValidation());
     }
 
     private static Map<String, Object> facts(Row r) {
@@ -192,6 +193,7 @@ public class LabSetupService {
         m.put("pathologistStaffId", r.pathologistStaffId());
         m.put("pathologistRegistrationSet", r.pathologistRegistrationNo() != null); // the number itself stays out of the audit log
         m.put("letterheadLines", r.letterheadLines());
+        m.put("singlePersonValidation", r.singlePersonValidation());
         return m;
     }
 

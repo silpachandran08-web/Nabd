@@ -435,6 +435,8 @@ export const IssuedSchema = z.object({ expiresAt: z.string().optional(), linkId:
 export const JobSchema = z.object({ archiveSha256: z.string().optional(), bytes: z.number().int().optional(), completedAt: z.string().optional(), createdAt: z.string().optional(), datasets: z.array(DatasetProgressSchema).optional(), format: z.string().optional(), id: z.string().optional(), linkExpiresAt: z.string().optional(), linkSent: z.boolean().optional(), status: z.string().optional() });
 export const KillRequestSchema = z.object({ active: z.boolean().optional(), reason: z.string().min(0).max(500) });
 export const KpiSchema = z.object({ format: z.string().optional(), key: z.string().optional(), label: z.string().optional(), value: z.number().optional() });
+export const LabAmendedSchema = z.object({ flag: z.string().optional(), id: z.string(), version: z.number().int() });
+export const LabAmendmentRequestSchema = z.object({ pin: z.string().min(1), reason: z.string().min(0).max(500), value: z.number().optional(), valueText: z.string().min(0).max(200).optional() });
 export const LabImportRequestSchema = z.object({ dryRun: z.boolean().optional(), pack: z.string().min(1) });
 export const LabImportResultSchema = z.object({ created: z.number().int(), dryRun: z.boolean(), pack: z.string(), reviewNote: z.string().optional(), reviewed: z.boolean(), skipped: z.array(z.string()), toCreate: z.array(z.string()) });
 export const LabOrderItemSchema = z.object({ code: z.string(), id: z.string(), name: z.string(), panelId: z.string().optional(), panelName: z.string().optional(), price: z.number(), status: z.string(), testId: z.string() });
@@ -461,6 +463,11 @@ export const LabTestSchema = z.object({ active: z.boolean(), chargeCode: z.strin
 export const LabTestPageSchema = z.object({ items: z.array(LabTestSchema), nextCursor: z.string().optional() });
 export const LabTestRequestSchema = z.object({ code: z.string().min(1), container: z.string().min(0).max(40), loinc: z.string().optional(), method: z.string().min(0).max(80).optional(), name: z.string().min(0).max(120), outsourced: LabOutsourcedSchema.optional(), price: z.number().gte(0), sampleType: z.string().min(0).max(40), tatMinutes: z.number().int().gte(1).lte(43200), taxCode: z.string().min(0).max(20).optional(), unit: z.string().min(0).max(40), volumeMl: z.number().gt(0) });
 export const LabTestUpdateRequestSchema = z.object({ active: z.boolean().optional(), container: z.string().min(0).max(40).optional(), loinc: z.string().optional(), method: z.string().min(0).max(80).optional(), name: z.string().min(0).max(120).optional(), price: z.number().gte(0).optional(), sampleType: z.string().min(0).max(40).optional(), tatMinutes: z.number().int().gte(1).lte(43200).optional(), taxCode: z.string().min(0).max(20).optional(), unit: z.string().min(0).max(40).optional(), volumeMl: z.number().gt(0).optional() });
+export const LabValidatedSchema = z.object({ resultIds: z.array(z.string()), selfValidated: z.boolean() });
+export const LabValidationResultSchema = z.object({ calculated: z.boolean(), comment: z.string().optional(), deltaFlag: z.boolean(), flag: z.string().optional(), id: z.string(), ownEntry: z.boolean(), qcStatus: z.string(), status: z.string(), testCode: z.string(), testName: z.string(), unit: z.string().optional(), value: z.number().optional(), valueText: z.string().optional() });
+export const LabValidationSampleSchema = z.object({ accession: z.string(), collectedAt: z.string().optional(), orderId: z.string(), patientId: z.string(), priority: z.string(), results: z.array(LabValidationResultSchema), sampleId: z.string() });
+export const LabValidationQueueSchema = z.object({ samples: z.array(LabValidationSampleSchema), singlePersonValidation: z.boolean() });
+export const LabValidationRequestSchema = z.object({ comment: z.string().min(0).max(500).optional(), pin: z.string().min(1), resultIds: z.array(z.string()) });
 export const LateArrivalRequestSchema = z.object({ appointmentId: z.string() });
 export const LeakageItemSchema = z.object({ amountMinor: z.number().int(), appliedBy: z.string().optional(), appliedByName: z.string().optional(), approvalMethod: z.string(), approverId: z.string().optional(), approverName: z.string().optional(), at: z.string(), id: z.string(), invoiceId: z.string(), invoiceNumber: z.string().optional(), reasonCode: z.string(), type: z.string() });
 export const LeakageTotalsSchema = z.object({ count: z.number().int(), discountMinor: z.number().int(), overrideMinor: z.number().int(), ownerApprovedMinor: z.number().int(), refundMinor: z.number().int(), totalMinor: z.number().int(), withoutOwnerApprovalMinor: z.number().int(), writeOffMinor: z.number().int() });
@@ -1178,11 +1185,14 @@ export const operationSchemas = {
   LabOrderController_sheet: { response: z.string() },
   LabController_panels: { response: LabPanelListSchema },
   LabController_createPanel: { body: LabPanelRequestSchema, response: LabPanelSchema },
+  LabValidationController_amend: { body: LabAmendmentRequestSchema, response: LabAmendedSchema },
+  LabValidationController_validate: { body: LabValidationRequestSchema, response: LabValidatedSchema },
   LabController_tests: { response: LabTestPageSchema },
   LabController_createTest: { body: LabTestRequestSchema, response: LabTestSchema },
   LabController_updateTest: { body: LabTestUpdateRequestSchema, response: LabTestSchema },
   LabRangeController_ranges: { response: LabRangeSetSchema },
   LabRangeController_replace: { body: LabRangeSetRequestSchema, response: LabRangeSetSchema },
+  LabValidationController_queue: { response: LabValidationQueueSchema },
   MeEntitlementsController_get: { response: MeEntitlementsSchema },
   StaffOnboardingController_get: { response: StaffOnboardingProgressSchema },
   StaffOnboardingController_complete: { response: StaffOnboardingProgressSchema },
