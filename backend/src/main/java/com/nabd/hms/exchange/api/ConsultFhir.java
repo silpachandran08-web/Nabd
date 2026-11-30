@@ -41,14 +41,15 @@ public interface ConsultFhir {
     }
 
     record Note(UUID id, UUID authorId, Instant signedAt, String subjective, String objective, String assessment, String plan, String diagnosis,
-                List<Amendment> amendments) {
+                List<Amendment> amendments, List<String> sensitivity) {
     }
 
     record RxLine(UUID id, String drugName, String brandName, String dosage, String sigPattern, String frequency, String duration, String route,
                   String instructions, BigDecimal quantity, String quantityUnit) {
     }
 
-    record Prescription(UUID prescriberId, Instant signedAt, List<RxLine> lines) {
+    /** @param sensitivity IDC-028 labels (mental_health, hiv_sti, ...), emitted as meta.security */
+    record Prescription(UUID prescriberId, Instant signedAt, List<RxLine> lines, List<String> sensitivity) {
     }
 
     /** @param prescription null when the visit has no signed prescription; @param practitioners everyone the other records name */

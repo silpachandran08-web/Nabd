@@ -27,7 +27,10 @@ public class ConditionService {
 
     private final ClinicClock clock;
 
-    ConditionService(ConditionRepository repo, TenantContext tenantContext, ClinicClock clock) {
+    private final SensitivityLabeler labeler;
+
+    ConditionService(ConditionRepository repo, TenantContext tenantContext, ClinicClock clock, SensitivityLabeler labeler) {
+        this.labeler = labeler;
         this.clock = clock;
         this.repo = repo;
         this.tenantContext = tenantContext;
@@ -46,6 +49,9 @@ public class ConditionService {
             throw new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "The requested resource was not found.");
         }
         UUID id = repo.insert(tenantId, patientId, req.condition(), req.reviewDueDate(), callerStaffId);
+        // IDC-028 AC2: the condition and the open visit's notes take the floor its ICD code calls for
+        labeler.label(tenantId, SensitivityLabeler.Resource.CONDITIONS, id);
+        labeler.labelDraftNotes(tenantId, patientId);
         return repo.findActiveByPatient(tenantId, patientId).stream()
                 .filter(c -> c.id().equals(id)).findFirst().map(this::toResponse).orElseThrow();
     }

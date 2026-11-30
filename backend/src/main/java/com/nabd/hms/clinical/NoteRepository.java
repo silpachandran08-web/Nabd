@@ -30,7 +30,7 @@ class NoteRepository {
     }
 
     Optional<NoteRow> findByQueueEntry(UUID tenantId, UUID queueEntryId) {
-        return jdbc.query("SELECT id, tenant_id, queue_entry_id, patient_id, doctor_id, subjective, objective, assessment, plan, status, signed_at, created_at, updated_at, diagnosis, signed_by FROM clinical_notes WHERE tenant_id = ? AND queue_entry_id = ?",
+        return jdbc.query("SELECT id, tenant_id, queue_entry_id, patient_id, doctor_id, subjective, objective, assessment, plan, status, signed_at, created_at, updated_at, diagnosis, signed_by, sensitivity FROM clinical_notes WHERE tenant_id = ? AND queue_entry_id = ?",
                 mapper(), tenantId, queueEntryId).stream().findFirst();
     }
 
@@ -88,6 +88,7 @@ class NoteRepository {
                 rs.getString("status"),
                 rs.getTimestamp("signed_at") == null ? null : rs.getTimestamp("signed_at").toInstant(),
                 rs.getTimestamp("updated_at").toInstant(),
-                rs.getString("signed_by") == null ? null : UUID.fromString(rs.getString("signed_by")));
+                rs.getString("signed_by") == null ? null : UUID.fromString(rs.getString("signed_by")),
+                List.copyOf(SensitivityLabeler.labels(rs)));
     }
 }

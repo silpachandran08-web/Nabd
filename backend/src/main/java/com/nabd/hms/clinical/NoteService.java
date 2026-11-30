@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.nabd.hms.clinical.NoteModels.AmendmentRow;
@@ -44,9 +45,11 @@ public class NoteService {
     static final String NOTE_SIGNED_EVENT = "clinical.note.signed.v1";
 
     private final ActorDirectory actors;
+    private final SensitivityLabeler labeler;
 
     NoteService(NoteRepository repo, AuditService auditService, TenantContext tenantContext, EventPublisher events,
-                ClinicalAuthority clinicalAuthority, ActorDirectory actors) {
+                ClinicalAuthority clinicalAuthority, ActorDirectory actors, SensitivityLabeler labeler) {
+        this.labeler = labeler;
         this.actors = actors;
         this.clinicalAuthority = clinicalAuthority;
         this.repo = repo;
@@ -72,7 +75,13 @@ public class NoteService {
         if (updated == 0) {
             throw noteSigned();
         }
-        return repo.findByQueueEntry(tenantId, queueEntryId).map(this::toResponse).orElseThrow(ApiException::notFound);
+        NoteRow saved = repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
+        // IDC-028: label on write; re-read only when the label changed
+        Set<String> before = Set.copyOf(saved.sensitivity());
+        if (!labeler.label(tenantId, SensitivityLabeler.Resource.NOTES, saved.id()).equals(before)) {
+            saved = repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
+        }
+        return toResponse(saved);
     }
 
     /** CLN-006: only the visit's doctor, or a holder of clinical:approve, signs; the signer is stored and audited.
@@ -122,6 +131,7 @@ public class NoteService {
         }
         UUID id = repo.insertAmendment(tenantId, note.id(), callerStaffId, req.reason(), req.subjective(),
                 req.objective(), req.assessment(), req.plan(), req.diagnosis());
+        labeler.label(tenantId, SensitivityLabeler.Resource.NOTES, note.id()); // IDC-028: an amended diagnosis can raise the floor
         ActorDirectory.Actor actor = actors.findActor(tenantId, callerStaffId).orElseThrow(ApiException::notFound);
         Map<String, Object> amended = new LinkedHashMap<>();
         amended.put("amendment", req);
@@ -147,7 +157,7 @@ public class NoteService {
 
     private NoteResponse toResponse(NoteRow n) {
         return new NoteResponse(n.id(), n.queueEntryId(), n.patientId(), n.doctorId(), n.subjective(),
-                n.objective(), n.assessment(), n.plan(), n.diagnosis(), n.status(), n.signedAt(), n.updatedAt(), n.signedBy());
+                n.objective(), n.assessment(), n.plan(), n.diagnosis(), n.status(), n.signedAt(), n.updatedAt(), n.signedBy(), n.sensitivity());
     }
 
     private ApiException noteSigned() {

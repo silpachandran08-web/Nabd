@@ -520,7 +520,7 @@ export const NoShowRequestSchema = z.object({ reasonCode: z.string().optional() 
 export const NoShowRiskResponseSchema = z.object({ entries: z.array(EntrySchema).optional(), rule: z.string().optional() });
 export const NoteAmendmentRequestSchema = z.object({ assessment: z.string().optional(), diagnosis: z.string().optional(), objective: z.string().optional(), plan: z.string().optional(), reason: z.string().min(5).max(500), subjective: z.string().optional() });
 export const NoteAmendmentResponseSchema = z.object({ amendedBy: z.string().optional(), assessment: z.string().optional(), createdAt: z.string().optional(), diagnosis: z.string().optional(), id: z.string().optional(), objective: z.string().optional(), plan: z.string().optional(), reason: z.string().optional(), subjective: z.string().optional() });
-export const NoteResponseSchema = z.object({ assessment: z.string().optional(), diagnosis: z.string().optional(), doctorId: z.string().optional(), id: z.string().optional(), objective: z.string().optional(), patientId: z.string().optional(), plan: z.string().optional(), queueEntryId: z.string().optional(), signedAt: z.string().optional(), signedBy: z.string().optional(), status: z.string().optional(), subjective: z.string().optional(), updatedAt: z.string().optional() });
+export const NoteResponseSchema = z.object({ assessment: z.string().optional(), diagnosis: z.string().optional(), doctorId: z.string().optional(), id: z.string().optional(), objective: z.string().optional(), patientId: z.string().optional(), plan: z.string().optional(), queueEntryId: z.string().optional(), sensitivity: z.array(z.string()).optional(), signedAt: z.string().optional(), signedBy: z.string().optional(), status: z.string().optional(), subjective: z.string().optional(), updatedAt: z.string().optional() });
 export const NoteUpsertRequestSchema = z.object({ assessment: z.string().optional(), diagnosis: z.string().optional(), objective: z.string().optional(), plan: z.string().optional(), subjective: z.string().optional() });
 export const NotificationCategoriesSchema = z.object({ careReminders: z.boolean().optional(), feedback: z.boolean().optional(), recalls: z.boolean().optional(), reviews: z.boolean().optional() });
 export const NotificationClaimRecipientSchema = z.object({ patientId: z.string().optional(), phoneE164: z.string().optional() });
@@ -781,6 +781,8 @@ export const SelfCheckInRequestSchema = z.object({ appointmentId: z.string().opt
 export const SelfCheckInResponseSchema = z.object({ expectedRange: z.string().optional(), position: z.number().int().optional(), queueEntryId: z.string().optional(), token: z.number().int().optional() });
 export const SellPackageRequestSchema = z.object({ nudgeIntervalDays: z.number().int().gte(1).lte(365).optional(), packageId: z.string(), patientId: z.string(), paymentMethod: z.string().min(1) });
 export const SendRequestSchema = z.object({ language: z.string().optional(), recipientPatientId: z.string().optional() });
+export const SensitivityMarkRequestSchema = z.object({ categories: z.array(z.enum(["mental_health", "hiv_sti", "reproductive", "substance_use", "genetic", "sexual_violence"])), reason: z.string().min(1).max(500) });
+export const SensitivityResponseSchema = z.object({ sensitivity: z.array(z.string()).optional() });
 export const ServiceTimeItemSchema = z.object({ medianMin: z.number().optional(), n: z.number().int().optional(), p80Min: z.number().optional(), priorSource: z.string().optional(), visitType: z.string().optional() });
 export const ServiceTimesResponseSchema = z.object({ items: z.array(ServiceTimeItemSchema).optional() });
 export const SessionActionRequestSchema = z.object({ reasonCode: z.string().optional() });
@@ -1121,6 +1123,7 @@ export const operationSchemas = {
   VitalsController_previous: { response: VitalsHistoryResponseSchema },
   VitalsController_get: { response: VitalsResponseSchema },
   VitalsController_record: { body: VitalsWriteRequestSchema, response: VitalsResponseSchema },
+  SensitivityController_mark: { body: SensitivityMarkRequestSchema, response: SensitivityResponseSchema },
   ComplianceController_health: { response: ComplianceHealthResponseSchema },
   DepartmentController_list: { response: z.array(DepartmentResponseSchema) },
   DepartmentController_create: { body: DepartmentWriteRequestSchema, response: DepartmentResponseSchema },

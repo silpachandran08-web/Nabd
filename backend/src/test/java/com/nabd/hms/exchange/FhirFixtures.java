@@ -89,7 +89,7 @@ final class FhirFixtures {
         String objective = n == 9 ? "Test control\u0007char 09" : n % 2 == 0 ? "Test objective text " + tag : null;
         String plan = n == 6 ? "Test line one 06\nTest line two 06\r\nTest line three 06" : n % 4 != 1 ? "Test plan text " + tag : null;
         Note note = new Note(id("note", n), doctor, signedAt, subjective, objective, n % 3 == 0 ? "Test assessment text " + tag : null, plan,
-                n % 5 != 4 ? "Test diagnosis text " + tag : null, amendments);
+                n % 5 != 4 ? "Test diagnosis text " + tag : null, amendments, List.of());
 
         List<RxLine> lines = new ArrayList<>();
         for (int k = 0; k <= n % 3; k++) {
@@ -101,7 +101,7 @@ final class FhirFixtures {
         }
         return new Consult(new Facility(id("facility", n), "Test Clinic " + tag, "IN-TEST-HFR-" + tag), patient,
                 new Encounter(id("encounter", n), n == 12 ? "no_show" : STATUSES[n % 4], start, doctor), note,
-                new Prescription(twoDoctors ? second : doctor, start.plusSeconds(25 * 60), lines), practitioners);
+                new Prescription(twoDoctors ? second : doctor, start.plusSeconds(25 * 60), lines, List.of()), practitioners);
     }
 
     /** The resources as one collection Bundle (what a golden file holds and the HL7 validator reads); relative references resolve against fullUrl. */

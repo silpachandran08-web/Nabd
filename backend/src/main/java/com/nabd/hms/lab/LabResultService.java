@@ -1,5 +1,6 @@
 package com.nabd.hms.lab;
 
+import com.nabd.hms.clinical.api.SensitivityLabels;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ClinicClock;
@@ -68,10 +69,12 @@ public class LabResultService {
     private final ActorDirectory actors;
     private final AuditService audit;
     private final EventPublisher events;
+    private final SensitivityLabels labeler;
 
     LabResultService(LabResultRepository results, LabCollectionRepository samples, LabOrderRepository orders, LabRangeService ranges,
                      PatientDemographics demographics, ClinicClock clock, TenantContext tenantContext, ActorDirectory actors, AuditService audit,
-                     EventPublisher events) {
+                     EventPublisher events, SensitivityLabels labeler) {
+        this.labeler = labeler;
         this.results = results;
         this.samples = samples;
         this.orders = orders;
@@ -239,6 +242,7 @@ public class LabResultService {
         UUID id;
         if (cur == null) {
             id = results.insert(tenantId, itemId, sample.id(), t.id(), order.patientId(), value, text, t.unit(), comment, flag, delta, version, calculated, staffId);
+            labeler.label(tenantId, "lab-results", id); // IDC-028: the ordering visit's department floor
         } else {
             id = cur.id();
             results.update(tenantId, id, value, text, comment, flag, delta, version, staffId);

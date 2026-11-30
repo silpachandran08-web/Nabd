@@ -20,6 +20,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -38,6 +39,14 @@ public final class FhirMapper {
     public static final String HPR_SYSTEM = "https://doctor.ndhm.gov.in";
     public static final String HFR_SYSTEM = "https://facility.ndhm.gov.in";
     static final String SNOMED = "http://snomed.info/sct";
+    static final String ACT_CODE = "http://terminology.hl7.org/CodeSystem/v3-ActCode";
+    private static final Map<String, String[]> SECURITY = Map.of(
+            "mental_health", new String[]{"PSY", "psychiatry disorder information sensitivity"},
+            "hiv_sti", new String[]{"HIV", "HIV/AIDS information sensitivity"},
+            "reproductive", new String[]{"SEX", "sexuality and reproductive health information sensitivity"},
+            "substance_use", new String[]{"ETH", "substance abuse information sensitivity"},
+            "genetic", new String[]{"GDIS", "genetic disease information sensitivity"},
+            "sexual_violence", new String[]{"SDV", "sexual assault, abuse, or domestic violence information sensitivity"});
 
     private static final JsonNodeFactory F = JsonNodeFactory.instance;
     /** 12 digits, bare or grouped 4-4-4: the shape of an Aadhaar number. */
@@ -140,6 +149,7 @@ public final class FhirMapper {
         if (text(l.instructions()) != null) dosage.put("patientInstruction", text(l.instructions()));
         if (text(l.route()) != null) dosage.putObject("route").put("text", text(l.route()));
         if (!dosage.isEmpty()) r.putArray("dosageInstruction").add(dosage);
+        security(r, rx.sensitivity());
         if (l.quantity() != null) {
             ObjectNode q = r.putObject("dispenseRequest").putObject("quantity").put("value", l.quantity());
             if (text(l.quantityUnit()) != null) q.put("unit", text(l.quantityUnit()));
@@ -151,6 +161,7 @@ public final class FhirMapper {
         Note n = c.note();
         List<Amendment> amendments = n.amendments() == null ? List.of() : n.amendments();
         ObjectNode r = resource("Composition", n.id(), "OPConsultRecord");
+        security(r, n.sensitivity());
         r.put("status", amendments.isEmpty() ? "final" : "amended");
         r.set("type", concept("371530004", "Clinical consultation report"));
         r.set("subject", ref("Patient", c.patient().id()));
@@ -194,6 +205,16 @@ public final class FhirMapper {
         ObjectNode r = F.objectNode().put("resourceType", type).put("id", id.toString());
         r.putObject("meta").putArray("profile").add(PROFILE + profile);
         return r;
+    }
+
+    /** IDC-028: each sensitivity label as a meta.security HL7 v3-ActCode (REPRO is not in ActCode: reproductive maps to SEX). */
+    static void security(ObjectNode r, List<String> labels) {
+        if (labels == null || labels.isEmpty()) return;
+        ArrayNode sec = ((ObjectNode) r.get("meta")).putArray("security");
+        for (String l : labels) {
+            String[] c = SECURITY.get(l);
+            if (c != null) sec.addObject().put("system", ACT_CODE).put("code", c[0]).put("display", c[1]);
+        }
     }
 
     private static ObjectNode ref(String type, UUID id) {

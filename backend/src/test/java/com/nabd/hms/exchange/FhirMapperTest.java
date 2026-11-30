@@ -30,7 +30,7 @@ class FhirMapperTest {
 
     private static Consult consult(Patient p, Practitioner dr, Facility f, Note n, List<RxLine> lines) {
         return new Consult(f, p, new Encounter(FhirFixtures.id("e", 1), "completed", Instant.parse("2026-02-01T05:00:00Z"), dr.id()), n,
-                lines == null ? null : new Prescription(dr.id(), Instant.parse("2026-02-01T05:30:00Z"), lines), List.of(dr));
+                lines == null ? null : new Prescription(dr.id(), Instant.parse("2026-02-01T05:30:00Z"), lines, List.of()), List.of(dr));
     }
 
     private static Patient patient(String mrn, String abhaNumber, String abhaAddress) {
@@ -38,7 +38,7 @@ class FhirMapperTest {
     }
 
     private static Note note(String subjective) {
-        return new Note(FhirFixtures.id("n", 1), FhirFixtures.id("d", 1), Instant.parse("2026-02-01T05:20:00Z"), subjective, null, null, null, null, List.of());
+        return new Note(FhirFixtures.id("n", 1), FhirFixtures.id("d", 1), Instant.parse("2026-02-01T05:20:00Z"), subjective, null, null, null, null, List.of(), List.of());
     }
 
     private static final Practitioner DOCTOR = new Practitioner(FhirFixtures.id("d", 1), "Dr Test Doctor", "71-0000-0000-0001", "TEST/REG/1");
@@ -83,7 +83,7 @@ class FhirMapperTest {
             Patient p = new Patient(FhirFixtures.id("p", 1), aadhaar, "Test Patient " + aadhaar, "female", LocalDate.of(1990, 1, 1), aadhaar, aadhaar.replace(" ", "") + "@abdm");
             Practitioner dr = new Practitioner(FhirFixtures.id("d", 1), "Dr Test " + aadhaar, aadhaar, aadhaar);
             Note n = new Note(FhirFixtures.id("n", 1), dr.id(), Instant.parse("2026-02-01T05:20:00Z"), "Test id " + aadhaar, aadhaar, "x" + aadhaar + "y", "Test " + aadhaar + ".",
-                    aadhaar, List.of(new com.nabd.hms.exchange.api.ConsultFhir.Amendment(Instant.parse("2026-02-02T05:20:00Z"), dr.id(), "Test " + aadhaar, null, null, null, null, aadhaar)));
+                    aadhaar, List.of(new com.nabd.hms.exchange.api.ConsultFhir.Amendment(Instant.parse("2026-02-02T05:20:00Z"), dr.id(), "Test " + aadhaar, null, null, null, null, aadhaar)), List.of());
             RxLine l = new RxLine(FhirFixtures.id("l", 1), "Test drug " + aadhaar, aadhaar, aadhaar, aadhaar, aadhaar, aadhaar, aadhaar, "Test " + aadhaar, null, aadhaar);
             List<ObjectNode> out = FhirMapper.map(consult(p, dr, new Facility(FhirFixtures.id("f", 1), "Test Clinic " + aadhaar, aadhaar), n, List.of(l)));
 
@@ -132,10 +132,29 @@ class FhirMapperTest {
         assertThat(out.toString() + empty).doesNotContain("null");
     }
 
+    /** IDC-028 AC5: a label reaches meta.security as its HL7 v3-ActCode; an unlabelled record carries no security element. */
+    @Test
+    void sensitivityLabelsBecomeMetaSecurity() {
+        Note n = new Note(FhirFixtures.id("n", 1), DOCTOR.id(), Instant.parse("2026-02-01T05:20:00Z"), "Test", null, null, null, null, List.of(),
+                List.of("hiv_sti", "mental_health"));
+        RxLine l = new RxLine(FhirFixtures.id("l", 1), "Test drug", null, "1 unit", null, null, null, null, null, null, null);
+        Consult c = consult(patient("MRN-1", null, null), DOCTOR, CLINIC, n, List.of(l));
+        c = new Consult(c.facility(), c.patient(), c.encounter(), c.note(),
+                new Prescription(DOCTOR.id(), c.prescription().signedAt(), List.of(l), List.of("reproductive")), c.practitioners());
+        List<ObjectNode> out = FhirMapper.map(c);
+        JsonNode sec = FhirFixtures.one(out, "Composition").get("meta").get("security");
+        assertThat(sec.get(0).get("system").asString()).isEqualTo("http://terminology.hl7.org/CodeSystem/v3-ActCode");
+        assertThat(List.of(sec.get(0).get("code").asString(), sec.get(1).get("code").asString())).containsExactly("HIV", "PSY");
+        assertThat(FhirFixtures.one(out, "MedicationRequest").get("meta").get("security").get(0).get("code").asString()).isEqualTo("SEX");
+        assertThat(FhirFixtures.one(out, "Patient").get("meta").has("security")).isFalse();
+        assertThat(FhirFixtures.one(FhirMapper.map(consult(patient("MRN-1", null, null), DOCTOR, CLINIC, note("Test"), List.of(l))), "Composition")
+                .get("meta").has("security")).isFalse();
+    }
+
     @Test
     void freeTextStaysTextAndIsSafeXhtml() {
         Note n = new Note(FhirFixtures.id("n", 1), DOCTOR.id(), Instant.parse("2026-02-01T05:20:00.987Z"), "Test <script>alert(1)</script> & \"q\" 'a'\nTest line 2\u0007", null, null, null,
-                "Test diagnosis words", List.of());
+                "Test diagnosis words", List.of(), List.of());
         RxLine l = new RxLine(FhirFixtures.id("l", 1), "Test drug", "Test brand", "1 unit", "1-0-1", "twice daily", "5 days", "oral", "Test after food", new java.math.BigDecimal("10.00"), "tablet");
         List<ObjectNode> out = FhirMapper.map(consult(patient("MRN-1", null, null), DOCTOR, CLINIC, n, List.of(l)));
         JsonNode comp = FhirFixtures.one(out, "Composition");
