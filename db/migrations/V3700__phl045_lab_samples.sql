@@ -24,7 +24,7 @@ CREATE TABLE lab_samples (
 CREATE INDEX idx_lab_samples_order ON lab_samples (tenant_id, order_id);
 CREATE INDEX idx_lab_samples_accession ON lab_samples (tenant_id, accession);
 CREATE TRIGGER trg_lab_samples_updated_at BEFORE UPDATE ON lab_samples
-  FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 SELECT enforce_tenant_rls('lab_samples');
 
 -- Link samples to their order items. One sample can serve multiple tests (e.g., one EDTA tube for CBC + HbA1c).
