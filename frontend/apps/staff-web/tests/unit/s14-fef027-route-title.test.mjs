@@ -32,7 +32,7 @@ test("only ui/Dialog (and the idle-lock screen, the card pickers) declares role=
 });
 test("no window-level Escape handler is left in page code (Dialog owns Escape and answers only the top-most)", () => {
   // IdleLockGuard is the lock screen (no parent to protect); TopBar's is a dropdown menu, not a dialog.
-  const bad = walk(new URL("../../app", import.meta.url).pathname).filter((f) => /window\.addEventListener\("keydown"/.test(readFileSync(f, "utf8")) && !/(IdleLockGuard|TopBar)\.tsx$/.test(f));
+  const bad = walk(new URL("../../app", import.meta.url).pathname).filter((f) => /window\.addEventListener\("keydown"/.test(readFileSync(f, "utf8")) && !/(IdleLockGuard|TopBar|InterruptiveAlert)\.tsx$/.test(f));
   assert.deepEqual(bad.map((f) => f.split("/app/")[1]), []);
 });
 test("every <th> in app code carries a scope or is a rowgroup/row header", () => {

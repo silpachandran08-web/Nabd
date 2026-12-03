@@ -13,7 +13,7 @@ const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === 
 const ent = (codes) => ({ modules: ["whatsapp_booking", "lab", "insurance", "patient_app"].map((code) => ({ code, enabled: codes.includes(code) })), killedFeatures: [], seatLimit: null });
 
 test("the integrations page renders the policy inside the owner gate", () => {
-  assert.match(page, /<PlannedScreen id="integrations">\s*<ChannelPolicy \/>\s*<\/PlannedScreen>/);
+  assert.match(page, /<PlannedScreen id="integrations">\s*<ChannelPolicy>\s*<WhatsAppConnect \/>\s*<\/ChannelPolicy>\s*<\/PlannedScreen>/);
   assert.match(card, /useTranslations\("common\.channelPolicy"\)/);
   for (const k of ["pageTitle", "title", "lead"]) assert.match(card, new RegExp(`t\\("${k}"\\)`));
   assert.match(card, /t\(`points\.\$\{k\}`\)/);

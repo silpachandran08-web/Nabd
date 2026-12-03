@@ -72,6 +72,8 @@ export default function LabFrontDesk() {
     return catalogue.filter((p) => !taken.has(`${p.kind}:${p.id}`) && (p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q))).slice(0, 8);
   }, [find, catalogue, picks]);
 
+  const keys = useRef(intentKeys()); // one Idempotency-Key per registration: a retry after a timeout re-sends it, so it cannot book twice
+
   if (!canRegister) return <main><EmptyState icon="shield" title={t("noAccess")} /></main>;
 
   const state: DeskState = {
@@ -90,8 +92,6 @@ export default function LabFrontDesk() {
       else { setPatient(null); setFresh(r.matches.length ? null : blankNew(phone.trim())); }
     } catch (e) { setError(errorText(e, t("lookupFailed"))); }
   }
-
-  const keys = useRef(intentKeys()); // one Idempotency-Key per registration: a retry after a timeout re-sends it, so it cannot book twice
 
   async function register() {
     if (stop || busy) return;

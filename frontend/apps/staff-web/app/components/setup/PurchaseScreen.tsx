@@ -78,7 +78,7 @@ function Suggestions({ suppliers }: { suppliers: PharmacySupplier[] }) {
         <section aria-label="Draft purchase orders" className={ph.rule}>
           <div className={ph.ruleHead}>{created.length} draft purchase order{created.length === 1 ? "" : "s"} created</div>
           <table className={ph.ruleTable}>
-            <thead><tr><th>Supplier</th><th>Tax id</th><th>Drug licence</th><th>Terms</th><th>Lines</th></tr></thead>
+            <thead><tr><th scope="col">Supplier</th><th scope="col">Tax id</th><th scope="col">Drug licence</th><th scope="col">Terms</th><th scope="col">Lines</th></tr></thead>
             <tbody>
               {created.map((o) => (
                 <tr key={o.id}><td>{o.supplierName}</td><td>{taxIds(o)}</td><td>{o.drugLicence ?? "—"}</td><td>{o.paymentTermsDays} days</td><td>{o.lines?.length ?? 0}</td></tr>
@@ -95,7 +95,7 @@ function Suggestions({ suppliers }: { suppliers: PharmacySupplier[] }) {
             <section key={g.supplierId ?? "none"} className={ph.rule} aria-label={g.supplierName ?? "No supplier"}>
               <div className={ph.ruleHead}>{g.supplierName ?? "No supplier set"}{!g.supplierId && <span className={ph.dim}> · pick a supplier to order these</span>}</div>
               <table className={ph.ruleTable}>
-                <thead><tr><th>Item</th><th>On hand</th><th>On order</th><th>Per day</th><th>Lead</th><th>Pack</th><th>Order qty</th></tr></thead>
+                <thead><tr><th scope="col">Item</th><th scope="col">On hand</th><th scope="col">On order</th><th scope="col">Per day</th><th scope="col">Lead</th><th scope="col">Pack</th><th scope="col">Order qty</th></tr></thead>
                 <tbody>
                   {(g.lines ?? []).map((l) => {
                     const id = l.itemId ?? "";
@@ -171,7 +171,7 @@ function Suppliers({ rows, error, onRetry, onAdded }: { rows: PharmacySupplier[]
       ) : (
         <div className={ph.rule}>
           <table className={ph.ruleTable}>
-            <thead><tr><th>Supplier</th><th>Tax id</th><th>Drug licence</th><th>Contact</th><th>Terms</th><th>Lead</th></tr></thead>
+            <thead><tr><th scope="col">Supplier</th><th scope="col">Tax id</th><th scope="col">Drug licence</th><th scope="col">Contact</th><th scope="col">Terms</th><th scope="col">Lead</th></tr></thead>
             <tbody>
               {rows.map((s) => (
                 <tr key={s.id}><td>{s.name}</td><td>{taxIds(s)}</td><td>{s.drugLicence ?? "—"}</td><td>{[s.phone, s.email].filter(Boolean).join(" · ") || "—"}</td><td>{s.paymentTermsDays} days</td><td>{s.leadTimeDays} d</td></tr>

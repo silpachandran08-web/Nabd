@@ -6,8 +6,8 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { api, errorText } from "../../lib/api";
 import { CORRECTABLE, REGISTER_TYPES, defaultRange, draftProblem, linkText, rangeQuery, type Draft } from "../../lib/registers";
 import type { PharmacyRegisterEntry, PharmacyRegisterPage } from "@nabd/api-client/generated";
-import type { CounterRules } from "../checkout/scheduleAck";
 
+type CounterRules = { pharmacistOnDuty: boolean }; // the one field read here; the checkout feature owns the full shape
 const EMPTY: Draft = { field: "patient_address", newValue: "", reason: "" };
 const today = () => new Date().toLocaleDateString("en-CA"); // shortcut: browser date, not the clinic's; the server clamps by clinic date, fix with the clinic-date helper
 
@@ -32,6 +32,7 @@ export default function RegistersScreen() {
       setNext(p.nextCursor ?? null);
     } catch (e) { setError(errorText(e, "Couldn't load the register.")); }
   }, [type, range]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- clear the table before the next page of the new range loads
   useEffect(() => { setRows(null); void Promise.resolve().then(() => load()); }, [load]);
   // The warning only: the sale and its entry are never blocked (CEO-27).
   useEffect(() => { api.get<CounterRules>("/pharmacy/counter-rules").then((r) => setNoPharmacist(!r.pharmacistOnDuty)).catch(() => {}); }, []);
@@ -79,7 +80,7 @@ export default function RegistersScreen() {
       ) : (
         <div className={ph.rule}>
           <table className={ph.ruleTable}>
-            <thead><tr><th>#</th><th>Date</th><th>Patient</th><th>Prescriber</th><th>Drug</th><th>Batch</th><th>Qty</th><th /></tr></thead>
+            <thead><tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Patient</th><th scope="col">Prescriber</th><th scope="col">Drug</th><th scope="col">Batch</th><th scope="col">Qty</th><th scope="col" /></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <FragmentRow key={r.id} r={r} open={fixing === r.id} draft={draft} problem={problem} busy={busy}

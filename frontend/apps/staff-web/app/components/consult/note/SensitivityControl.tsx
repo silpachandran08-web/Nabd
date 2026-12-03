@@ -36,6 +36,7 @@ export default function SensitivityControl({ entryId, canMark, refreshKey }: {
     }
   }, [entryId]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the note's labels on mount and after each autosave
   useEffect(() => { void reload(); }, [reload, refreshKey]);
 
   if (load.state === "loading") return <Skeleton rows={1} label={t("loading")} />;

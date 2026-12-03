@@ -79,7 +79,7 @@ function RequestRow({ req }: { req: Request }) {
       {!s ? (error ? null : <Skeleton rows={1} label={t("loading")} />) : s.sources.length === 0 ? <p className={styles.hint}>{t("noSources")}</p> : (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
-            <thead><tr><th>{t("method")}</th><th>{t("remaining")}</th><th>{t("status")}</th><th>{t("actions")}</th></tr></thead>
+            <thead><tr><th scope="col">{t("method")}</th><th scope="col">{t("remaining")}</th><th scope="col">{t("status")}</th><th scope="col">{t("actions")}</th></tr></thead>
             <tbody>
               {s.sources.map((src) => {
                 const v = sourceView(src, approve);
