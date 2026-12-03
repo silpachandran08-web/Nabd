@@ -559,6 +559,10 @@ export const LateArrivalRequestSchema = z.object({ appointmentId: z.string() });
 export const LeakageItemSchema = z.object({ amountMinor: z.number().int(), appliedBy: z.string().optional(), appliedByName: z.string().optional(), approvalMethod: z.string(), approverId: z.string().optional(), approverName: z.string().optional(), at: z.string(), id: z.string(), invoiceId: z.string(), invoiceNumber: z.string().optional(), reasonCode: z.string(), type: z.string() });
 export const LeakageTotalsSchema = z.object({ count: z.number().int(), discountMinor: z.number().int(), overrideMinor: z.number().int(), ownerApprovedMinor: z.number().int(), refundMinor: z.number().int(), totalMinor: z.number().int(), withoutOwnerApprovalMinor: z.number().int(), writeOffMinor: z.number().int() });
 export const LeakageResponseSchema = z.object({ currency: z.string(), from: z.string(), items: z.array(LeakageItemSchema), to: z.string(), totals: LeakageTotalsSchema });
+export const LegalHoldSchema = z.object({ id: z.string().optional(), patientId: z.string().optional(), placedAt: z.string().optional(), placedBy: z.string().optional(), releasedAt: z.string().optional(), scope: z.string().optional() });
+export const LegalHoldPlaceSchema = z.object({ patientId: z.string().optional(), reason: z.string().min(0).max(500), scope: z.string().min(1) });
+export const LegalHoldPlacedSchema = z.object({ holdId: z.string().optional() });
+export const LegalHoldReleaseSchema = z.object({ reason: z.string().min(0).max(500) });
 export const LiabilityResponseSchema = z.object({ activePatientPackages: z.number().int().optional(), expiringIn30Days: z.number().int().optional(), inGracePeriod: z.number().int().optional(), potentialExpiryLoss: z.number().optional(), refundsAwaitingApproval: z.number().int().optional(), remainingAllocatedValue: z.number().optional(), remainingListValue: z.number().optional(), sessionsOwed: z.number().int().optional() });
 export const LicenceOverrideRequestSchema = z.object({ reason: z.string().min(0).max(200), until: z.string() });
 export const LicenceRequestSchema = z.object({ isClinician: z.boolean(), licenceExpiresOn: z.string().optional(), registrationCouncil: z.string().min(0).max(80).optional(), signatureFileId: z.string().optional() });
@@ -879,6 +883,9 @@ export const RequestGrantRequestSchema = z.object({ minutes: z.number().int().op
 export const RequestedSchema = z.object({ coolingOffEndsAt: z.string().optional(), requestId: z.string().optional(), status: z.string().optional() });
 export const RescheduleRequestSchema = z.object({ newStartTime: z.string() });
 export const ResponseSchema = z.object({ allowedRates: z.array(z.number()).optional(), gstRate: z.number().optional(), id: z.string().optional(), preview: PreviewSchema.optional(), sacHsn: z.string().optional(), taxCategory: z.string().optional(), taxInclusive: z.boolean().optional() });
+export const RetentionPolicySchema = z.object({ action: z.string().optional(), confirmed: z.boolean().optional(), dataClass: z.string().optional(), floorPeriod: z.string().optional(), legalBasis: z.string().optional(), market: z.string().optional(), needsLegalCheck: z.boolean().optional(), retentionPeriod: z.string().optional(), triggerEvent: z.string().optional() });
+export const RetentionRunSchema = z.object({ anonymised: z.number().int().optional(), deleted: z.number().int().optional(), errors: z.number().int().optional(), notices: z.number().int().optional(), runAt: z.string().optional(), skippedHold: z.number().int().optional() });
+export const RetentionOverviewSchema = z.object({ lastRuns: z.array(RetentionRunSchema).optional(), market: z.string().optional(), policies: z.array(RetentionPolicySchema).optional() });
 export const RetentionResponseSchema = z.object({ avgVisitsPerPatient: z.number().optional(), repeatPatients: z.number().int().optional(), repeatRatePercent: z.number().optional(), totalPatients: z.number().int().optional() });
 export const ReturnableBillLineSchema = z.object({ allowed: z.boolean(), chargeCode: z.string(), invoiceLineId: z.string(), name: z.string(), reason: z.string().optional(), returnableQty: z.number().int(), returnedQty: z.number().int(), soldQty: z.number().int(), taxRatePercent: z.number(), unitPrice: z.number() });
 export const ReturnableBillSchema = z.object({ currency: z.string(), invoiceId: z.string(), invoiceNumber: z.string(), lines: z.array(ReturnableBillLineSchema), pendingRefundId: z.string().optional(), refundMethods: z.array(z.string()), status: z.string() });
@@ -1644,10 +1651,14 @@ export const operationSchemas = {
   ComplianceController_mine: { response: OperatorTrainingStatusSchema },
   WhiteGloveAdminController_queue: { response: z.array(QueueItemSchema) },
   WhiteGloveAdminController_transition: { body: TransitionRequestSchema, response: TransitionedSchema },
+  PrivacyRetentionController_list: { response: z.array(LegalHoldSchema) },
+  PrivacyRetentionController_place: { body: LegalHoldPlaceSchema, response: LegalHoldPlacedSchema },
+  PrivacyRetentionController_release: { body: LegalHoldReleaseSchema },
   DsrController_list: { response: DsrRequestPageSchema },
   DsrController_create: { body: DsrRequestCreateSchema, response: DsrRequestCreatedSchema },
   ErasureController_approve: { body: ErasureApproveSchema, response: ErasureApprovedSchema },
   ErasureController_preview: { response: ErasurePreviewSchema },
+  PrivacyRetentionController_overview: { response: RetentionOverviewSchema },
   ProxyInviteController_view: { response: InviteViewSchema },
   ProxyInviteController_accept: { body: ProxyInviteAcceptRequestSchema, response: ProxyInviteAcceptedSchema },
   ProxyInviteController_otp: { response: z.record(z.string(), z.boolean()) },

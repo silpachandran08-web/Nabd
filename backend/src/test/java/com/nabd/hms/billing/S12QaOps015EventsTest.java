@@ -407,6 +407,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("patient.dsr.received.v1"); // PLT-047: Plt047DsrApiTest
         expected.remove("patient.dsr.export_ready.v1"); // PLT-047: produced by the export worker, Plt047DsrExportApiTest
         expected.remove("patient.erasure.scheduled.v1"); // PLT-048: Plt048ErasureApiTest
+        expected.remove("patient.retention.run_completed.v1"); // PLT-049: Plt049RetentionApiTest
         expected.remove("patient.erasure.completed.v1"); // PLT-048: Plt048ErasureApiTest
         expected.remove("organization.offboarding.erased.v1"); // ADM-016: produced by the erasure worker, Adm016OffboardingApiTest
         expected.remove("comms.template.status_changed.v1"); // COM-013: Com013TemplateLifecycleApiTest

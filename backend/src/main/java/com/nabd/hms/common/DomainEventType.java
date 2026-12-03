@@ -125,6 +125,7 @@ public enum DomainEventType {
     PATIENT_DSR_EXPORT_READY("patient.dsr.export_ready.v1", "core/patient"),
     /** PLT-048: the owner approved an erasure request; it runs at executeAt (at least 48 hours later). Ids and the time only. */
     PATIENT_ERASURE_SCHEDULED("patient.erasure.scheduled.v1", "core/patient"),
+    PATIENT_RETENTION_RUN_COMPLETED("patient.retention.run_completed.v1", "core/patient"),
     /** PLT-048: an erasure finished and every module reported done. Ids and the kinds of data kept (no patient data). */
     PATIENT_ERASURE_COMPLETED("patient.erasure.completed.v1", "core/patient"),
     /** IDC-028: a clinical row's sensitivity labels changed (on write, by the author's mark or by the backfill). Ids and category codes only. */

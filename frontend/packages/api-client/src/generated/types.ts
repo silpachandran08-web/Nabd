@@ -526,6 +526,10 @@ export type LeakageItem = { amountMinor: number; appliedBy?: string; appliedByNa
 export type LeakageResponse = { currency: string; from: string; items: Array<LeakageItem>; to: string; totals: LeakageTotals; };
 export type LeakageTotals = { count: number; discountMinor: number; overrideMinor: number; ownerApprovedMinor: number; refundMinor: number; totalMinor: number; withoutOwnerApprovalMinor: number; writeOffMinor: number; };
 export type LeaveAffectedAppointment = { id?: string; start?: string; };
+export type LegalHold = { id?: string; patientId?: string; placedAt?: string; placedBy?: string; releasedAt?: string; scope?: string; };
+export type LegalHoldPlace = { patientId?: string; reason: string; scope: string; };
+export type LegalHoldPlaced = { holdId?: string; };
+export type LegalHoldRelease = { reason: string; };
 export type LiabilityResponse = { activePatientPackages?: number; expiringIn30Days?: number; inGracePeriod?: number; potentialExpiryLoss?: number; refundsAwaitingApproval?: number; remainingAllocatedValue?: number; remainingListValue?: number; sessionsOwed?: number; };
 export type LicenceOverrideRequest = { reason: string; until: string; };
 export type LicenceRequest = { isClinician: boolean; licenceExpiresOn?: string; registrationCouncil?: string; signatureFileId?: string; };
@@ -850,7 +854,10 @@ export type RequestGrantRequest = { minutes?: number; reason: string; scope?: st
 export type Requested = { coolingOffEndsAt?: string; requestId?: string; status?: string; };
 export type RescheduleRequest = { newStartTime: string; };
 export type Response = { allowedRates?: Array<number>; gstRate?: number; id?: string; preview?: Preview; sacHsn?: string; taxCategory?: string; taxInclusive?: boolean; };
+export type RetentionOverview = { lastRuns?: Array<RetentionRun>; market?: string; policies?: Array<RetentionPolicy>; };
+export type RetentionPolicy = { action?: string; confirmed?: boolean; dataClass?: string; floorPeriod?: string; legalBasis?: string; market?: string; needsLegalCheck?: boolean; retentionPeriod?: string; triggerEvent?: string; };
 export type RetentionResponse = { avgVisitsPerPatient?: number; repeatPatients?: number; repeatRatePercent?: number; totalPatients?: number; };
+export type RetentionRun = { anonymised?: number; deleted?: number; errors?: number; notices?: number; runAt?: string; skippedHold?: number; };
 export type ReturnableBill = { currency: string; invoiceId: string; invoiceNumber: string; lines: Array<ReturnableBillLine>; pendingRefundId?: string; refundMethods: Array<string>; status: string; };
 export type ReturnableBillLine = { allowed: boolean; chargeCode: string; invoiceLineId: string; name: string; reason?: string; returnableQty: number; returnedQty: number; soldQty: number; taxRatePercent: number; unitPrice: number; };
 export type RoleResponse = { builtIn?: boolean; grants?: Array<ModuleGrant>; id?: string; mfaRequired?: boolean; name?: string; presetCode?: string; presetVersion?: number; };
@@ -1642,10 +1649,14 @@ export type Operations = {
   ComplianceController_mine: { method: "get"; path: "/v1/platform/training/completions/me"; permission: "authenticated"; pathParams: never; query: never; body: never; response: OperatorTrainingStatus };
   WhiteGloveAdminController_queue: { method: "get"; path: "/v1/platform/white-glove"; permission: "onboarding:view"; pathParams: never; query: { includeClosed?: boolean; }; body: never; response: Array<QueueItem> };
   WhiteGloveAdminController_transition: { method: "post"; path: "/v1/platform/white-glove/{id}/transitions"; permission: "onboarding:edit"; pathParams: { id: string; }; query: never; body: TransitionRequest; response: Transitioned };
+  PrivacyRetentionController_list: { method: "get"; path: "/v1/privacy/legal-holds"; permission: "compliance:view"; pathParams: never; query: never; body: never; response: Array<LegalHold> };
+  PrivacyRetentionController_place: { method: "post"; path: "/v1/privacy/legal-holds"; permission: "compliance:approve"; pathParams: never; query: never; body: LegalHoldPlace; response: LegalHoldPlaced };
+  PrivacyRetentionController_release: { method: "post"; path: "/v1/privacy/legal-holds/{id}/release"; permission: "compliance:approve"; pathParams: { id: string; }; query: never; body: LegalHoldRelease; response: void };
   DsrController_list: { method: "get"; path: "/v1/privacy/requests"; permission: "compliance:view"; pathParams: never; query: { status?: string; type?: string; cursor?: string; }; body: never; response: DsrRequestPage };
   DsrController_create: { method: "post"; path: "/v1/privacy/requests"; permission: "patients:edit"; pathParams: never; query: never; body: DsrRequestCreate; response: DsrRequestCreated };
   ErasureController_approve: { method: "post"; path: "/v1/privacy/requests/{id}/approve-erasure"; permission: "compliance:approve"; pathParams: { id: string; }; query: never; body: ErasureApprove; response: ErasureApproved };
   ErasureController_preview: { method: "get"; path: "/v1/privacy/requests/{id}/erasure-preview"; permission: "compliance:view"; pathParams: { id: string; }; query: never; body: never; response: ErasurePreview };
+  PrivacyRetentionController_overview: { method: "get"; path: "/v1/privacy/retention"; permission: "compliance:view"; pathParams: never; query: never; body: never; response: RetentionOverview };
   ProxyInviteController_view: { method: "get"; path: "/v1/proxy-invites/{token}"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: InviteView };
   ProxyInviteController_accept: { method: "post"; path: "/v1/proxy-invites/{token}/accept"; permission: "public"; pathParams: { token: string; }; query: never; body: ProxyInviteAcceptRequest; response: ProxyInviteAccepted };
   ProxyInviteController_otp: { method: "post"; path: "/v1/proxy-invites/{token}/otp"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: Record<string, boolean> };
