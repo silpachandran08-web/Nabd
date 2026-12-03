@@ -24,6 +24,7 @@ class BillingPatientData implements PatientDataExporter {
                 Table.child("credit_notes", "invoice_id", invoices).retain("tax"),
                 Table.child("refund_requests", "invoice_id", invoices).retain("tax"),
                 Table.child("invoice_write_offs", "invoice_id", invoices).retain("tax"),
+                Table.of("patient_advances").omit("gateway_ref").retain("tax"),
                 Table.of("claim_packs").retain("tax"),
                 Table.of("dues_reminders").omit("message_ref").delete());
     }
