@@ -232,7 +232,7 @@ class BrandedSites {
 
     @ExceptionHandler({Http.UpstreamDown.class, Http.UpstreamStatusException.class})
     ResponseEntity<?> upstream(RuntimeException e) {
-        log.warn("branded site upstream failed: {}", e.getClass().getSimpleName()); // never the message: it may carry a response body
+        log.warn("branded site upstream failed: {}", e.getClass().getSimpleName()); // log-phi-ok: exception class name only, never the message (it may carry a response body)
         return problem(503, "UNAVAILABLE");
     }
 

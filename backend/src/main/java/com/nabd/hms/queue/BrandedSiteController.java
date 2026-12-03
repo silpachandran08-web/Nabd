@@ -5,6 +5,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -28,7 +29,7 @@ class BrandedSiteController {
 
     @PutMapping("/v1/booking-page")
     @PreAuthorize("hasAuthority('setup:edit')")
-    BrandedSiteService.Settings put(@AuthenticationPrincipal Jwt jwt, @RequestBody BrandedSiteService.Request req) {
+    BrandedSiteService.Settings put(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BrandedSiteService.Request req) {
         return service.put(UUID.fromString(jwt.getSubject()), req);
     }
 }
