@@ -130,7 +130,7 @@ class Phl044LabWorklistApiTest extends ApiTestBase {
         // Seed 100 patients and orders (simpler than 600 for this test, but demonstrates scale)
         for (int i = 0; i < 100; i++) {
             ResponseEntity<Map> patResp = exchange("/v1/patients", HttpMethod.POST, authedJsonBody(docToken, Map.of(
-                    "name", "Patient " + i, "phone", phone(), "dob", LocalDate.of(1980, 1, 1).toString(), "gender", "male")), Map.class);
+                    "name", "Patient " + i, "phone", phone(), "dob", LocalDate.of(1940, 1, 1).plusDays(i * 131L).toString(), "gender", "male")), Map.class);
             assertThat(patResp.getStatusCode()).as("patient %d creation failed: %s", i, patResp.getBody()).isEqualTo(HttpStatus.CREATED);
             String pat = (String) patResp.getBody().get("id");
             ResponseEntity<Map> entryResp = exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(docToken, Map.of(
