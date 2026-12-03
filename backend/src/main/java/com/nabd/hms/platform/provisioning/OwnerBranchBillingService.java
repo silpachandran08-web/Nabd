@@ -31,9 +31,11 @@ class OwnerBranchBillingService {
     private final JdbcTemplate jdbc;
     private final AuditService audit;
     private final com.nabd.hms.organization.api.BranchSeriesSeeder seriesSeeder;
+    private final com.nabd.hms.organization.api.RegionRules regions;
 
     OwnerBranchBillingService(ProvisioningRepository repo, TenantContext tenantContext, TenantScope tenantScope, JdbcTemplate jdbc, AuditService audit,
-                             com.nabd.hms.organization.api.BranchSeriesSeeder seriesSeeder) {
+                             com.nabd.hms.organization.api.BranchSeriesSeeder seriesSeeder, com.nabd.hms.organization.api.RegionRules regions) {
+        this.regions = regions;
         this.repo = repo;
         this.tenantContext = tenantContext;
         this.tenantScope = tenantScope;
@@ -45,7 +47,7 @@ class OwnerBranchBillingService {
     Settings update(UUID callerTenant, UUID staffId, String ip, UUID branchId, String mode, String stateCode, String gstin) {
         OwnerLink owner = tenantScope.run(callerTenant, () -> repo.ownerLink(callerTenant, staffId)).orElseThrow(() ->
                 new ApiException(HttpStatus.FORBIDDEN, "NOT_OWNER", "NOT_OWNER", "Only the clinic owner can change a branch's billing."));
-        if (!"IN".equals(owner.region())) {
+        if (!"GST".equals(regions.region(owner.region()).taxRegime())) { // OPS-061: rule from the regions table
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "BILLING_SETTINGS_IN_ONLY", "BILLING_SETTINGS_IN_ONLY",
                     "Branch GSTIN settings apply to India only.");
         }
