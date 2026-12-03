@@ -90,6 +90,7 @@ public class ControlledRegisterService {
         }
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     private void append(UUID t, UUID id, String type, String kind, UUID itemId, UUID batchId, int qty, Integer balance, UUID movementId, UUID invoiceId,
                         String patientName, String patientAddress, String prescriberName, String prescriberRegNo, String rxRef, UUID actorId,
                         UUID corrects, String correctionField, String correctionReason) {

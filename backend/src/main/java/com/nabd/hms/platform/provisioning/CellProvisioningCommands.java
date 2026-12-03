@@ -2,7 +2,6 @@ package com.nabd.hms.platform.provisioning;
 
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.DomainEventType;
-import com.nabd.hms.common.EmailSender;
 import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.PhoneNumbers;
 import com.nabd.hms.organization.api.RegionRules;
@@ -74,7 +73,7 @@ class CellProvisioningCommands {
     private final EventPublisher events;
     private final RegionRules regions;
     private final PlatformAudit audit;
-    private final EmailSender emailSender;
+    private final CellProvisioningMailer mailer;
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     private final TransactionTemplate tx;
@@ -82,7 +81,7 @@ class CellProvisioningCommands {
     private final String cell;
 
     CellProvisioningCommands(CellCommandLog commands, ProvisioningStepRunner runner, ProvisioningRepository repo, TenantLifecycleService lifecycle,
-                             EventPublisher events, RegionRules regions, PlatformAudit audit, EmailSender emailSender, JdbcTemplate jdbc,
+                             EventPublisher events, RegionRules regions, PlatformAudit audit, CellProvisioningMailer mailer, JdbcTemplate jdbc,
                              ObjectMapper json, PlatformTransactionManager txManager, @Value("${app.cell:}") String cell) {
         this.commands = commands;
         this.runner = runner;
@@ -91,7 +90,7 @@ class CellProvisioningCommands {
         this.events = events;
         this.regions = regions;
         this.audit = audit;
-        this.emailSender = emailSender;
+        this.mailer = mailer;
         this.jdbc = jdbc;
         this.json = json;
         this.tx = new TransactionTemplate(txManager);
@@ -255,13 +254,7 @@ class CellProvisioningCommands {
             emails.addAll(o.emails());
             return new Reply(o.result(), false);
         });
-        for (Email e : emails) { // after the commit, as in the in-process saga: a slow mail server never holds the transaction
-            try {
-                emailSender.send(e.to(), e.subject(), e.body());
-            } catch (Exception ex) {
-                log.warn("{} email failed to send for clinic {}", e.what(), tenantId, ex); // log-phi-ok: no address logged
-            }
-        }
+        mailer.sendAll(emails, tenantId); // after the commit, as in the in-process saga: a slow mail server never holds the transaction
         return reply;
     }
 

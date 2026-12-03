@@ -2,6 +2,7 @@ package com.nabd.hms.lab;
 
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.DomainEventType;
+import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.lab.LabCollectionDtos.CollectionRequest;
@@ -18,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -44,15 +44,17 @@ public class LabCollectionService {
     private final TenantContext tenantContext;
     private final EventPublisher events;
     private final JdbcTemplate jdbc;
+    private final ClinicClock clock;
 
     LabCollectionService(LabCollectionRepository samples, LabOrderRepository orders, LabRepository catalogue,
-                         TenantContext tenantContext, EventPublisher events, JdbcTemplate jdbc) {
+                         TenantContext tenantContext, EventPublisher events, JdbcTemplate jdbc, ClinicClock clock) {
         this.samples = samples;
         this.orders = orders;
         this.catalogue = catalogue;
         this.tenantContext = tenantContext;
         this.events = events;
         this.jdbc = jdbc;
+        this.clock = clock;
     }
 
     @Transactional
@@ -152,7 +154,7 @@ public class LabCollectionService {
      * This is unique per (tenant, day) and concurrent-safe through database sequence: ON CONFLICT increments atomically.
      */
     private String nextAccession(UUID tenantId) {
-        LocalDate today = LocalDate.now(ZoneId.of("UTC"));
+        LocalDate today = clock.today(tenantId);
         String dateStr = today.toString().replace("-", "");
         // Atomically increment the sequence for this (tenant, date) pair. The ON CONFLICT DO UPDATE ensures
         // atomicity under concurrent inserts from different transactions.

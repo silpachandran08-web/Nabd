@@ -7,6 +7,8 @@ import com.nabd.hms.common.OutboxEventHandler;
 import com.nabd.hms.common.TenantScope;
 import com.nabd.hms.shared.events.consumer.EventConsumer;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -66,6 +68,7 @@ class DailySalesProjector implements OutboxEventHandler, EventConsumer {
     }
 
     // shortcut: no backfill, so velocity counts only days since deploy (low for the first 30 days); upgrade with a one-off 30-day recompute job if pharmacists need it sooner.
+    @Transactional(propagation = Propagation.MANDATORY)
     void apply(UUID tenantId, JsonNode d) {
         UUID itemId = UUID.fromString(d.path("itemId").asString());
         LocalDate today = clock.clinicDate(tenantId);

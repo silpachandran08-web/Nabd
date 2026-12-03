@@ -28,6 +28,7 @@ import com.nabd.hms.common.TenantContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -306,7 +307,6 @@ public class PrescriptionService {
     @Transactional
     public Map<String, Object> decide(UUID tenantId, UUID queueEntryId, UUID itemId, UUID callerStaffId, boolean callerCanApprove,
                                       String ipAddress, String warningKey, String reasonCode, String note) {
-        tenantContext.set(tenantId);
         QueueEntryOwner owner = repo.findQueueEntryOwner(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
         if (!mayDecide(owner, callerStaffId, callerCanApprove)) {
             throw notPrescriber("record a warning decision on");
@@ -352,7 +352,6 @@ public class PrescriptionService {
     /** CLN-033: GET /v1/clinical/alert-tiers for the clinic's region. */
     @Transactional
     public Map<String, Object> alertTiers(UUID tenantId) {
-        tenantContext.set(tenantId);
         return alertTiers.effective(dictionaryFor(tenantId).region());
     }
 
@@ -377,6 +376,7 @@ public class PrescriptionService {
     }
 
     /** Opens a row for every warning of the saved prescription and closes the rows of warnings that are gone. */
+    @Transactional(propagation = Propagation.MANDATORY)
     private void syncAlerts(UUID tenantId, PrescriptionResponse saved, String dictionaryVersion, UUID by) {
         List<PrescriptionRepository.AlertShown> shown = saved.items().stream().flatMap(i -> i.warnings().stream()
                 .map(w -> alertOf(i.drugName(), w.kind(), w.severity(), w.matched(), w.tier()))).toList();

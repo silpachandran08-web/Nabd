@@ -37,7 +37,8 @@ class PhiReadAuditTest extends ApiTestBase {
     static final Set<String> NO_PHI = Set.of("/v1/clinical/drugs/search", "/v1/clinical/rx-sets", "/v1/clinical/note-templates", "/v1/clinical/smart-phrases", "/v1/clinical/settings",
             "/v1/clinical/safety-dictionary", "/v1/clinical/prescriptions/{queueEntryId}/signing-authority",
             "/v1/clinical/drug-knowledge-base", "/v1/clinical/drugs", "/v1/clinical/drugs/{drugId}", "/v1/clinical/drugs/client-index",
-            "/v1/clinical/rx-validity-rules"); // licence attribution (source + data month) and CLN-024 rule reference data: no patient data
+            "/v1/clinical/rx-validity-rules", // licence attribution (source + data month) and CLN-024 rule reference data: no patient data
+            "/v1/clinical/alert-tiers"); // CLN-033: the region's alert tier table, reference data: no patient data
 
     @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings;
     @Autowired PhiReadRecorder recorder;
