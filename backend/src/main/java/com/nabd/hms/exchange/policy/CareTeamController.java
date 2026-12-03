@@ -1,4 +1,4 @@
-package com.nabd.hms.exchange.internal.policy;
+package com.nabd.hms.exchange.policy;
 
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;

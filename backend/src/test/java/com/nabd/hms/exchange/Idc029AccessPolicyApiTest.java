@@ -47,8 +47,11 @@ class Idc029AccessPolicyApiTest extends ApiTestBase {
         SeededTenant t = seedTenant();
         UUID role = seedFullAccessRole(t.id());
         SeededStaff admin = seedStaff(t, role, "adm@a.com", "+919830000001", false);
-        SeededStaff ortho = seedStaff(t, role, "ort@a.com", "+919830000002", false);
-        SeededStaff cardio = seedStaff(t, role, "car@a.com", "+919830000003", false);
+        // doctors hold clinical access but not setup:edit, so they are not owners (an owner may add anyone to a care team)
+        UUID doctorRole = seedRole(t.id(), "Doctor", false, new ModuleGrant("clinical", true, true, true, false, false, false, false),
+                new ModuleGrant("patients", true, false, false, false, false, false, false), new ModuleGrant("queue", true, false, false, false, false, false, false));
+        SeededStaff ortho = seedStaff(t, doctorRole, "ort@a.com", "+919830000002", false);
+        SeededStaff cardio = seedStaff(t, doctorRole, "car@a.com", "+919830000003", false);
         String adminToken = loginAndGetAccessToken(admin);
         UUID od = dept(adminToken, "Orthopaedics");
         UUID cd = dept(adminToken, "Cardiology");

@@ -1,4 +1,4 @@
-package com.nabd.hms.exchange.internal.policy;
+package com.nabd.hms.exchange.policy;
 
 import com.nabd.hms.common.StepUpVerifier;
 import io.swagger.v3.oas.annotations.media.Schema;

@@ -1,4 +1,4 @@
-package com.nabd.hms.exchange.internal.policy;
+package com.nabd.hms.exchange.policy;
 
 import com.nabd.hms.exchange.api.AccessPolicies;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * IDC-029: reports the department and care-team facts of a read, from the facility policy as it is now. Reads only (the writer is
+ * IDC-029: reports the department and care-team facts (care team = explicit members plus the doctor of a visit in scope) of a read, from the facility policy as it is now. Reads only (the writer is
  * {@link AccessPolicyService}); the PDP decides. Default with no policy row: SAME_DEPT_PLUS_REFERRED.
  */
 @Component
@@ -34,8 +34,10 @@ class AccessPolicyViews implements AccessPolicies {
         String sql = "SELECT p.id, (SELECT s.department_id IS NOT NULL FROM staff s WHERE s.tenant_id = ? AND s.id = ?) AS has_dept, "
                 + "EXISTS (SELECT 1 " + legs + ") AS has_enc, "
                 + "EXISTS (SELECT 1 " + legs + " AND q.department_id = (SELECT s.department_id FROM staff s WHERE s.tenant_id = ? AND s.id = ?)) AS seen, "
-                + "EXISTS (SELECT 1 FROM care_team_members c JOIN queue_entries cq ON cq.id = c.encounter_id WHERE c.tenant_id = ? AND c.staff_id = ? "
-                + "AND cq.patient_id = p.id AND (?::uuid IS NULL OR c.encounter_id = ?)) AS care, "
+                + "(EXISTS (SELECT 1 FROM care_team_members c JOIN queue_entries cq ON cq.id = c.encounter_id WHERE c.tenant_id = ? AND c.staff_id = ? "
+                + "AND cq.patient_id = p.id AND (?::uuid IS NULL OR c.encounter_id = ?)) "
+                + "OR EXISTS (SELECT 1 " + legs + " AND q.doctor_id = ?) "
+                + "OR (?::uuid IS NULL AND EXISTS (SELECT 1 FROM appointments a WHERE a.tenant_id = ? AND a.patient_id = p.id AND a.doctor_id = ?))) AS care, "
                 + "(SELECT string_agg(DISTINCT o.effect, ',') FROM department_visibility_overrides o WHERE o.tenant_id = ? "
                 + "AND o.viewer_department_id = (SELECT s.department_id FROM staff s WHERE s.tenant_id = ? AND s.id = ?) "
                 + "AND o.source_department_id IN (SELECT q.department_id " + legs + ")) AS ov "
@@ -48,6 +50,7 @@ class AccessPolicyViews implements AccessPolicies {
                     tenantId, encounterId, encounterId,
                     tenantId, encounterId, encounterId, tenantId, staffId,
                     tenantId, staffId, encounterId, encounterId,
+                    tenantId, encounterId, encounterId, staffId, encounterId, tenantId, staffId,
                     tenantId, tenantId, staffId, tenantId, encounterId, encounterId}) {
                 ps.setObject(i++, a);
             }

@@ -1,13 +1,14 @@
 package com.nabd.hms.clinical;
 
 import com.nabd.hms.common.ApiException;
-import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.exchange.api.ClinicalReadPolicy;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,18 +46,16 @@ class PrivacySimulatorController {
             Map.entry("floor-role-no-clinical-notes", "This role never reads clinical notes."));
 
     private final ClinicalReadScope scope;
-    private final TenantContext tenantContext;
 
-    PrivacySimulatorController(ClinicalReadScope scope, TenantContext tenantContext) {
+    PrivacySimulatorController(ClinicalReadScope scope) {
         this.scope = scope;
-        this.tenantContext = tenantContext;
     }
 
     @PostMapping("/v1/settings/privacy/simulate")
     @PreAuthorize("hasAuthority('setup:edit')")
-    Result simulate(@RequestBody @Valid Request req) {
+    Result simulate(@AuthenticationPrincipal Jwt jwt, @RequestBody @Valid Request req) {
         ClinicalReadPolicy.Action action = "clinical_note".equals(req.resourceType()) ? ClinicalReadPolicy.Action.READ_NOTE : ClinicalReadPolicy.Action.READ_PATIENT;
-        ClinicalReadScope.Simulated s = scope.simulate(tenantContext.current(), req.staffId(), req.patientId(), action);
+        ClinicalReadScope.Simulated s = scope.simulate(UUID.fromString(jwt.getClaimAsString("tenantId")), req.staffId(), req.patientId(), action);
         if (s == null) {
             throw ApiException.notFound();
         }
