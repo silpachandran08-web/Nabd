@@ -22,21 +22,21 @@
   flex-direction: column;
   align-items: center;
   padding: 1rem;
-  background: #f5f5f5;
+  background: var(--nb-surface-2);
   border-radius: 0.5rem;
   text-align: center;
 }
 
 .countLabel {
   font-size: 0.875rem;
-  color: #666;
+  color: var(--nb-text-secondary);
   margin-bottom: 0.5rem;
 }
 
 .countValue {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #000;
+  color: var(--nb-text-primary);
 }
 
 .filters {
@@ -48,19 +48,19 @@
 
 .filterSelect {
   padding: 0.5rem 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--nb-border-default);
   border-radius: 0.25rem;
   font-size: 0.875rem;
-  background: #fff;
+  background: var(--nb-surface-1);
   cursor: pointer;
 }
 
 .filterSelect:hover {
-  border-color: #999;
+  border-color: var(--nb-border-strong);
 }
 
 .orders {
-  border: 1px solid #ddd;
+  border: 1px solid var(--nb-border-default);
   border-radius: 0.5rem;
   overflow: hidden;
 }
@@ -71,7 +71,7 @@
   gap: 1rem;
   align-items: center;
   padding: 1rem;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--nb-border-subtle);
   font-size: 0.875rem;
 }
 
@@ -80,7 +80,7 @@
 }
 
 .orderRow:nth-child(even) {
-  background: #fafafa;
+  background: var(--nb-surface-2);
 }
 
 .priorityBadge {
@@ -93,18 +93,18 @@
 }
 
 .priorityBadge[data-priority="stat"] {
-  background: #ff4444;
-  color: #fff;
+  background: var(--nb-danger-500);
+  color: var(--nb-surface-1);
 }
 
 .priorityBadge[data-priority="urgent"] {
-  background: #ffaa00;
-  color: #fff;
+  background: var(--nb-warn-500);
+  color: var(--nb-surface-1);
 }
 
 .priorityBadge[data-priority="routine"] {
-  background: #4488ff;
-  color: #fff;
+  background: var(--nb-info-500);
+  color: var(--nb-surface-1);
 }
 
 .orderInfo {
@@ -114,56 +114,56 @@
 
 .orderId {
   font-weight: 600;
-  color: #000;
+  color: var(--nb-text-primary);
 }
 
 .orderMeta {
   font-size: 0.75rem;
-  color: #666;
+  color: var(--nb-text-secondary);
   margin-top: 0.25rem;
 }
 
 .status {
   text-align: center;
   padding: 0.25rem 0.5rem;
-  background: #eee;
+  background: var(--nb-surface-3);
   border-radius: 0.25rem;
   font-size: 0.75rem;
   text-transform: capitalize;
 }
 
 .dueBadge {
-  text-align: right;
+  text-align: end;
   padding: 0.25rem 0.5rem;
   border-radius: 0.25rem;
   font-size: 0.75rem;
-  background: #e0e0e0;
-  color: #000;
+  background: var(--nb-surface-3);
+  color: var(--nb-text-primary);
 }
 
 .dueBadge[data-overdue="true"] {
-  background: #ff6b6b;
-  color: #fff;
+  background: var(--nb-danger-500);
+  color: var(--nb-surface-1);
   font-weight: 600;
 }
 
 .dueBadge[data-amber="true"] {
-  background: #ffc107;
-  color: #000;
+  background: var(--nb-warn-500);
+  color: var(--nb-text-primary);
   font-weight: 600;
 }
 
 .empty {
   padding: 2rem;
   text-align: center;
-  color: #999;
+  color: var(--nb-text-tertiary);
 }
 
 .error {
   padding: 1rem;
-  background: #fee;
-  border: 1px solid #fcc;
-  color: #c33;
+  background: var(--nb-danger-tint);
+  border: 1px solid var(--nb-danger-500);
+  color: var(--nb-danger-500);
   border-radius: 0.25rem;
 }
 

@@ -6,7 +6,7 @@
 .input { min-block-size: 44px; max-inline-size: 12rem; padding-inline: var(--nb-space-8); border: 1px solid var(--nb-border-default); border-radius: var(--nb-radius-sm); background: transparent; color: var(--nb-text-primary); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nb-space-12); }
 .btn { min-block-size: 44px; padding-inline: var(--nb-space-16); border-radius: var(--nb-radius-sm); border: 1px solid var(--nb-border-default); background: transparent; color: var(--nb-text-primary); cursor: pointer; }
-.btnPrimary { composes: btn; background: var(--nb-accent, var(--nb-text-primary)); color: var(--nb-bg-primary, #fff); }
+.btnPrimary { composes: btn; background: var(--nb-accent-fill); color: var(--nb-on-accent); }
 .btn:disabled, .btnPrimary:disabled { color: var(--nb-text-disabled); cursor: not-allowed; opacity: .7; }
 .error { padding: var(--nb-space-8) var(--nb-space-12); border: 1px solid var(--nb-border-default); border-radius: var(--nb-radius-sm); color: var(--nb-text-primary); }
 .steps { display: flex; flex-wrap: wrap; gap: var(--nb-space-8); margin: 0; padding: 0; list-style: none; }

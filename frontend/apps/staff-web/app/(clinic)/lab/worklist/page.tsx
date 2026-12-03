@@ -66,6 +66,7 @@ function LabWorklistInner() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on filter change sets the loading flag first
     fetchWorklist();
     // SSE subscription would go here (realtime updates)
   }, [filters]);
