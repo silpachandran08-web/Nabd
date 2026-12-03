@@ -44,8 +44,11 @@ modules:
     # IDC-055: the health-information exchange (FHIR R4 mapping). Owns no table. A signed consult is read only through the owners'
     # APIs (clinical.api.SignedConsults, queue.api.VisitEncounters, patient.api.PatientDemographics, iam.api.PractitionerRecords,
     # identity.api.HealthIds); the one SQL read is the clinic's name for the Organization resource.
-    owns: []
-    reads: [tenants]
+    # IDC-029: the access policy (the PDP's settings: facility_access_policies, overrides, sensitive rules, explicit care team) is written
+    # only here. It reads departments (specialty of a source department, floor rule), queue_entries (an encounter exists in the tenant) and
+    # staff (a care-team member exists in the tenant) for validation.
+    owns: [care_team_members, department_visibility_overrides, facility_access_policies, sensitive_category_rules]
+    reads: [departments, queue_entries, staff, tenants]
   iam:
     # PLT-033 (doc06 §4.4): staff, roles, sessions, login_attempts, delegations, break-glass. Java packages auth and staff
     # are this module until they move under com.nabd.hms.iam; other modules look staff up via iam.api.ActorDirectory

@@ -139,7 +139,9 @@ public enum DomainEventType {
     /** IDC-028: a clinical row's sensitivity labels changed (on write, by the author's mark or by the backfill). Ids and category codes only. */
     CLINICAL_RECORD_SENSITIVITY_CHANGED("clinical.record.sensitivity_changed.v1", "core/clinical"),
     /** CLN-011: clinic or doctor clinical defaults changed (field names only, no clinical content). */
-    CLINICAL_SETTINGS_CHANGED("clinical.settings.changed.v1", "core/clinical");
+    CLINICAL_SETTINGS_CHANGED("clinical.settings.changed.v1", "core/clinical"),
+    /** IDC-029: the facility access policy (visibility mode, department cells, sensitive-category rules) changed. Version and actor id only. */
+    ACCESS_POLICY_CHANGED("organization.access_policy.changed.v1", "core/organization");
 
     private final String type;
     private final String source;
