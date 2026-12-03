@@ -104,6 +104,8 @@ public enum DomainEventType {
     LAB_RESULT_VALIDATED("lab.result.validated.v1", "core/lab"),
     /** PHL-048: a released result was amended to a new version; the ordering doctor and the patient are told (PHL-049). Ids and the version only. */
     LAB_RESULT_AMENDED("lab.result.amended.v1", "core/lab"),
+    /** PHL-049: a lab report became available to the patient (auto-release, the doctor's or lab's release, the N-hour timer, or an amended version). Ids, version and how, no values. */
+    LAB_REPORT_RELEASED("lab.report.released.v1", "core/lab"),
     /** PHL-044: an order's status changed in the worklist (ordered -> collected -> ...). Ids only, no PHI. */
     LAB_ORDER_STATUS_CHANGED("lab.order.status_changed.v1", "core/lab"),
     /** ADM-042: an alert of the owner's live operations board became active (doctor late, pharmacy wait, booking requests waiting). A code and a severity only. */

@@ -17,6 +17,7 @@ class LabPatientData implements PatientDataExporter {
     @Override
     public List<Table> tables() {
         return List.of(Table.of("lab_orders").retain("clinical"),
-                Table.of("lab_results").retain("clinical"));
+                Table.of("lab_results").retain("clinical"),
+                Table.of("lab_reports").retain("clinical"));
     }
 }

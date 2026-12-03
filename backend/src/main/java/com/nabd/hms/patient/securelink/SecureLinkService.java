@@ -240,6 +240,13 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
         return new com.nabd.hms.patient.api.SecureDocumentLinks.Issued(i.linkId(), i.expiresAt());
     }
 
+    @Override
+    @Transactional
+    public int expireForFile(UUID fileId) {
+        return jdbc.update("UPDATE secure_links SET expires_at = ? WHERE tenant_id = ? AND document_type = 'document' AND document_id = ? AND expires_at > ?",
+                java.sql.Timestamp.from(clock.instant()), tenantContext.current(), fileId, java.sql.Timestamp.from(clock.instant()));
+    }
+
     /** PLT-047: a data-export link (72h OTP, up to 3 opens). */
     @Transactional
     public Optional<ExportLink> issueDataExport(UUID requestId, UUID patientId, UUID recipientId) {
