@@ -202,7 +202,7 @@ export default function VisitWorkspace(w: WorkspaceProps) {
           {locked && <SignedBanner canAmend={mayAmendNote} open={wf.showAmend} onToggle={() => dispatch({ type: "amend", open: !wf.showAmend })} />}
           {wf.showAmend && mayAmendNote && <AmendForm a={amend} />}
           <AmendHistory a={amend} />
-          <SensitivityControl authedFetch={authedFetch} entryId={entry.id} canMark={can("clinical:edit")} refreshKey={n.lastSavedAt} />
+          <SensitivityControl entryId={entry.id} canMark={can("clinical:edit")} refreshKey={n.lastSavedAt} />
 
           {quick && (
             <QuickConsult entry={entry} ctx={ctx} onRetryCtx={reloadCtx} note={n.note} disabled={fieldsDisabled} onChange={n.updateField}

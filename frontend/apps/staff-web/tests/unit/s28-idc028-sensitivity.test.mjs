@@ -44,12 +44,12 @@ test("the Mark sensitive action is absent (not disabled) without clinical:edit; 
   assert.doesNotMatch(control, /disabled=\{!canMark\}/);
   assert.match(workspace, /<SensitivityControl [^>]*canMark=\{can\("clinical:edit"\)\}/);
   assert.match(control, /icon="lock"/);
-  assert.match(control, /\/clinical\/notes\/\$\{noteId\}\/sensitivity`, \{ method: "POST"/);
+  assert.match(control, /api\.post<[^>]*>\(`\/clinical\/notes\/\$\{noteId\}\/sensitivity`/);
 });
 
 test("loading, empty and error states, and a refused mark shows the not-author message", () => {
   assert.match(control, /<Skeleton /);
   assert.match(control, /<ErrorState [^>]*onRetry/);
   assert.match(control, /t\("none"\)/);
-  assert.match(control, /res\?\.status === 403 \? "notAuthor"/);
+  assert.match(control, /e\.status === 403 \? "notAuthor"/);
 });

@@ -10,13 +10,13 @@ import Icon from "../../ui/Icon";
 import { ErrorState, Skeleton } from "../../ui/StateViews";
 import StatusPill from "../../ui/StatusPill";
 import { knownLabels, markRequest, SENSITIVITY_CATEGORIES, toggleCategory, type SensitivityCategory } from "../../../lib/sensitivity";
-import type { AuthedFetch } from "../shared";
+import { api, ApiError } from "../../../lib/api";
 import styles from "../consult.module.css";
 
 type Load = { state: "loading" } | { state: "error" } | { state: "none" } | { state: "ok"; noteId: string; labels: SensitivityCategory[] };
 
-export default function SensitivityControl({ authedFetch, entryId, canMark, refreshKey }: {
-  authedFetch: AuthedFetch; entryId: string; canMark: boolean; refreshKey: unknown;
+export default function SensitivityControl({ entryId, canMark, refreshKey }: {
+  entryId: string; canMark: boolean; refreshKey: unknown;
 }) {
   const t = useTranslations("consult.sensitivity");
   const [load, setLoad] = useState<Load>({ state: "loading" });
@@ -28,12 +28,13 @@ export default function SensitivityControl({ authedFetch, entryId, canMark, refr
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
-    const res = await authedFetch(`/clinical/notes/${entryId}`).catch(() => null);
-    if (res?.status === 404) return setLoad({ state: "none" });
-    if (!res?.ok) return setLoad({ state: "error" });
-    const note = await res.json();
-    setLoad({ state: "ok", noteId: note.id, labels: knownLabels(note.sensitivity) });
-  }, [authedFetch, entryId]);
+    try {
+      const note = await api.get<{ id: string; sensitivity?: string[] }>(`/clinical/notes/${entryId}`);
+      setLoad({ state: "ok", noteId: note.id, labels: knownLabels(note.sensitivity) });
+    } catch (e) {
+      setLoad(e instanceof ApiError && e.status === 404 ? { state: "none" } : { state: "error" });
+    }
+  }, [entryId]);
 
   useEffect(() => { void reload(); }, [reload, refreshKey]);
 
@@ -48,16 +49,11 @@ export default function SensitivityControl({ authedFetch, entryId, canMark, refr
     setSaving(true);
     setError(null);
     try {
-      const res = await authedFetch(`/clinical/notes/${noteId}/sensitivity`, { method: "POST", body: JSON.stringify(req.body) });
-      if (res?.ok) {
-        const body = await res.json();
-        setLoad({ state: "ok", noteId, labels: knownLabels(body.sensitivity) });
-        setDialogOpen(false);
-      } else {
-        setError(t(res?.status === 403 ? "notAuthor" : "saveFailed"));
-      }
-    } catch {
-      setError(t("saveFailed"));
+      const body = await api.post<{ sensitivity?: string[] }>(`/clinical/notes/${noteId}/sensitivity`, req.body);
+      setLoad({ state: "ok", noteId, labels: knownLabels(body.sensitivity) });
+      setDialogOpen(false);
+    } catch (e) {
+      setError(t(e instanceof ApiError && e.status === 403 ? "notAuthor" : "saveFailed"));
     } finally {
       setSaving(false);
     }
