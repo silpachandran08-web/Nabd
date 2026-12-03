@@ -97,6 +97,7 @@ public class BranchService {
     public TokenPairResponse select(Jwt caller, BranchSelectRequest req, String ip, String device, String userAgent) {
         Credential cred = caller != null ? fromAccessToken(caller) : fromSelectToken(req.branchSelectToken());
         UUID from = cred.tenantId(), to = req.tenantId();
+        if (to == null) throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Validation failed", "tenantId: must not be null");
         boolean reportsOnly = Boolean.TRUE.equals(req.reportsOnly());
 
         // 1. In the branch the person signed in to: the credential is still good, and the target is one of their own branches.
