@@ -270,7 +270,7 @@ class Committed(unittest.TestCase):
         base = arch.load_baseline()
         self.assertEqual([k for k in base if k.startswith("sql-ownership|") and not k.split("|", 4)[4].startswith("reads ")], [])
         self.assertEqual(arch.evaluate(vs, base, "report", arch.blocking(), arch.single_writer())[2], [])
-        self.assertEqual({m: g for m, g in arch.column_grants().items() if g}, {"pharmacy": {"charge_catalogue": {"stock_qty"}}})  # the one column exception
+        self.assertEqual({m: g for m, g in arch.column_grants().items() if g}, {"pharmacy": {"charge_catalogue": {"stock_qty"}}, "clinical": {"lab_results": {"sensitivity"}}})  # the column exceptions: PHL-003 stock_qty, IDC-028 sensitivity
 
     def test_plt035_queue_billing_packages_cycle_is_blocking_and_clean(self):
         rules = arch.blocking()

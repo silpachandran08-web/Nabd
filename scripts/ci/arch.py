@@ -38,20 +38,31 @@ def schema(root="."):
     tables, tenant = set(), set()
     for f in files:
         sql = re.sub(r"--[^\n]*", " ", open(f).read())
+        # statements in file order: V3671 renames audit_log away and then creates the partitioned audit_log in the same file
+        events = []
         for m in re.finditer(r"create\s+table\s+(?:if\s+not\s+exists\s+)?([\w.\"]+)\s*\((.*?)\)\s*(?:partition[^;]*)?;", sql, I):
-            t = norm(m.group(1)); tables.add(t)
-            if re.search(r"(^|[(,\s])tenant_id\s", m.group(2), I): tenant.add(t)
+            events.append((m.start(), "create", m))
         for m in re.finditer(r"alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([\w.\"]+)\s+add\s+column\s+(?:if\s+not\s+exists\s+)?tenant_id\b", sql, I):
-            tenant.add(norm(m.group(1)))
+            events.append((m.start(), "tenant", m))
         for m in re.finditer(r"drop\s+table\s+(?:if\s+exists\s+)?([\w.\"]+)", sql, I):
-            tables.discard(norm(m.group(1))); tenant.discard(norm(m.group(1)))
+            events.append((m.start(), "drop", m))
         # PLT-033: ALTER TABLE x RENAME TO y moves the table (and its tenant flag) to the new name, in the old schema
         for m in re.finditer(r"alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([\w.\"]+)\s+rename\s+to\s+([\w\"]+)", sql, I):
-            old_t = norm(m.group(1)); new_t = norm(".".join(old_t.split(".")[:-1] + [m.group(2)]))
-            if old_t in tables:
-                tables.discard(old_t); tables.add(new_t)
-            if old_t in tenant:
-                tenant.discard(old_t); tenant.add(new_t)
+            events.append((m.start(), "rename", m))
+        for _, kind, m in sorted(events, key=lambda e: e[0]):
+            if kind == "create":
+                t = norm(m.group(1)); tables.add(t)
+                if re.search(r"(^|[(,\s])tenant_id\s", m.group(2), I): tenant.add(t)
+            elif kind == "tenant":
+                tenant.add(norm(m.group(1)))
+            elif kind == "drop":
+                tables.discard(norm(m.group(1))); tenant.discard(norm(m.group(1)))
+            else:
+                old_t = norm(m.group(1)); new_t = norm(".".join(old_t.split(".")[:-1] + [m.group(2)]))
+                if old_t in tables:
+                    tables.discard(old_t); tables.add(new_t)
+                if old_t in tenant:
+                    tenant.discard(old_t); tenant.add(new_t)
     exempt = set()
     if os.path.exists(f"{root}/{EXEMPT}"):
         for ln in open(f"{root}/{EXEMPT}"):
