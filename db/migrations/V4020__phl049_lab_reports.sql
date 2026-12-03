@@ -39,5 +39,5 @@ SELECT enforce_tenant_rls('lab_reports');
 -- the generated report PDF is a server-made file like the prescription's
 ALTER TABLE file_objects DROP CONSTRAINT file_objects_purpose_check;
 ALTER TABLE file_objects ADD CONSTRAINT file_objects_purpose_check
-  CHECK (purpose IN ('outside_report', 'clinical_photo', 'xray', 'consent_form', 'claim_pack', 'signature', 'prescription', 'paper_rx', 'lab_report')) NOT VALID;
+  CHECK (purpose IN ('outside_report', 'clinical_photo', 'xray', 'consent_form', 'claim_pack', 'signature', 'prescription', 'paper_rx', 'estimate', 'lab_report')) NOT VALID; -- keeps V4000's FIN-030 'estimate'
 ALTER TABLE file_objects VALIDATE CONSTRAINT file_objects_purpose_check;

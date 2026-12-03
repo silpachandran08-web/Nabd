@@ -27,6 +27,7 @@
     "colTax": "{tax}",
     "colTaxPct": "{tax} %",
     "colLineTotal": "Line total",
+    "fromEstimate": "From estimate {number}",
     "rxLineFor": "Prescription line for {name}",
     "chooseRxLine": "Choose prescription line…",
     "noRxLine": "No signed prescription line left",

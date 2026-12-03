@@ -344,6 +344,29 @@ public class CoreClient {
         }
     }
 
+    public enum EstimateStatus { APPROVED, EXPIRED, ALREADY_APPROVED, NOT_FOUND, NOT_OPEN, UNKNOWN_ITEM }
+
+    /** FIN-030: approved is the number of items approved; the key makes a re-delivered WhatsApp message a replay at Core. */
+    public record EstimateResult(EstimateStatus status, int approved) {
+    }
+
+    /** FIN-030: the patient approves items (positions) of an estimate; empty positions = all. The phone hash proves who is asking. */
+    public EstimateResult approveEstimate(UUID tenantId, String phoneHash, String number, java.util.List<Integer> positions, String idempotencyKey) {
+        try {
+            JsonNode n = json.readTree(http.post(base + "/internal/v1/tenants/" + tenantId + "/estimates/" + number + "/approve",
+                    json.writeValueAsString(java.util.Map.of("phoneHash", phoneHash, "positions", positions)), idempotencyKey));
+            return new EstimateResult(EstimateStatus.APPROVED, n.path("bookingRequestIds").size());
+        } catch (Http.UpstreamStatusException e) {
+            return switch (e.status) {
+                case 404 -> new EstimateResult(EstimateStatus.NOT_FOUND, 0);
+                case 410 -> new EstimateResult(EstimateStatus.EXPIRED, 0);
+                case 409 -> new EstimateResult(e.body.contains("ALREADY_APPROVED") ? EstimateStatus.ALREADY_APPROVED : EstimateStatus.NOT_OPEN, 0);
+                case 422 -> new EstimateResult(EstimateStatus.UNKNOWN_ITEM, 0);
+                default -> throw e;
+            };
+        }
+    }
+
     public enum ActStatus { OK, NOT_OWNER, INSIDE_WINDOW, GONE, CONFLICT }
 
     public record ActResult(ActStatus outcome, long windowHours, UUID appointmentId) {

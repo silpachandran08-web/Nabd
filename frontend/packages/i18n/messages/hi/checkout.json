@@ -27,6 +27,7 @@
     "colTax": "{tax}",
     "colTaxPct": "{tax} %",
     "colLineTotal": "पंक्ति कुल",
+    "fromEstimate": "अनुमान {number} से",
     "rxLineFor": "{name} के लिए पर्चे की पंक्ति",
     "chooseRxLine": "पर्चे की पंक्ति चुनें…",
     "noRxLine": "हस्ताक्षरित पर्चे की कोई पंक्ति बाकी नहीं",

@@ -29,6 +29,7 @@ import ChargeButton from "../../../components/ui/ChargeButton";
 import { tierPrice, tierToSend, type TierLine, type TierName } from "../../../lib/pricingTier";
 import RxPrefillBlock from "../../../components/checkout/RxPrefillBlock";
 import { initialTicks, toBillLine, type PrefillLine } from "../../../components/checkout/rxPrefill";
+import { chipLine, visibleChips, type EstimateChip } from "../../../lib/estimateChips"; // FIN-030
 import CoverageBar from "../../../components/checkout/CoverageBar"; // FIN-036
 import InsuranceSplit from "../../../components/checkout/InsuranceSplit";
 
@@ -106,6 +107,7 @@ export default function CheckoutPage() {
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [rxReasons, setReasons] = useState<Record<string, string>>({});
   const [approval, setApproval] = useState<DiscountApproval | null>(null); // FIN-018: this bill's owner-approval request
+  const [estimateChips, setEstimateChips] = useState<EstimateChip[]>([]); // FIN-030
 
   const keys = useRef(intentKeys()); // Idempotency-Key per user intent: reused on a retry of the same bill/payment/step
 
@@ -164,6 +166,7 @@ export default function CheckoutPage() {
       const inv = await api.get<Invoice>(`/billing/checkout/${queueEntryId}/invoice`).catch(() => null);
       if (inv) setInvoice(inv);
       await loadPrefill(ctx, !inv);
+      if (canBill) setEstimateChips(await api.get<EstimateChip[]>(`/billing/checkout/${queueEntryId}/estimate-items`).catch(() => []));
       if (canBill) await loadApproval(ctx);
     } catch (e) {
       if (e instanceof ApiError && e.status === 403) setForbidden(true);
@@ -271,7 +274,7 @@ export default function CheckoutPage() {
         // codes only: the server prices every line from the catalogue (FIN-003)
         lineItems: items.map((i) => ({ chargeCode: i.chargeCode, quantity: i.quantity, ...(canDiscount && i.override ? { override: i.override } : {}),
           ...(() => { const tl = tierLineOf(i.chargeCode); const t = tl ? tierToSend(tl, tierPicks[i.chargeCode]) : undefined; return t ? { tier: t } : {}; })(),
-          ...(i.prescriptionItemId ? { prescriptionItemId: i.prescriptionItemId } : {}), ...(i.shortfallReason ? { shortfallReason: i.shortfallReason } : {}) })),
+          ...(i.prescriptionItemId ? { prescriptionItemId: i.prescriptionItemId } : {}), ...(i.estimateItemId ? { estimateItemId: i.estimateItemId } : {}), ...(i.shortfallReason ? { shortfallReason: i.shortfallReason } : {}) })),
         ...(canDiscount && discountNum > 0 ? { discounts: [{ kind: "amount", value: discountNum, reasonCode: discountReason }] } : {}),
         ...(approval?.billStatus === "approved" ? { discountApprovalId: approval.approvalId } : {}),
       };
@@ -419,6 +422,12 @@ export default function CheckoutPage() {
 
   const picker = (
     <>
+    {visibleChips(estimateChips, items).map((c) => (
+      <button key={c.estimateItemId} type="button" className={styles.rxPickerInput}
+        onClick={() => setItems((prev) => [...prev, chipLine(c, context.charges.find((x) => x.code === c.chargeCode)?.taxRatePercent ?? 0)])}>
+        {tr("fromEstimate", { number: c.estimateNumber })}: {c.description}
+      </button>
+    ))}
     <RxPrefillBlock lines={prefill} ticked={ticked} reasons={rxReasons} onToggle={(l, on) => toggleRx(l, on)} onReason={setRxReason} />
     <div className={styles.layout}>
       <div className={styles.card}>

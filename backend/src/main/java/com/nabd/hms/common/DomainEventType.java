@@ -78,6 +78,8 @@ public enum DomainEventType {
     BREAK_GLASS_REVIEWED("iam.break_glass.reviewed.v1", "core/iam"),
     /** COM-044: a package was sold and paid at the desk; core.billing (packages) requests the package card message. Ids only. */
     PACKAGE_SOLD("billing.package.sold.v1", "core/billing"),
+    /** FIN-030: the patient approved some or all items of a treatment estimate; one open treatment request per approved item. Ids and counts only. */
+    ESTIMATE_APPROVED("billing.estimate.approved.v1", "core/billing"),
     /** PHL-008: the clinic's daily stock-alert digest was handed to its one named recipient. Ids and counts only. */
     PHARMACY_STOCK_ALERTS_DIGEST_READY("pharmacy.stock.alerts_digest_ready.v1", "core/pharmacy"),
     SPECIALTY_PHOTO_ADDED("specialty.photo.added.v1", "core/specialty"),
