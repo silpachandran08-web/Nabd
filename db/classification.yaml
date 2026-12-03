@@ -3663,3 +3663,34 @@ schemas:
       suggested_drug_id: operational
       confidence: operational
       created_at: operational
+    facility_access_policies:
+      tenant_id: operational
+      visibility_mode: operational
+      doctor_own_patients_default: operational
+      break_glass_roles: operational
+      break_glass_minutes: operational
+      exchange_approver_fallback: operational
+      approval_sla_minutes: operational
+      policy_version: operational
+      step_up_ids: operational
+      updated_by: operational
+      updated_at: operational
+    department_visibility_overrides:
+      id: operational
+      tenant_id: operational
+      viewer_department_id: operational
+      source_department_id: operational
+      effect: operational
+    sensitive_category_rules:
+      tenant_id: operational
+      category: operational
+      viewers: operational
+      department_ids: operational
+    care_team_members:
+      id: operational
+      tenant_id: operational
+      encounter_id: operational
+      staff_id: operational
+      role: operational
+      added_by: operational
+      created_at: operational

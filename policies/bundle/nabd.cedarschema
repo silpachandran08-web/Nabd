@@ -2,7 +2,8 @@
 // The PEP (ClinicalReadScope) builds these entities from database facts for ONE request; policy text is never built from input.
 namespace Nabd {
   // role = roles.preset_code of the caller's role, or "custom" when the role has no preset code
-  entity Staff { role: String, scope: String, verified: Bool };
+  // hasDepartment = staff.department_id is set (a caller with no department is not department-restricted)
+  entity Staff { role: String, scope: String, verified: Bool, hasDepartment: Bool };
   // exists = false when no such patient in the caller's tenant (so a missing patient is denied like a hidden one)
   entity Patient {
     exists: Bool,
@@ -10,10 +11,18 @@ namespace Nabd {
     consentGranted: Bool,
     emergencyBasis: Bool,
     consentWithdrawn: Bool,
-    treatedBy: Set<Staff>
+    treatedBy: Set<Staff>,
+    // IDC-029: hasEncounters = the patient has a visit in the scope of this read (one encounter, or any); seenInViewerDept = one of its
+    // legs ran in the caller's department (a transfer adds a leg); careTeam = the caller is an explicit care-team member;
+    // deptOverride = "allow", "deny" or "none" (the facility's department-pair cells against the departments that saw the patient)
+    hasEncounters: Bool,
+    seenInViewerDept: Bool,
+    careTeam: Bool,
+    deptOverride: String
   };
   // breakGlass is true only for an access token carrying the PLT-012 bg claim
-  type ReadContext = { breakGlass: Bool };
+  // visibilityMode = facility_access_policies.visibility_mode (ALL_DEPARTMENTS, SAME_DEPT_PLUS_REFERRED or CARE_TEAM_ONLY)
+  type ReadContext = { breakGlass: Bool, visibilityMode: String };
   // readNote = the note body and its amendments; readPatient = every other clinical read of one patient's data
   action readPatient, readNote appliesTo { principal: [Staff], resource: [Patient], context: ReadContext };
 }
