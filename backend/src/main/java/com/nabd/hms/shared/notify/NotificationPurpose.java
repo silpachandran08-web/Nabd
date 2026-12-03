@@ -88,7 +88,9 @@ public enum NotificationPurpose {
     /** PLT-048: the erasure is paused by a legal hold; no params (the reason stays with the clinic and the DPO). */
     ERASURE_ON_HOLD("erasure_on_hold", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** PLT-048: the erasure is done; 2 params: what was erased and what is kept with how long (data classes only, no patient data). */
-    ERASURE_COMPLETED("erasure_completed", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
+    ERASURE_COMPLETED("erasure_completed", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** PHL-026: a purchase order is ready for the supplier (a business contact, no consent class); 2 params: the PO number and the document link. No patient data. */
+    PURCHASE_ORDER_SENT("purchase_order_sent", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
 
     private final String code;
     private final ConsentClass consentClass;

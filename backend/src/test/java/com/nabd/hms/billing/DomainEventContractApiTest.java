@@ -337,6 +337,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.LAB_RESULT_VALIDATED.type()); // PHL-048: Phl048LabValidationApiTest
         expected.remove(DomainEventType.LAB_RESULT_AMENDED.type()); // PHL-048: Phl048LabValidationApiTest
         expected.remove(DomainEventType.LAB_REPORT_RELEASED.type()); // PHL-049: Phl049LabReportApiTest
+        expected.remove(DomainEventType.PHARMACY_PURCHASE_ORDER_SENT.type()); // PHL-026: Phl026PurchaseOrderApiTest
         expected.remove(DomainEventType.LAB_CRITICAL_VALUE_RAISED.type()); // PHL-050: Phl050CriticalAlertApiTest
         expected.remove(DomainEventType.LAB_CRITICAL_VALUE_ESCALATED.type()); // PHL-050: Phl050CriticalAlertApiTest
         expected.remove(DomainEventType.LAB_CRITICAL_VALUE_ACKNOWLEDGED.type()); // PHL-050: Phl050CriticalAlertApiTest

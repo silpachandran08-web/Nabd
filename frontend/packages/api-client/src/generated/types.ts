@@ -402,7 +402,7 @@ export type GoLiveNiceToHave = { code?: string; note?: string; ok?: boolean; };
 export type GoLiveResponse = { bookingUrl?: string; liveAt?: string; qrPosterUrl?: string; };
 export type GoodsReceiptBatch = { batchId?: string; batchNo?: string; effectivePurchaseRate?: number; expiryDate?: string; itemId?: string; mrp?: number; stockAfter?: number; unitsReceived?: number; };
 export type GoodsReceiptLineRequest = { batchNo: string; expiryDate: string; freeQty?: number; itemId: string; mrp: number; qty?: number; rate: number; taxRate?: number; };
-export type GoodsReceiptRequest = { billDate: string; billNumber: string; lines: Array<GoodsReceiptLineRequest>; supplierId?: string; supplierName: string; };
+export type GoodsReceiptRequest = { billDate: string; billNumber: string; lines: Array<GoodsReceiptLineRequest>; purchaseOrderId?: string; supplierId?: string; supplierName: string; };
 export type GoodsReceiptResponse = { balancesWaiting?: number; batches?: Array<GoodsReceiptBatch>; billDate?: string; billNumber?: string; receiptId?: string; subtotal?: number; supplierName?: string; };
 export type GrantResponse = { active?: boolean; declineNote?: string; expiresAt?: string; grantedAt?: string; id?: string; minutes?: number; operatorId?: string; operatorName?: string; operatorRole?: string; reason?: string; revokedAt?: string; scope?: string; status?: string; tenantId?: string; ticketId?: string; windowEndsAt?: string; windowStartedAt?: string; };
 export type Granted = { caregiverFirstName?: string; id?: string; relation?: string; scope?: string; status?: string; };
@@ -721,11 +721,15 @@ export type PharmacyOpenBalance = { entry?: PharmacyWorklistEntry; lastFillAt?: 
 export type PharmacyOpenBalanceNotifyRequest = { worklistEntryIds: Array<string>; };
 export type PharmacyOpenBalanceNotifyResult = { accepted?: number; skipped?: number; };
 export type PharmacyOpenBalancePage = { items?: Array<PharmacyOpenBalance>; nextCursor?: string; };
-export type PharmacyPurchaseOrder = { createdAt?: string; createdBy?: string; drugLicence?: string; gstin?: string; id?: string; lines?: Array<PharmacyPurchaseOrderLine>; paymentTermsDays?: number; status?: string; supplierId?: string; supplierName?: string; vatNo?: string; };
-export type PharmacyPurchaseOrderLine = { itemId?: string; itemName?: string; qty?: number; suggestedQty?: number; };
-export type PharmacyPurchaseOrderLineRequest = { itemId: string; qty: number; suggestedQty?: number; supplierId: string; };
+export type PharmacyPurchaseOrder = { approvedAt?: string; approvedBy?: string; createdAt?: string; createdBy?: string; drugLicence?: string; gstin?: string; id?: string; lines?: Array<PharmacyPurchaseOrderLine>; note?: string; paymentTermsDays?: number; poNumber?: string; requiresApproval?: boolean; sentAt?: string; sentChannel?: string; status?: string; supplierId?: string; supplierName?: string; totalAmount?: number; vatNo?: string; };
+export type PharmacyPurchaseOrderLine = { itemId?: string; itemName?: string; qty?: number; rate?: number; receivedQty?: number; suggestedQty?: number; };
+export type PharmacyPurchaseOrderLineRequest = { itemId: string; qty: number; rate?: number; suggestedQty?: number; supplierId: string; };
+export type PharmacyPurchaseOrderList = { orders?: Array<PharmacyPurchaseOrderSummary>; };
+export type PharmacyPurchaseOrderSummary = { createdAt?: string; id?: string; lineCount?: number; poNumber?: string; requiresApproval?: boolean; status?: string; supplierName?: string; totalAmount?: number; };
 export type PharmacyPurchaseOrders = { orders?: Array<PharmacyPurchaseOrder>; };
-export type PharmacyPurchaseOrdersRequest = { lines: Array<PharmacyPurchaseOrderLineRequest>; };
+export type PharmacyPurchaseOrdersRequest = { lines: Array<PharmacyPurchaseOrderLineRequest>; note?: string; };
+export type PharmacyPurchaseSettings = { approvalThreshold?: number; };
+export type PharmacyPurchaseSettingsRequest = { approvalThreshold?: number; };
 export type PharmacyRegisterCorrectionRequest = { correctsEntryId?: string; field: string; newValue: string; reason: string; };
 export type PharmacyRegisterEntry = { batchId?: string; batchNo?: string; correctionField?: string; correctionReason?: string; correctsEntryId?: string; correctsSeq?: number; entryDate?: string; entryKind?: string; id?: string; itemId?: string; itemName?: string; patientAddress?: string; patientName?: string; prescriberName?: string; prescriberRegNo?: string; qty?: number; recordedAt?: string; recordedBy?: string; registerType?: string; retainUntil?: string; runningBalance?: number; rxRef?: string; seq?: number; };
 export type PharmacyRegisterPage = { entries?: Array<PharmacyRegisterEntry>; nextCursor?: string; };
@@ -1588,8 +1592,14 @@ export type Operations = {
   PaperRxController_completeUpload: { method: "post"; path: "/v1/pharmacy/paper-prescriptions/uploads/{id}/complete"; permission: "pharmacy:dispense"; pathParams: { id: string; }; query: never; body: never; response: PaperRxUploadStatus };
   PaperRxController_photoUrl: { method: "post"; path: "/v1/pharmacy/paper-prescriptions/{id}/photo-url"; permission: "pharmacy:dispense"; pathParams: { id: string; }; query: never; body: never; response: PaperRxPhotoUrl };
   PharmacyController_picks: { method: "post"; path: "/v1/pharmacy/picks"; permission: "pharmacy:view"; pathParams: never; query: never; body: FefoPickRequest; response: FefoPickResponse };
+  PurchaseController_orders: { method: "get"; path: "/v1/pharmacy/purchase-orders"; permission: "pharmacy:purchase"; pathParams: never; query: { status?: string; }; body: never; response: PharmacyPurchaseOrderList };
   PurchaseController_createOrders: { method: "post"; path: "/v1/pharmacy/purchase-orders"; permission: "pharmacy:purchase"; pathParams: never; query: never; body: PharmacyPurchaseOrdersRequest; response: PharmacyPurchaseOrders };
+  PurchaseController_settings: { method: "get"; path: "/v1/pharmacy/purchase-orders/settings"; permission: "pharmacy:purchase"; pathParams: never; query: never; body: never; response: PharmacyPurchaseSettings };
+  PurchaseController_setSettings: { method: "put"; path: "/v1/pharmacy/purchase-orders/settings"; permission: "pharmacy:approve"; pathParams: never; query: never; body: PharmacyPurchaseSettingsRequest; response: PharmacyPurchaseSettings };
   PurchaseController_order: { method: "get"; path: "/v1/pharmacy/purchase-orders/{id}"; permission: "pharmacy:purchase"; pathParams: { id: string; }; query: never; body: never; response: PharmacyPurchaseOrder };
+  PurchaseController_approve: { method: "post"; path: "/v1/pharmacy/purchase-orders/{id}/approve"; permission: "pharmacy:approve"; pathParams: { id: string; }; query: never; body: never; response: PharmacyPurchaseOrder };
+  PurchaseController_cancel: { method: "post"; path: "/v1/pharmacy/purchase-orders/{id}/cancel"; permission: "pharmacy:purchase"; pathParams: { id: string; }; query: never; body: never; response: PharmacyPurchaseOrder };
+  PurchaseController_send: { method: "post"; path: "/v1/pharmacy/purchase-orders/{id}/send"; permission: "pharmacy:purchase"; pathParams: { id: string; }; query: never; body: never; response: PharmacyPurchaseOrder };
   QuarantineController_bin: { method: "get"; path: "/v1/pharmacy/quarantine"; permission: "pharmacy:view"; pathParams: never; query: never; body: never; response: QuarantineBin };
   GoodsReceiptController_post: { method: "post"; path: "/v1/pharmacy/receipts"; permission: "pharmacy:edit"; pathParams: never; query: never; body: GoodsReceiptRequest; response: GoodsReceiptResponse };
   ControlledRegisterController_list: { method: "get"; path: "/v1/pharmacy/registers/{type}"; permission: "pharmacy:register"; pathParams: { type: string; }; query: { from?: string; to?: string; cursor?: string; limit?: number; }; body: never; response: PharmacyRegisterPage };
@@ -1703,6 +1713,7 @@ export type Operations = {
   PublicSecureLinkController_open: { method: "post"; path: "/v1/public/links/{token}/open"; permission: "public"; pathParams: { token: string; }; query: never; body: SecureLinkOpenRequest; response: SecureLinkOpenResponse };
   PublicSecureLinkController_otp: { method: "post"; path: "/v1/public/links/{token}/otp"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: void };
   PublicNoticeController_page: { method: "get"; path: "/v1/public/notices/{tenantSlug}/{version}"; permission: "public"; pathParams: { tenantSlug: string; version: string; }; query: { lang?: string; }; body: never; response: string };
+  PublicPurchaseOrderController_pdf: { method: "get"; path: "/v1/public/purchase-orders/{link}/pdf"; permission: "public"; pathParams: { link: string; }; query: never; body: never; response: string };
   ReportLinkController_view: { method: "get"; path: "/v1/public/report-links/{token}"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: LinkView };
   ReportLinkController_download: { method: "post"; path: "/v1/public/report-links/{token}/download"; permission: "public"; pathParams: { token: string; }; query: never; body: ReportLinkDownloadRequest; response: string };
   ReportLinkController_otp: { method: "post"; path: "/v1/public/report-links/{token}/otp"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: Record<string, boolean> };
@@ -1956,6 +1967,7 @@ export type Permission =
   | "patients:edit"
   | "patients:view"
   | "pharmacy:adjust_approve"
+  | "pharmacy:approve"
   | "pharmacy:dispense"
   | "pharmacy:edit"
   | "pharmacy:purchase"

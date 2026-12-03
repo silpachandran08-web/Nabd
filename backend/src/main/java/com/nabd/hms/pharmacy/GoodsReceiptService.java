@@ -36,10 +36,12 @@ public class GoodsReceiptService {
     private final AuditService audit;
     private final ActorDirectory actors;
     private final PharmacyWorklistRepository worklist;
+    private final PurchaseService purchases;
 
     GoodsReceiptService(GoodsReceiptRepository repo, StockCommands stock, TenantContext tenant, ClinicClock clock, AuditService audit,
-                        ActorDirectory actors, PharmacyWorklistRepository worklist) {
+                        ActorDirectory actors, PharmacyWorklistRepository worklist, PurchaseService purchases) {
         this.worklist = worklist;
+        this.purchases = purchases;
         this.repo = repo;
         this.stock = stock;
         this.tenant = tenant;
@@ -78,9 +80,14 @@ public class GoodsReceiptService {
         }
         UUID receiptId;
         try {
-            receiptId = repo.insertReceipt(tenantId, req.supplierId(), name, key, bill, req.billDate(), subtotal, req.lines().size(), staffId);
+            receiptId = repo.insertReceipt(tenantId, req.supplierId(), name, key, bill, req.billDate(), subtotal, req.lines().size(), staffId, req.purchaseOrderId());
         } catch (DuplicateKeyException e) { // a concurrent post of the same bill won the unique index
             throw duplicate();
+        }
+        if (req.purchaseOrderId() != null) { // PHL-026: the PO's status and on-order quantity follow the paid quantities
+            Map<UUID, Integer> paid = new java.util.HashMap<>();
+            req.lines().forEach(l -> paid.merge(l.itemId(), l.qty(), Integer::sum));
+            purchases.receiveAgainst(staffId, ip, req.purchaseOrderId(), req.supplierId(), paid);
         }
         List<GoodsReceiptResponse.Batch> batches = new ArrayList<>();
         int order = 0;

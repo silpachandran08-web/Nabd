@@ -2327,6 +2327,20 @@ schemas:
       line_count: operational
       created_by: operational
       created_at: operational
+      po_number: operational
+      fin_year: operational
+      total_amount: operational
+      note: operational
+      approved_by: operational
+      approved_at: operational
+      sent_by: operational
+      sent_at: operational
+      sent_channel: operational
+      view_token_hash: operational
+      view_expires_at: operational
+      cancelled_by: operational
+      cancelled_at: operational
+      updated_at: operational
     purchase_order_lines:
       id: operational
       tenant_id: operational
@@ -2335,6 +2349,12 @@ schemas:
       item_id: operational
       qty: operational
       suggested_qty: operational
+      rate: operational
+      received_qty: operational
+    purchase_order_counters:
+      tenant_id: operational
+      fin_year: operational
+      last_seq: operational
     pharmacy_schedule_rules:
       market: operational
       schedule_class: operational
@@ -2358,6 +2378,7 @@ schemas:
       pharmacist_in_charge_staff_id: operational
       alert_recipient_staff_id: operational
       printer_tested_at: operational
+      po_approval_threshold: operational
       expiry_alert_days: operational
       dead_stock_days: operational
       digest_local_time: operational

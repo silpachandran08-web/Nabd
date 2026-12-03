@@ -437,6 +437,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("lab.result.validated.v1"); // PHL-048: Phl048LabValidationApiTest
         expected.remove("lab.result.amended.v1"); // PHL-048: Phl048LabValidationApiTest
         expected.remove("lab.report.released.v1"); // PHL-049: Phl049LabReportApiTest
+        expected.remove("pharmacy.purchase_order.sent.v1"); // PHL-026: Phl026PurchaseOrderApiTest
         expected.remove("lab.critical_value.raised.v1"); // PHL-050: Phl050CriticalAlertApiTest
         expected.remove("lab.critical_value.escalated.v1"); // PHL-050: Phl050CriticalAlertApiTest
         expected.remove("lab.critical_value.acknowledged.v1"); // PHL-050: Phl050CriticalAlertApiTest
