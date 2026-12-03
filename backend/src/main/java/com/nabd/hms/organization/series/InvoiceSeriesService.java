@@ -131,6 +131,18 @@ public class InvoiceSeriesService implements SeriesAllocator, com.nabd.hms.organ
         jdbc.update("DELETE FROM invoice_series WHERE tenant_id = ? AND next_number = 1", tenantId);
     }
 
+    @Override
+    public boolean bindRegistration(UUID tenantId, UUID registrationId) {
+        // lock the series so a first invoice cannot race the change; a used series keeps its registration
+        Boolean used = jdbc.queryForObject("SELECT COALESCE(bool_or(next_number > 1 AND tax_registration_id IS DISTINCT FROM ?), false) FROM " +
+                "(SELECT next_number, tax_registration_id FROM invoice_series WHERE tenant_id = ? FOR UPDATE) q", Boolean.class, registrationId, tenantId);
+        if (Boolean.TRUE.equals(used)) {
+            return false;
+        }
+        jdbc.update("UPDATE invoice_series SET tax_registration_id = ? WHERE tenant_id = ? AND next_number = 1", registrationId, tenantId);
+        return true;
+    }
+
     public InvoiceSeriesListResponse list() {
         return tx.execute(s -> new InvoiceSeriesListResponse(jdbc.query(
                 "SELECT " + COLS + " FROM invoice_series WHERE tenant_id = ? ORDER BY kind, fiscal_year DESC LIMIT 100",

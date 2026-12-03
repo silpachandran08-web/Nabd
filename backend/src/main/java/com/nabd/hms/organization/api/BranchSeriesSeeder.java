@@ -13,4 +13,7 @@ public interface BranchSeriesSeeder {
 
     /** Provisioning undo: removes the unused series of a branch that is being rolled back. */
     void remove(UUID tenantId);
+
+    /** Binds the branch's unused series to a tax registration, locking them first; false (nothing changed) when an issued series has another registration. */
+    boolean bindRegistration(UUID tenantId, UUID registrationId);
 }

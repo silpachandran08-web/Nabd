@@ -30,13 +30,16 @@ class OwnerBranchBillingService {
     private final TenantScope tenantScope;
     private final JdbcTemplate jdbc;
     private final AuditService audit;
+    private final com.nabd.hms.organization.api.BranchSeriesSeeder seriesSeeder;
 
-    OwnerBranchBillingService(ProvisioningRepository repo, TenantContext tenantContext, TenantScope tenantScope, JdbcTemplate jdbc, AuditService audit) {
+    OwnerBranchBillingService(ProvisioningRepository repo, TenantContext tenantContext, TenantScope tenantScope, JdbcTemplate jdbc, AuditService audit,
+                             com.nabd.hms.organization.api.BranchSeriesSeeder seriesSeeder) {
         this.repo = repo;
         this.tenantContext = tenantContext;
         this.tenantScope = tenantScope;
         this.jdbc = jdbc;
         this.audit = audit;
+        this.seriesSeeder = seriesSeeder;
     }
 
     Settings update(UUID callerTenant, UUID staffId, String ip, UUID branchId, String mode, String stateCode, String gstin) {
@@ -64,14 +67,10 @@ class OwnerBranchBillingService {
                 default -> throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, outcome, outcome, "No legal entity is on file to register this GSTIN under.");
             }
             UUID reg = jdbc.queryForObject("SELECT tax_registration_id FROM tenants WHERE id = ?", UUID.class, branchId);
-            // lock the series so a first invoice cannot race the change; a used series keeps its registration (the rollback undoes the definer's update)
-            Boolean used = jdbc.queryForObject("SELECT COALESCE(bool_or(next_number > 1 AND tax_registration_id IS DISTINCT FROM ?), false) FROM " +
-                    "(SELECT next_number, tax_registration_id FROM invoice_series WHERE tenant_id = ? FOR UPDATE) q", Boolean.class, reg, branchId);
-            if (Boolean.TRUE.equals(used)) {
+            if (!seriesSeeder.bindRegistration(branchId, reg)) { // the rollback undoes the definer's update
                 throw new ApiException(HttpStatus.CONFLICT, "SERIES_IN_USE", "SERIES_IN_USE",
                         "Invoices have already been issued for this branch; its GSTIN can no longer change.");
             }
-            jdbc.update("UPDATE invoice_series SET tax_registration_id = ? WHERE tenant_id = ? AND next_number = 1", reg, branchId);
             return new Settings(branchId, mode, stateCode);
         });
         tenantScope.run(callerTenant, () -> audit.record(callerTenant, "staff", staffId, owner.staffName(), "Owner", ip, "organization.branch_billing_set",
