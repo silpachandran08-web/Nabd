@@ -95,7 +95,7 @@ const registry = src("components/myday/widgets/registry.ts");
 const registered = [...registry.matchAll(/^ {2}(\w+): \{ permission: "([a-z_]+:[a-z]+)", Component: dynamic\(\(\) => import\("\.\/(\w+)"\)\) \},$/gm)];
 
 test("registry: each widget is its own lazily loaded chunk with a permission, and its read starts in parallel with My Day's", () => {
-  assert.deepEqual(registered.map((m) => [m[1], m[2]]), [["vaccinesDueToday", "clinical:view"], ["followUpsDue", "queue:view"]]);
+  assert.deepEqual(registered.map((m) => [m[1], m[2]]), [["vaccinesDueToday", "clinical:view"], ["followUpsDue", "queue:view"], ["pendingPlans", "specialty_dental:view"], ["labDueBack", "specialty_dental:view"]]);
   assert.match(registry, /entry && can\(entry\.permission\)/); // restricted widgets are absent
   for (const m of registered) assert.match(src(`components/myday/widgets/${m[3]}.tsx`), /useWidgetData</);
   const myDay = src("components/myday/MyDay.tsx");
@@ -110,7 +110,7 @@ test("per-profile snapshot: which widgets render today for each of the 9 profile
   const rows = Object.fromEntries([...migration.matchAll(/WHEN '(\w+)'\s+THEN '(\{.*?\})'::jsonb/g)].map((m) => [m[1], JSON.parse(m[2])]));
   assert.deepEqual(Object.keys(rows).sort(), ["AYU", "DENT", "DERM", "ENT", "GP", "GYN", "HOM", "ORTH", "PED"]);
   const shown = Object.fromEntries(Object.entries(rows).map(([code, d]) => [code, d.widgets.filter((w) => ids.has(w))]));
-  assert.deepEqual(shown, { GP: [], DERM: [], DENT: [], PED: ["vaccinesDueToday"], ENT: [], ORTH: [], GYN: [], HOM: ["followUpsDue"], AYU: [] });
+  assert.deepEqual(shown, { GP: [], DERM: [], DENT: ["pendingPlans", "labDueBack"], PED: ["vaccinesDueToday"], ENT: [], ORTH: [], GYN: [], HOM: ["followUpsDue"], AYU: [] });
   assert.equal(rows.DERM.visitTypeChips, true);
   assert.equal(rows.PED.ageInMonthsUnder2, true);
   assert.ok(rows.DERM.widgets.includes("photosDue")); // configured, hidden until CLN-047 gives it a data source
