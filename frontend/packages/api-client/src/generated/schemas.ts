@@ -258,8 +258,17 @@ export const DentalImageItemSchema = z.object({ createdAt: z.string().optional()
 export const DentalImageListSchema = z.object({ items: z.array(DentalImageItemSchema).optional() });
 export const DentalImageRequestSchema = z.object({ kind: z.string(), queueEntryId: z.string(), teeth: z.array(z.number().int()).optional(), uploadId: z.string() });
 export const DentalLaLotSchema = z.object({ drugId: z.string().optional(), drugName: z.string().optional(), expiryDate: z.string().optional(), lot: z.string().optional() });
+export const DentalLabWorkItemSchema = z.object({ dueBackOn: z.string().optional(), labPartner: z.string().optional(), labStatus: z.string().optional(), overdue: z.boolean().optional(), patientId: z.string().optional(), patientName: z.string().optional(), planId: z.string().optional(), stageId: z.string().optional(), stageName: z.string().optional(), teeth: z.array(z.number().int()).optional() });
+export const DentalLabWorkListSchema = z.object({ items: z.array(DentalLabWorkItemSchema).optional() });
 export const DentalPresetSchema = z.object({ code: z.string().min(1), drugQuery: z.string().min(0).max(60).optional(), la: z.boolean().optional(), label: z.string().min(0).max(60) });
 export const DentalMyPresetsRequestSchema = z.object({ presets: z.array(DentalPresetSchema) });
+export const DentalPlanStageSchema = z.object({ actualOn: z.string().optional(), dueBackOn: z.string().optional(), id: z.string().optional(), labPartner: z.string().optional(), labStatus: z.string().optional(), missedAdjustment: z.boolean().optional(), name: z.string().optional(), overdue: z.boolean().optional(), packageInstanceItemId: z.string().optional(), plannedOn: z.string().optional(), redeemed: z.boolean().optional(), seq: z.number().int().optional(), status: z.string().optional(), teeth: z.array(z.number().int()).optional(), wireChange: z.string().optional() });
+export const DentalPlanSchema = z.object({ estimateId: z.string().optional(), id: z.string().optional(), kind: z.string().optional(), packageInstanceId: z.string().optional(), patientId: z.string().optional(), stages: z.array(DentalPlanStageSchema).optional(), status: z.string().optional() });
+export const DentalPlanCreatedSchema = z.object({ planId: z.string().optional() });
+export const DentalPlanListSchema = z.object({ items: z.array(DentalPlanSchema).optional() });
+export const DentalPlanStageInputSchema = z.object({ labPartner: z.string().min(0).max(120).optional(), name: z.string().min(0).max(120), plannedOn: z.string().optional(), teeth: z.array(z.number().int()).optional() });
+export const DentalPlanRequestSchema = z.object({ adjustments: z.number().int().gte(1).lte(36).optional(), estimateId: z.string().optional(), kind: z.string(), packageInstanceId: z.string().optional(), patientId: z.string(), stages: z.array(DentalPlanStageInputSchema).optional(), startOn: z.string().optional() });
+export const DentalPlanStageRequestSchema = z.object({ actualOn: z.string().optional(), dueBackOn: z.string().optional(), labStatus: z.string().optional(), status: z.string().optional(), wireChange: z.string().min(0).max(200).optional() });
 export const DentalSettingsRequestSchema = z.object({ numbering: z.string(), presets: z.array(DentalPresetSchema).optional() });
 export const DentalSettingsResponseSchema = z.object({ clinicPresets: z.array(DentalPresetSchema).optional(), myPresets: z.array(DentalPresetSchema).optional(), numbering: z.string().optional(), presets: z.array(DentalPresetSchema).optional() });
 export const DepartmentResponseSchema = z.object({ active: z.boolean().optional(), id: z.string().optional(), isDefault: z.boolean().optional(), name: z.string().optional() });
@@ -1814,6 +1823,7 @@ export const operationSchemas = {
   WhiteGloveController_view: { response: OwnerViewSchema },
   WhiteGloveController_book: { body: BookRequestSchema, response: BookedSchema },
   DentalCaseController_laLots: { response: z.array(DentalLaLotSchema) },
+  DentalPlanController_labWork: { response: DentalLabWorkListSchema },
   DentalCaseController_chairNotes: { response: DentalChairNoteListSchema },
   DentalCaseController_addChairNote: { body: DentalChairNoteRequestSchema, response: DentalChairNoteCreatedSchema },
   DentalController_chart: { response: z.array(ToothResponseSchema) },
@@ -1824,6 +1834,9 @@ export const operationSchemas = {
   DentalController_upsertTooth: { body: ToothWriteRequestSchema, response: ToothResponseSchema },
   DentalCaseController_images: { response: DentalImageListSchema },
   DentalCaseController_attachImage: { body: DentalImageRequestSchema, response: DentalImageCreatedSchema },
+  DentalPlanController_plans: { response: DentalPlanListSchema },
+  DentalPlanController_create: { body: DentalPlanRequestSchema, response: DentalPlanCreatedSchema },
+  DentalPlanController_updateStage: { body: DentalPlanStageRequestSchema, response: DentalPlanStageSchema },
   DentalCaseController_settings: { response: DentalSettingsResponseSchema },
   DentalCaseController_updateSettings: { body: DentalSettingsRequestSchema, response: DentalSettingsResponseSchema },
   DentalCaseController_updateMyPresets: { body: DentalMyPresetsRequestSchema, response: DentalSettingsResponseSchema },

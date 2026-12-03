@@ -83,6 +83,8 @@ public enum DomainEventType {
     /** PHL-008: the clinic's daily stock-alert digest was handed to its one named recipient. Ids and counts only. */
     PHARMACY_STOCK_ALERTS_DIGEST_READY("pharmacy.stock.alerts_digest_ready.v1", "core/pharmacy"),
     SPECIALTY_PHOTO_ADDED("specialty.photo.added.v1", "core/specialty"),
+    /** CLN-051: a dental plan stage changed status or lab status. Ids and the stage status only; no stage name, tooth or lab partner. */
+    SPECIALTY_DENTAL_PLAN_STAGE_CHANGED("specialty.dental_plan.stage_changed.v1", "core/specialty"),
     SPECIALTY_OBSERVATION_RECORDED("specialty.observation.recorded.v1", "core/specialty"),
     /** PHL-019: a counter (OTC) sale was invoiced and its stock issued. Ids, a count and the total only. */
     PHARMACY_OTC_SALE_COMPLETED("pharmacy.otc_sale.completed.v1", "core/pharmacy"),

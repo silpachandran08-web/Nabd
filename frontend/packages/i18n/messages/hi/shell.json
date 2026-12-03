@@ -569,7 +569,21 @@
       "followUpsEmpty": "आज से कोई फ़ॉलो-अप विज़िट बुक नहीं है।",
       "seeAll": "सभी फ़ॉलो-अप देखें",
       "chipNew": "नई विज़िट",
-      "chipFollowUp": "फ़ॉलो-अप"
+      "chipFollowUp": "फ़ॉलो-अप",
+      "pendingPlans": "लंबित उपचार योजनाएँ",
+      "pendingPlansHint": "सक्रिय चरणबद्ध योजनाएँ जिनके चरण बाकी हैं, पूरे क्लिनिक की।",
+      "pendingPlansEmpty": "कोई सक्रिय उपचार योजना नहीं।",
+      "planProgress": "{total} में से {done} पूरे",
+      "moreCount": "+{n} और",
+      "labDueBack": "लैब का काम वापस आना है",
+      "labDueBackHint": "लैब का जो काम अभी नहीं आया, देरी वाले पहले।",
+      "labDueBackEmpty": "लैब का कोई काम बाकी नहीं।",
+      "planKind": {
+        "implant": "इम्प्लांट",
+        "crown": "क्राउन",
+        "ortho": "ब्रेसेस",
+        "general": "सामान्य"
+      }
     }
   },
   "dermPhotos": {

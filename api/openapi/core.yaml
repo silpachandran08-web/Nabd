@@ -28308,6 +28308,44 @@ paths:
       tags:
       - clinical
       x-required-permission: specialty_dental:edit
+  /v1/specialty/dental/lab-work:
+    get:
+      operationId: DentalPlanController_labWork
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+          pattern: due|overdue
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DentalLabWorkList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: specialty_dental:view
   /v1/specialty/dental/patients/{patientId}/chair-notes:
     get:
       operationId: DentalCaseController_chairNotes
@@ -28730,6 +28768,136 @@ paths:
               schema:
                 $ref: "#/components/schemas/DentalImageCreated"
           description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: specialty_dental:edit
+  /v1/specialty/dental/plans:
+    get:
+      operationId: DentalPlanController_plans
+      parameters:
+      - in: query
+        name: patientId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+          pattern: active|completed|cancelled
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DentalPlanList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: specialty_dental:view
+    post:
+      operationId: DentalPlanController_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DentalPlanRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DentalPlanCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: specialty_dental:edit
+  /v1/specialty/dental/plans/{planId}/stages/{stageId}:
+    patch:
+      operationId: DentalPlanController_updateStage
+      parameters:
+      - in: path
+        name: planId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: stageId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DentalPlanStageRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DentalPlanStage"
+          description: OK
         "401":
           content:
             application/problem+json:
@@ -33868,6 +34036,43 @@ components:
           format: date
         lot:
           type: string
+    DentalLabWorkItem:
+      type: object
+      properties:
+        dueBackOn:
+          type: string
+          format: date
+        labPartner:
+          type: string
+        labStatus:
+          type: string
+        overdue:
+          type: boolean
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        planId:
+          type: string
+          format: uuid
+        stageId:
+          type: string
+          format: uuid
+        stageName:
+          type: string
+        teeth:
+          type: array
+          items:
+            type: integer
+            format: int32
+    DentalLabWorkList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DentalLabWorkItem"
     DentalMyPresetsRequest:
       type: object
       properties:
@@ -33879,6 +34084,158 @@ components:
           minItems: 0
       required:
       - presets
+    DentalPlan:
+      type: object
+      properties:
+        estimateId:
+          type: string
+          format: uuid
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        packageInstanceId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        stages:
+          type: array
+          items:
+            $ref: "#/components/schemas/DentalPlanStage"
+        status:
+          type: string
+    DentalPlanCreated:
+      type: object
+      properties:
+        planId:
+          type: string
+          format: uuid
+    DentalPlanList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DentalPlan"
+    DentalPlanRequest:
+      type: object
+      properties:
+        adjustments:
+          type: integer
+          format: int32
+          maximum: 36
+          minimum: 1
+        estimateId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          pattern: implant|crown|ortho|general
+        packageInstanceId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        stages:
+          type: array
+          items:
+            $ref: "#/components/schemas/DentalPlanStageInput"
+          maxItems: 40
+          minItems: 0
+        startOn:
+          type: string
+          format: date
+      required:
+      - kind
+      - patientId
+    DentalPlanStage:
+      type: object
+      properties:
+        actualOn:
+          type: string
+          format: date
+        dueBackOn:
+          type: string
+          format: date
+        id:
+          type: string
+          format: uuid
+        labPartner:
+          type: string
+        labStatus:
+          type: string
+        missedAdjustment:
+          type: boolean
+        name:
+          type: string
+        overdue:
+          type: boolean
+        packageInstanceItemId:
+          type: string
+          format: uuid
+        plannedOn:
+          type: string
+          format: date
+        redeemed:
+          type: boolean
+        seq:
+          type: integer
+          format: int32
+        status:
+          type: string
+        teeth:
+          type: array
+          items:
+            type: integer
+            format: int32
+        wireChange:
+          type: string
+    DentalPlanStageInput:
+      type: object
+      properties:
+        labPartner:
+          type: string
+          maxLength: 120
+          minLength: 0
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        plannedOn:
+          type: string
+          format: date
+        teeth:
+          type: array
+          items:
+            type: integer
+            format: int32
+          maxItems: 32
+          minItems: 0
+      required:
+      - name
+    DentalPlanStageRequest:
+      type: object
+      properties:
+        actualOn:
+          type: string
+          format: date
+        dueBackOn:
+          type: string
+          format: date
+        labStatus:
+          type: string
+          pattern: sent|due_back|received|remake
+        status:
+          type: string
+          pattern: planned|in_progress|done|skipped
+        wireChange:
+          type: string
+          maxLength: 200
+          minLength: 0
     DentalPreset:
       type: object
       properties:

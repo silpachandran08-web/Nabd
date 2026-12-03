@@ -569,7 +569,21 @@
       "followUpsEmpty": "No follow-up visits booked from today.",
       "seeAll": "See all follow-ups",
       "chipNew": "New visit",
-      "chipFollowUp": "Follow-up"
+      "chipFollowUp": "Follow-up",
+      "pendingPlans": "Pending treatment plans",
+      "pendingPlansHint": "Active staged plans with stages still to do, clinic-wide.",
+      "pendingPlansEmpty": "No active treatment plans.",
+      "planProgress": "{done} of {total} done",
+      "moreCount": "+{n} more",
+      "labDueBack": "Lab work due back",
+      "labDueBackHint": "Lab work not yet received, overdue first.",
+      "labDueBackEmpty": "No lab work outstanding.",
+      "planKind": {
+        "implant": "Implant",
+        "crown": "Crown",
+        "ortho": "Braces",
+        "general": "General"
+      }
     }
   },
   "dermPhotos": {
