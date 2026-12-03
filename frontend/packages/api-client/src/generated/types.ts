@@ -1276,7 +1276,7 @@ export type Operations = {
   RefundController_reject: { method: "post"; path: "/v1/billing/refund-requests/{id}/reject"; permission: "billing:approve"; pathParams: { id: string; }; query: never; body: RefundRejectRequest; response: RefundRequestResponse };
   RefundController_sources: { method: "get"; path: "/v1/billing/refund-requests/{id}/sources"; permission: "billing:view"; pathParams: { id: string; }; query: never; body: never; response: Sources };
   TaxHeadController_picker: { method: "get"; path: "/v1/billing/tax/guided-picker"; permission: "setup:view"; pathParams: never; query: { jurisdiction: string; }; body: never; response: Picker };
-  BrandedSiteController_get: { method: "get"; path: "/v1/booking-page"; permission: "setup:edit"; pathParams: never; query: never; body: never; response: BrandedSiteSettings };
+  BrandedSiteController_get: { method: "get"; path: "/v1/booking-page"; permission: "setup:view"; pathParams: never; query: never; body: never; response: BrandedSiteSettings };
   BrandedSiteController_put: { method: "put"; path: "/v1/booking-page"; permission: "setup:edit"; pathParams: never; query: never; body: BrandedSiteRequest; response: BrandedSiteSettings };
   BookingPolicyController_get: { method: "get"; path: "/v1/booking-policy"; permission: "queue:view"; pathParams: never; query: never; body: never; response: BookingPolicyCurrent };
   BookingPolicyController_saveDraft: { method: "put"; path: "/v1/booking-policy/draft"; permission: "setup:edit"; pathParams: never; query: never; body: BookingPolicyDraftRequest; response: BookingPolicyDraftResponse };
