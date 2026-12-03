@@ -253,4 +253,18 @@ class Cln051DentalPlansApiTest extends ApiTestBase {
         });
         return id;
     }
+
+    @Test
+    void anotherPatientsEstimateGivesNeitherItsPlanNorANewOne() {
+        Clinic c = clinic();
+        String other = patient(c.dentistToken());
+        UUID est = estimate(c, c.patientId(), "approved", true);
+        String planId = createOk(c, plan("implant", c, "estimateId", est.toString()));
+        Map<String, Object> foreign = plan("implant", c, "estimateId", est.toString());
+        foreign.put("patientId", other);
+        ResponseEntity<Map> r = create(c, foreign);
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(String.valueOf(r.getBody())).doesNotContain(planId);
+        assertThat(count(c, "SELECT count(*) FROM dental_plans WHERE patient_id = ?::uuid", other)).isZero();
+    }
 }

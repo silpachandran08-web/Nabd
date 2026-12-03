@@ -223,4 +223,42 @@ class Fin030EstimateApiTest extends ApiTestBase {
         // list endpoint answers
         assertThat(exchange("/v1/billing/estimates?patientId=" + e.patientId(), HttpMethod.GET, authed(e.token()), List.class).getStatusCode()).isEqualTo(HttpStatus.OK);
     }
+
+    // an item approved in v1 and again in v2 is one charge: offered once, billable once across both versions
+    @Test
+    void anItemApprovedInTwoVersionsIsOfferedOnceAndBilledOnce() {
+        Env e = env();
+        Map<?, ?> v1 = create(e, "XRAY").getBody();
+        post(e, v1.get("id") + "/send", null);
+        String number = (String) v1.get("number");
+        assertThat(approve(e, number, List.of(1)).getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<?, ?> v2 = post(e, v1.get("id") + "/versions", Map.of("lines", lines("XRAY"))).getBody();
+        post(e, v2.get("id") + "/send", null);
+        assertThat(approve(e, number, List.of(1)).getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        String entry = (String) exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(e.token(), Map.of(
+                "patientId", e.patientId(), "doctorId", e.owner().id().toString())), Map.class).getBody().get("id");
+        for (String s : new String[]{"waiting", "vitals_pending", "vitals_done", "in_consult", "checkout_pending"}) {
+            exchange("/v1/queue/" + entry + "/status", HttpMethod.PATCH, authedJsonBody(e.token(), Map.of("status", s)), Map.class);
+        }
+        List<?> offered = exchange("/v1/billing/checkout/" + entry + "/estimate-items", HttpMethod.GET, authed(e.token()), List.class).getBody();
+        assertThat(offered).hasSize(1);
+        String offeredId = (String) ((Map<?, ?>) offered.get(0)).get("estimateItemId");
+        String otherId = inTenantTx(e.tenant().id(), () -> jdbc.queryForObject(
+                "SELECT id::text FROM estimate_items WHERE approved AND id <> ?::uuid AND tenant_id = ?", String.class, offeredId, e.tenant().id()));
+
+        Map<String, Object> line = new HashMap<>(Map.of("chargeCode", "XRAY", "quantity", 1, "estimateItemId", offeredId));
+        assertThat(exchange("/v1/billing/checkout/" + entry, HttpMethod.POST, authedJsonBody(e.token(), Map.of("lineItems", List.of(line))), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        assertThat(exchange("/v1/billing/checkout/" + entry + "/estimate-items", HttpMethod.GET, authed(e.token()), List.class).getBody()).isEmpty();
+        line.put("estimateItemId", otherId); // the other version's copy of the same charge, on a later visit
+        String entry2 = (String) exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(e.token(), Map.of(
+                "patientId", e.patientId(), "doctorId", e.owner().id().toString())), Map.class).getBody().get("id");
+        for (String s : new String[]{"waiting", "vitals_pending", "vitals_done", "in_consult", "checkout_pending"}) {
+            exchange("/v1/queue/" + entry2 + "/status", HttpMethod.PATCH, authedJsonBody(e.token(), Map.of("status", s)), Map.class);
+        }
+        assertThat(exchange("/v1/billing/checkout/" + entry2, HttpMethod.POST, authedJsonBody(e.token(), Map.of("lineItems", List.of(line))), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
 }

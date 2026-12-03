@@ -85,7 +85,7 @@ public class DentalPlanService {
     @Transactional
     public UUID create(UUID tenantId, UUID staffId, String ip, PlanRequest req) {
         if (req.estimateId() != null) {
-            var existing = repo.planIdByEstimate(tenantId, req.estimateId());
+            var existing = repo.planIdByEstimate(tenantId, req.patientId(), req.estimateId());
             if (existing.isPresent()) return existing.get();
         }
         List<StageInput> stages = stagesFor(tenantId, req);
@@ -104,7 +104,7 @@ public class DentalPlanService {
             }
         }
         var id = repo.insertPlan(tenantId, req.patientId(), req.kind(), req.estimateId(), packageId, staffId);
-        if (id.isEmpty()) return repo.planIdByEstimate(tenantId, req.estimateId()).orElseThrow(ApiException::notFound); // lost the race to a twin request
+        if (id.isEmpty()) return repo.planIdByEstimate(tenantId, req.patientId(), req.estimateId()).orElseThrow(ApiException::notFound); // lost the race to a twin request
         for (int i = 0; i < stages.size(); i++) {
             StageInput s = stages.get(i);
             repo.insertStage(tenantId, id.get(), i + 1, s.name().strip(), teeth(s.teeth()), s.plannedOn(), blankToNull(s.labPartner()), items.isEmpty() ? null : items.get(i));
