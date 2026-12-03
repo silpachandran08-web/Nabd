@@ -1,8 +1,8 @@
 package com.nabd.hms.queue;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.TenantContext;
@@ -116,7 +116,7 @@ class BrandedSiteService {
         String themeJson;
         try {
             themeJson = json.writeValueAsString(theme);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw invalid("theme is not valid.");
         }
         try {
@@ -157,7 +157,7 @@ class BrandedSiteService {
     private Map<String, String> parseTheme(String s) {
         try {
             return json.readValue(s, STRING_MAP);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return Map.of();
         }
     }
