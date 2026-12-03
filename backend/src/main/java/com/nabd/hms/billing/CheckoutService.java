@@ -76,6 +76,7 @@ public class CheckoutService {
     private final DiscountApprovalService approvals; // FIN-018
     private final PayerSplitService payerSplit; // FIN-036
     private final GatewayRefundRepository advances; // FIN-021
+    private final com.nabd.hms.billing.einvoice.EinvoiceService einvoices; // FIN-011
 
     CheckoutService(CheckoutRepository repo, TenantContext tenantContext,
                      OrganizationConfig departmentService, ClinicClock clock, DayCloseService dayClose,
@@ -83,7 +84,9 @@ public class CheckoutService {
                      EventPublisher eventPublisher, BillingPricing pricing, com.nabd.hms.pharmacy.RxGate rxGate, ActorDirectory actors,
                      com.nabd.hms.organization.api.RegionRules regions, SeriesAllocator series,
                      com.nabd.hms.billing.tax.TaxService tax, PaymentActedBy paymentActedBy, com.nabd.hms.organization.api.ClinicPolicies policies,
-                     DiscountApprovalService approvals, PayerSplitService payerSplit, GatewayRefundRepository advances) {
+                     DiscountApprovalService approvals, PayerSplitService payerSplit, GatewayRefundRepository advances,
+                     com.nabd.hms.billing.einvoice.EinvoiceService einvoices) {
+        this.einvoices = einvoices;
         this.payerSplit = payerSplit;
         this.advances = advances;
         this.approvals = approvals;
@@ -244,6 +247,7 @@ public class CheckoutService {
             eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.INVOICE_SETTLED, invoiceId, java.util.Map.of(
                     "invoiceId", invoiceId, "visitId", queueEntryId, "settledAt", clock.now(), "settledBy", staffId));
             visitCommands.completeVisit(tenantId, staffId, queueEntryId, ctx.queueStatus());
+            einvoices.onIssued(invoiceId); // FIN-011: the bill is final here; an interim stop may still add lines
         } else {
             visitCommands.advanceAfterBilling(tenantId, staffId, queueEntryId, ctx.queueStatus(), nextStatus);
         }
@@ -411,6 +415,7 @@ public class CheckoutService {
         if (approvalId != null) approvals.markUsed(tenantId, approvalId, invoiceId);
         if (!trusted) auditPricing(tenantId, staffId, ip, invoiceId, items, t.newDiscounts(), BigDecimal.ZERO);
         if (!trusted) counterSale.accept(invoiceId);
+        einvoices.onIssued(invoiceId); // FIN-011
         log.info("{} invoice {} created by {} (tenant {}, total {})", kind, invoiceId, staffId, tenantId, t.total());
 
         return toInvoiceResponse(tenantId, repo.findInvoice(tenantId, invoiceId).orElseThrow());
