@@ -6,16 +6,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, errorText } from "../../lib/api";
 import styles from "../../(clinic)/setup/setup.module.css";
-
-// shortcut: mirrors LabCollectionDtos.java by hand; POST /lab/orders/{id}/collections is missing from api/openapi/core.yaml,
-// so the generated client has no types. Replace with the generated ones once the contract is added.
-type CollectionRequest = {
-  identityCheck: { method: string };
-  fastingHours?: number;
-  containers: { container: string; testItemIds: string[] }[];
-  collectedAt: string;
-};
-type CollectionResponse = { samples: { sampleId: string; accession: string; container: string }[] };
+import type { LabCollectionRequest as CollectionRequest, LabCollectionResponse as CollectionResponse } from "@nabd/api-client/types";
 
 interface LabCollectionProps {
   orderId: string;
