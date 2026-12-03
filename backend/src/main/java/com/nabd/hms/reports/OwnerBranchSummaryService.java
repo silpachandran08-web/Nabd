@@ -66,7 +66,7 @@ public class OwnerBranchSummaryService {
         LocalDate from = to.minusDays(days - 1);
         List<Agg> rows = new ArrayList<>();
         for (DailySummaryRepository.Branch b : directory.branches(tenantId)) {
-            List<Day> d = tenantScope.run(b.id(), () -> rollups.days(b.id(), from, to));
+            List<Day> d = inBranchScope(b.id(), () -> rollups.days(b.id(), from, to));
             rows.add(aggregate(b, d));
         }
         String currency = rows.stream().map(Agg::currency).filter(c -> c != null).findFirst().orElse(null);
@@ -103,5 +103,16 @@ public class OwnerBranchSummaryService {
 
     private static Integer wait(long waitSum, long flowN) {
         return flowN == 0 ? null : BigDecimal.valueOf(waitSum).divide(BigDecimal.valueOf(flowN * 60), 0, RoundingMode.HALF_UP).intValue();
+    }
+
+    /** The request's transaction binder pins the caller's tenant; each branch read runs with no signed-in context so TenantScope binds that branch (worker-style). */
+    private List<Day> inBranchScope(UUID branchId, java.util.function.Supplier<List<Day>> work) {
+        var saved = org.springframework.security.core.context.SecurityContextHolder.getContext();
+        org.springframework.security.core.context.SecurityContextHolder.setContext(org.springframework.security.core.context.SecurityContextHolder.createEmptyContext());
+        try {
+            return tenantScope.run(branchId, work);
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.setContext(saved);
+        }
     }
 }

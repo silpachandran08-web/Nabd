@@ -39,8 +39,7 @@ class OwnerBranchBillingService {
         this.audit = audit;
     }
 
-    Settings update(UUID staffId, String ip, UUID branchId, String mode, String stateCode, String gstin) {
-        UUID callerTenant = tenantContext.current();
+    Settings update(UUID callerTenant, UUID staffId, String ip, UUID branchId, String mode, String stateCode, String gstin) {
         OwnerLink owner = tenantScope.run(callerTenant, () -> repo.ownerLink(callerTenant, staffId)).orElseThrow(() ->
                 new ApiException(HttpStatus.FORBIDDEN, "NOT_OWNER", "NOT_OWNER", "Only the clinic owner can change a branch's billing."));
         if (!"IN".equals(owner.region())) {
@@ -50,7 +49,7 @@ class OwnerBranchBillingService {
         if ("own".equals(mode) && (gstin == null || gstin.isBlank())) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "GSTIN_REQUIRED", "GSTIN_REQUIRED", "Enter the GSTIN of this branch's state.");
         }
-        Settings out = tenantScope.run(branchId, () -> {
+        Settings out = inBranchScope(branchId, () -> {
             String outcome = jdbc.queryForObject("SELECT owner_set_branch_billing(?,?,?,?,?)", String.class, owner.ownerId(), branchId, mode, stateCode,
                     "own".equals(mode) ? gstin.trim().toUpperCase() : null);
             switch (outcome) {
@@ -78,5 +77,16 @@ class OwnerBranchBillingService {
         tenantScope.run(callerTenant, () -> audit.record(callerTenant, "staff", staffId, owner.staffName(), "Owner", ip, "organization.branch_billing_set",
                 "tenant", branchId, null, Map.of("taxMode", mode, "stateCode", stateCode)));
         return out;
+    }
+
+    /** The request's transaction binder pins the caller's tenant; the branch write runs with no signed-in context so TenantScope binds the branch (worker-style). */
+    private <T> T inBranchScope(UUID branchId, java.util.function.Supplier<T> work) {
+        var saved = org.springframework.security.core.context.SecurityContextHolder.getContext();
+        org.springframework.security.core.context.SecurityContextHolder.setContext(org.springframework.security.core.context.SecurityContextHolder.createEmptyContext());
+        try {
+            return tenantScope.run(branchId, work);
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.setContext(saved);
+        }
     }
 }

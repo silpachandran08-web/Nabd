@@ -37,6 +37,6 @@ class OwnerBranchBillingController {
     @PreAuthorize("hasAuthority('setup:edit')")
     OwnerBranchBillingService.Settings put(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID tenantId, @Valid @RequestBody BillingSettingsRequest req,
                                           HttpServletRequest http) {
-        return service.update(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), tenantId, req.taxMode(), req.stateCode(), req.gstin());
+        return service.update(UUID.fromString(jwt.getClaimAsString("tenantId")), UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), tenantId, req.taxMode(), req.stateCode(), req.gstin());
     }
 }
