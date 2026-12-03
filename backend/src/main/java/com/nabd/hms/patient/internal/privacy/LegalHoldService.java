@@ -22,7 +22,7 @@ import java.util.UUID;
  * step-up (one use, bound to the scope); both actions are audited with ids and codes only: the free-text reason lives in legal_holds, never in a log.
  */
 @Service
-public class LegalHoldService {
+public class LegalHoldService implements com.nabd.hms.patient.api.LegalHolds {
 
     /** The step-up token must name the scope: "legal-hold:" + the patient id, or "legal-hold:tenant". */
     public static final String STEP_UP_TARGET = "legal-hold:";
@@ -100,6 +100,12 @@ public class LegalHoldService {
         return jdbc.query("SELECT id, scope, patient_id, placed_at, placed_by, released_at FROM legal_holds WHERE tenant_id = ? ORDER BY released_at IS NOT NULL, placed_at DESC LIMIT 200",
                 (rs, i) -> new Hold(rs.getObject(1, UUID.class), rs.getString(2), rs.getObject(3, UUID.class), rs.getTimestamp(4).toInstant(), rs.getObject(5, UUID.class),
                         rs.getTimestamp(6) == null ? null : rs.getTimestamp(6).toInstant()), tenantContext.current());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean anyActive() {
+        return !jdbc.queryForList("SELECT 1 FROM legal_holds WHERE tenant_id = ? AND released_at IS NULL LIMIT 1", tenantContext.current()).isEmpty();
     }
 
     private static ApiException invalid(String code, String detail) {

@@ -66,7 +66,7 @@ class AccessPolicyController {
     @PutMapping("/v1/settings/privacy/access-policy")
     @PreAuthorize("hasAuthority('setup:edit')")
     ResponseEntity<Full> putPolicy(@AuthenticationPrincipal Jwt jwt, @RequestBody @Valid AccessPolicyService.PolicyChange body,
-                                   @RequestHeader(value = "If-Match", required = false) String ifMatch,
+                                   @io.swagger.v3.oas.annotations.Parameter(required = true) @RequestHeader(value = "If-Match", required = false) String ifMatch,
                                    @RequestHeader(value = "X-Step-Up-Token", required = false) String stepUpToken) {
         UUID staff = UUID.fromString(jwt.getSubject());
         service.changePolicy(staff, ifMatch, stepUp.requireFor(stepUpToken, staff, AccessPolicyService.STEP_UP_TARGET).assertionId(), body);
@@ -76,7 +76,7 @@ class AccessPolicyController {
     @PutMapping("/v1/settings/privacy/department-visibility")
     @PreAuthorize("hasAuthority('setup:edit')")
     ResponseEntity<Full> putCells(@AuthenticationPrincipal Jwt jwt, @RequestBody @Valid CellsRequest body,
-                                  @RequestHeader(value = "If-Match", required = false) String ifMatch,
+                                  @io.swagger.v3.oas.annotations.Parameter(required = true) @RequestHeader(value = "If-Match", required = false) String ifMatch,
                                   @RequestHeader(value = "X-Step-Up-Token", required = false) String stepUpToken) {
         UUID staff = UUID.fromString(jwt.getSubject());
         service.changeCells(staff, ifMatch, stepUp.requireFor(stepUpToken, staff, AccessPolicyService.STEP_UP_TARGET).assertionId(), body.cells());
@@ -86,7 +86,7 @@ class AccessPolicyController {
     @PutMapping("/v1/settings/privacy/sensitive-categories")
     @PreAuthorize("hasAuthority('setup:edit')")
     ResponseEntity<Full> putRules(@AuthenticationPrincipal Jwt jwt, @RequestBody @Valid RulesRequest body,
-                                  @RequestHeader(value = "If-Match", required = false) String ifMatch,
+                                  @io.swagger.v3.oas.annotations.Parameter(required = true) @RequestHeader(value = "If-Match", required = false) String ifMatch,
                                   @RequestHeader(value = "X-Step-Up-Token", required = false) String stepUpToken) {
         UUID staff = UUID.fromString(jwt.getSubject());
         service.changeRules(staff, ifMatch, stepUp.requireFor(stepUpToken, staff, AccessPolicyService.STEP_UP_TARGET).assertionId(), body.rules());

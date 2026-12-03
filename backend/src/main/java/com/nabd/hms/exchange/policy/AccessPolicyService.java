@@ -161,12 +161,16 @@ class AccessPolicyService {
 
     /** The one write path: lock, If-Match, one-use step-up, apply, bump the version, audit before/after, publish. */
     void change(UUID staff, String ifMatch, UUID stepUpId, Consumer<UUID> apply) {
+        if (ifMatch == null || ifMatch.isBlank()) { // no last-write-wins: the caller must say which version it read
+            throw new ApiException(HttpStatus.PRECONDITION_REQUIRED, "if-match-required", "If-Match required", "Send the policy version you read in If-Match, then retry.",
+                    Map.of("code", "IF_MATCH_REQUIRED"));
+        }
         UUID t = tenantContext.current();
         jdbc.update("INSERT INTO facility_access_policies (tenant_id, policy_version) VALUES (?, 0) ON CONFLICT (tenant_id) DO NOTHING", t);
         Object[] row = jdbc.queryForObject("SELECT policy_version, step_up_ids::text FROM facility_access_policies WHERE tenant_id = ? FOR UPDATE",
                 (rs, i) -> new Object[]{rs.getLong(1), rs.getString(2)}, t);
         long version = (Long) row[0];
-        if (ifMatch != null && !String.valueOf(version).equals(ifMatch.replace("\"", "").trim())) {
+        if (!String.valueOf(version).equals(ifMatch.replace("\"", "").trim())) {
             throw new ApiException(HttpStatus.PRECONDITION_FAILED, "version-mismatch", "Policy changed", "The policy was changed by someone else; reload and retry.",
                     Map.of("code", "VERSION_MISMATCH", "policyVersion", version));
         }

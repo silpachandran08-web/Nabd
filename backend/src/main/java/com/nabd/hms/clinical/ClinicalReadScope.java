@@ -153,10 +153,8 @@ public class ClinicalReadScope implements VisitReadGate {
      */
     @Transactional(readOnly = true)
     public Simulated simulate(UUID tenantId, UUID staffId, UUID patientId, ClinicalReadPolicy.Action action) {
-        CallerInfo caller;
-        try {
-            caller = staffService.getCallerInfo(tenantId, staffId);
-        } catch (ApiException e) {
+        CallerInfo caller = staffService.findCallerInfo(tenantId, staffId).orElse(null);
+        if (caller == null) {
             return null;
         }
         ReadScope scope = new ReadScope(tenantId, staffId, null, List.of(), caller.roleCode() == null ? "custom" : caller.roleCode(), caller.scope(), false);
