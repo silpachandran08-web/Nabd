@@ -21,7 +21,7 @@ public final class PurchaseDtos {
     private PurchaseDtos() {
     }
 
-    /** gstin (IN) or vatNo (KSA); paymentTermsDays default 30, leadTimeDays default 2. */
+    /** gstin (IN) or vatNo; paymentTermsDays default 30, leadTimeDays default 2. */
     @Schema(name = "PharmacySupplierRequest")
     public record SupplierRequest(@NotBlank @Size(max = 200) String name, @Size(max = 20) String gstin, @Size(max = 20) String vatNo,
                                   @Size(max = 60) String drugLicence, @Size(max = 30) String phone, @Email @Size(max = 200) String email,

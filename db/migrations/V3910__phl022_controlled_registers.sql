@@ -64,7 +64,7 @@ CREATE TRIGGER trg_controlled_register_entries_no_update BEFORE UPDATE ON contro
   FOR EACH ROW EXECUTE FUNCTION controlled_register_entries_immutable();
 DROP TRIGGER IF EXISTS trg_controlled_register_entries_no_delete ON controlled_register_entries;
 CREATE TRIGGER trg_controlled_register_entries_no_delete BEFORE DELETE ON controlled_register_entries
-  FOR EACH ROW EXECUTE FUNCTION controlled_register_entries_immutable();
+  FOR EACH ROW WHEN (NOT (COALESCE(current_setting('app.tenant_erasure', true), '') <> '' AND nabd_tenant_erasure_caller())) EXECUTE FUNCTION controlled_register_entries_immutable();
 DROP TRIGGER IF EXISTS trg_controlled_register_entries_no_truncate ON controlled_register_entries;
 CREATE TRIGGER trg_controlled_register_entries_no_truncate BEFORE TRUNCATE ON controlled_register_entries
   FOR EACH STATEMENT EXECUTE FUNCTION controlled_register_entries_immutable();

@@ -29,7 +29,7 @@ public class ReportScheduleController {
     @PostMapping("/v1/reports/schedules")
     @PreAuthorize("hasAuthority('reports:export')")
     @ResponseStatus(HttpStatus.CREATED)
-    public ReportScheduleService.Created create(@CurrentStaff UUID staffId, @RequestBody ReportScheduleService.CreateRequest req, HttpServletRequest http) {
+    public ReportScheduleService.Created create(@CurrentStaff UUID staffId, @jakarta.validation.Valid @RequestBody ReportScheduleService.CreateRequest req, HttpServletRequest http) {
         return service.create(staffId, RequestMeta.clientIp(http), req);
     }
 

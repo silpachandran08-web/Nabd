@@ -87,10 +87,10 @@ public class PurchaseService {
     public void setItemSupplier(UUID staffId, String ip, UUID itemId, PurchaseDtos.ItemSupplierRequest req) {
         UUID t = tenant.current();
         if (req.supplierId() != null && repo.supplier(t, req.supplierId()).filter(PurchaseDtos.Supplier::active).isEmpty()) {
-            throw notFound("The supplier was not found.");
+            throw ApiException.notFound("The supplier was not found.");
         }
         if (repo.setItemSupplier(t, itemId, req.supplierId(), req.supplierPackSize(), req.leadTimeDays()) == 0) {
-            throw notFound("The pharmacy item was not found.");
+            throw ApiException.notFound("The pharmacy item was not found.");
         }
         Map<String, Object> after = new LinkedHashMap<>();
         after.put("supplierId", req.supplierId());
@@ -125,12 +125,12 @@ public class PurchaseService {
         }
         UUID[] itemIds = req.lines().stream().map(PurchaseDtos.OrderLineRequest::itemId).distinct().toArray(UUID[]::new);
         if (new HashSet<>(repo.existingItems(t, itemIds)).size() != itemIds.length) {
-            throw notFound("A pharmacy item in the order was not found.");
+            throw ApiException.notFound("A pharmacy item in the order was not found.");
         }
         List<PurchaseDtos.Order> out = new ArrayList<>();
         for (var e : bySupplier.entrySet()) {
             PurchaseDtos.Supplier s = repo.supplier(t, e.getKey()).filter(PurchaseDtos.Supplier::active)
-                    .orElseThrow(() -> notFound("The supplier was not found."));
+                    .orElseThrow(() -> ApiException.notFound("The supplier was not found."));
             UUID po = repo.insertOrder(t, s, e.getValue().size(), staffId);
             int order = 0;
             for (var l : e.getValue()) {
@@ -144,16 +144,12 @@ public class PurchaseService {
 
     @Transactional(readOnly = true)
     public PurchaseDtos.Order order(UUID id) {
-        return repo.order(tenant.current(), id).orElseThrow(() -> notFound("The purchase order was not found."));
+        return repo.order(tenant.current(), id).orElseThrow(() -> ApiException.notFound("The purchase order was not found."));
     }
 
     private void record(UUID t, UUID staffId, String ip, String action, String entity, UUID id, Map<String, Object> after) {
         String[] actor = actors.findActor(t, staffId).map(a -> new String[]{a.name(), a.role()}).orElse(new String[]{"Unknown", "Unknown"});
         audit.record(t, "staff", staffId, actor[0], actor[1], ip, action, entity, id, null, after);
-    }
-
-    private static ApiException notFound(String detail) {
-        return new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", detail);
     }
 
     private static String blankToNull(String s) {

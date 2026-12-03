@@ -39,7 +39,7 @@ public class SmartPhraseController {
     @PutMapping("/{code}")
     @PreAuthorize("hasAuthority('clinical:edit')")
     public SmartPhraseService.Phrase put(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, Authentication auth,
-                                         @PathVariable String code, @RequestBody PutRequest req) {
+                                         @PathVariable String code, @jakarta.validation.Valid @RequestBody PutRequest req) {
         return service.put(tenantId, staffId, NoteTemplateController.approver(auth), code, req.text(), req.scope());
     }
 }

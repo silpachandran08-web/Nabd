@@ -36,7 +36,7 @@ CREATE TRIGGER trg_lab_result_versions_no_update BEFORE UPDATE ON lab_result_ver
   FOR EACH ROW EXECUTE FUNCTION lab_result_versions_immutable();
 DROP TRIGGER IF EXISTS trg_lab_result_versions_no_delete ON lab_result_versions;
 CREATE TRIGGER trg_lab_result_versions_no_delete BEFORE DELETE ON lab_result_versions
-  FOR EACH ROW EXECUTE FUNCTION lab_result_versions_immutable();
+  FOR EACH ROW WHEN (NOT (COALESCE(current_setting('app.tenant_erasure', true), '') <> '' AND nabd_tenant_erasure_caller())) EXECUTE FUNCTION lab_result_versions_immutable();
 DROP TRIGGER IF EXISTS trg_lab_result_versions_no_truncate ON lab_result_versions;
 CREATE TRIGGER trg_lab_result_versions_no_truncate BEFORE TRUNCATE ON lab_result_versions
   FOR EACH STATEMENT EXECUTE FUNCTION lab_result_versions_immutable();

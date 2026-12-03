@@ -88,8 +88,8 @@ public class AlertTierService {
         try {
             int[] version = {0};
             Map<String, String> byKey = new HashMap<>();
-            jdbc.query("SELECT v.version, t.kind, t.severity, t.tier FROM alert_tier_versions v JOIN alert_tiers t "
-                    + "ON t.region = v.region AND t.version = v.version WHERE v.region = ? AND v.status = 'active'", rs -> {
+            jdbc.query("SELECT v.version, a.kind, a.severity, a.tier FROM alert_tier_versions v JOIN alert_tiers a "
+                    + "ON a.region = v.region AND a.version = v.version WHERE v.region = ? AND v.status = 'active'", rs -> {
                 version[0] = rs.getInt("version");
                 byKey.put(rs.getString("kind") + ":" + rs.getString("severity"), rs.getString("tier"));
             }, region);

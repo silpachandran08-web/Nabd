@@ -93,6 +93,7 @@ class TokenTypesS9QaTest extends ApiTestBase {
             var methods = e.getKey().getMethodsCondition().getMethods();
             String m = methods.isEmpty() ? "GET" : methods.iterator().next().name();
             for (var p : pp.getPatterns()) {
+                if (p.getPatternString().startsWith("/v1/public/report-links/")) continue; // ADM-051: the link needs no session, a bearer is ignored by design
                 String path = p.getPatternString().replaceAll("\\{[^}/]+\\}", UUID.randomUUID().toString());
                 out.add(new String[]{m, path});
             }

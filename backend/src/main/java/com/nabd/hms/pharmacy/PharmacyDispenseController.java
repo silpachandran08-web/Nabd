@@ -51,6 +51,7 @@ public class PharmacyDispenseController {
     }
 
     @GetMapping("/v1/pharmacy/dispenses/{id}")
+    @RequiresPharmacyMode(PharmacyMode.EXTERNAL)
     @PreAuthorize("hasAuthority('pharmacy:view')")
     public DispenseDtos.View get(@PathVariable UUID id) {
         return service.get(id);

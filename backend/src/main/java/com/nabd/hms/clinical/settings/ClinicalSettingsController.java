@@ -40,14 +40,14 @@ public class ClinicalSettingsController {
     @PatchMapping("/clinic")
     @Idempotent
     @PreAuthorize("hasAuthority('setup:edit')")
-    public Map<String, Object> patchClinic(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @RequestBody Map<String, Object> body) {
+    public Map<String, Object> patchClinic(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         return service.change(tenantId, staffId, null, body);
     }
 
     @PatchMapping("/me")
     @Idempotent
     @PreAuthorize("hasAuthority('clinical:edit')")
-    public Map<String, Object> patchMe(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @RequestBody Map<String, Object> body) {
+    public Map<String, Object> patchMe(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         return service.change(tenantId, staffId, staffId, body);
     }
 }

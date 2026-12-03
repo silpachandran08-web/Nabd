@@ -88,6 +88,9 @@ class TokenMisuseMatrixTest extends ApiTestBase {
             var methods = e.getKey().getMethodsCondition().getMethods();
             List<String> verbs = methods.isEmpty() ? List.of("GET") : methods.stream().map(Enum::name).toList();
             for (String pattern : e.getKey().getPathPatternsCondition().getPatternValues()) {
+                if (pattern.startsWith("/v1/public/report-links/")) {
+                    continue; // ADM-051: the link needs no session, a bearer is ignored by design
+                }
                 if (!pattern.startsWith("/v1/")) {
                     continue;
                 }
