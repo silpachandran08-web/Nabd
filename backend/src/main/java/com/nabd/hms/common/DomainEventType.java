@@ -82,6 +82,8 @@ public enum DomainEventType {
     ESTIMATE_APPROVED("billing.estimate.approved.v1", "core/billing"),
     /** PHL-008: the clinic's daily stock-alert digest was handed to its one named recipient. Ids and counts only. */
     PHARMACY_STOCK_ALERTS_DIGEST_READY("pharmacy.stock.alerts_digest_ready.v1", "core/pharmacy"),
+    /** PHL-026: a purchase order was sent to the supplier (a document link went out by WhatsApp or email). Ids, channel and line count; no contact details. */
+    PHARMACY_PURCHASE_ORDER_SENT("pharmacy.purchase_order.sent.v1", "core/pharmacy"),
     SPECIALTY_PHOTO_ADDED("specialty.photo.added.v1", "core/specialty"),
     /** CLN-051: a dental plan stage changed status or lab status. Ids and the stage status only; no stage name, tooth or lab partner. */
     SPECIALTY_DENTAL_PLAN_STAGE_CHANGED("specialty.dental_plan.stage_changed.v1", "core/specialty"),

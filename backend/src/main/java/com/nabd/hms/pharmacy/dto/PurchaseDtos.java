@@ -2,6 +2,8 @@ package com.nabd.hms.pharmacy.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -56,22 +58,45 @@ public final class PurchaseDtos {
 
     @Schema(name = "PharmacyPurchaseOrderLineRequest")
     public record OrderLineRequest(@NotNull UUID supplierId, @NotNull UUID itemId, @NotNull @Min(1) @Max(1000000) Integer qty,
-                                   @Min(0) Integer suggestedQty) {
+                                   @Min(0) Integer suggestedQty, @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal rate) {
     }
 
     /** One draft purchase order is created per supplier in the lines. */
     @Schema(name = "PharmacyPurchaseOrdersRequest")
-    public record OrdersRequest(@NotEmpty @Size(max = 10000) List<@Valid @NotNull OrderLineRequest> lines) {
+    public record OrdersRequest(@NotEmpty @Size(max = 10000) List<@Valid @NotNull OrderLineRequest> lines, @Size(max = 500) String note) {
     }
 
     @Schema(name = "PharmacyPurchaseOrderLine")
-    public record OrderLine(UUID itemId, String itemName, int qty, Integer suggestedQty) {
+    public record OrderLine(UUID itemId, String itemName, int qty, Integer suggestedQty, BigDecimal rate, int receivedQty) {
     }
 
-    /** The supplier's GSTIN/VAT number, drug licence and payment terms as they were when the order was drafted. */
+    /**
+     * The supplier's GSTIN/VAT number, drug licence and payment terms as they were when the order was drafted. poNumber is per clinic
+     * per financial year (PO/26-27/00001 in India, PO/2026/00001 elsewhere); null on a PHL-025 draft made before numbering.
+     * requiresApproval: totalAmount is at or above the clinic's threshold, so it must be approved by someone other than createdBy before it is sent.
+     */
     @Schema(name = "PharmacyPurchaseOrder")
-    public record Order(UUID id, UUID supplierId, String supplierName, String gstin, String vatNo, String drugLicence, int paymentTermsDays,
-                        String status, UUID createdBy, Instant createdAt, List<OrderLine> lines) {
+    public record Order(UUID id, String poNumber, UUID supplierId, String supplierName, String gstin, String vatNo, String drugLicence, int paymentTermsDays,
+                        String status, BigDecimal totalAmount, String note, boolean requiresApproval, UUID createdBy, Instant createdAt,
+                        UUID approvedBy, Instant approvedAt, Instant sentAt, String sentChannel, List<OrderLine> lines) {
+    }
+
+    @Schema(name = "PharmacyPurchaseOrderSummary")
+    public record OrderSummary(UUID id, String poNumber, String supplierName, String status, BigDecimal totalAmount, int lineCount,
+                               boolean requiresApproval, Instant createdAt) {
+    }
+
+    @Schema(name = "PharmacyPurchaseOrderList")
+    public record OrderList(List<OrderSummary> orders) {
+    }
+
+    /** threshold null = no PO needs approval. */
+    @Schema(name = "PharmacyPurchaseSettings")
+    public record Settings(BigDecimal approvalThreshold) {
+    }
+
+    @Schema(name = "PharmacyPurchaseSettingsRequest")
+    public record SettingsRequest(@DecimalMin("0") @Digits(integer = 12, fraction = 2) BigDecimal approvalThreshold) {
     }
 
     @Schema(name = "PharmacyPurchaseOrders")
