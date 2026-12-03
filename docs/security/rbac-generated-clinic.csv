@@ -115,6 +115,8 @@ owner,GET /v1/insurance/patients/{patientId}/policies,insurance:view,allow
 owner,GET /v1/insurance/payers,insurance:view,allow
 owner,GET /v1/insurance/visits/{visitId}/coverage,insurance:view,allow
 owner,GET /v1/integrations/whatsapp,setup:view,allow
+owner,GET /v1/lab/critical-alerts,lab:view,allow
+owner,GET /v1/lab/critical-alerts/metrics,lab:view,allow
 owner,GET /v1/lab/order-favourites,lab:order,allow
 owner,GET /v1/lab/orders,lab:order,allow
 owner,GET /v1/lab/orders/{id}/sheet,lab:order,allow
@@ -233,8 +235,10 @@ owner,GET /v1/platform/territories,territories:view,deny-401
 owner,GET /v1/platform/territories/fleet,territories:view,deny-401
 owner,GET /v1/platform/training/completions,audit_compliance:view,deny-401
 owner,GET /v1/platform/white-glove,onboarding:view,deny-401
+owner,GET /v1/privacy/legal-holds,compliance:view,allow
 owner,GET /v1/privacy/requests,compliance:view,allow
 owner,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,allow
+owner,GET /v1/privacy/retention,compliance:view,allow
 owner,GET /v1/queue,queue:view,allow
 owner,GET /v1/queue/board,queue:view,allow
 owner,GET /v1/queue/eta,queue:view,allow
@@ -306,10 +310,12 @@ owner,GET /v1/setup/trial,setup:view,allow
 owner,GET /v1/setup/whatsapp-templates,setup:view,allow
 owner,GET /v1/setup/white-glove,setup:view,allow
 owner,GET /v1/specialty/dental/la-lots,specialty_dental:edit,allow
+owner,GET /v1/specialty/dental/lab-work,specialty_dental:view,allow
 owner,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,allow
 owner,GET /v1/specialty/dental/patients/{patientId}/chart,specialty_dental:view,allow
 owner,GET /v1/specialty/dental/patients/{patientId}/chart/entries/{id}/history,specialty_dental:view,allow
 owner,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:view,allow
+owner,GET /v1/specialty/dental/plans,specialty_dental:view,allow
 owner,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 owner,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 owner,GET /v1/specialty/profiles,staff:view,allow
@@ -359,6 +365,7 @@ owner,PATCH /v1/setup/profile,setup:edit,allow
 owner,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,allow
 owner,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,allow
 owner,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,allow
+owner,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,allow
 owner,PATCH /v1/staff/{id},staff:edit,allow
 owner,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 owner,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -449,6 +456,8 @@ owner,POST /v1/insurance/payers/{payerId}/plans,insurance:edit,allow
 owner,POST /v1/integrations/whatsapp/embedded-signup,setup:edit,allow
 owner,POST /v1/lab/catalogue/imports,lab:catalogue,allow
 owner,POST /v1/lab/catalogue/price-imports,lab:catalogue,allow
+owner,POST /v1/lab/critical-alerts/{id}/acknowledge,lab:order|lab:validate,allow
+owner,POST /v1/lab/critical-alerts/{id}/calls,lab:validate,allow
 owner,POST /v1/lab/orders,lab:order,allow
 owner,POST /v1/lab/orders/{id}/cancel,lab:order,allow
 owner,POST /v1/lab/orders/{id}/collections,lab:collect,allow
@@ -538,6 +547,8 @@ owner,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:view,de
 owner,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 owner,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 owner,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
+owner,POST /v1/privacy/legal-holds,compliance:approve,allow
+owner,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,allow
 owner,POST /v1/privacy/requests,patients:edit,allow
 owner,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,allow
 owner,POST /v1/queue/check-in,queue:create,allow
@@ -582,6 +593,7 @@ owner,POST /v1/setup/white-glove,setup:edit,allow
 owner,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,allow
 owner,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,allow
 owner,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,allow
+owner,POST /v1/specialty/dental/plans,specialty_dental:edit,allow
 owner,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 owner,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 owner,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
@@ -750,6 +762,8 @@ owner_doctor,GET /v1/insurance/patients/{patientId}/policies,insurance:view,allo
 owner_doctor,GET /v1/insurance/payers,insurance:view,allow
 owner_doctor,GET /v1/insurance/visits/{visitId}/coverage,insurance:view,allow
 owner_doctor,GET /v1/integrations/whatsapp,setup:view,allow
+owner_doctor,GET /v1/lab/critical-alerts,lab:view,allow
+owner_doctor,GET /v1/lab/critical-alerts/metrics,lab:view,allow
 owner_doctor,GET /v1/lab/order-favourites,lab:order,allow
 owner_doctor,GET /v1/lab/orders,lab:order,allow
 owner_doctor,GET /v1/lab/orders/{id}/sheet,lab:order,allow
@@ -868,8 +882,10 @@ owner_doctor,GET /v1/platform/territories,territories:view,deny-401
 owner_doctor,GET /v1/platform/territories/fleet,territories:view,deny-401
 owner_doctor,GET /v1/platform/training/completions,audit_compliance:view,deny-401
 owner_doctor,GET /v1/platform/white-glove,onboarding:view,deny-401
+owner_doctor,GET /v1/privacy/legal-holds,compliance:view,allow
 owner_doctor,GET /v1/privacy/requests,compliance:view,allow
 owner_doctor,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,allow
+owner_doctor,GET /v1/privacy/retention,compliance:view,allow
 owner_doctor,GET /v1/queue,queue:view,allow
 owner_doctor,GET /v1/queue/board,queue:view,allow
 owner_doctor,GET /v1/queue/eta,queue:view,allow
@@ -941,10 +957,12 @@ owner_doctor,GET /v1/setup/trial,setup:view,allow
 owner_doctor,GET /v1/setup/whatsapp-templates,setup:view,allow
 owner_doctor,GET /v1/setup/white-glove,setup:view,allow
 owner_doctor,GET /v1/specialty/dental/la-lots,specialty_dental:edit,allow
+owner_doctor,GET /v1/specialty/dental/lab-work,specialty_dental:view,allow
 owner_doctor,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,allow
 owner_doctor,GET /v1/specialty/dental/patients/{patientId}/chart,specialty_dental:view,allow
 owner_doctor,GET /v1/specialty/dental/patients/{patientId}/chart/entries/{id}/history,specialty_dental:view,allow
 owner_doctor,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:view,allow
+owner_doctor,GET /v1/specialty/dental/plans,specialty_dental:view,allow
 owner_doctor,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 owner_doctor,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 owner_doctor,GET /v1/specialty/profiles,staff:view,allow
@@ -994,6 +1012,7 @@ owner_doctor,PATCH /v1/setup/profile,setup:edit,allow
 owner_doctor,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,allow
 owner_doctor,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,allow
 owner_doctor,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,allow
+owner_doctor,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,allow
 owner_doctor,PATCH /v1/staff/{id},staff:edit,allow
 owner_doctor,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 owner_doctor,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -1084,6 +1103,8 @@ owner_doctor,POST /v1/insurance/payers/{payerId}/plans,insurance:edit,allow
 owner_doctor,POST /v1/integrations/whatsapp/embedded-signup,setup:edit,allow
 owner_doctor,POST /v1/lab/catalogue/imports,lab:catalogue,allow
 owner_doctor,POST /v1/lab/catalogue/price-imports,lab:catalogue,allow
+owner_doctor,POST /v1/lab/critical-alerts/{id}/acknowledge,lab:order|lab:validate,allow
+owner_doctor,POST /v1/lab/critical-alerts/{id}/calls,lab:validate,allow
 owner_doctor,POST /v1/lab/orders,lab:order,allow
 owner_doctor,POST /v1/lab/orders/{id}/cancel,lab:order,allow
 owner_doctor,POST /v1/lab/orders/{id}/collections,lab:collect,allow
@@ -1173,6 +1194,8 @@ owner_doctor,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:
 owner_doctor,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 owner_doctor,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 owner_doctor,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
+owner_doctor,POST /v1/privacy/legal-holds,compliance:approve,allow
+owner_doctor,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,allow
 owner_doctor,POST /v1/privacy/requests,patients:edit,allow
 owner_doctor,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,allow
 owner_doctor,POST /v1/queue/check-in,queue:create,allow
@@ -1217,6 +1240,7 @@ owner_doctor,POST /v1/setup/white-glove,setup:edit,allow
 owner_doctor,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,allow
 owner_doctor,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,allow
 owner_doctor,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,allow
+owner_doctor,POST /v1/specialty/dental/plans,specialty_dental:edit,allow
 owner_doctor,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 owner_doctor,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 owner_doctor,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
@@ -1385,6 +1409,8 @@ doctor,GET /v1/insurance/patients/{patientId}/policies,insurance:view,deny-403
 doctor,GET /v1/insurance/payers,insurance:view,deny-403
 doctor,GET /v1/insurance/visits/{visitId}/coverage,insurance:view,deny-403
 doctor,GET /v1/integrations/whatsapp,setup:view,deny-403
+doctor,GET /v1/lab/critical-alerts,lab:view,allow
+doctor,GET /v1/lab/critical-alerts/metrics,lab:view,allow
 doctor,GET /v1/lab/order-favourites,lab:order,allow
 doctor,GET /v1/lab/orders,lab:order,allow
 doctor,GET /v1/lab/orders/{id}/sheet,lab:order,allow
@@ -1503,8 +1529,10 @@ doctor,GET /v1/platform/territories,territories:view,deny-401
 doctor,GET /v1/platform/territories/fleet,territories:view,deny-401
 doctor,GET /v1/platform/training/completions,audit_compliance:view,deny-401
 doctor,GET /v1/platform/white-glove,onboarding:view,deny-401
+doctor,GET /v1/privacy/legal-holds,compliance:view,deny-403
 doctor,GET /v1/privacy/requests,compliance:view,deny-403
 doctor,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,deny-403
+doctor,GET /v1/privacy/retention,compliance:view,deny-403
 doctor,GET /v1/queue,queue:view,allow
 doctor,GET /v1/queue/board,queue:view,allow
 doctor,GET /v1/queue/eta,queue:view,allow
@@ -1576,10 +1604,12 @@ doctor,GET /v1/setup/trial,setup:view,deny-403
 doctor,GET /v1/setup/whatsapp-templates,setup:view,deny-403
 doctor,GET /v1/setup/white-glove,setup:view,deny-403
 doctor,GET /v1/specialty/dental/la-lots,specialty_dental:edit,allow
+doctor,GET /v1/specialty/dental/lab-work,specialty_dental:view,allow
 doctor,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,allow
 doctor,GET /v1/specialty/dental/patients/{patientId}/chart,specialty_dental:view,allow
 doctor,GET /v1/specialty/dental/patients/{patientId}/chart/entries/{id}/history,specialty_dental:view,allow
 doctor,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:view,allow
+doctor,GET /v1/specialty/dental/plans,specialty_dental:view,allow
 doctor,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 doctor,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 doctor,GET /v1/specialty/profiles,staff:view,deny-403
@@ -1629,6 +1659,7 @@ doctor,PATCH /v1/setup/profile,setup:edit,deny-403
 doctor,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-403
 doctor,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,allow
 doctor,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,allow
+doctor,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,allow
 doctor,PATCH /v1/staff/{id},staff:edit,deny-403
 doctor,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 doctor,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -1719,6 +1750,8 @@ doctor,POST /v1/insurance/payers/{payerId}/plans,insurance:edit,deny-403
 doctor,POST /v1/integrations/whatsapp/embedded-signup,setup:edit,deny-403
 doctor,POST /v1/lab/catalogue/imports,lab:catalogue,deny-403
 doctor,POST /v1/lab/catalogue/price-imports,lab:catalogue,deny-403
+doctor,POST /v1/lab/critical-alerts/{id}/acknowledge,lab:order|lab:validate,allow
+doctor,POST /v1/lab/critical-alerts/{id}/calls,lab:validate,deny-403
 doctor,POST /v1/lab/orders,lab:order,allow
 doctor,POST /v1/lab/orders/{id}/cancel,lab:order,allow
 doctor,POST /v1/lab/orders/{id}/collections,lab:collect,deny-403
@@ -1808,6 +1841,8 @@ doctor,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:view,d
 doctor,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 doctor,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 doctor,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
+doctor,POST /v1/privacy/legal-holds,compliance:approve,deny-403
+doctor,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,deny-403
 doctor,POST /v1/privacy/requests,patients:edit,allow
 doctor,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,deny-403
 doctor,POST /v1/queue/check-in,queue:create,deny-403
@@ -1852,6 +1887,7 @@ doctor,POST /v1/setup/white-glove,setup:edit,deny-403
 doctor,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,allow
 doctor,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,allow
 doctor,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,allow
+doctor,POST /v1/specialty/dental/plans,specialty_dental:edit,allow
 doctor,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 doctor,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 doctor,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
@@ -2020,6 +2056,8 @@ nurse,GET /v1/insurance/patients/{patientId}/policies,insurance:view,deny-403
 nurse,GET /v1/insurance/payers,insurance:view,deny-403
 nurse,GET /v1/insurance/visits/{visitId}/coverage,insurance:view,deny-403
 nurse,GET /v1/integrations/whatsapp,setup:view,deny-403
+nurse,GET /v1/lab/critical-alerts,lab:view,deny-403
+nurse,GET /v1/lab/critical-alerts/metrics,lab:view,deny-403
 nurse,GET /v1/lab/order-favourites,lab:order,deny-403
 nurse,GET /v1/lab/orders,lab:order,deny-403
 nurse,GET /v1/lab/orders/{id}/sheet,lab:order,deny-403
@@ -2138,8 +2176,10 @@ nurse,GET /v1/platform/territories,territories:view,deny-401
 nurse,GET /v1/platform/territories/fleet,territories:view,deny-401
 nurse,GET /v1/platform/training/completions,audit_compliance:view,deny-401
 nurse,GET /v1/platform/white-glove,onboarding:view,deny-401
+nurse,GET /v1/privacy/legal-holds,compliance:view,deny-403
 nurse,GET /v1/privacy/requests,compliance:view,deny-403
 nurse,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,deny-403
+nurse,GET /v1/privacy/retention,compliance:view,deny-403
 nurse,GET /v1/queue,queue:view,allow
 nurse,GET /v1/queue/board,queue:view,allow
 nurse,GET /v1/queue/eta,queue:view,allow
@@ -2211,10 +2251,12 @@ nurse,GET /v1/setup/trial,setup:view,deny-403
 nurse,GET /v1/setup/whatsapp-templates,setup:view,deny-403
 nurse,GET /v1/setup/white-glove,setup:view,deny-403
 nurse,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-403
+nurse,GET /v1/specialty/dental/lab-work,specialty_dental:view,allow
 nurse,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,allow
 nurse,GET /v1/specialty/dental/patients/{patientId}/chart,specialty_dental:view,allow
 nurse,GET /v1/specialty/dental/patients/{patientId}/chart/entries/{id}/history,specialty_dental:view,allow
 nurse,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:view,allow
+nurse,GET /v1/specialty/dental/plans,specialty_dental:view,allow
 nurse,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 nurse,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 nurse,GET /v1/specialty/profiles,staff:view,deny-403
@@ -2264,6 +2306,7 @@ nurse,PATCH /v1/setup/profile,setup:edit,deny-403
 nurse,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-403
 nurse,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-403
 nurse,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-403
+nurse,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-403
 nurse,PATCH /v1/staff/{id},staff:edit,deny-403
 nurse,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 nurse,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -2354,6 +2397,8 @@ nurse,POST /v1/insurance/payers/{payerId}/plans,insurance:edit,deny-403
 nurse,POST /v1/integrations/whatsapp/embedded-signup,setup:edit,deny-403
 nurse,POST /v1/lab/catalogue/imports,lab:catalogue,deny-403
 nurse,POST /v1/lab/catalogue/price-imports,lab:catalogue,deny-403
+nurse,POST /v1/lab/critical-alerts/{id}/acknowledge,lab:order|lab:validate,deny-403
+nurse,POST /v1/lab/critical-alerts/{id}/calls,lab:validate,deny-403
 nurse,POST /v1/lab/orders,lab:order,deny-403
 nurse,POST /v1/lab/orders/{id}/cancel,lab:order,deny-403
 nurse,POST /v1/lab/orders/{id}/collections,lab:collect,deny-403
@@ -2443,6 +2488,8 @@ nurse,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:view,de
 nurse,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 nurse,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 nurse,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
+nurse,POST /v1/privacy/legal-holds,compliance:approve,deny-403
+nurse,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,deny-403
 nurse,POST /v1/privacy/requests,patients:edit,allow
 nurse,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,deny-403
 nurse,POST /v1/queue/check-in,queue:create,deny-403
@@ -2487,6 +2534,7 @@ nurse,POST /v1/setup/white-glove,setup:edit,deny-403
 nurse,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-403
 nurse,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-403
 nurse,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-403
+nurse,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-403
 nurse,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 nurse,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 nurse,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
@@ -2655,6 +2703,8 @@ receptionist,GET /v1/insurance/patients/{patientId}/policies,insurance:view,allo
 receptionist,GET /v1/insurance/payers,insurance:view,allow
 receptionist,GET /v1/insurance/visits/{visitId}/coverage,insurance:view,allow
 receptionist,GET /v1/integrations/whatsapp,setup:view,deny-403
+receptionist,GET /v1/lab/critical-alerts,lab:view,deny-403
+receptionist,GET /v1/lab/critical-alerts/metrics,lab:view,deny-403
 receptionist,GET /v1/lab/order-favourites,lab:order,deny-403
 receptionist,GET /v1/lab/orders,lab:order,deny-403
 receptionist,GET /v1/lab/orders/{id}/sheet,lab:order,deny-403
@@ -2773,8 +2823,10 @@ receptionist,GET /v1/platform/territories,territories:view,deny-401
 receptionist,GET /v1/platform/territories/fleet,territories:view,deny-401
 receptionist,GET /v1/platform/training/completions,audit_compliance:view,deny-401
 receptionist,GET /v1/platform/white-glove,onboarding:view,deny-401
+receptionist,GET /v1/privacy/legal-holds,compliance:view,deny-403
 receptionist,GET /v1/privacy/requests,compliance:view,deny-403
 receptionist,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,deny-403
+receptionist,GET /v1/privacy/retention,compliance:view,deny-403
 receptionist,GET /v1/queue,queue:view,allow
 receptionist,GET /v1/queue/board,queue:view,allow
 receptionist,GET /v1/queue/eta,queue:view,allow
@@ -2846,10 +2898,12 @@ receptionist,GET /v1/setup/trial,setup:view,deny-403
 receptionist,GET /v1/setup/whatsapp-templates,setup:view,deny-403
 receptionist,GET /v1/setup/white-glove,setup:view,deny-403
 receptionist,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-403
+receptionist,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-403
 receptionist,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-403
 receptionist,GET /v1/specialty/dental/patients/{patientId}/chart,specialty_dental:view,deny-403
 receptionist,GET /v1/specialty/dental/patients/{patientId}/chart/entries/{id}/history,specialty_dental:view,deny-403
 receptionist,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:view,deny-403
+receptionist,GET /v1/specialty/dental/plans,specialty_dental:view,deny-403
 receptionist,GET /v1/specialty/dental/settings,specialty_dental:view,deny-403
 receptionist,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 receptionist,GET /v1/specialty/profiles,staff:view,deny-403
@@ -2899,6 +2953,7 @@ receptionist,PATCH /v1/setup/profile,setup:edit,deny-403
 receptionist,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-403
 receptionist,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-403
 receptionist,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-403
+receptionist,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-403
 receptionist,PATCH /v1/staff/{id},staff:edit,deny-403
 receptionist,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 receptionist,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -2989,6 +3044,8 @@ receptionist,POST /v1/insurance/payers/{payerId}/plans,insurance:edit,allow
 receptionist,POST /v1/integrations/whatsapp/embedded-signup,setup:edit,deny-403
 receptionist,POST /v1/lab/catalogue/imports,lab:catalogue,deny-403
 receptionist,POST /v1/lab/catalogue/price-imports,lab:catalogue,deny-403
+receptionist,POST /v1/lab/critical-alerts/{id}/acknowledge,lab:order|lab:validate,deny-403
+receptionist,POST /v1/lab/critical-alerts/{id}/calls,lab:validate,deny-403
 receptionist,POST /v1/lab/orders,lab:order,deny-403
 receptionist,POST /v1/lab/orders/{id}/cancel,lab:order,deny-403
 receptionist,POST /v1/lab/orders/{id}/collections,lab:collect,deny-403
@@ -3078,6 +3135,8 @@ receptionist,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:
 receptionist,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 receptionist,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 receptionist,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
+receptionist,POST /v1/privacy/legal-holds,compliance:approve,deny-403
+receptionist,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,deny-403
 receptionist,POST /v1/privacy/requests,patients:edit,allow
 receptionist,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,deny-403
 receptionist,POST /v1/queue/check-in,queue:create,allow
@@ -3122,6 +3181,7 @@ receptionist,POST /v1/setup/white-glove,setup:edit,deny-403
 receptionist,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-403
 receptionist,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-403
 receptionist,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-403
+receptionist,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-403
 receptionist,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 receptionist,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 receptionist,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
@@ -3290,6 +3350,8 @@ frontdesk_vitals,GET /v1/insurance/patients/{patientId}/policies,insurance:view,
 frontdesk_vitals,GET /v1/insurance/payers,insurance:view,allow
 frontdesk_vitals,GET /v1/insurance/visits/{visitId}/coverage,insurance:view,allow
 frontdesk_vitals,GET /v1/integrations/whatsapp,setup:view,deny-403
+frontdesk_vitals,GET /v1/lab/critical-alerts,lab:view,deny-403
+frontdesk_vitals,GET /v1/lab/critical-alerts/metrics,lab:view,deny-403
 frontdesk_vitals,GET /v1/lab/order-favourites,lab:order,deny-403
 frontdesk_vitals,GET /v1/lab/orders,lab:order,deny-403
 frontdesk_vitals,GET /v1/lab/orders/{id}/sheet,lab:order,deny-403
@@ -3408,8 +3470,10 @@ frontdesk_vitals,GET /v1/platform/territories,territories:view,deny-401
 frontdesk_vitals,GET /v1/platform/territories/fleet,territories:view,deny-401
 frontdesk_vitals,GET /v1/platform/training/completions,audit_compliance:view,deny-401
 frontdesk_vitals,GET /v1/platform/white-glove,onboarding:view,deny-401
+frontdesk_vitals,GET /v1/privacy/legal-holds,compliance:view,deny-403
 frontdesk_vitals,GET /v1/privacy/requests,compliance:view,deny-403
 frontdesk_vitals,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,deny-403
+frontdesk_vitals,GET /v1/privacy/retention,compliance:view,deny-403
 frontdesk_vitals,GET /v1/queue,queue:view,allow
 frontdesk_vitals,GET /v1/queue/board,queue:view,allow
 frontdesk_vitals,GET /v1/queue/eta,queue:view,allow
@@ -3481,10 +3545,12 @@ frontdesk_vitals,GET /v1/setup/trial,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/whatsapp-templates,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/white-glove,setup:view,deny-403
 frontdesk_vitals,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-403
+frontdesk_vitals,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-403
 frontdesk_vitals,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-403
 frontdesk_vitals,GET /v1/specialty/dental/patients/{patientId}/chart,specialty_dental:view,deny-403
 frontdesk_vitals,GET /v1/specialty/dental/patients/{patientId}/chart/entries/{id}/history,specialty_dental:view,deny-403
 frontdesk_vitals,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:view,deny-403
+frontdesk_vitals,GET /v1/specialty/dental/plans,specialty_dental:view,deny-403
 frontdesk_vitals,GET /v1/specialty/dental/settings,specialty_dental:view,deny-403
 frontdesk_vitals,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 frontdesk_vitals,GET /v1/specialty/profiles,staff:view,deny-403
@@ -3534,6 +3600,7 @@ frontdesk_vitals,PATCH /v1/setup/profile,setup:edit,deny-403
 frontdesk_vitals,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-403
 frontdesk_vitals,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-403
 frontdesk_vitals,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-403
+frontdesk_vitals,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-403
 frontdesk_vitals,PATCH /v1/staff/{id},staff:edit,deny-403
 frontdesk_vitals,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 frontdesk_vitals,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -3624,6 +3691,8 @@ frontdesk_vitals,POST /v1/insurance/payers/{payerId}/plans,insurance:edit,allow
 frontdesk_vitals,POST /v1/integrations/whatsapp/embedded-signup,setup:edit,deny-403
 frontdesk_vitals,POST /v1/lab/catalogue/imports,lab:catalogue,deny-403
 frontdesk_vitals,POST /v1/lab/catalogue/price-imports,lab:catalogue,deny-403
+frontdesk_vitals,POST /v1/lab/critical-alerts/{id}/acknowledge,lab:order|lab:validate,deny-403
+frontdesk_vitals,POST /v1/lab/critical-alerts/{id}/calls,lab:validate,deny-403
 frontdesk_vitals,POST /v1/lab/orders,lab:order,deny-403
 frontdesk_vitals,POST /v1/lab/orders/{id}/cancel,lab:order,deny-403
 frontdesk_vitals,POST /v1/lab/orders/{id}/collections,lab:collect,deny-403
@@ -3713,6 +3782,8 @@ frontdesk_vitals,POST /v1/platform/support/tickets/{id}/transitions,support_tick
 frontdesk_vitals,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 frontdesk_vitals,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 frontdesk_vitals,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
+frontdesk_vitals,POST /v1/privacy/legal-holds,compliance:approve,deny-403
+frontdesk_vitals,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,deny-403
 frontdesk_vitals,POST /v1/privacy/requests,patients:edit,allow
 frontdesk_vitals,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,deny-403
 frontdesk_vitals,POST /v1/queue/check-in,queue:create,allow
@@ -3757,6 +3828,7 @@ frontdesk_vitals,POST /v1/setup/white-glove,setup:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-403
+frontdesk_vitals,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
@@ -3925,6 +3997,8 @@ lab_technician,GET /v1/insurance/patients/{patientId}/policies,insurance:view,de
 lab_technician,GET /v1/insurance/payers,insurance:view,deny-403
 lab_technician,GET /v1/insurance/visits/{visitId}/coverage,insurance:view,deny-403
 lab_technician,GET /v1/integrations/whatsapp,setup:view,deny-403
+lab_technician,GET /v1/lab/critical-alerts,lab:view,allow
+lab_technician,GET /v1/lab/critical-alerts/metrics,lab:view,allow
 lab_technician,GET /v1/lab/order-favourites,lab:order,deny-403
 lab_technician,GET /v1/lab/orders,lab:order,deny-403
 lab_technician,GET /v1/lab/orders/{id}/sheet,lab:order,deny-403
@@ -4043,8 +4117,10 @@ lab_technician,GET /v1/platform/territories,territories:view,deny-401
 lab_technician,GET /v1/platform/territories/fleet,territories:view,deny-401
 lab_technician,GET /v1/platform/training/completions,audit_compliance:view,deny-401
 lab_technician,GET /v1/platform/white-glove,onboarding:view,deny-401
+lab_technician,GET /v1/privacy/legal-holds,compliance:view,deny-403
 lab_technician,GET /v1/privacy/requests,compliance:view,deny-403
 lab_technician,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,deny-403
+lab_technician,GET /v1/privacy/retention,compliance:view,deny-403
 lab_technician,GET /v1/queue,queue:view,deny-403
 lab_technician,GET /v1/queue/board,queue:view,deny-403
 lab_technician,GET /v1/queue/eta,queue:view,deny-403
@@ -4116,10 +4192,12 @@ lab_technician,GET /v1/setup/trial,setup:view,deny-403
 lab_technician,GET /v1/setup/whatsapp-templates,setup:view,deny-403
 lab_technician,GET /v1/setup/white-glove,setup:view,deny-403
 lab_technician,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-403
+lab_technician,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-403
 lab_technician,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-403
 lab_technician,GET /v1/specialty/dental/patients/{patientId}/chart,specialty_dental:view,deny-403
 lab_technician,GET /v1/specialty/dental/patients/{patientId}/chart/entries/{id}/history,specialty_dental:view,deny-403
 lab_technician,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:view,deny-403
+lab_technician,GET /v1/specialty/dental/plans,specialty_dental:view,deny-403
 lab_technician,GET /v1/specialty/dental/settings,specialty_dental:view,deny-403
 lab_technician,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 lab_technician,GET /v1/specialty/profiles,staff:view,deny-403
@@ -4169,6 +4247,7 @@ lab_technician,PATCH /v1/setup/profile,setup:edit,deny-403
 lab_technician,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-403
 lab_technician,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-403
 lab_technician,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-403
+lab_technician,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-403
 lab_technician,PATCH /v1/staff/{id},staff:edit,deny-403
 lab_technician,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 lab_technician,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -4259,6 +4338,8 @@ lab_technician,POST /v1/insurance/payers/{payerId}/plans,insurance:edit,deny-403
 lab_technician,POST /v1/integrations/whatsapp/embedded-signup,setup:edit,deny-403
 lab_technician,POST /v1/lab/catalogue/imports,lab:catalogue,deny-403
 lab_technician,POST /v1/lab/catalogue/price-imports,lab:catalogue,deny-403
+lab_technician,POST /v1/lab/critical-alerts/{id}/acknowledge,lab:order|lab:validate,deny-403
+lab_technician,POST /v1/lab/critical-alerts/{id}/calls,lab:validate,deny-403
 lab_technician,POST /v1/lab/orders,lab:order,deny-403
 lab_technician,POST /v1/lab/orders/{id}/cancel,lab:order,deny-403
 lab_technician,POST /v1/lab/orders/{id}/collections,lab:collect,allow
@@ -4348,6 +4429,8 @@ lab_technician,POST /v1/platform/support/tickets/{id}/transitions,support_ticket
 lab_technician,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 lab_technician,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 lab_technician,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
+lab_technician,POST /v1/privacy/legal-holds,compliance:approve,deny-403
+lab_technician,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,deny-403
 lab_technician,POST /v1/privacy/requests,patients:edit,deny-403
 lab_technician,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,deny-403
 lab_technician,POST /v1/queue/check-in,queue:create,deny-403
@@ -4392,6 +4475,7 @@ lab_technician,POST /v1/setup/white-glove,setup:edit,deny-403
 lab_technician,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-403
 lab_technician,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-403
 lab_technician,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-403
+lab_technician,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-403
 lab_technician,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 lab_technician,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 lab_technician,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
