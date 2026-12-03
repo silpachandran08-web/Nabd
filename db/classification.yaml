@@ -3672,6 +3672,7 @@ schemas:
       exchange_approver_fallback: operational
       approval_sla_minutes: operational
       policy_version: operational
+      step_up_ids: operational
       updated_by: operational
       updated_at: operational
     department_visibility_overrides:
