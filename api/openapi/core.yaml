@@ -12191,6 +12191,255 @@ paths:
       tags:
       - lab
       x-required-permission: lab:register
+  /v1/lab/reports/inbox:
+    get:
+      operationId: LabReportController_inbox
+      parameters:
+      - in: query
+        name: unread
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Inbox"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:view
+  /v1/lab/reports/settings:
+    get:
+      operationId: LabReportController_settings
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Settings"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:catalogue
+    put:
+      operationId: LabReportController_settings_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Settings"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:catalogue
+  /v1/lab/reports/withheld:
+    get:
+      operationId: LabReportController_withheld
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Item"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:release
+  /v1/lab/reports/{id}/ack:
+    post:
+      operationId: LabReportController_ack
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:view
+  /v1/lab/reports/{id}/pdf:
+    get:
+      operationId: LabReportController_pdf
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:view
+  /v1/lab/reports/{id}/release:
+    post:
+      operationId: LabReportController_release
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Released"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:order | lab:release
   /v1/lab/results/{id}:
     get:
       operationId: LabResultController_detail
@@ -12753,6 +13002,50 @@ paths:
       tags:
       - lab
       x-required-permission: lab:validate
+  /v1/lab/tests/{id}/release-policy:
+    put:
+      operationId: LabReportController_policy
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolicyRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PolicyRequest"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:catalogue
   /v1/lab/tests/{id}/result-rules:
     put:
       operationId: LabResultController_rules
@@ -36136,6 +36429,16 @@ components:
         uploadId:
           type: string
           format: uuid
+    Inbox:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        unread:
+          type: integer
+          format: int32
     InstanceEventResponse:
       type: object
       properties:
@@ -42361,43 +42664,10 @@ components:
     PolicyRequest:
       type: object
       properties:
-        cardDocumentIds:
-          type: array
-          items:
-            type: string
-            format: uuid
-          maxItems: 4
-          minItems: 0
-        memberId:
-          type: string
-          maxLength: 64
-          minLength: 0
-        payerId:
-          type: string
-          format: uuid
-        planId:
-          type: string
-          format: uuid
-        policyNumber:
-          type: string
-          maxLength: 64
-          minLength: 0
-        relationship:
-          type: string
-          pattern: self|spouse|child|parent|other
-        validFrom:
-          type: string
-          format: date
-        validTo:
-          type: string
-          format: date
-      required:
-      - memberId
-      - payerId
-      - policyNumber
-      - relationship
-      - validFrom
-      - validTo
+        autoRelease:
+          type: boolean
+        sensitive:
+          type: boolean
     PolicyResponse:
       type: object
       properties:
@@ -44182,6 +44452,15 @@ components:
           minLength: 1
       required:
       - reason
+    Released:
+      type: object
+      properties:
+        error:
+          type: string
+        notice:
+          type: string
+        status:
+          type: string
     RepeatLastRequest:
       type: object
       properties:
@@ -45294,6 +45573,14 @@ components:
         siblingBranches:
           type: integer
           format: int32
+    SettingsRequest:
+      type: object
+      properties:
+        autoReleaseHours:
+          type: integer
+          format: int32
+          maximum: 168
+          minimum: 1
     SetupChecklistItemResponse:
       type: object
       properties:
