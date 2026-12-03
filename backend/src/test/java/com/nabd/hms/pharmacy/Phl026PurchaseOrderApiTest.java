@@ -294,6 +294,7 @@ class Phl026PurchaseOrderApiTest extends ApiTestBase {
     }
 
     private ResponseEntity<Map> grn(Clinic c, UUID supplier, UUID po, UUID item, int qty, String bill) {
+        mode(c, "hybrid"); // the supplier-bill receipt (PHL-007) posts stock in hybrid mode only
         Map<String, Object> body = new java.util.HashMap<>();
         body.put("supplierId", supplier);
         body.put("supplierName", "Grn Pharma");
@@ -302,6 +303,13 @@ class Phl026PurchaseOrderApiTest extends ApiTestBase {
         body.put("purchaseOrderId", po);
         body.put("lines", List.of(Map.of("itemId", item, "batchNo", bill, "expiryDate", clock.today(c.t()).plusDays(400).toString(),
                 "mrp", 60, "rate", 20, "qty", qty)));
-        return exchange("/v1/pharmacy/receipts", HttpMethod.POST, authedJsonBody(c.maker(), body), Map.class);
+        ResponseEntity<Map> r = exchange("/v1/pharmacy/receipts", HttpMethod.POST, authedJsonBody(c.maker(), body), Map.class);
+        mode(c, "in_house"); // reorder suggestions are an in-house screen
+        return r;
+    }
+
+    private void mode(Clinic c, String mode) {
+        assertThat(exchange("/v1/pharmacy/settings", HttpMethod.PATCH, authedJsonBody(c.maker(), Map.of("mode", mode, "reason", "PHL-026")), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 }
