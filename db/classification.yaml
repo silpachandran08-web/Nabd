@@ -2069,6 +2069,45 @@ schemas:
       active: operational
       created_at: operational
       updated_at: operational
+      phone: pii
+      email: pii
+    report_schedules:
+      id: operational
+      tenant_id: operational
+      report_id: operational
+      filters: operational
+      frequency: operational
+      local_time: operational
+      dow: operational
+      dom: operational
+      recipients: pii
+      next_run_at: operational
+      last_run_at: operational
+      created_by: operational
+      created_at: operational
+    report_deliveries:
+      id: operational
+      tenant_id: operational
+      schedule_id: operational
+      run_at: operational
+      channel: operational
+      recipient_staff_id: operational
+      recipient_email: pii
+      format: operational
+      object_key: operational
+      token_hash: operational
+      expires_at: operational
+      max_downloads: operational
+      downloads: operational
+      otp_hash: operational
+      otp_expires_at: operational
+      otp_attempts: operational
+      otp_challenge_id: operational
+      status: operational
+      attempts: operational
+      next_attempt_at: operational
+      alerted_at: operational
+      created_at: operational
     purchase_orders:
       id: operational
       tenant_id: operational
