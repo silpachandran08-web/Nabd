@@ -181,8 +181,10 @@ public class PurchaseService {
     }
 
     /** "26-27" for a year that starts in April (India), the calendar year elsewhere: the clinic's region and its own date, not UTC. */
+    private static final String REGION_IN = "IN";
+
     static String finYear(LocalDate day, String region) {
-        boolean april = "IN".equals(region);
+        boolean april = REGION_IN.equals(region);
         int y = april && day.getMonthValue() < 4 ? day.getYear() - 1 : day.getYear();
         return april ? String.format("%02d-%02d", y % 100, (y + 1) % 100) : String.valueOf(y);
     }

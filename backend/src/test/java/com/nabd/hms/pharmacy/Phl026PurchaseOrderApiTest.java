@@ -222,7 +222,7 @@ class Phl026PurchaseOrderApiTest extends ApiTestBase {
 
         Map none = one(create(c, supplier(c, "Silent Pharma", null, null), it, 2, "100.00"));
         ResponseEntity<Map> r = act(c.maker(), none.get("id"), "send");
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(r.getStatusCode().value()).isEqualTo(422);
         assertThat(type(r)).endsWith("/supplier-no-contact");
         assertThat(get(c, none.get("id"))).containsEntry("status", "draft");
 
@@ -245,7 +245,7 @@ class Phl026PurchaseOrderApiTest extends ApiTestBase {
         assertThat(act(c.maker(), id, "send").getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(onOrder(c, it)).isEqualTo(10);
 
-        assertThat(grn(c, UUID.randomUUID(), id, it, 3, "B-WRONG-SUP").getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(grn(c, UUID.randomUUID(), id, it, 3, "B-WRONG-SUP").getStatusCode().value()).isEqualTo(422);
         assertThat(grn(c, sup, id, it, 4, "B-1").getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(get(c, id)).containsEntry("status", "partially_received");
         assertThat(onOrder(c, it)).isEqualTo(6);
