@@ -111,6 +111,12 @@ public enum DomainEventType {
     LAB_RESULT_AMENDED("lab.result.amended.v1", "core/lab"),
     /** PHL-049: a lab report became available to the patient (auto-release, the doctor's or lab's release, the N-hour timer, or an amended version). Ids, version and how, no values. */
     LAB_REPORT_RELEASED("lab.report.released.v1", "core/lab"),
+    /** PHL-050: a validated critical value opened an alert for the ordering doctor (the alert clock starts). Ids only, no value. */
+    LAB_CRITICAL_VALUE_RAISED("lab.critical_value.raised.v1", "core/lab"),
+    /** PHL-050: the escalation chain finished a step (1 in-app, 2 WhatsApp/SMS, 3 duty doctor or owner, 4 lab manager must phone). Ids and the step only. */
+    LAB_CRITICAL_VALUE_ESCALATED("lab.critical_value.escalated.v1", "core/lab"),
+    /** PHL-050: a doctor acknowledged a critical value with an action; escalation stopped. Ids and the minutes to acknowledge only. */
+    LAB_CRITICAL_VALUE_ACKNOWLEDGED("lab.critical_value.acknowledged.v1", "core/lab"),
     /** PHL-044: an order's status changed in the worklist (ordered -> collected -> ...). Ids only, no PHI. */
     LAB_ORDER_STATUS_CHANGED("lab.order.status_changed.v1", "core/lab"),
     /** ADM-042: an alert of the owner's live operations board became active (doctor late, pharmacy wait, booking requests waiting). A code and a severity only. */

@@ -54,10 +54,11 @@ public class LabValidationService {
     private final AuditService audit;
     private final EventPublisher events;
     private final LabReportService reports;
+    private final LabCriticalService criticals;
 
     LabValidationService(LabValidationRepository repo, LabResultRepository results, LabResultService resultService, LabCollectionRepository samples,
                          LabOrderRepository orders, LabQcGate qc, SecondSignOff signOff, TenantContext tenantContext, ActorDirectory actors,
-                         AuditService audit, EventPublisher events, LabReportService reports) {
+                         AuditService audit, EventPublisher events, LabReportService reports, LabCriticalService criticals) {
         this.repo = repo;
         this.results = results;
         this.resultService = resultService;
@@ -70,6 +71,7 @@ public class LabValidationService {
         this.audit = audit;
         this.events = events;
         this.reports = reports;
+        this.criticals = criticals;
     }
 
     @Transactional(readOnly = true)
@@ -131,6 +133,7 @@ public class LabValidationService {
         record(tenantId, staffId, ip, "lab.results_validated", "lab_sample", sampleId, Map.of(), after);
         events.publish(tenantId, DomainEventType.LAB_RESULT_VALIDATED, sampleId, Map.of("orderId", sample.orderId().toString(),
                 "sampleId", sampleId.toString(), "resultIds", resultIds, "critical", critical));
+        chosen.stream().filter(p -> LabCriticalService.isCritical(p.flag())).forEach(p -> criticals.raise(staffId, ip, p.id(), p.orderId(), p.patientId()));
         if (orders.find(tenantId, sample.orderId(), false).map(o -> "released".equals(o.status())).orElse(false)) {
             reports.onOrderReleased(staffId, ip, sample.orderId());
         }
@@ -166,6 +169,7 @@ public class LabValidationService {
         // "resultVersion", not "version": the outbox trigger owns data.version (V1550)
         events.publish(tenantId, DomainEventType.LAB_RESULT_AMENDED, r.id(), Map.of("orderId", sample.orderId().toString(),
                 "resultId", r.id().toString(), "resultVersion", version));
+        if (LabCriticalService.isCritical(f.flag())) criticals.raise(staffId, ip, r.id(), sample.orderId(), r.patientId());
         reports.onOrderReleased(staffId, ip, sample.orderId());
         return new Amended(r.id(), version, f.flag());
     }

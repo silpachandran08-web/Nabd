@@ -57,6 +57,8 @@ public enum NotificationPurpose {
     DEPOSIT_REFUNDED("deposit_refunded", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** FIN-030: a priced treatment estimate to approve; 3 params: first name, estimate number, the OTP-protected PDF link (no treatment names, no amounts). */
     ESTIMATE_READY("estimate_ready", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-050: an urgent lab result needs the doctor's (or owner's) attention; staff recipient, 1 param: the link to the alert. NO value, NO patient, NO test name. The clinic's template is a Meta approval (external). */
+    LAB_CRITICAL_ATTENTION("lab_critical_attention", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     OTP("otp", ConsentClass.NONE, Priority.OTP, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PLT-012: owner alert (staff recipient, no patient consent). */
     EMERGENCY_ACCESS_USED("emergency_access_used", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),

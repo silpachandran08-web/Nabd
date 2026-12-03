@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import ClinicNav from "./ClinicNav";
 import EntitlementsBanner from "./EntitlementsBanner";
 import TenantStatusBanner from "./TenantStatusBanner";
+import CriticalBanner from "./CriticalBanner";
 import { useClinicTimeZoneBoot } from "./lib/useClinicTimeZone";
 import TopBar from "./TopBar";
 import RouteChrome from "./RouteChrome";
@@ -62,7 +63,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </Suspense>
       <div className="appShellContent">
         <TopBar collapsed={collapsed} onToggleCollapse={toggleCollapsed} />
-        <div className="appShellBody" id="app-body"><TenantStatusBanner /><EntitlementsBanner /><RouteGate>{children}</RouteGate></div>
+        <div className="appShellBody" id="app-body"><CriticalBanner /><TenantStatusBanner /><EntitlementsBanner /><RouteGate>{children}</RouteGate></div>
       </div>
     </div>
   );
