@@ -3602,6 +3602,22 @@ schemas:
       eta_display_mode: operational
       updated_by: operational
       updated_at: operational
+    branded_sites:
+      id: operational
+      tenant_id: operational
+      slug: operational
+      custom_domain: operational
+      domain_status: operational
+      logo_url: operational
+      theme: operational
+      intro_text: operational
+      doctors_shown: operational
+      languages: operational
+      allowed_embed_origins: operational
+      status: operational
+      published_at: operational
+      updated_by: operational
+      updated_at: operational
     facility_queue_settings:
       tenant_id: operational
       eta_display_mode: operational
