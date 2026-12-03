@@ -866,6 +866,32 @@ schemas:
       teeth: phi
       created_by: operational
       created_at: operational
+    dental_plan_stages:  # CLN-051: one stage of a dental treatment plan (dates, teeth, lab work)
+      id: operational
+      tenant_id: operational
+      plan_id: operational
+      seq: operational
+      name: phi
+      teeth: phi
+      planned_on: phi
+      actual_on: phi
+      status: phi
+      lab_partner: operational
+      lab_status: phi
+      due_back_on: phi
+      wire_change: phi
+      package_instance_item_id: operational
+      redeemed: operational
+    dental_plans:  # CLN-051: a staged dental treatment plan
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      kind: phi
+      status: phi
+      estimate_id: operational
+      package_instance_id: operational
+      created_by: operational
+      created_at: operational
     dental_preset_overrides:  # CLN-050: a dentist's own chair-side phrases (no patient data)
       tenant_id: operational
       staff_id: operational
