@@ -9,5 +9,5 @@ export function visibleChips(chips: EstimateChip[], billed: { estimateItemId?: s
 
 // shortcut: minor unit assumed 1/100; the server prices the line from the estimate anyway, upgrade if a 3-decimal currency shows this wrong.
 export function chipLine(c: EstimateChip, taxRatePercent: number) {
-  return { chargeCode: c.chargeCode, chargeName: c.description, category: "Service", quantity: c.quantity, unitPrice: c.unitPriceMinor / 100 / c.quantity, taxRatePercent, estimateItemId: c.estimateItemId };
+  return { chargeCode: c.chargeCode, chargeName: c.description, category: "Service", quantity: c.quantity, unitPrice: c.unitPriceMinor / 100, taxRatePercent, estimateItemId: c.estimateItemId };
 }

@@ -11,6 +11,6 @@ test("an item already on the bill is not offered again", () => {
 test("the line carries the estimate item and the per-unit estimate price", () => {
   const l = chipLine(chip("a"), 10);
   assert.equal(l.estimateItemId, "a");
-  assert.equal(l.unitPrice, 500);
+  assert.equal(l.unitPrice, 1000); // server already sends the per-unit price
   assert.equal(l.quantity, 2);
 });

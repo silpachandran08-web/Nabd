@@ -108,11 +108,18 @@ class EstimateRepository {
         jdbc.update("UPDATE estimates SET status = ?, approved_at = now(), updated_at = now() WHERE id = ?", status, id);
     }
 
+    /** An item is one logical charge across versions of a number (matched by charge code, shortcut: no explicit item lineage): a copy is not open when a newer
+     *  version approved the same code, or when another version's copy is already invoiced. */
+    private static final String ONCE_ACROSS_VERSIONS = " AND NOT EXISTS (SELECT 1 FROM estimate_items x JOIN estimates f ON f.id = x.estimate_id "
+            + "WHERE f.number = e.number AND f.id <> e.id AND x.charge_code = i.charge_code AND x.approved "
+            + "AND (f.version > e.version OR x.invoice_line_id IS NOT NULL)) ";
+
     /** Approved, not yet invoiced items of this patient's estimates (an edited estimate keeps its approved items usable). */
     List<CheckoutItem> openApprovedItems(UUID patientId) {
         return jdbc.query("SELECT i.id, e.number, i.charge_code, i.description, i.quantity, i.net_minor, e.currency FROM estimate_items i "
                         + "JOIN estimates e ON e.id = i.estimate_id WHERE e.patient_id = ? AND i.approved AND i.invoice_line_id IS NULL "
-                        + "AND e.status IN ('approved','partially_approved','superseded') ORDER BY e.number, i.position",
+                        + "AND e.status IN ('approved','partially_approved','superseded')"
+                        + ONCE_ACROSS_VERSIONS + " ORDER BY e.number, i.position",
                 (rs, n) -> new CheckoutItem(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5),
                         rs.getLong(6) / rs.getInt(5), rs.getString(7)), patientId);
     }
@@ -121,7 +128,8 @@ class EstimateRepository {
     Optional<CheckoutItem> openApprovedItem(UUID itemId, UUID patientId) {
         return jdbc.query("SELECT i.id, e.number, i.charge_code, i.description, i.quantity, i.net_minor, e.currency FROM estimate_items i "
                         + "JOIN estimates e ON e.id = i.estimate_id WHERE i.id = ? AND e.patient_id = ? AND i.approved AND i.invoice_line_id IS NULL "
-                        + "AND e.status IN ('approved','partially_approved','superseded')",
+                        + "AND e.status IN ('approved','partially_approved','superseded')"
+                        + ONCE_ACROSS_VERSIONS,
                 (rs, n) -> new CheckoutItem(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5),
                         rs.getLong(6) / rs.getInt(5), rs.getString(7)), itemId, patientId).stream().findFirst();
     }

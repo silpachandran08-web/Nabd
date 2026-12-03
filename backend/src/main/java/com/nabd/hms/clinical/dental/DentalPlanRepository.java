@@ -56,8 +56,9 @@ class DentalPlanRepository {
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, patientId, kind, estimateId, packageInstanceId, by).stream().findFirst();
     }
 
-    Optional<UUID> planIdByEstimate(UUID tenantId, UUID estimateId) {
-        return jdbc.query("SELECT id FROM dental_plans WHERE tenant_id = ? AND estimate_id = ?", (rs, i) -> rs.getObject(1, UUID.class), tenantId, estimateId)
+    /** Only this patient's plan: another patient's estimate must not hand back (or reveal) that plan. */
+    Optional<UUID> planIdByEstimate(UUID tenantId, UUID patientId, UUID estimateId) {
+        return jdbc.query("SELECT id FROM dental_plans WHERE tenant_id = ? AND patient_id = ? AND estimate_id = ?", (rs, i) -> rs.getObject(1, UUID.class), tenantId, patientId, estimateId)
                 .stream().findFirst();
     }
 
