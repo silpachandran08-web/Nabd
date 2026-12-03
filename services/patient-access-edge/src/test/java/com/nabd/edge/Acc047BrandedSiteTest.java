@@ -80,7 +80,7 @@ class Acc047BrandedSiteTest extends EdgeTestBase {
     }
 
     String lastCode() {
-        Matcher m = Pattern.compile("(\\d{6})").matcher(UP.sms.get(UP.sms.size() - 1));
+        Matcher m = Pattern.compile("code is (\\d{6})").matcher(UP.sms.get(UP.sms.size() - 1));
         assertTrue(m.find());
         return m.group(1);
     }
