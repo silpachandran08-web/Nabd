@@ -90,3 +90,9 @@
   .field { min-block-size: 44px; }
   .option { min-block-size: 44px; }
 }
+
+/* CLN-009: dose / duration steppers: two thumb-sized buttons under the field. */
+.stepper { display: grid; grid-template-columns: 1fr 1fr; gap: var(--nb-space-4); margin-block-start: 2px; }
+.stepBtn { min-block-size: 36px; border: 1px solid var(--nb-border-default); border-radius: 8px; background: var(--nb-surface-3); color: var(--nb-text-primary); font-size: 18px; line-height: 1; cursor: pointer; }
+.stepBtn:focus-visible { outline: 2px solid var(--nb-accent-500); outline-offset: 1px; }
+@media (max-width: 430px) { .stepBtn { min-block-size: 44px; } }
