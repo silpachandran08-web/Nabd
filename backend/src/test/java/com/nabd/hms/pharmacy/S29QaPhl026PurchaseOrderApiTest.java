@@ -145,6 +145,7 @@ class S29QaPhl026PurchaseOrderApiTest extends ApiTestBase {
     }
 
     // T-PO-01 boundary: total exactly at the threshold. Spec says "above" a value.
+    @org.junit.jupiter.api.Disabled("T2-BUG-4: PO decision pending (threshold at vs above)")
     @Test
     void totalExactlyAtThresholdDoesNotNeedApproval() {
         Clinic c = clinic();

@@ -170,7 +170,21 @@ class PurchaseRepository {
     /** Adds paid quantities received on a bill to the PO lines and returns the new status: received when every line is covered, else partially_received. */
     String applyReceipt(UUID tenantId, UUID id, java.util.Map<UUID, Integer> paidByItem) {
         for (var e : paidByItem.entrySet()) {
-            jdbc.update("UPDATE purchase_order_lines SET received_qty = received_qty + ? WHERE tenant_id = ? AND po_id = ? AND item_id = ?", e.getValue(), tenantId, id, e.getKey());
+            // fill the item's lines in order up to each line's qty, so duplicate lines never count one receipt twice
+            int left = e.getValue();
+            var lines = jdbc.queryForList("SELECT id, qty - received_qty AS room FROM purchase_order_lines WHERE tenant_id = ? AND po_id = ? AND item_id = ? ORDER BY line_order",
+                    tenantId, id, e.getKey());
+            for (var l : lines) {
+                int take = Math.min(left, Math.max(0, ((Number) l.get("room")).intValue()));
+                if (take > 0) {
+                    jdbc.update("UPDATE purchase_order_lines SET received_qty = received_qty + ? WHERE id = ?", take, l.get("id"));
+                    left -= take;
+                }
+            }
+            if (left > 0) {
+                throw new com.nabd.hms.common.ApiException(org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT, "po-over-receipt", "More than ordered",
+                        "The bill receives more of an item than is still open on this purchase order.");
+            }
         }
         String status = Boolean.TRUE.equals(jdbc.queryForObject("SELECT bool_and(received_qty >= qty) FROM purchase_order_lines WHERE tenant_id = ? AND po_id = ?", Boolean.class, tenantId, id))
                 ? "received" : "partially_received";
