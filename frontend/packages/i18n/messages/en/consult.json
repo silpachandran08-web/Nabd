@@ -1247,5 +1247,32 @@
       "genetic": "Genetic",
       "sexual_violence": "Sexual violence"
     }
+  },
+  "specialtyFields": {
+    "title": "Specialty fields",
+    "loading": "Loading specialty fields",
+    "loadFailed": "Couldn't load the specialty fields.",
+    "retry": "Try again",
+    "save": "Save fields",
+    "saving": "Saving",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save the fields. Check the values and try again.",
+    "offline": "Couldn't reach the server. Nothing was saved; try again.",
+    "stale": "These fields were updated. They have been reloaded; enter the values again.",
+    "noteSigned": "This note is signed. Add an amendment reason to change these fields.",
+    "amendReason": "Reason for the amendment",
+    "amendReasonHint": "At least 5 characters. Recorded in the amendment history.",
+    "planLapsed": "Your clinic's plan no longer includes this specialty. Saved values are shown and cannot be changed.",
+    "empty": "No values recorded yet.",
+    "choose": "Choose",
+    "increase": "Increase",
+    "decrease": "Decrease",
+    "errors": {
+      "required": "Required",
+      "invalid": "Not a valid value",
+      "tooLong": "Too long",
+      "tooSmall": "Too small",
+      "tooBig": "Too large"
+    }
   }
 }
