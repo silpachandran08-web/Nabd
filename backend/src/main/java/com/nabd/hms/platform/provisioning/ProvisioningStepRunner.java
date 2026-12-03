@@ -60,6 +60,7 @@ class ProvisioningStepRunner {
     private final com.nabd.hms.common.ProvisioningSeeds.Owners ownerSeeds;
     private final com.nabd.hms.common.ProvisioningSeeds.Iam iamSeeds;
     private final com.nabd.hms.common.ProvisioningSeeds.Departments departmentSeeds;
+    private final com.nabd.hms.common.ProvisioningSeeds.Templates templateSeeds;
 
     ProvisioningStepRunner(com.nabd.hms.common.ConfigBundle configBundle, com.nabd.hms.common.tenantkey.TenantKeyService tenantKeys, ProvisioningRepository repo, TenantContext tenantContext,
                             WabaProvisioningGateway wabaGateway, ObjectMapper objectMapper,
@@ -69,10 +70,12 @@ class ProvisioningStepRunner {
                             com.nabd.hms.organization.api.RegionRules regions, CatalogueTemplates catalogueTemplates,
                             com.nabd.hms.common.ProvisioningSeeds.Owners ownerSeeds, com.nabd.hms.common.ProvisioningSeeds.Iam iamSeeds,
                             com.nabd.hms.common.ProvisioningSeeds.Departments departmentSeeds,
+                            com.nabd.hms.common.ProvisioningSeeds.Templates templateSeeds,
                             com.nabd.hms.pharmacy.api.PharmacyEdition pharmacyEdition) {
         this.ownerSeeds = ownerSeeds;
         this.iamSeeds = iamSeeds;
         this.departmentSeeds = departmentSeeds;
+        this.templateSeeds = templateSeeds;
         this.pharmacyEdition = pharmacyEdition;
         this.tenantKeys = tenantKeys;
         this.configBundle = configBundle;
@@ -206,6 +209,7 @@ class ProvisioningStepRunner {
         tenantContext.set(tenantId);
         repo.deleteSubscription(tenantId); // PHL-032, PHL-056: the pharmacy or lab plan subscription (no-op for a clinic); before the tenant row (FK)
         iamSeeds.deleteSeededRoles(tenantId);
+        templateSeeds.deleteAll(tenantId); // before undoCreateTenant deletes the tenant row (FK)
         departmentSeeds.deleteAll(tenantId); // before undoCreateTenant deletes the tenant row (FK)
     }
 
@@ -284,6 +288,7 @@ class ProvisioningStepRunner {
             iamSeeds.insertPresetRole(tenantId, p.name(), p.builtIn(), writeGrantsJson(p.grants()), p.code(), RolePresets.VERSION);
         }
         departmentSeeds.seedDefault(tenantId);
+        templateSeeds.seedStarters(tenantId); // CLN-044: one empty clinic starter per specialty profile
         if (job.pharmacy()) { // PHL-032: the pharmacy edition keeps stock in-house from day one and sells on the pharmacy plan
             pharmacyEdition.startInHouse(tenantId);
             repo.subscribeToPlan(tenantId, PHARMACY_PLAN, regions.region(job.region()).currency());

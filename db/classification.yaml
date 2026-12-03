@@ -3181,6 +3181,42 @@ schemas:
       created_at: operational
       last_success_at: operational
       failure_count: operational
+    specialty_field_sets:
+      id: operational
+      version: operational
+      profile_code: operational
+      scope: operational
+      json_schema: operational
+      ui_hints: operational
+    specialty_observations:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      profile_code: operational
+      field_set_id: operational
+      schema_version: operational
+      values: phi
+      recorded_by: operational
+      recorded_at: operational
+    specialty_patient_attributes:
+      tenant_id: operational
+      patient_id: pii
+      key: operational
+      value: phi
+      schema_version: operational
+      recorded_by: operational
+      recorded_at: operational
+    specialty_patient_attribute_events:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      key: operational
+      before: phi
+      after: phi
+      schema_version: operational
+      actor_id: operational
+      occurred_at: operational
     specialty_profiles:
       code: operational
       name: operational
