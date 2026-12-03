@@ -6119,7 +6119,7 @@ paths:
           description: Error (RFC 7807)
       tags:
       - queue
-      x-required-permission: setup:edit
+      x-required-permission: setup:view
     put:
       operationId: BrandedSiteController_put
       requestBody:
@@ -25943,7 +25943,7 @@ paths:
       parameters:
       - in: header
         name: If-Match
-        required: false
+        required: true
         schema:
           type: string
       - in: header
@@ -26058,7 +26058,7 @@ paths:
       parameters:
       - in: header
         name: If-Match
-        required: false
+        required: true
         schema:
           type: string
       - in: header
@@ -26179,7 +26179,7 @@ paths:
       parameters:
       - in: header
         name: If-Match
-        required: false
+        required: true
         schema:
           type: string
       - in: header

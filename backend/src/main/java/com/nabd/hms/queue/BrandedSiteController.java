@@ -21,7 +21,7 @@ class BrandedSiteController {
     }
 
     @GetMapping("/v1/booking-page")
-    @PreAuthorize("hasAuthority('setup:edit')")
+    @PreAuthorize("hasAuthority('setup:view')") // the staff menu and screen are setup:view; only the edit controls and PUT need setup:edit
     BrandedSiteService.Settings get() {
         return service.get();
     }
