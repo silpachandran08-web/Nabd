@@ -26,7 +26,7 @@ public class LabWorklistService {
 
     @Transactional(readOnly = true)
     public Worklist getWorklist(Jwt jwt, String status, String priority, String source) {
-        UUID tenantId = UUID.fromString(jwt.getClaimAsString("tenant_id"));
+        UUID tenantId = UUID.fromString(jwt.getClaimAsString("tenantId"));
 
         StatusCounts counts = repo.getCounts(tenantId);
         List<WorklistOrder> rows = repo.getOrders(tenantId, status, priority, source, PAGE_SIZE);
