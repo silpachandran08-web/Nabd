@@ -833,6 +833,37 @@ paths:
       tags:
       - clinical
       x-required-permission: safety_content:edit
+  /internal/v1/sites/{slug}:
+    get:
+      operationId: InternalBrandedSiteController_site
+      parameters:
+      - in: path
+        name: slug
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/InternalBrandedSite"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: authenticated
   /internal/v1/tenants:
     post:
       operationId: InternalTenantCommandController_create
@@ -6058,6 +6089,73 @@ paths:
       tags:
       - billing
       x-required-permission: setup:view
+  /v1/booking-page:
+    get:
+      operationId: BrandedSiteController_get
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BrandedSiteSettings"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: setup:edit
+    put:
+      operationId: BrandedSiteController_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrandedSiteRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BrandedSiteSettings"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: setup:edit
   /v1/booking-policy:
     get:
       operationId: BookingPolicyController_get
@@ -32314,6 +32412,87 @@ components:
           type: string
         status:
           type: string
+    BrandedSite:
+      type: object
+      properties:
+        allowedEmbedOrigins:
+          type: array
+          items:
+            type: string
+        configured:
+          type: boolean
+        customDomain:
+          type: string
+        doctorsShown:
+          type: array
+          items:
+            type: string
+            format: uuid
+        domainStatus:
+          type: string
+        introText:
+          type: string
+        languages:
+          type: array
+          items:
+            type: string
+        logoUrl:
+          type: string
+        published:
+          type: boolean
+        slug:
+          type: string
+        theme:
+          type: object
+          additionalProperties:
+            type: string
+    BrandedSiteDoctor:
+      type: object
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        name:
+          type: string
+    BrandedSiteRequest:
+      type: object
+      properties:
+        allowedEmbedOrigins:
+          type: array
+          items:
+            type: string
+        customDomain:
+          type: string
+        doctorsShown:
+          type: array
+          items:
+            type: string
+            format: uuid
+        introText:
+          type: string
+        languages:
+          type: array
+          items:
+            type: string
+        logoUrl:
+          type: string
+        published:
+          type: boolean
+        slug:
+          type: string
+        theme:
+          type: object
+          additionalProperties:
+            type: string
+    BrandedSiteSettings:
+      type: object
+      properties:
+        selectableDoctors:
+          type: array
+          items:
+            $ref: "#/components/schemas/BrandedSiteDoctor"
+        site:
+          $ref: "#/components/schemas/BrandedSite"
     BreakGlassActivateRequest:
       type: object
       properties:
@@ -37788,6 +37967,36 @@ components:
       - doctorId
       - patientRef
       - slotStart
+    InternalBrandedSite:
+      type: object
+      properties:
+        allowedEmbedOrigins:
+          type: array
+          items:
+            type: string
+        clinicName:
+          type: string
+        doctors:
+          type: array
+          items:
+            $ref: "#/components/schemas/BrandedSiteDoctor"
+        introText:
+          type: string
+        languages:
+          type: array
+          items:
+            type: string
+        logoUrl:
+          type: string
+        tenantId:
+          type: string
+          format: uuid
+        theme:
+          type: object
+          additionalProperties:
+            type: string
+        timeZone:
+          type: string
     InternalDoctorSessions:
       type: object
       properties:

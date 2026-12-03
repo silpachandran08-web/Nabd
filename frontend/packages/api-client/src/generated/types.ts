@@ -96,6 +96,10 @@ export type BrandLinkResponse = { patientId?: string; };
 export type BrandLinkUnlinkResponse = { ended?: number; };
 export type BrandSharingProfileRequest = { noticeDisclosesDirectory?: boolean; profile: string; };
 export type BrandWorkspaceResponse = { clinics?: Array<ClinicSummaryResponse>; id?: string; name?: string; status?: string; };
+export type BrandedSite = { allowedEmbedOrigins?: Array<string>; configured?: boolean; customDomain?: string; doctorsShown?: Array<string>; domainStatus?: string; introText?: string; languages?: Array<string>; logoUrl?: string; published?: boolean; slug?: string; theme?: Record<string, string>; };
+export type BrandedSiteDoctor = { doctorId?: string; name?: string; };
+export type BrandedSiteRequest = { allowedEmbedOrigins?: Array<string>; customDomain?: string; doctorsShown?: Array<string>; introText?: string; languages?: Array<string>; logoUrl?: string; published?: boolean; slug?: string; theme?: Record<string, string>; };
+export type BrandedSiteSettings = { selectableDoctors?: Array<BrandedSiteDoctor>; site?: BrandedSite; };
 export type BreakGlassActivateRequest = { patientId?: string; reasonCode: string; reasonText: string; };
 export type BreakGlassActivateResponse = { accessToken?: string; expiresAt?: string; grantId?: string; refreshToken?: string; };
 export type BreakGlassAlertResponse = { items?: Array<Item>; };
@@ -437,6 +441,7 @@ export type InternalBookRequest = { actedByRef?: string; doctorId: string; patie
 export type InternalBookingOfferChoice = { patientRef: string; slotStart?: string; };
 export type InternalBookingProfile = { clinicName?: string; doctors?: Array<InternalProfileDoctor>; timeZone?: string; };
 export type InternalBookingRequest = { channel: string; doctorId: string; group?: boolean; note?: string; packageInstanceId?: string; patientRef: string; slotStart: string; triageFlags?: Array<string>; visitType?: string; };
+export type InternalBrandedSite = { allowedEmbedOrigins?: Array<string>; clinicName?: string; doctors?: Array<BrandedSiteDoctor>; introText?: string; languages?: Array<string>; logoUrl?: string; tenantId?: string; theme?: Record<string, string>; timeZone?: string; };
 export type InternalDoctorSessions = { doctorId?: string; sessions?: Array<InternalSession>; };
 export type InternalDsrRequestCreate = { personRef: string; phoneHash: string; type: string; };
 export type InternalEtaResponse = { display?: Record<string, Record<string, unknown>>; p50At?: string; p80At?: string; position?: number; v?: number; };
@@ -1122,6 +1127,7 @@ export type Operations = {
   SafetyDictionaryController_uploadSafetyDictionaryVersion: { method: "post"; path: "/internal/v1/safety-dictionaries/{region}/versions"; permission: "safety_content:edit"; pathParams: { region: string; }; query: never; body: SafetyDictionaryBundle; response: Record<string, Record<string, unknown>> };
   SafetyDictionaryController_activateSafetyDictionaryVersion: { method: "post"; path: "/internal/v1/safety-dictionaries/{region}/versions/{versionId}/activate"; permission: "safety_content:edit"; pathParams: { region: string; versionId: string; }; query: never; body: ActivateRequest; response: Record<string, Record<string, unknown>> };
   SafetyDictionaryController_approveSafetyDictionaryVersion: { method: "post"; path: "/internal/v1/safety-dictionaries/{region}/versions/{versionId}/approve"; permission: "safety_content:edit"; pathParams: { region: string; versionId: string; }; query: never; body: ApproveRequest; response: Record<string, Record<string, unknown>> };
+  InternalBrandedSiteController_site: { method: "get"; path: "/internal/v1/sites/{slug}"; permission: "authenticated"; pathParams: { slug: string; }; query: never; body: never; response: InternalBrandedSite };
   InternalTenantCommandController_create: { method: "post"; path: "/internal/v1/tenants"; permission: "authenticated"; pathParams: never; query: never; body: CellCreateTenantRequest; response: Record<string, Record<string, unknown>> };
   TemplateCatalogueController_instantiate: { method: "post"; path: "/internal/v1/tenants/{tenantId}/templates:instantiate"; permission: "onboarding_provisioning:view"; pathParams: { tenantId: string; }; query: never; body: InstantiateRequest; response: Record<string, number> };
   InternalSchedulingController_book: { method: "post"; path: "/internal/v1/tenants/{tid}/appointments"; permission: "authenticated"; pathParams: { tid: string; }; query: never; body: InternalBookRequest; response: Record<string, Record<string, unknown>> };
@@ -1255,6 +1261,8 @@ export type Operations = {
   RefundController_reject: { method: "post"; path: "/v1/billing/refund-requests/{id}/reject"; permission: "billing:approve"; pathParams: { id: string; }; query: never; body: RefundRejectRequest; response: RefundRequestResponse };
   RefundController_sources: { method: "get"; path: "/v1/billing/refund-requests/{id}/sources"; permission: "billing:view"; pathParams: { id: string; }; query: never; body: never; response: Sources };
   TaxHeadController_picker: { method: "get"; path: "/v1/billing/tax/guided-picker"; permission: "setup:view"; pathParams: never; query: { jurisdiction: string; }; body: never; response: Picker };
+  BrandedSiteController_get: { method: "get"; path: "/v1/booking-page"; permission: "setup:edit"; pathParams: never; query: never; body: never; response: BrandedSiteSettings };
+  BrandedSiteController_put: { method: "put"; path: "/v1/booking-page"; permission: "setup:edit"; pathParams: never; query: never; body: BrandedSiteRequest; response: BrandedSiteSettings };
   BookingPolicyController_get: { method: "get"; path: "/v1/booking-policy"; permission: "queue:view"; pathParams: never; query: never; body: never; response: BookingPolicyCurrent };
   BookingPolicyController_saveDraft: { method: "put"; path: "/v1/booking-policy/draft"; permission: "setup:edit"; pathParams: never; query: never; body: BookingPolicyDraftRequest; response: BookingPolicyDraftResponse };
   BookingPolicyController_applyPreset: { method: "post"; path: "/v1/booking-policy/draft/apply-preset"; permission: "setup:edit"; pathParams: never; query: never; body: BookingPolicyPresetRequest; response: BookingPolicyPresetResponse };

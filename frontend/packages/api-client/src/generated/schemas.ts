@@ -112,6 +112,10 @@ export const BrandLinkUnlinkResponseSchema = z.object({ ended: z.number().int().
 export const BrandSharingProfileRequestSchema = z.object({ noticeDisclosesDirectory: z.boolean().optional(), profile: z.string().min(1) });
 export const ClinicSummaryResponseSchema = z.object({ id: z.string().optional(), name: z.string().optional(), region: z.string().optional(), slug: z.string().optional(), status: z.string().optional() });
 export const BrandWorkspaceResponseSchema = z.object({ clinics: z.array(ClinicSummaryResponseSchema).optional(), id: z.string().optional(), name: z.string().optional(), status: z.string().optional() });
+export const BrandedSiteSchema = z.object({ allowedEmbedOrigins: z.array(z.string()).optional(), configured: z.boolean().optional(), customDomain: z.string().optional(), doctorsShown: z.array(z.string()).optional(), domainStatus: z.string().optional(), introText: z.string().optional(), languages: z.array(z.string()).optional(), logoUrl: z.string().optional(), published: z.boolean().optional(), slug: z.string().optional(), theme: z.record(z.string(), z.string()).optional() });
+export const BrandedSiteDoctorSchema = z.object({ doctorId: z.string().optional(), name: z.string().optional() });
+export const BrandedSiteRequestSchema = z.object({ allowedEmbedOrigins: z.array(z.string()).optional(), customDomain: z.string().optional(), doctorsShown: z.array(z.string()).optional(), introText: z.string().optional(), languages: z.array(z.string()).optional(), logoUrl: z.string().optional(), published: z.boolean().optional(), slug: z.string().optional(), theme: z.record(z.string(), z.string()).optional() });
+export const BrandedSiteSettingsSchema = z.object({ selectableDoctors: z.array(BrandedSiteDoctorSchema).optional(), site: BrandedSiteSchema.optional() });
 export const BreakGlassActivateRequestSchema = z.object({ patientId: z.string().optional(), reasonCode: z.string().min(1), reasonText: z.string().min(10).max(500) });
 export const BreakGlassActivateResponseSchema = z.object({ accessToken: z.string().optional(), expiresAt: z.string().optional(), grantId: z.string().optional(), refreshToken: z.string().optional() });
 export const BreakGlassAlertResponseSchema = z.object({ items: z.array(ItemSchema).optional() });
@@ -476,6 +480,7 @@ export const InternalBookingOfferChoiceSchema = z.object({ patientRef: z.string(
 export const InternalProfileDoctorSchema = z.object({ doctorId: z.string().optional(), name: z.string().optional(), tenantId: z.string().optional() });
 export const InternalBookingProfileSchema = z.object({ clinicName: z.string().optional(), doctors: z.array(InternalProfileDoctorSchema).optional(), timeZone: z.string().optional() });
 export const InternalBookingRequestSchema = z.object({ channel: z.string().min(1), doctorId: z.string(), group: z.boolean().optional(), note: z.string().min(0).max(280).optional(), packageInstanceId: z.string().optional(), patientRef: z.string().min(1), slotStart: z.string(), triageFlags: z.array(z.string()).optional(), visitType: z.string().optional() });
+export const InternalBrandedSiteSchema = z.object({ allowedEmbedOrigins: z.array(z.string()).optional(), clinicName: z.string().optional(), doctors: z.array(BrandedSiteDoctorSchema).optional(), introText: z.string().optional(), languages: z.array(z.string()).optional(), logoUrl: z.string().optional(), tenantId: z.string().optional(), theme: z.record(z.string(), z.string()).optional(), timeZone: z.string().optional() });
 export const InternalDsrRequestCreateSchema = z.object({ personRef: z.string().min(0).max(64), phoneHash: z.string().min(1), type: z.string().min(1) });
 export const InternalEtaResponseSchema = z.object({ display: z.record(z.string(), z.record(z.string(), z.unknown())).optional(), p50At: z.string().optional(), p80At: z.string().optional(), position: z.number().int().optional(), v: z.number().int().optional() });
 export const InternalHouseholdPackageSessionSchema = z.object({ eligibleDoctorIds: z.array(z.string()).optional(), instanceId: z.string().optional(), nextSession: z.number().int().optional(), patientRef: z.string().optional(), totalSessions: z.number().int().optional() });
@@ -1124,6 +1129,7 @@ export const operationSchemas = {
   SafetyDictionaryController_uploadSafetyDictionaryVersion: { body: SafetyDictionaryBundleSchema, response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   SafetyDictionaryController_activateSafetyDictionaryVersion: { body: ActivateRequestSchema, response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   SafetyDictionaryController_approveSafetyDictionaryVersion: { body: ApproveRequestSchema, response: z.record(z.string(), z.record(z.string(), z.unknown())) },
+  InternalBrandedSiteController_site: { response: InternalBrandedSiteSchema },
   InternalTenantCommandController_create: { body: CellCreateTenantRequestSchema, response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   TemplateCatalogueController_instantiate: { body: InstantiateRequestSchema, response: z.record(z.string(), z.number().int()) },
   InternalSchedulingController_book: { body: InternalBookRequestSchema, response: z.record(z.string(), z.record(z.string(), z.unknown())) },
@@ -1257,6 +1263,8 @@ export const operationSchemas = {
   RefundController_reject: { body: RefundRejectRequestSchema, response: RefundRequestResponseSchema },
   RefundController_sources: { response: SourcesSchema },
   TaxHeadController_picker: { response: PickerSchema },
+  BrandedSiteController_get: { response: BrandedSiteSettingsSchema },
+  BrandedSiteController_put: { body: BrandedSiteRequestSchema, response: BrandedSiteSettingsSchema },
   BookingPolicyController_get: { response: BookingPolicyCurrentSchema },
   BookingPolicyController_saveDraft: { body: BookingPolicyDraftRequestSchema, response: BookingPolicyDraftResponseSchema },
   BookingPolicyController_applyPreset: { body: BookingPolicyPresetRequestSchema, response: BookingPolicyPresetResponseSchema },
