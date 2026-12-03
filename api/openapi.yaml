@@ -6577,6 +6577,7 @@ paths:
     get:
       tags: [Reports]
       security: []
+      x-required-permission: public
       summary: "ADM-051 - what a scheduled report link holds (no report data): clinic name, expiry, downloads left, format. 410 report-link-expired."
       parameters: [{ name: token, in: path, required: true, schema: { type: string } }]
       responses:
@@ -6597,6 +6598,7 @@ paths:
     post:
       tags: [Reports]
       security: []
+      x-required-permission: public
       summary: "ADM-051 - send a 6-digit code to the recipient (WhatsApp to the staff member's mobile, or email to the external address); one every 30 seconds, valid 10 minutes. 429 otp-too-soon, 422 no-mobile, 503 otp-send-failed, 410 expired."
       parameters: [{ name: token, in: path, required: true, schema: { type: string } }]
       responses:
@@ -6609,6 +6611,7 @@ paths:
     post:
       tags: [Reports]
       security: []
+      x-required-permission: public
       summary: "ADM-051 - the report file for a valid code (PDF or Excel); counts one of the 3 downloads and is audited. 401 otp-invalid (5 wrong codes end the challenge), 410 expired."
       parameters: [{ name: token, in: path, required: true, schema: { type: string } }]
       requestBody:
