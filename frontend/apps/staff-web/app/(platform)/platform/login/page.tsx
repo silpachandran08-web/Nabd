@@ -171,8 +171,8 @@ export default function PlatformLoginPage() {
               id="pin"
               type="password"
               inputMode="numeric"
-              pattern="[0-9]{4,6}"
-              maxLength={6}
+              pattern="[0-9]{4,8}"
+              maxLength={8}
               className={`${styles.input} ${fieldErrors.pin ? styles.inputError : ""}`}
               value={pin}
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}

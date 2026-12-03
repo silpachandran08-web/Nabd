@@ -8,8 +8,12 @@ test("owner lands on the Overview, or the first owner item a trimmed Owner role 
   assert.equal(landingPathFor(["queue:view", "billing:view"], true), "/schedule");
 });
 
-test("a nursing:view role lands on /nursing even with clinical:edit and queue:view", () => {
-  assert.equal(landingPathFor(["nursing:view", "clinical:edit", "queue:view", "patients:view"]), "/nursing");
+test("a nursing role (nursing:view + nursing:edit) lands on /nursing even with clinical:edit and queue:view", () => {
+  assert.equal(landingPathFor(["nursing:view", "nursing:edit", "clinical:edit", "queue:view", "patients:view"]), "/nursing");
+});
+
+test("a doctor who can read nursing records (Doctor preset: nursing view+create) lands on My Day, not /nursing", () => {
+  assert.equal(landingPathFor(["nursing:view", "nursing:create", "clinical:edit", "clinical:view", "queue:view", "patients:view"]), "/my-day");
 });
 
 test("nursing:create/edit without nursing:view never lands on the gated /nursing page", () => {

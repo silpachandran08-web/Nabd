@@ -45,7 +45,7 @@ test("pharmacist and lab roles, all modules entitled: prototype order; pharmacis
 test("role selection: front desk, nurse, doctor and owner keep their shells; counters need their grant and no booking grant", () => {
   assert.deepEqual(rolesFor([...BILLING, "queue:create"], false), ["reception"], "a receptionist who also bills stays on the desk shell");
   assert.deepEqual(rolesFor([...PHARMACIST, "queue:create"], false), ["reception"]);
-  assert.deepEqual(rolesFor(["nursing:view", "pharmacy:edit"], false), ["nurse"]);
+  assert.deepEqual(rolesFor(["nursing:view", "nursing:edit", "pharmacy:edit"], false), ["nurse"]);
   assert.deepEqual(rolesFor(["clinical:edit", "billing:create"], false), ["doctor"]);
   assert.deepEqual(rolesFor([...PHARMACIST, "reports:view"], true), ["owner"]);
   assert.deepEqual(rolesFor(["billing:view"], false), ["reception"], "view-only billing is not the cashier persona");

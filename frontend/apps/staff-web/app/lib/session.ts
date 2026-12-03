@@ -2,7 +2,7 @@ import { decodeJwtPayload } from "./jwt.ts";
 import { clearIntents } from "./idempotency.ts";
 import { clearLocalSessionData } from "./idleLock.ts";
 import { dropPushSubscription } from "./push.ts";
-import { COUNTER_ROLES, navFor } from "../shell/navRegistry.ts";
+import { COUNTER_ROLES, isNursingRole, navFor } from "../shell/navRegistry.ts";
 // The access token's "permissions" claim (SecurityConfig.java: authoritiesClaimName) already
 // carries everything the client needs for nav/redirect — decoding it here avoids a round trip
 // to a /me endpoint that doesn't exist for clinic staff (only /platform/auth/me does).
@@ -108,14 +108,6 @@ const STAFF_LANDING: Destination[] = [
   ["/setup", "setup:view"],
 ];
 
-/** A nursing role: one that can open the nursing worklist. /nursing is gated on nursing:view (AccessGate,
- * and every GET under /v1/nursing), so nursing:create/edit alone cannot use it: landing or navigating
- * such a role there is a "no access" dead end. Checked before the doctor list because clinical:edit and
- * queue:view are held by nurses and doctors alike; nursing:view is the signal only nursing roles carry. */
-export function hasNursingGrant(permissions: string[]): boolean {
-  return permissions.includes("nursing:view");
-}
-
 // The clinic owner holds every grant; their sidebar (and home) is the Owner list, led by the Overview.
 // "owner" comes from the staff member's own built-in role (AuthService.mintTokenPair); tokens minted
 // before that claim existed simply fall through. Same role selection as ClinicNav's render.
@@ -125,7 +117,7 @@ export function landingPathFor(permissions: string[], owner = false, solo = fals
   const first = (list: Destination[]) => list.find(([, ...need]) => need.every((p) => permissions.includes(p)))?.[0];
   const ownerHome = owner ? first(OWNER_LANDING) : undefined;
   if (ownerHome) return ownerHome;
-  if (hasNursingGrant(permissions)) return "/nursing";
+  if (isNursingRole(permissions)) return "/nursing"; // before the doctor list: nurses hold clinical:edit and queue:view too
   if (!owner && permissions.includes("clinical:edit")) return first(DOCTOR_LANDING) ?? "/account";
   const counter = owner ? null : navFor({ perms: permissions, owner: false, ent: null }); // FEF-057: billing / pharmacist / lab role home
   if (counter && COUNTER_ROLES.includes(counter.role)) return counter.items[0].href;

@@ -55,12 +55,12 @@ test("owner who is also a doctor can switch context; landing and items change", 
 });
 
 test("nurse and trimmed owner fall back like the old sidebar", () => {
-  assert.equal(navFor({ perms: ["nursing:view", "clinical:edit", "queue:view"], owner: false, ent: null }).role, "nurse");
+  assert.equal(navFor({ perms: ["nursing:view", "nursing:edit", "clinical:edit", "queue:view"], owner: false, ent: null }).role, "nurse");
   assert.equal(navFor({ perms: ["patients:view"], owner: true, ent: null }).role, "reception");
 });
 
 test("role home agrees with login landing for the same grants (planned hidden)", () => {
-  for (const [perms, owner] of [[RECEPTION, false], [DOCTOR, false], [["clinical:edit", "patients:view"], false], [["nursing:view", "queue:view"], false], [["reports:view", "queue:view"], true], [["billing:view"], false]]) {
+  for (const [perms, owner] of [[RECEPTION, false], [DOCTOR, false], [["clinical:edit", "patients:view"], false], [["nursing:view", "nursing:edit", "queue:view"], false], [["reports:view", "queue:view"], true], [["billing:view"], false]]) {
     assert.equal(homeFor({ perms, owner, ent: null }), landingPathFor(perms, owner), JSON.stringify(perms));
   }
 });

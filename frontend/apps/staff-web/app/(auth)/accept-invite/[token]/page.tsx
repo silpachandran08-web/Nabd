@@ -86,8 +86,8 @@ export default function AcceptInvitePage() {
               id="pin"
               type="password"
               inputMode="numeric"
-              pattern="[0-9]{4,6}"
-              maxLength={6}
+              pattern="[0-9]{6,8}"
+              maxLength={8}
               className={styles.input}
               value={pin}
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
@@ -101,15 +101,15 @@ export default function AcceptInvitePage() {
               id="confirmPin"
               type="password"
               inputMode="numeric"
-              pattern="[0-9]{4,6}"
-              maxLength={6}
+              pattern="[0-9]{6,8}"
+              maxLength={8}
               className={styles.input}
               value={confirmPin}
               onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, ""))}
               required
             />
           </div>
-          <button className={styles.submit} type="submit" disabled={loading || pin.length < 4}>
+          <button className={styles.submit} type="submit" disabled={loading || pin.length < 6}>
             {loading ? t("submitting") : t("submit")}
           </button>
         </form>

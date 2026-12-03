@@ -194,12 +194,18 @@ export function itemVisible(i: NavItem, perms: readonly string[], ent: Entitleme
   return i.modules ? !ent || i.modules.some(on) : navAllowed(i.href, ent);
 }
 
+/** A nursing role: can open the nursing worklist (gated on nursing:view) and chart in it. nursing:view alone is not the
+ * signal: the Doctor preset (RolePresets.java) reads nursing records too; only nursing roles hold nursing:edit. */
+export function isNursingRole(perms: readonly string[]): boolean {
+  return perms.includes("nursing:view") && perms.includes("nursing:edit");
+}
+
 /** Role contexts this session may use: an owner who also holds clinical grants can switch to the Doctor context. In a solo-mode clinic
  * (FEF-056) that owner starts in the Solo doctor context and can still switch to the full Owner or Doctor nav. */
 export function rolesFor(perms: readonly string[], owner: boolean, solo = false): RoleContext[] {
   const doctor = perms.includes("clinical:edit") && perms.includes("queue:view");
   if (owner) return doctor ? (solo ? ["solo", "owner", "doctor"] : ["owner", "doctor"]) : ["owner"];
-  if (perms.includes("nursing:view")) return ["nurse"];
+  if (isNursingRole(perms)) return ["nurse"];
   if (perms.includes("clinical:edit")) return ["doctor"];
   const counter = perms.includes("queue:create") ? [] : COUNTER_SIGNAL.filter(([, g]) => perms.includes(g)).map(([r]) => r);
   return counter.length ? counter : ["reception"];
