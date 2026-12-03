@@ -214,6 +214,7 @@ public class BranchService {
 
     private Credential fromSelectToken(String token) {
         try {
+            if (token != null && token.length() > 4096) throw new IllegalArgumentException("token too long"); // the DTO's @Size, kept now the controller has no @Valid
             Jwt t = decoder.decode(token, TokenType.BRAND_SELECT);
             if ("brand_select".equals(t.getClaimAsString("purpose"))) {
                 return new Credential(UUID.fromString(t.getSubject()), UUID.fromString(t.getClaimAsString("tenantId")), null,
