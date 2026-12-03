@@ -14,6 +14,12 @@ export const AcceptInviteRequestSchema = z.object({ pin: z.string().min(1) });
 export const AcceptOwnerInviteRequestSchema = z.object({ pin: z.string().min(1) });
 export const AcceptedSchema = z.object({ acceptanceId: z.string().optional(), at: z.string().optional(), by: z.string().optional(), method: z.string().optional(), version: z.string().optional() });
 export const AccessSchema = z.object({ relation: z.string().optional(), scope: z.string().optional(), status: z.string().optional() });
+export const CellSchema = z.object({ effect: z.string().optional(), sourceDepartmentId: z.string().optional(), viewerDepartmentId: z.string().optional() });
+export const PolicySchema = z.object({ approvalSlaMinutes: z.number().int().optional(), breakGlassMinutes: z.number().int().optional(), breakGlassRoles: z.array(z.string()).optional(), doctorOwnPatientsDefault: z.boolean().optional(), exchangeApproverFallback: z.string().optional(), policyVersion: z.number().int().optional(), updatedAt: z.string().optional(), visibilityMode: z.string().optional() });
+export const RuleSchema = z.object({ category: z.string().optional(), departmentIds: z.array(z.string()).optional(), viewers: z.string().optional() });
+export const AccessPolicyFullSchema = z.object({ cells: z.array(CellSchema).optional(), policy: PolicySchema.optional(), rules: z.array(RuleSchema).optional() });
+export const AccessSimulationSchema = z.object({ decision: z.string().optional(), determiningPolicies: z.array(z.string()).optional(), explanation: z.string().optional() });
+export const AccessSimulationRequestSchema = z.object({ patientId: z.string(), resourceType: z.string().optional(), staffId: z.string() });
 export const AccountViewSchema = z.object({ accountId: z.string().optional(), connectedAt: z.string().optional(), lastTestAt: z.string().optional(), oauthUrl: z.string().optional(), provider: z.string().optional(), status: z.string().optional() });
 export const AckBodySchema = z.object({ action: z.string().min(0).max(1000), readBack: z.string().min(0).max(500).optional() });
 export const ActionRequestSchema = z.object({ note: z.string().optional(), snoozeMinutes: z.number().int().optional() });
@@ -70,7 +76,6 @@ export const BillingSettingsRequestSchema = z.object({ gstin: z.string().optiona
 export const BookRequestSchema = z.object({ notes: z.string().min(0).max(500).optional(), preferredSlots: z.array(z.string()) });
 export const FeeSchema = z.object({ amountMinor: z.number().int().optional(), currency: z.string().optional(), status: z.string().optional() });
 export const BookedSchema = z.object({ engagementId: z.string().optional(), fee: FeeSchema.optional(), paymentLink: z.string().optional(), waiverReason: z.string().optional() });
-export const BookingSchema = z.object({ actedByRelation: z.string().optional(), appointmentId: z.string().optional(), confirmationState: z.string().optional(), patientId: z.string().optional(), patientName: z.string().optional(), queueEntryId: z.string().optional(), status: z.string().optional(), time: z.string().optional(), token: z.number().int().optional(), visitType: z.string().optional() });
 export const BookingDepositRequestSchema = z.object({ amount: z.number().optional(), appliesTo: z.string().optional(), enabled: z.boolean().optional() });
 export const BookingPolicyChangeSchema = z.object({ after: z.record(z.string(), z.unknown()).optional(), before: z.record(z.string(), z.unknown()).optional(), pointer: z.string().optional() });
 export const BookingPolicyDraftSchema = z.object({ config: z.record(z.string(), z.record(z.string(), z.unknown())).optional(), updatedAt: z.string().optional() });
@@ -137,8 +142,9 @@ export const CallbackEntryResponseSchema = z.object({ appointmentId: z.string().
 export const CancelRequestSchema = z.object({ note: z.string().optional(), reason: z.string().optional(), reasonCode: z.string().optional() });
 export const CancelledSchema = z.object({ status: z.string().optional() });
 export const CareRecipientSchema = z.object({ channel: z.string().optional(), recipientRef: z.string().optional(), relation: z.string().optional() });
+export const CareTeamMemberSchema = z.object({ encounterId: z.string().optional(), id: z.string().optional(), role: z.string().optional(), staffId: z.string().optional() });
+export const CareTeamMemberRequestSchema = z.object({ role: z.string().min(0).max(40), staffId: z.string() });
 export const CaregiverRecipientSchema = z.object({ categories: z.array(z.string()), personRef: z.string() });
-export const CellSchema = z.object({ bookings: z.array(BookingSchema).optional(), doctorId: z.string().optional(), kind: z.string().optional(), slotStart: z.string().optional() });
 export const CellBranchSpecSchema = z.object({ address: z.string().optional(), code: z.string().min(1), copySections: z.array(z.string()).optional(), sourceTenantId: z.string() });
 export const CellOwnerContactSchema = z.object({ email: z.string().min(1), mobile: z.string().min(1), name: z.string().min(1) });
 export const CellCreateTenantRequestSchema = z.object({ branch: CellBranchSpecSchema.optional(), brandName: z.string().optional(), edition: z.string().optional(), name: z.string().min(1), ownerContact: CellOwnerContactSchema, planCode: z.string().optional(), region: z.string().min(1), slug: z.string().min(1), tenantId: z.string(), timezone: z.string().min(1) });
@@ -284,6 +290,7 @@ export const DentalPlanStageRequestSchema = z.object({ actualOn: z.string().opti
 export const DentalSettingsRequestSchema = z.object({ numbering: z.string(), presets: z.array(DentalPresetSchema).optional() });
 export const DentalSettingsResponseSchema = z.object({ clinicPresets: z.array(DentalPresetSchema).optional(), myPresets: z.array(DentalPresetSchema).optional(), numbering: z.string().optional(), presets: z.array(DentalPresetSchema).optional() });
 export const DepartmentResponseSchema = z.object({ active: z.boolean().optional(), id: z.string().optional(), isDefault: z.boolean().optional(), name: z.string().optional() });
+export const DepartmentVisibilityRequestSchema = z.object({ cells: z.array(CellSchema) });
 export const DepartmentWorkflowRequestSchema = z.object({ templateCode: z.string().min(1), toggles: z.record(z.string(), z.boolean()).optional() });
 export const WorkflowTemplateResponseSchema = z.object({ code: z.string().optional(), name: z.string().optional(), steps: z.array(z.string()).optional(), toggleKeys: z.array(z.string()).optional() });
 export const DepartmentWorkflowResponseSchema = z.object({ availableTemplates: z.array(WorkflowTemplateResponseSchema).optional(), resolvedSteps: z.array(z.string()).optional(), templateCode: z.string().optional(), toggles: z.record(z.string(), z.boolean()).optional() });
@@ -803,7 +810,7 @@ export const PlanRequestSchema = z.object({ copayPercent: z.number().gte(0).lte(
 export const PlanResponseSchema = z.object({ active: z.boolean().optional(), branchLimit: z.number().int().optional(), code: z.string().optional(), createdAt: z.string().optional(), currency: z.string().optional(), id: z.string().optional(), market: z.string().optional(), modules: z.array(z.string()).optional(), monthlyPriceCents: z.number().int().optional(), name: z.string().optional(), onTrialExpiry: z.string().optional(), pricingBasis: z.string().optional(), seatLimit: z.number().int().optional(), version: z.number().int().optional(), visitsPerMonth: z.number().int().optional() });
 export const PlanVersionResponseSchema = z.object({ branchLimit: z.number().int().optional(), modules: z.array(z.string()).optional(), monthlyPriceCents: z.number().int().optional(), publishedAt: z.string().optional(), seatLimit: z.number().int().optional(), subscriptions: z.number().int().optional(), version: z.number().int().optional(), visitsPerMonth: z.number().int().optional() });
 export const PlanWriteRequestSchema = z.object({ active: z.boolean().optional(), code: z.string().min(1), currency: z.string().min(1), limits: LimitsSchema.optional(), market: z.string().optional(), modules: z.array(z.string()).optional(), monthlyPriceCents: z.number().int().gte(0), name: z.string().min(1), onTrialExpiry: z.string().optional(), pricingBasis: z.string().optional(), seatLimit: z.number().int().gte(1).optional() });
-export const PolicySchema = z.object({ cardDocumentIds: z.array(z.string()).optional(), copayPercent: z.number().optional(), createdAt: z.string().optional(), expired: z.boolean().optional(), id: z.string().optional(), memberId: z.string().optional(), patientId: z.string().optional(), payerId: z.string().optional(), payerName: z.string().optional(), planId: z.string().optional(), planName: z.string().optional(), policyNumber: z.string().optional(), relationship: z.string().optional(), status: z.string().optional(), validFrom: z.string().optional(), validTo: z.string().optional() });
+export const PolicyChangeSchema = z.object({ approvalSlaMinutes: z.number().int().optional(), breakGlassMinutes: z.number().int().optional(), breakGlassRoles: z.array(z.string()).optional(), doctorOwnPatientsDefault: z.boolean().optional(), exchangeApproverFallback: z.string().optional(), visibilityMode: z.string().optional() });
 export const PolicyListSchema = z.object({ items: z.array(PolicySchema).optional() });
 export const PolicyRequestSchema = z.object({ autoRelease: z.boolean().optional(), sensitive: z.boolean().optional() });
 export const PolicyResponseSchema = z.object({ id: z.string().optional(), policyKey: z.string().optional(), value: z.string().optional(), version: z.number().int().optional() });
@@ -921,7 +928,6 @@ export const ReturnableBillSchema = z.object({ currency: z.string(), invoiceId: 
 export const RoleResponseSchema = z.object({ builtIn: z.boolean().optional(), grants: z.array(ModuleGrantSchema).optional(), id: z.string().optional(), mfaRequired: z.boolean().optional(), name: z.string().optional(), presetCode: z.string().optional(), presetVersion: z.number().int().optional() });
 export const RoleWriteRequestSchema = z.object({ grants: z.array(ModuleGrantSchema), mfaRequired: z.boolean().optional(), name: z.string().min(1) });
 export const RowSchema = z.object({ cells: z.array(CellSchema).optional(), time: z.string().optional() });
-export const RuleSchema = z.object({ classId: z.string().optional(), defaultDays: z.number().int().optional(), fixed: z.boolean().optional(), maxDays: z.number().int().optional(), maxRefills: z.number().int().optional() });
 export const RxAlertDecisionRequestSchema = z.object({ note: z.string().min(0).max(500).optional(), reasonCode: z.string().min(0).max(60), warningKey: z.string().min(0).max(200) });
 export const RxLineResponseSchema = z.object({ dosage: z.string().optional(), drugName: z.string().optional(), patientId: z.string().optional(), patientName: z.string().optional(), prescriptionItemId: z.string().optional(), quantity: z.number().optional(), remainingQty: z.number().optional(), signedAt: z.string().optional() });
 export const RxLineSearchRequestSchema = z.object({ phone: z.string().min(1) });
@@ -955,6 +961,7 @@ export const SelfCheckInResponseSchema = z.object({ expectedRange: z.string().op
 export const SellPackageRequestSchema = z.object({ nudgeIntervalDays: z.number().int().gte(1).lte(365).optional(), packageId: z.string(), patientId: z.string(), paymentMethod: z.string().min(1) });
 export const SendRequestSchema = z.object({ language: z.string().optional(), recipientPatientId: z.string().optional() });
 export const SendResponseSchema = z.object({ secureLinkId: z.string().optional() });
+export const SensitiveCategoriesRequestSchema = z.object({ rules: z.array(RuleSchema) });
 export const SensitivityMarkRequestSchema = z.object({ categories: z.array(z.string()), reason: z.string().min(0).max(500) });
 export const SensitivityResponseSchema = z.object({ sensitivity: z.array(z.string()).optional() });
 export const ServiceTimeItemSchema = z.object({ medianMin: z.number().optional(), n: z.number().int().optional(), p80Min: z.number().optional(), priorSource: z.string().optional(), visitType: z.string().optional() });
@@ -1297,6 +1304,7 @@ export const operationSchemas = {
   DrugTypeaheadController_search: { response: z.array(DrugSuggestionResponseSchema) },
   DrugMasterController_detail: { response: DrugDetailSchema },
   EncounterListController_list: { response: EncounterListPageSchema },
+  CareTeamController_add: { body: CareTeamMemberRequestSchema, response: CareTeamMemberSchema },
   NoteTemplateController_list: { response: z.array(TemplateResponseSchema) },
   NoteTemplateController_create: { body: CreateRequestSchema, response: TemplateResponseSchema },
   NoteTemplateController_update: { body: UpdateRequestSchema, response: TemplateResponseSchema },
@@ -1779,10 +1787,15 @@ export const operationSchemas = {
   SecureLinkController_issue: { body: SecureLinkIssueRequestSchema, response: SecureLinkIssueResponseSchema },
   AbdmController_get: { response: AbdmSettingsSchema },
   AbdmController_put: { body: AbdmSettingsRequestSchema, response: AbdmSettingsSchema },
+  AccessPolicyController_get: { response: AccessPolicyFullSchema },
+  AccessPolicyController_putPolicy: { body: PolicyChangeSchema, response: AccessPolicyFullSchema },
   BrandDirectoryController_settings: { response: SettingsSchema },
   BrandDirectoryController_setProfile: { body: BrandSharingProfileRequestSchema, response: SettingsSchema },
+  AccessPolicyController_putCells: { body: DepartmentVisibilityRequestSchema, response: AccessPolicyFullSchema },
   NoticeController_versions: { response: PrivacyNoticeVersionsSchema },
   NoticeController_publish: { body: PrivacyNoticePublishRequestSchema, response: PrivacyNoticePublishedSchema },
+  AccessPolicyController_putRules: { body: SensitiveCategoriesRequestSchema, response: AccessPolicyFullSchema },
+  PrivacySimulatorController_simulate: { body: AccessSimulationRequestSchema, response: AccessSimulationSchema },
   CalendarController_quietHours: { response: QuietHoursResponseSchema },
   CalendarController_putQuietHours: { body: QuietHoursRequestSchema, response: QuietHoursResponseSchema },
   CalendarController_templates: { response: z.array(HolidayTemplateResponseSchema) },

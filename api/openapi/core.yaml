@@ -7307,6 +7307,50 @@ paths:
       tags:
       - clinical
       x-required-permission: clinical:view
+  /v1/clinical/encounters/{id}/care-team:
+    post:
+      operationId: CareTeamController_add
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CareTeamMemberRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CareTeamMember"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: clinical:edit
   /v1/clinical/note-templates:
     get:
       operationId: NoteTemplateController_list
@@ -25863,6 +25907,84 @@ paths:
       tags:
       - identity
       x-required-permission: setup:edit
+  /v1/settings/privacy/access-policy:
+    get:
+      operationId: AccessPolicyController_get
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AccessPolicyFull"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: setup:edit
+    put:
+      operationId: AccessPolicyController_putPolicy
+      parameters:
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolicyChange"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AccessPolicyFull"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: setup:edit
   /v1/settings/privacy/brand-directory:
     get:
       operationId: BrandDirectoryController_settings
@@ -25929,6 +26051,54 @@ paths:
           description: Error (RFC 7807)
       tags:
       - patient
+      x-required-permission: setup:edit
+  /v1/settings/privacy/department-visibility:
+    put:
+      operationId: AccessPolicyController_putCells
+      parameters:
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentVisibilityRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AccessPolicyFull"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
       x-required-permission: setup:edit
   /v1/settings/privacy/privacy-notice:
     get:
@@ -26002,6 +26172,91 @@ paths:
           description: Error (RFC 7807)
       tags:
       - patient
+      x-required-permission: setup:edit
+  /v1/settings/privacy/sensitive-categories:
+    put:
+      operationId: AccessPolicyController_putRules
+      parameters:
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SensitiveCategoriesRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AccessPolicyFull"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: setup:edit
+  /v1/settings/privacy/simulate:
+    post:
+      operationId: PrivacySimulatorController_simulate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccessSimulationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AccessSimulation"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
       x-required-permission: setup:edit
   /v1/setup/calendar/quiet-hours:
     get:
@@ -31347,6 +31602,44 @@ components:
           type: string
         status:
           type: string
+    AccessPolicyFull:
+      type: object
+      properties:
+        cells:
+          type: array
+          items:
+            $ref: "#/components/schemas/Cell"
+        policy:
+          $ref: "#/components/schemas/Policy"
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/Rule"
+    AccessSimulation:
+      type: object
+      properties:
+        decision:
+          type: string
+        determiningPolicies:
+          type: array
+          items:
+            type: string
+        explanation:
+          type: string
+    AccessSimulationRequest:
+      type: object
+      properties:
+        patientId:
+          type: string
+          format: uuid
+        resourceType:
+          type: string
+        staffId:
+          type: string
+          format: uuid
+      required:
+      - patientId
+      - staffId
     AccountView:
       type: object
       properties:
@@ -32222,33 +32515,6 @@ components:
           type: string
         waiverReason:
           type: string
-    Booking:
-      type: object
-      properties:
-        actedByRelation:
-          type: string
-        appointmentId:
-          type: string
-          format: uuid
-        confirmationState:
-          type: string
-        patientId:
-          type: string
-          format: uuid
-        patientName:
-          type: string
-        queueEntryId:
-          type: string
-          format: uuid
-        status:
-          type: string
-        time:
-          type: string
-        token:
-          type: integer
-          format: int32
-        visitType:
-          type: string
     BookingDepositRequest:
       type: object
       properties:
@@ -32964,6 +33230,33 @@ components:
           type: string
         relation:
           type: string
+    CareTeamMember:
+      type: object
+      properties:
+        encounterId:
+          type: string
+          format: uuid
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+        staffId:
+          type: string
+          format: uuid
+    CareTeamMemberRequest:
+      type: object
+      properties:
+        role:
+          type: string
+          maxLength: 40
+          minLength: 0
+        staffId:
+          type: string
+          format: uuid
+      required:
+      - role
+      - staffId
     CaregiverRecipient:
       type: object
       properties:
@@ -32984,18 +33277,14 @@ components:
     Cell:
       type: object
       properties:
-        bookings:
-          type: array
-          items:
-            $ref: "#/components/schemas/Booking"
-        doctorId:
+        effect:
+          type: string
+        sourceDepartmentId:
           type: string
           format: uuid
-        kind:
+        viewerDepartmentId:
           type: string
-        slotStart:
-          type: string
-          format: date-time
+          format: uuid
     CellBranchSpec:
       type: object
       properties:
@@ -35124,6 +35413,15 @@ components:
           type: boolean
         name:
           type: string
+    DepartmentVisibilityRequest:
+      type: object
+      properties:
+        cells:
+          type: array
+          items:
+            $ref: "#/components/schemas/Cell"
+      required:
+      - cells
     DepartmentWorkflowRequest:
       type: object
       properties:
@@ -44346,48 +44644,47 @@ components:
     Policy:
       type: object
       properties:
-        cardDocumentIds:
+        approvalSlaMinutes:
+          type: integer
+          format: int32
+        breakGlassMinutes:
+          type: integer
+          format: int32
+        breakGlassRoles:
           type: array
           items:
             type: string
-            format: uuid
-        copayPercent:
-          type: number
-        createdAt:
+        doctorOwnPatientsDefault:
+          type: boolean
+        exchangeApproverFallback:
+          type: string
+        policyVersion:
+          type: integer
+          format: int64
+        updatedAt:
           type: string
           format: date-time
-        expired:
+        visibilityMode:
+          type: string
+    PolicyChange:
+      type: object
+      properties:
+        approvalSlaMinutes:
+          type: integer
+          format: int32
+        breakGlassMinutes:
+          type: integer
+          format: int32
+        breakGlassRoles:
+          type: array
+          items:
+            type: string
+        doctorOwnPatientsDefault:
           type: boolean
-        id:
+        exchangeApproverFallback:
           type: string
-          format: uuid
-        memberId:
+        visibilityMode:
           type: string
-        patientId:
-          type: string
-          format: uuid
-        payerId:
-          type: string
-          format: uuid
-        payerName:
-          type: string
-        planId:
-          type: string
-          format: uuid
-        planName:
-          type: string
-        policyNumber:
-          type: string
-        relationship:
-          type: string
-        status:
-          type: string
-        validFrom:
-          type: string
-          format: date
-        validTo:
-          type: string
-          format: date
     PolicyList:
       type: object
       properties:
@@ -46594,19 +46891,15 @@ components:
     Rule:
       type: object
       properties:
-        classId:
+        category:
           type: string
-        defaultDays:
-          type: integer
-          format: int32
-        fixed:
-          type: boolean
-        maxDays:
-          type: integer
-          format: int32
-        maxRefills:
-          type: integer
-          format: int32
+        departmentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        viewers:
+          type: string
     RxAlertDecisionRequest:
       type: object
       properties:
@@ -47211,6 +47504,15 @@ components:
           type: string
         text:
           type: string
+    SensitiveCategoriesRequest:
+      type: object
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/Rule"
+      required:
+      - rules
     SensitivityMarkRequest:
       type: object
       properties:
