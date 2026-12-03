@@ -6,7 +6,7 @@ import { navFor, homeFor, jumpTargets, findItem, isActive } from "../../app/shel
 import { landingPathFor } from "../../app/lib/session.ts";
 
 const all = (codes) => ({ modules: codes.map((code) => ({ code, enabled: true })), killedFeatures: [], seatLimit: null });
-const NURSE = ["nursing:view", "queue:view", "clinical:view", "packages:view"];
+const NURSE = ["nursing:view", "nursing:edit", "queue:view", "clinical:view", "packages:view"];
 const MODS = ["lab", "packages"];
 const ids = (n) => n.items.map((i) => i.id);
 const src = (p) => readFileSync(new URL(`../../app/${p}`, import.meta.url), "utf8");
@@ -28,10 +28,10 @@ test("module not entitled: the inbox is absent; entitled by lab or emr_erx: pres
 });
 
 test("permission missing: the item is absent (inbox needs clinical:view, packages needs packages:view), also from Ctrl+K", () => {
-  const n = navFor({ perms: ["nursing:view"], owner: false, ent: all(MODS) });
+  const n = navFor({ perms: ["nursing:view", "nursing:edit"], owner: false, ent: all(MODS) });
   assert.ok(!ids(n).includes("nurse-inbox") && !ids(n).includes("nurse-packages"));
   assert.deepEqual(ids(n).slice(0, 4), ["triage", "orders", "procedures", "vaccines"]);
-  assert.deepEqual(jumpTargets({ perms: ["nursing:view"], owner: false, ent: all(MODS) }, "inbox"), []);
+  assert.deepEqual(jumpTargets({ perms: ["nursing:view", "nursing:edit"], owner: false, ent: all(MODS) }, "inbox"), []);
   assert.deepEqual(jumpTargets({ perms: NURSE, owner: false, ent: all(MODS) }, "inbox").map((i) => i.href), ["/inbox"]);
 });
 
