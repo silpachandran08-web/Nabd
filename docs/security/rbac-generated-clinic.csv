@@ -145,6 +145,7 @@ owner,GET /v1/nursing/worklist,queue:view,allow
 owner,GET /v1/organization/invoice-series,setup:view,allow
 owner,GET /v1/owner/branches,setup:view,allow
 owner,GET /v1/owner/branches/staff-links/candidates,staff:edit,allow
+owner,GET /v1/owner/branches/summary,reports:view,allow
 owner,GET /v1/owner/messaging/health,setup:view,allow
 owner,GET /v1/owner/messaging/usage,setup:view,allow
 owner,GET /v1/packages,packages:view,allow
@@ -622,6 +623,7 @@ owner,PUT /v1/lab/setup,lab:catalogue,allow
 owner,PUT /v1/lab/tests/{id}/ranges,lab:validate,allow
 owner,PUT /v1/lab/tests/{id}/release-policy,lab:catalogue,allow
 owner,PUT /v1/lab/tests/{id}/result-rules,lab:catalogue,allow
+owner,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edit,allow
 owner,PUT /v1/organization/invoice-series/{kind},setup:edit,allow
 owner,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 owner,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
@@ -792,6 +794,7 @@ owner_doctor,GET /v1/nursing/worklist,queue:view,allow
 owner_doctor,GET /v1/organization/invoice-series,setup:view,allow
 owner_doctor,GET /v1/owner/branches,setup:view,allow
 owner_doctor,GET /v1/owner/branches/staff-links/candidates,staff:edit,allow
+owner_doctor,GET /v1/owner/branches/summary,reports:view,allow
 owner_doctor,GET /v1/owner/messaging/health,setup:view,allow
 owner_doctor,GET /v1/owner/messaging/usage,setup:view,allow
 owner_doctor,GET /v1/packages,packages:view,allow
@@ -1269,6 +1272,7 @@ owner_doctor,PUT /v1/lab/setup,lab:catalogue,allow
 owner_doctor,PUT /v1/lab/tests/{id}/ranges,lab:validate,allow
 owner_doctor,PUT /v1/lab/tests/{id}/release-policy,lab:catalogue,allow
 owner_doctor,PUT /v1/lab/tests/{id}/result-rules,lab:catalogue,allow
+owner_doctor,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edit,allow
 owner_doctor,PUT /v1/organization/invoice-series/{kind},setup:edit,allow
 owner_doctor,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 owner_doctor,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
@@ -1439,6 +1443,7 @@ doctor,GET /v1/nursing/worklist,queue:view,allow
 doctor,GET /v1/organization/invoice-series,setup:view,deny-403
 doctor,GET /v1/owner/branches,setup:view,deny-403
 doctor,GET /v1/owner/branches/staff-links/candidates,staff:edit,deny-403
+doctor,GET /v1/owner/branches/summary,reports:view,allow
 doctor,GET /v1/owner/messaging/health,setup:view,deny-403
 doctor,GET /v1/owner/messaging/usage,setup:view,deny-403
 doctor,GET /v1/packages,packages:view,allow
@@ -1916,6 +1921,7 @@ doctor,PUT /v1/lab/setup,lab:catalogue,deny-403
 doctor,PUT /v1/lab/tests/{id}/ranges,lab:validate,deny-403
 doctor,PUT /v1/lab/tests/{id}/release-policy,lab:catalogue,deny-403
 doctor,PUT /v1/lab/tests/{id}/result-rules,lab:catalogue,deny-403
+doctor,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edit,deny-403
 doctor,PUT /v1/organization/invoice-series/{kind},setup:edit,deny-403
 doctor,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 doctor,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
@@ -2086,6 +2092,7 @@ nurse,GET /v1/nursing/worklist,queue:view,allow
 nurse,GET /v1/organization/invoice-series,setup:view,deny-403
 nurse,GET /v1/owner/branches,setup:view,deny-403
 nurse,GET /v1/owner/branches/staff-links/candidates,staff:edit,deny-403
+nurse,GET /v1/owner/branches/summary,reports:view,deny-403
 nurse,GET /v1/owner/messaging/health,setup:view,deny-403
 nurse,GET /v1/owner/messaging/usage,setup:view,deny-403
 nurse,GET /v1/packages,packages:view,allow
@@ -2563,6 +2570,7 @@ nurse,PUT /v1/lab/setup,lab:catalogue,deny-403
 nurse,PUT /v1/lab/tests/{id}/ranges,lab:validate,deny-403
 nurse,PUT /v1/lab/tests/{id}/release-policy,lab:catalogue,deny-403
 nurse,PUT /v1/lab/tests/{id}/result-rules,lab:catalogue,deny-403
+nurse,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edit,deny-403
 nurse,PUT /v1/organization/invoice-series/{kind},setup:edit,deny-403
 nurse,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 nurse,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
@@ -2733,6 +2741,7 @@ receptionist,GET /v1/nursing/worklist,queue:view,allow
 receptionist,GET /v1/organization/invoice-series,setup:view,deny-403
 receptionist,GET /v1/owner/branches,setup:view,deny-403
 receptionist,GET /v1/owner/branches/staff-links/candidates,staff:edit,deny-403
+receptionist,GET /v1/owner/branches/summary,reports:view,deny-403
 receptionist,GET /v1/owner/messaging/health,setup:view,deny-403
 receptionist,GET /v1/owner/messaging/usage,setup:view,deny-403
 receptionist,GET /v1/packages,packages:view,allow
@@ -3210,6 +3219,7 @@ receptionist,PUT /v1/lab/setup,lab:catalogue,deny-403
 receptionist,PUT /v1/lab/tests/{id}/ranges,lab:validate,deny-403
 receptionist,PUT /v1/lab/tests/{id}/release-policy,lab:catalogue,deny-403
 receptionist,PUT /v1/lab/tests/{id}/result-rules,lab:catalogue,deny-403
+receptionist,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edit,deny-403
 receptionist,PUT /v1/organization/invoice-series/{kind},setup:edit,deny-403
 receptionist,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 receptionist,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
@@ -3380,6 +3390,7 @@ frontdesk_vitals,GET /v1/nursing/worklist,queue:view,allow
 frontdesk_vitals,GET /v1/organization/invoice-series,setup:view,deny-403
 frontdesk_vitals,GET /v1/owner/branches,setup:view,deny-403
 frontdesk_vitals,GET /v1/owner/branches/staff-links/candidates,staff:edit,deny-403
+frontdesk_vitals,GET /v1/owner/branches/summary,reports:view,deny-403
 frontdesk_vitals,GET /v1/owner/messaging/health,setup:view,deny-403
 frontdesk_vitals,GET /v1/owner/messaging/usage,setup:view,deny-403
 frontdesk_vitals,GET /v1/packages,packages:view,allow
@@ -3857,6 +3868,7 @@ frontdesk_vitals,PUT /v1/lab/setup,lab:catalogue,deny-403
 frontdesk_vitals,PUT /v1/lab/tests/{id}/ranges,lab:validate,deny-403
 frontdesk_vitals,PUT /v1/lab/tests/{id}/release-policy,lab:catalogue,deny-403
 frontdesk_vitals,PUT /v1/lab/tests/{id}/result-rules,lab:catalogue,deny-403
+frontdesk_vitals,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/organization/invoice-series/{kind},setup:edit,deny-403
 frontdesk_vitals,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 frontdesk_vitals,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
@@ -4027,6 +4039,7 @@ lab_technician,GET /v1/nursing/worklist,queue:view,deny-403
 lab_technician,GET /v1/organization/invoice-series,setup:view,deny-403
 lab_technician,GET /v1/owner/branches,setup:view,deny-403
 lab_technician,GET /v1/owner/branches/staff-links/candidates,staff:edit,deny-403
+lab_technician,GET /v1/owner/branches/summary,reports:view,deny-403
 lab_technician,GET /v1/owner/messaging/health,setup:view,deny-403
 lab_technician,GET /v1/owner/messaging/usage,setup:view,deny-403
 lab_technician,GET /v1/packages,packages:view,deny-403
@@ -4504,6 +4517,7 @@ lab_technician,PUT /v1/lab/setup,lab:catalogue,deny-403
 lab_technician,PUT /v1/lab/tests/{id}/ranges,lab:validate,deny-403
 lab_technician,PUT /v1/lab/tests/{id}/release-policy,lab:catalogue,deny-403
 lab_technician,PUT /v1/lab/tests/{id}/result-rules,lab:catalogue,deny-403
+lab_technician,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edit,deny-403
 lab_technician,PUT /v1/organization/invoice-series/{kind},setup:edit,deny-403
 lab_technician,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,deny-403
 lab_technician,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,deny-403
