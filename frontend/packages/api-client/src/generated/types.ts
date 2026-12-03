@@ -57,6 +57,7 @@ export type BatchAdjustmentRequest = { approverPin?: string; approverStaffId?: s
 export type BatchAdjustmentResponse = { approverName?: string; batchId?: string; delta?: number; itemId?: string; makerName?: string; qtyAfter?: number; qtyBefore?: number; reasonCode?: string; };
 export type BatchQuarantineRequest = { note?: string; reason: string; };
 export type BillingLeakageResponse = { entries?: Array<Entry>; rule?: string; thresholdAmount?: number; };
+export type BillingSettingsRequest = { gstin?: string; stateCode: string; taxMode: string; };
 export type BookRequest = { notes?: string; preferredSlots: Array<string>; };
 export type Booked = { engagementId?: string; fee?: Fee; paymentLink?: string; waiverReason?: string; };
 export type Booking = { actedByRelation?: string; appointmentId?: string; confirmationState?: string; patientId?: string; patientName?: string; queueEntryId?: string; status?: string; time?: string; token?: number; visitType?: string; };
@@ -82,6 +83,7 @@ export type BookingRequestPage = { items?: Array<BookingRequestItem>; nextCursor
 export type BookingRequestPatient = { age?: number; displayName?: string; isNew?: boolean; };
 export type BookingRequestStats = { autoAccepted?: number; medianReplySeconds?: number; };
 export type BookingRequestSuggestBody = { slots?: Array<string>; };
+export type Branch = { currency?: string; label?: string; medianWaitMin?: number; noShows?: number; revenueMinor?: number; tenantId?: string; visits?: number; };
 export type BranchItem = { branchCode?: string; name?: string; region?: string; status?: string; tenantId?: string; timezone?: string; };
 export type BranchList = { branchLimit?: number; branchesInUse?: number; items?: Array<BranchItem>; jobs?: Array<JobItem>; };
 export type BranchListResponse = { branches?: Array<BranchSummary>; currentTenantId?: string; reportsOnly?: boolean; };
@@ -639,6 +641,7 @@ export type OverrideRequest = { expiresAt?: string; reason: string; state: strin
 export type OverrideResponse = { code?: string; expiresAt?: string; reason?: string; setAt?: string; state?: string; };
 export type Overview = { entitled?: boolean; metaAppId?: string; metaConfigId?: string; senders?: Array<Sender>; sharedFallback?: boolean; signupAvailable?: boolean; upgradePlan?: string; };
 export type OverviewResponse = { activeStaff?: Array<ActiveStaff>; checkout?: Checkout; collections?: Collections; date?: string; dayClose?: DayClose; packages?: Packages; paymentSplit?: Array<PaymentSplit>; range?: RangeTotals; staff?: StaffSummary; visits?: Visits; };
+export type OwnerBranchSummaryResponse = { branches?: Array<Branch>; date?: string; from?: string; range?: string; total?: Total; };
 export type OwnerLoginRequest = { email: string; pin: string; };
 export type OwnerMfaConfirmRequest = { code: string; setupToken: string; };
 export type OwnerMfaConfirmResponse = { expiresIn?: number; recoveryCodes?: Array<string>; workspaceToken?: string; };
@@ -1034,6 +1037,7 @@ export type TokenPairResponse = { accessToken?: string; expiresIn?: number; refr
 export type ToothHistoryEntryResponse = { action?: string; actorName?: string; actorRole?: string; after?: string; before?: string; occurredAt?: string; };
 export type ToothResponse = { id?: string; isSupernumerary?: boolean; note?: string; patientId?: string; status?: string; toothNumber?: number; updatedAt?: string; updatedBy?: string; };
 export type ToothWriteRequest = { note?: string; status?: string; };
+export type Total = { currency?: string; medianWaitMin?: number; noShows?: number; revenueMinor?: number; visits?: number; };
 export type Totals = { billed?: number; bills?: number; collected?: number; payments?: number; tax?: number; };
 export type TrainingCompletion = { completedAt?: string; created?: boolean; dueAt?: string; id?: string; moduleId?: string; score?: number; };
 export type TrainingCompletionRequest = { moduleId: string; score: number; };
@@ -1463,6 +1467,7 @@ export type Operations = {
   NursingController_recordVaccine: { method: "post"; path: "/v1/nursing/vaccine-records"; permission: "nursing:create"; pathParams: never; query: never; body: VaccineRecordRequest; response: VaccineRecordResponse };
   NursingController_vaccineRecordsToday: { method: "get"; path: "/v1/nursing/vaccine-records/today"; permission: "nursing:view"; pathParams: never; query: never; body: never; response: Array<VaccineRecordResponse> };
   NursingController_worklist: { method: "get"; path: "/v1/nursing/worklist"; permission: "queue:view"; pathParams: never; query: never; body: never; response: WorklistResponse };
+  OwnerBranchBillingController_put: { method: "put"; path: "/v1/organization/branches/{tenantId}/billing-settings"; permission: "setup:edit"; pathParams: { tenantId: string; }; query: never; body: BillingSettingsRequest; response: Settings };
   InvoiceSeriesController_list: { method: "get"; path: "/v1/organization/invoice-series"; permission: "setup:view"; pathParams: never; query: never; body: never; response: InvoiceSeriesListResponse };
   InvoiceSeriesController_configure: { method: "put"; path: "/v1/organization/invoice-series/{kind}"; permission: "setup:edit"; pathParams: { kind: string; }; query: never; body: InvoiceSeriesConfigRequest; response: InvoiceSeriesResponse };
   OwnerBranchController_list: { method: "get"; path: "/v1/owner/branches"; permission: "setup:view"; pathParams: never; query: never; body: never; response: BranchList };
@@ -1470,6 +1475,7 @@ export type Operations = {
   OwnerBranchController_retry: { method: "post"; path: "/v1/owner/branches/jobs/{jobId}/retry"; permission: "setup:edit"; pathParams: { jobId: string; }; query: never; body: never; response: Started };
   BranchController_link: { method: "post"; path: "/v1/owner/branches/staff-links"; permission: "staff:edit"; pathParams: never; query: never; body: LinkRequest; response: LinkResponse };
   BranchController_candidates: { method: "get"; path: "/v1/owner/branches/staff-links/candidates"; permission: "staff:edit"; pathParams: never; query: { staffIdToLink: string; }; body: never; response: Array<LinkCandidate> };
+  OwnerBranchSummaryController_summary: { method: "get"; path: "/v1/owner/branches/summary"; permission: "reports:view"; pathParams: never; query: { date?: string; range?: string; }; body: never; response: OwnerBranchSummaryResponse };
   OwnerMessagingController_health: { method: "get"; path: "/v1/owner/messaging/health"; permission: "setup:view"; pathParams: never; query: never; body: never; response: MessagingHealth };
   OwnerMessagingController_usage: { method: "get"; path: "/v1/owner/messaging/usage"; permission: "setup:view"; pathParams: never; query: { month?: string; }; body: never; response: MessageUsage };
   OwnerController_login: { method: "post"; path: "/v1/owners/auth/login"; permission: "public"; pathParams: never; query: never; body: OwnerLoginRequest; response: Record<string, unknown> };

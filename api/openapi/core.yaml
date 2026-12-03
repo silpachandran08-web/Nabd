@@ -14390,6 +14390,50 @@ paths:
       tags:
       - nursing
       x-required-permission: queue:view
+  /v1/organization/branches/{tenantId}/billing-settings:
+    put:
+      operationId: OwnerBranchBillingController_put
+      parameters:
+      - in: path
+        name: tenantId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillingSettingsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Settings"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: setup:edit
   /v1/organization/invoice-series:
     get:
       operationId: InvoiceSeriesController_list
@@ -14658,6 +14702,49 @@ paths:
       tags:
       - auth
       x-required-permission: staff:edit
+  /v1/owner/branches/summary:
+    get:
+      operationId: OwnerBranchSummaryController_summary
+      parameters:
+      - in: query
+        name: date
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: range
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OwnerBranchSummaryResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - reports
+      x-required-permission: reports:view
   /v1/owner/messaging/health:
     get:
       operationId: OwnerMessagingController_health
@@ -31749,6 +31836,23 @@ components:
           type: string
         thresholdAmount:
           type: number
+    BillingSettingsRequest:
+      type: object
+      properties:
+        gstin:
+          type: string
+          pattern: "[0-9A-Za-z]{15}"
+        stateCode:
+          type: string
+          minLength: 1
+          pattern: "[0-9]{2}"
+        taxMode:
+          type: string
+          minLength: 1
+          pattern: group|own
+      required:
+      - stateCode
+      - taxMode
     BookRequest:
       type: object
       properties:
@@ -32046,6 +32150,28 @@ components:
           items:
             type: string
             format: date-time
+    Branch:
+      type: object
+      properties:
+        currency:
+          type: string
+        label:
+          type: string
+        medianWaitMin:
+          type: integer
+          format: int32
+        noShows:
+          type: integer
+          format: int32
+        revenueMinor:
+          type: integer
+          format: int64
+        tenantId:
+          type: string
+          format: uuid
+        visits:
+          type: integer
+          format: int32
     BranchItem:
       type: object
       properties:
@@ -41416,6 +41542,23 @@ components:
           $ref: "#/components/schemas/StaffSummary"
         visits:
           $ref: "#/components/schemas/Visits"
+    OwnerBranchSummaryResponse:
+      type: object
+      properties:
+        branches:
+          type: array
+          items:
+            $ref: "#/components/schemas/Branch"
+        date:
+          type: string
+          format: date
+        from:
+          type: string
+          format: date
+        range:
+          type: string
+        total:
+          $ref: "#/components/schemas/Total"
     OwnerLoginRequest:
       type: object
       properties:
@@ -48440,6 +48583,23 @@ components:
         status:
           type: string
           pattern: healthy|decayed|filled|missing|crown|root_canal
+    Total:
+      type: object
+      properties:
+        currency:
+          type: string
+        medianWaitMin:
+          type: integer
+          format: int32
+        noShows:
+          type: integer
+          format: int32
+        revenueMinor:
+          type: integer
+          format: int64
+        visits:
+          type: integer
+          format: int32
     Totals:
       type: object
       properties:

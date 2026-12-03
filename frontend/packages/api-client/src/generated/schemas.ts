@@ -66,6 +66,7 @@ export const BatchAdjustmentResponseSchema = z.object({ approverName: z.string()
 export const BatchQuarantineRequestSchema = z.object({ note: z.string().min(0).max(500).optional(), reason: z.string().min(1) });
 export const EntrySchema = z.object({ patientId: z.string().optional(), patientName: z.string().optional(), priorNoShowCount: z.number().int().optional() });
 export const BillingLeakageResponseSchema = z.object({ entries: z.array(EntrySchema).optional(), rule: z.string().optional(), thresholdAmount: z.number().optional() });
+export const BillingSettingsRequestSchema = z.object({ gstin: z.string().optional(), stateCode: z.string().min(1), taxMode: z.string().min(1) });
 export const BookRequestSchema = z.object({ notes: z.string().min(0).max(500).optional(), preferredSlots: z.array(z.string()) });
 export const FeeSchema = z.object({ amountMinor: z.number().int().optional(), currency: z.string().optional(), status: z.string().optional() });
 export const BookedSchema = z.object({ engagementId: z.string().optional(), fee: FeeSchema.optional(), paymentLink: z.string().optional(), waiverReason: z.string().optional() });
@@ -94,6 +95,7 @@ export const BookingRequestItemSchema = z.object({ appointmentId: z.string().opt
 export const BookingRequestStatsSchema = z.object({ autoAccepted: z.number().int().optional(), medianReplySeconds: z.number().optional() });
 export const BookingRequestPageSchema = z.object({ items: z.array(BookingRequestItemSchema).optional(), nextCursor: z.string().optional(), stats: BookingRequestStatsSchema.optional() });
 export const BookingRequestSuggestBodySchema = z.object({ slots: z.array(z.string()).optional() });
+export const BranchSchema = z.object({ currency: z.string().optional(), label: z.string().optional(), medianWaitMin: z.number().int().optional(), noShows: z.number().int().optional(), revenueMinor: z.number().int().optional(), tenantId: z.string().optional(), visits: z.number().int().optional() });
 export const BranchItemSchema = z.object({ branchCode: z.string().optional(), name: z.string().optional(), region: z.string().optional(), status: z.string().optional(), tenantId: z.string().optional(), timezone: z.string().optional() });
 export const StepItemSchema = z.object({ status: z.string().optional(), stepName: z.string().optional() });
 export const JobItemSchema = z.object({ branchCode: z.string().optional(), branchTenantId: z.string().optional(), failedStep: z.string().optional(), name: z.string().optional(), provisioningJobId: z.string().optional(), status: z.string().optional(), steps: z.array(StepItemSchema).optional() });
@@ -673,6 +675,8 @@ export const RangeTotalsSchema = z.object({ asOf: z.string().optional(), billed:
 export const StaffSummarySchema = z.object({ active: z.number().int().optional(), invited: z.number().int().optional(), roles: z.number().int().optional(), suspended: z.number().int().optional() });
 export const VisitsSchema = z.object({ completed: z.number().int().optional(), inFlow: z.number().int().optional(), total: z.number().int().optional() });
 export const OverviewResponseSchema = z.object({ activeStaff: z.array(ActiveStaffSchema).optional(), checkout: CheckoutSchema.optional(), collections: CollectionsSchema.optional(), date: z.string().optional(), dayClose: DayCloseSchema.optional(), packages: PackagesSchema.optional(), paymentSplit: z.array(PaymentSplitSchema).optional(), range: RangeTotalsSchema.optional(), staff: StaffSummarySchema.optional(), visits: VisitsSchema.optional() });
+export const TotalSchema = z.object({ currency: z.string().optional(), medianWaitMin: z.number().int().optional(), noShows: z.number().int().optional(), revenueMinor: z.number().int().optional(), visits: z.number().int().optional() });
+export const OwnerBranchSummaryResponseSchema = z.object({ branches: z.array(BranchSchema).optional(), date: z.string().optional(), from: z.string().optional(), range: z.string().optional(), total: TotalSchema.optional() });
 export const OwnerLoginRequestSchema = z.object({ email: z.string().min(1), pin: z.string().min(1) });
 export const OwnerMfaConfirmRequestSchema = z.object({ code: z.string().min(1), setupToken: z.string().min(1) });
 export const OwnerMfaConfirmResponseSchema = z.object({ expiresIn: z.number().int().optional(), recoveryCodes: z.array(z.string()).optional(), workspaceToken: z.string().optional() });
@@ -1465,6 +1469,7 @@ export const operationSchemas = {
   NursingController_recordVaccine: { body: VaccineRecordRequestSchema, response: VaccineRecordResponseSchema },
   NursingController_vaccineRecordsToday: { response: z.array(VaccineRecordResponseSchema) },
   NursingController_worklist: { response: WorklistResponseSchema },
+  OwnerBranchBillingController_put: { body: BillingSettingsRequestSchema, response: SettingsSchema },
   InvoiceSeriesController_list: { response: InvoiceSeriesListResponseSchema },
   InvoiceSeriesController_configure: { body: InvoiceSeriesConfigRequestSchema, response: InvoiceSeriesResponseSchema },
   OwnerBranchController_list: { response: BranchListSchema },
@@ -1472,6 +1477,7 @@ export const operationSchemas = {
   OwnerBranchController_retry: { response: StartedSchema },
   BranchController_link: { body: LinkRequestSchema, response: LinkResponseSchema },
   BranchController_candidates: { response: z.array(LinkCandidateSchema) },
+  OwnerBranchSummaryController_summary: { response: OwnerBranchSummaryResponseSchema },
   OwnerMessagingController_health: { response: MessagingHealthSchema },
   OwnerMessagingController_usage: { response: MessageUsageSchema },
   OwnerController_login: { body: OwnerLoginRequestSchema, response: z.record(z.string(), z.unknown()) },

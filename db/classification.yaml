@@ -3383,6 +3383,7 @@ schemas:
       branch_code: operational
       branch_label: operational
       branch_address: operational
+      branch_state_code: operational
     vaccine_records:
       id: operational
       tenant_id: operational
