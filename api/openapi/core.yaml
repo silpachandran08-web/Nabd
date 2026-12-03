@@ -22180,6 +22180,121 @@ paths:
       tags:
       - platform
       x-required-permission: onboarding:edit
+  /v1/privacy/legal-holds:
+    get:
+      operationId: PrivacyRetentionController_list
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LegalHold"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: compliance:view
+    post:
+      operationId: PrivacyRetentionController_place
+      parameters:
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LegalHoldPlace"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LegalHoldPlaced"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: compliance:approve
+  /v1/privacy/legal-holds/{id}/release:
+    post:
+      operationId: PrivacyRetentionController_release
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LegalHoldRelease"
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: compliance:approve
   /v1/privacy/requests:
     get:
       operationId: DsrController_list
@@ -22327,6 +22442,37 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ErasurePreview"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: compliance:view
+  /v1/privacy/retention:
+    get:
+      operationId: PrivacyRetentionController_overview
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RetentionOverview"
           description: OK
         "401":
           content:
@@ -39003,6 +39149,57 @@ components:
         start:
           type: string
           format: date-time
+    LegalHold:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        placedAt:
+          type: string
+          format: date-time
+        placedBy:
+          type: string
+          format: uuid
+        releasedAt:
+          type: string
+          format: date-time
+        scope:
+          type: string
+    LegalHoldPlace:
+      type: object
+      properties:
+        patientId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+        scope:
+          type: string
+          minLength: 1
+      required:
+      - reason
+      - scope
+    LegalHoldPlaced:
+      type: object
+      properties:
+        holdId:
+          type: string
+          format: uuid
+    LegalHoldRelease:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - reason
     LiabilityResponse:
       type: object
       properties:
@@ -44888,6 +45085,40 @@ components:
           type: string
         taxInclusive:
           type: boolean
+    RetentionOverview:
+      type: object
+      properties:
+        lastRuns:
+          type: array
+          items:
+            $ref: "#/components/schemas/RetentionRun"
+        market:
+          type: string
+        policies:
+          type: array
+          items:
+            $ref: "#/components/schemas/RetentionPolicy"
+    RetentionPolicy:
+      type: object
+      properties:
+        action:
+          type: string
+        confirmed:
+          type: boolean
+        dataClass:
+          type: string
+        floorPeriod:
+          type: string
+        legalBasis:
+          type: string
+        market:
+          type: string
+        needsLegalCheck:
+          type: boolean
+        retentionPeriod:
+          type: string
+        triggerEvent:
+          type: string
     RetentionResponse:
       type: object
       properties:
@@ -44901,6 +45132,27 @@ components:
           type: number
           format: double
         totalPatients:
+          type: integer
+          format: int32
+    RetentionRun:
+      type: object
+      properties:
+        anonymised:
+          type: integer
+          format: int32
+        deleted:
+          type: integer
+          format: int32
+        errors:
+          type: integer
+          format: int32
+        notices:
+          type: integer
+          format: int32
+        runAt:
+          type: string
+          format: date-time
+        skippedHold:
           type: integer
           format: int32
     ReturnableBill:

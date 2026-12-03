@@ -2556,6 +2556,7 @@ schemas:
       erasure_step_up_id: operational
       erasure_blocked_reason: operational  # a code (LEGAL_HOLD), never the hold's text
       erasure_hold_notified_at: operational
+      erasure_origin: operational  # PLT-049: owner or retention
     erasure_steps:
       id: operational
       tenant_id: operational
@@ -2580,6 +2581,39 @@ schemas:
       placed_at: operational
       released_by: operational
       released_at: operational
+      release_reason: phi  # PLT-049: free text
+      step_up_id: operational
+    retention_policies:
+      id: operational
+      market: operational
+      data_class: operational
+      retention_period: operational
+      trigger_event: operational
+      action: operational
+      legal_basis: operational
+      floor_period: operational
+      version: operational
+      needs_legal_check: operational
+      confirmed_at: operational
+    retention_clocks:
+      tenant_id: operational
+      patient_id: pii
+      data_class: operational
+      last_activity_at: operational
+      due_at: operational
+      status: operational
+      request_id: operational
+      notice_sent_at: operational
+      last_error: operational  # a code, never a message
+    retention_runs:
+      id: operational
+      tenant_id: operational
+      run_at: operational
+      deleted: operational
+      anonymised: operational
+      skipped_hold: operational
+      errors: operational
+      notices: operational
     dsr_request_events:
       id: operational
       tenant_id: operational
