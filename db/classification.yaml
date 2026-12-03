@@ -1179,6 +1179,8 @@ schemas:
       sac_hsn: financial
       batch_id: operational
       paper_rx_line_id: operational
+      patient_share_minor: financial
+      payer_share_minor: financial
     invoice_line_taxes:
       id: operational
       tenant_id: operational
@@ -1303,6 +1305,68 @@ schemas:
       payer_kind: operational
       payer_ref: pii
       refund_of_payment_id: operational
+    invoice_payer_payments:
+      id: operational
+      tenant_id: operational
+      invoice_id: operational
+      payer_id: operational
+      method: financial
+      amount: financial
+      reference: financial
+      recorded_by: operational
+      recorded_at: operational
+    insurance_payers:
+      id: operational
+      tenant_id: operational
+      name: operational
+      kind: operational
+      jurisdiction: operational
+      identifiers: operational
+      active: operational
+      created_at: operational
+    insurance_plans:
+      id: operational
+      tenant_id: operational
+      payer_id: operational
+      name: operational
+      copay_percent: financial
+      active: operational
+      created_at: operational
+    patient_policies:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      payer_id: operational
+      plan_id: operational
+      member_id_enc: pii
+      policy_number_enc: pii
+      valid_from: pii
+      valid_to: pii
+      relationship: pii
+      card_document_ids: pii
+      status: operational
+      created_by: operational
+      created_at: operational
+    visit_coverages:
+      id: operational
+      tenant_id: operational
+      visit_id: operational
+      mode: financial
+      policy_id: operational
+      eligibility_ref: pii
+      copay_rule: financial
+      updated_by: operational
+      created_at: operational
+      updated_at: operational
+    brand_logins:
+      id: operational
+      brand_id: operational
+      phone_hmac: pii
+      email_lower: pii
+      created_at: operational
+    brand_login_token_uses:
+      jti: operational
+      used_at: operational
     invoice_series:
       id: operational
       tenant_id: operational
@@ -1349,6 +1413,12 @@ schemas:
       buyer_gstin: financial
       change_seq: operational
       updated_at: operational
+      payer_share: financial
+      payer_share_minor: financial
+      patient_share_minor: financial
+      payer_paid: financial
+      payer_shortfall_status: financial
+      payer_id: operational
     lab_accession_sequences:
       id: operational
       tenant_id: operational
@@ -2926,6 +2996,7 @@ schemas:
       revoked_at: operational
       revoked_reason: operational
       family_started_at: operational
+      reports_only: operational
     shedlock:
       name: operational
       lock_until: operational
@@ -2972,6 +3043,7 @@ schemas:
       hpr_verified_at: operational
       registration_council: operational
       signature_file_id: operational
+      brand_login_id: operational
     staff_clinician_review:
       tenant_id: operational
       staff_id: operational
