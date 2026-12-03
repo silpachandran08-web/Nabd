@@ -28268,6 +28268,44 @@ paths:
       tags:
       - clinical
       x-required-permission: specialty_derm:edit
+  /v1/specialty/field-sets/{code}:
+    get:
+      operationId: SpecialtyFieldsController_fieldSets
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+          pattern: "^[A-Za-z]{2,8}$"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtyFieldSets"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: isAuthenticated()
   /v1/specialty/me:
     get:
       operationId: SpecialtyController_me
@@ -28277,6 +28315,94 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/MySpecialtyProfile"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: isAuthenticated()
+  /v1/specialty/patients/{patientId}/attributes:
+    get:
+      operationId: SpecialtyFieldsController_attributes
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtyPatientAttributeList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: isAuthenticated()
+  /v1/specialty/patients/{patientId}/attributes/{key}:
+    put:
+      operationId: SpecialtyFieldsController_saveAttribute
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: key
+        required: true
+        schema:
+          type: string
+          pattern: "^[a-z][a-z0-9_]{1,40}$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecialtyAttributeRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtySaved"
           description: OK
         "401":
           content:
@@ -28330,6 +28456,94 @@ paths:
       tags:
       - specialty
       x-required-permission: staff:view
+  /v1/specialty/visits/{queueEntryId}/observations:
+    get:
+      operationId: SpecialtyFieldsController_observations
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtyObservationList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: isAuthenticated()
+  /v1/specialty/visits/{queueEntryId}/observations/{fieldSetId}:
+    put:
+      operationId: SpecialtyFieldsController_saveObservation
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: fieldSetId
+        required: true
+        schema:
+          type: string
+          pattern: "^[a-z][a-z0-9_]{1,40}$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecialtyObservationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtySaved"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: isAuthenticated()
   /v1/staff:
     get:
       operationId: StaffController_list
@@ -44970,6 +45184,142 @@ components:
             $ref: "#/components/schemas/Source"
         status:
           type: string
+    SpecialtyAttributeRequest:
+      type: object
+      properties:
+        value:
+          type: object
+          description: A JSON value valid for the attribute's schema
+        version:
+          type: integer
+          format: int32
+      required:
+      - value
+      - version
+    SpecialtyFieldSet:
+      type: object
+      properties:
+        id:
+          type: string
+        jsonSchema:
+          type: object
+          additionalProperties:
+            type: object
+        scope:
+          type: string
+          enum:
+          - visit
+          - patient
+        uiHints:
+          type: object
+          additionalProperties:
+            type: object
+        version:
+          type: integer
+          format: int32
+      required:
+      - id
+      - jsonSchema
+      - scope
+      - uiHints
+      - version
+    SpecialtyFieldSets:
+      type: object
+      properties:
+        sets:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecialtyFieldSet"
+        version:
+          type: integer
+          format: int32
+          description: The profile's config version
+      required:
+      - sets
+      - version
+    SpecialtyObservation:
+      type: object
+      properties:
+        fieldSetId:
+          type: string
+        profileCode:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+        schemaVersion:
+          type: integer
+          format: int32
+          description: The schema version the values were validated against
+        values:
+          type: object
+          additionalProperties:
+            type: object
+      required:
+      - fieldSetId
+      - profileCode
+      - recordedAt
+      - schemaVersion
+      - values
+    SpecialtyObservationList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecialtyObservation"
+        noteSigned:
+          type: boolean
+          description: "True: edits need the amendment flow"
+      required:
+      - items
+      - noteSigned
+    SpecialtyObservationRequest:
+      type: object
+      properties:
+        amendmentReason:
+          type: string
+          description: Required when the visit's note is signed (the amendment flow)
+          maxLength: 500
+          minLength: 0
+        values:
+          type: object
+          additionalProperties:
+            type: object
+        version:
+          type: integer
+          format: int32
+          description: The field set version the form was rendered from
+      required:
+      - values
+      - version
+    SpecialtyPatientAttribute:
+      type: object
+      properties:
+        key:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+        schemaVersion:
+          type: integer
+          format: int32
+        value:
+          type: object
+      required:
+      - key
+      - recordedAt
+      - schemaVersion
+      - value
+    SpecialtyPatientAttributeList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecialtyPatientAttribute"
+      required:
+      - items
     SpecialtyProfileItem:
       type: object
       properties:
@@ -44998,6 +45348,13 @@ components:
             $ref: "#/components/schemas/SpecialtyProfileItem"
       required:
       - items
+    SpecialtySaved:
+      type: object
+      properties:
+        saved:
+          type: boolean
+      required:
+      - saved
     SseEmitter:
       type: object
       properties:
