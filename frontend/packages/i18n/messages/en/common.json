@@ -440,5 +440,84 @@
     "runsTitle": "Recent nightly runs",
     "noRuns": "No run yet.",
     "run": "{anonymised} anonymised, {held} held back by a legal hold, {notices} notified, {errors} errors"
+  },
+  "accessPolicy": {
+    "title": "Privacy & access",
+    "lead": "Choose who can see patient records across departments. Every change needs a fresh authenticator code, is recorded, and applies from the next request.",
+    "loading": "Loading privacy settings",
+    "loadFailed": "Could not load the privacy settings.",
+    "saveFailed": "Could not save the change.",
+    "saved": "Saved. It applies from the next request.",
+    "saving": "Saving",
+    "save": "Save",
+    "code": "Authenticator code",
+    "ownPatients": "Doctors always see the patients they treat",
+    "invalid": {
+      "minutes": "Emergency access window must be 5 to 120 minutes.",
+      "sla": "Approval time must be 15 to 10080 minutes.",
+      "fallback": "Name a fallback approver."
+    },
+    "mode": {
+      "title": "Who sees records",
+      "legend": "Visibility mode",
+      "ALL_DEPARTMENTS": "Everyone sees all departments",
+      "SAME_DEPT_PLUS_REFERRED": "Own department plus patients referred to it",
+      "CARE_TEAM_ONLY": "Care team only"
+    },
+    "emergency": {
+      "title": "Emergency access and sharing",
+      "roles": "Emergency access roles (comma separated)",
+      "minutes": "Emergency access window (minutes)"
+    },
+    "sharing": {
+      "approver": "Fallback approver role for sharing requests",
+      "sla": "Approval time limit (minutes)"
+    },
+    "matrix": {
+      "title": "Department matrix",
+      "lead": "For each pair, let one department see another's patients, hide them, or follow the visibility mode.",
+      "empty": "Add at least two departments to set rules between them.",
+      "viewer": "Viewer department",
+      "default": "Default",
+      "allow": "Allow",
+      "deny": "Deny",
+      "locked": "Sensitive categories are locked by a platform rule: no setting here can make them visible to everyone."
+    },
+    "sensitive": {
+      "title": "Sensitive categories",
+      "lead": "You can narrow who sees these, never widen it.",
+      "lock": "Platform rule",
+      "platform": "(platform rule)",
+      "category": {
+        "mental_health": "Mental health",
+        "hiv_sti": "HIV and STI",
+        "reproductive": "Reproductive health",
+        "substance_use": "Substance use",
+        "genetic": "Genetic",
+        "sexual_violence": "Sexual violence"
+      },
+      "viewers": {
+        "care_team": "Care team",
+        "author_only": "Author only"
+      }
+    },
+    "simulator": {
+      "title": "Who can see this",
+      "lead": "Pick a staff member and a patient to see what the rules decide.",
+      "loading": "Loading staff",
+      "loadFailed": "Could not load. Try again.",
+      "staff": "Staff member",
+      "pickStaff": "Choose staff",
+      "patient": "Patient",
+      "change": "Change",
+      "searchPatient": "Search by name or phone",
+      "noPatient": "No patient found.",
+      "check": "Check",
+      "checking": "Checking",
+      "failed": "The check could not run.",
+      "permit": "Permit",
+      "deny": "Deny",
+      "policy": "Deciding policy"
+    }
   }
 }
