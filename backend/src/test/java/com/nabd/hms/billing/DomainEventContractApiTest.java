@@ -336,6 +336,15 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.CLINICAL_SETTINGS_CHANGED.type()); // CLN-011: Cln011SharedTemplatesApiTest
         expected.remove(DomainEventType.PHARMACY_REGISTER_ENTRY_RECORDED.type()); // PHL-022: Phl022ControlledRegisterApiTest
         expected.remove(DomainEventType.PHARMACY_RX_READY_FOR_PICKUP.type()); // PHL-015: Phl015PartialBalanceApiTest
+        expected.remove(DomainEventType.EINVOICE_ACCEPTED.type()); // FIN-011: Fin011EinvoiceApiTest
+        expected.remove(DomainEventType.INSURANCE_COVERAGE_SET.type()); // FIN-036: Fin036InsuranceApiTest
+        expected.remove(DomainEventType.RX_ALERT_DECIDED.type()); // CLN-033: Cln033AlertTiersApiTest
+        expected.remove(DomainEventType.LAB_ORDER_STATUS_CHANGED.type()); // PHL-043: Phl043LabOrderApiTest, LabCollectionApiTest
+        expected.remove(DomainEventType.LAB_RESULT_ENTERED.type()); // PHL-047: Phl047LabResultsApiTest
+        expected.remove(DomainEventType.LAB_SAMPLE_COLLECTED.type()); // PHL-045: LabCollectionApiTest
+        expected.remove(DomainEventType.PATIENT_BRANCH_LINK_CREATED.type()); // PLT-024: Plt024BrandDirectoryApiTest
+        expected.remove(DomainEventType.PHARMACY_DISPENSED.type()); // PHL-014: Phl014DispenseApiTest
+        expected.remove(DomainEventType.REPORTING_OPS_ALERT_RAISED.type()); // ADM-042: Adm042LiveOpsSseApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content

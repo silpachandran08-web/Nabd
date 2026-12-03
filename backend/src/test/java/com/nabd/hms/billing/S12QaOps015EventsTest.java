@@ -422,6 +422,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("pharmacy.batch.quarantined.v1"); // PHL-009: Phl009QuarantineApiTest
         expected.remove("specialty.photo.added.v1"); // CLN-047: Cln047DermPhotosApiTest
         expected.remove("pharmacy.otc_sale.completed.v1"); // PHL-019: Phl019CounterSaleApiTest
+        expected.remove("clinical.rx_alert.decided.v1"); // CLN-033: Cln033AlertTiersApiTest
         expected.remove("reporting.export.created.v1"); // ADM-047: Adm047ReportsLibraryApiTest
         expected.remove("reporting.report_delivery.requested.v1"); // ADM-051: Adm051ReportSchedulesApiTest
         expected.remove("lab.catalogue.changed.v1"); // PHL-041: Phl041LabCatalogueApiTest
