@@ -169,6 +169,7 @@ public class LabValidationService {
         // "resultVersion", not "version": the outbox trigger owns data.version (V1550)
         events.publish(tenantId, DomainEventType.LAB_RESULT_AMENDED, r.id(), Map.of("orderId", sample.orderId().toString(),
                 "resultId", r.id().toString(), "resultVersion", version));
+        criticals.supersede(staffId, ip, r.id());
         if (LabCriticalService.isCritical(f.flag())) criticals.raise(staffId, ip, r.id(), sample.orderId(), r.patientId());
         reports.onOrderReleased(staffId, ip, sample.orderId());
         return new Amended(r.id(), version, f.flag());

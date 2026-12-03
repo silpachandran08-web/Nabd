@@ -89,6 +89,12 @@ class LabCriticalRepository {
                 + "WHERE tenant_id = ? AND id = ? AND status <> 'acknowledged'", by, Timestamp.from(now), note, tenantId, alertId) == 1;
     }
 
+    /** Closes the open alert(s) of a result whose value was amended; no new status, so no migration (expired_logged = closed without an ack). */
+    List<UUID> closeOpenForResult(UUID tenantId, UUID resultId) {
+        return jdbc.queryForList("UPDATE lab_critical_alerts SET status = 'expired_logged', next_step_at = NULL WHERE tenant_id = ? AND result_id = ? AND status = 'open' RETURNING id",
+                UUID.class, tenantId, resultId);
+    }
+
     void expireLogged(UUID tenantId, UUID alertId) {
         jdbc.update("UPDATE lab_critical_alerts SET status = 'expired_logged' WHERE tenant_id = ? AND id = ? AND status = 'open'", tenantId, alertId);
     }

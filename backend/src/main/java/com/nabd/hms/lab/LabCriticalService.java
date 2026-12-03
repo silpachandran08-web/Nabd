@@ -112,6 +112,20 @@ public class LabCriticalService {
         }
     }
 
+    /** An amendment replaces the value an open alert was raised for: close it (logged, no ack) so the doctor is not chasing a superseded value. */
+    public void supersede(UUID staffId, String ip, UUID resultId) {
+        try {
+            nested.executeWithoutResult(st -> {
+                UUID tenantId = tenantContext.current();
+                for (UUID id : repo.closeOpenForResult(tenantId, resultId)) {
+                    record(tenantId, staffId, ip, "lab.critical_superseded", id, Map.of("status", "open"), Map.of("status", "expired_logged", "resultId", resultId));
+                }
+            });
+        } catch (RuntimeException e) {
+            log.error("PHL-050 open alert for amended result {} not closed", resultId, e);
+        }
+    }
+
     private void raiseNow(UUID staffId, String ip, UUID resultId, UUID orderId, UUID patientId) {
         UUID tenantId = tenantContext.current();
         Instant now = clock.now();
@@ -180,6 +194,13 @@ public class LabCriticalService {
     private void finishStep(UUID tenantId, Alert a, Step s, List<Step> chain, String outcome, String detail) {
         repo.logStep(tenantId, a.id(), s, outcome, detail);
         int next = a.step() + 1;
+        if ("gave_up".equals(outcome)) {
+            // Clinical-safety review: a step that could not reach anyone leaves a trace, and an exhausted chain nobody was told through is published again
+            record(tenantId, null, null, "lab.critical_gave_up", a.id(), Map.of(), Map.of("step", s.step(), "channel", s.channel(), "target", s.targetKind()));
+            if (next >= chain.size() && repo.steps(tenantId, a.id()).stream().noneMatch(l -> l.step() > 1 && "done".equals(l.outcome()))) {
+                events.publish(tenantId, DomainEventType.LAB_CRITICAL_VALUE_ESCALATED, a.id(), Map.of("alertId", a.id().toString(), "step", s.step(), "exhausted", true));
+            }
+        }
         Instant nextAt = next < chain.size() ? a.createdAt().plus(Duration.ofMinutes(chain.get(next).delayMinutes())) : null;
         repo.advance(tenantId, a.id(), next, nextAt);
     }

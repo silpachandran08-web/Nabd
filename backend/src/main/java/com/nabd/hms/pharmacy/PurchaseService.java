@@ -167,6 +167,9 @@ public class PurchaseService {
             for (var l : e.getValue()) {
                 total = total.add(lineAmount(l.rate(), l.qty()));
             }
+            if (total.compareTo(MAX_TOTAL) > 0) { // purchase_orders.total_amount is numeric(14,2)
+                throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "po-total-too-large", "Order too large", "The order total is above the supported maximum.");
+            }
             String number = "PO/" + fy + "/" + String.format("%05d", repo.nextSeq(t, fy));
             UUID po = repo.insertOrder(t, s, e.getValue().size(), staffId, number, fy, total, blankToNull(req.note()));
             int order = 0;
@@ -188,6 +191,8 @@ public class PurchaseService {
         int y = april && day.getMonthValue() < 4 ? day.getYear() - 1 : day.getYear();
         return april ? String.format("%02d-%02d", y % 100, (y + 1) % 100) : String.valueOf(y);
     }
+
+    private static final BigDecimal MAX_TOTAL = new BigDecimal("999999999999.99");
 
     static BigDecimal lineAmount(BigDecimal rate, int qty) {
         return rate == null ? BigDecimal.ZERO : rate.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP);
