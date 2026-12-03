@@ -77,7 +77,8 @@ class OpenApiReflectionTest {
             "get /v1/audit-events",                // audit read API not built yet (platform audit-viewer story, unscheduled)
             "get /v1/tenants/{id}",                // tenant/branch admin API not built yet (platform tenant-admin story, unscheduled)
             "get /v1/tenants/{id}/branches",
-            "post /v1/tenants/{id}/branches");
+            "post /v1/tenants/{id}/branches",
+            "post /v1/login-router/resolve");      // PLT-063: served by the Control Plane (services/control-plane), documented here for the client; not a core operation
 
     @Test
     void handWrittenSpecHasNoPhantomOperations() throws Exception {
