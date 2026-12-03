@@ -37,13 +37,16 @@ class AccessPolicyService {
     static final Set<String> CATEGORIES = Set.of("mental_health", "hiv_sti", "reproductive", "substance_use", "genetic", "sexual_violence");
     private static final Set<String> VIEWERS = Set.of("care_team", "author_only");
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "AccessPolicySettings") // simple names clash with queue/pharmacy schemas
     record Policy(String visibilityMode, boolean doctorOwnPatientsDefault, List<String> breakGlassRoles, int breakGlassMinutes,
                   String exchangeApproverFallback, int approvalSlaMinutes, long policyVersion, Instant updatedAt) {
     }
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "DepartmentVisibilityCell") // simple names clash with queue/pharmacy schemas
     record Cell(UUID viewerDepartmentId, UUID sourceDepartmentId, String effect) {
     }
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "SensitiveCategoryRule") // simple names clash with queue/pharmacy schemas
     record Rule(String category, List<UUID> departmentIds, String viewers) {
     }
 

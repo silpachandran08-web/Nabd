@@ -31608,13 +31608,38 @@ components:
         cells:
           type: array
           items:
-            $ref: "#/components/schemas/Cell"
+            $ref: "#/components/schemas/DepartmentVisibilityCell"
         policy:
-          $ref: "#/components/schemas/Policy"
+          $ref: "#/components/schemas/AccessPolicySettings"
         rules:
           type: array
           items:
-            $ref: "#/components/schemas/Rule"
+            $ref: "#/components/schemas/SensitiveCategoryRule"
+    AccessPolicySettings:
+      type: object
+      properties:
+        approvalSlaMinutes:
+          type: integer
+          format: int32
+        breakGlassMinutes:
+          type: integer
+          format: int32
+        breakGlassRoles:
+          type: array
+          items:
+            type: string
+        doctorOwnPatientsDefault:
+          type: boolean
+        exchangeApproverFallback:
+          type: string
+        policyVersion:
+          type: integer
+          format: int64
+        updatedAt:
+          type: string
+          format: date-time
+        visibilityMode:
+          type: string
     AccessSimulation:
       type: object
       properties:
@@ -32515,6 +32540,33 @@ components:
           type: string
         waiverReason:
           type: string
+    Booking:
+      type: object
+      properties:
+        actedByRelation:
+          type: string
+        appointmentId:
+          type: string
+          format: uuid
+        confirmationState:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        queueEntryId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        time:
+          type: string
+        token:
+          type: integer
+          format: int32
+        visitType:
+          type: string
     BookingDepositRequest:
       type: object
       properties:
@@ -33277,14 +33329,18 @@ components:
     Cell:
       type: object
       properties:
-        effect:
-          type: string
-        sourceDepartmentId:
+        bookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        doctorId:
           type: string
           format: uuid
-        viewerDepartmentId:
+        kind:
           type: string
-          format: uuid
+        slotStart:
+          type: string
+          format: date-time
     CellBranchSpec:
       type: object
       properties:
@@ -35413,13 +35469,24 @@ components:
           type: boolean
         name:
           type: string
+    DepartmentVisibilityCell:
+      type: object
+      properties:
+        effect:
+          type: string
+        sourceDepartmentId:
+          type: string
+          format: uuid
+        viewerDepartmentId:
+          type: string
+          format: uuid
     DepartmentVisibilityRequest:
       type: object
       properties:
         cells:
           type: array
           items:
-            $ref: "#/components/schemas/Cell"
+            $ref: "#/components/schemas/DepartmentVisibilityCell"
       required:
       - cells
     DepartmentWorkflowRequest:
@@ -44644,28 +44711,48 @@ components:
     Policy:
       type: object
       properties:
-        approvalSlaMinutes:
-          type: integer
-          format: int32
-        breakGlassMinutes:
-          type: integer
-          format: int32
-        breakGlassRoles:
+        cardDocumentIds:
           type: array
           items:
             type: string
-        doctorOwnPatientsDefault:
-          type: boolean
-        exchangeApproverFallback:
-          type: string
-        policyVersion:
-          type: integer
-          format: int64
-        updatedAt:
+            format: uuid
+        copayPercent:
+          type: number
+        createdAt:
           type: string
           format: date-time
-        visibilityMode:
+        expired:
+          type: boolean
+        id:
           type: string
+          format: uuid
+        memberId:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        payerId:
+          type: string
+          format: uuid
+        payerName:
+          type: string
+        planId:
+          type: string
+          format: uuid
+        planName:
+          type: string
+        policyNumber:
+          type: string
+        relationship:
+          type: string
+        status:
+          type: string
+        validFrom:
+          type: string
+          format: date
+        validTo:
+          type: string
+          format: date
     PolicyChange:
       type: object
       properties:
@@ -46891,15 +46978,19 @@ components:
     Rule:
       type: object
       properties:
-        category:
+        classId:
           type: string
-        departmentIds:
-          type: array
-          items:
-            type: string
-            format: uuid
-        viewers:
-          type: string
+        defaultDays:
+          type: integer
+          format: int32
+        fixed:
+          type: boolean
+        maxDays:
+          type: integer
+          format: int32
+        maxRefills:
+          type: integer
+          format: int32
     RxAlertDecisionRequest:
       type: object
       properties:
@@ -47510,9 +47601,21 @@ components:
         rules:
           type: array
           items:
-            $ref: "#/components/schemas/Rule"
+            $ref: "#/components/schemas/SensitiveCategoryRule"
       required:
       - rules
+    SensitiveCategoryRule:
+      type: object
+      properties:
+        category:
+          type: string
+        departmentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        viewers:
+          type: string
     SensitivityMarkRequest:
       type: object
       properties:
