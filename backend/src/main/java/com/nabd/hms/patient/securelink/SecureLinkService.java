@@ -234,6 +234,18 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<com.nabd.hms.patient.api.SecureDocumentLinks.CardLink> issueFileLink(UUID staffId, UUID fileId, UUID patientId) {
+        Optional<String> firstName = recipient(patientId);
+        if (firstName.isEmpty() || !processable(patientId)) {
+            return Optional.empty();
+        }
+        Integer days = jdbc.queryForObject("SELECT secure_link_ttl_days FROM tenants WHERE id = ?", Integer.class, tenantContext.current());
+        Minted m = mint(staffId, null, "document", fileId, patientId, patientId, days);
+        return Optional.of(new com.nabd.hms.patient.api.SecureDocumentLinks.CardLink(m.id(), m.url(), firstName.get()));
+    }
+
+    @Override
     @Transactional
     public com.nabd.hms.patient.api.SecureDocumentLinks.Issued issueForFile(UUID staffId, String ip, UUID fileId, UUID recipientPatientId, String language) {
         Issued i = issue(staffId, ip, new IssueRequest("document", fileId, recipientPatientId, null, true, language));

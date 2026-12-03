@@ -1046,6 +1046,49 @@ schemas:
       gateway_ref: operational
       created_by: operational
       created_at: operational
+    estimates:
+      id: operational
+      tenant_id: operational
+      number: operational
+      version: operational
+      patient_id: pii
+      visit_id: operational
+      status: operational
+      currency: operational
+      subtotal_minor: financial
+      tax_minor: financial
+      total_minor: financial
+      valid_until: operational
+      file_id: operational
+      secure_link_id: operational
+      sent_at: operational
+      approved_at: operational
+      created_by: operational
+      created_at: operational
+      updated_at: operational
+    estimate_items:
+      id: operational
+      tenant_id: operational
+      estimate_id: operational
+      position: operational
+      charge_code: operational
+      description: phi
+      quantity: operational
+      net_minor: financial
+      tax: financial
+      tax_minor: financial
+      total_minor: financial
+      approved: operational
+      booking_request_id: operational
+      invoice_line_id: operational
+    treatment_requests:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      estimate_item_id: operational
+      charge_code: operational
+      status: operational
+      created_at: operational
     patient_advances:
       id: operational
       tenant_id: operational

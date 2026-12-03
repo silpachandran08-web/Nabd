@@ -77,6 +77,7 @@ public class CheckoutService {
     private final PayerSplitService payerSplit; // FIN-036
     private final GatewayRefundRepository advances; // FIN-021
     private final com.nabd.hms.billing.einvoice.EinvoiceService einvoices; // FIN-011
+    private final EstimateBilling estimates; // FIN-030
 
     CheckoutService(CheckoutRepository repo, TenantContext tenantContext,
                      OrganizationConfig departmentService, ClinicClock clock, DayCloseService dayClose,
@@ -85,7 +86,8 @@ public class CheckoutService {
                      com.nabd.hms.organization.api.RegionRules regions, SeriesAllocator series,
                      com.nabd.hms.billing.tax.TaxService tax, PaymentActedBy paymentActedBy, com.nabd.hms.organization.api.ClinicPolicies policies,
                      DiscountApprovalService approvals, PayerSplitService payerSplit, GatewayRefundRepository advances,
-                     com.nabd.hms.billing.einvoice.EinvoiceService einvoices) {
+                     com.nabd.hms.billing.einvoice.EinvoiceService einvoices, EstimateBilling estimates) {
+        this.estimates = estimates;
         this.einvoices = einvoices;
         this.payerSplit = payerSplit;
         this.advances = advances;
@@ -187,6 +189,7 @@ public class CheckoutService {
 
         ConsultationTier.Context tierCtx = tierContext(tenantId, queueEntryId, ctx);
         if (req.discountOrZero().signum() > 0 || !req.discountsOrEmpty().isEmpty()) BillingPricing.requireDiscountRight(canDiscount);
+        requireEstimateItems(req.lineItems(), ctx.patientId());
         List<LineItemInput> lineItems = pricing.resolveLines(tenantId, req.lineItems(), tierCtx, canDiscount, false, staffId);
         rxGate.check(tenantId, ctx.patientId(), rxLines(lineItems), staffId, ip); // PHL-001: before anything is written
         Optional<InvoiceRow> existing = repo.findInvoiceByQueueEntry(tenantId, queueEntryId);
@@ -231,6 +234,7 @@ public class CheckoutService {
             log.info("invoice {} extended at queue entry {} by {} (tenant {}, new total {})",
                     invoiceId, queueEntryId, staffId, tenantId, t.total());
         }
+        estimates.linkToInvoice(invoiceId, req.lineItems()); // FIN-030: "From estimate EST-0012" items are tied to their bill lines
         payerSplit.apply(tenantId, queueEntryId, invoiceId); // FIN-036: nothing happens unless the visit is insured
         applyAdvances(tenantId, invoiceId, ctx.patientId(), staffId); // FIN-021: a held booking deposit pays first
         repo.markProceduresBilled(tenantId, queueEntryId); // NB-146: whatever wasn't already billed at this visit never will be pending again
@@ -561,6 +565,19 @@ public class CheckoutService {
                     "These discounts are within the owner's threshold; check out directly.", java.util.Map.of("code", "APPROVAL_NOT_NEEDED"));
         }
         return approvals.create(staffId, ip, body.invoiceDraftId(), existing.map(InvoiceRow::id).orElse(null), r, req);
+    }
+
+    /** FIN-030: an estimate item is billed once, for its own patient, and the line's code must be the item's code. */
+    private void requireEstimateItems(List<com.nabd.hms.billing.dto.LineItemRequest> lines, UUID patientId) {
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        for (var l : lines) {
+            if (l.estimateItemId() == null) continue;
+            var item = estimates.requireBillable(l.estimateItemId(), patientId);
+            if (!seen.add(l.estimateItemId()) || !item.chargeCode().equals(l.chargeCode()) || item.quantity() != l.quantity()) {
+                throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "estimate-item-mismatch", "Estimate item does not match",
+                        "The line must be the estimate item's charge and quantity, billed once.", java.util.Map.of("code", "ESTIMATE_ITEM_MISMATCH"));
+            }
+        }
     }
 
     /** FIN-008: tax for a draft cart, nothing stored. Same path as checkout, so the quote is the bill. */

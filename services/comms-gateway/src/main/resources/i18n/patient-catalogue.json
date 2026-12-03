@@ -965,6 +965,9 @@
     "doctor_delay": {
      "status": "unreviewed"
     },
+    "estimate_ready": {
+     "status": "unreviewed"
+    },
     "feedback_request": {
      "status": "unreviewed"
     },
@@ -1422,6 +1425,9 @@
      "status": "unreviewed"
     },
     "doctor_delay": {
+     "status": "unreviewed"
+    },
+    "estimate_ready": {
      "status": "unreviewed"
     },
     "feedback_request": {
@@ -1883,6 +1889,9 @@
     "doctor_delay": {
      "status": "unreviewed"
     },
+    "estimate_ready": {
+     "status": "unreviewed"
+    },
     "feedback_request": {
      "status": "unreviewed"
     },
@@ -2074,6 +2083,24 @@
    },
    "te": {
     "body": "నమస్కారం {{1}}, {{2}} గారు రావడం ఆలస్యమవుతోంది. మీ కొత్త అంచనా సమయం {{3}}. మీ ఓపికకు ధన్యవాదాలు.",
+    "category": "UTILITY"
+   }
+  },
+  "estimate_ready": {
+   "en": {
+    "body": "Hello {{1}}, your estimate {{2}} is ready. Open it here to review and approve: {{3}} Thank you.",
+    "category": "UTILITY"
+   },
+   "hi": {
+    "body": "नमस्ते {{1}}, आपका अनुमान {{2}} तैयार है। देखने और स्वीकृत करने के लिए इसे यहाँ खोलें: {{3}} धन्यवाद।",
+    "category": "UTILITY"
+   },
+   "kn": {
+    "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಅಂದಾಜು {{2}} ಸಿದ್ಧವಾಗಿದೆ. ಪರಿಶೀಲಿಸಿ ಅನುಮೋದಿಸಲು ಇಲ್ಲಿ ತೆರೆಯಿರಿ: {{3}} ಧನ್ಯವಾದಗಳು.",
+    "category": "UTILITY"
+   },
+   "te": {
+    "body": "నమస్కారం {{1}}, మీ అంచనా {{2}} సిద్ధంగా ఉంది. సమీక్షించి ఆమోదించడానికి ఇక్కడ తెరవండి: {{3}} ధన్యవాదాలు.",
     "category": "UTILITY"
    }
   },
@@ -2348,5 +2375,5 @@
    }
   }
  },
- "version": "335d527ff330"
+ "version": "64c696fa586e"
 }
