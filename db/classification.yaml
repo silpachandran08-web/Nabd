@@ -1523,6 +1523,30 @@ schemas:
       validated_by: operational
       validated_at: operational
       released_at: operational
+    lab_reports:  # PHL-049: one row per report version; the PDF itself is a file_objects row
+      id: operational
+      tenant_id: operational
+      order_id: operational
+      patient_id: pii
+      version: operational
+      status: operational
+      sensitive: operational
+      critical: phi  # says a result was critical
+      file_id: operational
+      pdf_sha256: operational
+      verify_code: operational
+      due_at: operational
+      release_mode: operational
+      released_at: operational
+      released_by: operational
+      link_id: operational
+      patient_notice: operational
+      notice_error: operational
+      created_by: operational
+      created_at: operational
+      acknowledged_by: operational
+      acknowledged_at: operational
+      superseded_at: operational
     lab_result_versions:  # PHL-048: every version of a result, append-only
       id: operational
       tenant_id: operational
@@ -1543,6 +1567,7 @@ schemas:
       printer_tested_at: operational
       updated_at: operational
       single_person_validation: operational
+      auto_release_hours: operational  # PHL-049
     lab_sample_items:
       id: operational
       tenant_id: operational
