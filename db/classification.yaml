@@ -1566,6 +1566,48 @@ schemas:
       validated_by: operational
       validated_at: operational
       released_at: operational
+    lab_critical_alerts:  # PHL-050: one row per critical result; escalation state
+      id: operational
+      tenant_id: operational
+      result_id: operational
+      order_id: operational
+      patient_id: pii
+      ordering_doctor_id: operational
+      raised_by: operational
+      step: operational
+      next_step_at: operational
+      status: phi  # says a result was critical
+      failed_attempts: operational
+      acknowledged_by: operational
+      acknowledged_at: operational
+      action_note: phi  # the doctor's free text
+      created_at: operational
+    lab_critical_alert_steps:  # PHL-050: what each escalation step did
+      alert_id: operational
+      tenant_id: operational
+      step: operational
+      target_kind: operational
+      channel: operational
+      outcome: operational
+      detail: operational
+      at: operational
+    lab_critical_call_logs:  # PHL-050: the lab's phone calls with the read-back
+      id: operational
+      tenant_id: operational
+      alert_id: operational
+      called_name: pii  # the person phoned
+      outcome: operational
+      read_back: operational
+      note: phi  # free text
+      logged_at: operational
+      logged_by: operational
+    lab_escalation_chains:  # PHL-050: a clinic's own chain
+      id: operational
+      tenant_id: operational
+      step: operational
+      delay_minutes: operational
+      target_kind: operational
+      channel: operational
     lab_reports:  # PHL-049: one row per report version; the PDF itself is a file_objects row
       id: operational
       tenant_id: operational

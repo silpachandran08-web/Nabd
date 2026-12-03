@@ -37,8 +37,8 @@ class Events(unittest.TestCase):
         json.dump(env, open(f"{self.samples}/s.json", "w"))
         return run("--root", self.root, "--samples", self.samples)
 
-    def test_repo_catalogue_passes_with_94_types(self):
-        r = run(); self.assertEqual(r.returncode, 0, r.stdout); self.assertIn("94 type(s), 0 problem(s)", r.stdout)
+    def test_repo_catalogue_passes_with_97_types(self):
+        r = run(); self.assertEqual(r.returncode, 0, r.stdout); self.assertIn("97 type(s), 0 problem(s)", r.stdout)
 
     def test_good_sample_passes(self):
         r = self.sample(self.envelope()); self.assertEqual(r.returncode, 0, r.stdout)

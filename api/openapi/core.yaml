@@ -11855,6 +11855,175 @@ paths:
       tags:
       - lab
       x-required-permission: lab:catalogue
+  /v1/lab/critical-alerts:
+    get:
+      operationId: LabCriticalController_list
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+          default: open
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AlertView"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:view
+  /v1/lab/critical-alerts/metrics:
+    get:
+      operationId: LabCriticalController_metrics
+      parameters:
+      - in: query
+        name: days
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 28
+          maximum: 365
+          minimum: 1
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Metrics"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:view
+  /v1/lab/critical-alerts/{id}/acknowledge:
+    post:
+      operationId: LabCriticalController_acknowledge
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AckBody"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AlertView"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:order | lab:validate
+  /v1/lab/critical-alerts/{id}/calls:
+    post:
+      operationId: LabCriticalController_call
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CallBody"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CallLogged"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:validate
   /v1/lab/order-favourites:
     get:
       operationId: LabOrderController_favourites
@@ -30454,6 +30623,19 @@ components:
           type: string
         status:
           type: string
+    AckBody:
+      type: object
+      properties:
+        action:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        readBack:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - action
     ActionRequest:
       type: object
       properties:
@@ -30705,6 +30887,59 @@ components:
           minItems: 0
       required:
       - tiers
+    AlertView:
+      type: object
+      properties:
+        ackDeadline:
+          type: string
+          format: date-time
+        acknowledgedAt:
+          type: string
+          format: date-time
+        actionNote:
+          type: string
+        calls:
+          type: array
+          items:
+            $ref: "#/components/schemas/CallView"
+        flag:
+          type: string
+        id:
+          type: string
+          format: uuid
+        nextStepAt:
+          type: string
+          format: date-time
+        orderId:
+          type: string
+          format: uuid
+        orderingDoctorId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        raisedAt:
+          type: string
+          format: date-time
+        resultId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        step:
+          type: integer
+          format: int32
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/StepView"
+        testName:
+          type: string
+        unit:
+          type: string
+        value:
+          type: string
     AlertsResponse:
       type: object
       properties:
@@ -31759,6 +31994,31 @@ components:
           type: array
           items:
             type: string
+    CallBody:
+      type: object
+      properties:
+        calledName:
+          type: string
+          maxLength: 200
+          minLength: 0
+        note:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        outcome:
+          type: string
+          pattern: reached|no_answer|voicemail
+        readBack:
+          type: boolean
+      required:
+      - calledName
+      - outcome
+    CallLogged:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
     CallNextRequest:
       type: object
       properties:
@@ -31772,6 +32032,23 @@ components:
           $ref: "#/components/schemas/QueueEntryResponse"
         reason:
           type: string
+    CallView:
+      type: object
+      properties:
+        calledName:
+          type: string
+        id:
+          type: string
+          format: uuid
+        loggedAt:
+          type: string
+          format: date-time
+        note:
+          type: string
+        outcome:
+          type: string
+        readBack:
+          type: boolean
     CallbackEntryResponse:
       type: object
       properties:
@@ -39784,6 +40061,24 @@ components:
         transactions:
           type: integer
           format: int32
+    Metrics:
+      type: object
+      properties:
+        acknowledgedInTime:
+          type: integer
+          format: int32
+        days:
+          type: integer
+          format: int32
+        limitMinutes:
+          type: integer
+          format: int32
+        percent:
+          type: number
+          format: double
+        total:
+          type: integer
+          format: int32
     MfaConfirmRequest:
       type: object
       properties:
@@ -46416,6 +46711,24 @@ components:
           type: integer
           format: int64
         stepUpToken:
+          type: string
+    StepView:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        channel:
+          type: string
+        delayMinutes:
+          type: integer
+          format: int32
+        outcome:
+          type: string
+        step:
+          type: integer
+          format: int32
+        targetKind:
           type: string
     StockAdjustmentLine:
       type: object
