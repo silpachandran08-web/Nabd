@@ -655,6 +655,27 @@ schemas:
       urgent_sla_minutes: operational
       updated_by: operational
       updated_at: operational
+    nursing_tasks:
+      sensitivity: phi
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      created_by: operational
+      assignee_staff_id: operational
+      assignee_role: operational
+      title: phi
+      details: phi
+      due_at: operational
+      status: operational
+      acknowledged_by: operational
+      acknowledged_at: operational
+      completed_at: operational
+      completion_note: phi
+      escalated_at: operational
+      declined_by: operational
+      decline_reason: phi
+      created_at: operational
     clinical_documents:
       sensitivity: phi
       id: operational
@@ -1954,6 +1975,7 @@ schemas:
       mfa_enabled: operational
       mfa_secret_enc: pii
       mfa_pending_secret_enc: pii
+      is_charge_nurse: operational
       mfa_last_used_step: operational
     package_eligible_doctors:
       package_id: operational

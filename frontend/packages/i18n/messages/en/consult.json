@@ -1202,7 +1202,11 @@
     "chipsFailed": "Couldn't load your complaint chips. You can still type the complaint.",
     "retry": "Retry",
     "noChips": "No complaint chips yet. Save a note template with a Subjective text (full note) and it appears here.",
-    "tab": { "note": "Note", "rx": "Rx", "done": "Done" },
+    "tab": {
+      "note": "Note",
+      "rx": "Rx",
+      "done": "Done"
+    },
     "doneNeeds": "Before Done: {items}.",
     "blocker": {
       "noDiagnosis": "add a diagnosis",
@@ -1280,5 +1284,34 @@
       "tooSmall": "Too small",
       "tooBig": "Too large"
     }
+  },
+  "nurseTasks": {
+    "title": "Task for nurse",
+    "templateLabel": "Task",
+    "dueLabel": "Due",
+    "dueIn": "Due in {minutes} min",
+    "send": "Send to nurses",
+    "saving": "Sending",
+    "template": {
+      "dressing": "Dressing change",
+      "injection": "Injection",
+      "callBack": "Call back the patient",
+      "ecg": "ECG"
+    },
+    "status": {
+      "open": "Waiting for a nurse",
+      "acknowledged": "Acknowledged",
+      "done": "Done",
+      "declined": "Declined",
+      "cancelled": "Cancelled"
+    },
+    "hasIt": "{name} has it",
+    "declinedBecause": "Declined: {reason}",
+    "none": "No tasks for this visit.",
+    "loading": "Loading tasks",
+    "loadFailed": "Couldn't load this visit's tasks.",
+    "retry": "Retry",
+    "notCreated": "The task was not created.",
+    "noServer": "Couldn't reach the server."
   }
 }

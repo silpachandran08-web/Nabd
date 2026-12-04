@@ -596,3 +596,12 @@
 .rowClickable { cursor: pointer; }
 .rowClickable:hover td { background-color: var(--nb-surface-2); }
 .rowClickable:focus-visible { outline: 2px solid var(--nb-focus-ring); outline-offset: -2px; }
+
+/* CLN-017: nursing tasks above the orders */
+.sectionTitle { font-size: 14px; font-weight: 600; margin: 0 0 var(--nb-space-12); display: flex; align-items: center; gap: var(--nb-space-8); }
+.taskList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--nb-space-8); }
+.taskRow, .taskRowRed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nb-space-12); padding: var(--nb-space-8) var(--nb-space-12); border: 1px solid var(--nb-border-subtle); border-radius: var(--nb-radius-md); }
+.taskRowRed { border-color: var(--nb-danger-500); background: var(--nb-danger-tint); }
+.taskMain { flex: 1 1 16rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.taskForm { display: flex; flex-wrap: wrap; align-items: end; gap: var(--nb-space-8); inline-size: 100%; }
+@media (max-width: 900px) { .taskRow button, .taskRowRed button { min-height: 44px; } }
