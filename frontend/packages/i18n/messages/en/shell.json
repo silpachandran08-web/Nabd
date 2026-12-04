@@ -1329,6 +1329,53 @@
       "labelFailed": "Could not open the label. Try again.",
       "orderRequired": "Open this screen from an order on the worklist.",
       "collectLink": "Collect"
+    },
+    "bench": {
+      "title": "Bench receipt",
+      "scanLabel": "Scan or type the accession, then press Enter",
+      "manifest": "Transfer manifest",
+      "noManifest": "No manifest",
+      "receive": "Receive",
+      "failed": "Could not record the receipt. Try again.",
+      "retry": "Try again",
+      "emptyTitle": "Nothing received yet",
+      "emptyHint": "Scan the first tube to start.",
+      "counts": "Received {received}, still missing {missing}, unknown {unknown}, cannot be received {blocked}.",
+      "unknown": "no such sample",
+      "notReceivable": "rejected or disposed, cannot be received",
+      "missing": "on the manifest, not received yet",
+      "timeline": "Sample timeline",
+      "timelineLoading": "Loading the timeline",
+      "timelineFailed": "Could not load the timeline.",
+      "close": "Close",
+      "rejectTitle": "Reject this sample",
+      "reason": "Reason",
+      "note": "Note",
+      "noteRequired": "A note is required when the reason is Other.",
+      "reject": "Reject sample",
+      "rejectFailed": "Could not reject the sample. Try again.",
+      "reasons": {
+        "haemolysed": "Haemolysed",
+        "clotted": "Clotted",
+        "insufficient": "Insufficient",
+        "mislabelled": "Mislabelled",
+        "other": "Other"
+      },
+      "status": {
+        "collected": "Collected",
+        "in_transit": "In transit",
+        "received": "Received",
+        "rejected": "Rejected",
+        "processed": "Processed",
+        "stored": "Stored",
+        "disposed": "Disposed"
+      },
+      "notice": {
+        "requested": "Rejected. The patient is being asked to come back and a recollection task is open.",
+        "blocked": "Rejected. A recollection task is open. The patient has not agreed to messages, so call them.",
+        "template_missing": "Rejected. A recollection task is open. No approved patient message is set up, so call the patient.",
+        "none": "Rejected. A recollection task is open."
+      }
     }
   },
   "branch": {

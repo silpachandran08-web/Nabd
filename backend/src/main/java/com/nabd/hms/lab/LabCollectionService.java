@@ -54,6 +54,7 @@ public class LabCollectionService {
     private final PatientSummaries patients;
     private final AuditService audit;
     private final ActorDirectory actors;
+    private final LabBenchRepository bench;
 
     /** Catalogue container code -> the name its draw position is stored under in lab_container_order. NEEDS LAB REVIEW (decision 197). */
     private static final Map<String, String> DRAW_NAME = Map.of("citrate_blue", "Citrate", "sst_gold", "Serum Separator (SST)",
@@ -61,7 +62,7 @@ public class LabCollectionService {
 
     LabCollectionService(LabCollectionRepository samples, LabOrderRepository orders, LabRepository catalogue,
                          TenantContext tenantContext, EventPublisher events, JdbcTemplate jdbc, ClinicClock clock, PatientSummaries patients,
-                         AuditService audit, ActorDirectory actors) {
+                         AuditService audit, ActorDirectory actors, LabBenchRepository bench) {
         this.samples = samples;
         this.orders = orders;
         this.catalogue = catalogue;
@@ -72,6 +73,7 @@ public class LabCollectionService {
         this.patients = patients;
         this.audit = audit;
         this.actors = actors;
+        this.bench = bench;
     }
 
     @Transactional
@@ -115,6 +117,9 @@ public class LabCollectionService {
                     throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
                             "Order item " + itemId + " not found in this order.");
                 }
+                if (!"ordered".equals(itemsById.get(itemId).status())) {
+                    throw new ApiException(HttpStatus.CONFLICT, "already-collected", "Already collected", "A test in this request is already collected.");
+                }
                 if (!submitted.add(itemId)) {
                     throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
                             "Order item " + itemId + " is listed more than once.");
@@ -144,6 +149,7 @@ public class LabCollectionService {
                 samples.linkSampleItem(tenantId, sampleId, itemId);
             }
 
+            bench.addEvent(tenantId, sampleId, null, "collected", staffId, null); // PHL-046: the first row of the sample's timeline
             created.add(new Sample(sampleId, accession, container));
         }
 
@@ -153,6 +159,9 @@ public class LabCollectionService {
         for (UUID itemId : submitted) {
             jdbc.update("UPDATE lab_order_items SET status = 'collected' WHERE tenant_id = ? AND id = ? AND status = 'ordered'", tenantId, itemId);
         }
+
+        // PHL-046: a recollection after a rejection closes the desk's task and puts the order back where its items say
+        if (bench.closeTasksCovered(tenantId, orderId, new ArrayList<>(submitted)) > 0) bench.settleOrder(tenantId, orderId);
 
         String[] a = actors.findActor(tenantId, staffId).map(x -> new String[]{x.name(), x.role()}).orElse(new String[]{"Unknown", "Unknown"});
         audit.record(tenantId, "staff", staffId, a[0], a[1], ip, "lab.sample.collect", "lab_order", orderId, null,
@@ -190,7 +199,7 @@ public class LabCollectionService {
         OrderRow order = orders.find(tenantId, orderId, false).orElseThrow(() -> ApiException.notFound("Order not found."));
         requireCollectable(order);
         PatientSummaries.Summary patient = patients.find(order.patientId()).orElseThrow(() -> ApiException.notFound("Patient not found."));
-        List<ItemRow> items = orders.items(tenantId, List.of(orderId)).stream().filter(i -> !"cancelled".equals(i.status())).toList();
+        List<ItemRow> items = orders.items(tenantId, List.of(orderId)).stream().filter(i -> "ordered".equals(i.status())).toList(); // PHL-046: after a rejection only the tests still to collect
         Map<UUID, LabRepository.TestRow> tests = new HashMap<>();
         catalogue.testsByIds(tenantId, items.stream().map(ItemRow::testId).collect(java.util.stream.Collectors.toSet()))
                 .forEach(t -> tests.put(t.id(), t));

@@ -1726,6 +1726,38 @@ schemas:
       updated_at: operational
       single_person_validation: operational
       auto_release_hours: operational  # PHL-049
+    lab_recollection_tasks:  # PHL-046: a rejected sample's recollection task
+      id: operational
+      tenant_id: operational
+      sample_id: operational
+      order_id: operational
+      reason: operational
+      note: phi  # free text
+      status: operational
+      created_by: operational
+      created_at: operational
+      resolved_at: operational
+    lab_sample_events:  # PHL-046: append-only chain of custody
+      id: operational
+      tenant_id: operational
+      sample_id: operational
+      from_status: operational
+      to_status: operational
+      actor_id: operational
+      at: operational
+      note: phi  # free text
+    lab_transfer_manifest_lines:  # PHL-046
+      tenant_id: operational
+      manifest_id: operational
+      sample_id: operational
+    lab_transfer_manifests:  # PHL-046: a collection centre's batch
+      id: operational
+      tenant_id: operational
+      from_location: operational
+      to_location: operational
+      sent_at: operational
+      sent_by: operational
+      received_at: operational
     lab_sample_items:
       id: operational
       tenant_id: operational

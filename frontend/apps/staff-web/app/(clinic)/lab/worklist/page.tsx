@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { api, errorText } from "../../../lib/api";
 import { getPermissions } from "../../../lib/session";
 import AccessGate from "../../../components/ui/AccessGate";
+import LabBench from "../../../components/lab/LabBench";
 import styles from "./worklist.module.css";
 
 interface WorklistOrder {
@@ -90,6 +91,8 @@ function LabWorklistInner() {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>Lab Worklist</h1>
+
+      <LabBench />
 
       <div className={styles.counts}>
         <div className={styles.countCard}>
