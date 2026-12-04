@@ -100,6 +100,8 @@ public enum DomainEventType {
     /** PHL-027: a delivery was received against a purchase order (batches posted, damaged units quarantined). Ids only; no prices. */
     PHARMACY_GRN_POSTED("pharmacy.grn.posted.v1", "core/pharmacy"),
     SPECIALTY_PHOTO_ADDED("specialty.photo.added.v1", "core/specialty"),
+    /** CLN-048: a procedure session (peel, laser) was recorded and its order completed. Ids and a flag only: never settings, grades or care text. */
+    SPECIALTY_SESSION_COMPLETED("specialty.session.completed.v1", "core/specialty"),
     /** CLN-051: a dental plan stage changed status or lab status. Ids and the stage status only; no stage name, tooth or lab partner. */
     SPECIALTY_DENTAL_PLAN_STAGE_CHANGED("specialty.dental_plan.stage_changed.v1", "core/specialty"),
     SPECIALTY_OBSERVATION_RECORDED("specialty.observation.recorded.v1", "core/specialty"),
