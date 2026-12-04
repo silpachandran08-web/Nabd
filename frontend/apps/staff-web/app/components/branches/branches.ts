@@ -26,3 +26,27 @@ export type Draft = { name: string; branchCode: string; address: string; timezon
 
 /** The wizard's step 1 and 2 are complete. */
 export const draftOk = (d: Draft) => d.name.trim().length > 0 && codeOk(d.branchCode) && d.address.trim().length > 0 && d.timezone.length > 0 && d.copyFromTenantId.length > 0;
+
+/** PLT-022: only a job that stopped on a failed step waits on the owner (retry or cancel); a moving one is left alone. */
+export const cancellable = (j: Pick<BranchJob, "status">) => j.status === "failed";
+/** The job was undone completely (cancelled, or a fatal failure): nothing to retry, the branch can be added again. */
+export const undone = (j: Pick<BranchJob, "status">) => j.status === "rolled_back";
+
+// PLT-025: GET /v1/owner/branches/summary?range=today|d7|d30 (OPS-010 rollups only) and PUT /v1/organization/branches/{id}/billing-settings.
+export const RANGES = ["today", "d7", "d30"] as const;
+export type Range = (typeof RANGES)[number];
+export type SummaryBranch = { tenantId: string; label: string; visits: number; revenueMinor: number; currency: string | null; noShows: number; medianWaitMin: number | null };
+export type Summary = { date: string; range: string; from: string; branches: SummaryBranch[]; total: Omit<SummaryBranch, "tenantId" | "label"> };
+
+/** Minor units (paise, halalas) to a currency string; no currency (mixed) shows the bare number. */
+export function formatMinor(minor: number, currency: string | null, locale: string): string {
+  const major = minor / 100;
+  return currency ? new Intl.NumberFormat(locale, { style: "currency", currency }).format(major) : new Intl.NumberFormat(locale).format(major);
+}
+
+export type BillingDraft = { taxMode: "group" | "own"; stateCode: string; gstin: string };
+/** Same rules as the server's request: 2-digit state code; 15-character GSTIN that starts with that state code. */
+export const stateCodeOk = (c: string) => /^[0-9]{2}$/.test(c);
+export const gstinOk = (g: string, stateCode: string) => /^[0-9A-Za-z]{15}$/.test(g) && g.startsWith(stateCode);
+export const billingOk = (b: BillingDraft) => stateCodeOk(b.stateCode) && (b.taxMode === "group" || gstinOk(b.gstin.trim(), b.stateCode));
+export const billingBody = (b: BillingDraft) => ({ taxMode: b.taxMode, stateCode: b.stateCode, ...(b.taxMode === "own" ? { gstin: b.gstin.trim().toUpperCase() } : {}) });
