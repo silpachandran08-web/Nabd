@@ -61,6 +61,10 @@ class CheckinRepository {
                 tenantId, encounterId, patientId, doctorId, Timestamp.from(sendAt)).stream().findFirst();
     }
 
+    void delete(UUID id) {
+        jdbc.update("DELETE FROM engagement_checkins WHERE id = ?", id);
+    }
+
     void setRequest(UUID id, UUID requestId) {
         jdbc.update("UPDATE engagement_checkins SET request_id = ? WHERE id = ?", requestId, id);
     }
