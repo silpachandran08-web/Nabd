@@ -80,7 +80,7 @@
 }
 .stepBtn:disabled { color: var(--nb-text-tertiary); cursor: not-allowed; }
 .stepBtn:focus-visible { outline: 2px solid var(--nb-accent-500); outline-offset: 2px; }
-.srOnly { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; inset-inline-start: 0; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 1100px) {
   .c4, .c3 { grid-column: span 6; }
   .c2 { grid-column: span 4; }
