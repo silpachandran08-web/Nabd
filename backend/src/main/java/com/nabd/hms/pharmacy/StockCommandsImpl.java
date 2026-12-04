@@ -78,14 +78,14 @@ class StockCommandsImpl implements StockCommands {
     }
 
     @Override
-    public StockResult issue(UUID itemId, int qty, UUID invoiceId, String reason) {
+    public StockResult issue(UUID itemId, int qty, UUID invoiceId, String reason, Integer courseDays) {
         if (qty == 0) { // a zero-quantity line moves nothing
             int have = lock(itemId);
             return result(itemId, have, have);
         }
         requirePositive(qty);
         int have = lock(itemId);
-        List<Leg> legs = planOrRefuse(itemId, qty, null, have).stream().map(p -> new Leg(p.batchId(), -p.qty())).toList();
+        List<Leg> legs = planOrRefuse(itemId, qty, courseDays, have).stream().map(p -> new Leg(p.batchId(), -p.qty())).toList();
         return apply(itemId, have, legs, "dispense", reason, null, invoiceId, null, null);
     }
 

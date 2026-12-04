@@ -196,6 +196,13 @@
     "noPhone": "There is no phone number for this patient.",
     "sendFailed": "Couldn't send the link. Try again.",
     "printReceipt": "Print receipt",
+    "changeBatch": "Change batch",
+    "useFefo": "Use the first-expiry batch",
+    "batchReason": "Reason for this batch",
+    "midCourse": "expires mid-course",
+    "expired": "Expired",
+    "batchNeedsReason": "Give a reason for the batch you chose.",
+    "batchShort": "This batch has only {n} left; the line quantity must fit in it.",
     "printInvoice": "Print invoice",
     "sending": "Sending…",
     "sendWhatsapp": "Send on WhatsApp"
