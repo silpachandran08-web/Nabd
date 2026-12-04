@@ -96,11 +96,12 @@ class Idc025FacilityPrivacyApiTest extends ApiTestBase {
     void ac3_ac4_metricsCountOnlyThisFacility_andANewVersionPutsOnlyItsOwnPatientsInTheBacklog() throws Exception {
         Clinic c = clinic();
         Clinic other = clinic();
+        // saving the first grievance contact seeds notice v1 from the market template
+        setOfficer(c, officer(), true);
+        setOfficer(other, officer(), true);
         patient(c, "1");
         patient(c, null);
         patient(other, "1");
-        setOfficer(c, officer(), true);
-        setOfficer(other, officer(), true);
         assertThat(metrics(c)).containsEntry("consentCoveragePct", 50.0).containsEntry("noticeReackBacklog", 0)
                 .containsEntry("openDsr", 0).containsEntry("overdueDsr", 0).containsEntry("pendingBtgReviews", 0);
 
