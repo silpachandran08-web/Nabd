@@ -290,10 +290,12 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.BOOKING_ROUTED.type()); // ACC-009/010: Acc009BookingRoutingApiTest, Acc010BookingRequestsApiTest
         expected.remove(DomainEventType.APPOINTMENT_NO_SHOW.type()); // ACC-025: Acc025NoShowApiTest
         expected.remove(DomainEventType.REFUND_APPROVED.type()); // FIN-013: Fin013RefundApiTest
+        expected.remove(DomainEventType.CREDIT_NOTE_ISSUED.type()); // FIN-013: produced by refund approval, Fin013RefundApiTest
         expected.remove(DomainEventType.GATEWAY_REFUND_PROCESSED.type()); // FIN-021: produced by the gateway webhook, Fin021GatewayRefundApiTest
         expected.remove("patient.dsr.received.v1"); // PLT-047: Plt047DsrApiTest
         expected.remove("patient.dsr.export_ready.v1"); // PLT-047: produced by the export worker, Plt047DsrExportApiTest
         expected.remove("patient.erasure.scheduled.v1"); // PLT-048: Plt048ErasureApiTest
+        expected.remove("patient.retention.run_completed.v1"); // PLT-049: Plt049RetentionApiTest
         expected.remove("patient.erasure.completed.v1"); // PLT-048: Plt048ErasureApiTest
         expected.remove(DomainEventType.SENDER_THROTTLED.type()); // COM-021: produced by services/comms-gateway (QualityEventsDbTest)
         expected.remove(DomainEventType.SENDER_ACTIVATED.type()); // COM-017: produced by services/comms-gateway (Com017OnboardingDbTest)
@@ -322,7 +324,10 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.PHARMACY_BATCH_QUARANTINED.type()); // PHL-009: Phl009QuarantineApiTest
         expected.remove(DomainEventType.BREAK_GLASS_REVIEWED.type()); // PLT-013: Plt013BreakGlassReviewApiTest
         expected.remove(DomainEventType.PACKAGE_SOLD.type()); // COM-044: Com044PackageMessagingApiTest
+        expected.remove(DomainEventType.ESTIMATE_APPROVED.type()); // FIN-030: Fin030EstimateApiTest
         expected.remove(DomainEventType.SPECIALTY_PHOTO_ADDED.type()); // CLN-047: Cln047DermPhotosApiTest
+        expected.remove(DomainEventType.SPECIALTY_DENTAL_PLAN_STAGE_CHANGED.type()); // CLN-051: Cln051DentalPlansApiTest
+        expected.remove(DomainEventType.SPECIALTY_OBSERVATION_RECORDED.type()); // CLN-044: Cln044SpecialtyFieldsApiTest
         expected.remove(DomainEventType.PHARMACY_OTC_SALE_COMPLETED.type()); // PHL-019: Phl019CounterSaleApiTest
         expected.remove(DomainEventType.ORGANIZATION_BRANCH_CREATED.type()); // PLT-022: Plt022OwnerBranchApiTest
         expected.remove(DomainEventType.BRANCH_SWITCHED.type()); // PLT-023: Plt023BranchSwitchApiTest
@@ -332,8 +337,14 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.LAB_ORDER_PLACED.type()); // PHL-043: Phl043LabOrderApiTest
         expected.remove(DomainEventType.LAB_RESULT_VALIDATED.type()); // PHL-048: Phl048LabValidationApiTest
         expected.remove(DomainEventType.LAB_RESULT_AMENDED.type()); // PHL-048: Phl048LabValidationApiTest
+        expected.remove(DomainEventType.LAB_REPORT_RELEASED.type()); // PHL-049: Phl049LabReportApiTest
+        expected.remove(DomainEventType.PHARMACY_PURCHASE_ORDER_SENT.type()); // PHL-026: Phl026PurchaseOrderApiTest
+        expected.remove(DomainEventType.LAB_CRITICAL_VALUE_RAISED.type()); // PHL-050: Phl050CriticalAlertApiTest
+        expected.remove(DomainEventType.LAB_CRITICAL_VALUE_ESCALATED.type()); // PHL-050: Phl050CriticalAlertApiTest
+        expected.remove(DomainEventType.LAB_CRITICAL_VALUE_ACKNOWLEDGED.type()); // PHL-050: Phl050CriticalAlertApiTest
         expected.remove(DomainEventType.CLINICAL_RECORD_SENSITIVITY_CHANGED.type()); // IDC-028: Idc028SensitivityApiTest
         expected.remove(DomainEventType.CLINICAL_SETTINGS_CHANGED.type()); // CLN-011: Cln011SharedTemplatesApiTest
+        expected.remove(DomainEventType.ACCESS_POLICY_CHANGED.type()); // IDC-029: Idc029AccessPolicyApiTest
         expected.remove(DomainEventType.PHARMACY_REGISTER_ENTRY_RECORDED.type()); // PHL-022: Phl022ControlledRegisterApiTest
         expected.remove(DomainEventType.PHARMACY_RX_READY_FOR_PICKUP.type()); // PHL-015: Phl015PartialBalanceApiTest
         expected.remove(DomainEventType.EINVOICE_ACCEPTED.type()); // FIN-011: Fin011EinvoiceApiTest

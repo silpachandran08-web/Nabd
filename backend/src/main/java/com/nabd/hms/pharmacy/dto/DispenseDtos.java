@@ -21,10 +21,17 @@ public final class DispenseDtos {
     private DispenseDtos() {
     }
 
-    /** A line is either dispensed ({@code itemId} + {@code qty}) or marked not dispensed with a reason. */
+    /** PHL-006: a batch the pharmacist chose instead of the first-expiry one. */
+    @Schema(name = "PharmacyDispenseBatchPick")
+    public record BatchPickRequest(@NotNull UUID batchId, @Min(1) int qty) {
+    }
+
+    /** A line is either dispensed ({@code itemId} + {@code qty}) or marked not dispensed with a reason. {@code batchPicks} (quantities adding
+     *  up to {@code qty}) overrides the FEFO choice and needs {@code fefoOverrideReason}. */
     @Schema(name = "PharmacyDispenseLineRequest")
     public record LineRequest(@NotNull UUID prescriptionItemId, UUID itemId, @Min(1) Integer qty,
-                              @Size(max = 200) String notDispensedReason, @Size(max = 200) String scheduleAckReason) {
+                              @Size(max = 200) String notDispensedReason, @Size(max = 200) String scheduleAckReason,
+                              @Valid @Size(max = 10) List<BatchPickRequest> batchPicks, @Size(max = 200) String fefoOverrideReason) {
     }
 
     @Schema(name = "PharmacyDispensePaymentRequest")
@@ -43,7 +50,8 @@ public final class DispenseDtos {
     }
 
     @Schema(name = "PharmacyDispenseBatch")
-    public record Batch(UUID batchId, String batchNo, LocalDate expiryDate, int qty) {
+    /** @param warning {@code expires-mid-course} when the batch runs out before the course does */
+    public record Batch(UUID batchId, String batchNo, LocalDate expiryDate, int qty, String warning) {
     }
 
     /** itemId null = no price-list item matched the drug: the pharmacist must choose one ("choose item") or mark the line not dispensed.

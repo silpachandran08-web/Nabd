@@ -161,6 +161,33 @@ public abstract class ApiTestBase {
         // OPS-025: the test driver is not one of the app's clients; observed, its literal paths (/v1/queue/<uuid>/status) land in
         // the shared context's /actuator/prometheus as http_client_requests uri labels.
         http.getRestTemplate().setObservationRegistry(io.micrometer.observation.ObservationRegistry.NOOP);
+        http.getRestTemplate().setInterceptors(java.util.List.of(this::fillExpectedStatus));
+    }
+
+    private static final java.util.regex.Pattern QUEUE_STATUS_PATH = java.util.regex.Pattern.compile("/v1/queue/([0-9a-f-]{36})/status$");
+
+    /** ACC-002: PATCH /queue/{id}/status requires expectedStatus. Suites that only drive a visit along its flow get the row's current
+     * status filled in (what a screen that just read it would send); a request carrying X-Test-Raw is sent untouched. */
+    private org.springframework.http.client.ClientHttpResponse fillExpectedStatus(org.springframework.http.HttpRequest request, byte[] body,
+            org.springframework.http.client.ClientHttpRequestExecution next) throws java.io.IOException {
+        var m = QUEUE_STATUS_PATH.matcher(request.getURI().getPath());
+        if (request.getMethod() == HttpMethod.PATCH && m.find() && request.getHeaders().getFirst("X-Test-Raw") == null && body.length > 0) {
+            var json = objectMapper.readTree(body);
+            if (json.isObject() && !json.has("expectedStatus")) {
+                try (Connection su = superuserConnection(); var st = su.prepareStatement("SELECT status FROM queue_entries WHERE id = ?::uuid")) {
+                    st.setString(1, m.group(1));
+                    try (var rs = st.executeQuery()) {
+                        if (rs.next()) {
+                            ((tools.jackson.databind.node.ObjectNode) json).put("expectedStatus", rs.getString(1));
+                            body = objectMapper.writeValueAsBytes(json);
+                        }
+                    }
+                } catch (SQLException e) {
+                    throw new java.io.IOException(e);
+                }
+            }
+        }
+        return next.execute(request, body);
     }
 
     /** Tests call OutboxDispatcher.poll() (one batch, oldest first) and no background poll runs, so rows

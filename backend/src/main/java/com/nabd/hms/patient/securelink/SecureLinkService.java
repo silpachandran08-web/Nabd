@@ -105,13 +105,15 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
     private final com.nabd.hms.patient.internal.PhoneReverificationService reverifications;
     private final com.nabd.hms.patient.api.PackageCards packageCards;
     private final com.nabd.hms.patient.internal.RecordAccess recordAccess;
+    private final com.nabd.hms.patient.internal.privacy.DsrGate dsr; // PLT-047
 
     SecureLinkService(JdbcTemplate jdbc, TenantContext tenantContext, Clock clock, FileStore files, NotificationPort notifications,
                       SecureLinkOtpDelivery otpSender, AuditService audit, ActorDirectory actors,
                       @Value("${app.secure-links.base-url:http://localhost:3810}") String baseUrl,
                       com.nabd.hms.patient.internal.PhoneReverificationService reverifications,
                       com.nabd.hms.patient.api.PackageCards packageCards,
-                      com.nabd.hms.patient.internal.RecordAccess recordAccess) {
+                      com.nabd.hms.patient.internal.RecordAccess recordAccess, com.nabd.hms.patient.internal.privacy.DsrGate dsr) {
+        this.dsr = dsr;
         this.recordAccess = recordAccess;
         this.packageCards = packageCards;
         this.reverifications = reverifications;
@@ -168,10 +170,16 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
     /** Stores a new link (token shown once: only its hash is kept) and audits the issue by the staff member. */
     private Minted mint(UUID staffId, String ip, String documentType, UUID documentId, UUID patient, UUID recipient, int days) {
         UUID tenant = tenantContext.current();
-        Minted m = store(staffId, documentType, documentId, patient, recipient, clock.instant().plus(Duration.ofDays(days)));
-        ActorDirectory.Actor actor = actors.findActor(tenant, staffId).orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Forbidden", "Forbidden"));
-        audit.record(tenant, "staff", staffId, actor.name(), actor.role(), ip, "secure_link.issued", "secure_link", m.id(), null,
-                Map.of("documentType", documentType, "ttlDays", days));
+        // staffId null = issued by the system for the recipient's own request (PLT-047): created_by then holds the recipient
+        Minted m = store(staffId == null ? recipient : staffId, documentType, documentId, patient, recipient, clock.instant().plus(Duration.ofDays(days)));
+        if (staffId == null) {
+            audit.record(tenant, "system", null, "privacy request export", "system", ip, "secure_link.issued", "secure_link", m.id(), null,
+                    Map.of("documentType", documentType, "ttlDays", days));
+        } else {
+            ActorDirectory.Actor actor = actors.findActor(tenant, staffId).orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Forbidden", "Forbidden"));
+            audit.record(tenant, "staff", staffId, actor.name(), actor.role(), ip, "secure_link.issued", "secure_link", m.id(), null,
+                    Map.of("documentType", documentType, "ttlDays", days));
+        }
         return m;
     }
 
@@ -226,10 +234,29 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<com.nabd.hms.patient.api.SecureDocumentLinks.CardLink> issueFileLink(UUID staffId, UUID fileId, UUID patientId) {
+        Optional<String> firstName = recipient(patientId);
+        if (firstName.isEmpty() || !processable(patientId)) {
+            return Optional.empty();
+        }
+        Integer days = jdbc.queryForObject("SELECT secure_link_ttl_days FROM tenants WHERE id = ?", Integer.class, tenantContext.current());
+        Minted m = mint(staffId, null, "document", fileId, patientId, patientId, days);
+        return Optional.of(new com.nabd.hms.patient.api.SecureDocumentLinks.CardLink(m.id(), m.url(), firstName.get()));
+    }
+
+    @Override
     @Transactional
     public com.nabd.hms.patient.api.SecureDocumentLinks.Issued issueForFile(UUID staffId, String ip, UUID fileId, UUID recipientPatientId, String language) {
         Issued i = issue(staffId, ip, new IssueRequest("document", fileId, recipientPatientId, null, true, language));
         return new com.nabd.hms.patient.api.SecureDocumentLinks.Issued(i.linkId(), i.expiresAt());
+    }
+
+    @Override
+    @Transactional
+    public int expireForFile(UUID fileId) {
+        return jdbc.update("UPDATE secure_links SET expires_at = ? WHERE tenant_id = ? AND document_type = 'document' AND document_id = ? AND expires_at > ?",
+                java.sql.Timestamp.from(clock.instant()), tenantContext.current(), fileId, java.sql.Timestamp.from(clock.instant()));
     }
 
     /** PLT-047: a data-export link (72h OTP, up to 3 opens). */
@@ -348,6 +375,19 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
                     Map.of("documentType", l.documentType()));
             return Result.ok(new Opened(null, null, "Package card", card.get(), null));
         }
+        if ("data_export".equals(l.documentType())) { // PLT-047: asked again now: the request, its recipient and the guardian link must all still stand
+            Optional<byte[]> zip = dsr.packageFor(l.documentId(), l.patientId(), l.recipientId());
+            if (zip.isEmpty()) {
+                logOpen(tenant, l.id(), ip, userAgent, "expired");
+                return Result.no(Refusal.EXPIRED);
+            }
+            jdbc.update("UPDATE secure_links SET otp_hash = NULL, otp_expires_at = NULL, failed_otps = 0, open_count = open_count + 1 WHERE id = ?", l.id());
+            logOpen(tenant, l.id(), ip, userAgent, "opened");
+            audit.record(tenant, "system", null, "patient via secure link", "Patient", ip, "dsr.downloaded", "dsr_request", l.documentId(), null,
+                    Map.of("linkId", l.id().toString(), "open", l.openCount() + 1));
+            return Result.ok(new Opened(null, "application/zip", "Your data", null,
+                    new ExportFile("my-data.zip", Base64.getEncoder().encodeToString(zip.get()), sha256(zip.get()))));
+        }
         Optional<FileStore.FileInfo> f = files.info(l.documentId()).filter(i -> "available".equals(i.status()) && l.patientId().equals(i.patientId()));
         if (f.isEmpty()) {
             logOpen(tenant, l.id(), ip, userAgent, "expired");
@@ -416,8 +456,12 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
     }
 
     static String sha256(String s) {
+        return sha256(s.getBytes(StandardCharsets.UTF_8));
+    }
+
+    static String sha256(byte[] b) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(b));
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

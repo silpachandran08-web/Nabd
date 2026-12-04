@@ -33,9 +33,11 @@ class BillingPricing {
     private final ConfigCache configCache;
     private final com.nabd.hms.pharmacy.api.PharmacyTaxInputs pharmacy;
     private final com.nabd.hms.queue.api.ReasonCodes reasons;
+    private final EstimateBilling estimates;
 
     BillingPricing(CheckoutRepository repo, com.nabd.hms.organization.api.RegionRules regions, ConfigCache configCache,
-                   com.nabd.hms.pharmacy.api.PharmacyTaxInputs pharmacy, com.nabd.hms.queue.api.ReasonCodes reasons) {
+                   com.nabd.hms.pharmacy.api.PharmacyTaxInputs pharmacy, com.nabd.hms.queue.api.ReasonCodes reasons, EstimateBilling estimates) {
+        this.estimates = estimates;
         this.reasons = reasons;
         this.pharmacy = pharmacy;
         this.repo = repo;
@@ -86,6 +88,9 @@ class BillingPricing {
                 list = li.unitPrice(); // the flag means "the doctor sets this price"
             }
             String tier = pick.tier();
+            if (li.estimateItemId() != null) { // FIN-030: the patient approved this price; it is the list price of this line
+                list = estimates.unitPrice(li.estimateItemId());
+            }
             var o = li.override();
             if (o == null) {
                 if (c.stocked()) pharmacy.requireWithinMrp(c.id(), list); // PHL-021

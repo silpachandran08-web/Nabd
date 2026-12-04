@@ -84,6 +84,7 @@ class Plt024BrandDirectoryApiTest extends ApiTestBase {
 
     private UUID register(Clinic c, String name, String phone, String dob, Map<String, Object> extra) {
         Map<String, Object> body = new HashMap<>(Map.of("name", name, "phone", phone, "dob", dob, "gender", "female"));
+        body.put("confirmedNotDuplicate", true); // the same name and birth date recur across these fixtures; this clinic's own duplicate check is not under test
         body.putAll(extra);
         ResponseEntity<Map> r = exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.deskToken(), body), Map.class);
         assertThat(r.getStatusCode()).as(String.valueOf(r.getBody())).isEqualTo(HttpStatus.CREATED);

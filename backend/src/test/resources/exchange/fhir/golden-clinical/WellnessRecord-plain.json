@@ -1,0 +1,310 @@
+{
+  "resourceType" : "Bundle",
+  "type" : "collection",
+  "entry" : [ {
+    "fullUrl" : "https://nabd.example/fhir/Patient/fb7b333e-3b44-3597-b09b-e064809d5c48",
+    "resource" : {
+      "resourceType" : "Patient",
+      "id" : "fb7b333e-3b44-3597-b09b-e064809d5c48",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient" ]
+      },
+      "identifier" : [ {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "urn:nabd:tenant:ae556451-d55a-3f2e-843e-b9f2198dda38:mrn",
+        "value" : "MRN-TEST-01"
+      }, {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "https://healthid.ndhm.gov.in",
+        "value" : "91-0000-0000-0001"
+      } ],
+      "name" : [ {
+        "text" : "Test Patient 01"
+      } ],
+      "gender" : "female",
+      "birthDate" : "1951-02-02"
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Observation/675a3557-0b01-3254-8527-8711ac43172b",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "675a3557-0b01-3254-8527-8711ac43172b",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationBodyMeasurement" ]
+      },
+      "status" : "final",
+      "category" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "vital-signs",
+          "display" : "Vital Signs"
+        } ]
+      } ],
+      "code" : {
+        "coding" : [ {
+          "system" : "http://loinc.org",
+          "code" : "8302-2",
+          "display" : "Body height"
+        } ]
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "effectiveDateTime" : "2026-03-01T05:00:00Z",
+      "valueQuantity" : {
+        "value" : 170.0,
+        "unit" : "cm",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "cm"
+      }
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Observation/358d2a12-628a-349b-8408-7341c0ee02dc",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "358d2a12-628a-349b-8408-7341c0ee02dc",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationBodyMeasurement" ]
+      },
+      "status" : "final",
+      "category" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "vital-signs",
+          "display" : "Vital Signs"
+        } ]
+      } ],
+      "code" : {
+        "coding" : [ {
+          "system" : "http://loinc.org",
+          "code" : "29463-7",
+          "display" : "Body weight"
+        } ]
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "effectiveDateTime" : "2026-03-01T05:00:00Z",
+      "valueQuantity" : {
+        "value" : 65.5,
+        "unit" : "kg",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "kg"
+      }
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Observation/4af0ee86-c0bf-32d7-994d-047fb2a29bb8",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "4af0ee86-c0bf-32d7-994d-047fb2a29bb8",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns" ]
+      },
+      "status" : "final",
+      "category" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "vital-signs",
+          "display" : "Vital Signs"
+        } ]
+      } ],
+      "code" : {
+        "coding" : [ {
+          "system" : "http://loinc.org",
+          "code" : "8867-4",
+          "display" : "Heart rate"
+        } ]
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "effectiveDateTime" : "2026-03-01T05:00:00Z",
+      "valueQuantity" : {
+        "value" : 72,
+        "unit" : "/min",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "/min"
+      }
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Observation/4b2d0bf4-37c6-39f2-a025-024196c29480",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "4b2d0bf4-37c6-39f2-a025-024196c29480",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns" ]
+      },
+      "status" : "final",
+      "category" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "vital-signs",
+          "display" : "Vital Signs"
+        } ]
+      } ],
+      "code" : {
+        "coding" : [ {
+          "system" : "http://loinc.org",
+          "code" : "61008-9",
+          "display" : "Body surface temperature"
+        } ]
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "effectiveDateTime" : "2026-03-01T05:00:00Z",
+      "valueQuantity" : {
+        "value" : 36.8,
+        "unit" : "Cel",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "Cel"
+      }
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Observation/19cef917-12cb-3907-904a-9733cc601bcf",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "19cef917-12cb-3907-904a-9733cc601bcf",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns" ]
+      },
+      "status" : "final",
+      "category" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "vital-signs",
+          "display" : "Vital Signs"
+        } ]
+      } ],
+      "code" : {
+        "coding" : [ {
+          "system" : "http://loinc.org",
+          "code" : "2708-6",
+          "display" : "Oxygen saturation in Arterial blood"
+        } ]
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "effectiveDateTime" : "2026-03-01T05:00:00Z",
+      "valueQuantity" : {
+        "value" : 98,
+        "unit" : "%",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "%"
+      }
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Observation/edf4511c-bf6e-352c-8218-967892de1dc4",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "edf4511c-bf6e-352c-8218-967892de1dc4",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns" ]
+      },
+      "status" : "final",
+      "category" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "vital-signs",
+          "display" : "Vital Signs"
+        } ]
+      } ],
+      "code" : {
+        "coding" : [ {
+          "system" : "http://loinc.org",
+          "code" : "85354-9",
+          "display" : "Blood pressure panel with all children optional"
+        } ]
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "effectiveDateTime" : "2026-03-01T05:00:00Z",
+      "component" : [ {
+        "code" : {
+          "coding" : [ {
+            "system" : "http://loinc.org",
+            "code" : "8480-6",
+            "display" : "Systolic blood pressure"
+          } ]
+        },
+        "valueQuantity" : {
+          "value" : 120,
+          "unit" : "mm[Hg]",
+          "system" : "http://unitsofmeasure.org",
+          "code" : "mm[Hg]"
+        }
+      }, {
+        "code" : {
+          "coding" : [ {
+            "system" : "http://loinc.org",
+            "code" : "8462-4",
+            "display" : "Diastolic blood pressure"
+          } ]
+        },
+        "valueQuantity" : {
+          "value" : 80,
+          "unit" : "mm[Hg]",
+          "system" : "http://unitsofmeasure.org",
+          "code" : "mm[Hg]"
+        }
+      } ]
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Observation/a40e70f4-9c1d-3d6f-959d-16b367bc1c57",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "a40e70f4-9c1d-3d6f-959d-16b367bc1c57",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns" ]
+      },
+      "status" : "final",
+      "category" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "vital-signs",
+          "display" : "Vital Signs"
+        } ]
+      } ],
+      "code" : {
+        "coding" : [ {
+          "system" : "http://loinc.org",
+          "code" : "85354-9",
+          "display" : "Blood pressure panel with all children optional"
+        } ]
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "effectiveDateTime" : "2026-03-01T05:00:00Z",
+      "component" : [ {
+        "code" : {
+          "coding" : [ {
+            "system" : "http://loinc.org",
+            "code" : "8480-6",
+            "display" : "Systolic blood pressure"
+          } ]
+        },
+        "valueQuantity" : {
+          "value" : 130,
+          "unit" : "mm[Hg]",
+          "system" : "http://unitsofmeasure.org",
+          "code" : "mm[Hg]"
+        }
+      } ]
+    }
+  } ]
+}

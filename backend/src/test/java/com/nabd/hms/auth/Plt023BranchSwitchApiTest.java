@@ -277,11 +277,11 @@ class Plt023BranchSwitchApiTest extends ApiTestBase {
     void theAppRoleCannotReadBrandLoginsOrForgeALink() {
         Chain c = chain(false);
         UUID login = linked(c);
-        assertThatThrownBy(() -> jdbc.queryForObject("SELECT count(*) FROM brand_logins", Long.class)).hasMessageContaining("permission denied");
-        assertThatThrownBy(() -> jdbc.queryForObject("SELECT count(*) FROM brand_login_token_uses", Long.class)).hasMessageContaining("permission denied");
+        assertThatThrownBy(() -> jdbc.queryForObject("SELECT count(*) FROM brand_logins", Long.class)).rootCause().hasMessageContaining("permission denied");
+        assertThatThrownBy(() -> jdbc.queryForObject("SELECT count(*) FROM brand_login_token_uses", Long.class)).rootCause().hasMessageContaining("permission denied");
         SeededStaff other = seedStaff(c.a(), c.docA().roleId(), "forge-" + tag() + "@plt023.test", phone(), false);
         assertThatThrownBy(() -> inTenantTx(c.a().id(), () -> jdbc.update("UPDATE staff SET brand_login_id = ? WHERE id = ?", login, other.id())))
-                .hasMessageContaining("link_brand_staff");
+                .rootCause().hasMessageContaining("link_brand_staff");
         assertThat(inTenantTx(c.a().id(), () -> jdbc.queryForObject("SELECT brand_login_id FROM staff WHERE id = ?", UUID.class, other.id()))).isNull();
     }
 

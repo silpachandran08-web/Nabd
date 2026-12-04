@@ -207,14 +207,14 @@ class PackageRepository {
                     "i.package_name, i.sold_price, i.sold_tax, i.validity_starts, i.validity_days, " +
                     "i.validity_start, i.validity_end, i.grace_days, i.status, i.last_alert_tier, i.tax_inclusive " +
                     "FROM package_instances i JOIN patients p ON p.id = i.patient_id " +
-                    "JOIN invoices inv ON inv.id = i.invoice_id ";
+                    "LEFT JOIN invoices inv ON inv.id = i.invoice_id ";
 
     private InstanceRow mapInstance(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
         java.sql.Date start = rs.getDate("validity_start");
         java.sql.Date end = rs.getDate("validity_end");
         return new InstanceRow(UUID.fromString(rs.getString("id")), UUID.fromString(rs.getString("package_id")),
                 UUID.fromString(rs.getString("patient_id")), rs.getString("patient_name"),
-                UUID.fromString(rs.getString("invoice_id")), rs.getString("invoice_number"),
+                rs.getObject("invoice_id", UUID.class), rs.getString("invoice_number"),
                 rs.getString("package_name"), rs.getBigDecimal("sold_price"), rs.getBigDecimal("sold_tax"),
                 rs.getString("validity_starts"), rs.getInt("validity_days"),
                 start == null ? null : start.toLocalDate(), end == null ? null : end.toLocalDate(),

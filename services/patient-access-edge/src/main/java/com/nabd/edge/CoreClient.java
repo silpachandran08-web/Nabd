@@ -255,6 +255,16 @@ public class CoreClient {
     /** COM-044: {@code packageInstanceId} books the next session of that package (Core checks it is the patient's and the doctor is eligible). */
     public Booking book(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, java.util.List<String> triageFlags,
                         UUID packageInstanceId) {
+        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, triageFlags, packageInstanceId, "whatsapp");
+    }
+
+    /** ACC-047: the same route for the branded page ("web") and the embedded widget ("widget"); the ACC-009 policy decides confirmed or requested. */
+    public Booking book(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, String channel) {
+        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, java.util.List.of(), null, channel);
+    }
+
+    private Booking book(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, java.util.List<String> triageFlags,
+                         UUID packageInstanceId, String channel) {
         java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
         if (packageInstanceId != null) {
             m.put("packageInstanceId", packageInstanceId.toString());
@@ -262,7 +272,7 @@ public class CoreClient {
         m.put("patientRef", patientRef);
         m.put("doctorId", doctorId.toString());
         m.put("slotStart", slot.toString());
-        m.put("channel", "whatsapp");
+        m.put("channel", channel);
         if (!triageFlags.isEmpty()) {
             m.put("triageFlags", triageFlags);
         }
@@ -279,6 +289,38 @@ public class CoreClient {
             }
             throw e;
         }
+    }
+
+    /** ACC-047: a clinic's published booking page. tenantId and allowedOrigins stay inside the Edge (the public view omits them). */
+    public record Site(UUID tenantId, String clinicName, String timeZone, String logoUrl, java.util.Map<String, String> theme, String introText,
+                       java.util.List<String> languages, java.util.List<String> allowedOrigins, java.util.List<Doctor> doctors) {
+    }
+
+    /** Null when no published page has that slug (Core answers 404 for unknown, unpublished and not-yours alike). */
+    public Site site(String slug) {
+        String body;
+        try {
+            body = http.get(base + "/internal/v1/sites/" + java.net.URLEncoder.encode(slug, java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status == 404) {
+                return null;
+            }
+            throw e;
+        }
+        JsonNode n = json.readTree(body);
+        UUID tid = UUID.fromString(n.path("tenantId").asString(""));
+        var docs = new java.util.ArrayList<Doctor>();
+        for (JsonNode d : n.path("doctors")) {
+            docs.add(new Doctor(UUID.fromString(d.path("doctorId").asString("")), d.path("name").asString(""), tid));
+        }
+        var theme = new java.util.LinkedHashMap<String, String>();
+        n.path("theme").properties().forEach(e -> theme.put(e.getKey(), e.getValue().asString("")));
+        var langs = new java.util.ArrayList<String>();
+        n.path("languages").forEach(l -> langs.add(l.asString("")));
+        var origins = new java.util.ArrayList<String>();
+        n.path("allowedEmbedOrigins").forEach(o -> origins.add(o.asString("")));
+        return new Site(tid, n.path("clinicName").asString(""), n.path("timeZone").asString("UTC"), n.path("logoUrl").asString(""), theme,
+                n.path("introText").asString(""), langs, origins, docs);
     }
 
     public static final class NotAMinor extends RuntimeException {
@@ -341,6 +383,29 @@ public class CoreClient {
                 return null;
             }
             throw e;
+        }
+    }
+
+    public enum EstimateStatus { APPROVED, EXPIRED, ALREADY_APPROVED, NOT_FOUND, NOT_OPEN, UNKNOWN_ITEM }
+
+    /** FIN-030: approved is the number of items approved; the key makes a re-delivered WhatsApp message a replay at Core. */
+    public record EstimateResult(EstimateStatus status, int approved) {
+    }
+
+    /** FIN-030: the patient approves items (positions) of an estimate; empty positions = all. The phone hash proves who is asking. */
+    public EstimateResult approveEstimate(UUID tenantId, String phoneHash, String number, java.util.List<Integer> positions, String idempotencyKey) {
+        try {
+            JsonNode n = json.readTree(http.post(base + "/internal/v1/tenants/" + tenantId + "/estimates/" + number + "/approve",
+                    json.writeValueAsString(java.util.Map.of("phoneHash", phoneHash, "positions", positions)), idempotencyKey));
+            return new EstimateResult(EstimateStatus.APPROVED, n.path("bookingRequestIds").size());
+        } catch (Http.UpstreamStatusException e) {
+            return switch (e.status) {
+                case 404 -> new EstimateResult(EstimateStatus.NOT_FOUND, 0);
+                case 410 -> new EstimateResult(EstimateStatus.EXPIRED, 0);
+                case 409 -> new EstimateResult(e.body.contains("ALREADY_APPROVED") ? EstimateStatus.ALREADY_APPROVED : EstimateStatus.NOT_OPEN, 0);
+                case 422 -> new EstimateResult(EstimateStatus.UNKNOWN_ITEM, 0);
+                default -> throw e;
+            };
         }
     }
 

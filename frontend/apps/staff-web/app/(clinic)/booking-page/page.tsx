@@ -1,6 +1,6 @@
-import PlannedScreen from "../../shell/PlannedScreen";
+import OwnerBookingPage from "../../components/bookingpage/OwnerBookingPage";
 
-// FEF-058: owner route skeleton. The owning squad (see shell/navRegistry.ts) fills it; until then it is the honest "not available yet" state.
+// ACC-047 (owner.bookingpage): branded booking page and widget settings. Plan-gated in shell/navRegistry.ts (branded_site).
 export default function Page() {
-  return <PlannedScreen id="bookingpage" />;
+  return <OwnerBookingPage />;
 }

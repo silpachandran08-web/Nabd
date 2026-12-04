@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import ph from "./pharmacy.module.css";
+import PurchaseOrders from "./PurchaseOrders";
 import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { api, errorText, intentKeys } from "../../lib/api";
 import { EMPTY_SUPPLIER, orderLines, qtyProblem, supplierBody, supplierProblem, taxIds, type SupplierDraft } from "../../lib/purchase";
@@ -9,7 +10,8 @@ import type { PharmacyPurchaseOrder, PharmacyPurchaseOrders, PharmacyReorderSugg
 
 /** PHL-025: reorder suggestions grouped by supplier (editable quantities, one draft PO per supplier) and the supplier list. */
 export default function PurchaseScreen() {
-  const [tab, setTab] = useState<"suggestions" | "suppliers">("suggestions");
+  const [tab, setTab] = useState<"suggestions" | "orders" | "suppliers">("suggestions");
+  const [openPo, setOpenPo] = useState<string | null>(null); // a PO just drafted from the suggestions opens on the orders tab
   const [suppliers, setSuppliers] = useState<PharmacySupplier[] | null>(null);
   const [supError, setSupError] = useState<string | null>(null);
 
@@ -22,20 +24,22 @@ export default function PurchaseScreen() {
   return (
     <>
       <div role="tablist" aria-label="Purchase" className={ph.formRow} style={{ marginBottom: 16 }}>
-        {(["suggestions", "suppliers"] as const).map((t) => (
+        {(["suggestions", "orders", "suppliers"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={ph.stepBtn} style={{ width: "auto", height: 44, padding: "0 16px" }} onClick={() => setTab(t)}>
-            {t === "suggestions" ? "Reorder suggestions" : "Suppliers"}
+            {t === "suggestions" ? "Reorder suggestions" : t === "orders" ? "Purchase orders" : "Suppliers"}
           </button>
         ))}
       </div>
-      {tab === "suggestions" ? <Suggestions suppliers={suppliers ?? []} /> : (
+      {tab === "suggestions" ? <Suggestions suppliers={suppliers ?? []} onCreated={(id) => { setOpenPo(id); setTab("orders"); }} /> : tab === "orders" ? (
+        <PurchaseOrders suppliers={suppliers ?? []} openId={openPo} onOpened={() => setOpenPo(null)} />
+      ) : (
         <Suppliers rows={suppliers} error={supError} onRetry={() => void loadSuppliers()} onAdded={() => void loadSuppliers()} />
       )}
     </>
   );
 }
 
-function Suggestions({ suppliers }: { suppliers: PharmacySupplier[] }) {
+function Suggestions({ suppliers, onCreated }: { suppliers: PharmacySupplier[]; onCreated: (firstPoId: string) => void }) {
   const [data, setData] = useState<PharmacyReorderSuggestions | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [edits, setEdits] = useState<Record<string, string>>({});
@@ -61,6 +65,7 @@ function Suggestions({ suppliers }: { suppliers: PharmacySupplier[] }) {
       keys.current.done("pos");
       setCreated(r.orders ?? []);
       await load();
+      if (r.orders?.[0]?.id) onCreated(r.orders[0].id);
     } catch (e) { setProblem(errorText(e, "Couldn't create the purchase orders.")); }
     finally { setBusy(false); }
   };

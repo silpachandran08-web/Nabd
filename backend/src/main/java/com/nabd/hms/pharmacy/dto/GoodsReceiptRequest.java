@@ -21,7 +21,9 @@ public record GoodsReceiptRequest(
         @NotBlank @Size(max = 200) String supplierName,
         @NotBlank @Size(max = 60) String billNumber,
         @NotNull LocalDate billDate,
-        @NotEmpty @Size(max = 200) List<@Valid Line> lines
+        @NotEmpty @Size(max = 200) List<@Valid Line> lines,
+        /** PHL-026: the sent purchase order this bill receives against; its status and on-order quantity follow the paid quantities. */
+        UUID purchaseOrderId
 ) {
     @Schema(name = "GoodsReceiptLineRequest")
     public record Line(

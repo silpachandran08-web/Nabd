@@ -65,9 +65,7 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
             <div className={styles.rxHeaderActions}>
               <button className={styles.backBtn} onClick={() => void pad.saveRx()} disabled={rxSaving}>{rxSaving ? tx("saving") : tx("save")}</button>
               {mayDecideRx && (
-                <button className={styles.completeBtn} onClick={signing.reviewAndSign} disabled={rxSaving || (openWarnings > 0 && !rxDirty)}>
-                  {openWarnings > 0 && !rxDirty ? tx("resolveTheWarningFirst") : tx("reviewAndSign")}
-                </button>
+                <button className={`${styles.completeBtn} ${styles.hidePhone}`} onClick={signing.reviewAndSign} disabled={rxSaving}>{tx("reviewAndSign")}</button>
               )}
             </div>
           )}
@@ -106,6 +104,14 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
           </div>
         ))}
         {!signed && <button type="button" className={styles.backBtn} onClick={pad.addRxItem}>{tx("addDrug")}</button>}
+        {/* CLN-009: the thumb-zone sign button (phone only). Never disabled by an open warning: tapping it saves, the server re-checks, and
+            an unresolved severe allergy opens the reason sheet again; signing stays blocked server-side until a named reason is recorded. */}
+        {!signed && mayDecideRx && (
+          <div className={styles.signDock} data-testid="rx-sign-dock">
+            {openWarnings > 0 && <span className={p.muted} role="status">{tx("resolveTheWarningFirst")}</span>}
+            <button type="button" className={styles.completeBtn} onClick={signing.reviewAndSign} disabled={rxSaving} data-testid="rx-sign-dock-btn">{tx("reviewAndSign")}</button>
+          </div>
+        )}
         {drugKb && <p data-testid="drug-kb-attribution" className={p.kbNote}>{drugKb}</p>}
 
         {!(patient && age(patient.dob) >= 18) && <div className={styles.previousMeds}>

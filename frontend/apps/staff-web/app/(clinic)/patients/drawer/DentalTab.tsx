@@ -7,6 +7,8 @@ import { api } from "../../../lib/api";
 import { getter, key } from "../../../lib/query";
 import { ErrorSummary, failText, useFormErrors } from "../../../lib/formErrors";
 import { FDI_TEETH, TOOTH_STATUSES, type Tooth, type ToothHistoryEntry } from "../patientsModel";
+import DentalPlans, { plansKey } from "./DentalPlans";
+import { chartOverlay, type DentalPlan } from "../../../lib/dentalPlans";
 import { toothLabel as label, type Numbering } from "../../../lib/dental";
 
 // The dental chart tab: own query; tooth edits patch the cached chart. Moved unchanged from the old drawer.
@@ -25,6 +27,9 @@ export default function DentalTab({ patientId, dentalEdit }: { patientId: string
   const [supernumeraryBusy, setSupernumeraryBusy] = useState<string | null>(null);
   const [historyToothId, setHistoryToothId] = useState<string | null>(null);
   const [historyEntries, setHistoryEntries] = useState<ToothHistoryEntry[]>([]);
+  // CLN-051: teeth of open stages of active plans get a dashed outline + stage-order superscript (shares the plans query with DentalPlans)
+  const plansQ = useQuery({ queryKey: plansKey(patientId), queryFn: getter<{ items: DentalPlan[] }>(`/specialty/dental/plans?patientId=${patientId}`) });
+  const overlay = chartOverlay(plansQ.data?.items ?? []);
   const drawerPatient = { id: patientId };
 
   const toothLabel = (fdiNumber: number, supernumerary = false) => label(fdiNumber, numbering, supernumerary);
@@ -103,8 +108,8 @@ export default function DentalTab({ patientId, dentalEdit }: { patientId: string
                     {FDI_TEETH.map((n) => {
                       const tooth = chart.find((t) => t.toothNumber === n && !t.isSupernumerary);
                       return (
-                        <div key={n} className={styles.toothCell}>
-                          <span className={styles.toothNumber}>{toothLabel(n)}</span>
+                        <div key={n} className={styles.toothCell} style={overlay.has(n) ? { borderStyle: "dashed" } : undefined}>
+                          <span className={styles.toothNumber}>{toothLabel(n)}{overlay.has(n) && <sup aria-label={`Planned stage ${overlay.get(n)!.join(", ")}`}>{overlay.get(n)!.join(",")}</sup>}</span>
                           {dentalEdit ? (
                             <select
                               className={styles.toothSelect}
@@ -165,6 +170,8 @@ export default function DentalTab({ patientId, dentalEdit }: { patientId: string
                       </div>
                     )}
                   </div>
+
+                  <DentalPlans patientId={patientId} dentalEdit={dentalEdit} />
 
                   {historyToothId && (
                     <div className={styles.section}>

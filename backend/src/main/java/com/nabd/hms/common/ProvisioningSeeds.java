@@ -36,6 +36,15 @@ public interface ProvisioningSeeds {
         void deleteStaff(UUID tenantId);
     }
 
+    /** note_templates: implemented by clinical. */
+    interface Templates {
+        /** CLN-044: one empty clinic starter template per specialty profile (no clinical text), once; a retry adds nothing. */
+        void seedStarters(UUID tenantId);
+
+        /** Saga rollback of seedStarters; must run before the tenant row is deleted (FK). */
+        void deleteAll(UUID tenantId);
+    }
+
     /** departments: implemented by organization. */
     interface Departments {
         /** The 'General' default department, so check-in works before anyone assigns doctors to departments. */

@@ -21,11 +21,13 @@ public class CommsClient {
     private final Http http;
     private final String base;
     private final ObjectMapper json;
+    private final String commsToken;
 
     CommsClient(EdgeProperties p, ObjectMapper json) {
         this.http = new Http(p.coreTimeoutMs(), p.commsToken());
         this.base = p.commsUrl();
         this.json = json;
+        this.commsToken = p.commsToken();
     }
 
     public Inbound fetch(UUID tenantId, String messageId) {
@@ -54,6 +56,13 @@ public class CommsClient {
             m.put(buttons.size() > 3 ? "rows" : "buttons", buttons.stream().map(b -> Map.of("id", b.id(), "title", b.title())).toList());
         }
         http.post(base + "/internal/v1/tenants/" + tenantId + "/messages", json.writeValueAsString(m));
+    }
+
+    /** ACC-047: the page's one-time code, SMS through the Comms Gateway's SMS endpoint (the raw number goes straight to Comms and is never stored here).
+     * WhatsApp-first is a Comms Gateway change that does not exist yet (flagged in the ACC-047 report). */
+    public void sendOtp(UUID tenantId, String phone, String code) {
+        http.post(base + "/internal/v1/sms/messages", json.writeValueAsString(Map.of("to", phone, "text", "Your Nabd booking code is " + code + ". It expires in 10 minutes.")),
+                Map.of("X-Internal-Token", commsToken, "X-Tenant-Id", tenantId.toString()));
     }
 
     /** ACC-043 dependency: the verified WhatsApp number of a contact, for creating the patient (the Edge never stores it). Comms must serve
