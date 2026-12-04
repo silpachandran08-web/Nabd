@@ -323,6 +323,33 @@ public class PurchaseService {
         record(t, staffId, ip, "pharmacy.purchase_order_" + to, "purchase_order", poId, Map.of("from", status, "to", to));
     }
 
+    /** PHL-027: what a delivery is received against. */
+    record Receivable(UUID supplierId, String supplierName, List<PurchaseRepository.PoLine> lines, String status) {
+    }
+
+    /** Locks the PO for a delivery: 404 unknown, 409 po-cancelled, 409 po-not-receivable unless sent or partially received. */
+    @Transactional
+    Receivable openForReceipt(UUID poId) {
+        UUID t = tenant.current();
+        String status = repo.lockStatus(t, poId).orElseThrow(() -> ApiException.notFound("The purchase order was not found."));
+        if ("cancelled".equals(status)) {
+            throw new ApiException(HttpStatus.CONFLICT, "po-cancelled", "Purchase order cancelled", "This purchase order was cancelled; nothing can be received against it.");
+        }
+        if (!"sent".equals(status) && !"partially_received".equals(status)) {
+            throw new ApiException(HttpStatus.CONFLICT, "po-not-receivable", "Cannot receive", "Goods can only be received against a sent purchase order (it is " + status + ").");
+        }
+        return new Receivable(repo.supplierOf(t, poId), repo.supplierName(t, poId), repo.poLines(t, poId), status);
+    }
+
+    /** PHL-027: moves the PO lines' received quantities and status; audited like {@link #receiveAgainst}. Returns the new status. */
+    @Transactional
+    String receiveLines(UUID staffId, String ip, UUID poId, String from, Map<UUID, Integer> acceptedByLine) {
+        UUID t = tenant.current();
+        String to = repo.applyLineReceipts(t, poId, acceptedByLine);
+        record(t, staffId, ip, "pharmacy.purchase_order_" + to, "purchase_order", poId, Map.of("from", from, "to", to));
+        return to;
+    }
+
     /** The PDF behind a public document link, or empty when the link is unknown, expired or the PO was cancelled. */
     @Transactional(readOnly = true)
     public java.util.Optional<byte[]> publicPdf(String token) {

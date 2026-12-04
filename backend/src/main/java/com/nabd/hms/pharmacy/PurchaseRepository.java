@@ -116,9 +116,9 @@ class PurchaseRepository {
     }
 
     Optional<PurchaseDtos.Order> order(UUID tenantId, UUID id) {
-        List<PurchaseDtos.OrderLine> lines = jdbc.query("SELECT l.item_id, c.name, l.qty, l.suggested_qty, l.rate, l.received_qty FROM purchase_order_lines l " +
+        List<PurchaseDtos.OrderLine> lines = jdbc.query("SELECT l.item_id, c.name, l.qty, l.suggested_qty, l.rate, l.received_qty, l.id FROM purchase_order_lines l " +
                         "JOIN charge_catalogue c ON c.id = l.item_id WHERE l.tenant_id = ? AND l.po_id = ? ORDER BY l.line_order",
-                (rs, i) -> new PurchaseDtos.OrderLine(rs.getObject(1, UUID.class), rs.getString(2), rs.getInt(3), (Integer) rs.getObject(4),
+                (rs, i) -> new PurchaseDtos.OrderLine(rs.getObject(7, UUID.class), rs.getObject(1, UUID.class), rs.getString(2), rs.getInt(3), (Integer) rs.getObject(4),
                         rs.getBigDecimal(5), rs.getInt(6)),
                 tenantId, id);
         return jdbc.query("SELECT o.*, " + REQUIRES + " AS requires_approval FROM purchase_orders o WHERE o.tenant_id = ? AND o.id = ?", (rs, i) -> new PurchaseDtos.Order(
@@ -186,10 +186,40 @@ class PurchaseRepository {
                         "The bill receives more of an item than is still open on this purchase order.");
             }
         }
+        return refreshStatus(tenantId, id);
+    }
+
+    private String refreshStatus(UUID tenantId, UUID id) {
         String status = Boolean.TRUE.equals(jdbc.queryForObject("SELECT bool_and(received_qty >= qty) FROM purchase_order_lines WHERE tenant_id = ? AND po_id = ?", Boolean.class, tenantId, id))
                 ? "received" : "partially_received";
         jdbc.update("UPDATE purchase_orders SET status = ?, updated_at = now() WHERE tenant_id = ? AND id = ?", status, tenantId, id);
         return status;
+    }
+
+    /** PHL-027: one PO line as the receive grid needs it. */
+    record PoLine(UUID id, UUID itemId, int qty, int receivedQty, BigDecimal rate) {
+    }
+
+    List<PoLine> poLines(UUID tenantId, UUID id) {
+        return jdbc.query("SELECT id, item_id, qty, received_qty, rate FROM purchase_order_lines WHERE tenant_id = ? AND po_id = ? ORDER BY line_order",
+                (rs, i) -> new PoLine(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getInt(3), rs.getInt(4), rs.getBigDecimal(5)), tenantId, id);
+    }
+
+    String supplierName(UUID tenantId, UUID id) {
+        return jdbc.queryForObject("SELECT supplier_name FROM purchase_orders WHERE tenant_id = ? AND id = ?", String.class, tenantId, id);
+    }
+
+    /** PHL-027: adds accepted quantities to the named PO lines; a line may never go above its ordered quantity. Returns the new PO status. */
+    String applyLineReceipts(UUID tenantId, UUID id, java.util.Map<UUID, Integer> acceptedByLine) {
+        for (var e : acceptedByLine.entrySet()) {
+            int n = jdbc.update("UPDATE purchase_order_lines SET received_qty = received_qty + ? WHERE tenant_id = ? AND id = ? AND received_qty + ? <= qty",
+                    e.getValue(), tenantId, e.getKey(), e.getValue());
+            if (n == 0) {
+                throw new com.nabd.hms.common.ApiException(org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT, "po-over-receipt", "More than ordered",
+                        "The delivery receives more of an item than is still open on this purchase order.");
+            }
+        }
+        return refreshStatus(tenantId, id);
     }
 
     /** Distinct items on the PO, to refuse a bill line for something that was not ordered. */

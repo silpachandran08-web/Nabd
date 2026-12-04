@@ -36,4 +36,15 @@ class GoodsReceiptRepository {
                         "free_qty, tax_rate, effective_rate, line_total) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 tenantId, receiptId, order, itemId, batchNo, java.sql.Date.valueOf(expiry), mrp, rate, qty, freeQty, taxRate, effectiveRate, lineTotal);
     }
+
+    /** PHL-027: a line of a receipt against a PO; the id is chosen by the caller so the batch it creates can point back at it. */
+    void insertPoLine(UUID tenantId, UUID lineId, UUID receiptId, int order, UUID itemId, UUID poLineId, UUID batchId, UUID damagedBatchId, String batchNo,
+                      LocalDate expiry, BigDecimal mrp, BigDecimal rate, int qty, int freeQty, int damagedQty, BigDecimal taxRate, BigDecimal effectiveRate,
+                      BigDecimal lineTotal, BigDecimal variance, BigDecimal variancePct) {
+        jdbc.update("INSERT INTO goods_receipt_lines (id, tenant_id, receipt_id, line_order, item_id, po_line_id, batch_id, damaged_batch_id, batch_no, " +
+                        "expiry_date, mrp, rate, qty, free_qty, damaged_qty, tax_rate, effective_rate, line_total, rate_variance, rate_variance_pct) " +
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                lineId, tenantId, receiptId, order, itemId, poLineId, batchId, damagedBatchId, batchNo, java.sql.Date.valueOf(expiry), mrp, rate, qty, freeQty,
+                damagedQty, taxRate, effectiveRate, lineTotal, variance, variancePct);
+    }
 }

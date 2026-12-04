@@ -2237,6 +2237,11 @@ schemas:
       tax_rate: financial
       effective_rate: financial
       line_total: financial
+      po_line_id: operational
+      damaged_qty: operational
+      damaged_batch_id: operational
+      rate_variance: financial
+      rate_variance_pct: financial
     stock_discrepancies:
       id: operational
       tenant_id: operational

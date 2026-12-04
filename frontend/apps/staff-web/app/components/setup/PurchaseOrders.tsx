@@ -13,6 +13,8 @@ import {
   EMPTY_ROW, PO_STATUS_FILTERS, awaitsApproval, canApprove, canCancel, canSend, draftBody, draftProblem, parseThreshold, poCurrency,
   poStatusLabel, qtyProblem, rateProblem, receivedText, sendFailure, sendOutcome, totalMinor, type DraftRow,
 } from "../../lib/purchaseOrders";
+import { canReceive, isReceived, rateWarning, receiveBody, receiveFailure, receiveOutcome, receiveProblem, receiveRows, variancePct, type ReceiveRow } from "../../lib/poReceipt";
+import { clinicToday } from "../../lib/clinicTime";
 import type { PharmacyPurchaseOrder, PharmacyPurchaseOrderList, PharmacyPurchaseOrderSummary, PharmacyPurchaseOrders, PharmacyPurchaseSettings, PharmacySupplier } from "@nabd/api-client/generated";
 
 type Item = { id: string; name: string; code: string; active: boolean; price?: number };
@@ -206,6 +208,7 @@ function OrderView({ id, money, tz, onClose, onChanged }: { id: string; money: (
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [receiving, setReceiving] = useState(false);
   const keys = useRef(intentKeys());
 
   const load = useCallback(async () => {
@@ -254,10 +257,92 @@ function OrderView({ id, money, tz, onClose, onChanged }: { id: string; money: (
       <div className={ph.formRow} style={{ alignItems: "center", padding: "var(--nb-space-12) var(--nb-space-16)" }}>
         {canApprove(po, staffId, can) && <button type="button" disabled={busy} style={{ flex: "0 0 auto", minHeight: 44 }} onClick={() => void act("approve")}>Approve</button>}
         {canSend(po, can) && <button type="button" disabled={busy} style={{ flex: "0 0 auto", minHeight: 44 }} onClick={() => void act("send")}>{busy ? "Working…" : "Send to supplier"}</button>}
+        {canReceive(po, can) && !receiving && <button type="button" disabled={busy} style={{ flex: "0 0 auto", minHeight: 44 }} onClick={() => setReceiving(true)}>Receive delivery</button>}
         {canCancel(po, can) && <button type="button" disabled={busy} style={{ flex: "0 0 auto", minHeight: 44 }} onClick={() => void act("cancel")}>Cancel order</button>}
         {awaitsApproval(po) && <span className={ph.dim}>Needs approval by someone other than its creator before it can be sent.</span>}
         {note && <span role={note.kind === "err" ? "alert" : "status"} className={ph.dim}>{note.text}</span>}
       </div>
+      {receiving && <ReceiveGrid po={po} onClose={() => setReceiving(false)} onPosted={(text) => { setReceiving(false); setNote({ kind: "ok", text }); void load(); onChanged(); }} />}
     </section>
+  );
+}
+
+/** PHL-027: receive a delivery against the PO. Pre-filled from the open lines; Enter moves down the column; a rate above the PO rate shows a warning. */
+function ReceiveGrid({ po, onClose, onPosted }: { po: PharmacyPurchaseOrder; onClose: () => void; onPosted: (text: string) => void }) {
+  const tz = useClinicTimeZone();
+  const today = clinicToday(tz);
+  const [rows, setRows] = useState<ReceiveRow[]>(() => receiveRows(po));
+  const [bill, setBill] = useState("");
+  const [billDate, setBillDate] = useState(today);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const keys = useRef(intentKeys());
+  const lock = useRef(false);
+  const grid = useRef<HTMLTableElement>(null);
+
+  const set = (i: number, k: keyof ReceiveRow, v: string) => { setProblem(null); setRows((prev) => prev.map((r, n) => (n === i ? { ...r, [k]: v } : r))); };
+  const down = (e: React.KeyboardEvent<HTMLInputElement>, i: number, k: string) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    grid.current?.querySelector<HTMLInputElement>(`input[data-row="${i + 1}"][data-col="${k}"]`)?.focus();
+  };
+  const cell = (i: number, k: keyof ReceiveRow, label: string, w: number, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <td><input aria-label={`${label}, ${rows[i].itemName}`} data-row={i} data-col={k} value={String(rows[i][k])} style={{ width: w, minHeight: 44 }} onChange={(e) => set(i, k, e.target.value)} onKeyDown={(e) => down(e, i, k)} {...extra} /></td>
+  );
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (lock.current) return;
+    const p = receiveProblem(bill, billDate, rows, today);
+    if (p) { setProblem(p); return; }
+    lock.current = true; setBusy(true); setProblem(null);
+    const body = receiveBody(bill, billDate, rows);
+    try {
+      const r = await api.post<{ poStatus?: string; balancesWaiting?: number; lines?: { rateWarning?: boolean; damagedQty?: number }[] }>(`/pharmacy/purchase-orders/${po.id}/receipts`, body, { idempotencyKey: keys.current.get("grn", body) });
+      keys.current.done("grn");
+      onPosted(receiveOutcome(r));
+    } catch (err) {
+      keys.current.done("grn");
+      const a = err instanceof ApiError ? err : null;
+      setProblem(receiveFailure(a?.code ?? String(a?.problem?.type ?? ""), a?.detail));
+    } finally { lock.current = false; setBusy(false); }
+  };
+
+  if (rows.length === 0) return <EmptyState icon="inbox" title="Nothing left to receive" hint="Every line of this purchase order is fully received." />;
+  return (
+    <form onSubmit={(e) => void submit(e)} aria-label="Receive delivery" style={{ padding: "var(--nb-space-12) var(--nb-space-16)" }}>
+      <div className={ph.formRow} style={{ marginBottom: 12 }}>
+        <label>Supplier bill number<input value={bill} maxLength={60} style={{ minHeight: 44, width: "100%" }} onChange={(e) => { setBill(e.target.value); setProblem(null); }} /></label>
+        <label>Bill date<input type="date" value={billDate} style={{ minHeight: 44, width: "100%" }} onChange={(e) => { setBillDate(e.target.value); setProblem(null); }} /></label>
+      </div>
+      <div style={{ overflowX: "auto" }}>
+        <table className={ph.ruleTable} ref={grid}>
+          <thead><tr><th scope="col">Item</th><th scope="col">Ordered</th><th scope="col">Batch</th><th scope="col">Expiry</th><th scope="col">MRP</th><th scope="col">Rate</th><th scope="col">Qty</th><th scope="col">Free</th><th scope="col">Damaged</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.poLineId}>
+                <td>{r.itemName}</td><td>{r.ordered}</td>
+                {cell(i, "batchNo", "Batch", 110)}
+                {cell(i, "expiryDate", "Expiry", 150, { type: "date" })}
+                {cell(i, "mrp", "MRP", 84, { inputMode: "decimal" })}
+                <td>
+                  <input aria-label={`Rate, ${r.itemName}`} data-row={i} data-col="rate" inputMode="decimal" value={r.rate} style={{ width: 84, minHeight: 44 }} onChange={(e) => set(i, "rate", e.target.value)} onKeyDown={(e) => down(e, i, "rate")} />
+                  {isReceived(r) && rateWarning(r) && <div role="status" className={ph.dim}>Above PO rate{variancePct(r) != null ? ` by ${variancePct(r)}%` : ""}</div>}
+                </td>
+                {cell(i, "qty", "Quantity", 72, { inputMode: "numeric" })}
+                {cell(i, "freeQty", "Free quantity", 72, { inputMode: "numeric" })}
+                {cell(i, "damagedQty", "Damaged quantity", 72, { inputMode: "numeric" })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className={ph.formRow} style={{ alignItems: "center", marginTop: 12 }}>
+        <button type="submit" disabled={busy} style={{ flex: "0 0 auto", minHeight: 44 }}>{busy ? "Posting…" : "Post delivery"}</button>
+        <button type="button" disabled={busy} style={{ flex: "0 0 auto", minHeight: 44 }} onClick={onClose}>Cancel</button>
+        <span className={ph.dim}>Damaged units go to quarantine. A line left at quantity 0 is not received.</span>
+        {problem && <span role="alert" className={ph.dim}>{problem}</span>}
+      </div>
+    </form>
   );
 }
