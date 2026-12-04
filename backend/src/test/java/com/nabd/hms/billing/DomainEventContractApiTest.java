@@ -366,6 +366,8 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.REPORTING_OPS_ALERT_RAISED.type()); // ADM-042: Adm042LiveOpsSseApiTest
         expected.remove(DomainEventType.NURSING_INBOX_ITEM_CREATED.type()); // CLN-016: Cln016ClinicalInboxApiTest
         expected.remove(DomainEventType.NURSING_INBOX_ITEM_SLA_BREACHED.type()); // CLN-016: Cln016ClinicalInboxApiTest
+        expected.remove(DomainEventType.PROVISIONING_JOB_COMPLETED.type()); // ADM-003: Adm003TrialApiTest
+        expected.remove(DomainEventType.PROVISIONING_TRIAL_STARTED.type()); // ADM-003: Adm003TrialApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content
