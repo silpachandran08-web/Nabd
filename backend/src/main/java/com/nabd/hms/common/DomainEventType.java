@@ -121,6 +121,8 @@ public enum DomainEventType {
     /** CLN-016: a clinical inbox item passed its SLA unanswered (the charge nurse sees it red). Ids only. */
     NURSING_INBOX_ITEM_SLA_BREACHED("nursing.inbox_item.sla_breached.v1", "core/nursing"),
     SPECIALTY_PHOTO_ADDED("specialty.photo.added.v1", "core/specialty"),
+    /** CLN-053: a child joined the growth-watch list (z below -2 SD, or a drop across two major percentile lines). Ids and the indicator only: never a measurement. */
+    SPECIALTY_GROWTH_ALERT_RAISED("specialty.growth.alert_raised.v1", "core/specialty"),
     /** CLN-052: a guardian was sent the (one) reminder for a child's vaccine due or overdue. Ids and a count only: never the vaccine or dose. */
     SPECIALTY_VACCINE_DUE("specialty.vaccine.due.v1", "core/specialty"),
     /** CLN-048: a procedure session (peel, laser) was recorded and its order completed. Ids and a flag only: never settings, grades or care text. */

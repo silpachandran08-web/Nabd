@@ -3545,6 +3545,42 @@ schemas:
       market: operational
       version: operational
       activated_at: operational
+    growth_reference_lms:
+      standard: operational
+      indicator: operational
+      sex: operational
+      age_days: operational
+      length_cm: operational
+      l: operational
+      m: operational
+      s: operational
+    milestone_content_versions:
+      version: operational
+      activated_at: operational
+    milestone_content_items:
+      version: operational
+      age_band: operational
+      code: operational
+      label: operational
+      min_age_days: operational
+      max_age_days: operational
+    growth_watch:
+      tenant_id: operational
+      patient_id: pii
+      reason: phi  # a child's faltering-growth flag
+      indicator: phi
+      added_at: phi
+      cleared_at: phi
+    milestone_records:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      content_version: operational
+      age_band: phi
+      items: phi  # developmental milestone statuses and concerns
+      recorded_by: operational
+      recorded_at: operational
     specialty_profiles:
       code: operational
       name: operational
@@ -3654,6 +3690,8 @@ schemas:
       weight_recorded_at: operational
       blood_sugar: phi
       pain_score: phi
+      head_circumference_cm: phi
+      length_or_height: phi
       change_seq: operational
       updated_at: operational
     waitlist_entries:

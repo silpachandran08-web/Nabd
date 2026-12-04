@@ -374,6 +374,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("provisioning.job.completed.v1"); // ADM-003: Adm003TrialApiTest
         expected.remove("provisioning.trial.started.v1"); // ADM-003: Adm003TrialApiTest
         expected.remove("specialty.vaccine.due.v1"); // CLN-052: Cln052VaccineScheduleApiTest
+        expected.remove("specialty.growth.alert_raised.v1"); // CLN-053: Cln053GrowthApiTest
         expected.remove("lab.sample.rejected.v1"); // PHL-046: Phl046LabBenchApiTest
         expected.remove("patient.secure_link.issued.v1"); // IDC-015: Idc015SecureLinkApiTest
         expected.remove("patient.secure_link.opened.v1"); // IDC-015: Idc015SecureLinkApiTest
