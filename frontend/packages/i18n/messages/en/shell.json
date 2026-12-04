@@ -459,6 +459,11 @@
     "switchClinic": "Switch clinic",
     "signsOut": "Signs you out here; sign in again to pick a clinic."
   },
+  "readOnly": {
+    "open": "This part of your plan is read-only. Your records are kept and you can still view them. You can export your data until {date}.",
+    "closed": "This part of your plan is read-only. Your records are kept and you can still view them.",
+    "export": "Export your data"
+  },
   "gate": {
     "loading": "Loading {screen}",
     "noAccess": "You do not have access to {screen}.",
