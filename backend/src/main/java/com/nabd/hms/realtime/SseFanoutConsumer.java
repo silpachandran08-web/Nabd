@@ -42,6 +42,8 @@ class SseFanoutConsumer implements EventConsumer {
         all.put("scheduling.appointment.confirmed.v1", new Route(List.of(RealtimeTopic.REQUESTS, RealtimeTopic.QUEUE), "appointmentId")); // COM-043: confirmed-by-patient chip
         Route inbox = new Route(List.of(RealtimeTopic.INBOX), "threadId"); // COM-030/032: ids only; the open inbox then re-reads
         for (String t : List.of("comms.inbound.received.v1", "comms.thread.mode_changed.v1", "comms.thread.tagged_clinical.v1")) all.put(t, inbox);
+        all.put("nursing.inbox_item.created.v1", new Route(List.of(RealtimeTopic.NURSING), "itemId")); // CLN-016
+        all.put("nursing.inbox_item.sla_breached.v1", new Route(List.of(RealtimeTopic.NURSING), "itemId"));
         all.put("billing.payment.recorded.v1", BILLING_ROUTE);
         all.put("billing.invoice.paid.v1", BILLING_ROUTE);
         Route approvals = new Route(List.of(RealtimeTopic.BILLING), "approvalId"); // FIN-018: the desk banner and the owner inbox
