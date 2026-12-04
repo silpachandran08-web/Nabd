@@ -3504,6 +3504,7 @@ schemas:
       skip_reason: phi  # free text from the doctor
       skipped_by: operational
       reminded_at: operational
+      reminder_attempts: operational
       created_at: operational
       updated_at: operational
     vaccine_schedule_definitions:
