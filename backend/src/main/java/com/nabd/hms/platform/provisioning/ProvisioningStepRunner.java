@@ -42,6 +42,8 @@ class ProvisioningStepRunner {
     private static final String PHARMACY_PLAN = "pharmacy_basic";
     private static final String LAB_PLAN = "lab_basic"; // PHL-056
 
+    private final DemoSeedService demoSeed;
+    private final com.nabd.hms.common.TenantScope tenantScope;
     private final ProvisioningRepository repo;
     private final com.nabd.hms.pharmacy.api.PharmacyEdition pharmacyEdition;
     private final TenantContext tenantContext;
@@ -73,7 +75,9 @@ class ProvisioningStepRunner {
                             com.nabd.hms.common.ProvisioningSeeds.Departments departmentSeeds,
                             com.nabd.hms.common.ProvisioningSeeds.Templates templateSeeds,
                             com.nabd.hms.pharmacy.api.PharmacyEdition pharmacyEdition,
-                            com.nabd.hms.organization.api.BranchSeriesSeeder branchSeries) {
+                            com.nabd.hms.organization.api.BranchSeriesSeeder branchSeries, DemoSeedService demoSeed, com.nabd.hms.common.TenantScope tenantScope) {
+        this.demoSeed = demoSeed;
+        this.tenantScope = tenantScope;
         this.branchSeries = branchSeries;
         this.ownerSeeds = ownerSeeds;
         this.iamSeeds = iamSeeds;
@@ -166,6 +170,10 @@ class ProvisioningStepRunner {
                 yield StepResult.NONE;
             }
             case "verify_invite_owner" -> inviteOwner(job);
+            case "seed_demo" -> {
+                seedDemo(job);
+                yield StepResult.NONE;
+            }
             case "go_live" -> {
                 goLive(job);
                 yield StepResult.NONE;
@@ -192,6 +200,11 @@ class ProvisioningStepRunner {
             case "provision_whatsapp" -> {
                 if (job.createdTenantId() != null) {
                     catalogueTemplates.removeInstantiated(job.createdTenantId()); // COM-012: queued catalogue rows reference the tenant
+                }
+            }
+            case "seed_demo" -> {
+                if (job.createdTenantId() != null) {
+                    tenantScope.run(job.createdTenantId(), () -> demoSeed.delete(job.createdTenantId()));
                 }
             }
             case "go_live" -> {
@@ -350,6 +363,14 @@ class ProvisioningStepRunner {
         return new StepResult(invite.inviteToken(), ownerAccountInviteToken, emails);
     }
 
+    /** ADM-003: 120 synthetic patients, 3 doctors and a running queue, so the owner lands in a working clinic. A retry adds nothing. */
+    private void seedDemo(Job job) {
+        if (job.createdTenantId() == null) {
+            throw new IllegalStateException("seed_demo ran before create_tenant recorded a tenant id");
+        }
+        tenantScope.run(job.createdTenantId(), () -> demoSeed.seed(job.createdTenantId(), regions.region(job.region()), job.demoSpecialty()));
+    }
+
     private void goLive(Job job) {
         UUID tenantId = job.createdTenantId();
         if (tenantId == null) {
@@ -359,6 +380,12 @@ class ProvisioningStepRunner {
         // OPS-061: the region is now immutable; the control plane records the tenant's cell routing from this
         events.publish(tenantId, com.nabd.hms.common.DomainEventType.TENANT_REGION_PINNED, tenantId,
                 java.util.Map.of("regionCode", job.region(), "cell", regions.region(job.region()).cell()));
+        if (job.isTrial()) { // ADM-003: ids and codes only, no mobile or clinic name
+            events.publish(tenantId, com.nabd.hms.common.DomainEventType.PROVISIONING_JOB_COMPLETED, job.id(), java.util.Map.of(
+                    "tenantId", tenantId, "jobId", job.id(), "region", job.region(), "origin", job.origin()));
+            events.publish(tenantId, com.nabd.hms.common.DomainEventType.PROVISIONING_TRIAL_STARTED, job.trialSignupId(), java.util.Map.of(
+                    "signupId", job.trialSignupId(), "jobId", job.id(), "market", job.region(), "specialty", job.demoSpecialty()));
+        }
         if (job.isBranch()) { // PLT-022: subscriptions and the template gateway learn about the new branch
             events.publish(tenantId, com.nabd.hms.common.DomainEventType.ORGANIZATION_BRANCH_CREATED, tenantId, java.util.Map.of(
                     "ownerId", job.createdOwnerId(), "brandId", job.createdBrandId(), "sourceTenantId", job.branch().sourceTenantId()));

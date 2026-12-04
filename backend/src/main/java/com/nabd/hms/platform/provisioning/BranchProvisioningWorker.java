@@ -20,6 +20,8 @@ class BranchProvisioningWorker {
 
     private static final Logger log = LoggerFactory.getLogger(BranchProvisioningWorker.class);
 
+    private static final int MAX_STEPS = 10; // the longest job is the trial's six steps
+
     private final ProvisioningService provisioning;
     private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "plt-branch-provisioning");
@@ -54,13 +56,13 @@ class BranchProvisioningWorker {
 
     void runToEnd(UUID jobId) {
         try {
-            for (int i = 0; i < OwnerBranchService.STEPS.size(); i++) { // each pass runs one step
+            for (int i = 0; i < MAX_STEPS; i++) { // each pass runs one step; the loop ends at the first pass that is not "running" (done, failed, rolled back)
                 if (!"running".equals(provisioning.advance(jobId, null, null).status())) {
                     return;
                 }
             }
         } catch (RuntimeException e) {
-            log.warn("add-branch job {} stopped: {}", jobId, e.getClass().getSimpleName());
+            log.warn("provisioning job {} stopped: {}", jobId, e.getClass().getSimpleName());
         }
     }
 }

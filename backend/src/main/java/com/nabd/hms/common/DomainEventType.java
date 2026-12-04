@@ -37,6 +37,10 @@ public enum DomainEventType {
     TENANT_PROVISIONED("organization.tenant.provisioned.v1", "core/organization"),
     /** ADM-020: every tenant lifecycle move (TenantLifecycleService). Consumers: comms-gateway, control-plane/subscriptions. */
     TENANT_STATUS_CHANGED("organization.tenant.status_changed.v1", "core/organization"),
+    /** ADM-003: a self-serve trial's provisioning job finished (go_live of a trial job). Consumers: none yet (control-plane/provisioning read model). */
+    PROVISIONING_JOB_COMPLETED("provisioning.job.completed.v1", "core/organization"),
+    /** ADM-003: the trial clinic is live (same go_live). Consumers: none yet (sales funnel, comms-gateway welcome). */
+    PROVISIONING_TRIAL_STARTED("provisioning.trial.started.v1", "core/organization"),
     ORGANIZATION_BRANCH_CREATED("organization.branch.created.v1", "core/organization"),
     ROLE_CHANGED("iam.role.changed.v1", "core/iam"),
     STAFF_CHANGED("iam.staff.changed.v1", "core/iam"),

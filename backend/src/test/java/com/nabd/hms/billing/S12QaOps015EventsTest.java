@@ -371,6 +371,8 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         // inbound.received and message.status_changed (COM-001, WhatsAppInboxApiTest)
         Set<String> expected = Arrays.stream(DomainEventType.values()).map(DomainEventType::type).collect(Collectors.toCollection(TreeSet::new));
         expected.remove("organization.tenant.region_pinned.v1");
+        expected.remove("provisioning.job.completed.v1"); // ADM-003: Adm003TrialApiTest
+        expected.remove("provisioning.trial.started.v1"); // ADM-003: Adm003TrialApiTest
         expected.remove("organization.tenant.provisioned.v1"); // PLT-062: Plt062CellProvisioningApiTest
         expected.remove("organization.tenant.status_changed.v1"); // ADM-020: operator-plane lifecycle move, Adm020LifecycleApiTest
         expected.remove("organization.branch.created.v1"); // PLT-022: Plt022OwnerBranchApiTest
