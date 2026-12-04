@@ -19,6 +19,7 @@ export default function RevenueTab({ from, to }: { from: string; to: string }) {
 
   useEffect(() => {
     let live = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset before refetch when the filter changes
     setFailed(false);
     api.get<Revenue>(`/reports/revenue?from=${from}&to=${to}&groupBy=${groupBy}`).then(
       (d) => live && setData(d), () => live && setFailed(true));

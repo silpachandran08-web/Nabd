@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { formatNumber } from "@nabd/i18n";
 import Link from "next/link";
 import styles from "../billing.module.css";
 import { api, reasonText } from "../../../lib/api";
@@ -62,7 +63,7 @@ export default function DuesPage() {
               <div className={styles.rowMain}>
                 <div className={styles.rowName}>{r.patientName}</div>
                 <div className={styles.rowSub}>
-                  {t("owes", { amount: r.totalDue.toFixed(2), days: r.oldestDays, invoices: r.invoiceNumbers.join(", ") })}
+                  {t("owes", { amount: formatNumber(r.totalDue, { min: 2, max: 2 }), days: r.oldestDays, invoices: r.invoiceNumbers.join(", ") })}
                   {r.lastRemindedAt ? t("lastReminded", { when: new Date(r.lastRemindedAt).toLocaleDateString("en-GB") }) : ""}
                 </div>
               </div>
