@@ -31,12 +31,21 @@ public record LineItemRequest(
         /** PHL-020: links the line to a recorded outside (paper) prescription line instead of prescriptionItemId. */
         UUID paperRxLineId,
         /** PHL-023: the seller's second confirmation of a line whose schedule class asks for one (counter sale; 3 to 200 characters, else 422 schedule-ack-required). */
-        @jakarta.validation.constraints.Size(max = 200) String scheduleAckReason
+        @jakarta.validation.constraints.Size(max = 200) String scheduleAckReason,
+        /** FIN-030: bills an approved estimate item at the estimate price ("From estimate EST-0012"); must be the patient's, approved and not yet billed. */
+        UUID estimateItemId
 ) {
+    /** Before FIN-030: no estimate item. */
+    public LineItemRequest(String chargeCode, String chargeName, String category, int quantity, BigDecimal unitPrice, BigDecimal taxRatePercent,
+                           Override override, UUID prescriptionItemId, String tier, String shortfallReason, UUID paperRxLineId, String scheduleAckReason) {
+        this(chargeCode, chargeName, category, quantity, unitPrice, taxRatePercent, override, prescriptionItemId, tier, shortfallReason, paperRxLineId,
+                scheduleAckReason, null);
+    }
+
     /** Existing callers: no tier (server default) and no shortfall reason. */
     public LineItemRequest(String chargeCode, String chargeName, String category, int quantity, BigDecimal unitPrice,
                            BigDecimal taxRatePercent, Override override, UUID prescriptionItemId) {
-        this(chargeCode, chargeName, category, quantity, unitPrice, taxRatePercent, override, prescriptionItemId, null, null, null, null);
+        this(chargeCode, chargeName, category, quantity, unitPrice, taxRatePercent, override, prescriptionItemId, null, null, null, null, null);
     }
 
     public record Override(@DecimalMin(value = "0") BigDecimal unitPrice, String reasonCode, String note) {
@@ -45,6 +54,6 @@ public record LineItemRequest(
     /** Server-built lines (package sales): no override. */
     public LineItemRequest(String chargeCode, String chargeName, String category, int quantity,
                            BigDecimal unitPrice, BigDecimal taxRatePercent) {
-        this(chargeCode, chargeName, category, quantity, unitPrice, taxRatePercent, null, null, null, null, null, null);
+        this(chargeCode, chargeName, category, quantity, unitPrice, taxRatePercent, null, null, null, null, null, null, null);
     }
 }

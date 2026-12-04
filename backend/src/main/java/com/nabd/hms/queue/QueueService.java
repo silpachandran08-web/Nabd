@@ -182,6 +182,8 @@ public class QueueService {
             proxy.audit(by, "check_in", "queue_entry", id);
         }
         entryCreated(tenantId, id, req.doctorId(), today, "checked_in", callerStaffId);
+        events.publish(tenantId, DomainEventType.VISIT_CHECKED_IN, id, java.util.Map.of("entryId", id, "doctorId", req.doctorId(),
+                "queueDate", today, "tokenNumber", token, "source", source));
         if (lateAfterGrace != null && clock.now().isAfter(lateAfterGrace)) { // ACC-012
             repo.markLateArrival(tenantId, id);
         }
@@ -228,7 +230,7 @@ public class QueueService {
         tenantContext.set(tenantId);
         QueueEntryRow current = repo.findById(tenantId, id).orElseThrow(ApiException::notFound);
         if (expectedStatus != null && !expectedStatus.equals(current.status())) {
-            throw stale(current.status());
+            throw stale(tenantId, current.status(), eventRepo.lastTransitionActor(tenantId, current.id()));
         }
         requireLegalTransition(tenantId, current, nextStatus, callerStaffId, id);
         casStatus(tenantId, callerStaffId, current, nextStatus, orderReason);
@@ -246,7 +248,8 @@ public class QueueService {
     /** The one status write: WHERE status = the row we validated against, so a concurrent move makes this 0 rows -> 409. */
     private void casStatus(UUID tenantId, UUID callerStaffId, QueueEntryRow current, String nextStatus, String orderReason) {
         if (repo.updateStatus(tenantId, current.id(), current.status(), nextStatus) == 0) {
-            throw stale(repo.findById(tenantId, current.id()).map(QueueEntryRow::status).orElseThrow(ApiException::notFound));
+            throw stale(tenantId, repo.findById(tenantId, current.id()).map(QueueEntryRow::status).orElseThrow(ApiException::notFound),
+                    eventRepo.lastTransitionActor(tenantId, current.id()));
         }
         log.info("queue entry {} moved {} -> {} by {}", current.id(), current.status(), nextStatus, callerStaffId);
         recordEvent(tenantId, current.id(), current.status(), nextStatus, "transition", null, callerStaffId, current.doctorId());
@@ -286,9 +289,15 @@ public class QueueService {
                 java.util.Map.of("entryId", entryId, "doctorId", doctorId, "queueDate", queueDate, "status", status));
     }
 
-    private ApiException stale(String currentStatus) {
+    /** 409 with the real status and, when a staff member made that move, their name ("Already moved to <stage> by <name>"). */
+    private ApiException stale(UUID tenantId, String currentStatus, UUID by) {
+        var extras = new java.util.LinkedHashMap<String, Object>();
+        extras.put("currentStatus", currentStatus);
+        if (by != null) {
+            actors.findActor(tenantId, by).ifPresent(a -> extras.put("movedBy", a.name()));
+        }
         return new ApiException(HttpStatus.CONFLICT, "stale-status", "Visit already moved",
-                "This visit is no longer at the stage your screen shows.", java.util.Map.of("currentStatus", currentStatus));
+                "This visit is no longer at the stage your screen shows.", extras);
     }
 
     private void requireLegalTransition(UUID tenantId, QueueEntryRow current, String nextStatus, UUID callerStaffId, UUID id) {

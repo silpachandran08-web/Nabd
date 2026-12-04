@@ -101,7 +101,7 @@
 .sideState { padding: var(--nb-space-8) var(--nb-space-16) var(--nb-space-16); color: var(--nb-text-secondary); font-size: 13px; }
 .sideFooter { padding: 0 var(--nb-space-16) var(--nb-space-16); }
 
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; inset-inline-start: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .visitCell { display: inline-flex; align-items: center; gap: var(--nb-space-8); color: var(--nb-text-secondary); white-space: nowrap; }
 /* If the card is ever narrower than the table, the row action stays pinned at the end edge

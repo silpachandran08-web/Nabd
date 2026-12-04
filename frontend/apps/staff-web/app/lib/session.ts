@@ -33,6 +33,13 @@ export function getTenantId(): string | null {
   return (token && decodeAccessToken(token)?.tenantId) || null;
 }
 
+/** PHL-050: the signed-in staff id (the token's sub), to tell which critical alerts are the caller's own. */
+export function getStaffId(): string | null {
+  if (typeof window === "undefined") return null;
+  const token = localStorage.getItem("nabd_access_token");
+  return (token && decodeAccessToken(token)?.sub) || null;
+}
+
 export function getPermissions(): string[] {
   if (typeof window === "undefined") return [];
   const token = localStorage.getItem("nabd_access_token");

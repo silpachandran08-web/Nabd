@@ -88,6 +88,17 @@
    "landingTitle": "Open the link from your clinic",
    "langLabel": "Language",
    "loading": "Loading…",
+   "lvClinic": "Clinic",
+   "lvCurrent": "This is the current version.",
+   "lvGenuine": "A genuine report issued by {clinic}",
+   "lvHash": "File fingerprint (SHA-256)",
+   "lvIssued": "Issued",
+   "lvPrivacy": "This page only confirms that the report is genuine. No patient details, tests or results are shown.",
+   "lvSuperseded": "A newer version of this report exists (version {n}). Do not rely on this one.",
+   "lvTitle": "Lab report check",
+   "lvUnknownHint": "The QR code is damaged, altered or not from Nabd. Do not rely on this report.",
+   "lvUnknownTitle": "This report could not be verified",
+   "lvVersion": "Version",
    "otpHint": "We will send a 6-digit code to your phone number on file at {clinic}.",
    "otpHintPlain": "We will send a 6-digit code to the phone number the clinic has for you.",
    "otpLabel": "6-digit code",
@@ -218,6 +229,17 @@
    "landingTitle": "अपने क्लिनिक का लिंक खोलें",
    "langLabel": "भाषा",
    "loading": "लोड हो रहा है…",
+   "lvClinic": "क्लिनिक",
+   "lvCurrent": "यह मौजूदा संस्करण है।",
+   "lvGenuine": "{clinic} द्वारा जारी असली रिपोर्ट",
+   "lvHash": "फ़ाइल फ़िंगरप्रिंट (SHA-256)",
+   "lvIssued": "जारी किया गया",
+   "lvPrivacy": "यह पेज केवल पुष्टि करता है कि रिपोर्ट असली है। मरीज़ की जानकारी, जाँचें या नतीजे नहीं दिखाए जाते।",
+   "lvSuperseded": "इस रिपोर्ट का नया संस्करण मौजूद है (संस्करण {n})। इस पर भरोसा न करें।",
+   "lvTitle": "लैब रिपोर्ट की जाँच",
+   "lvUnknownHint": "QR कोड खराब है, बदला गया है या Nabd का नहीं है। इस रिपोर्ट पर भरोसा न करें।",
+   "lvUnknownTitle": "इस रिपोर्ट की जाँच नहीं हो सकी",
+   "lvVersion": "संस्करण",
    "otpHint": "{clinic} में दर्ज आपके फ़ोन नंबर पर हम 6 अंकों का कोड भेजेंगे।",
    "otpHintPlain": "क्लिनिक में दर्ज आपके फ़ोन नंबर पर हम 6 अंकों का कोड भेजेंगे।",
    "otpLabel": "6 अंकों का कोड",
@@ -348,6 +370,17 @@
    "landingTitle": "ನಿಮ್ಮ ಕ್ಲಿನಿಕ್‌ನ ಲಿಂಕ್ ತೆರೆಯಿರಿ",
    "langLabel": "ಭಾಷೆ",
    "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+   "lvClinic": "ಕ್ಲಿನಿಕ್",
+   "lvCurrent": "ಇದು ಪ್ರಸ್ತುತ ಆವೃತ್ತಿ.",
+   "lvGenuine": "{clinic} ನೀಡಿದ ನಿಜವಾದ ವರದಿ",
+   "lvHash": "ಫೈಲ್ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ (SHA-256)",
+   "lvIssued": "ನೀಡಿದ ದಿನ",
+   "lvPrivacy": "ವರದಿ ನಿಜವಾದುದು ಎಂದು ಮಾತ್ರ ಈ ಪುಟ ದೃಢಪಡಿಸುತ್ತದೆ. ರೋಗಿಯ ವಿವರಗಳು, ಪರೀಕ್ಷೆಗಳು ಅಥವಾ ಫಲಿತಾಂಶಗಳನ್ನು ತೋರಿಸುವುದಿಲ್ಲ.",
+   "lvSuperseded": "ಈ ವರದಿಯ ಹೊಸ ಆವೃತ್ತಿ ಇದೆ (ಆವೃತ್ತಿ {n}). ಇದನ್ನು ನಂಬಬೇಡಿ.",
+   "lvTitle": "ಲ್ಯಾಬ್ ವರದಿ ಪರಿಶೀಲನೆ",
+   "lvUnknownHint": "QR ಕೋಡ್ ಹಾನಿಯಾಗಿದೆ, ಬದಲಾಗಿದೆ ಅಥವಾ Nabd ಅದಲ್ಲ. ಈ ವರದಿಯನ್ನು ನಂಬಬೇಡಿ.",
+   "lvUnknownTitle": "ಈ ವರದಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ",
+   "lvVersion": "ಆವೃತ್ತಿ",
    "otpHint": "{clinic} ನಲ್ಲಿರುವ ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆಗೆ ನಾವು 6 ಅಂಕಿಗಳ ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ.",
    "otpHintPlain": "ಕ್ಲಿನಿಕ್‌ನಲ್ಲಿರುವ ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆಗೆ ನಾವು 6 ಅಂಕಿಗಳ ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ.",
    "otpLabel": "6 ಅಂಕಿಗಳ ಕೋಡ್",
@@ -478,6 +511,17 @@
    "landingTitle": "మీ క్లినిక్ లింక్‌ను తెరవండి",
    "langLabel": "భాష",
    "loading": "లోడ్ అవుతోంది…",
+   "lvClinic": "క్లినిక్",
+   "lvCurrent": "ఇది ప్రస్తుత వెర్షన్.",
+   "lvGenuine": "{clinic} జారీ చేసిన నిజమైన నివేదిక",
+   "lvHash": "ఫైల్ ఫింగర్‌ప్రింట్ (SHA-256)",
+   "lvIssued": "జారీ చేసినది",
+   "lvPrivacy": "ఈ పేజీ నివేదిక నిజమైనదని మాత్రమే నిర్ధారిస్తుంది. రోగి వివరాలు, పరీక్షలు లేదా ఫలితాలు చూపబడవు.",
+   "lvSuperseded": "ఈ నివేదిక కొత్త వెర్షన్ ఉంది (వెర్షన్ {n}). దీన్ని నమ్మవద్దు.",
+   "lvTitle": "ల్యాబ్ నివేదిక తనిఖీ",
+   "lvUnknownHint": "QR కోడ్ దెబ్బతిన్నది, మార్చబడింది లేదా Nabd నుండి కాదు. ఈ నివేదికను నమ్మవద్దు.",
+   "lvUnknownTitle": "ఈ నివేదికను ధృవీకరించలేకపోయాం",
+   "lvVersion": "వెర్షన్",
    "otpHint": "{clinic} వద్ద ఉన్న మీ ఫోన్ నంబర్‌కు మేము 6 అంకెల కోడ్ పంపుతాము.",
    "otpHintPlain": "క్లినిక్ వద్ద ఉన్న మీ ఫోన్ నంబర్‌కు మేము 6 అంకెల కోడ్ పంపుతాము.",
    "otpLabel": "6 అంకెల కోడ్",
@@ -723,6 +767,39 @@
     "loading": {
      "status": "unreviewed"
     },
+    "lvClinic": {
+     "status": "unreviewed"
+    },
+    "lvCurrent": {
+     "status": "unreviewed"
+    },
+    "lvGenuine": {
+     "status": "unreviewed"
+    },
+    "lvHash": {
+     "status": "unreviewed"
+    },
+    "lvIssued": {
+     "status": "unreviewed"
+    },
+    "lvPrivacy": {
+     "status": "unreviewed"
+    },
+    "lvSuperseded": {
+     "status": "unreviewed"
+    },
+    "lvTitle": {
+     "status": "unreviewed"
+    },
+    "lvUnknownHint": {
+     "status": "unreviewed"
+    },
+    "lvUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "lvVersion": {
+     "status": "unreviewed"
+    },
     "otpHint": {
      "status": "unreviewed"
     },
@@ -963,6 +1040,9 @@
      "status": "unreviewed"
     },
     "doctor_delay": {
+     "status": "unreviewed"
+    },
+    "estimate_ready": {
      "status": "unreviewed"
     },
     "feedback_request": {
@@ -1182,6 +1262,39 @@
     "loading": {
      "status": "unreviewed"
     },
+    "lvClinic": {
+     "status": "unreviewed"
+    },
+    "lvCurrent": {
+     "status": "unreviewed"
+    },
+    "lvGenuine": {
+     "status": "unreviewed"
+    },
+    "lvHash": {
+     "status": "unreviewed"
+    },
+    "lvIssued": {
+     "status": "unreviewed"
+    },
+    "lvPrivacy": {
+     "status": "unreviewed"
+    },
+    "lvSuperseded": {
+     "status": "unreviewed"
+    },
+    "lvTitle": {
+     "status": "unreviewed"
+    },
+    "lvUnknownHint": {
+     "status": "unreviewed"
+    },
+    "lvUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "lvVersion": {
+     "status": "unreviewed"
+    },
     "otpHint": {
      "status": "unreviewed"
     },
@@ -1422,6 +1535,9 @@
      "status": "unreviewed"
     },
     "doctor_delay": {
+     "status": "unreviewed"
+    },
+    "estimate_ready": {
      "status": "unreviewed"
     },
     "feedback_request": {
@@ -1641,6 +1757,39 @@
     "loading": {
      "status": "unreviewed"
     },
+    "lvClinic": {
+     "status": "unreviewed"
+    },
+    "lvCurrent": {
+     "status": "unreviewed"
+    },
+    "lvGenuine": {
+     "status": "unreviewed"
+    },
+    "lvHash": {
+     "status": "unreviewed"
+    },
+    "lvIssued": {
+     "status": "unreviewed"
+    },
+    "lvPrivacy": {
+     "status": "unreviewed"
+    },
+    "lvSuperseded": {
+     "status": "unreviewed"
+    },
+    "lvTitle": {
+     "status": "unreviewed"
+    },
+    "lvUnknownHint": {
+     "status": "unreviewed"
+    },
+    "lvUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "lvVersion": {
+     "status": "unreviewed"
+    },
     "otpHint": {
      "status": "unreviewed"
     },
@@ -1883,6 +2032,9 @@
     "doctor_delay": {
      "status": "unreviewed"
     },
+    "estimate_ready": {
+     "status": "unreviewed"
+    },
     "feedback_request": {
      "status": "unreviewed"
     },
@@ -2074,6 +2226,24 @@
    },
    "te": {
     "body": "నమస్కారం {{1}}, {{2}} గారు రావడం ఆలస్యమవుతోంది. మీ కొత్త అంచనా సమయం {{3}}. మీ ఓపికకు ధన్యవాదాలు.",
+    "category": "UTILITY"
+   }
+  },
+  "estimate_ready": {
+   "en": {
+    "body": "Hello {{1}}, your estimate {{2}} is ready. Open it here to review and approve: {{3}} Thank you.",
+    "category": "UTILITY"
+   },
+   "hi": {
+    "body": "नमस्ते {{1}}, आपका अनुमान {{2}} तैयार है। देखने और स्वीकृत करने के लिए इसे यहाँ खोलें: {{3}} धन्यवाद।",
+    "category": "UTILITY"
+   },
+   "kn": {
+    "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಅಂದಾಜು {{2}} ಸಿದ್ಧವಾಗಿದೆ. ಪರಿಶೀಲಿಸಿ ಅನುಮೋದಿಸಲು ಇಲ್ಲಿ ತೆರೆಯಿರಿ: {{3}} ಧನ್ಯವಾದಗಳು.",
+    "category": "UTILITY"
+   },
+   "te": {
+    "body": "నమస్కారం {{1}}, మీ అంచనా {{2}} సిద్ధంగా ఉంది. సమీక్షించి ఆమోదించడానికి ఇక్కడ తెరవండి: {{3}} ధన్యవాదాలు.",
     "category": "UTILITY"
    }
   },
@@ -2348,5 +2518,5 @@
    }
   }
  },
- "version": "335d527ff330"
+ "version": "dcf4b54bdf8e"
 }

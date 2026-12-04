@@ -1,0 +1,68 @@
+{
+  "resourceType" : "Bundle",
+  "type" : "collection",
+  "entry" : [ {
+    "fullUrl" : "https://nabd.example/fhir/Patient/fb7b333e-3b44-3597-b09b-e064809d5c48",
+    "resource" : {
+      "resourceType" : "Patient",
+      "id" : "fb7b333e-3b44-3597-b09b-e064809d5c48",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient" ]
+      },
+      "identifier" : [ {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "urn:nabd:tenant:ae556451-d55a-3f2e-843e-b9f2198dda38:mrn",
+        "value" : "MRN-TEST-01"
+      }, {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "https://healthid.ndhm.gov.in",
+        "value" : "91-0000-0000-0001"
+      } ],
+      "name" : [ {
+        "text" : "Test Patient 01"
+      } ],
+      "gender" : "female",
+      "birthDate" : "1951-02-02"
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Immunization/4fd3e663-0ef4-3981-8df0-6d57ad9564e4",
+    "resource" : {
+      "resourceType" : "Immunization",
+      "id" : "4fd3e663-0ef4-3981-8df0-6d57ad9564e4",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Immunization" ]
+      },
+      "status" : "completed",
+      "vaccineCode" : {
+        "text" : "Test vaccine"
+      },
+      "patient" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "occurrenceDateTime" : "2026-03-01T05:00:00Z",
+      "expirationDate" : "2027-01-31",
+      "lotNumber" : "LOT-TEST-1",
+      "site" : {
+        "text" : "left arm"
+      },
+      "route" : {
+        "text" : "IM"
+      },
+      "note" : [ {
+        "text" : "Dose: 0.5 ml"
+      } ]
+    }
+  } ]
+}

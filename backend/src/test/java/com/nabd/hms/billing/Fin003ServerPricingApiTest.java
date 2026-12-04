@@ -104,7 +104,7 @@ class Fin003ServerPricingApiTest extends ApiTestBase {
 
         ResponseEntity<Map> r = post(reception, entry, Map.of("lineItems", List.of(l)));
 
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(num(firstLine(r).get("unitPrice"))).isEqualTo(400.0);
         assertThat(num(firstLine(r).get("listUnitPrice"))).isEqualTo(400.0);
         assertThat(firstLine(r).get("tier")).isEqualTo("normal");
@@ -127,7 +127,7 @@ class Fin003ServerPricingApiTest extends ApiTestBase {
         ghost.put("unitPrice", 75);
         ghost.put("override", Map.of("reasonCode", "other")); // FIN-003 (QA-12): free text needs a reason
         ResponseEntity<Map> ok = post(e.ownerToken(), pending(e), Map.of("lineItems", List.of(ghost)));
-        assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(firstLine(ok).get("tier")).isEqualTo("custom");
         assertThat(num(firstLine(ok).get("unitPrice"))).isEqualTo(75.0);
     }
@@ -169,7 +169,7 @@ class Fin003ServerPricingApiTest extends ApiTestBase {
         o.put("reasonCode", "goodwill");
         o.put("note", "regular patient");
         ResponseEntity<Map> ok = post(e.ownerToken(), entry, Map.of("lineItems", List.of(l)));
-        assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(num(firstLine(ok).get("unitPrice"))).isEqualTo(300.0);
         assertThat(num(firstLine(ok).get("listUnitPrice"))).isEqualTo(400.0);
         assertThat(firstLine(ok).get("overrideReason")).isEqualTo("goodwill");
@@ -183,6 +183,9 @@ class Fin003ServerPricingApiTest extends ApiTestBase {
             assertThat(row.get("overridden_by").toString()).isEqualTo(e.owner().id().toString());
             assertThat(row.get("charge_catalogue_id")).isNotNull();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE action = 'billing.price_overridden'", Integer.class)).isEqualTo(1);
+            // billing.invoice.issued.v1 (FIN-003): once, ids/minor totals only, hasOverrides true
+            Map<String, Object> ev = jdbc.queryForMap("SELECT envelope->'data' AS d FROM outbox_cloudevents WHERE envelope->>'type' = 'billing.invoice.issued.v1'");
+            assertThat(ev.get("d").toString()).contains("\"hasOverrides\": true").contains("\"totalMinor\": 30000").contains("\"currency\": \"INR\"");
         });
     }
 
@@ -207,13 +210,13 @@ class Fin003ServerPricingApiTest extends ApiTestBase {
         assertThat(count(e, "SELECT count(*) FROM invoice_discounts")).isZero();
 
         ResponseEntity<Map> interim = post(e.ownerToken(), entry, Map.of("lineItems", List.of(line("CONS", 1)), "discounts", List.of(d100)));
-        assertThat(interim.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(interim.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(num(interim.getBody().get("discount"))).isEqualTo(100.0);
         move(e.ownerToken(), entry, "vitals_done", "in_consult", "checkout_pending");
 
         ResponseEntity<Map> fin = post(e.ownerToken(), entry, Map.of("lineItems", List.of(),
                 "discounts", List.of(Map.of("kind", "amount", "value", 50, "reasonCode", "staff", "note", "n"))));
-        assertThat(fin.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(fin.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(num(fin.getBody().get("discount"))).isEqualTo(150.0);
         assertThat(num(fin.getBody().get("total"))).isEqualTo(250.0);
         inTenantTx(t.id(), () -> {
@@ -234,7 +237,7 @@ class Fin003ServerPricingApiTest extends ApiTestBase {
         assertThat(legacy.getBody().get("code")).isEqualTo("REASON_REQUIRED");
         ResponseEntity<Map> r = post(e.ownerToken(), pending(e), Map.of("lineItems", List.of(line("XRAY", 2)),
                 "discounts", List.of(Map.of("kind", "amount", "value", 5, "reasonCode", "goodwill"), Map.of("kind", "percent", "value", 10, "reasonCode", "staff"))));
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         // subtotal 1000: 5 first, then 10% of the remaining 995 = 99.50
         assertThat(num(r.getBody().get("discount"))).isEqualTo(104.5);
         assertThat(count(e, "SELECT count(*) FROM invoice_discounts WHERE reason_code = 'unspecified'")).isZero();

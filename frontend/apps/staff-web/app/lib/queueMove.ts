@@ -3,10 +3,10 @@ export const moveBody = (status: string, expectedStatus: string): string => JSON
 
 const stage = (s: string): string => s.replace(/_/g, " ");
 
-/** "Already moved to <stage>" for a stale-status problem, else null. Staff name is not in the API yet. */
-export function staleMessage(p: { type?: string; currentStatus?: string } | null | undefined): string | null {
+/** "Already moved to <stage>" for a stale-status problem, else null. "by <name>" when the 409 names who moved it (movedBy). */
+export function staleMessage(p: { type?: string; currentStatus?: string; movedBy?: string } | null | undefined): string | null {
   if (!p || !p.type?.endsWith("stale-status") || !p.currentStatus) return null;
-  return `Already moved to ${stage(p.currentStatus)}. Showing the latest.`;
+  return `Already moved to ${stage(p.currentStatus)}${p.movedBy ? ` by ${p.movedBy}` : ""}. Showing the latest.`;
 }
 
 /** Error text for a failed move response (stale -> friendly line; otherwise the Problem detail). */

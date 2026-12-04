@@ -1,3 +1,55 @@
 {
-  "patientsWaiting": "{n, plural, =0 {No patients waiting} one {# patient waiting} other {# patients waiting}}"
+  "patientsWaiting": "{n, plural, =0 {No patients waiting} one {# patient waiting} other {# patients waiting}}",
+  "bookingPage": {
+    "title": "Booking page",
+    "subtitle": "Your clinic's own page and embeddable widget. Patients see only the doctors you choose.",
+    "loading": "Loading booking page",
+    "loadError": "Could not load the booking page settings.",
+    "saveError": "Could not save the booking page.",
+    "nameTaken": "That page name or domain is already taken. Choose another.",
+    "saved": "Saved.",
+    "published": "Published",
+    "draft": "Draft",
+    "noDoctorsTitle": "No doctor can take online bookings yet",
+    "noDoctorsHint": "Add a doctor with working hours first, then come back.",
+    "slug": "Page name (in the web address)",
+    "domain": "Custom domain (optional)",
+    "logo": "Logo address (https)",
+    "intro": "Introduction shown to patients",
+    "doctors": "Doctors shown",
+    "languages": "Languages",
+    "origins": "Websites allowed to embed the widget (one per line)",
+    "originsHint": "Only these sites can show the widget. Use the full address, for example https://www.yourclinic.com. Leave empty to allow none.",
+    "publish": "Publish the page",
+    "save": "Save",
+    "colour": {
+      "primary": "Main colour",
+      "accent": "Accent colour",
+      "background": "Background colour",
+      "text": "Text colour"
+    },
+    "lang": {
+      "en": "English",
+      "hi": "Hindi",
+      "ar": "Arabic",
+      "kn": "Kannada",
+      "te": "Telugu"
+    },
+    "domainStatus": {
+      "none": "",
+      "pending_dns": "Waiting for your domain's DNS record. It is not live yet.",
+      "verified": "Domain verified.",
+      "active": "Domain is live."
+    },
+    "problem": {
+      "slug": "The page name needs 3 to 40 lowercase letters, digits or hyphens.",
+      "domain": "The custom domain is not a valid host name.",
+      "logo": "The logo address must start with https:// and be under 500 characters.",
+      "colour": "Colours must look like #1A2B3C.",
+      "intro": "The introduction can be at most 500 characters.",
+      "origins": "Each website must be a full https address with no path or wildcard (at most 20).",
+      "languages": "Choose at least one language.",
+      "noDoctors": "Choose at least one doctor before publishing."
+    }
+  }
 }

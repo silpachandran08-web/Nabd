@@ -258,6 +258,11 @@ schemas:
       step_up_id: operational
       created_at: operational
       applied_at: operational
+    tenant_module_readonly:
+      tenant_id: operational
+      module_code: operational
+      read_only_at: operational
+      export_until: operational
     subscriptions:
       id: operational
       tenant_id: operational

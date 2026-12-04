@@ -44,7 +44,8 @@
         "package_grace",
         "lab_fasting",
         "rx_balance_ready",
-        "deposit_refunded"
+        "deposit_refunded",
+        "estimate_ready"
       ]
     },
     "priority": {

@@ -71,6 +71,7 @@ abstract class EdgeTestBase {
     @BeforeEach
     void clean() {
         UP.sent.clear();
+        UP.sms.clear();
         UP.slotsByDoctor.clear();
         UP.coreDelayMs = 0;
         UP.coreCalls.set(0);
