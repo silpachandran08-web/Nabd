@@ -2024,7 +2024,6 @@ schemas:
       mfa_enabled: operational
       mfa_secret_enc: pii
       mfa_pending_secret_enc: pii
-      is_charge_nurse: operational
       mfa_last_used_step: operational
     package_eligible_doctors:
       package_id: operational
@@ -3420,6 +3419,7 @@ schemas:
       scope: operational
       mfa_enabled: operational
       bookable_online: operational
+      is_charge_nurse: operational
       mfa_secret_enc: pii
       invite_token_hash: pii
       invite_expires_at: operational
