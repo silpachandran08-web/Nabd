@@ -231,6 +231,12 @@ schemas:
       last_hash: operational
       sealed_at: operational
       signature: operational
+    audit_chain_checkpoints:
+      tenant_id: operational
+      last_id: operational
+      last_hash: operational
+      verified_at: operational
+      signature: operational
     audit_chain_heads:
       tenant_id: operational
       last_id: operational

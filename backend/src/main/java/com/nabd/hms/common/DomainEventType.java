@@ -63,6 +63,8 @@ public enum DomainEventType {
     BOOKING_ROUTED("scheduling.booking.routed.v1", "core/scheduling"),
     SENDER_THROTTLED("comms.sender.throttled.v1", "core/messaging"),
     SENDER_ACTIVATED("comms.sender.activated.v1", "core/messaging"),
+    /** PLT-038: the nightly audit-chain verify found a broken chain (AuditChainSealer). Consumer: log-only; the page is the metric alert. */
+    AUDIT_CHAIN_VERIFY_FAILED("shared.audit_chain.verify_failed.v1", "core/shared"),
     ATTACHMENT_SCANNED("shared.attachment.scanned.v1", "core/shared"),
     CALENDAR_CHANGED("organization.calendar.changed.v1", "core/organization"),
     PATIENT_LINK_OPENED("patient.link.opened.v1", "core/patient"),
