@@ -158,6 +158,10 @@ class BreakGlassRepository {
                 tenantId, reviewed, ts(afterActivatedAt), ts(afterActivatedAt), afterId, limit);
     }
 
+    int countUnreviewed() {
+        return jdbc.queryForObject("SELECT count(*) FROM break_glass_grants g WHERE g.tenant_id = app_tenant_id() AND " + ENDED + " AND g.reviewed_at IS NULL", Integer.class);
+    }
+
     Optional<ReviewTarget> reviewTarget(UUID tenantId, UUID id) {
         return jdbc.query("SELECT g.id, g.staff_id, " + ENDED + " AS ended, g.reviewed_at IS NOT NULL AS reviewed FROM break_glass_grants g " +
                         "WHERE g.tenant_id = ? AND g.id = ?",
