@@ -38,6 +38,11 @@ class EtaAccuracyRepository {
     }
 
     /** Queue entries of this doctor-day that already have a prediction (the first one is the check-in promise; later ones come from leave-home). */
+    /** Serialises concurrent recomputes of one doctor-day for the rest of the transaction (no unique key is possible on the partitioned log). */
+    void lockDay(UUID tenantId, UUID doctorId, LocalDate day) {
+        jdbc.queryForObject("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))::text", String.class, "eta-first:" + tenantId + ":" + doctorId + ":" + day);
+    }
+
     java.util.Set<UUID> loggedEntries(UUID tenantId, UUID doctorId, LocalDate day) {
         return new java.util.HashSet<>(jdbc.queryForList("SELECT DISTINCT queue_entry_id FROM eta_prediction_log WHERE tenant_id = ? AND doctor_id = ? AND clinic_date = ? AND queue_entry_id IS NOT NULL",
                 UUID.class, tenantId, doctorId, java.sql.Date.valueOf(day)));

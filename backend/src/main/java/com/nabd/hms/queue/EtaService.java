@@ -112,6 +112,7 @@ public class EtaService {
     /** ACC-019: the first range shown for a checked-in patient is the promise the accuracy rollup measures. Off the request path (runs in the debounced recompute). */
     @Transactional(propagation = Propagation.MANDATORY) // marker: always called inside the caller's tx
     private void logFirstPredictions(UUID doctorId, LocalDate day, List<Result> results) {
+        accuracy.lockDay(tenantContext.current(), doctorId, day);
         var logged = accuracy.loggedEntries(tenantContext.current(), doctorId, day);
         for (Result r : results) {
             if (r.entryId() != null && !logged.contains(r.entryId())) {
