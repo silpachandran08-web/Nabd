@@ -6,6 +6,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "tenantId",
     "signupId",
     "jobId",
     "market",
@@ -13,6 +14,11 @@
     "version"
   ],
   "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
     "signupId": {
       "type": "string",
       "format": "uuid",
@@ -49,6 +55,7 @@
   },
   "examples": [
     {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
       "signupId": "11111111-1111-4111-8111-111111111111",
       "jobId": "11111111-1111-4111-8111-111111111111",
       "market": "IN",

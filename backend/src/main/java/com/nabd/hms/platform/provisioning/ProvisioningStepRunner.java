@@ -384,7 +384,7 @@ class ProvisioningStepRunner {
             events.publish(tenantId, com.nabd.hms.common.DomainEventType.PROVISIONING_JOB_COMPLETED, job.id(), java.util.Map.of(
                     "tenantId", tenantId, "jobId", job.id(), "region", job.region(), "origin", job.origin()));
             events.publish(tenantId, com.nabd.hms.common.DomainEventType.PROVISIONING_TRIAL_STARTED, job.trialSignupId(), java.util.Map.of(
-                    "signupId", job.trialSignupId(), "jobId", job.id(), "market", job.region(), "specialty", job.demoSpecialty()));
+                    "tenantId", tenantId, "signupId", job.trialSignupId(), "jobId", job.id(), "market", job.region(), "specialty", job.demoSpecialty()));
         }
         if (job.isBranch()) { // PLT-022: subscriptions and the template gateway learn about the new branch
             events.publish(tenantId, com.nabd.hms.common.DomainEventType.ORGANIZATION_BRANCH_CREATED, tenantId, java.util.Map.of(

@@ -316,6 +316,7 @@ export type DoctorListItem = { displayName?: string; id?: string; languages?: Ar
 export type DoctorPunctualityResponse = { accessNote?: string; entries?: Array<Entry>; };
 export type DoctorSessionResponse = { sessionId?: string; since?: string; state?: string; };
 export type DocumentResponse = { body?: Record<string, string>; createdAt?: string; doctorId?: string; header?: Record<string, Record<string, unknown>>; id?: string; issuedAt?: string; issuedBy?: string; patientId?: string; queueEntryId?: string; status?: string; type?: string; updatedAt?: string; };
+export type Dose = { code?: string; dueOn?: string; givenOn?: string; givenRecordId?: string; name?: string; optional?: boolean; programme?: string; skipReason?: string; status?: string; };
 export type DoseCalculationResponse = { mgPerKg?: number; ruleSource?: string; totalDoseMg?: number; weightKg?: number; weightRecordedAt?: string; weightStale?: boolean; };
 export type DpaAcceptRequest = { eSignRef?: string; otp: string; otpChallengeId: string; version: string; };
 export type DpaAcceptResponse = { acceptanceId?: string; blockers?: Array<string>; dataGate?: string; pdfUrl?: string; };
@@ -429,6 +430,7 @@ export type GoodsReceiptResponse = { balancesWaiting?: number; batches?: Array<G
 export type GrantResponse = { active?: boolean; declineNote?: string; expiresAt?: string; grantedAt?: string; id?: string; minutes?: number; operatorId?: string; operatorName?: string; operatorRole?: string; reason?: string; revokedAt?: string; scope?: string; status?: string; tenantId?: string; ticketId?: string; windowEndsAt?: string; windowStartedAt?: string; };
 export type GrantableRoleResponse = { id?: string; name?: string; permissions?: Array<string>; stepUpRequired?: boolean; };
 export type Granted = { caregiverFirstName?: string; id?: string; relation?: string; scope?: string; status?: string; };
+export type GrievanceContactRequest = { email: string; facilityId?: string; name: string; phone?: string; };
 export type Gstr1ExportResponse = { contentBase64?: string; contentType?: string; creditNotes?: number; exportId?: string; fileName?: string; format?: string; invoices?: number; period?: string; reconciled?: boolean; };
 export type GuardianConsent = { channel?: string; confirmed?: boolean; };
 export type GuardianReviewDecisionRequest = { decision: string; };
@@ -509,6 +511,9 @@ export type LabCollectionResponse = { samples: Array<LabSampleResponse>; };
 export type LabIdentityCheck = { method: string; };
 export type LabImportRequest = { dryRun?: boolean; pack: string; };
 export type LabImportResult = { created: number; dryRun: boolean; pack: string; reviewNote?: string; reviewed: boolean; skipped: Array<string>; toCreate: Array<string>; };
+export type LabManifest = { accessions: Array<string>; fromLocation: string; id: string; receivedAt?: string; sentAt: string; toLocation?: string; };
+export type LabManifestRequest = { accessions: Array<string>; fromLocation: string; toLocation?: string; };
+export type LabManifests = { items: Array<LabManifest>; };
 export type LabOrder = { accessionHint: string; cancellable: boolean; clinicalNote?: string; destinationKind: string; fastingHours?: number; id: string; items: Array<LabOrderItem>; orderedAt: string; orderingDoctorId?: string; patientId: string; priority: string; queueEntryId?: string; status: string; total: number; };
 export type LabOrderCancelRequest = { reason: string; };
 export type LabOrderCancelled = { chargesAlreadyBilled: number; chargesRemoved: number; orderId: string; status: string; };
@@ -533,8 +538,14 @@ export type LabPriceImportResult = { dryRun: boolean; problems: Array<LabPriceIm
 export type LabRangeBand = { ageMaxDays?: number; ageMinDays: number; criticalHigh?: number; criticalLow?: number; high?: number; low?: number; sex: string; text?: string; };
 export type LabRangeSet = { effectiveFrom?: string; ranges: Array<LabRangeBand>; version: number; };
 export type LabRangeSetRequest = { ranges: Array<LabRangeBand>; };
+export type LabReceiptRequest = { accessions: Array<string>; manifestId?: string; };
+export type LabReceiptResponse = { missing: Array<string>; notReceivable: Array<string>; received: Array<string>; unknown: Array<string>; };
+export type LabRecollectionTask = { accession: string; createdAt: string; id: string; note?: string; orderId: string; reason: string; sampleId: string; status: string; };
+export type LabRecollectionTasks = { items: Array<LabRecollectionTask>; };
 export type LabReferringDoctor = { id: string; name: string; regNo?: string; };
 export type LabReferringDoctors = { referrers: Array<LabReferringDoctor>; };
+export type LabRejectRequest = { note?: string; reason: string; };
+export type LabRejectResponse = { patientNotice?: string; recollectionTaskId: string; };
 export type LabResultCurrent = { calculated: boolean; comment?: string; deltaFlag: boolean; flag?: string; id: string; status: string; value?: number; valueText?: string; };
 export type LabResultDetail = { calculated: boolean; code: string; comment?: string; deltaFlag: boolean; flag?: string; history: Array<LabResultPoint>; id: string; name: string; orderItemId: string; patientId: string; range?: LabRangeBand; rangeVersion: number; status: string; testId: string; unit?: string; value?: number; valueText?: string; };
 export type LabResultEntry = { comment?: string; orderItemId: string; value?: number; valueText?: string; };
@@ -545,7 +556,9 @@ export type LabResultSaved = { calculated: boolean; deltaFlag: boolean; flag?: s
 export type LabResultSheet = { accession: string; orderId: string; patientId: string; rows: Array<LabResultRow>; sampleId: string; sampleStatus: string; };
 export type LabResultsRequest = { results: Array<LabResultEntry>; };
 export type LabResultsSaved = { results: Array<LabResultSaved>; };
+export type LabSampleEvent = { actorId?: string; actorName?: string; at: string; fromStatus?: string; note?: string; toStatus: string; };
 export type LabSampleResponse = { accession: string; container: string; sampleId: string; };
+export type LabSampleTimeline = { accession: string; events: Array<LabSampleEvent>; sampleId: string; status: string; };
 export type LabSetup = { accreditationNo?: string; activeTests: number; catalogueTests: number; letterheadLines?: string; pathologistName?: string; pathologistRegistrationNo?: string; pathologistStaffId?: string; printerTestedAt?: string; singlePersonValidation: boolean; };
 export type LabSetupRequest = { accreditationNo?: string; letterheadLines?: string; pathologistRegistrationNo?: string; pathologistStaffId?: string; singlePersonValidation?: boolean; };
 export type LabTest = { active: boolean; chargeCode: string; chargeItemId: string; code: string; container: string; id: string; loinc?: string; method?: string; name: string; price: number; sampleType: string; tatMinutes: number; taxCode?: string; unit?: string; updatedAt: string; volumeMl?: number; };
@@ -823,6 +836,7 @@ export type PriceChange = { actor?: string; at?: string; chargeId?: string; char
 export type PriceChangePage = { items?: Array<PriceChange>; nextCursor?: string; };
 export type PriceTemplate = { currency?: string; heads?: Array<PriceTemplateHead>; jurisdiction?: string; reviewNote?: string; reviewed?: boolean; specialty?: string; templateId?: string; version?: number; };
 export type PriceTemplateHead = { baseAmount?: number; category?: string; code?: string; displayOrder?: number; name?: string; sacHsn?: string; taxCategory?: string; taxRatePercent?: number; };
+export type PrivacyMetrics = { consentCoveragePct?: number; grievanceContactMissing?: boolean; noticeReackBacklog?: number; openDsr?: number; overdueDsr?: number; pendingBtgReviews?: number; };
 export type PrivacyNoticePublishRequest = { baseVersion?: string; basedOnTemplate: string; bodyMd: string; language: string; };
 export type PrivacyNoticePublished = { version?: string; };
 export type PrivacyNoticeStatus = { acceptedVersion?: string; currentVersion?: string; language?: string; needsReAcknowledgement?: boolean; };
@@ -957,6 +971,7 @@ export type RxWarningDecision = { kind: string; matched?: string; note?: string;
 export type RxWarningResponse = { decision?: RxDecisionView; kind?: string; management?: string; matched?: string; mechanism?: string; message?: string; otherDrug?: string; otherFrom?: string; otherLineRef?: number; reasonOptions?: Array<RxReasonOption>; requiresDecision?: boolean; resolved?: boolean; severity?: string; source?: string; sourceRef?: string; tier?: string; totalDailyDose?: string; warningKey?: string; };
 export type SafetyDictionaryBundle = { classes?: Array<ClassDef>; controlled?: Array<Item>; exclusions?: Array<Item>; labels?: Record<string, Record<string, string>>; pregnancyRisk?: Array<Item>; stems?: Array<Item>; terms?: Array<Item>; validityRules?: Array<ValidityRule>; };
 export type SalesDay = { amount?: number; count?: number; date?: string; };
+export type Schedule = { doses?: Array<Dose>; scheduleVersion?: number; };
 export type ScheduleDayResponse = { counts?: Counts; date?: string; doctors?: Array<Doctor>; holiday?: string; sessions?: Array<Session>; timezone?: string; today?: boolean; };
 export type ScheduleWeekResponse = { days?: Array<Day>; start?: string; today?: string; };
 export type SecureLinkExportFile = { contentBase64?: string; fileName?: string; sha256?: string; };
@@ -1133,8 +1148,9 @@ export type Unbilled = { doctorName?: string; endedAt?: string; patientName?: st
 export type UnlockRequest = { pin: string; };
 export type UpdateRequest = { assessment?: string; favourite?: boolean; name?: string; objective?: string; plan?: string; sections?: Record<string, string>; specialtyCode?: string; subjective?: string; tags?: Array<string>; };
 export type Usage = { aiChecks?: number; branchesLimit?: number; branchesUsed?: number; seatsLimit?: number; seatsUsed?: number; whatsappPassThroughMinor?: number; whatsappUtilityMessages?: number; };
+export type VaccineDoseSkipRequest = { reason: string; };
 export type VaccineDueResponse = { arrived?: boolean; dueDate?: string; patientId?: string; reasonCode?: string; recallId?: string; };
-export type VaccineRecordRequest = { dose: string; expiryDate?: string; lotNumber?: string; notes?: string; patientId: string; queueEntryId?: string; route: string; site?: string; vaccineName: string; };
+export type VaccineRecordRequest = { dose: string; expiryDate?: string; lotNumber?: string; notes?: string; patientId: string; queueEntryId?: string; route: string; scheduleDoseCode?: string; site?: string; vaccineName: string; };
 export type VaccineRecordResponse = { administeredAt?: string; dose?: string; expiryDate?: string; id?: string; lotNumber?: string; notes?: string; patientId?: string; patientName?: string; queueEntryId?: string; recordedByName?: string; route?: string; site?: string; vaccineName?: string; };
 export type ValidityRule = { classId?: string; defaultDays?: number; fixed?: boolean; maxDays?: number; maxRefills?: number; };
 export type Verification = { clinicName?: string; issuedAt?: string; latestVersion?: number; pdfSha256?: string; superseded?: boolean; version?: number; };
@@ -1513,6 +1529,8 @@ export type Operations = {
   LabCriticalController_metrics: { method: "get"; path: "/v1/lab/critical-alerts/metrics"; permission: "lab:view"; pathParams: never; query: { days?: number; }; body: never; response: Metrics };
   LabCriticalController_acknowledge: { method: "post"; path: "/v1/lab/critical-alerts/{id}/acknowledge"; permission: "lab:order | lab:validate"; pathParams: { id: string; }; query: never; body: AckBody; response: AlertView };
   LabCriticalController_call: { method: "post"; path: "/v1/lab/critical-alerts/{id}/calls"; permission: "lab:validate"; pathParams: { id: string; }; query: never; body: CallBody; response: CallLogged };
+  LabBenchController_manifests: { method: "get"; path: "/v1/lab/manifests"; permission: "lab:collect"; pathParams: never; query: never; body: never; response: LabManifests };
+  LabBenchController_manifest: { method: "post"; path: "/v1/lab/manifests"; permission: "lab:collect"; pathParams: never; query: never; body: LabManifestRequest; response: LabManifest };
   LabOrderController_favourites: { method: "get"; path: "/v1/lab/order-favourites"; permission: "lab:order"; pathParams: never; query: never; body: never; response: LabOrderFavourites };
   LabOrderController_forVisit: { method: "get"; path: "/v1/lab/orders"; permission: "lab:order"; pathParams: never; query: { queueEntryId: string; }; body: never; response: LabOrderList };
   LabOrderController_place: { method: "post"; path: "/v1/lab/orders"; permission: "lab:order"; pathParams: never; query: never; body: LabOrderRequest; response: LabOrderPlaced };
@@ -1522,6 +1540,7 @@ export type Operations = {
   LabOrderController_sheet: { method: "get"; path: "/v1/lab/orders/{id}/sheet"; permission: "lab:order"; pathParams: { id: string; }; query: never; body: never; response: string };
   LabController_panels: { method: "get"; path: "/v1/lab/panels"; permission: "lab:view"; pathParams: never; query: never; body: never; response: LabPanelList };
   LabController_createPanel: { method: "post"; path: "/v1/lab/panels"; permission: "lab:catalogue"; pathParams: never; query: never; body: LabPanelRequest; response: LabPanel };
+  LabBenchController_tasks: { method: "get"; path: "/v1/lab/recollection-tasks"; permission: "lab:collect"; pathParams: never; query: { status?: string; }; body: never; response: LabRecollectionTasks };
   LabWalkInController_referrers: { method: "get"; path: "/v1/lab/referring-doctors"; permission: "lab:register"; pathParams: never; query: { q?: string; }; body: never; response: LabReferringDoctors };
   LabReportController_inbox: { method: "get"; path: "/v1/lab/reports/inbox"; permission: "lab:view"; pathParams: never; query: { unread?: boolean; }; body: never; response: Inbox };
   LabReportController_settings: { method: "get"; path: "/v1/lab/reports/settings"; permission: "lab:catalogue"; pathParams: never; query: never; body: never; response: Settings };
@@ -1532,9 +1551,12 @@ export type Operations = {
   LabReportController_release: { method: "post"; path: "/v1/lab/reports/{id}/release"; permission: "lab:order | lab:release"; pathParams: { id: string; }; query: never; body: never; response: Released };
   LabResultController_detail: { method: "get"; path: "/v1/lab/results/{id}"; permission: "lab:view | lab:result"; pathParams: { id: string; }; query: never; body: never; response: LabResultDetail };
   LabValidationController_amend: { method: "post"; path: "/v1/lab/results/{id}/amendments"; permission: "lab:validate"; pathParams: { id: string; }; query: never; body: LabAmendmentRequest; response: LabAmended };
+  LabBenchController_receive: { method: "post"; path: "/v1/lab/samples/receipts"; permission: "lab:collect"; pathParams: never; query: never; body: LabReceiptRequest; response: LabReceiptResponse };
   LabCollectionController_label: { method: "get"; path: "/v1/lab/samples/{accession}/label"; permission: "lab:collect"; pathParams: { accession: string; }; query: never; body: never; response: string };
+  LabBenchController_reject: { method: "post"; path: "/v1/lab/samples/{id}/reject"; permission: "lab:result"; pathParams: { id: string; }; query: never; body: LabRejectRequest; response: LabRejectResponse };
   LabResultController_save: { method: "put"; path: "/v1/lab/samples/{id}/results"; permission: "lab:result"; pathParams: { id: string; }; query: never; body: LabResultsRequest; response: LabResultsSaved };
   LabValidationController_validate: { method: "post"; path: "/v1/lab/samples/{id}/validation"; permission: "lab:validate"; pathParams: { id: string; }; query: never; body: LabValidationRequest; response: LabValidated };
+  LabBenchController_timeline: { method: "get"; path: "/v1/lab/samples/{ref}/events"; permission: "lab:view"; pathParams: { ref: string; }; query: never; body: never; response: LabSampleTimeline };
   LabResultController_sheet: { method: "get"; path: "/v1/lab/samples/{ref}/results"; permission: "lab:result"; pathParams: { ref: string; }; query: never; body: never; response: LabResultSheet };
   LabSetupController_setup: { method: "get"; path: "/v1/lab/setup"; permission: "lab:view"; pathParams: never; query: never; body: never; response: LabSetup };
   LabSetupController_save: { method: "put"; path: "/v1/lab/setup"; permission: "lab:catalogue"; pathParams: never; query: never; body: LabSetupRequest; response: LabSetup };
@@ -1823,6 +1845,7 @@ export type Operations = {
   PublicLabVerifyController_verify: { method: "get"; path: "/v1/public/lab/verify/{code}"; permission: "public"; pathParams: { code: string; }; query: never; body: never; response: Verification };
   PublicSecureLinkController_open: { method: "post"; path: "/v1/public/links/{token}/open"; permission: "public"; pathParams: { token: string; }; query: never; body: SecureLinkOpenRequest; response: SecureLinkOpenResponse };
   PublicSecureLinkController_otp: { method: "post"; path: "/v1/public/links/{token}/otp"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: void };
+  PublicNoticeController_current: { method: "get"; path: "/v1/public/notices/{tenantSlug}"; permission: "public"; pathParams: { tenantSlug: string; }; query: { lang?: string; }; body: never; response: string };
   PublicNoticeController_page: { method: "get"; path: "/v1/public/notices/{tenantSlug}/{version}"; permission: "public"; pathParams: { tenantSlug: string; version: string; }; query: { lang?: string; }; body: never; response: string };
   PublicPurchaseOrderController_pdf: { method: "get"; path: "/v1/public/purchase-orders/{link}/pdf"; permission: "public"; pathParams: { link: string; }; query: never; body: never; response: string };
   ReportLinkController_view: { method: "get"; path: "/v1/public/report-links/{token}"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: LinkView };
@@ -1895,6 +1918,8 @@ export type Operations = {
   BrandDirectoryController_settings: { method: "get"; path: "/v1/settings/privacy/brand-directory"; permission: "setup:view"; pathParams: never; query: never; body: never; response: Settings };
   BrandDirectoryController_setProfile: { method: "put"; path: "/v1/settings/privacy/brand-directory"; permission: "setup:edit"; pathParams: never; query: never; body: BrandSharingProfileRequest; response: Settings };
   AccessPolicyController_putCells: { method: "put"; path: "/v1/settings/privacy/department-visibility"; permission: "setup:edit"; pathParams: never; query: never; body: DepartmentVisibilityRequest; response: AccessPolicyFull };
+  PrivacyController_setGrievanceContact: { method: "put"; path: "/v1/settings/privacy/grievance-contact"; permission: "setup:edit"; pathParams: never; query: never; body: GrievanceContactRequest; response: void };
+  PrivacyController_metrics: { method: "get"; path: "/v1/settings/privacy/metrics"; permission: "setup:view"; pathParams: never; query: { facilityId?: string; }; body: never; response: PrivacyMetrics };
   NoticeController_versions: { method: "get"; path: "/v1/settings/privacy/privacy-notice"; permission: "setup:view"; pathParams: never; query: never; body: never; response: PrivacyNoticeVersions };
   NoticeController_publish: { method: "put"; path: "/v1/settings/privacy/privacy-notice"; permission: "setup:edit"; pathParams: never; query: never; body: PrivacyNoticePublishRequest; response: PrivacyNoticePublished };
   AccessPolicyController_putRules: { method: "put"; path: "/v1/settings/privacy/sensitive-categories"; permission: "setup:edit"; pathParams: never; query: never; body: SensitiveCategoriesRequest; response: AccessPolicyFull };
@@ -2003,6 +2028,8 @@ export type Operations = {
   SpecialtyFieldsController_attributes: { method: "get"; path: "/v1/specialty/patients/{patientId}/attributes"; permission: "isAuthenticated()"; pathParams: { patientId: string; }; query: never; body: never; response: SpecialtyPatientAttributeList };
   SpecialtyFieldsController_saveAttribute: { method: "put"; path: "/v1/specialty/patients/{patientId}/attributes/{key}"; permission: "isAuthenticated()"; pathParams: { patientId: string; key: string; }; query: never; body: SpecialtyAttributeRequest; response: SpecialtySaved };
   ProcedureController_sessions: { method: "get"; path: "/v1/specialty/patients/{patientId}/sessions"; permission: "isAuthenticated()"; pathParams: { patientId: string; }; query: never; body: never; response: SpecialtySessionList };
+  VaccineScheduleController_get: { method: "get"; path: "/v1/specialty/ped/patients/{patientId}/vaccine-schedule"; permission: "specialty_ped:view | nursing:view"; pathParams: { patientId: string; }; query: never; body: never; response: Schedule };
+  VaccineScheduleController_skip: { method: "put"; path: "/v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip"; permission: "specialty_ped:edit"; pathParams: { patientId: string; doseCode: string; }; query: never; body: VaccineDoseSkipRequest; response: Dose };
   ProcedureController_catalogue: { method: "get"; path: "/v1/specialty/procedures"; permission: "isAuthenticated()"; pathParams: never; query: { profile?: string; }; body: never; response: SpecialtyProcedureList };
   ProcedureController_save: { method: "post"; path: "/v1/specialty/procedures"; permission: "clinical:approve"; pathParams: never; query: never; body: SpecialtyProcedureRequest; response: SpecialtyProcedureCreated };
   ProcedureController_packageTemplate: { method: "post"; path: "/v1/specialty/procedures/{procedureId}/package-template"; permission: "packages:create"; pathParams: { procedureId: string; }; query: never; body: SpecialtyProcedurePackageRequest; response: SpecialtyProcedurePackageCreated };
@@ -2116,6 +2143,8 @@ export type Permission =
   | "specialty_dental:view"
   | "specialty_derm:edit"
   | "specialty_derm:view"
+  | "specialty_ped:edit"
+  | "specialty_ped:view"
   | "staff:create"
   | "staff:delete"
   | "staff:edit"

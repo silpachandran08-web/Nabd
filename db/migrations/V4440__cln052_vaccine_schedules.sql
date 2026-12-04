@@ -58,6 +58,7 @@ SELECT enforce_tenant_rls('child_vaccine_doses');
 
 -- vaccine_records: link to the schedule dose, FORCE RLS, and the per-child index scoped by tenant.
 ALTER TABLE vaccine_records ADD COLUMN IF NOT EXISTS schedule_dose_code text;
+-- migration-lint: allow MIG-001 vaccine_records is small and new in this wave; CONCURRENTLY cannot run in the Flyway transaction
 CREATE UNIQUE INDEX IF NOT EXISTS uq_vaccine_records_dose ON vaccine_records (tenant_id, patient_id, schedule_dose_code) WHERE schedule_dose_code IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_vaccine_records_tenant_patient ON vaccine_records (tenant_id, patient_id, administered_at DESC);
 DROP INDEX IF EXISTS idx_vaccine_records_patient;

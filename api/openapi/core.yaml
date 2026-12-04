@@ -13389,6 +13389,73 @@ paths:
       tags:
       - lab
       x-required-permission: lab:validate
+  /v1/lab/manifests:
+    get:
+      operationId: LabBenchController_manifests
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabManifests"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:collect
+    post:
+      operationId: LabBenchController_manifest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabManifestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabManifest"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:collect
   /v1/lab/order-favourites:
     get:
       operationId: LabOrderController_favourites
@@ -13726,6 +13793,44 @@ paths:
       tags:
       - lab
       x-required-permission: lab:catalogue
+  /v1/lab/recollection-tasks:
+    get:
+      operationId: LabBenchController_tasks
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+          default: open
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabRecollectionTasks"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:collect
   /v1/lab/referring-doctors:
     get:
       operationId: LabWalkInController_referrers
@@ -14094,6 +14199,43 @@ paths:
       tags:
       - lab
       x-required-permission: lab:validate
+  /v1/lab/samples/receipts:
+    post:
+      operationId: LabBenchController_receive
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabReceiptRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabReceiptResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:collect
   /v1/lab/samples/{accession}/label:
     get:
       operationId: LabCollectionController_label
@@ -14132,6 +14274,50 @@ paths:
       tags:
       - lab
       x-required-permission: lab:collect
+  /v1/lab/samples/{id}/reject:
+    post:
+      operationId: LabBenchController_reject
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabRejectRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabRejectResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:result
   /v1/lab/samples/{id}/results:
     put:
       operationId: LabResultController_save
@@ -14220,6 +14406,43 @@ paths:
       tags:
       - lab
       x-required-permission: lab:validate
+  /v1/lab/samples/{ref}/events:
+    get:
+      operationId: LabBenchController_timeline
+      parameters:
+      - in: path
+        name: ref
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabSampleTimeline"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:view
   /v1/lab/samples/{ref}/results:
     get:
       operationId: LabResultController_sheet
@@ -25150,6 +25373,37 @@ paths:
       tags:
       - patient
       x-required-permission: public
+  /v1/public/notices/{tenantSlug}:
+    get:
+      operationId: PublicNoticeController_current
+      parameters:
+      - in: path
+        name: tenantSlug
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: lang
+        required: false
+        schema:
+          type: string
+          default: en
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: string
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: public
   /v1/public/notices/{tenantSlug}/{version}:
     get:
       operationId: PublicNoticeController_page
@@ -27918,6 +28172,83 @@ paths:
       tags:
       - exchange
       x-required-permission: setup:edit
+  /v1/settings/privacy/grievance-contact:
+    put:
+      operationId: PrivacyController_setGrievanceContact
+      parameters:
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GrievanceContactRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - organization
+      x-required-permission: setup:edit
+  /v1/settings/privacy/metrics:
+    get:
+      operationId: PrivacyController_metrics
+      parameters:
+      - in: query
+        name: facilityId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PrivacyMetrics"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - organization
+      x-required-permission: setup:view
   /v1/settings/privacy/privacy-notice:
     get:
       operationId: NoticeController_versions
@@ -32126,6 +32457,94 @@ paths:
       tags:
       - specialty
       x-required-permission: isAuthenticated()
+  /v1/specialty/ped/patients/{patientId}/vaccine-schedule:
+    get:
+      operationId: VaccineScheduleController_get
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Schedule"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_ped:view | nursing:view
+  /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip:
+    put:
+      operationId: VaccineScheduleController_skip
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: doseCode
+        required: true
+        schema:
+          type: string
+          pattern: "^[A-Za-z0-9_.-]{1,40}$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VaccineDoseSkipRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Dose"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_ped:edit
   /v1/specialty/procedures:
     get:
       operationId: ProcedureController_catalogue
@@ -38554,6 +38973,30 @@ components:
         updatedAt:
           type: string
           format: date-time
+    Dose:
+      type: object
+      properties:
+        code:
+          type: string
+        dueOn:
+          type: string
+          format: date
+        givenOn:
+          type: string
+          format: date
+        givenRecordId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        optional:
+          type: boolean
+        programme:
+          type: string
+        skipReason:
+          type: string
+        status:
+          type: string
     DoseCalculationResponse:
       type: object
       properties:
@@ -40359,6 +40802,29 @@ components:
           type: string
         status:
           type: string
+    GrievanceContactRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 200
+          minLength: 0
+        facilityId:
+          type: string
+          format: uuid
+          description: The facility; omitted or equal to the signed-in clinic
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+        phone:
+          type: string
+          maxLength: 40
+          minLength: 0
+      required:
+      - email
+      - name
     Gstr1ExportResponse:
       type: object
       properties:
@@ -41638,6 +42104,62 @@ components:
       - reviewed
       - skipped
       - toCreate
+    LabManifest:
+      type: object
+      properties:
+        accessions:
+          type: array
+          items:
+            type: string
+        fromLocation:
+          type: string
+        id:
+          type: string
+          format: uuid
+        receivedAt:
+          type: string
+          format: date-time
+        sentAt:
+          type: string
+          format: date-time
+        toLocation:
+          type: string
+      required:
+      - accessions
+      - fromLocation
+      - id
+      - sentAt
+    LabManifestRequest:
+      type: object
+      properties:
+        accessions:
+          type: array
+          items:
+            type: string
+            maxLength: 64
+            minLength: 0
+          maxItems: 200
+          minItems: 0
+        fromLocation:
+          type: string
+          maxLength: 120
+          minLength: 0
+        toLocation:
+          type: string
+          maxLength: 120
+          minLength: 0
+      required:
+      - accessions
+      - fromLocation
+    LabManifests:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LabManifest"
+      required:
+      - items
     LabOrder:
       type: object
       properties:
@@ -42103,6 +42625,86 @@ components:
           minItems: 0
       required:
       - ranges
+    LabReceiptRequest:
+      type: object
+      properties:
+        accessions:
+          type: array
+          items:
+            type: string
+            maxLength: 64
+            minLength: 0
+          maxItems: 200
+          minItems: 0
+        manifestId:
+          type: string
+          format: uuid
+      required:
+      - accessions
+    LabReceiptResponse:
+      type: object
+      properties:
+        missing:
+          type: array
+          items:
+            type: string
+        notReceivable:
+          type: array
+          items:
+            type: string
+        received:
+          type: array
+          items:
+            type: string
+        unknown:
+          type: array
+          items:
+            type: string
+      required:
+      - missing
+      - notReceivable
+      - received
+      - unknown
+    LabRecollectionTask:
+      type: object
+      properties:
+        accession:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        note:
+          type: string
+        orderId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        sampleId:
+          type: string
+          format: uuid
+        status:
+          type: string
+      required:
+      - accession
+      - createdAt
+      - id
+      - orderId
+      - reason
+      - sampleId
+      - status
+    LabRecollectionTasks:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LabRecollectionTask"
+      required:
+      - items
     LabReferringDoctor:
       type: object
       properties:
@@ -42125,6 +42727,30 @@ components:
             $ref: "#/components/schemas/LabReferringDoctor"
       required:
       - referrers
+    LabRejectRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 500
+          minLength: 0
+        reason:
+          type: string
+          pattern: haemolysed|clotted|insufficient|mislabelled|other
+      required:
+      - reason
+    LabRejectResponse:
+      type: object
+      properties:
+        patientNotice:
+          type: string
+          description: requested | blocked (no messaging consent) | template_missing
+            (no approved lab_recollect template) | none
+        recollectionTaskId:
+          type: string
+          format: uuid
+      required:
+      - recollectionTaskId
     LabResultCurrent:
       type: object
       properties:
@@ -42387,6 +43013,26 @@ components:
             $ref: "#/components/schemas/LabResultSaved"
       required:
       - results
+    LabSampleEvent:
+      type: object
+      properties:
+        actorId:
+          type: string
+          format: uuid
+        actorName:
+          type: string
+        at:
+          type: string
+          format: date-time
+        fromStatus:
+          type: string
+        note:
+          type: string
+        toStatus:
+          type: string
+      required:
+      - at
+      - toStatus
     LabSampleResponse:
       type: object
       properties:
@@ -42401,6 +43047,25 @@ components:
       - accession
       - container
       - sampleId
+    LabSampleTimeline:
+      type: object
+      properties:
+        accession:
+          type: string
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/LabSampleEvent"
+        sampleId:
+          type: string
+          format: uuid
+        status:
+          type: string
+      required:
+      - accession
+      - events
+      - sampleId
+      - status
     LabSetup:
       type: object
       properties:
@@ -47758,6 +48423,26 @@ components:
           type: string
         taxRatePercent:
           type: number
+    PrivacyMetrics:
+      type: object
+      properties:
+        consentCoveragePct:
+          type: number
+          format: double
+        grievanceContactMissing:
+          type: boolean
+        noticeReackBacklog:
+          type: integer
+          format: int32
+        openDsr:
+          type: integer
+          format: int32
+        overdueDsr:
+          type: integer
+          format: int32
+        pendingBtgReviews:
+          type: integer
+          format: int32
     PrivacyNoticePublishRequest:
       type: object
       properties:
@@ -50048,6 +50733,16 @@ components:
         date:
           type: string
           format: date
+    Schedule:
+      type: object
+      properties:
+        doses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Dose"
+        scheduleVersion:
+          type: integer
+          format: int32
     ScheduleDayResponse:
       type: object
       properties:
@@ -52921,6 +53616,15 @@ components:
         whatsappUtilityMessages:
           type: integer
           format: int64
+    VaccineDoseSkipRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - reason
     VaccineDueResponse:
       type: object
       properties:
@@ -52964,6 +53668,11 @@ components:
         route:
           type: string
           pattern: IM|IV|SC|infusion|oral|topical
+        scheduleDoseCode:
+          type: string
+          description: "CLN-052: the child's schedule dose this record gives; 409\
+            \ DOSE_ALREADY_GIVEN if it is already given"
+          pattern: "^[A-Za-z0-9_.-]{1,40}$"
         site:
           type: string
           maxLength: 100
