@@ -2321,6 +2321,24 @@ paths:
         "200": { description: "Saved", content: { application/json: { schema: { $ref: "#/components/schemas/MessagingSettings" } } } }
         "422": { description: "Problem `invalid-window`, code INVALID_WINDOW: same quiet start and end, Friday block not start < end, unknown method, buffer outside 0-60, prayer windows on without the clinic's coordinates", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
+  /setup/review-settings:
+    get:
+      tags: [Setup]
+      summary: "COM-056 - the clinic's Google review link, delay, cap and gating flag"
+      x-required-permission: setup:view
+      responses:
+        "200": { description: "Settings", content: { application/json: { schema: { $ref: "#/components/schemas/ReviewSettings" } } } }
+    put:
+      tags: [Setup]
+      summary: "COM-056 - save the review settings (audited). Every patient gets the same thank-you after a visit (no rating step, no filtering); gating stays off unless the owner acknowledges the disclosed risk."
+      x-required-permission: setup:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ReviewSettings" } } }
+      responses:
+        "200": { description: "Saved", content: { application/json: { schema: { $ref: "#/components/schemas/ReviewSettings" } } } }
+        "422": { description: "Problem code INVALID_REVIEW_LINK (not a Google https review link), INVALID_REVIEW_SETTINGS (delay 0-10080 min, cap 1-24 months) or RISK_NOT_ACKNOWLEDGED (gating enabled without riskAcknowledgedAt)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
   /setup/holidays/{id}:
     patch:
       tags: [Setup]
@@ -10711,6 +10729,19 @@ components:
         name: { type: string }
         year: { type: integer }
         source: { type: string }
+    ReviewSettings:
+      type: object
+      required: [delayMinutes, capMonths, gating]
+      properties:
+        googleReviewUrl: { type: string, nullable: true, maxLength: 500 }
+        delayMinutes: { type: integer, minimum: 0, maximum: 10080, default: 120 }
+        capMonths: { type: integer, minimum: 1, maximum: 24, default: 6 }
+        gating:
+          type: object
+          required: [enabled]
+          properties:
+            enabled: { type: boolean, default: false }
+            riskAcknowledgedAt: { type: string, format: date-time, nullable: true }
     MessagingSettings:
       type: object
       required: [quietHours, prayerWindows]

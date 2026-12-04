@@ -16,6 +16,6 @@ class EngagementPatientData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        return List.of(Table.of("recall_orders").delete(), Table.of("engagement_checkins").delete());
+        return List.of(Table.of("recall_orders").delete(), Table.of("engagement_checkins").delete(), Table.of("review_requests").delete());
     }
 }

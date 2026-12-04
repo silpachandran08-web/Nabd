@@ -583,5 +583,33 @@
     "searchFailed": "Search failed. Try again.",
     "pickStaff": "Staff member",
     "choose": "Choose..."
+  },
+  "reviewSettings": {
+    "title": "Google reviews",
+    "lead": "After a visit, every patient gets the same thank-you with your Google review link. There is no rating step and nobody is filtered out.",
+    "loading": "Loading review settings",
+    "loadFailed": "Could not load the review settings.",
+    "saveFailed": "Could not save the review settings.",
+    "saved": "Review settings saved.",
+    "link": "Google review link",
+    "linkHint": "The https link Google gives you for your place. Leave empty to send no review requests.",
+    "notSet": "Not set",
+    "delay": "Send after (minutes)",
+    "cap": "At most one request per patient in (months)",
+    "everyone": "Everyone equally (recommended)",
+    "gatingLabel": "Only ask some patients (not recommended)",
+    "gatingOff": "Off: every patient is asked.",
+    "gatingOn": "On (risk acknowledged)",
+    "riskTitle": "Read before turning this on",
+    "riskText": "Asking only some patients for a review, for example only those who seem happy, can break Google's review rules and may get reviews removed or the listing penalised. Draft wording: needs the clinic's legal and product sign-off.",
+    "riskConfirm": "I have read this and accept the risk",
+    "invalid": {
+      "link": "Use an https link from Google (for example g.page or a Google Maps review link).",
+      "delay": "The delay is 0 to 10080 minutes.",
+      "cap": "The cap is 1 to 24 months.",
+      "risk": "Confirm the risk before turning this on."
+    },
+    "save": "Save",
+    "saving": "Saving..."
   }
 }
