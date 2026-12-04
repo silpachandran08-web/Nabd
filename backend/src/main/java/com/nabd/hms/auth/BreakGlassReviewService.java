@@ -29,7 +29,7 @@ import java.util.UUID;
 /** PLT-013: the owner's review of every ended break-glass grant (queue, what was read, outcome) and the one 24 h reminder.
  * The tenant is bound from the caller's token at transaction start (no TenantContext.set here); the job uses TenantScope. */
 @Service
-public class BreakGlassReviewService {
+public class BreakGlassReviewService implements com.nabd.hms.auth.api.BreakGlassBacklog {
 
     static final String REMINDER = "review_reminder";
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd MMM HH:mm");
@@ -46,6 +46,12 @@ public class BreakGlassReviewService {
         this.publisher = publisher;
         this.clinicClock = clinicClock;
         this.clock = clock;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int pendingReviews() {
+        return repo.countUnreviewed();
     }
 
     @Transactional(readOnly = true)

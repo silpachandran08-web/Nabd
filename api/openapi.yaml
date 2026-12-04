@@ -1973,6 +1973,28 @@ paths:
         "200": { description: "Published", content: { application/json: { schema: { $ref: "#/components/schemas/PrivacyNoticePublished" } } } }
         "409": { description: "version-conflict (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "422": { description: "mandatory-clause-locked | unknown-template (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /settings/privacy/metrics:
+    get:
+      tags: [Setup]
+      summary: Privacy metrics of the facility for the ADM-033 health card (IDC-025); an unknown facilityId is 404 facility-not-found
+      x-required-permission: setup:view
+      parameters:
+        - { name: facilityId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: "Metrics", content: { application/json: { schema: { $ref: "#/components/schemas/PrivacyMetrics" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /settings/privacy/grievance-contact:
+    put:
+      tags: [Setup]
+      summary: Set the facility's named grievance officer (IDC-025); required before go-live in India and KSA. Idempotent
+      x-required-permission: setup:edit
+      x-step-up: true
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/GrievanceContactRequest" } } }
+      responses:
+        "200": { description: "Saved" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /patients/{id}/consents:
     get:
       tags: [Patients]
@@ -2135,6 +2157,18 @@ paths:
         "409": { description: "abdm-disabled | abha-linked-elsewhere (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "422": { description: "abha-invalid (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "503": { description: "abdm-unavailable | abdm-not-configured (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /public/notices/{tenantSlug}:
+    get:
+      tags: [Setup]
+      summary: Public privacy notice page of one facility (IDC-025); current version in the language (English fallback), version history, grievance officer; HTML, no PHI, one minute public cache
+      security: []
+      x-required-permission: public
+      parameters:
+        - { name: tenantSlug, in: path, required: true, schema: { type: string } }
+        - { name: lang, in: query, required: false, schema: { type: string, default: en } }
+      responses:
+        "200": { description: "The notice page", content: { text/html: { schema: { type: string } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /public/notices/{tenantSlug}/{version}:
     get:
       tags: [Setup]
@@ -10370,6 +10404,24 @@ components:
       type: object
       required: [version]
       properties: { version: { type: string } }
+    PrivacyMetrics:
+      type: object
+      required: [consentCoveragePct, openDsr, overdueDsr, pendingBtgReviews, noticeReackBacklog, grievanceContactMissing]
+      properties:
+        consentCoveragePct: { type: number, description: "Patients whose newest data_processing consent is granted, in percent; 100 when the clinic has no patients" }
+        openDsr: { type: integer }
+        overdueDsr: { type: integer }
+        pendingBtgReviews: { type: integer }
+        noticeReackBacklog: { type: integer, description: "Consenting patients whose accepted notice version is older than the current one" }
+        grievanceContactMissing: { type: boolean, description: "India or KSA facility with no officer name and email saved" }
+    GrievanceContactRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name: { type: string, maxLength: 200 }
+        email: { type: string, format: email, maxLength: 200 }
+        phone: { type: string, maxLength: 40 }
+        facilityId: { type: string, format: uuid, description: "Omitted or equal to the signed-in clinic" }
     ConsentDecision:
       type: object
       required: [purpose, granted]

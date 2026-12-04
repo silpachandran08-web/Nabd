@@ -39,6 +39,9 @@ class Adm011GoLiveApiTest extends ApiTestBase {
     private Clinic clinic(Set<String> skip, String region) {
         SeededTenant t = "IN".equals(region) ? seedTenant() : tenantIn(region);
         su.update("UPDATE tenants SET status = 'trialing', tax_id = NULL, whatsapp_number = ? WHERE id = ?", skip.contains("whatsapp_sender") ? null : "+919800009999", t.id());
+        if (!skip.contains("grievance_contact")) { // IDC-025: India and KSA clinics need a named grievance officer
+            su.update("UPDATE tenants SET consent_contact_name = 'Dr Grievance', consent_contact_email = 'grievance@clinic.example' WHERE id = ?", t.id());
+        }
         UUID role = seedFullAccessRole(t.id());
         SeededStaff owner = seedStaff(t, role, "own" + UUID.randomUUID() + "@a.com", "+9198" + (10000000 + (int) (Math.random() * 89999999)), false);
         SeededStaff doctor = seedStaff(t, role, "doc" + UUID.randomUUID() + "@a.com", "+9197" + (10000000 + (int) (Math.random() * 89999999)), false);
@@ -74,11 +77,11 @@ class Adm011GoLiveApiTest extends ApiTestBase {
 
     @Test
     void eachBlockerOnItsOwnBlocksGoLive_withALinkToFixIt() {
-        for (String missing : List.of("doctor_schedule", "price_list", "whatsapp_sender", "dpa_signed", "staff_phi_training")) {
+        for (String missing : List.of("doctor_schedule", "price_list", "whatsapp_sender", "dpa_signed", "grievance_contact", "staff_phi_training")) {
             Clinic c = clinic(Set.of(missing));
             Map<?, ?> r = checks(c);
             List<Map<?, ?>> blockers = (List<Map<?, ?>>) r.get("blockers");
-            assertThat(blockers).extracting(b -> (String) b.get("code")).containsExactly("doctor_schedule", "price_list", "whatsapp_sender", "dpa_signed", "staff_phi_training");
+            assertThat(blockers).extracting(b -> (String) b.get("code")).containsExactly("doctor_schedule", "price_list", "whatsapp_sender", "dpa_signed", "grievance_contact", "staff_phi_training");
             assertThat(blockers.stream().filter(b -> Boolean.FALSE.equals(b.get("ok"))).map(b -> (String) b.get("code"))).as("only " + missing).containsExactly(missing);
             assertThat((String) find(blockers, missing).get("fixUrl")).startsWith("/");
             ResponseEntity<Map> go = goLive(c);
