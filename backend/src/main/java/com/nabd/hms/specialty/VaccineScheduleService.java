@@ -116,7 +116,7 @@ public class VaccineScheduleService implements VaccineDoseLink {
             }
             jdbc.update("INSERT INTO child_vaccine_doses (tenant_id, patient_id, dose_code, schedule_version, due_on, status) VALUES (?,?,?,?,?,?) " +
                     "ON CONFLICT (tenant_id, patient_id, dose_code) DO UPDATE SET schedule_version = EXCLUDED.schedule_version, due_on = EXCLUDED.due_on, " +
-                    "status = EXCLUDED.status, updated_at = now()", t, patientId, code, version, due, due.isBefore(today) ? "overdue" : "due");
+                    "status = EXCLUDED.status, updated_at = now() WHERE child_vaccine_doses.status IN ('due','overdue')", t, patientId, code, version, due, due.isBefore(today) ? "overdue" : "due");
         }
         // a dose the new version dropped is no longer expected; one already given or skipped stays as history
         jdbc.update("DELETE FROM child_vaccine_doses WHERE tenant_id = ? AND patient_id = ? AND status IN ('due','overdue') AND NOT (dose_code = ANY(?))",
@@ -195,8 +195,9 @@ public class VaccineScheduleService implements VaccineDoseLink {
     public int remindDue() {
         UUID t = tenant.current();
         LocalDate today = clock.clinicDate(t);
+        seedUnsynced(t, today);
         Map<UUID, List<Map<String, Object>>> byChild = new LinkedHashMap<>();
-        for (Map<String, Object> r : jdbc.queryForList("SELECT patient_id, dose_code, due_on FROM child_vaccine_doses WHERE tenant_id = ? AND status IN ('due','overdue') " +
+        for (Map<String, Object> r : jdbc.queryForList("SELECT patient_id, dose_code, due_on, reminder_attempts FROM child_vaccine_doses WHERE tenant_id = ? AND status IN ('due','overdue') " +
                 "AND reminded_at IS NULL AND due_on <= ? ORDER BY due_on, dose_code LIMIT 500 FOR UPDATE SKIP LOCKED", t, today.plusDays(LEAD_DAYS))) {
             byChild.computeIfAbsent((UUID) r.get("patient_id"), k -> new ArrayList<>()).add(r);
         }
@@ -209,16 +210,32 @@ public class VaccineScheduleService implements VaccineDoseLink {
             if (!notifications.sendable(purpose, null)) continue; // no approved template yet: try again on the next run
             List<String> params = visit == null ? List.of(DATE.format(firstDue)) : List.of(DATE.format(firstDue), DATE.format(visit));
             String firstCode = (String) e.getValue().get(0).get("dose_code");
+            int attempts = ((Number) e.getValue().get(0).get("reminder_attempts")).intValue();
             NotificationOutcome out = notifications.request(new NotificationRequest(purpose, "child_vaccine_dose", patient, patient, null, null, params,
-                    null, null, null, "vaccine-due:" + patient + ":" + firstCode));
+                    null, null, null, "vaccine-due:" + patient + ":" + firstCode + (attempts == 0 ? "" : ":" + attempts)));
+            if (!out.duplicate() && "blocked".equalsIgnoreCase(out.status())) { // no consent: keep the dose unreminded, retry under a fresh key once consent exists
+                jdbc.update("UPDATE child_vaccine_doses SET reminder_attempts = reminder_attempts + 1 WHERE tenant_id = ? AND patient_id = ? AND dose_code = ?", t, patient, firstCode);
+                continue;
+            }
             jdbc.update("UPDATE child_vaccine_doses SET reminded_at = now() WHERE tenant_id = ? AND patient_id = ? AND status IN ('due','overdue') AND reminded_at IS NULL AND due_on <= ?",
                     t, patient, today.plusDays(LEAD_DAYS));
-            if (out.duplicate() || !"requested".equalsIgnoreCase(out.status())) continue; // opted out or no consent: marked, nothing sent
+            if (out.duplicate() || !"requested".equalsIgnoreCase(out.status())) continue; // already requested earlier: marked, nothing more to send
             events.publish(t, DomainEventType.SPECIALTY_VACCINE_DUE, patient, Map.of("tenantId", t, "patientRef", refs.refFor(patient),
                     "doseCount", e.getValue().size(), "combinedWithVisit", visit != null));
             sent++;
         }
         return sent;
+    }
+
+    /** AC4: a child whose calendar nobody has opened has no dose rows yet; seed the under-18s (the house age of majority) so they are reminded too; sync() is a no-op when the market has no live version. */
+    private void seedUnsynced(UUID t, LocalDate today) {
+        if (market(clock.region(t)) == null) return;
+        // shortcut: 200 new children per run, the job runs often; raise if a clinic onboards a large backlog of children at once
+        for (UUID p : jdbc.queryForList("SELECT p.id FROM patients p WHERE p.tenant_id = ? AND p.dob IS NOT NULL AND p.dob >= ? " +
+                "AND NOT EXISTS (SELECT 1 FROM child_vaccine_doses c WHERE c.tenant_id = p.tenant_id AND c.patient_id = p.id) ORDER BY p.dob DESC LIMIT 200",
+                UUID.class, t, today.minusYears(18))) {
+            sync(p);
+        }
     }
 
     /** The clinic date of the child's booked, still-upcoming visit nearest to the due date and within the window; null if none. */
