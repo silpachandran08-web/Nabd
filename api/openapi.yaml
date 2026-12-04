@@ -6127,6 +6127,25 @@ paths:
       responses:
         "200": { description: A page, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { type: object } }, nextCursor: { type: string, nullable: true } } } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
+  /billing/dues/settings:
+    get:
+      tags: [Billing]
+      summary: FIN-014. The clinic's dues automation switches (both off by default).
+      x-required-permission: billing:view
+      responses:
+        "200": { description: Settings, content: { application/json: { schema: { $ref: "#/components/schemas/DuesSettings" } } } }
+    put:
+      tags: [Billing]
+      summary: >
+        FIN-014. Set the automatic reminder (`autoRemindDays` 1-90, null = off: a patient whose oldest open invoice is at least that old gets one
+        `dues_reminder` per that many days, consent and quiet hours apply) and the owner's daily leakage digest. Audited as `billing.dues_settings_changed`.
+      x-required-permission: billing:approve
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/DuesSettings" } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { $ref: "#/components/schemas/DuesSettings" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /billing/dues/{patientId}/remind:
     post:
       tags: [Billing]
@@ -8016,6 +8035,12 @@ components:
               page: { $ref: "#/components/schemas/PageMeta" }
 
   schemas:
+    DuesSettings:
+      type: object
+      required: [leakageDigestEnabled]
+      properties:
+        autoRemindDays: { type: integer, minimum: 1, maximum: 90, nullable: true }
+        leakageDigestEnabled: { type: boolean }
     AuditTrailItem:
       type: object
       properties:

@@ -1196,6 +1196,13 @@ schemas:
       received_at: operational
       processed_at: operational
       error: operational
+    dues_settings:  # FIN-014: dues automation switches per clinic
+      tenant_id: operational
+      auto_remind_days: operational
+      leakage_digest_enabled: operational
+      last_leakage_digest_day: operational
+      updated_by: operational
+      updated_at: operational
     dues_reminders:
       id: operational
       tenant_id: operational
