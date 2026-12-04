@@ -235,6 +235,15 @@ schemas:
       last_id: operational
       last_hash: operational
       updated_at: operational
+    audit_exports:  # PLT-040: owner CSV of audit events (ids, action codes, actor names; no patient names)
+      id: operational
+      tenant_id: operational
+      requested_by: operational
+      filters: pii
+      row_count: operational
+      csv: pii
+      created_at: operational
+      expires_at: operational
     audit_log:
       id: operational
       tenant_id: operational
