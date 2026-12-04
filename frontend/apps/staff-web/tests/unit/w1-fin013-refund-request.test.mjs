@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const r = await import("../../app/components/billing/refundRequest.ts");
+const r = await import("../../app/components/checkout/refundRequest.ts");
 const s = await import("../../app/components/setup/invoiceSeries.ts");
 
 const inv = { id: "i1", invoiceNumber: "INV-1", currency: "INR", status: "paid", total: 100, paid: 100,

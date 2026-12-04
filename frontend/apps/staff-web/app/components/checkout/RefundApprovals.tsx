@@ -8,8 +8,8 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { api, ApiError, errorText, intentKeys } from "../../lib/api";
 import { can } from "../../lib/permissions";
 import { useRef } from "react";
-import { usePriceReasons } from "../checkout/priceReasons";
-import styles from "../checkout/pharmacyReturn.module.css";
+import { usePriceReasons } from "./priceReasons";
+import styles from "./pharmacyReturn.module.css";
 import tableStyles from "../../(clinic)/checkout/checkout.module.css";
 import { refundErrorKey } from "./refundRequest";
 

@@ -1,5 +1,5 @@
 // FIN-013: pure rules of the refund drawer and the approvals inbox (POST /billing/invoices/{id}/refund-requests, .../approve, .../reject).
-import { parseQty } from "../checkout/pharmacyReturn.ts";
+import { parseQty } from "./pharmacyReturn.ts";
 
 export type RefundInvoice = {
   id: string; invoiceNumber: string; currency: string; status: string; total: number | string; paid: number | string;
@@ -13,13 +13,13 @@ export type RefundBody = {
   refundTo?: { paymentId: string; amount: number }[];
 };
 /** i18n keys under billing.refundDrawer.problem.* */
-export type Problem = "pickLine" | "qtyRange" | "amountInvalid" | "reasonRequired" | "noteRequired" | "paymentRoom";
+export type RefundProblem = "pickLine" | "qtyRange" | "amountInvalid" | "reasonRequired" | "noteRequired" | "paymentRoom";
 
 /** A refund can be asked for only on an invoice that took money and is not void or already fully refunded. */
 export const refundable = (inv: Pick<RefundInvoice, "status" | "paid">): boolean => Number(inv.paid) > 0 && !["void", "refunded", "cancelled"].includes(inv.status);
 
 /** The POST body for the drawer, or the problem to show instead. A payment is chosen only for an amount refund (a line refund's total is the server's). */
-export function refundBody(inv: RefundInvoice, f: RefundForm): { body: RefundBody } | { problem: Problem; name?: string } {
+export function refundBody(inv: RefundInvoice, f: RefundForm): { body: RefundBody } | { problem: RefundProblem; name?: string } {
   const body: RefundBody = { reasonCode: f.reasonCode };
   if (!f.reasonCode) return { problem: "reasonRequired" };
   if (f.needsNote && !f.note.trim()) return { problem: "noteRequired" };

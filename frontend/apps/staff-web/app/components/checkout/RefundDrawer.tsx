@@ -6,10 +6,10 @@ import { useTranslations } from "next-intl";
 import Dialog from "../ui/Dialog";
 import { ErrorState, Skeleton } from "../ui/StateViews";
 import { api, ApiError, errorText, intentKeys } from "../../lib/api";
-import { usePriceReasons } from "../checkout/priceReasons";
+import { usePriceReasons } from "./priceReasons";
 import { usePaymentMethodLabel } from "../../lib/paymentMethodText";
 import { getIdentity } from "../../lib/session";
-import styles from "../checkout/pharmacyReturn.module.css";
+import styles from "./pharmacyReturn.module.css";
 import tableStyles from "../../(clinic)/checkout/checkout.module.css";
 import { refundBody, refundErrorKey, type Basis, type RefundInvoice } from "./refundRequest";
 
