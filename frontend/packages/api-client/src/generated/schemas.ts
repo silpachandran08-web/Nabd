@@ -449,6 +449,7 @@ export const FollowUpItemSchema = z.object({ appointmentId: z.string().optional(
 export const FollowUpPageSchema = z.object({ data: z.array(FollowUpItemSchema).optional(), page: PageMetaSchema.optional() });
 export const FormatViewSchema = z.object({ code: z.string().optional(), csv: z.boolean().optional(), insurerName: z.string().optional(), jurisdiction: z.string().optional(), sections: z.array(z.string()).optional() });
 export const FormatListSchema = z.object({ items: z.array(FormatViewSchema).optional() });
+export const ForwardRequestSchema = z.object({ doctorId: z.string().optional() });
 export const FunnelSchema = z.object({ cohorts: z.array(CohortViewSchema).optional() });
 export const GenerateRequestSchema = z.object({ formatCode: z.string().min(1), visitId: z.string() });
 export const GeneratedSchema = z.object({ csvUrl: z.string().optional(), documentUrl: z.string().optional(), packId: z.string().optional() });
@@ -532,6 +533,9 @@ export const KpiSchema = z.object({ format: z.string().optional(), key: z.string
 export const LabAmendedSchema = z.object({ flag: z.string().optional(), id: z.string(), version: z.number().int() });
 export const LabAmendmentRequestSchema = z.object({ pin: z.string().min(1), reason: z.string().min(0).max(500), value: z.number().optional(), valueText: z.string().min(0).max(200).optional() });
 export const LabCollectionContainerRequestSchema = z.object({ container: z.string(), testItemIds: z.array(z.string()) });
+export const LabCollectionPlanItemSchema = z.object({ code: z.string(), itemId: z.string(), name: z.string() });
+export const LabCollectionPlanContainerSchema = z.object({ container: z.string(), drawSequence: z.number().int().optional(), items: z.array(LabCollectionPlanItemSchema), sampleType: z.string().optional() });
+export const LabCollectionPlanSchema = z.object({ containers: z.array(LabCollectionPlanContainerSchema), fastingRequiredHours: z.number().int().optional(), mrn: z.string().optional(), orderId: z.string(), patientId: z.string(), patientName: z.string() });
 export const LabIdentityCheckSchema = z.object({ method: z.string() });
 export const LabCollectionRequestSchema = z.object({ collectedAt: z.string(), containers: z.array(LabCollectionContainerRequestSchema), fastingHours: z.number().int().gte(0).lte(24).optional(), identityCheck: LabIdentityCheckSchema });
 export const LabSampleResponseSchema = z.object({ accession: z.string(), container: z.string(), sampleId: z.string() });
@@ -930,6 +934,7 @@ export const RegulatoryWatchLogSchema = z.object({ entries: z.array(RegulatoryWa
 export const RejectRefundRequestSchema = z.object({ reason: z.string().min(1) });
 export const ReleasedSchema = z.object({ error: z.string().optional(), notice: z.string().optional(), status: z.string().optional() });
 export const RepeatLastRequestSchema = z.object({ sourcePrescriptionId: z.string().optional() });
+export const ReplyRequestSchema = z.object({ templateId: z.string().optional(), text: z.string().optional() });
 export const ReportSchema = z.object({ kind: z.string().min(1), message: z.string().min(0).max(500).optional(), metric: z.string().min(0).max(64), release: z.string().min(0).max(64).optional(), route: z.string().min(0).max(200), stackHash: z.string().min(0).max(64).optional(), value: z.number().optional() });
 export const ReportExportRequestSchema = z.object({ branch: z.string().optional(), format: z.string().min(1), from: z.string().optional(), threshold: z.number().optional(), to: z.string().optional() });
 export const ReportExportResponseSchema = z.object({ contentBase64: z.string().optional(), contentType: z.string().optional(), exportId: z.string().optional(), fileName: z.string().optional(), format: z.string().optional(), masked: z.boolean().optional(), reportId: z.string().optional(), rows: z.number().int().optional() });
@@ -950,6 +955,7 @@ export const RoleResponseSchema = z.object({ builtIn: z.boolean().optional(), gr
 export const RoleWriteRequestSchema = z.object({ grants: z.array(ModuleGrantSchema), mfaRequired: z.boolean().optional(), name: z.string().min(1) });
 export const RowSchema = z.object({ cells: z.array(CellSchema).optional(), time: z.string().optional() });
 export const RuleSchema = z.object({ classId: z.string().optional(), defaultDays: z.number().int().optional(), fixed: z.boolean().optional(), maxDays: z.number().int().optional(), maxRefills: z.number().int().optional() });
+export const RulesViewSchema = z.object({ keywords: z.array(z.string()).optional(), postProcedureDays: z.number().int().optional(), slaMinutes: z.number().int().optional(), urgentKeywords: z.array(z.string()).optional(), urgentSlaMinutes: z.number().int().optional() });
 export const RxAlertDecisionRequestSchema = z.object({ note: z.string().min(0).max(500).optional(), reasonCode: z.string().min(0).max(60), warningKey: z.string().min(0).max(200) });
 export const RxLineResponseSchema = z.object({ dosage: z.string().optional(), drugName: z.string().optional(), patientId: z.string().optional(), patientName: z.string().optional(), prescriptionItemId: z.string().optional(), quantity: z.number().optional(), remainingQty: z.number().optional(), signedAt: z.string().optional() });
 export const RxLineSearchRequestSchema = z.object({ phone: z.string().min(1) });
@@ -1010,9 +1016,20 @@ export const SpecialtyObservationListSchema = z.object({ items: z.array(Specialt
 export const SpecialtyObservationRequestSchema = z.object({ amendmentReason: z.string().min(0).max(500).optional(), values: z.record(z.string(), z.record(z.string(), z.unknown())), version: z.number().int() });
 export const SpecialtyPatientAttributeSchema = z.object({ key: z.string(), recordedAt: z.string(), schemaVersion: z.number().int(), value: z.record(z.string(), z.unknown()) });
 export const SpecialtyPatientAttributeListSchema = z.object({ items: z.array(SpecialtyPatientAttributeSchema) });
+export const SpecialtySessionFieldSchema = z.object({ key: z.string(), label: z.string(), required: z.boolean(), type: z.enum(["string", "number", "integer"]), unit: z.string().nullable().optional() });
+export const SpecialtyProcedureSchema = z.object({ chargeCode: z.string(), consentTemplateId: z.string().nullable().optional(), fluenceLimits: z.record(z.string(), z.number()), id: z.string(), kind: z.enum(["peel", "laser", "other"]), name: z.string(), postCare: z.string().nullable().optional(), preCare: z.string().nullable().optional(), profileCode: z.string(), sessionFieldSetId: z.string(), sessionFields: z.array(SpecialtySessionFieldSchema) });
+export const SpecialtyProcedureCreatedSchema = z.object({ id: z.string() });
+export const SpecialtyProcedureListSchema = z.object({ items: z.array(SpecialtyProcedureSchema) });
+export const SpecialtyProcedurePackageCreatedSchema = z.object({ packageId: z.string() });
+export const SpecialtyProcedurePackageRequestSchema = z.object({ price: z.number().gte(0), sessions: z.number().int().gte(1).lte(60).optional(), unitListPrice: z.number().gte(0), validityDays: z.number().int().gt(0).optional() });
+export const SpecialtyProcedureRequestSchema = z.object({ chargeCode: z.string().min(0).max(64), fluenceLimits: z.record(z.string(), z.number()).optional(), kind: z.string(), name: z.string().min(0).max(120), postCare: z.string().min(0).max(5000).optional(), preCare: z.string().min(0).max(5000).optional(), profile: z.string().optional() });
 export const SpecialtyProfileItemSchema = z.object({ code: z.string(), configVersion: z.number().int(), entitled: z.boolean(), name: z.record(z.string(), z.string()) });
 export const SpecialtyProfileListSchema = z.object({ items: z.array(SpecialtyProfileItemSchema) });
 export const SpecialtySavedSchema = z.object({ saved: z.boolean() });
+export const SpecialtySessionCreatedSchema = z.object({ sessionId: z.string() });
+export const SpecialtySessionItemSchema = z.object({ fitzpatrick: z.string().nullable().optional(), id: z.string(), nextDueOn: z.string().nullable().optional(), performedAt: z.string(), procedureId: z.string(), procedureName: z.string(), reactionGrade: z.number().int(), settings: z.record(z.string(), z.record(z.string(), z.unknown())), warningReason: z.string().nullable().optional() });
+export const SpecialtySessionListSchema = z.object({ items: z.array(SpecialtySessionItemSchema) });
+export const SpecialtySessionRequestSchema = z.object({ nextDueInDays: z.number().int().gte(1).lte(730).optional(), packageInstanceItemId: z.string().optional(), photoId: z.string().optional(), procedureId: z.string(), queueEntryId: z.string(), reactionGrade: z.number().int().gte(0).lte(4), settings: z.record(z.string(), z.record(z.string(), z.unknown())), warningReason: z.string().min(0).max(500).optional() });
 export const SseEmitterSchema = z.object({ timeout: z.number().int().optional() });
 export const StaffHprSchema = z.object({ hprId: z.string().optional(), hprVerified: z.boolean().optional(), staffId: z.string().optional() });
 export const StaffHprRequestSchema = z.object({ hprId: z.string().min(1) });
@@ -1482,6 +1499,7 @@ export const operationSchemas = {
   LabOrderController_forVisit: { response: LabOrderListSchema },
   LabOrderController_place: { body: LabOrderRequestSchema, response: LabOrderPlacedSchema },
   LabOrderController_cancel: { body: LabOrderCancelRequestSchema, response: LabOrderCancelledSchema },
+  LabCollectionController_plan: { response: LabCollectionPlanSchema },
   LabCollectionController_collect: { body: LabCollectionRequestSchema, response: LabCollectionResponseSchema },
   LabOrderController_sheet: { response: z.string() },
   LabController_panels: { response: LabPanelListSchema },
@@ -1530,6 +1548,11 @@ export const operationSchemas = {
   NursingController_administrationOrdersToday: { response: z.array(AdministrationOrderResponseSchema) },
   NursingController_administer: { body: AdministerRequestSchema, response: AdministrationOrderResponseSchema },
   NursingController_refuse: { body: RefuseRequestSchema, response: AdministrationOrderResponseSchema },
+  ClinicalInboxController_list: { response: PageSchema },
+  ClinicalInboxController_rules: { response: RulesViewSchema },
+  ClinicalInboxController_saveRules: { body: RulesViewSchema, response: RulesViewSchema },
+  ClinicalInboxController_forward: { body: ForwardRequestSchema, response: z.record(z.string(), z.record(z.string(), z.unknown())) },
+  ClinicalInboxController_reply: { body: ReplyRequestSchema, response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   NursingController_consentTemplates: { response: ConsentTemplateListSchema },
   NursingController_addConsentTemplate: { body: ConsentTemplateRequestSchema, response: ConsentTemplateCreatedSchema },
   NursingController_consentPdf: { response: z.string() },
@@ -1547,6 +1570,7 @@ export const operationSchemas = {
   InvoiceSeriesController_configure: { body: InvoiceSeriesConfigRequestSchema, response: InvoiceSeriesResponseSchema },
   OwnerBranchController_list: { response: BranchListSchema },
   OwnerBranchController_add: { body: AddBranchRequestSchema, response: StartedSchema },
+  OwnerBranchController_cancel: { response: CancelledSchema },
   OwnerBranchController_retry: { response: StartedSchema },
   BranchController_link: { body: LinkRequestSchema, response: LinkResponseSchema },
   BranchController_candidates: { response: z.array(LinkCandidateSchema) },
@@ -1953,7 +1977,12 @@ export const operationSchemas = {
   SpecialtyController_me: { response: MySpecialtyProfileSchema },
   SpecialtyFieldsController_attributes: { response: SpecialtyPatientAttributeListSchema },
   SpecialtyFieldsController_saveAttribute: { body: SpecialtyAttributeRequestSchema, response: SpecialtySavedSchema },
+  ProcedureController_sessions: { response: SpecialtySessionListSchema },
+  ProcedureController_catalogue: { response: SpecialtyProcedureListSchema },
+  ProcedureController_save: { body: SpecialtyProcedureRequestSchema, response: SpecialtyProcedureCreatedSchema },
+  ProcedureController_packageTemplate: { body: SpecialtyProcedurePackageRequestSchema, response: SpecialtyProcedurePackageCreatedSchema },
   SpecialtyController_profiles: { response: SpecialtyProfileListSchema },
+  ProcedureController_record: { body: SpecialtySessionRequestSchema, response: SpecialtySessionCreatedSchema },
   SpecialtyFieldsController_observations: { response: SpecialtyObservationListSchema },
   SpecialtyFieldsController_saveObservation: { body: SpecialtyObservationRequestSchema, response: SpecialtySavedSchema },
   StaffController_list: { response: StaffPageSchema },

@@ -410,6 +410,7 @@ export type FollowUpItem = { appointmentId?: string; cancelReason?: string; pati
 export type FollowUpPage = { data?: Array<FollowUpItem>; page?: PageMeta; };
 export type FormatList = { items?: Array<FormatView>; };
 export type FormatView = { code?: string; csv?: boolean; insurerName?: string; jurisdiction?: string; sections?: Array<string>; };
+export type ForwardRequest = { doctorId?: string; };
 export type Funnel = { cohorts?: Array<CohortView>; };
 export type GenerateRequest = { formatCode: string; visitId: string; };
 export type Generated = { csvUrl?: string; documentUrl?: string; packId?: string; };
@@ -496,6 +497,9 @@ export type Kpi = { format?: string; key?: string; label?: string; value?: numbe
 export type LabAmended = { flag?: string; id: string; version: number; };
 export type LabAmendmentRequest = { pin: string; reason: string; value?: number; valueText?: string; };
 export type LabCollectionContainerRequest = { container: string; testItemIds: Array<string>; };
+export type LabCollectionPlan = { containers: Array<LabCollectionPlanContainer>; fastingRequiredHours?: number; mrn?: string; orderId: string; patientId: string; patientName: string; };
+export type LabCollectionPlanContainer = { container: string; drawSequence?: number; items: Array<LabCollectionPlanItem>; sampleType?: string; };
+export type LabCollectionPlanItem = { code: string; itemId: string; name: string; };
 export type LabCollectionRequest = { collectedAt: string; containers: Array<LabCollectionContainerRequest>; fastingHours?: number; identityCheck: LabIdentityCheck; };
 export type LabCollectionResponse = { samples: Array<LabSampleResponse>; };
 export type LabIdentityCheck = { method: string; };
@@ -898,6 +902,7 @@ export type RegulatoryWatchLog = { entries?: Array<RegulatoryWatchEntry>; impact
 export type RejectRefundRequest = { reason: string; };
 export type Released = { error?: string; notice?: string; status?: string; };
 export type RepeatLastRequest = { sourcePrescriptionId?: string; };
+export type ReplyRequest = { templateId?: string; text?: string; };
 export type Report = { kind: string; message?: string; metric: string; release?: string; route: string; stackHash?: string; value?: number; };
 export type ReportExportRequest = { branch?: string; format: string; from?: string; threshold?: number; to?: string; };
 export type ReportExportResponse = { contentBase64?: string; contentType?: string; exportId?: string; fileName?: string; format?: string; masked?: boolean; reportId?: string; rows?: number; };
@@ -918,6 +923,7 @@ export type RoleResponse = { builtIn?: boolean; grants?: Array<ModuleGrant>; id?
 export type RoleWriteRequest = { grants: Array<ModuleGrant>; mfaRequired?: boolean; name: string; };
 export type Row = { cells?: Array<Cell>; time?: string; };
 export type Rule = { classId?: string; defaultDays?: number; fixed?: boolean; maxDays?: number; maxRefills?: number; };
+export type RulesView = { keywords?: Array<string>; postProcedureDays?: number; slaMinutes?: number; urgentKeywords?: Array<string>; urgentSlaMinutes?: number; };
 export type RxAlertDecisionRequest = { note?: string; reasonCode: string; warningKey: string; };
 export type RxCodeSuggestion = { display?: string; drugId?: string; };
 export type RxDecisionView = { at?: string; by?: string; byName?: string; kind?: string; note?: string; reasonCode?: string; reasonLabel?: string; };
@@ -991,9 +997,20 @@ export type SpecialtyObservationList = { items: Array<SpecialtyObservation>; not
 export type SpecialtyObservationRequest = { amendmentReason?: string; values: Record<string, Record<string, unknown>>; version: number; };
 export type SpecialtyPatientAttribute = { key: string; recordedAt: string; schemaVersion: number; value: Record<string, unknown>; };
 export type SpecialtyPatientAttributeList = { items: Array<SpecialtyPatientAttribute>; };
+export type SpecialtyProcedure = { chargeCode: string; consentTemplateId?: string | null; fluenceLimits: Record<string, number>; id: string; kind: "peel" | "laser" | "other"; name: string; postCare?: string | null; preCare?: string | null; profileCode: string; sessionFieldSetId: string; sessionFields: Array<SpecialtySessionField>; };
+export type SpecialtyProcedureCreated = { id: string; };
+export type SpecialtyProcedureList = { items: Array<SpecialtyProcedure>; };
+export type SpecialtyProcedurePackageCreated = { packageId: string; };
+export type SpecialtyProcedurePackageRequest = { price: number; sessions?: number; unitListPrice: number; validityDays?: number; };
+export type SpecialtyProcedureRequest = { chargeCode: string; fluenceLimits?: Record<string, number>; kind: string; name: string; postCare?: string; preCare?: string; profile?: string; };
 export type SpecialtyProfileItem = { code: string; configVersion: number; entitled: boolean; name: Record<string, string>; };
 export type SpecialtyProfileList = { items: Array<SpecialtyProfileItem>; };
 export type SpecialtySaved = { saved: boolean; };
+export type SpecialtySessionCreated = { sessionId: string; };
+export type SpecialtySessionField = { key: string; label: string; required: boolean; type: "string" | "number" | "integer"; unit?: string | null; };
+export type SpecialtySessionItem = { fitzpatrick?: string | null; id: string; nextDueOn?: string | null; performedAt: string; procedureId: string; procedureName: string; reactionGrade: number; settings: Record<string, Record<string, unknown>>; warningReason?: string | null; };
+export type SpecialtySessionList = { items: Array<SpecialtySessionItem>; };
+export type SpecialtySessionRequest = { nextDueInDays?: number; packageInstanceItemId?: string; photoId?: string; procedureId: string; queueEntryId: string; reactionGrade: number; settings: Record<string, Record<string, unknown>>; warningReason?: string; };
 export type SseEmitter = { timeout?: number; };
 export type StaffHpr = { hprId?: string; hprVerified?: boolean; staffId?: string; };
 export type StaffHprRequest = { hprId: string; };
@@ -1480,6 +1497,7 @@ export type Operations = {
   LabOrderController_forVisit: { method: "get"; path: "/v1/lab/orders"; permission: "lab:order"; pathParams: never; query: { queueEntryId: string; }; body: never; response: LabOrderList };
   LabOrderController_place: { method: "post"; path: "/v1/lab/orders"; permission: "lab:order"; pathParams: never; query: never; body: LabOrderRequest; response: LabOrderPlaced };
   LabOrderController_cancel: { method: "post"; path: "/v1/lab/orders/{id}/cancel"; permission: "lab:order"; pathParams: { id: string; }; query: never; body: LabOrderCancelRequest; response: LabOrderCancelled };
+  LabCollectionController_plan: { method: "get"; path: "/v1/lab/orders/{id}/collection-plan"; permission: "lab:collect"; pathParams: { id: string; }; query: never; body: never; response: LabCollectionPlan };
   LabCollectionController_collect: { method: "post"; path: "/v1/lab/orders/{id}/collections"; permission: "lab:collect"; pathParams: { id: string; }; query: never; body: LabCollectionRequest; response: LabCollectionResponse };
   LabOrderController_sheet: { method: "get"; path: "/v1/lab/orders/{id}/sheet"; permission: "lab:order"; pathParams: { id: string; }; query: never; body: never; response: string };
   LabController_panels: { method: "get"; path: "/v1/lab/panels"; permission: "lab:view"; pathParams: never; query: never; body: never; response: LabPanelList };
@@ -1528,6 +1546,11 @@ export type Operations = {
   NursingController_administrationOrdersToday: { method: "get"; path: "/v1/nursing/administration-orders/today"; permission: "nursing:view"; pathParams: never; query: never; body: never; response: Array<AdministrationOrderResponse> };
   NursingController_administer: { method: "post"; path: "/v1/nursing/administration-orders/{id}/administer"; permission: "nursing:edit"; pathParams: { id: string; }; query: never; body: AdministerRequest; response: AdministrationOrderResponse };
   NursingController_refuse: { method: "post"; path: "/v1/nursing/administration-orders/{id}/refuse"; permission: "nursing:edit"; pathParams: { id: string; }; query: never; body: RefuseRequest; response: AdministrationOrderResponse };
+  ClinicalInboxController_list: { method: "get"; path: "/v1/nursing/clinical-inbox"; permission: "nursing:view"; pathParams: never; query: { status?: string; cursor?: string; limit?: number; }; body: never; response: Page };
+  ClinicalInboxController_rules: { method: "get"; path: "/v1/nursing/clinical-inbox/rules"; permission: "nursing:view"; pathParams: never; query: never; body: never; response: RulesView };
+  ClinicalInboxController_saveRules: { method: "put"; path: "/v1/nursing/clinical-inbox/rules"; permission: "clinical:approve"; pathParams: never; query: never; body: RulesView; response: RulesView };
+  ClinicalInboxController_forward: { method: "post"; path: "/v1/nursing/clinical-inbox/{id}/forward"; permission: "nursing:edit"; pathParams: { id: string; }; query: never; body: ForwardRequest; response: Record<string, Record<string, unknown>> };
+  ClinicalInboxController_reply: { method: "post"; path: "/v1/nursing/clinical-inbox/{id}/reply"; permission: "nursing:edit"; pathParams: { id: string; }; query: never; body: ReplyRequest; response: Record<string, Record<string, unknown>> };
   NursingController_consentTemplates: { method: "get"; path: "/v1/nursing/consent-templates"; permission: "nursing:view"; pathParams: never; query: { chargeCode: string; lang?: string; }; body: never; response: ConsentTemplateList };
   NursingController_addConsentTemplate: { method: "post"; path: "/v1/nursing/consent-templates"; permission: "clinical:approve"; pathParams: never; query: never; body: ConsentTemplateRequest; response: ConsentTemplateCreated };
   NursingController_consentPdf: { method: "get"; path: "/v1/nursing/procedure-consents/{consentId}/pdf"; permission: "nursing:view"; pathParams: { consentId: string; }; query: never; body: never; response: string };
@@ -1545,6 +1568,7 @@ export type Operations = {
   InvoiceSeriesController_configure: { method: "put"; path: "/v1/organization/invoice-series/{kind}"; permission: "setup:edit"; pathParams: { kind: string; }; query: never; body: InvoiceSeriesConfigRequest; response: InvoiceSeriesResponse };
   OwnerBranchController_list: { method: "get"; path: "/v1/owner/branches"; permission: "setup:view"; pathParams: never; query: never; body: never; response: BranchList };
   OwnerBranchController_add: { method: "post"; path: "/v1/owner/branches"; permission: "setup:edit"; pathParams: never; query: never; body: AddBranchRequest; response: Started };
+  OwnerBranchController_cancel: { method: "post"; path: "/v1/owner/branches/jobs/{jobId}/cancel"; permission: "setup:edit"; pathParams: { jobId: string; }; query: never; body: never; response: Cancelled };
   OwnerBranchController_retry: { method: "post"; path: "/v1/owner/branches/jobs/{jobId}/retry"; permission: "setup:edit"; pathParams: { jobId: string; }; query: never; body: never; response: Started };
   BranchController_link: { method: "post"; path: "/v1/owner/branches/staff-links"; permission: "staff:edit"; pathParams: never; query: never; body: LinkRequest; response: LinkResponse };
   BranchController_candidates: { method: "get"; path: "/v1/owner/branches/staff-links/candidates"; permission: "staff:edit"; pathParams: never; query: { staffIdToLink: string; }; body: never; response: Array<LinkCandidate> };
@@ -1951,7 +1975,12 @@ export type Operations = {
   SpecialtyController_me: { method: "get"; path: "/v1/specialty/me"; permission: "isAuthenticated()"; pathParams: never; query: never; body: never; response: MySpecialtyProfile };
   SpecialtyFieldsController_attributes: { method: "get"; path: "/v1/specialty/patients/{patientId}/attributes"; permission: "isAuthenticated()"; pathParams: { patientId: string; }; query: never; body: never; response: SpecialtyPatientAttributeList };
   SpecialtyFieldsController_saveAttribute: { method: "put"; path: "/v1/specialty/patients/{patientId}/attributes/{key}"; permission: "isAuthenticated()"; pathParams: { patientId: string; key: string; }; query: never; body: SpecialtyAttributeRequest; response: SpecialtySaved };
+  ProcedureController_sessions: { method: "get"; path: "/v1/specialty/patients/{patientId}/sessions"; permission: "isAuthenticated()"; pathParams: { patientId: string; }; query: never; body: never; response: SpecialtySessionList };
+  ProcedureController_catalogue: { method: "get"; path: "/v1/specialty/procedures"; permission: "isAuthenticated()"; pathParams: never; query: { profile?: string; }; body: never; response: SpecialtyProcedureList };
+  ProcedureController_save: { method: "post"; path: "/v1/specialty/procedures"; permission: "clinical:approve"; pathParams: never; query: never; body: SpecialtyProcedureRequest; response: SpecialtyProcedureCreated };
+  ProcedureController_packageTemplate: { method: "post"; path: "/v1/specialty/procedures/{procedureId}/package-template"; permission: "packages:create"; pathParams: { procedureId: string; }; query: never; body: SpecialtyProcedurePackageRequest; response: SpecialtyProcedurePackageCreated };
   SpecialtyController_profiles: { method: "get"; path: "/v1/specialty/profiles"; permission: "staff:view"; pathParams: never; query: never; body: never; response: SpecialtyProfileList };
+  ProcedureController_record: { method: "post"; path: "/v1/specialty/sessions"; permission: "isAuthenticated()"; pathParams: never; query: never; body: SpecialtySessionRequest; response: SpecialtySessionCreated };
   SpecialtyFieldsController_observations: { method: "get"; path: "/v1/specialty/visits/{queueEntryId}/observations"; permission: "isAuthenticated()"; pathParams: { queueEntryId: string; }; query: never; body: never; response: SpecialtyObservationList };
   SpecialtyFieldsController_saveObservation: { method: "put"; path: "/v1/specialty/visits/{queueEntryId}/observations/{fieldSetId}"; permission: "isAuthenticated()"; pathParams: { queueEntryId: string; fieldSetId: string; }; query: never; body: SpecialtyObservationRequest; response: SpecialtySaved };
   StaffController_list: { method: "get"; path: "/v1/staff"; permission: "staff:view"; pathParams: never; query: { limit?: number; cursor?: string; }; body: never; response: StaffPage };

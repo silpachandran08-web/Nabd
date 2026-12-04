@@ -13285,6 +13285,44 @@ paths:
       tags:
       - lab
       x-required-permission: lab:order
+  /v1/lab/orders/{id}/collection-plan:
+    get:
+      operationId: LabCollectionController_plan
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabCollectionPlan"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:collect
   /v1/lab/orders/{id}/collections:
     post:
       operationId: LabCollectionController_collect
@@ -15037,6 +15075,220 @@ paths:
       tags:
       - nursing
       x-required-permission: nursing:edit
+  /v1/nursing/clinical-inbox:
+    get:
+      operationId: ClinicalInboxController_list
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+          default: open
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Page"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - nursing
+      x-required-permission: nursing:view
+  /v1/nursing/clinical-inbox/rules:
+    get:
+      operationId: ClinicalInboxController_rules
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RulesView"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - nursing
+      x-required-permission: nursing:view
+    put:
+      operationId: ClinicalInboxController_saveRules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RulesView"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RulesView"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - nursing
+      x-required-permission: clinical:approve
+  /v1/nursing/clinical-inbox/{id}/forward:
+    post:
+      operationId: ClinicalInboxController_forward
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForwardRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - nursing
+      x-required-permission: nursing:edit
+  /v1/nursing/clinical-inbox/{id}/reply:
+    post:
+      operationId: ClinicalInboxController_reply
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReplyRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - nursing
+      x-required-permission: nursing:edit
   /v1/nursing/consent-templates:
     get:
       operationId: NursingController_consentTemplates
@@ -15672,6 +15924,44 @@ paths:
               schema:
                 $ref: "#/components/schemas/Started"
           description: Accepted
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: setup:edit
+  /v1/owner/branches/jobs/{jobId}/cancel:
+    post:
+      operationId: OwnerBranchController_cancel
+      parameters:
+      - in: path
+        name: jobId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Cancelled"
+          description: OK
         "401":
           content:
             application/problem+json:
@@ -31273,6 +31563,163 @@ paths:
       tags:
       - specialty
       x-required-permission: isAuthenticated()
+  /v1/specialty/patients/{patientId}/sessions:
+    get:
+      operationId: ProcedureController_sessions
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtySessionList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: isAuthenticated()
+  /v1/specialty/procedures:
+    get:
+      operationId: ProcedureController_catalogue
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: DERM
+          pattern: "^[A-Za-z]{2,8}$"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtyProcedureList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: isAuthenticated()
+    post:
+      operationId: ProcedureController_save
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecialtyProcedureRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtyProcedureCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: clinical:approve
+  /v1/specialty/procedures/{procedureId}/package-template:
+    post:
+      operationId: ProcedureController_packageTemplate
+      parameters:
+      - in: path
+        name: procedureId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecialtyProcedurePackageRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtyProcedurePackageCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: packages:create
   /v1/specialty/profiles:
     get:
       operationId: SpecialtyController_profiles
@@ -31304,6 +31751,43 @@ paths:
       tags:
       - specialty
       x-required-permission: staff:view
+  /v1/specialty/sessions:
+    post:
+      operationId: ProcedureController_record
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecialtySessionRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtySessionCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: isAuthenticated()
   /v1/specialty/visits/{queueEntryId}/observations:
     get:
       operationId: SpecialtyFieldsController_observations
@@ -39035,6 +39519,12 @@ components:
           type: array
           items:
             type: string
+    ForwardRequest:
+      type: object
+      properties:
+        doctorId:
+          type: string
+          format: uuid
     Funnel:
       type: object
       properties:
@@ -40434,6 +40924,62 @@ components:
       required:
       - container
       - testItemIds
+    LabCollectionPlan:
+      type: object
+      properties:
+        containers:
+          type: array
+          items:
+            $ref: "#/components/schemas/LabCollectionPlanContainer"
+        fastingRequiredHours:
+          type: integer
+          format: int32
+        mrn:
+          type: string
+        orderId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+      required:
+      - containers
+      - orderId
+      - patientId
+      - patientName
+    LabCollectionPlanContainer:
+      type: object
+      properties:
+        container:
+          type: string
+        drawSequence:
+          type: integer
+          format: int32
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LabCollectionPlanItem"
+        sampleType:
+          type: string
+      required:
+      - container
+      - items
+    LabCollectionPlanItem:
+      type: object
+      properties:
+        code:
+          type: string
+        itemId:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - code
+      - itemId
+      - name
     LabCollectionRequest:
       type: object
       properties:
@@ -48021,6 +48567,14 @@ components:
         sourcePrescriptionId:
           type: string
           format: uuid
+    ReplyRequest:
+      type: object
+      properties:
+        templateId:
+          type: string
+          format: uuid
+        text:
+          type: string
     Report:
       type: object
       properties:
@@ -48425,6 +48979,26 @@ components:
           type: integer
           format: int32
         maxRefills:
+          type: integer
+          format: int32
+    RulesView:
+      type: object
+      properties:
+        keywords:
+          type: array
+          items:
+            type: string
+        postProcedureDays:
+          type: integer
+          format: int32
+        slaMinutes:
+          type: integer
+          format: int32
+        urgentKeywords:
+          type: array
+          items:
+            type: string
+        urgentSlaMinutes:
           type: integer
           format: int32
     RxAlertDecisionRequest:
@@ -49482,6 +50056,148 @@ components:
             $ref: "#/components/schemas/SpecialtyPatientAttribute"
       required:
       - items
+    SpecialtyProcedure:
+      type: object
+      properties:
+        chargeCode:
+          type: string
+        consentTemplateId:
+          type: string
+          format: uuid
+          description: The clinic's CLN-014 consent form matched to the charge code;
+            null = none yet
+          nullable: true
+        fluenceLimits:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+            description: "Fitzpatrick type -> highest fluence (J/cm2), the clinic's\
+              \ own"
+          description: "Fitzpatrick type -> highest fluence (J/cm2), the clinic's\
+            \ own"
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - peel
+          - laser
+          - other
+        name:
+          type: string
+        postCare:
+          type: string
+          nullable: true
+        preCare:
+          type: string
+          nullable: true
+        profileCode:
+          type: string
+        sessionFieldSetId:
+          type: string
+        sessionFields:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecialtySessionField"
+      required:
+      - chargeCode
+      - fluenceLimits
+      - id
+      - kind
+      - name
+      - profileCode
+      - sessionFieldSetId
+      - sessionFields
+    SpecialtyProcedureCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+    SpecialtyProcedureList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecialtyProcedure"
+      required:
+      - items
+    SpecialtyProcedurePackageCreated:
+      type: object
+      properties:
+        packageId:
+          type: string
+          format: uuid
+      required:
+      - packageId
+    SpecialtyProcedurePackageRequest:
+      type: object
+      properties:
+        price:
+          type: number
+          exclusiveMinimum: false
+          minimum: 0
+        sessions:
+          type: integer
+          format: int32
+          maximum: 60
+          minimum: 1
+        unitListPrice:
+          type: number
+          exclusiveMinimum: false
+          minimum: 0
+        validityDays:
+          type: integer
+          format: int32
+          exclusiveMinimum: true
+          minimum: 0
+      required:
+      - price
+      - unitListPrice
+    SpecialtyProcedureRequest:
+      type: object
+      properties:
+        chargeCode:
+          type: string
+          maxLength: 64
+          minLength: 0
+        fluenceLimits:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+            description: Fitzpatrick type (I to VI) -> highest fluence in J/cm2 the
+              clinic's CSO allows
+          description: Fitzpatrick type (I to VI) -> highest fluence in J/cm2 the
+            clinic's CSO allows
+        kind:
+          type: string
+          pattern: peel|laser|other
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        postCare:
+          type: string
+          maxLength: 5000
+          minLength: 0
+        preCare:
+          type: string
+          maxLength: 5000
+          minLength: 0
+        profile:
+          type: string
+          description: Default DERM
+          pattern: "^[A-Za-z]{2,8}$"
+      required:
+      - chargeCode
+      - kind
+      - name
     SpecialtyProfileItem:
       type: object
       properties:
@@ -49517,6 +50233,126 @@ components:
           type: boolean
       required:
       - saved
+    SpecialtySessionCreated:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+      required:
+      - sessionId
+    SpecialtySessionField:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        required:
+          type: boolean
+        type:
+          type: string
+          enum:
+          - string
+          - number
+          - integer
+        unit:
+          type: string
+          nullable: true
+      required:
+      - key
+      - label
+      - required
+      - type
+    SpecialtySessionItem:
+      type: object
+      properties:
+        fitzpatrick:
+          type: string
+          nullable: true
+        id:
+          type: string
+          format: uuid
+        nextDueOn:
+          type: string
+          format: date
+          nullable: true
+        performedAt:
+          type: string
+          format: date-time
+        procedureId:
+          type: string
+          format: uuid
+        procedureName:
+          type: string
+        reactionGrade:
+          type: integer
+          format: int32
+        settings:
+          type: object
+          additionalProperties:
+            type: object
+        warningReason:
+          type: string
+          description: Why a fluence above the clinic's ceiling was saved
+          nullable: true
+      required:
+      - id
+      - performedAt
+      - procedureId
+      - procedureName
+      - reactionGrade
+      - settings
+    SpecialtySessionList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecialtySessionItem"
+      required:
+      - items
+    SpecialtySessionRequest:
+      type: object
+      properties:
+        nextDueInDays:
+          type: integer
+          format: int32
+          maximum: 730
+          minimum: 1
+        packageInstanceItemId:
+          type: string
+          format: uuid
+        photoId:
+          type: string
+          format: uuid
+        procedureId:
+          type: string
+          format: uuid
+        queueEntryId:
+          type: string
+          format: uuid
+        reactionGrade:
+          type: integer
+          format: int32
+          description: 0 (none) to 4 (severe); the clinic's own reading of the scale
+          maximum: 4
+          minimum: 0
+        settings:
+          type: object
+          additionalProperties:
+            type: object
+        warningReason:
+          type: string
+          description: Needed to save a fluence above the clinic's limit for the patient's
+            Fitzpatrick type
+          maxLength: 500
+          minLength: 0
+      required:
+      - procedureId
+      - queueEntryId
+      - reactionGrade
+      - settings
     SseEmitter:
       type: object
       properties:
