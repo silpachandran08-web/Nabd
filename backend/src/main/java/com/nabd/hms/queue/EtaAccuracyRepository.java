@@ -37,6 +37,12 @@ class EtaAccuracyRepository {
                 Timestamp.from(predictedAt), Timestamp.from(p50), Timestamp.from(p80), horizonMin);
     }
 
+    /** Queue entries of this doctor-day that already have a prediction (the first one is the check-in promise; later ones come from leave-home). */
+    java.util.Set<UUID> loggedEntries(UUID tenantId, UUID doctorId, LocalDate day) {
+        return new java.util.HashSet<>(jdbc.queryForList("SELECT DISTINCT queue_entry_id FROM eta_prediction_log WHERE tenant_id = ? AND doctor_id = ? AND clinic_date = ? AND queue_entry_id IS NOT NULL",
+                UUID.class, tenantId, doctorId, java.sql.Date.valueOf(day)));
+    }
+
     void ensurePartitions(LocalDate today) {
         jdbc.queryForObject("SELECT eta_prediction_log_ensure_partitions(?, 2)", Integer.class, java.sql.Date.valueOf(today));
     }
