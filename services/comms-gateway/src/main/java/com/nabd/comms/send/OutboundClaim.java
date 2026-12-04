@@ -40,15 +40,16 @@ public class OutboundClaim {
             jdbc.queryForObject("SELECT set_config('app.tenant_id', ?, true)", String.class, it.tenantId().toString());
             // a plain UPDATE (no join) so a concurrent re-point is re-checked on the locked row
             var row = jdbc.query("UPDATE outbound_messages SET status = 'sending', last_attempt_at = ?, updated_at = ? WHERE id = ? AND channel = 'whatsapp' "
-                            + "AND status IN ('queued','sending') AND sender_account_id = ? RETURNING to_address_enc, template_name, language, params_enc",
-                    (rs, i) -> new Object[]{rs.getBytes(1), rs.getString(2), rs.getString(3), rs.getBytes(4)}, Timestamp.from(clock.instant()), Timestamp.from(clock.instant()), it.messageId(), senderId);
+                            + "AND status IN ('queued','sending') AND sender_account_id = ? RETURNING to_address_enc, template_name, language, params_enc, priority",
+                    (rs, i) -> new Object[]{rs.getBytes(1), rs.getString(2), rs.getString(3), rs.getBytes(4), rs.getString(5)}, Timestamp.from(clock.instant()), Timestamp.from(clock.instant()), it.messageId(), senderId);
             if (row.isEmpty()) {
                 return null;
             }
             String phoneNumberId = jdbc.queryForObject("SELECT phone_number_id FROM sender_accounts WHERE id = ?", String.class, senderId);
             byte[] paramsEnc = (byte[]) row.get(0)[3];
             List<String> params = paramsEnc == null ? List.of() : JSON.readValue(crypto.decrypt(paramsEnc), new TypeReference<List<String>>() { });
-            return new Provider.OutboundRequest(it.messageId(), phoneNumberId, crypto.decrypt((byte[]) row.get(0)[0]), (String) row.get(0)[1], (String) row.get(0)[2], params);
+            return new Provider.OutboundRequest(it.messageId(), phoneNumberId, crypto.decrypt((byte[]) row.get(0)[0]), (String) row.get(0)[1], (String) row.get(0)[2], params,
+                    "OTP".equalsIgnoreCase((String) row.get(0)[4]) && params.size() == 1);
         });
     }
 }

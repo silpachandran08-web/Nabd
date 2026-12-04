@@ -46,7 +46,11 @@ public class MetaCloudProvider implements Provider {
         if (r.params() != null && !r.params().isEmpty()) {
             List<Map<String, String>> ps = new ArrayList<>();
             r.params().forEach(p -> ps.add(Map.of("type", "text", "text", p)));
-            template.put("components", List.of(Map.of("type", "body", "parameters", ps)));
+            List<Object> components = new ArrayList<>(List.of(Map.of("type", "body", "parameters", ps)));
+            if (r.copyCodeButton()) { // COM-009: an AUTHENTICATION template's copy-code button is a url button that repeats the code
+                components.add(Map.of("type", "button", "sub_type", "url", "index", "0", "parameters", List.of(Map.of("type", "text", "text", r.params().get(0)))));
+            }
+            template.put("components", components);
         }
         Map<String, Object> body = Map.of("messaging_product", "whatsapp", "to", digits(r.to()), "type", "template", "template", template);
         try {
