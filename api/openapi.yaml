@@ -4065,6 +4065,66 @@ paths:
                   data: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }
                   page: { $ref: "#/components/schemas/PageMeta" }
 
+  /audit/events:
+    get:
+      tags: [Audit]
+      summary: Owner audit screen (PLT-040) - every write (audit_log) and every read (phi_read_log) of the clinic, newest first
+      description: >
+        Filters by patient, staff member, kind (write, read or all), action and date range (default the last 30 days, at most 13 months).
+        Keyset paging on (time, kind, id), at most 100 per page. Each first-page search is itself audited. Never returns before/after values.
+      x-required-permission: compliance:view
+      parameters:
+        - { name: patientId, in: query, schema: { type: string, format: uuid } }
+        - { name: actorId, in: query, schema: { type: string, format: uuid } }
+        - { name: kind, in: query, schema: { type: string, enum: [write, read, all] } }
+        - { name: action, in: query, schema: { type: string, maxLength: 100 }, description: "An audit action code; 'read' selects only reads" }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 50, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Page of events, content: { application/json: { schema: { $ref: "#/components/schemas/AuditTrailResponse" } } } }
+        "400": { description: "validation-failed, or code RANGE_TOO_LARGE for more than 13 months", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "403": { description: Without compliance:view, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /audit/patients/{patientId}/access-history:
+    get:
+      tags: [Audit]
+      summary: Who changed and who read one patient's record (PLT-040), newest first
+      description: Same items as /audit/events for one patient. Opening it is recorded as a read of that patient (purpose directory) and as an audit row. Another clinic's patient is a 404.
+      x-required-permission: compliance:view
+      parameters:
+        - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 50, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Page of events, content: { application/json: { schema: { $ref: "#/components/schemas/AuditTrailResponse" } } } }
+        "404": { description: Unknown patient in this clinic, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /audit/exports:
+    post:
+      tags: [Audit]
+      summary: Export the filtered audit events as CSV (PLT-040) - up to 10,000 rows, audited, formula-safe
+      description: Needs an Idempotency-Key. 202 with the export id; 413 TOO_MANY_ROWS above 10,000 rows; 429 after 10 exports in an hour. The export is audited.
+      x-required-permission: compliance:export
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AuditExportRequest" } } }
+      responses:
+        "202": { description: Accepted, content: { application/json: { schema: { $ref: "#/components/schemas/AuditExportAccepted" } } } }
+        "413": { description: TOO_MANY_ROWS, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /audit/exports/{id}:
+    get:
+      tags: [Audit]
+      summary: Read an export made by the caller (PLT-040); the CSV is in the body for one hour, then 410
+      x-required-permission: compliance:export
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: The export, content: { application/json: { schema: { $ref: "#/components/schemas/AuditExportResponse" } } } }
+        "404": { description: Not the caller's export, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "410": { description: Expired, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
   # ------------------------------------------------- Clinical (allergies, Rx)
   /clinical/encounters:
     get:
@@ -7891,6 +7951,49 @@ components:
               page: { $ref: "#/components/schemas/PageMeta" }
 
   schemas:
+    AuditTrailItem:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        kind: { type: string, enum: [write, read] }
+        actor: { type: object, properties: { id: { type: [string, "null"], format: uuid }, name: { type: [string, "null"] }, role: { type: [string, "null"] } } }
+        action: { type: string }
+        resourceType: { type: string }
+        resourceId: { type: [string, "null"], format: uuid }
+        patientId: { type: [string, "null"], format: uuid }
+        patientName: { type: [string, "null"] }
+        purpose: { type: [string, "null"] }
+        ip: { type: [string, "null"] }
+    AuditTrailResponse:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/AuditTrailItem" } }
+        nextCursor: { type: [string, "null"] }
+    AuditExportRequest:
+      type: object
+      properties:
+        filters:
+          type: object
+          properties:
+            patientId: { type: string, format: uuid }
+            actorId: { type: string, format: uuid }
+            kind: { type: string, enum: [write, read, all] }
+            action: { type: string }
+            from: { type: string, format: date-time }
+            to: { type: string, format: date-time }
+        format: { type: string, enum: [csv] }
+    AuditExportAccepted:
+      type: object
+      properties: { exportId: { type: string, format: uuid } }
+    AuditExportResponse:
+      type: object
+      properties:
+        exportId: { type: string, format: uuid }
+        status: { type: string, enum: [ready] }
+        rowCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        csv: { type: string }
     DuplicateBrief:
       type: object
       required: [patientId, mrn, displayName, dob, sex, phone]

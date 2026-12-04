@@ -531,5 +531,57 @@
       "deny": "Deny",
       "policy": "Deciding policy"
     }
+  },
+  "auditTrail": {
+    "title": "Who changed and who viewed records",
+    "intro": "Pick a patient or a staff member and see every change and every view, newest first. Opening this screen is itself recorded.",
+    "who": "Whose activity",
+    "subject": {
+      "patient": "One patient",
+      "staff": "One staff member",
+      "all": "Everyone"
+    },
+    "kind": "Show",
+    "kindAll": "Changes and views",
+    "kindWrite": "Changes only",
+    "kindRead": "Views only",
+    "action": "Action contains",
+    "from": "From",
+    "to": "To",
+    "last30": "Last 30 days",
+    "last12": "Last 12 months",
+    "search": "Search",
+    "export": "Export CSV",
+    "exporting": "Exporting...",
+    "rangeTooLarge": "Choose a period of 13 months or less.",
+    "badPeriod": "Choose a valid period.",
+    "pickSomeone": "Choose who to look up first.",
+    "loading": "Loading activity",
+    "loadError": "Could not load the activity. Try again.",
+    "empty": "No activity found",
+    "emptyHint": "Try a longer period or another filter.",
+    "viewed": "Viewed",
+    "changed": "Changed",
+    "details": "Details",
+    "loadMore": "Load more",
+    "detailTitle": "Activity detail",
+    "detail": {
+      "time": "Time",
+      "who": "Who",
+      "what": "What",
+      "actionLabel": "Action",
+      "resource": "Record type",
+      "patient": "Patient",
+      "purpose": "Purpose",
+      "ip": "IP address"
+    },
+    "tooManyRows": "More than 10,000 rows. Narrow the period or filters.",
+    "exportLimit": "Too many exports this hour. Try again later.",
+    "exportError": "Export failed. Try again.",
+    "findPatient": "Find a patient (name or phone)",
+    "change": "Change",
+    "searchFailed": "Search failed. Try again.",
+    "pickStaff": "Staff member",
+    "choose": "Choose..."
   }
 }

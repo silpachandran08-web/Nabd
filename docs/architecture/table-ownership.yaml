@@ -113,5 +113,5 @@ modules:
     reads: [clinical_notes, patients, queue_entries]  # CLN-044: observations belong to a visit (queue entry) and are locked once its note is signed
   shared:
     # PLT-036: the PHI read log is written only by shared.phiread (recorder, seal job, volume alerts); it was listed under common
-    owns: [file_blocked_alerts, file_objects, idempotency_keys, phi_read_batches, phi_read_log, phi_read_volume_alerts, projector_applied_events, shedlock]
-    reads: [staff, roles]  # PLT-029: file_blocked_alerts fans out to the owner staff (built-in role); no owner API exists yet
+    owns: [audit_exports, file_blocked_alerts, file_objects, idempotency_keys, phi_read_batches, phi_read_log, phi_read_volume_alerts, projector_applied_events, shedlock]
+    reads: [audit_log, patients, staff, roles]  # PLT-040: the owner's audit screen searches audit_log and phi_read_log together and shows the actor's name and role and the patient's name and MRN (read-only, shared.auditview); PLT-029: file_blocked_alerts fans out to the owner staff (built-in role); no owner API exists yet
