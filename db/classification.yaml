@@ -2985,6 +2985,25 @@ schemas:
       disabled_visit_types: operational
       updated_by: operational
       updated_at: operational
+    engagement_settings:
+      tenant_id: operational
+      google_review_url: operational
+      review_delay_min: operational
+      review_cap_months: operational
+      review_gating_enabled: operational
+      gating_ack_by: operational
+      gating_ack_at: operational
+      updated_by: operational
+      updated_at: operational
+    review_requests:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      encounter_id: operational
+      request_id: operational
+      sent_at: operational
+      status: operational
+      created_at: operational
     recall_orders:
       id: operational
       tenant_id: operational
