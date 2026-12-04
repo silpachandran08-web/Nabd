@@ -1,3 +1,4 @@
+SET lock_timeout = '5s';
 -- COM-030: the inbox permission module (view = read the WhatsApp inbox, edit = reply/assign/hand over/note). No new tables.
 -- The built-in Owner role cannot be edited through the API, so an existing clinic's Owner would never reach the inbox: give it
 -- the inbox module (as V3780 did for insurance), one audit row per changed role. Other roles are granted in the role editor.

@@ -142,10 +142,11 @@ public class InboxService {
 
     /** CLN-016: runs inside the tenant transaction of {@link #recordInbound}. */
     private String clinicalRule(Inbound m) {
-        List<List<String>> lists = jdbc.query("SELECT keywords, urgent_keywords FROM clinical_routing_rules", (rs, i) -> List.of(
+        // one row per tenant (RLS-bound); each row maps to [keywords, urgentKeywords]
+        List<List<List<String>>> rows = jdbc.query("SELECT keywords, urgent_keywords FROM clinical_routing_rules", (rs, i) -> List.of(
                 List.of((String[]) rs.getArray(1).getArray()), List.of((String[]) rs.getArray(2).getArray())));
-        List<String> kw = lists.isEmpty() ? List.of() : lists.get(0);
-        List<String> urgent = lists.isEmpty() ? List.of() : lists.get(1);
+        List<String> kw = rows.isEmpty() ? List.of() : rows.get(0).get(0);
+        List<String> urgent = rows.isEmpty() ? List.of() : rows.get(0).get(1);
         return ClinicalText.routingRule(kw, urgent, m.text(), m.buttonPayload());
     }
 
