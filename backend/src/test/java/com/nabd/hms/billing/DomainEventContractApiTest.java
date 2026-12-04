@@ -358,6 +358,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.LAB_SAMPLE_COLLECTED.type()); // PHL-045: LabCollectionApiTest
         expected.remove(DomainEventType.PATIENT_BRANCH_LINK_CREATED.type()); // PLT-024: Plt024BrandDirectoryApiTest
         expected.remove(DomainEventType.PHARMACY_DISPENSED.type()); // PHL-014: Phl014DispenseApiTest
+        expected.remove(DomainEventType.PHARMACY_GRN_POSTED.type()); // PHL-027: Phl027PoReceiptApiTest
         expected.remove(DomainEventType.REPORTING_OPS_ALERT_RAISED.type()); // ADM-042: Adm042LiveOpsSseApiTest
         assertThat(seen).isEqualTo(expected);
 

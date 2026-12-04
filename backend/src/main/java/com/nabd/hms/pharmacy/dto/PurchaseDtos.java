@@ -67,7 +67,7 @@ public final class PurchaseDtos {
     }
 
     @Schema(name = "PharmacyPurchaseOrderLine")
-    public record OrderLine(UUID itemId, String itemName, int qty, Integer suggestedQty, BigDecimal rate, int receivedQty) {
+    public record OrderLine(UUID id, UUID itemId, String itemName, int qty, Integer suggestedQty, BigDecimal rate, int receivedQty) {
     }
 
     /**

@@ -454,6 +454,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("reporting.ops_alert.raised.v1"); // ADM-042: Adm042LiveOpsSseApiTest
         expected.remove("iam.break_glass.activated.v1"); // PLT-012: Plt012BreakGlassStepUpApiTest
         expected.remove("iam.break_glass.ended.v1"); // PLT-012: Plt012BreakGlassStepUpApiTest
+        expected.remove("pharmacy.grn.posted.v1"); // PHL-027: Phl027PoReceiptApiTest
         expected.remove("plans.plan.published.v1"); // ADM-034: Adm037OwnerPlanApiTest
         assertThat(seen).isEqualTo(expected);
 
