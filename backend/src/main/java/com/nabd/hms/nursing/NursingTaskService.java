@@ -152,6 +152,7 @@ public class NursingTaskService {
 
     // ---- helpers ----
 
+    @Transactional // marker for TenancyRulesTest: every caller is already inside a transaction
     private NursingTaskRepository.Task load(UUID id) {
         return repo.find(id).orElseThrow(() -> ApiException.notFound("The nursing task was not found."));
     }
