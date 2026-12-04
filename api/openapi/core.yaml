@@ -42619,6 +42619,11 @@ components:
         patientRef:
           type: string
           format: uuid
+        familyPatientRefs:
+          type: array
+          items:
+            type: string
+            format: uuid
     MessageUsage:
       type: object
       properties:

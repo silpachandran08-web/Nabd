@@ -47,7 +47,7 @@ public class InboxService {
                               UUID authorStaffRef, String channel) {}
 
     /** patientRef: the thread's linked patient (null when not yet linked); Core's PHI read log needs it. */
-    public record MessagePage(List<MessageItem> items, String nextCursor, UUID patientRef) {}
+    public record MessagePage(List<MessageItem> items, String nextCursor, UUID patientRef, List<UUID> familyPatientRefs) {}
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
@@ -263,9 +263,13 @@ public class InboxService {
                 %s ORDER BY m.at DESC, m.id DESC LIMIT ?""".formatted(after);
         record Raw(MessageItem item, String at) {}
         UUID[] patient = new UUID[1];
+        List<UUID> family = new ArrayList<>();
         List<Raw> rows = tx.execute(s -> {
             bind(tenantId);
-            List<UUID> t = jdbc.query("SELECT patient_ref FROM inbox_threads WHERE id = ?", (rs, i) -> rs.getObject(1, UUID.class), threadId);
+            List<UUID> t = jdbc.query("SELECT patient_ref, family_patient_refs FROM inbox_threads WHERE id = ?", (rs, i) -> {
+                family.addAll(List.of(uuids(rs.getArray(2))));
+                return rs.getObject(1, UUID.class);
+            }, threadId);
             if (t.isEmpty()) {
                 throw new InboxException(HttpStatus.NOT_FOUND, "THREAD_NOT_FOUND");
             }
@@ -280,7 +284,7 @@ public class InboxService {
         });
         boolean more = rows.size() > lim;
         List<Raw> page = more ? rows.subList(0, lim) : rows;
-        return new MessagePage(page.stream().map(Raw::item).toList(), more ? encode(page.get(page.size() - 1).at(), page.get(page.size() - 1).item().id()) : null, patient[0]);
+        return new MessagePage(page.stream().map(Raw::item).toList(), more ? encode(page.get(page.size() - 1).at(), page.get(page.size() - 1).item().id()) : null, patient[0], family);
     }
 
     // ---- helpers ----
