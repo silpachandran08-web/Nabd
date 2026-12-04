@@ -2,7 +2,7 @@
 // PLT-025 owner.overview: every branch's visits, revenue, no-shows and median wait side by side, plus a combined total, for today, 7
 // or 30 days. The server reads the OPS-010 rollups only; it answers the owner alone, so the section is absent for everyone else.
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { reasonText } from "../../lib/api";
@@ -12,7 +12,6 @@ import styles from "./branches.module.css";
 
 export default function BranchSummary() {
   const t = useTranslations("billing.branches.summary");
-  const locale = useLocale();
   const [range, setRange] = useState<Range>("today");
   const q = useQuery({ queryKey: key("owner-branch-summary", { range }), queryFn: getter<Summary>(`/owner/branches/summary?range=${range}`) });
   const wait = (m: number | null) => (m == null ? t("noWait") : t("waitUnit", { min: m }));
@@ -40,12 +39,12 @@ export default function BranchSummary() {
               </div>
               {q.data.branches.map((b) => (
                 <div role="row" key={b.tenantId} className={styles.row} data-testid="summary-row">
-                  <span role="cell">{b.label}</span><span role="cell">{b.visits}</span><span role="cell">{formatMinor(b.revenueMinor, b.currency, locale)}</span>
+                  <span role="cell">{b.label}</span><span role="cell">{b.visits}</span><span role="cell">{formatMinor(b.revenueMinor, b.currency)}</span>
                   <span role="cell">{b.noShows}</span><span role="cell">{wait(b.medianWaitMin)}</span>
                 </div>
               ))}
               <div role="row" className={styles.row} data-testid="summary-total">
-                <strong role="cell">{t("total")}</strong><strong role="cell">{q.data.total.visits}</strong><strong role="cell">{formatMinor(q.data.total.revenueMinor, q.data.total.currency, locale)}</strong>
+                <strong role="cell">{t("total")}</strong><strong role="cell">{q.data.total.visits}</strong><strong role="cell">{formatMinor(q.data.total.revenueMinor, q.data.total.currency)}</strong>
                 <strong role="cell">{q.data.total.noShows}</strong><strong role="cell">{wait(q.data.total.medianWaitMin)}</strong>
               </div>
             </div>

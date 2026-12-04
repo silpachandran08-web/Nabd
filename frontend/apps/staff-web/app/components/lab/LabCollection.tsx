@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, errorText, intentKeys } from "../../lib/api";
 import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
-import { openPdf } from "../consult/LabTestsParts";
+import { openPdf } from "../../lib/openPdf";
 import {
   IDENTITY_METHODS, belowFasting, collectBody, hoursError, isConflict,
   type CollectedSample, type CollectionPlan, type IdentityMethod,

@@ -1,3 +1,4 @@
+import { formatMoney, formatNumber } from "@nabd/i18n";
 // PLT-022: the owner's branches model (GET/POST /v1/owner/branches, retry of a stopped job). Pure: unit-tested directly.
 export type Branch = { tenantId: string; name: string; branchCode: string | null; status: string; region: string; timezone: string };
 export type Step = { stepName: string; status: string };
@@ -38,10 +39,9 @@ export type Range = (typeof RANGES)[number];
 export type SummaryBranch = { tenantId: string; label: string; visits: number; revenueMinor: number; currency: string | null; noShows: number; medianWaitMin: number | null };
 export type Summary = { date: string; range: string; from: string; branches: SummaryBranch[]; total: Omit<SummaryBranch, "tenantId" | "label"> };
 
-/** Minor units (paise, halalas) to a currency string; no currency (mixed) shows the bare number. */
-export function formatMinor(minor: number, currency: string | null, locale: string): string {
-  const major = minor / 100;
-  return currency ? new Intl.NumberFormat(locale, { style: "currency", currency }).format(major) : new Intl.NumberFormat(locale).format(major);
+/** Minor units (paise, halalas) to a currency string in the user's locale (FEF-037 context); no currency (mixed) shows the bare number. */
+export function formatMinor(minor: number, currency: string | null): string {
+  return currency ? formatMoney(minor, currency, { minor: true }) : formatNumber(minor / 100);
 }
 
 export type BillingDraft = { taxMode: "group" | "own"; stateCode: string; gstin: string };
