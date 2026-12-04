@@ -47,6 +47,9 @@ function LabWorklistInner() {
   const t = useTranslations("shell.lab.collection");
   const canCollect = getPermissions().includes("lab:collect");
   const [filters, setFilters] = useState({ status: "", priority: "", source: "" });
+  // the clock the overdue and amber flags compare against; ticks each minute so they turn without a reload
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(id); }, []);
 
   const fetchWorklist = async () => {
     try {
@@ -77,10 +80,10 @@ function LabWorklistInner() {
   if (error) return <div className={styles.page}><p className={styles.error}>Error: {error}</p></div>;
   if (!worklist) return <div className={styles.page}><p>No data</p></div>;
 
-  const isOverdue = (dueAt: string) => new Date(dueAt) < new Date();
+  const isOverdue = (dueAt: string) => new Date(dueAt).getTime() < now;
   // amber: 80% or more of the time from ordering to the deadline has passed and it is not yet due
   const isAmber = (o: WorklistOrder) => {
-    const start = new Date(o.orderedAt).getTime(), due = new Date(o.dueAt).getTime(), now = Date.now();
+    const start = new Date(o.orderedAt).getTime(), due = new Date(o.dueAt).getTime();
     return due > start && now < due && (now - start) / (due - start) >= 0.8;
   };
 
