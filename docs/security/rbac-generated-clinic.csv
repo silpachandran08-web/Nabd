@@ -35,6 +35,7 @@ owner,GET /v1/billing/day-close,billing:view,allow
 owner,GET /v1/billing/day-close/history,billing:view,allow
 owner,GET /v1/billing/discount-approvals,billing:view,allow
 owner,GET /v1/billing/dues,billing:view,allow
+owner,GET /v1/billing/dues/settings,billing:view,allow
 owner,GET /v1/billing/einvoice/settings,billing:view,allow
 owner,GET /v1/billing/einvoices,billing:view,allow
 owner,GET /v1/billing/estimates,billing:view,allow
@@ -101,6 +102,7 @@ owner,GET /v1/departments/{id}/flow,queue:view,allow
 owner,GET /v1/departments/{id}/transfer-targets,queue:view,allow
 owner,GET /v1/departments/{id}/workflow,departments:view,allow
 owner,GET /v1/display-devices,setup:view,allow
+owner,GET /v1/doctors,queue:view,allow
 owner,GET /v1/doctors/{id}/availability,queue:view,allow
 owner,GET /v1/doctors/{id}/availability/sessions,queue:view,allow
 owner,GET /v1/doctors/{id}/delay,queue:view,allow
@@ -210,6 +212,7 @@ owner,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,allow
 owner,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,allow
 owner,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,allow
 owner,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+owner,GET /v1/pharmacy/refill-requests,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/registers/{type},pharmacy:register,allow
 owner,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,allow
 owner,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,allow
@@ -279,6 +282,7 @@ owner,GET /v1/reports/overview/flow,reports:view,allow
 owner,GET /v1/reports/packages,reports:view,allow
 owner,GET /v1/reports/packages,reports:view,allow
 owner,GET /v1/reports/retention,reports:view,allow
+owner,GET /v1/reports/revenue,reports:view,allow
 owner,GET /v1/reports/schedules,reports:view,allow
 owner,GET /v1/reports/sources,reports:view,allow
 owner,GET /v1/reports/staff-performance,reports:view,allow
@@ -328,6 +332,7 @@ owner,GET /v1/setup/subscription/invoices/{id},setup:view,allow
 owner,GET /v1/setup/trial,setup:view,allow
 owner,GET /v1/setup/whatsapp-templates,setup:view,allow
 owner,GET /v1/setup/white-glove,setup:view,allow
+owner,GET /v1/slot-types,queue:view,allow
 owner,GET /v1/specialty/dental/la-lots,specialty_dental:edit,allow
 owner,GET /v1/specialty/dental/lab-work,specialty_dental:view,allow
 owner,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,allow
@@ -420,6 +425,7 @@ owner,POST /v1/billing/estimates/{id}/send,billing:create,allow
 owner,POST /v1/billing/estimates/{id}/versions,billing:create,allow
 owner,POST /v1/billing/gateway-accounts,setup:edit,allow
 owner,POST /v1/billing/gateway-accounts/{id}/test-payment,setup:edit,allow
+owner,POST /v1/billing/invoices/{id}/document/send,billing:view,allow
 owner,POST /v1/billing/invoices/{id}/einvoice/retry,billing:edit,allow
 owner,POST /v1/billing/invoices/{id}/payment-intents,billing:edit,allow
 owner,POST /v1/billing/invoices/{id}/payments,billing:edit,allow
@@ -557,6 +563,9 @@ owner,POST /v1/pharmacy/purchase-orders/{id}/cancel,pharmacy:purchase,allow
 owner,POST /v1/pharmacy/purchase-orders/{id}/receipts,pharmacy:purchase,allow
 owner,POST /v1/pharmacy/purchase-orders/{id}/send,pharmacy:purchase,allow
 owner,POST /v1/pharmacy/receipts,pharmacy:edit,allow
+owner,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,allow
+owner,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,allow
+owner,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,allow
 owner,POST /v1/pharmacy/returns,billing:edit,allow
 owner,POST /v1/pharmacy/rx-lines/search,billing:create,allow
@@ -629,6 +638,7 @@ owner,POST /v1/setup/trial/convert/otp,setup:edit,allow
 owner,POST /v1/setup/whatsapp-templates,setup:edit,allow
 owner,POST /v1/setup/whatsapp-templates:lint,setup:edit,allow
 owner,POST /v1/setup/white-glove,setup:edit,allow
+owner,POST /v1/slot-types,setup:edit,allow
 owner,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,allow
 owner,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,allow
 owner,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,allow
@@ -648,6 +658,7 @@ owner,POST /v1/support-access/requests/{id}/decision,compliance:approve,allow
 owner,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 owner,POST /v1/waitlist,queue:create,allow
 owner,POST /v1/waitlist/{id}/accept,queue:edit,allow
+owner,PUT /v1/billing/dues/settings,billing:approve,allow
 owner,PUT /v1/billing/einvoice/settings,billing:approve,allow
 owner,PUT /v1/booking-page,setup:edit,allow
 owner,PUT /v1/booking-policy/draft,setup:edit,allow
@@ -655,8 +666,10 @@ owner,PUT /v1/clinic/settings/day-start,setup:edit,allow
 owner,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 owner,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
 owner,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
+owner,PUT /v1/doctors/{id}/directory-profile,setup:edit,allow
 owner,PUT /v1/doctors/{id}/queue-settings,setup:edit,allow
 owner,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,allow
+owner,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,allow
 owner,PUT /v1/facility/checkin-config,setup:edit,allow
 owner,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 owner,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
@@ -732,6 +745,7 @@ owner_doctor,GET /v1/billing/day-close,billing:view,allow
 owner_doctor,GET /v1/billing/day-close/history,billing:view,allow
 owner_doctor,GET /v1/billing/discount-approvals,billing:view,allow
 owner_doctor,GET /v1/billing/dues,billing:view,allow
+owner_doctor,GET /v1/billing/dues/settings,billing:view,allow
 owner_doctor,GET /v1/billing/einvoice/settings,billing:view,allow
 owner_doctor,GET /v1/billing/einvoices,billing:view,allow
 owner_doctor,GET /v1/billing/estimates,billing:view,allow
@@ -798,6 +812,7 @@ owner_doctor,GET /v1/departments/{id}/flow,queue:view,allow
 owner_doctor,GET /v1/departments/{id}/transfer-targets,queue:view,allow
 owner_doctor,GET /v1/departments/{id}/workflow,departments:view,allow
 owner_doctor,GET /v1/display-devices,setup:view,allow
+owner_doctor,GET /v1/doctors,queue:view,allow
 owner_doctor,GET /v1/doctors/{id}/availability,queue:view,allow
 owner_doctor,GET /v1/doctors/{id}/availability/sessions,queue:view,allow
 owner_doctor,GET /v1/doctors/{id}/delay,queue:view,allow
@@ -907,6 +922,7 @@ owner_doctor,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,allow
 owner_doctor,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,allow
 owner_doctor,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,allow
 owner_doctor,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+owner_doctor,GET /v1/pharmacy/refill-requests,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/registers/{type},pharmacy:register,allow
 owner_doctor,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,allow
 owner_doctor,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,allow
@@ -976,6 +992,7 @@ owner_doctor,GET /v1/reports/overview/flow,reports:view,allow
 owner_doctor,GET /v1/reports/packages,reports:view,allow
 owner_doctor,GET /v1/reports/packages,reports:view,allow
 owner_doctor,GET /v1/reports/retention,reports:view,allow
+owner_doctor,GET /v1/reports/revenue,reports:view,allow
 owner_doctor,GET /v1/reports/schedules,reports:view,allow
 owner_doctor,GET /v1/reports/sources,reports:view,allow
 owner_doctor,GET /v1/reports/staff-performance,reports:view,allow
@@ -1025,6 +1042,7 @@ owner_doctor,GET /v1/setup/subscription/invoices/{id},setup:view,allow
 owner_doctor,GET /v1/setup/trial,setup:view,allow
 owner_doctor,GET /v1/setup/whatsapp-templates,setup:view,allow
 owner_doctor,GET /v1/setup/white-glove,setup:view,allow
+owner_doctor,GET /v1/slot-types,queue:view,allow
 owner_doctor,GET /v1/specialty/dental/la-lots,specialty_dental:edit,allow
 owner_doctor,GET /v1/specialty/dental/lab-work,specialty_dental:view,allow
 owner_doctor,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,allow
@@ -1117,6 +1135,7 @@ owner_doctor,POST /v1/billing/estimates/{id}/send,billing:create,allow
 owner_doctor,POST /v1/billing/estimates/{id}/versions,billing:create,allow
 owner_doctor,POST /v1/billing/gateway-accounts,setup:edit,allow
 owner_doctor,POST /v1/billing/gateway-accounts/{id}/test-payment,setup:edit,allow
+owner_doctor,POST /v1/billing/invoices/{id}/document/send,billing:view,allow
 owner_doctor,POST /v1/billing/invoices/{id}/einvoice/retry,billing:edit,allow
 owner_doctor,POST /v1/billing/invoices/{id}/payment-intents,billing:edit,allow
 owner_doctor,POST /v1/billing/invoices/{id}/payments,billing:edit,allow
@@ -1254,6 +1273,9 @@ owner_doctor,POST /v1/pharmacy/purchase-orders/{id}/cancel,pharmacy:purchase,all
 owner_doctor,POST /v1/pharmacy/purchase-orders/{id}/receipts,pharmacy:purchase,allow
 owner_doctor,POST /v1/pharmacy/purchase-orders/{id}/send,pharmacy:purchase,allow
 owner_doctor,POST /v1/pharmacy/receipts,pharmacy:edit,allow
+owner_doctor,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,allow
+owner_doctor,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,allow
+owner_doctor,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,allow
 owner_doctor,POST /v1/pharmacy/returns,billing:edit,allow
 owner_doctor,POST /v1/pharmacy/rx-lines/search,billing:create,allow
@@ -1326,6 +1348,7 @@ owner_doctor,POST /v1/setup/trial/convert/otp,setup:edit,allow
 owner_doctor,POST /v1/setup/whatsapp-templates,setup:edit,allow
 owner_doctor,POST /v1/setup/whatsapp-templates:lint,setup:edit,allow
 owner_doctor,POST /v1/setup/white-glove,setup:edit,allow
+owner_doctor,POST /v1/slot-types,setup:edit,allow
 owner_doctor,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,allow
 owner_doctor,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,allow
 owner_doctor,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,allow
@@ -1345,6 +1368,7 @@ owner_doctor,POST /v1/support-access/requests/{id}/decision,compliance:approve,a
 owner_doctor,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,allow
 owner_doctor,POST /v1/waitlist,queue:create,allow
 owner_doctor,POST /v1/waitlist/{id}/accept,queue:edit,allow
+owner_doctor,PUT /v1/billing/dues/settings,billing:approve,allow
 owner_doctor,PUT /v1/billing/einvoice/settings,billing:approve,allow
 owner_doctor,PUT /v1/booking-page,setup:edit,allow
 owner_doctor,PUT /v1/booking-policy/draft,setup:edit,allow
@@ -1352,8 +1376,10 @@ owner_doctor,PUT /v1/clinic/settings/day-start,setup:edit,allow
 owner_doctor,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 owner_doctor,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
 owner_doctor,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
+owner_doctor,PUT /v1/doctors/{id}/directory-profile,setup:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/queue-settings,setup:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,allow
+owner_doctor,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,allow
 owner_doctor,PUT /v1/facility/checkin-config,setup:edit,allow
 owner_doctor,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 owner_doctor,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
@@ -1429,6 +1455,7 @@ doctor,GET /v1/billing/day-close,billing:view,allow
 doctor,GET /v1/billing/day-close/history,billing:view,allow
 doctor,GET /v1/billing/discount-approvals,billing:view,allow
 doctor,GET /v1/billing/dues,billing:view,allow
+doctor,GET /v1/billing/dues/settings,billing:view,allow
 doctor,GET /v1/billing/einvoice/settings,billing:view,allow
 doctor,GET /v1/billing/einvoices,billing:view,allow
 doctor,GET /v1/billing/estimates,billing:view,allow
@@ -1495,6 +1522,7 @@ doctor,GET /v1/departments/{id}/flow,queue:view,allow
 doctor,GET /v1/departments/{id}/transfer-targets,queue:view,allow
 doctor,GET /v1/departments/{id}/workflow,departments:view,allow
 doctor,GET /v1/display-devices,setup:view,deny-403
+doctor,GET /v1/doctors,queue:view,allow
 doctor,GET /v1/doctors/{id}/availability,queue:view,allow
 doctor,GET /v1/doctors/{id}/availability/sessions,queue:view,allow
 doctor,GET /v1/doctors/{id}/delay,queue:view,allow
@@ -1604,6 +1632,7 @@ doctor,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 doctor,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 doctor,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
 doctor,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+doctor,GET /v1/pharmacy/refill-requests,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
 doctor,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
 doctor,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,deny-403
@@ -1673,6 +1702,7 @@ doctor,GET /v1/reports/overview/flow,reports:view,allow
 doctor,GET /v1/reports/packages,reports:view,allow
 doctor,GET /v1/reports/packages,reports:view,allow
 doctor,GET /v1/reports/retention,reports:view,allow
+doctor,GET /v1/reports/revenue,reports:view,allow
 doctor,GET /v1/reports/schedules,reports:view,allow
 doctor,GET /v1/reports/sources,reports:view,allow
 doctor,GET /v1/reports/staff-performance,reports:view,allow
@@ -1722,6 +1752,7 @@ doctor,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
 doctor,GET /v1/setup/trial,setup:view,deny-403
 doctor,GET /v1/setup/whatsapp-templates,setup:view,deny-403
 doctor,GET /v1/setup/white-glove,setup:view,deny-403
+doctor,GET /v1/slot-types,queue:view,allow
 doctor,GET /v1/specialty/dental/la-lots,specialty_dental:edit,allow
 doctor,GET /v1/specialty/dental/lab-work,specialty_dental:view,allow
 doctor,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,allow
@@ -1814,6 +1845,7 @@ doctor,POST /v1/billing/estimates/{id}/send,billing:create,deny-403
 doctor,POST /v1/billing/estimates/{id}/versions,billing:create,deny-403
 doctor,POST /v1/billing/gateway-accounts,setup:edit,deny-403
 doctor,POST /v1/billing/gateway-accounts/{id}/test-payment,setup:edit,deny-403
+doctor,POST /v1/billing/invoices/{id}/document/send,billing:view,allow
 doctor,POST /v1/billing/invoices/{id}/einvoice/retry,billing:edit,deny-403
 doctor,POST /v1/billing/invoices/{id}/payment-intents,billing:edit,deny-403
 doctor,POST /v1/billing/invoices/{id}/payments,billing:edit,deny-403
@@ -1951,6 +1983,9 @@ doctor,POST /v1/pharmacy/purchase-orders/{id}/cancel,pharmacy:purchase,deny-403
 doctor,POST /v1/pharmacy/purchase-orders/{id}/receipts,pharmacy:purchase,deny-403
 doctor,POST /v1/pharmacy/purchase-orders/{id}/send,pharmacy:purchase,deny-403
 doctor,POST /v1/pharmacy/receipts,pharmacy:edit,deny-403
+doctor,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,deny-403
+doctor,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,deny-403
+doctor,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
 doctor,POST /v1/pharmacy/returns,billing:edit,deny-403
 doctor,POST /v1/pharmacy/rx-lines/search,billing:create,deny-403
@@ -2023,6 +2058,7 @@ doctor,POST /v1/setup/trial/convert/otp,setup:edit,deny-403
 doctor,POST /v1/setup/whatsapp-templates,setup:edit,deny-403
 doctor,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-403
 doctor,POST /v1/setup/white-glove,setup:edit,deny-403
+doctor,POST /v1/slot-types,setup:edit,deny-403
 doctor,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,allow
 doctor,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,allow
 doctor,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,allow
@@ -2042,6 +2078,7 @@ doctor,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-40
 doctor,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 doctor,POST /v1/waitlist,queue:create,deny-403
 doctor,POST /v1/waitlist/{id}/accept,queue:edit,allow
+doctor,PUT /v1/billing/dues/settings,billing:approve,deny-403
 doctor,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
 doctor,PUT /v1/booking-page,setup:edit,deny-403
 doctor,PUT /v1/booking-policy/draft,setup:edit,deny-403
@@ -2049,8 +2086,10 @@ doctor,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 doctor,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 doctor,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
 doctor,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
+doctor,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 doctor,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 doctor,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
+doctor,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-403
 doctor,PUT /v1/facility/checkin-config,setup:edit,deny-403
 doctor,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-403
 doctor,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-403
@@ -2126,6 +2165,7 @@ nurse,GET /v1/billing/day-close,billing:view,deny-403
 nurse,GET /v1/billing/day-close/history,billing:view,deny-403
 nurse,GET /v1/billing/discount-approvals,billing:view,deny-403
 nurse,GET /v1/billing/dues,billing:view,deny-403
+nurse,GET /v1/billing/dues/settings,billing:view,deny-403
 nurse,GET /v1/billing/einvoice/settings,billing:view,deny-403
 nurse,GET /v1/billing/einvoices,billing:view,deny-403
 nurse,GET /v1/billing/estimates,billing:view,deny-403
@@ -2192,6 +2232,7 @@ nurse,GET /v1/departments/{id}/flow,queue:view,allow
 nurse,GET /v1/departments/{id}/transfer-targets,queue:view,allow
 nurse,GET /v1/departments/{id}/workflow,departments:view,allow
 nurse,GET /v1/display-devices,setup:view,deny-403
+nurse,GET /v1/doctors,queue:view,allow
 nurse,GET /v1/doctors/{id}/availability,queue:view,allow
 nurse,GET /v1/doctors/{id}/availability/sessions,queue:view,allow
 nurse,GET /v1/doctors/{id}/delay,queue:view,allow
@@ -2301,6 +2342,7 @@ nurse,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 nurse,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 nurse,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
 nurse,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+nurse,GET /v1/pharmacy/refill-requests,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
 nurse,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
 nurse,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,deny-403
@@ -2370,6 +2412,7 @@ nurse,GET /v1/reports/overview/flow,reports:view,deny-403
 nurse,GET /v1/reports/packages,reports:view,deny-403
 nurse,GET /v1/reports/packages,reports:view,deny-403
 nurse,GET /v1/reports/retention,reports:view,deny-403
+nurse,GET /v1/reports/revenue,reports:view,deny-403
 nurse,GET /v1/reports/schedules,reports:view,deny-403
 nurse,GET /v1/reports/sources,reports:view,deny-403
 nurse,GET /v1/reports/staff-performance,reports:view,deny-403
@@ -2419,6 +2462,7 @@ nurse,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
 nurse,GET /v1/setup/trial,setup:view,deny-403
 nurse,GET /v1/setup/whatsapp-templates,setup:view,deny-403
 nurse,GET /v1/setup/white-glove,setup:view,deny-403
+nurse,GET /v1/slot-types,queue:view,allow
 nurse,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-403
 nurse,GET /v1/specialty/dental/lab-work,specialty_dental:view,allow
 nurse,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,allow
@@ -2511,6 +2555,7 @@ nurse,POST /v1/billing/estimates/{id}/send,billing:create,deny-403
 nurse,POST /v1/billing/estimates/{id}/versions,billing:create,deny-403
 nurse,POST /v1/billing/gateway-accounts,setup:edit,deny-403
 nurse,POST /v1/billing/gateway-accounts/{id}/test-payment,setup:edit,deny-403
+nurse,POST /v1/billing/invoices/{id}/document/send,billing:view,deny-403
 nurse,POST /v1/billing/invoices/{id}/einvoice/retry,billing:edit,deny-403
 nurse,POST /v1/billing/invoices/{id}/payment-intents,billing:edit,deny-403
 nurse,POST /v1/billing/invoices/{id}/payments,billing:edit,deny-403
@@ -2648,6 +2693,9 @@ nurse,POST /v1/pharmacy/purchase-orders/{id}/cancel,pharmacy:purchase,deny-403
 nurse,POST /v1/pharmacy/purchase-orders/{id}/receipts,pharmacy:purchase,deny-403
 nurse,POST /v1/pharmacy/purchase-orders/{id}/send,pharmacy:purchase,deny-403
 nurse,POST /v1/pharmacy/receipts,pharmacy:edit,deny-403
+nurse,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,deny-403
+nurse,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,deny-403
+nurse,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
 nurse,POST /v1/pharmacy/returns,billing:edit,deny-403
 nurse,POST /v1/pharmacy/rx-lines/search,billing:create,deny-403
@@ -2720,6 +2768,7 @@ nurse,POST /v1/setup/trial/convert/otp,setup:edit,deny-403
 nurse,POST /v1/setup/whatsapp-templates,setup:edit,deny-403
 nurse,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-403
 nurse,POST /v1/setup/white-glove,setup:edit,deny-403
+nurse,POST /v1/slot-types,setup:edit,deny-403
 nurse,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-403
 nurse,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-403
 nurse,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-403
@@ -2739,6 +2788,7 @@ nurse,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-403
 nurse,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 nurse,POST /v1/waitlist,queue:create,deny-403
 nurse,POST /v1/waitlist/{id}/accept,queue:edit,allow
+nurse,PUT /v1/billing/dues/settings,billing:approve,deny-403
 nurse,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
 nurse,PUT /v1/booking-page,setup:edit,deny-403
 nurse,PUT /v1/booking-policy/draft,setup:edit,deny-403
@@ -2746,8 +2796,10 @@ nurse,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 nurse,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 nurse,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
 nurse,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
+nurse,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 nurse,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 nurse,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
+nurse,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-403
 nurse,PUT /v1/facility/checkin-config,setup:edit,deny-403
 nurse,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-403
 nurse,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-403
@@ -2823,6 +2875,7 @@ receptionist,GET /v1/billing/day-close,billing:view,allow
 receptionist,GET /v1/billing/day-close/history,billing:view,allow
 receptionist,GET /v1/billing/discount-approvals,billing:view,allow
 receptionist,GET /v1/billing/dues,billing:view,allow
+receptionist,GET /v1/billing/dues/settings,billing:view,allow
 receptionist,GET /v1/billing/einvoice/settings,billing:view,allow
 receptionist,GET /v1/billing/einvoices,billing:view,allow
 receptionist,GET /v1/billing/estimates,billing:view,allow
@@ -2889,6 +2942,7 @@ receptionist,GET /v1/departments/{id}/flow,queue:view,allow
 receptionist,GET /v1/departments/{id}/transfer-targets,queue:view,allow
 receptionist,GET /v1/departments/{id}/workflow,departments:view,allow
 receptionist,GET /v1/display-devices,setup:view,deny-403
+receptionist,GET /v1/doctors,queue:view,allow
 receptionist,GET /v1/doctors/{id}/availability,queue:view,allow
 receptionist,GET /v1/doctors/{id}/availability/sessions,queue:view,allow
 receptionist,GET /v1/doctors/{id}/delay,queue:view,allow
@@ -2998,6 +3052,7 @@ receptionist,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 receptionist,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 receptionist,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
 receptionist,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+receptionist,GET /v1/pharmacy/refill-requests,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
 receptionist,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
 receptionist,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,deny-403
@@ -3067,6 +3122,7 @@ receptionist,GET /v1/reports/overview/flow,reports:view,deny-403
 receptionist,GET /v1/reports/packages,reports:view,deny-403
 receptionist,GET /v1/reports/packages,reports:view,deny-403
 receptionist,GET /v1/reports/retention,reports:view,deny-403
+receptionist,GET /v1/reports/revenue,reports:view,deny-403
 receptionist,GET /v1/reports/schedules,reports:view,deny-403
 receptionist,GET /v1/reports/sources,reports:view,deny-403
 receptionist,GET /v1/reports/staff-performance,reports:view,deny-403
@@ -3116,6 +3172,7 @@ receptionist,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
 receptionist,GET /v1/setup/trial,setup:view,deny-403
 receptionist,GET /v1/setup/whatsapp-templates,setup:view,deny-403
 receptionist,GET /v1/setup/white-glove,setup:view,deny-403
+receptionist,GET /v1/slot-types,queue:view,allow
 receptionist,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-403
 receptionist,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-403
 receptionist,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-403
@@ -3208,6 +3265,7 @@ receptionist,POST /v1/billing/estimates/{id}/send,billing:create,allow
 receptionist,POST /v1/billing/estimates/{id}/versions,billing:create,allow
 receptionist,POST /v1/billing/gateway-accounts,setup:edit,deny-403
 receptionist,POST /v1/billing/gateway-accounts/{id}/test-payment,setup:edit,deny-403
+receptionist,POST /v1/billing/invoices/{id}/document/send,billing:view,allow
 receptionist,POST /v1/billing/invoices/{id}/einvoice/retry,billing:edit,allow
 receptionist,POST /v1/billing/invoices/{id}/payment-intents,billing:edit,allow
 receptionist,POST /v1/billing/invoices/{id}/payments,billing:edit,allow
@@ -3345,6 +3403,9 @@ receptionist,POST /v1/pharmacy/purchase-orders/{id}/cancel,pharmacy:purchase,den
 receptionist,POST /v1/pharmacy/purchase-orders/{id}/receipts,pharmacy:purchase,deny-403
 receptionist,POST /v1/pharmacy/purchase-orders/{id}/send,pharmacy:purchase,deny-403
 receptionist,POST /v1/pharmacy/receipts,pharmacy:edit,deny-403
+receptionist,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,deny-403
+receptionist,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,deny-403
+receptionist,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
 receptionist,POST /v1/pharmacy/returns,billing:edit,allow
 receptionist,POST /v1/pharmacy/rx-lines/search,billing:create,allow
@@ -3417,6 +3478,7 @@ receptionist,POST /v1/setup/trial/convert/otp,setup:edit,deny-403
 receptionist,POST /v1/setup/whatsapp-templates,setup:edit,deny-403
 receptionist,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-403
 receptionist,POST /v1/setup/white-glove,setup:edit,deny-403
+receptionist,POST /v1/slot-types,setup:edit,deny-403
 receptionist,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-403
 receptionist,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-403
 receptionist,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-403
@@ -3436,6 +3498,7 @@ receptionist,POST /v1/support-access/requests/{id}/decision,compliance:approve,d
 receptionist,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 receptionist,POST /v1/waitlist,queue:create,allow
 receptionist,POST /v1/waitlist/{id}/accept,queue:edit,allow
+receptionist,PUT /v1/billing/dues/settings,billing:approve,allow
 receptionist,PUT /v1/billing/einvoice/settings,billing:approve,allow
 receptionist,PUT /v1/booking-page,setup:edit,deny-403
 receptionist,PUT /v1/booking-policy/draft,setup:edit,deny-403
@@ -3443,8 +3506,10 @@ receptionist,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 receptionist,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 receptionist,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
 receptionist,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
+receptionist,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
+receptionist,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-403
 receptionist,PUT /v1/facility/checkin-config,setup:edit,deny-403
 receptionist,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 receptionist,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
@@ -3520,6 +3585,7 @@ frontdesk_vitals,GET /v1/billing/day-close,billing:view,allow
 frontdesk_vitals,GET /v1/billing/day-close/history,billing:view,allow
 frontdesk_vitals,GET /v1/billing/discount-approvals,billing:view,allow
 frontdesk_vitals,GET /v1/billing/dues,billing:view,allow
+frontdesk_vitals,GET /v1/billing/dues/settings,billing:view,allow
 frontdesk_vitals,GET /v1/billing/einvoice/settings,billing:view,allow
 frontdesk_vitals,GET /v1/billing/einvoices,billing:view,allow
 frontdesk_vitals,GET /v1/billing/estimates,billing:view,allow
@@ -3586,6 +3652,7 @@ frontdesk_vitals,GET /v1/departments/{id}/flow,queue:view,allow
 frontdesk_vitals,GET /v1/departments/{id}/transfer-targets,queue:view,allow
 frontdesk_vitals,GET /v1/departments/{id}/workflow,departments:view,allow
 frontdesk_vitals,GET /v1/display-devices,setup:view,deny-403
+frontdesk_vitals,GET /v1/doctors,queue:view,allow
 frontdesk_vitals,GET /v1/doctors/{id}/availability,queue:view,allow
 frontdesk_vitals,GET /v1/doctors/{id}/availability/sessions,queue:view,allow
 frontdesk_vitals,GET /v1/doctors/{id}/delay,queue:view,allow
@@ -3695,6 +3762,7 @@ frontdesk_vitals,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 frontdesk_vitals,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 frontdesk_vitals,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
 frontdesk_vitals,GET /v1/pharmacy/quarantine,pharmacy:view,allow
+frontdesk_vitals,GET /v1/pharmacy/refill-requests,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
 frontdesk_vitals,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
 frontdesk_vitals,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,deny-403
@@ -3764,6 +3832,7 @@ frontdesk_vitals,GET /v1/reports/overview/flow,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/packages,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/packages,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/retention,reports:view,deny-403
+frontdesk_vitals,GET /v1/reports/revenue,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/schedules,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/sources,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/staff-performance,reports:view,deny-403
@@ -3813,6 +3882,7 @@ frontdesk_vitals,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/trial,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/whatsapp-templates,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/white-glove,setup:view,deny-403
+frontdesk_vitals,GET /v1/slot-types,queue:view,allow
 frontdesk_vitals,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-403
 frontdesk_vitals,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-403
 frontdesk_vitals,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-403
@@ -3905,6 +3975,7 @@ frontdesk_vitals,POST /v1/billing/estimates/{id}/send,billing:create,allow
 frontdesk_vitals,POST /v1/billing/estimates/{id}/versions,billing:create,allow
 frontdesk_vitals,POST /v1/billing/gateway-accounts,setup:edit,deny-403
 frontdesk_vitals,POST /v1/billing/gateway-accounts/{id}/test-payment,setup:edit,deny-403
+frontdesk_vitals,POST /v1/billing/invoices/{id}/document/send,billing:view,allow
 frontdesk_vitals,POST /v1/billing/invoices/{id}/einvoice/retry,billing:edit,allow
 frontdesk_vitals,POST /v1/billing/invoices/{id}/payment-intents,billing:edit,allow
 frontdesk_vitals,POST /v1/billing/invoices/{id}/payments,billing:edit,allow
@@ -4042,6 +4113,9 @@ frontdesk_vitals,POST /v1/pharmacy/purchase-orders/{id}/cancel,pharmacy:purchase
 frontdesk_vitals,POST /v1/pharmacy/purchase-orders/{id}/receipts,pharmacy:purchase,deny-403
 frontdesk_vitals,POST /v1/pharmacy/purchase-orders/{id}/send,pharmacy:purchase,deny-403
 frontdesk_vitals,POST /v1/pharmacy/receipts,pharmacy:edit,deny-403
+frontdesk_vitals,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,deny-403
+frontdesk_vitals,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,deny-403
+frontdesk_vitals,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
 frontdesk_vitals,POST /v1/pharmacy/returns,billing:edit,allow
 frontdesk_vitals,POST /v1/pharmacy/rx-lines/search,billing:create,allow
@@ -4114,6 +4188,7 @@ frontdesk_vitals,POST /v1/setup/trial/convert/otp,setup:edit,deny-403
 frontdesk_vitals,POST /v1/setup/whatsapp-templates,setup:edit,deny-403
 frontdesk_vitals,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-403
 frontdesk_vitals,POST /v1/setup/white-glove,setup:edit,deny-403
+frontdesk_vitals,POST /v1/slot-types,setup:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-403
@@ -4133,6 +4208,7 @@ frontdesk_vitals,POST /v1/support-access/requests/{id}/decision,compliance:appro
 frontdesk_vitals,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 frontdesk_vitals,POST /v1/waitlist,queue:create,allow
 frontdesk_vitals,POST /v1/waitlist/{id}/accept,queue:edit,allow
+frontdesk_vitals,PUT /v1/billing/dues/settings,billing:approve,allow
 frontdesk_vitals,PUT /v1/billing/einvoice/settings,billing:approve,allow
 frontdesk_vitals,PUT /v1/booking-page,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/booking-policy/draft,setup:edit,deny-403
@@ -4140,8 +4216,10 @@ frontdesk_vitals,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
+frontdesk_vitals,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
+frontdesk_vitals,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/facility/checkin-config,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 frontdesk_vitals,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
@@ -4217,6 +4295,7 @@ lab_technician,GET /v1/billing/day-close,billing:view,deny-403
 lab_technician,GET /v1/billing/day-close/history,billing:view,deny-403
 lab_technician,GET /v1/billing/discount-approvals,billing:view,deny-403
 lab_technician,GET /v1/billing/dues,billing:view,deny-403
+lab_technician,GET /v1/billing/dues/settings,billing:view,deny-403
 lab_technician,GET /v1/billing/einvoice/settings,billing:view,deny-403
 lab_technician,GET /v1/billing/einvoices,billing:view,deny-403
 lab_technician,GET /v1/billing/estimates,billing:view,deny-403
@@ -4283,6 +4362,7 @@ lab_technician,GET /v1/departments/{id}/flow,queue:view,deny-403
 lab_technician,GET /v1/departments/{id}/transfer-targets,queue:view,deny-403
 lab_technician,GET /v1/departments/{id}/workflow,departments:view,allow
 lab_technician,GET /v1/display-devices,setup:view,deny-403
+lab_technician,GET /v1/doctors,queue:view,deny-403
 lab_technician,GET /v1/doctors/{id}/availability,queue:view,deny-403
 lab_technician,GET /v1/doctors/{id}/availability/sessions,queue:view,deny-403
 lab_technician,GET /v1/doctors/{id}/delay,queue:view,deny-403
@@ -4392,6 +4472,7 @@ lab_technician,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 lab_technician,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 lab_technician,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
 lab_technician,GET /v1/pharmacy/quarantine,pharmacy:view,deny-403
+lab_technician,GET /v1/pharmacy/refill-requests,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
 lab_technician,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
 lab_technician,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,deny-403
@@ -4461,6 +4542,7 @@ lab_technician,GET /v1/reports/overview/flow,reports:view,deny-403
 lab_technician,GET /v1/reports/packages,reports:view,deny-403
 lab_technician,GET /v1/reports/packages,reports:view,deny-403
 lab_technician,GET /v1/reports/retention,reports:view,deny-403
+lab_technician,GET /v1/reports/revenue,reports:view,deny-403
 lab_technician,GET /v1/reports/schedules,reports:view,deny-403
 lab_technician,GET /v1/reports/sources,reports:view,deny-403
 lab_technician,GET /v1/reports/staff-performance,reports:view,deny-403
@@ -4510,6 +4592,7 @@ lab_technician,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
 lab_technician,GET /v1/setup/trial,setup:view,deny-403
 lab_technician,GET /v1/setup/whatsapp-templates,setup:view,deny-403
 lab_technician,GET /v1/setup/white-glove,setup:view,deny-403
+lab_technician,GET /v1/slot-types,queue:view,deny-403
 lab_technician,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-403
 lab_technician,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-403
 lab_technician,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-403
@@ -4602,6 +4685,7 @@ lab_technician,POST /v1/billing/estimates/{id}/send,billing:create,deny-403
 lab_technician,POST /v1/billing/estimates/{id}/versions,billing:create,deny-403
 lab_technician,POST /v1/billing/gateway-accounts,setup:edit,deny-403
 lab_technician,POST /v1/billing/gateway-accounts/{id}/test-payment,setup:edit,deny-403
+lab_technician,POST /v1/billing/invoices/{id}/document/send,billing:view,deny-403
 lab_technician,POST /v1/billing/invoices/{id}/einvoice/retry,billing:edit,deny-403
 lab_technician,POST /v1/billing/invoices/{id}/payment-intents,billing:edit,deny-403
 lab_technician,POST /v1/billing/invoices/{id}/payments,billing:edit,deny-403
@@ -4739,6 +4823,9 @@ lab_technician,POST /v1/pharmacy/purchase-orders/{id}/cancel,pharmacy:purchase,d
 lab_technician,POST /v1/pharmacy/purchase-orders/{id}/receipts,pharmacy:purchase,deny-403
 lab_technician,POST /v1/pharmacy/purchase-orders/{id}/send,pharmacy:purchase,deny-403
 lab_technician,POST /v1/pharmacy/receipts,pharmacy:edit,deny-403
+lab_technician,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,deny-403
+lab_technician,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,deny-403
+lab_technician,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
 lab_technician,POST /v1/pharmacy/returns,billing:edit,deny-403
 lab_technician,POST /v1/pharmacy/rx-lines/search,billing:create,deny-403
@@ -4811,6 +4898,7 @@ lab_technician,POST /v1/setup/trial/convert/otp,setup:edit,deny-403
 lab_technician,POST /v1/setup/whatsapp-templates,setup:edit,deny-403
 lab_technician,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-403
 lab_technician,POST /v1/setup/white-glove,setup:edit,deny-403
+lab_technician,POST /v1/slot-types,setup:edit,deny-403
 lab_technician,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-403
 lab_technician,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-403
 lab_technician,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-403
@@ -4830,6 +4918,7 @@ lab_technician,POST /v1/support-access/requests/{id}/decision,compliance:approve
 lab_technician,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 lab_technician,POST /v1/waitlist,queue:create,deny-403
 lab_technician,POST /v1/waitlist/{id}/accept,queue:edit,deny-403
+lab_technician,PUT /v1/billing/dues/settings,billing:approve,deny-403
 lab_technician,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
 lab_technician,PUT /v1/booking-page,setup:edit,deny-403
 lab_technician,PUT /v1/booking-policy/draft,setup:edit,deny-403
@@ -4837,8 +4926,10 @@ lab_technician,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 lab_technician,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 lab_technician,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
 lab_technician,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
+lab_technician,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
+lab_technician,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-403
 lab_technician,PUT /v1/facility/checkin-config,setup:edit,deny-403
 lab_technician,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-403
 lab_technician,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-403
