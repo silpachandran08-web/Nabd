@@ -31,7 +31,7 @@ class SuspendedTenantWriteBlock implements WebMvcConfigurer, HandlerInterceptor 
     private static final Set<String> SAFE = Set.of("GET", "HEAD", "OPTIONS");
     static final Pattern ALLOWED = Pattern.compile(".*/v1/(auth/.*|setup/export-jobs|support/tickets(/redaction-preview)?|files/[^/]+/download-url|pharmacy/rx-lines/search)");
 
-    private static final Pattern EDGE_BOOKING = Pattern.compile("/internal/v1/tenants/([0-9a-fA-F-]{36})/booking-(requests|offers/.*)");
+    private static final Pattern EDGE_BOOKING = Pattern.compile("/internal/v1/tenants/([0-9a-fA-F-]{36})/(booking-requests|booking-offers/.*|appointments)");
 
     private final org.springframework.beans.factory.ObjectProvider<TenantLifecycleService> lifecycle; // lazy: an MVC configurer must not pull the notification beans in early
 
@@ -41,7 +41,7 @@ class SuspendedTenantWriteBlock implements WebMvcConfigurer, HandlerInterceptor 
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(this).addPathPatterns("/v1/**", "/internal/v1/tenants/*/booking-requests", "/internal/v1/tenants/*/booking-offers/**");
+        registry.addInterceptor(this).addPathPatterns("/v1/**", "/internal/v1/tenants/*/booking-requests", "/internal/v1/tenants/*/booking-offers/**", "/internal/v1/tenants/*/appointments");
     }
 
     @Override

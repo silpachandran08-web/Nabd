@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /** ACC-015: queue_entry_events. Always called inside the transaction of the change it records, so a rollback leaves no row. */
@@ -45,7 +46,9 @@ class QueueEventRepository {
 
     /** ACC-002: who made the latest transition of this entry (null for the patient's own or a system move). */
     UUID lastTransitionActor(UUID tenantId, UUID entryId) {
-        return jdbc.query("SELECT actor_id FROM queue_entry_events WHERE tenant_id = ? AND queue_entry_id = ? AND kind = 'transition' " +
-                "ORDER BY id DESC LIMIT 1", (rs, i) -> rs.getObject(1, UUID.class), tenantId, entryId).stream().findFirst().orElse(null);
+        // a list, not a stream: actor_id is null for a patient or system move and findFirst() throws on a null element
+        List<UUID> rows = jdbc.query("SELECT actor_id FROM queue_entry_events WHERE tenant_id = ? AND queue_entry_id = ? AND kind = 'transition' " +
+                "ORDER BY id DESC LIMIT 1", (rs, i) -> rs.getObject(1, UUID.class), tenantId, entryId);
+        return rows.isEmpty() ? null : rows.get(0);
     }
 }
