@@ -8396,6 +8396,7 @@ components:
         lotNumber: { type: [string, "null"], maxLength: 100 }
         expiryDate: { type: [string, "null"], format: date }
         notes: { type: [string, "null"], maxLength: 1000 }
+        scheduleDoseCode: { type: [string, "null"], pattern: "^[A-Za-z0-9_.-]{1,40}$", description: "CLN-052 optional - the schedule dose this record gives; marks it given. 409 DOSE_ALREADY_GIVEN if already given, 400 for an unknown dose." }
     ClinicalInboxItem:
       type: object
       properties:

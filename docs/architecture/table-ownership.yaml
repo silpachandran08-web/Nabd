@@ -109,8 +109,8 @@ modules:
     reads: []
   specialty:
     # CLN-042: the Nabd-defined profile registry and each staff member's primary/secondary profile
-    owns: [procedure_catalogue, procedure_sessions, specialty_field_sets, specialty_observations, specialty_patient_attribute_events, specialty_patient_attributes, specialty_profiles, staff_specialty_profiles]
-    reads: [clinical_notes, clinical_photos, patients, queue_entries]  # CLN-044: observations belong to a visit (queue entry) and are locked once its note is signed; CLN-048: a session's photo must be the patient's own
+    owns: [child_vaccine_doses, procedure_catalogue, procedure_sessions, specialty_field_sets, specialty_observations, specialty_patient_attribute_events, specialty_patient_attributes, specialty_profiles, staff_specialty_profiles, vaccine_schedule_definitions, vaccine_schedule_versions]
+    reads: [appointments, clinical_notes, clinical_photos, patients, queue_entries]  # CLN-044: observations belong to a visit (queue entry) and are locked once its note is signed; CLN-048: a session's photo must be the patient's own; CLN-052: the child's dob builds the vaccine calendar and a booked visit within 3 days of a due dose makes the guardian's reminder one message (appointment status and start only)
   shared:
     # PLT-036: the PHI read log is written only by shared.phiread (recorder, seal job, volume alerts); it was listed under common
     owns: [audit_exports, file_blocked_alerts, file_objects, idempotency_keys, phi_read_batches, phi_read_log, phi_read_volume_alerts, projector_applied_events, shedlock]

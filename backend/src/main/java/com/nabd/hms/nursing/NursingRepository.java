@@ -114,12 +114,12 @@ class NursingRepository {
     }
 
     UUID insertVaccineRecord(UUID tenantId, UUID patientId, UUID queueEntryId, UUID recordedBy, String vaccineName,
-                              String dose, String route, String site, String lotNumber, LocalDate expiryDate, String notes) {
+                              String dose, String route, String site, String lotNumber, LocalDate expiryDate, String notes, String scheduleDoseCode) {
         return jdbc.queryForObject(
                 "INSERT INTO vaccine_records (tenant_id, patient_id, queue_entry_id, recorded_by, vaccine_name, dose, " +
-                        "route, site, lot_number, expiry_date, notes) VALUES (?,?,?,?,?,?,?,?,?,?,?) RETURNING id",
+                        "route, site, lot_number, expiry_date, notes, schedule_dose_code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id",
                 UUID.class, tenantId, patientId, queueEntryId, recordedBy, vaccineName, dose, route, site, lotNumber,
-                expiryDate == null ? null : java.sql.Date.valueOf(expiryDate), notes);
+                expiryDate == null ? null : java.sql.Date.valueOf(expiryDate), notes, scheduleDoseCode);
     }
 
     private static final String VACCINE_COLS = "id, patient_id, queue_entry_id, recorded_by, vaccine_name, dose, route, site, " +

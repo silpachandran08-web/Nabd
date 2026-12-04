@@ -3460,6 +3460,35 @@ schemas:
       schema_version: operational
       actor_id: operational
       occurred_at: operational
+    child_vaccine_doses:
+      tenant_id: operational
+      patient_id: pii
+      dose_code: operational
+      schedule_version: operational
+      due_on: phi  # a child's immunisation due date
+      status: phi
+      vaccine_record_id: operational
+      given_on: phi
+      skip_reason: phi  # free text from the doctor
+      skipped_by: operational
+      reminded_at: operational
+      created_at: operational
+      updated_at: operational
+    vaccine_schedule_definitions:
+      market: operational
+      version: operational
+      dose_code: operational
+      vaccine_name: operational
+      programme: operational
+      min_age_days: operational
+      max_age_days: operational
+      min_interval_days: operational
+      after_dose_code: operational
+      optional: operational
+    vaccine_schedule_versions:
+      market: operational
+      version: operational
+      activated_at: operational
     specialty_profiles:
       code: operational
       name: operational
@@ -3538,6 +3567,7 @@ schemas:
       lot_number: phi
       expiry_date: operational  # uncertain: vial expiry, not patient data
       notes: phi
+      schedule_dose_code: operational  # CLN-052: a schedule code (e.g. a dose id), not free text
       administered_at: operational
       created_at: operational
     visit_pending_charges:
