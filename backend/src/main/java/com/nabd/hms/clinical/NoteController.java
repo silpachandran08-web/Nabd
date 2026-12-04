@@ -45,6 +45,7 @@ public class NoteController {
         return FieldGrantMasker.note(scope, service.get(scope.tenantId(), queueEntryId));
     }
 
+    @com.nabd.hms.shared.Idempotent // CLN-009: a retried autosave after a dropped connection runs once (PATCH: only when the caller sends a UUID key)
     @PatchMapping("/{queueEntryId}")
     @PreAuthorize("hasAuthority('clinical:edit')")
     public NoteResponse upsert(@CurrentTenant UUID tenantId, @PathVariable UUID queueEntryId,

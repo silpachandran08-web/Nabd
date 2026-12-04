@@ -4,6 +4,8 @@ import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
+import com.nabd.hms.common.DomainEventType;
+import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.queue.dto.WaitlistEntryResponse;
 import org.slf4j.Logger;
@@ -57,14 +59,16 @@ public class WaitlistService {
     private final SlotValidator slotValidator;
 
     private final ActorDirectory actors;
+    private final EventPublisher events;
     private final int minLeadMinutes;
 
     WaitlistService(WaitlistRepository repo, AppointmentRepository appointmentRepo, ScheduleRepository scheduleRepo,
                      QueueRepository queueRepo, TenantContext tenantContext, AuditService auditService, ClinicClock clock,
-                     SlotValidator slotValidator, ActorDirectory actors,
+                     SlotValidator slotValidator, ActorDirectory actors, EventPublisher events,
                      @org.springframework.beans.factory.annotation.Value("${app.waitlist.min-lead-minutes:30}") int minLeadMinutes) {
         this.minLeadMinutes = minLeadMinutes;
         this.actors = actors;
+        this.events = events;
         this.slotValidator = slotValidator;
         this.clock = clock;
         this.repo = repo;
@@ -192,9 +196,16 @@ public class WaitlistService {
             throw new ApiException(HttpStatus.CONFLICT, "offer-expired", "Offer no longer available",
                     "This waitlist offer has expired or was already used.");
         }
+        publishBooked(tenantId, appointmentId, entry.doctorId(), entry.offeredSlotStart());
         log.info("waitlist entry {} accepted by {}: appointment {} booked for patient {} with doctor {}",
                 id, callerStaffId, appointmentId, entry.patientId(), entry.doctorId());
         return toResponse(repo.findById(tenantId, id).orElseThrow());
+    }
+
+    /** Every booking path publishes scheduling.appointment.booked.v1 (COM-054); same payload as AppointmentService. */
+    private void publishBooked(UUID tenantId, UUID appointmentId, UUID doctorId, Instant start) {
+        events.publish(tenantId, DomainEventType.APPOINTMENT_BOOKED, appointmentId,
+                Map.of("appointmentId", appointmentId, "doctorId", doctorId, "startTime", start, "status", "scheduled"));
     }
 
     /**
@@ -229,6 +240,7 @@ public class WaitlistService {
             throw new ApiException(HttpStatus.CONFLICT, "waitlist-entry-closed", "Waitlist entry closed",
                     "This waitlist entry was already booked or removed.");
         }
+        publishBooked(tenantId, appointmentId, doctorId, slotStart);
         if ("offered".equals(entry.status()) && entry.offeredSlotStart() != null) {
             // the slot this entry was holding is free again: offer it on, exactly as an expiry would
             Instant releasedSlot = entry.offeredSlotStart();

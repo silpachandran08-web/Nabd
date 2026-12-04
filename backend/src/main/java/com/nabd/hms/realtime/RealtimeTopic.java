@@ -10,10 +10,12 @@ public enum RealtimeTopic {
     DOCTOR_STATUS("doctor-status", "queue:view"),
     REQUESTS("requests", "queue:create"),
     EXCEPTIONS("exceptions", "queue:view"),
+    INBOX("inbox", "inbox:view"), // COM-030: the WhatsApp inbox (thread ids only; the screen then reads /v1/inbox)
     MESSAGES("messages", "patients:view"), // COM-006: delivery ticks on the patient file
     BILLING("billing", "billing:view"), // FIN-020: an invoice turns paid on the checkout screen
     PHARMACY_WORKLIST("pharmacy.worklist", "pharmacy:dispense"), // PHL-012: the In-house dispensing worklist
     LAB_WORKLIST("lab.worklist", "lab:view"), // PHL-043: a lab order was placed (ids, priority and count only)
+    LAB_CRITICAL("lab.critical", "lab:view"), // PHL-050: a critical value alert opened, escalated or was acknowledged (ids and step only)
     OPS("ops", "reports:view"); // ADM-042: the owner's live operations alerts (doctor late, pharmacy wait, booking requests waiting)
 
     private final String wire;

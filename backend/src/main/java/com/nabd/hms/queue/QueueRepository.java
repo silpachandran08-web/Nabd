@@ -158,6 +158,15 @@ class QueueRepository {
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, tenantId, doctorId);
     }
 
+    /** CLN-013: active clinicians of a department whose session today is in or paused (not out), shortest open queue first. */
+    List<UUID> onDutyDoctors(UUID tenantId, UUID departmentId, LocalDate date) {
+        return jdbc.query("SELECT s.id FROM staff s WHERE s.tenant_id = ? AND s.department_id = ? AND s.status = 'active' AND s.is_clinician " +
+                        "AND EXISTS (SELECT 1 FROM doctor_sessions d WHERE d.tenant_id = s.tenant_id AND d.doctor_id = s.id AND d.clinic_date = ? AND d.state <> 'out') " +
+                        "ORDER BY (SELECT count(*) FROM queue_entries q WHERE q.tenant_id = s.tenant_id AND q.doctor_id = s.id AND q.queue_date = ? " +
+                        "AND q.status NOT IN ('completed','no_show','transferred_out')), s.name, s.id",
+                (rs, i) -> UUID.fromString(rs.getString(1)), tenantId, departmentId, Date.valueOf(date), Date.valueOf(date));
+    }
+
     /** The owner-designed transfer graph, read narrowly here rather than injecting DepartmentRepository. */
     boolean transferAllowed(UUID tenantId, UUID fromDepartmentId, UUID toDepartmentId) {
         Boolean exists = jdbc.queryForObject(

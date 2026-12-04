@@ -64,7 +64,7 @@ class CheckoutApiTest extends ApiTestBase {
                         "category", "Consultation", "quantity", 2, "unitPrice", 500.00, "taxRatePercent", 18.00)),
                 "discount", 0)), Map.class);
 
-        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(((Number) resp.getBody().get("subtotal")).doubleValue()).isEqualTo(1000.00);
         assertThat(((Number) resp.getBody().get("tax")).doubleValue()).isEqualTo(180.00);
         assertThat(((Number) resp.getBody().get("total")).doubleValue()).isEqualTo(1180.00);
@@ -170,7 +170,7 @@ class CheckoutApiTest extends ApiTestBase {
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "CONSULT", "chargeName", "Consultation",
                         "category", "Consultation", "quantity", 1, "unitPrice", 200.00, "taxRatePercent", 0.00)),
                 "discount", 0)), Map.class);
-        assertThat(first.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(first.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String invoiceId = (String) first.getBody().get("id");
         assertThat(((Number) first.getBody().get("total")).doubleValue()).isEqualTo(200.00);
         assertThat(queueStatus(tenant.id(), queueEntryId)).isEqualTo("in_consult"); // auto-advanced, billing was not the last step
@@ -181,7 +181,7 @@ class CheckoutApiTest extends ApiTestBase {
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "MED", "chargeName", "Medicine",
                         "category", "Pharmacy", "quantity", 1, "unitPrice", 50.00, "taxRatePercent", 0.00)),
                 "discount", 0)), Map.class);
-        assertThat(second.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(second.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(second.getBody().get("id")).isEqualTo(invoiceId);
         assertThat(((Number) second.getBody().get("total")).doubleValue()).isEqualTo(250.00);
         List<Map<String, Object>> lineItems = (List<Map<String, Object>>) second.getBody().get("lineItems");
@@ -213,7 +213,7 @@ class CheckoutApiTest extends ApiTestBase {
 
         ResponseEntity<Map> finalCheckout = exchange("/v1/billing/checkout/" + queueEntryId, HttpMethod.POST, authedJsonBody(token, Map.of(
                 "lineItems", List.of(), "discount", 0)), Map.class);
-        assertThat(finalCheckout.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(finalCheckout.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(((Number) finalCheckout.getBody().get("total")).doubleValue()).isEqualTo(200.00);
         assertThat(queueStatus(tenant.id(), queueEntryId)).isEqualTo("completed");
     }

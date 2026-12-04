@@ -37,7 +37,10 @@ public class EtaProjection {
 
     private final tools.jackson.databind.ObjectMapper json;
 
-    EtaProjection(ObjectProvider<StringRedisTemplate> valkey, tools.jackson.databind.ObjectMapper json) {
+    private final ObjectProvider<com.nabd.hms.realtime.RealtimeHub> hub;
+
+    EtaProjection(ObjectProvider<StringRedisTemplate> valkey, tools.jackson.databind.ObjectMapper json, ObjectProvider<com.nabd.hms.realtime.RealtimeHub> hub) {
+        this.hub = hub;
         this.valkey = valkey;
         this.json = json;
     }
@@ -102,11 +105,30 @@ public class EtaProjection {
                 delta.put("v", version);
                 delta.put("changes", changes);
                 v.convertAndSend(channel(tid, doctor, day), json.writeValueAsString(delta));
+                pushToStreams(tid, doctor, day, version, changes);
             }
             return version;
         } catch (RuntimeException e) {
             log.warn("ETA projection write failed for doctor {}; readers compute live", doctor);
             return -1;
+        }
+    }
+
+    /** ACC-017 / ACC-021: the same delta on the staff SSE 'queue' topic (ids, positions and times only), so desks re-rank without polling. */
+    private void pushToStreams(UUID tid, UUID doctor, LocalDate day, long version, List<Map<String, Object>> changes) {
+        var h = hub.getIfAvailable();
+        if (h == null) {
+            return;
+        }
+        try {
+            var d = json.createObjectNode().put("type", "visit.eta.updated.v1").put("id", doctor.toString()).put("v", version)
+                    .put("topic", com.nabd.hms.realtime.RealtimeTopic.QUEUE.wire());
+            var f = json.createObjectNode().put("doctorId", doctor.toString()).put("clinicDate", day.toString());
+            f.set("changes", json.valueToTree(changes));
+            d.set("fields", f);
+            h.publish(tid, com.nabd.hms.realtime.RealtimeTopic.QUEUE, d.toString());
+        } catch (RuntimeException e) {
+            log.warn("ETA stream push failed for doctor {}; desks refresh on reconnect", doctor);
         }
     }
 

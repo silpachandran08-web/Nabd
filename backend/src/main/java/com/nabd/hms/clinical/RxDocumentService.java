@@ -42,7 +42,7 @@ import java.util.UUID;
  */
 @Service
 @Transactional
-public class RxDocumentService {
+public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
     private static final DateTimeFormatter DAY_TIME = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH);
@@ -121,6 +121,11 @@ public class RxDocumentService {
         repo.storePdf(tenantId, h.prescriptionId(), a5, fileId, sha);
         record(tenantId, staffId, ip, "prescription.pdf_stored", h.prescriptionId(), null, Map.of("size", a5 ? "a5" : "a4", "pdfSha256", sha));
         return new Pdf(bytes, sha);
+    }
+
+    @Override
+    public SecureDocumentLinks.Issued sendSignedRx(UUID tenantId, UUID staffId, UUID queueEntryId, String language, String ip) {
+        return send(tenantId, staffId, queueEntryId, language, ip);
     }
 
     /** Sends the stored A4 PDF to the patient (or their guardian, by the secure-link rules) as an OTP-protected link. */

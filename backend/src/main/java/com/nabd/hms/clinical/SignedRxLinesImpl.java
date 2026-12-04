@@ -39,4 +39,10 @@ class SignedRxLinesImpl implements SignedRxLines {
                         rs.getTimestamp("signed_at").toInstant()),
                 tenant.current(), queueEntryId).stream().findFirst();
     }
+
+    @Override
+    public boolean hasUnsignedDraft(UUID queueEntryId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM prescriptions pr WHERE pr.tenant_id = ? AND pr.queue_entry_id = ? AND pr.status <> 'signed' " +
+                "AND EXISTS (SELECT 1 FROM prescription_items pi WHERE pi.tenant_id = pr.tenant_id AND pi.prescription_id = pr.id))", Boolean.class, tenant.current(), queueEntryId));
+    }
 }

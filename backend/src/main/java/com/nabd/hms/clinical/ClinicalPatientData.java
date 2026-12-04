@@ -38,6 +38,7 @@ class ClinicalPatientData implements PatientDataExporter {
                 Table.of("dental_chart_events").retain("clinical"),
                 Table.of("dental_chair_notes").retain("clinical"),
                 Table.of("dental_images").retain("clinical"),
+                Table.of("dental_plans").retain("clinical"),
                 Table.of("visit_attachments").retain("clinical"));
     }
 }

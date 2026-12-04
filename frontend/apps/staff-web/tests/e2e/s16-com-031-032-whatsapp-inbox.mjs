@@ -61,7 +61,7 @@ function server(opts = {}) {
 }
 
 const noise = (log) => [...log.pageErrors, ...log.console.filter((x) => !/Failed to load resource/.test(x))];
-const REPLY = ['patients:view', 'inbox:reply'];
+const REPLY = ['patients:view', 'inbox:view', 'inbox:edit'];
 async function run(tag, perms, srv, fn, viewport, pre) {
   const { browser, page, log } = await launch({ viewport });
   try {
@@ -200,12 +200,12 @@ try {
     check('O1 opted out: pill says Opted out, no composer and no template button', /Opted out/.test(t) && (await page.locator('#inbox-reply').count()) === 0 && (await page.getByRole('button', { name: 'Choose template' }).count()) === 0);
   });
 
-  await run('permission absent', ['patients:view'], server(), async ({ page, st }) => {
+  await run('permission absent', ['inbox:view'], server(), async ({ page, st }) => {
     check('P1 read-only: the list and messages show', (await list(page).locator('li').count()) === 5 && (await page.getByRole('list', { name: 'Messages' }).count()) === 1);
     await row(page, '••••1111').getByRole('button').click(); await sleep(400);
     const gone = ['#inbox-reply', 'button:has-text("Choose template")', 'button:has-text("Assign to me")', 'button:has-text("Call notes")', 'button:has-text("Take over")', 'button:has-text("Tag as clinical")', 'button:has-text("Retry")'];
     const counts = await Promise.all(gone.map((s) => page.locator(s).count()));
-    check('P2 without inbox:reply every action is absent (not disabled)', counts.every((c) => c === 0), counts.join());
+    check('P2 without inbox:edit every action is absent (not disabled)', counts.every((c) => c === 0), counts.join());
     check('P3 no assignee list was fetched', !st.gets.some((u) => /assignees/.test(u)));
   });
   await run('no access', ['queue:view'], server(), async ({ page, log }) => {

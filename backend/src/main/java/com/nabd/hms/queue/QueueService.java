@@ -30,7 +30,7 @@ import static com.nabd.hms.queue.QueueModels.QueueEntryRow;
 import static com.nabd.hms.queue.QueueModels.WorkingHoursRow;
 
 @Service
-public class QueueService {
+public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
 
     private static final Logger log = LoggerFactory.getLogger(QueueService.class);
 
@@ -182,6 +182,8 @@ public class QueueService {
             proxy.audit(by, "check_in", "queue_entry", id);
         }
         entryCreated(tenantId, id, req.doctorId(), today, "checked_in", callerStaffId);
+        events.publish(tenantId, DomainEventType.VISIT_CHECKED_IN, id, java.util.Map.of("entryId", id, "doctorId", req.doctorId(),
+                "queueDate", today, "tokenNumber", token, "source", source));
         if (lateAfterGrace != null && clock.now().isAfter(lateAfterGrace)) { // ACC-012
             repo.markLateArrival(tenantId, id);
         }
@@ -228,7 +230,7 @@ public class QueueService {
         tenantContext.set(tenantId);
         QueueEntryRow current = repo.findById(tenantId, id).orElseThrow(ApiException::notFound);
         if (expectedStatus != null && !expectedStatus.equals(current.status())) {
-            throw stale(current.status());
+            throw stale(tenantId, current.status(), eventRepo.lastTransitionActor(tenantId, current.id()));
         }
         requireLegalTransition(tenantId, current, nextStatus, callerStaffId, id);
         casStatus(tenantId, callerStaffId, current, nextStatus, orderReason);
@@ -246,7 +248,8 @@ public class QueueService {
     /** The one status write: WHERE status = the row we validated against, so a concurrent move makes this 0 rows -> 409. */
     private void casStatus(UUID tenantId, UUID callerStaffId, QueueEntryRow current, String nextStatus, String orderReason) {
         if (repo.updateStatus(tenantId, current.id(), current.status(), nextStatus) == 0) {
-            throw stale(repo.findById(tenantId, current.id()).map(QueueEntryRow::status).orElseThrow(ApiException::notFound));
+            throw stale(tenantId, repo.findById(tenantId, current.id()).map(QueueEntryRow::status).orElseThrow(ApiException::notFound),
+                    eventRepo.lastTransitionActor(tenantId, current.id()));
         }
         log.info("queue entry {} moved {} -> {} by {}", current.id(), current.status(), nextStatus, callerStaffId);
         recordEvent(tenantId, current.id(), current.status(), nextStatus, "transition", null, callerStaffId, current.doctorId());
@@ -286,9 +289,15 @@ public class QueueService {
                 java.util.Map.of("entryId", entryId, "doctorId", doctorId, "queueDate", queueDate, "status", status));
     }
 
-    private ApiException stale(String currentStatus) {
+    /** 409 with the real status and, when a staff member made that move, their name ("Already moved to <stage> by <name>"). */
+    private ApiException stale(UUID tenantId, String currentStatus, UUID by) {
+        var extras = new java.util.LinkedHashMap<String, Object>();
+        extras.put("currentStatus", currentStatus);
+        if (by != null) {
+            actors.findActor(tenantId, by).ifPresent(a -> extras.put("movedBy", a.name()));
+        }
         return new ApiException(HttpStatus.CONFLICT, "stale-status", "Visit already moved",
-                "This visit is no longer at the stage your screen shows.", java.util.Map.of("currentStatus", currentStatus));
+                "This visit is no longer at the stage your screen shows.", extras);
     }
 
     private void requireLegalTransition(UUID tenantId, QueueEntryRow current, String nextStatus, UUID callerStaffId, UUID id) {
@@ -345,6 +354,28 @@ public class QueueService {
         return new TransferResponse(
                 toResponse(repo.findById(tenantId, id).orElseThrow()),
                 toResponse(repo.findById(tenantId, newId).orElseThrow()));
+    }
+
+    /** CLN-013: see {@link com.nabd.hms.queue.api.VisitReferrals}. Same encounter, parent = the referring leg, starts at "waiting" (the patient is on site). */
+    @Override
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public Leg openReferredLeg(UUID tenantId, UUID staffId, UUID fromQueueEntryId, UUID toDepartmentId, UUID toDoctorId, String reason) {
+        QueueEntryRow from = repo.findById(tenantId, fromQueueEntryId).orElseThrow(ApiException::notFound);
+        LocalDate today = clock.clinicDate(tenantId);
+        List<UUID> onDuty = repo.onDutyDoctors(tenantId, toDepartmentId, today);
+        UUID doctor = toDoctorId == null ? (onDuty.isEmpty() ? null : onDuty.get(0)) : (onDuty.contains(toDoctorId) ? toDoctorId : null);
+        if (doctor == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "no-doctor-on-duty", "No doctor on duty",
+                    "Nobody in that department is on duty today. Refer for a later date instead.",
+                    java.util.Map.of("code", "NO_DOCTOR_ON_DUTY", "suggest", "later"));
+        }
+        repo.lockDoctorDay(tenantId, doctor, today);
+        int token = repo.nextTokenNumber(tenantId, doctor, today);
+        UUID newId = repo.insert(tenantId, null, from.patientId(), doctor, toDepartmentId, from.id(), from.encounterId(),
+                today, token, "referral", "waiting", null, null, null, null, clock.now());
+        log.info("queue entry {} opened by referral from {} (doctor {}, department {})", newId, fromQueueEntryId, doctor, toDepartmentId);
+        entryCreated(tenantId, newId, doctor, today, "waiting", staffId);
+        return new Leg(newId, doctor, token);
     }
 
     @Transactional

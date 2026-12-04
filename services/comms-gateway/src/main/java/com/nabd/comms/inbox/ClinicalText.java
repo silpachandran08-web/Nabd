@@ -18,6 +18,9 @@ public final class ClinicalText {
             "\\b(diagnos(is|ed)|test results?|lab results?|report shows|biopsy|hba1c|you (have|tested) (positive|negative)|(positive|negative) for)\\b"
                     + "|\\b\\d+(\\.\\d+)?\\s?(mg/dl|mmol/l|g/dl|iu/l)\\b", Pattern.CASE_INSENSITIVE);
 
+    /** The bot's 'Question for the nurse' button (CLN-016). */
+    public static final String NURSE_BUTTON = "NURSE_QUESTION";
+
     private ClinicalText() {
     }
 
@@ -31,5 +34,23 @@ public final class ClinicalText {
 
     public static boolean looksLikeResultOrDiagnosis(String outbound) {
         return outbound != null && RESULT_OR_DIAGNOSIS.matcher(outbound).find();
+    }
+
+    /**
+     * CLN-016: which routing rule fired for one inbound message, or null. Plain word-boundary matching against the clinic's own lists (CSO-reviewed
+     * content); an urgent word wins over a routine one and over the button. No model, no scoring, no diagnosis.
+     */
+    public static String routingRule(List<String> keywords, List<String> urgentKeywords, String text, String buttonPayload) {
+        String t = text == null ? "" : text.toLowerCase(Locale.ROOT);
+        if (containsWord(urgentKeywords, t)) return "urgent_keyword";
+        if (NURSE_BUTTON.equals(buttonPayload)) return "bot_button";
+        return containsWord(keywords, t) ? "keyword" : null;
+    }
+
+    private static boolean containsWord(List<String> words, String lowerText) {
+        for (String w : words) {
+            if (!w.isBlank() && Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(w) + "(?![\\p{L}\\p{N}])").matcher(lowerText).find()) return true;
+        }
+        return false;
     }
 }

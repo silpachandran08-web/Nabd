@@ -546,6 +546,11 @@
     "instructionsForThePatientOr": "Instructions for the patient or pharmacist",
     "prescriptionLine": "Prescription line {number}",
     "doseOf": "{name} dose",
+    "doseLess": "Less {name} dose",
+    "doseMore": "More {name} dose",
+    "durationLess": "One day fewer",
+    "durationMore": "One day more",
+    "days": "days",
     "pattern": "Pattern {pattern} (units per dose).",
     "validity": "Validity",
     "validDays": "{days, plural, one {Valid # day} other {Valid # days}} from signing",
@@ -1197,6 +1202,11 @@
     "chipsFailed": "Couldn't load your complaint chips. You can still type the complaint.",
     "retry": "Retry",
     "noChips": "No complaint chips yet. Save a note template with a Subjective text (full note) and it appears here.",
+    "tab": {
+      "note": "Note",
+      "rx": "Rx",
+      "done": "Done"
+    },
     "doneNeeds": "Before Done: {items}.",
     "blocker": {
       "noDiagnosis": "add a diagnosis",
@@ -1247,5 +1257,89 @@
       "genetic": "Genetic",
       "sexual_violence": "Sexual violence"
     }
+  },
+  "specialtyFields": {
+    "title": "Specialty fields",
+    "loading": "Loading specialty fields",
+    "loadFailed": "Couldn't load the specialty fields.",
+    "retry": "Try again",
+    "save": "Save fields",
+    "saving": "Saving",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save the fields. Check the values and try again.",
+    "offline": "Couldn't reach the server. Nothing was saved; try again.",
+    "stale": "These fields were updated. They have been reloaded; enter the values again.",
+    "noteSigned": "This note is signed. Add an amendment reason to change these fields.",
+    "amendReason": "Reason for the amendment",
+    "amendReasonHint": "At least 5 characters. Recorded in the amendment history.",
+    "planLapsed": "Your clinic's plan no longer includes this specialty. Saved values are shown and cannot be changed.",
+    "empty": "No values recorded yet.",
+    "choose": "Choose",
+    "increase": "Increase",
+    "decrease": "Decrease",
+    "errors": {
+      "required": "Required",
+      "invalid": "Not a valid value",
+      "tooLong": "Too long",
+      "tooSmall": "Too small",
+      "tooBig": "Too large"
+    }
+  },
+  "referral": {
+    "refer": "Refer to specialty",
+    "dialogTitle": "Refer to another department",
+    "loadingDepartments": "Loading departments",
+    "department": "Department",
+    "selectADepartment": "Select a department",
+    "noDepartments": "No other department is set up to refer to.",
+    "when": "When",
+    "today": "Today: join their queue now",
+    "later": "Later: the desk books a visit",
+    "urgent": "Urgent",
+    "reason": "Reason for referral",
+    "reasonHint": "This goes on the referral letter the other doctor reads.",
+    "cancel": "Cancel",
+    "send": "Refer",
+    "sending": "Referring",
+    "couldNotLoad": "Couldn't load departments.",
+    "noDoctor": "Nobody in that department is on duty today. Choose \"Later\" instead.",
+    "notPrescriber": "Only the doctor on this visit, or a clinician with approval rights, can refer this patient.",
+    "failed": "Couldn't refer the patient. Check your connection and try again.",
+    "doneToday": "Referred. Token {token} in the {department} queue.",
+    "doneLater": "Referred. The desk will book the visit.",
+    "bannerTitle": "Referred by a colleague",
+    "bannerUrgent": "Urgent referral",
+    "bannerLetter": "Referral letter",
+    "loadingReferral": "Loading referral",
+    "bannerError": "Couldn't load the referral letter for this visit."
+  },
+  "nurseTasks": {
+    "title": "Task for nurse",
+    "templateLabel": "Task",
+    "dueLabel": "Due",
+    "dueIn": "Due in {minutes} min",
+    "send": "Send to nurses",
+    "saving": "Sending",
+    "template": {
+      "dressing": "Dressing change",
+      "injection": "Injection",
+      "callBack": "Call back the patient",
+      "ecg": "ECG"
+    },
+    "status": {
+      "open": "Waiting for a nurse",
+      "acknowledged": "Acknowledged",
+      "done": "Done",
+      "declined": "Declined",
+      "cancelled": "Cancelled"
+    },
+    "hasIt": "{name} has it",
+    "declinedBecause": "Declined: {reason}",
+    "none": "No tasks for this visit.",
+    "loading": "Loading tasks",
+    "loadFailed": "Couldn't load this visit's tasks.",
+    "retry": "Retry",
+    "notCreated": "The task was not created.",
+    "noServer": "Couldn't reach the server."
   }
 }

@@ -24,6 +24,11 @@ public final class LabPdf {
 
     /** @param barcode the value of the Code 128 symbol (ASCII 32 to 126), or null for none */
     public static byte[] render(Page pg, List<String> lines, String barcode) {
+        return render(pg, lines, barcode, null);
+    }
+
+    /** PHL-049: also a QR of {@code qrText} (a verify link) in the top right of the first page, with "Scan to verify" under it. */
+    public static byte[] render(Page pg, List<String> lines, String barcode, String qrText) {
         float lead = pg.fontSize() * 1.4f;
         int cols = Math.max(10, (int) ((pg.width() - 2 * pg.margin()) / (pg.fontSize() * 0.5f)));
         List<String> wrapped = new ArrayList<>();
@@ -37,7 +42,8 @@ public final class LabPdf {
             }
             wrapped.add(t);
         }
-        float symbol = barcode == null ? 0 : pg.barHeight() + 2 * lead;
+        float qrSize = 72f;
+        float symbol = Math.max(barcode == null ? 0 : pg.barHeight() + 2 * lead, qrText == null ? 0 : qrSize + 2 * lead);
         int perPage = Math.max(1, (int) ((pg.height() - 2 * pg.margin()) / lead));
         int firstPage = Math.max(1, (int) ((pg.height() - 2 * pg.margin() - symbol) / lead));
         List<String> pages = new ArrayList<>();
@@ -45,6 +51,18 @@ public final class LabPdf {
             int n = pages.isEmpty() ? firstPage : perPage;
             StringBuilder s = new StringBuilder();
             float top = pg.height() - pg.margin();
+            if (pages.isEmpty() && qrText != null) {
+                boolean[][] m = com.nabd.hms.queue.Qr.encode(qrText);
+                float cell = qrSize / (m.length + 8), ox = pg.width() - pg.margin() - qrSize, oy = top - qrSize;
+                for (int r = 0; r < m.length; r++) {
+                    for (int c = 0; c < m.length; c++) {
+                        if (m[r][c]) s.append(n(ox + (c + 4) * cell)).append(' ').append(n(oy + qrSize - (r + 5) * cell)).append(' ')
+                                .append(n(cell)).append(' ').append(n(cell)).append(" re\n");
+                    }
+                }
+                s.append("f\nBT /F1 ").append(n(pg.fontSize() * 0.8f)).append(" Tf ").append(n(ox)).append(' ').append(n(oy - lead))
+                        .append(" Td (Scan to verify) Tj ET\n");
+            }
             if (pages.isEmpty() && barcode != null) {
                 String modules = Code128.modules(barcode);
                 float x = pg.margin() + 10 * pg.module(); // quiet zone
@@ -59,6 +77,8 @@ public final class LabPdf {
                 }
                 s.append("f\nBT /F1 ").append(n(pg.fontSize())).append(" Tf ").append(n(x)).append(' ').append(n(top - pg.barHeight() - lead))
                         .append(" Td (").append(escape(barcode)).append(") Tj ET\n");
+            }
+            if (pages.isEmpty() && symbol > 0) {
                 top -= symbol;
             }
             s.append("BT /F1 ").append(n(pg.fontSize())).append(" Tf ").append(n(lead)).append(" TL ").append(n(pg.margin())).append(' ')

@@ -1,7 +1,7 @@
 // FEF-052/053/054: the ONE nav registry. Role context -> items, each with its grants, plan module, badge source and the squad
 // that owns the screen. Pure (unit-tested): ClinicNav, the Ctrl+K palette and the planned-screen pages all read this.
 import type { IconName } from "../components/ui/Icon";
-import { NAV_MODULES, editionAllows, editionHref, navAllowed, standaloneEdition, type Entitlements, type StandaloneEdition } from "../lib/entitlementRules.ts";
+import { NAV_MODULES, readOnlyEntry, editionAllows, editionHref, navAllowed, standaloneEdition, type Entitlements, type StandaloneEdition } from "../lib/entitlementRules.ts";
 
 export type RoleContext = "owner" | "doctor" | "nurse" | "reception" | "pharmacist" | "lab" | "billing" | "solo";
 export type BadgeSource = "waiting" | "checkout" | "myday" | "nurse-priority" | "nurse-admin" | "triage-urgent" | "stock-alerts";
@@ -66,7 +66,7 @@ const RECEPTION: NavItem[] = [
   { id: "patients", href: "/patients", label: "Patients", short: "Patients", icon: "users", perms: ["patients:view"], owner: ACC },
   { id: "checkin", href: "/checkin", label: "Self check-in", short: "Check-in", icon: "qr", perms: ["queue:view"], owner: ACC, planned: { module: ["queue_eta"] } },
   { id: "display", href: "/display", label: "Display", short: "Display", icon: "list", perms: ["queue:view"], owner: ACC, planned: { module: ["queue_eta"] } },
-  { id: "messages", href: "/messages", label: "WhatsApp inbox", short: "Inbox", icon: "inbox", perms: ["patients:view"], owner: ACC, planned: { module: ["whatsapp_booking"] } },
+  { id: "messages", href: "/messages", label: "WhatsApp inbox", short: "Inbox", icon: "inbox", perms: ["inbox:view"], owner: ACC, planned: { module: ["whatsapp_booking"] } },
   { id: "billing", href: "/billing", label: "Checkout & Billing", short: "Billing", icon: "receipt", perms: ["billing:view"], owner: MON, badge: "checkout", active: (p) => p.startsWith("/billing") || p.startsWith("/checkout") },
   { id: "pharmacy", href: "/pharmacy", label: "Pharmacy", short: "Pharmacy", icon: "syringe", perms: ["pharmacy:view"], owner: MON, keywords: ["stock", "stock & expiry", "expiry", "inventory"] },
   { id: "packages", href: "/packages", label: "Treatment Packages", short: "Packages", icon: "package", perms: ["packages:view"], owner: MON },
@@ -183,13 +183,15 @@ export const NAV: Record<RoleContext, NavItem[]> = { owner: OWNER, doctor: DOCTO
 export const findItem = (id: string): NavItem | undefined => Object.values(NAV).flat().find((i) => i.id === id);
 
 /** Specialty profile (T-298) -> the Specialty workspace item's label and icon. Cosmetic only. */
-const SPECIALTY_ICON: Record<string, IconName> = { dental: "sparkle", cardiology: "pulse", general: "stethoscope" };
-const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/[_-]+/g, " ");
+const SPECIALTY_ICON: Record<string, IconName> = { dental: "sparkle", cardiology: "pulse", general: "stethoscope", dent: "sparkle", derm: "sparkle", ped: "users", gp: "stethoscope", orth: "pulse", ent: "stethoscope" };
+// The JWT `specialty` claim is the primary profile code as seeded (DENT, DERM, ORTH, GP, PED, ENT); names follow the seeded profile names.
+const SPECIALTY_LABEL: Record<string, string> = { dent: "Dental", derm: "Dermatology", orth: "Orthopaedics", gp: "General practice", ped: "Paediatrics", ent: "ENT" };
+const titleCase = (s: string) => SPECIALTY_LABEL[s.toLowerCase()] ?? s.charAt(0).toUpperCase() + s.slice(1).replace(/[_-]+/g, " ");
 
 export function itemVisible(i: NavItem, perms: readonly string[], ent: Entitlements | null): boolean {
   if (!i.perms.every((p) => perms.includes(p))) return false;
   if (!editionAllows(i.href, ent)) return false; // PHL-032
-  const on = (m: string) => !!ent && ent.modules.some((x) => x.code === m && x.enabled);
+  const on = (m: string) => !!ent && (ent.modules.some((x) => x.code === m && x.enabled) || !!ent.readOnlyModules?.some((r) => r.code === m)); // PLT-059: read-only keeps the screen
   if (i.planned) return i.planned.module.some(on);
   return i.modules ? !ent || i.modules.some(on) : navAllowed(i.href, ent);
 }
@@ -224,7 +226,7 @@ export function navFor({ perms, owner, ent, override, specialty, solo, pharmacyH
   const edition: StandaloneEdition | null = ent ? standaloneEdition(ent) : pharmacyHint ? "pharmacy" : labHint ? "lab" : null; // PHL-056: either standalone edition
   if (!ent && edition) items = items.filter((i) => editionHref(edition, i.href));
   if (edition && role === "owner") items = EDITION_OWNER_ITEMS[edition].filter((i) => itemVisible(i, perms, ent) && !items.some((x) => x.href === i.href)).concat(items); // PHL-032: the owner of a pharmacy runs the counter too
-  if (specialty) items = items.map((i) => (i.id === "specialty" || i.id === "solo-specialty" ? { ...i, label: `${titleCase(specialty)} workspace`, short: titleCase(specialty), icon: SPECIALTY_ICON[specialty] ?? i.icon } : i));
+  if (specialty) items = items.map((i) => (i.id === "specialty" || i.id === "solo-specialty" ? { ...i, label: `${titleCase(specialty)} workspace`, short: titleCase(specialty), icon: SPECIALTY_ICON[specialty.toLowerCase()] ?? i.icon } : i));
   return { role, roles, items };
 }
 
@@ -256,14 +258,16 @@ export const isActive = (i: NavItem, path: string | null, tab: string | null): b
 /** FEF-057 (FEF-056: also the solo shell): direct-URL gate of the counter shells, for the item of the role's nav this path belongs to.
  * open: render the page. wait: the item depends on a plan module and the first entitlements answer has not arrived (the page must not
  * mount and fetch yet). unverified: that answer failed: fail-closed, the module cannot be confirmed. blocked: no grant, or module off. */
-export type RouteGateState = { kind: "open" } | { kind: "wait" | "unverified" | "blocked"; item: NavItem };
+export type RouteGateState = { kind: "open"; readOnly?: { code: string; exportUntil: string } } | { kind: "wait" | "unverified" | "blocked"; item: NavItem };
 export function counterRouteState(role: RoleContext, input: NavInput, path: string | null, settled: boolean, tab: string | null = null): RouteGateState {
   const item = COUNTER_ROLES.includes(role) || role === "solo" ? NAV[role].find((i) => isActive(i, path, tab)) : undefined;
   if (!item) return { kind: "open" };
   if (!item.perms.every((p) => input.perms.includes(p))) return { kind: "blocked", item };
   const moduleGated = !!(item.planned || item.modules || NAV_MODULES[item.href.split("?")[0]]);
   if (moduleGated && !input.ent) return { kind: settled ? "unverified" : "wait", item };
-  return itemVisible(item, input.perms, input.ent) ? { kind: "open" } : { kind: "blocked", item };
+  if (!itemVisible(item, input.perms, input.ent)) return { kind: "blocked", item };
+  const readOnly = readOnlyEntry(input.ent, item.modules ?? NAV_MODULES[item.href.split("?")[0]] ?? []); // PLT-059: open, with the read-only banner
+  return readOnly ? { kind: "open", readOnly } : { kind: "open" };
 }
 
 /** Phone bottom nav: at most 5 destinations (DESIGN.md §4), so more than 5 items become the top 4 + More. */

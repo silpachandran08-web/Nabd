@@ -567,7 +567,7 @@ public class PackageInstanceService {
                         .toList()
                 : null;
         return new InstanceResponse(row.id().toString(), row.packageId().toString(), row.packageName(),
-                row.patientId().toString(), row.patientName(), row.invoiceId().toString(), row.invoiceNumber(),
+                row.patientId().toString(), row.patientName(), row.invoiceId() == null ? null : row.invoiceId().toString(), row.invoiceNumber(),
                 row.soldPrice(), row.soldTax(), row.validityStart(), row.validityEnd(), row.graceDays(),
                 effectiveStatus(row, clock.today(tenantId)), items, events);
     }
