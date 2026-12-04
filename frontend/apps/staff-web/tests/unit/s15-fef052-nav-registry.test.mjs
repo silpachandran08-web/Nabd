@@ -35,6 +35,13 @@ test("doctor order, all modules entitled", () => {
   assert.equal(homeFor({ perms: DOCTOR, owner: false, ent: ENT }), "/my-day");
 });
 
+test("FEF-054: the real JWT specialty codes (DERM, PED) drive label and icon", () => {
+  const f = (s) => navFor({ perms: DOCTOR, owner: false, ent: ENT, specialty: s }).items.find((i) => i.id === "specialty");
+  assert.equal(f("DERM").label, "Dermatology workspace");
+  assert.equal(f("PED").short, "Paediatrics");
+  assert.equal(f("PED").icon, "users");
+});
+
 test("specialty profile drives the Specialty workspace label and icon", () => {
   const item = navFor({ perms: DOCTOR, owner: false, ent: ENT, specialty: "dental" }).items.find((i) => i.id === "specialty");
   assert.equal(item.label, "Dental workspace");

@@ -183,8 +183,10 @@ export const NAV: Record<RoleContext, NavItem[]> = { owner: OWNER, doctor: DOCTO
 export const findItem = (id: string): NavItem | undefined => Object.values(NAV).flat().find((i) => i.id === id);
 
 /** Specialty profile (T-298) -> the Specialty workspace item's label and icon. Cosmetic only. */
-const SPECIALTY_ICON: Record<string, IconName> = { dental: "sparkle", cardiology: "pulse", general: "stethoscope" };
-const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/[_-]+/g, " ");
+const SPECIALTY_ICON: Record<string, IconName> = { dental: "sparkle", cardiology: "pulse", general: "stethoscope", dent: "sparkle", derm: "sparkle", ped: "users", gp: "stethoscope", orth: "pulse", ent: "stethoscope" };
+// The JWT `specialty` claim is the primary profile code as seeded (DENT, DERM, ORTH, GP, PED, ENT); names follow the seeded profile names.
+const SPECIALTY_LABEL: Record<string, string> = { dent: "Dental", derm: "Dermatology", orth: "Orthopaedics", gp: "General practice", ped: "Paediatrics", ent: "ENT" };
+const titleCase = (s: string) => SPECIALTY_LABEL[s.toLowerCase()] ?? s.charAt(0).toUpperCase() + s.slice(1).replace(/[_-]+/g, " ");
 
 export function itemVisible(i: NavItem, perms: readonly string[], ent: Entitlements | null): boolean {
   if (!i.perms.every((p) => perms.includes(p))) return false;
@@ -224,7 +226,7 @@ export function navFor({ perms, owner, ent, override, specialty, solo, pharmacyH
   const edition: StandaloneEdition | null = ent ? standaloneEdition(ent) : pharmacyHint ? "pharmacy" : labHint ? "lab" : null; // PHL-056: either standalone edition
   if (!ent && edition) items = items.filter((i) => editionHref(edition, i.href));
   if (edition && role === "owner") items = EDITION_OWNER_ITEMS[edition].filter((i) => itemVisible(i, perms, ent) && !items.some((x) => x.href === i.href)).concat(items); // PHL-032: the owner of a pharmacy runs the counter too
-  if (specialty) items = items.map((i) => (i.id === "specialty" || i.id === "solo-specialty" ? { ...i, label: `${titleCase(specialty)} workspace`, short: titleCase(specialty), icon: SPECIALTY_ICON[specialty] ?? i.icon } : i));
+  if (specialty) items = items.map((i) => (i.id === "specialty" || i.id === "solo-specialty" ? { ...i, label: `${titleCase(specialty)} workspace`, short: titleCase(specialty), icon: SPECIALTY_ICON[specialty.toLowerCase()] ?? i.icon } : i));
   return { role, roles, items };
 }
 
