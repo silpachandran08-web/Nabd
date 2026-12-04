@@ -253,6 +253,7 @@ paths:
               properties:
                 challengeId: { type: string, description: "Opaque signed token, not a UUID" }
                 code: { type: string, pattern: "^[0-9]{6}$" }
+                target: { type: string, maxLength: 64, pattern: "^[A-Za-z0-9_:-]*$", description: "Step-up branch only. The one object or action this confirmation is for. The value break_glass (PLT-012) mints the emergency-access confirmation (purpose break_glass, single use, 5 minutes, bound to this session); 403 unless the caller holds clinical:breakGlass. Accepted only by POST /auth/break-glass/activate (X-Step-Up-Token)." }
       responses:
         "200":
           description: TokenPair (login flow) or a step-up token (already-authenticated flow)
@@ -510,6 +511,40 @@ paths:
                         grantId: { type: string, format: uuid }
                         message: { type: string }
                         createdAt: { type: string, format: date-time }
+
+  /break-glass/removed:
+    get:
+      tags: [Auth]
+      summary: PLT-012 Staff whose emergency access (clinical:breakGlass) was removed after a 'not justified' review, newest first
+      x-required-permission: staff:edit
+      responses:
+        "200":
+          description: Removed holders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        staffId: { type: string, format: uuid }
+                        staffName: { type: string }
+                        removedAt: { type: string, format: date-time }
+        "403": { description: Forbidden }
+
+  /break-glass/removed/{staffId}/restore:
+    post:
+      tags: [Auth]
+      summary: PLT-012 Give clinical:breakGlass back to one staff member (audited staff.break_glass_restored; Idempotency-Key)
+      x-required-permission: staff:edit
+      parameters: [{ name: staffId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "204": { description: Restored; takes effect at their next sign-in }
+        "403": { description: Forbidden }
+        "404": { description: This staff member has no removed emergency access (or is in another clinic) }
 
   /phi-read/alerts:
     get:
@@ -1263,6 +1298,28 @@ paths:
         "403":
           description: "Problem type self-delegation, chained-delegation, grant-exceeds-base-role or step-up-required"
           content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+
+  /roles/delegations/grantable:
+    get:
+      tags: [Roles]
+      summary: Roles the caller may delegate (ADM-019)
+      description: Roles whose permissions all sit within the caller's permanent role and that the caller does not hold on loan. Each row names its module:action permissions and whether delegating it needs a step-up.
+      x-required-permission: staff:edit
+      responses:
+        "200":
+          description: Delegable roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, name, permissions, stepUpRequired]
+                  properties:
+                    id: { type: string, format: uuid }
+                    name: { type: string }
+                    permissions: { type: array, items: { type: string } }
+                    stepUpRequired: { type: boolean }
 
   /roles/delegations/{id}:
     delete:
@@ -3777,23 +3834,23 @@ paths:
       tags: [Queue]
       summary: "State machine transition — illegal transitions rejected, every transition audited (NB-069)"
       x-required-permission: queue:edit
-      parameters: [{ $ref: "#/components/parameters/PathId" }]
+      parameters: [{ $ref: "#/components/parameters/PathId" }, { name: Idempotency-Key, in: header, required: false, description: "Optional UUID; a retry with the same key replays the stored 200 (Idempotent-Replayed: true) instead of re-moving the visit", schema: { type: string, format: uuid } }]
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [status]
+              required: [status, expectedStatus]
               properties:
                 status: { type: string, enum: [waiting, vitals_pending, vitals_done, in_consult, checkout_pending, no_show], description: "completed is not accepted here: only billing checkout completes a visit" }
-                expectedStatus: { type: string, description: "The status the caller's screen shows (compare-and-set). Omitted only by legacy clients; the server then guards against the row it just read." }
+                expectedStatus: { type: string, description: "The status the caller's screen shows (compare-and-set). Required: 400 when missing." }
       responses:
         "200": { description: "Updated", content: { application/json: { schema: { $ref: "#/components/schemas/QueueEntry" } } } }
         "400": { description: "Illegal transition (type illegal-transition), e.g. no_show from in_consult", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "403": { description: "status=completed (type completion-reserved-for-billing)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
-        "409": { description: "Stale screen (type stale-status): the visit is no longer in expectedStatus; the Problem carries currentStatus", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: "Stale screen (type stale-status): the visit is no longer in expectedStatus; the Problem carries currentStatus and, when a staff member made that move, movedBy (their name)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   /queue/{id}/transfer:
     post:
@@ -4479,6 +4536,19 @@ paths:
           dispensedAt: { type: [string, "null"], format: date-time } } } } } }
         "404": { description: "UNKNOWN_TOKEN: malformed, altered, unknown key or no signed prescription (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "429": { description: "RATE_LIMITED (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /public/lab/verify/{code}:
+    get:
+      tags: [Clinical]
+      summary: "PHL-049. Public check of the QR on a lab report PDF (patient-web /lab/verify/<code> renders it). The code is 32 hex characters (128 random bits); malformed, unknown and not-ours codes all get the same 404. Says the report is genuine, its version and whether a newer version replaced it (superseded); never the patient, the tests or the values. pdfSha256 lets a holder of the file compare it. Per-IP rate limit of the public chain. No cache."
+      security: []
+      x-required-permission: public
+      parameters: [{ name: code, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{32}$" } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [clinicName, version, superseded, latestVersion, issuedAt, pdfSha256], properties: {
+          clinicName: { type: string }, version: { type: integer }, superseded: { type: boolean }, latestVersion: { type: integer },
+          issuedAt: { type: string, format: date-time }, pdfSha256: { type: string } } } } } }
+        "404": { description: "UNKNOWN_CODE (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "429": { description: "RATE_LIMITED (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /public/rx/keys:
     get:
       tags: [Clinical]
@@ -4535,6 +4605,23 @@ paths:
       x-required-permission: clinical:view
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AlertTiers" } } } }
+
+  /alert-tiers/{region}/versions:
+    servers: [{ url: https://api.nabd.health/internal/v1/clinical, description: "internal (platform operator token)" }]
+    parameters: [{ name: region, in: path, required: true, schema: { type: string, enum: [IN, SA, AE, QA] } }]
+    post:
+      tags: [Clinical]
+      summary: "CLN-033. The CSO's alert tier switch: record a new alert tier version for a region and make it the active one in one transaction. One row per (kind, severity); a pair left out keeps the shipped tier. csoAckRef is required (409 CSO_ACK_REQUIRED). 422 TIER_BELOW_FLOOR when a warning that needs a recorded decision today would become advisory. 400 TIERS_INVALID for an unknown region, kind, severity or tier. New warnings follow the new version; decisions already stored stay valid. Audited."
+      x-required-permission: kb_import:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AlertTierVersionRequest" } } }
+      responses:
+        "200": { description: Activated, content: { application/json: { schema: { type: object, required: [region, version, status], properties: { region: { type: string }, version: { type: integer }, status: { type: string, enum: [active] } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: "Forbidden (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: "CSO_ACK_REQUIRED (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "TIER_BELOW_FLOOR (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   /clinical/safety-dictionary:
     get:
@@ -5783,7 +5870,7 @@ paths:
         pricing_error, other). Without billing.discount an unknown code is 422 unknown-charge. Each discount is a row in invoice_discounts and
         invoices.discount is their sum across checkpoints; more than the remaining subtotal is 422 discount-exceeds-subtotal. The legacy scalar
         `discount` still works and is booked with reason `unspecified`. Every override and discount writes an audit row. Not gated by pharmacy mode.
-        Not done here: Idempotency-Key, an `emergency` tier (no catalogue column), the billing.invoice.issued.v1 event (no consumer yet).
+        Returns 201. The first checkpoint of a visit publishes billing.invoice.issued.v1. Not done here: an `emergency` tier (no catalogue column).
         PHL-001: a line whose catalogue item is prescription-only (`isRx`, the clinic's flag) needs `prescriptionItemId` (uuid) pointing at a
         signed prescription line of the same tenant and patient with quantity left (prescribed quantity minus units on non-void invoices;
         a line with no prescribed quantity has none left). Refusals are 422 Problem+JSON: rx-required (no link, or the id is unknown in this
@@ -5794,7 +5881,7 @@ paths:
       x-required-permission: billing:create
       parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }, { name: queueEntryId, in: path, required: true, schema: { type: string, format: uuid } }]
       responses:
-        "200": { description: The invoice, content: { application/json: { schema: { type: object } } } }
+        "201": { description: The invoice (created or extended), content: { application/json: { schema: { type: object } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { description: "Forbidden (including discount-not-permitted)" }
         "409": { description: Conflict }
@@ -6127,8 +6214,8 @@ paths:
       tags: [Billing]
       summary: >
         FIN-013: request a refund / credit note. Send `lines` (invoice line + quantity [+ `resaleable` for a stocked pharmacy item that goes back
-        on the shelf]) or a goodwill `amount`, never both; a `reasonCode`; and `refundTo` (payments to hand money back to, adding up to the credit
-        note total). Needs an Idempotency-Key. Audit `billing.refund_requested`. 409 OPEN_REQUEST_EXISTS (one pending request per invoice),
+        on the shelf]) or a goodwill `amount`, never both; a `reasonCode`; and optionally `refundTo` (payments to hand money back to, adding up to the credit
+        note total; left out, the total goes back to the invoice's payments in the order they were taken). Needs an Idempotency-Key. Audit `billing.refund_requested`. 409 OPEN_REQUEST_EXISTS (one pending request per invoice),
         409 invoice-not-refundable, 422 EXCEEDS_REFUNDABLE, 422 REFUND_TO_MISMATCH, 400 refund-basis.
       x-required-permission: billing:edit
       parameters:
@@ -6140,7 +6227,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [reasonCode, refundTo]
+              required: [reasonCode]
               properties:
                 lines:
                   type: array
@@ -6378,6 +6465,54 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PharmacyPurchaseOrder" } } } }
         "403": { description: Forbidden }
         "404": { $ref: "#/components/responses/NotFound" }
+  /visits/{queueEntryId}/complete:
+    post:
+      tags: [Billing]
+      summary: >
+        CLN-010: the solo doctor's one-tap close from the phone. The visit must already be signed and at checkout_pending (else 409 RX_UNSIGNED
+        or 409 ALREADY_COMPLETED). Request `{ followUp?: { inDays 1..730, reason: code }, payment: { method: cash|upi_link }, share: { rx, receipt } }`.
+        Runs checkout (PLT-035: the visit completes at checkout, the balance is carried as dues), the optional follow-up recall (COM-052),
+        cash payment or a UPI payment link (FIN-020), and the Rx / receipt sends over secure links (IDC-015; the message carries first name and
+        link only). Each step is its own transaction: the bill stands if a later step fails and the response lists `warnings` codes
+        (follow_up_failed, payment_failed, payment_link_failed, rx_not_signed, rx_share_failed, receipt_after_payment, receipt_share_failed).
+        The receipt waits for payment on a UPI link. 403 payment-not-permitted without billing:edit, 403 share-not-permitted without patients:edit.
+        Idempotency-Key supported.
+      x-required-permission: "hasAuthority('clinical:edit') and hasAuthority('billing:create')"
+      parameters:
+        - { name: queueEntryId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment, share]
+              properties:
+                followUp: { type: object, required: [inDays], properties: { inDays: { type: integer, minimum: 1, maximum: 730 }, reason: { type: string, pattern: "^[a-z0-9_.-]{1,64}$" } } }
+                payment: { type: object, required: [method], properties: { method: { type: string, enum: [cash, upi_link] } } }
+                share: { type: object, properties: { rx: { type: boolean }, receipt: { type: boolean } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  invoiceId: { type: string, format: uuid }
+                  paymentLinkId: { type: string, format: uuid }
+                  paymentUrl: { type: string }
+                  qrPayload: { type: string }
+                  linkExpiresAt: { type: string, format: date-time }
+                  status: { type: string }
+                  paid: { type: boolean }
+                  rxShared: { type: boolean }
+                  receiptShared: { type: boolean }
+                  followUpSet: { type: boolean }
+                  warnings: { type: array, items: { type: string } }
+        "403": { description: Forbidden (problem+json), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Conflict (problem+json), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /billing/checkout/{queueEntryId}/prefill:
     get:
       tags: [Billing]
@@ -7932,6 +8067,23 @@ components:
             by: { type: string, format: uuid }
             byName: { type: [string, "null"] }
             at: { type: string, format: date-time }
+    AlertTierVersionRequest:
+      type: object
+      required: [tiers]
+      properties:
+        csoAckRef: { type: string, maxLength: 200 }
+        tiers:
+          type: array
+          maxItems: 50
+          minItems: 1
+          items: { $ref: "#/components/schemas/AlertTierRow" }
+    AlertTierRow:
+      type: object
+      required: [kind, severity, tier]
+      properties:
+        kind: { type: string, maxLength: 20 }
+        severity: { type: string, maxLength: 20 }
+        tier: { type: string, maxLength: 20 }
     AlertTiers:
       type: object
       required: [version, tiers, reasons]

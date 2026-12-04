@@ -17,6 +17,7 @@ import ConflictDialog from "../ConflictDialog";
 import DentalDrawer from "../DentalDrawer";
 import SafetyStrip from "../SafetyStrip";
 import QuickActionBar from "../specialty/QuickActionBar";
+import SpecialtyFieldForm from "../specialty/SpecialtyFieldForm";
 import { signBlockCode } from "../signAuthority";
 import { AmendForm, AmendHistory, SignedBanner } from "../amend/AmendPanel";
 import { useAmendments } from "../amend/useAmendments";
@@ -233,6 +234,7 @@ export default function VisitWorkspace(w: WorkspaceProps) {
                 onAck={(value) => dispatch({ type: "closeAck", value })} onGoToRx={() => dispatch({ type: "goto", step: "plan" })} />
             </PanelBoundary>
           )}
+          <PanelBoundary panel="specialty-fields"><SpecialtyFieldForm entryId={entry.id} patientId={unavailable ? null : entry.patientId} locked={locked} /></PanelBoundary>
         </div>
 
         <ToolsAside entry={entry} patient={patient} authedFetch={authedFetch} rxItems={pad.rxItems} rxStatus={pad.rxStatus}

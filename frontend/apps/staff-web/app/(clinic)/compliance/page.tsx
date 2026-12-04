@@ -8,7 +8,9 @@ import { EmptyState, ErrorState, Skeleton } from "../../components/ui/StateViews
 import { can } from "../../lib/permissions";
 import { api, ApiError } from "../../lib/api";
 import BreakGlassReview from "./BreakGlassReview";
+import BreakGlassRemoved from "./BreakGlassRemoved";
 import PrivacyRequests from "./PrivacyRequests";
+import RetentionPanel from "./RetentionPanel";
 import DirectoryLog from "../../components/brandDirectory/DirectoryLog";
 
 // PLT-057. Matches GET /v1/support-access/requests and POST /v1/support-access/requests/{id}/decision.
@@ -104,7 +106,9 @@ function Inner() {
           )}
       </section>
       <PrivacyRequests />
+      <RetentionPanel />
       <BreakGlassReview />
+      <BreakGlassRemoved />
       <DirectoryLog />
     </main>
   );

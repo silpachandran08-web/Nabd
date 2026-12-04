@@ -12,6 +12,7 @@ public enum DomainEventType {
     APPOINTMENT_NO_SHOW("scheduling.appointment.no_show.v1", "core/scheduling"),
     APPOINTMENT_ARRIVED("scheduling.appointment.arrived.v1", "core/scheduling"),
     QUEUE_ENTRY_CREATED("visit.queue_entry.created.v1", "core/visit"),
+    VISIT_CHECKED_IN("visit.checked_in.v1", "core/visit"),
     QUEUE_ENTRY_CHANGED("visit.queue_entry.changed.v1", "core/visit"),
     VISIT_COMPLETED("visit.completed.v1", "core/visit"),
     DOCTOR_DELAY_CHANGED("scheduling.doctor_delay.changed.v1", "core/scheduling"),
@@ -24,6 +25,10 @@ public enum DomainEventType {
     INVOICE_SETTLED("billing.invoice.settled.v1", "core/billing"),
     PAYMENT_RECORDED("billing.payment.recorded.v1", "core/billing"),
     REFUND_APPROVED("billing.refund.approved.v1", "core/billing"),
+    /** FIN-003: a visit invoice was created at its first checkout (CheckoutService.checkout). Consumers: core.reporting, core.realtime. */
+    INVOICE_ISSUED("billing.invoice.issued.v1", "core/billing"),
+    /** FIN-013: an approved refund issued a credit note (RefundService.approve). Consumers: core.reporting, comms-gateway. */
+    CREDIT_NOTE_ISSUED("billing.credit_note.issued.v1", "core/billing"),
     GATEWAY_REFUND_PROCESSED("billing.gateway_refund.processed.v1", "core/billing"), // FIN-021
     CONSENT_CHANGED("consent.changed.v1", "core/patient"),
     ORGANIZATION_CONFIG_CHANGED("organization.config.changed.v1", "core/organization"),
@@ -46,6 +51,7 @@ public enum DomainEventType {
     ORGANIZATION_IMPORT_COMPLETED("organization.import.completed.v1", "core/organization"),
     DRUG_MASTER_VERSION_ACTIVATED("clinical.drug_master.version_activated.v1", "core/clinical"),
     PLATFORM_ENTITLEMENTS_CHANGED("platform.entitlements.changed.v1", "core/platform"),
+    PLANS_PLAN_PUBLISHED("plans.plan.published.v1", "core/platform"),
     PRIVACY_NOTICE_PUBLISHED("organization.privacy_notice.published.v1", "core/organization"),
     BOOKING_ROUTED("scheduling.booking.routed.v1", "core/scheduling"),
     SENDER_THROTTLED("comms.sender.throttled.v1", "core/messaging"),
@@ -76,11 +82,22 @@ public enum DomainEventType {
     RX_REVOKED("clinical.prescription.revoked.v1", "core/clinical"),
     MESSAGING_SETTINGS_CHANGED("organization.messaging_settings.changed.v1", "core/organization"),
     BREAK_GLASS_REVIEWED("iam.break_glass.reviewed.v1", "core/iam"),
+    /** PLT-012: an emergency (break-glass) access grant started. Ids, reason code and times; never the free-text reason. */
+    BREAK_GLASS_ACTIVATED("iam.break_glass.activated.v1", "core/iam"),
+    /** PLT-012: a grant was ended early by its holder or by someone with staff:edit (a grant that simply expires is not an event). */
+    BREAK_GLASS_ENDED("iam.break_glass.ended.v1", "core/iam"),
     /** COM-044: a package was sold and paid at the desk; core.billing (packages) requests the package card message. Ids only. */
     PACKAGE_SOLD("billing.package.sold.v1", "core/billing"),
+    /** FIN-030: the patient approved some or all items of a treatment estimate; one open treatment request per approved item. Ids and counts only. */
+    ESTIMATE_APPROVED("billing.estimate.approved.v1", "core/billing"),
     /** PHL-008: the clinic's daily stock-alert digest was handed to its one named recipient. Ids and counts only. */
     PHARMACY_STOCK_ALERTS_DIGEST_READY("pharmacy.stock.alerts_digest_ready.v1", "core/pharmacy"),
+    /** PHL-026: a purchase order was sent to the supplier (a document link went out by WhatsApp or email). Ids, channel and line count; no contact details. */
+    PHARMACY_PURCHASE_ORDER_SENT("pharmacy.purchase_order.sent.v1", "core/pharmacy"),
     SPECIALTY_PHOTO_ADDED("specialty.photo.added.v1", "core/specialty"),
+    /** CLN-051: a dental plan stage changed status or lab status. Ids and the stage status only; no stage name, tooth or lab partner. */
+    SPECIALTY_DENTAL_PLAN_STAGE_CHANGED("specialty.dental_plan.stage_changed.v1", "core/specialty"),
+    SPECIALTY_OBSERVATION_RECORDED("specialty.observation.recorded.v1", "core/specialty"),
     /** PHL-019: a counter (OTC) sale was invoiced and its stock issued. Ids, a count and the total only. */
     PHARMACY_OTC_SALE_COMPLETED("pharmacy.otc_sale.completed.v1", "core/pharmacy"),
     /** PHL-009: a batch was taken off sale (by hand, by the nightly expiry pass or by a return into an expired batch). Ids and a reason code only. */
@@ -104,6 +121,14 @@ public enum DomainEventType {
     LAB_RESULT_VALIDATED("lab.result.validated.v1", "core/lab"),
     /** PHL-048: a released result was amended to a new version; the ordering doctor and the patient are told (PHL-049). Ids and the version only. */
     LAB_RESULT_AMENDED("lab.result.amended.v1", "core/lab"),
+    /** PHL-049: a lab report became available to the patient (auto-release, the doctor's or lab's release, the N-hour timer, or an amended version). Ids, version and how, no values. */
+    LAB_REPORT_RELEASED("lab.report.released.v1", "core/lab"),
+    /** PHL-050: a validated critical value opened an alert for the ordering doctor (the alert clock starts). Ids only, no value. */
+    LAB_CRITICAL_VALUE_RAISED("lab.critical_value.raised.v1", "core/lab"),
+    /** PHL-050: the escalation chain finished a step (1 in-app, 2 WhatsApp/SMS, 3 duty doctor or owner, 4 lab manager must phone). Ids and the step only. */
+    LAB_CRITICAL_VALUE_ESCALATED("lab.critical_value.escalated.v1", "core/lab"),
+    /** PHL-050: a doctor acknowledged a critical value with an action; escalation stopped. Ids and the minutes to acknowledge only. */
+    LAB_CRITICAL_VALUE_ACKNOWLEDGED("lab.critical_value.acknowledged.v1", "core/lab"),
     /** PHL-044: an order's status changed in the worklist (ordered -> collected -> ...). Ids only, no PHI. */
     LAB_ORDER_STATUS_CHANGED("lab.order.status_changed.v1", "core/lab"),
     /** ADM-042: an alert of the owner's live operations board became active (doctor late, pharmacy wait, booking requests waiting). A code and a severity only. */
@@ -120,12 +145,15 @@ public enum DomainEventType {
     PATIENT_DSR_EXPORT_READY("patient.dsr.export_ready.v1", "core/patient"),
     /** PLT-048: the owner approved an erasure request; it runs at executeAt (at least 48 hours later). Ids and the time only. */
     PATIENT_ERASURE_SCHEDULED("patient.erasure.scheduled.v1", "core/patient"),
+    PATIENT_RETENTION_RUN_COMPLETED("patient.retention.run_completed.v1", "core/patient"),
     /** PLT-048: an erasure finished and every module reported done. Ids and the kinds of data kept (no patient data). */
     PATIENT_ERASURE_COMPLETED("patient.erasure.completed.v1", "core/patient"),
     /** IDC-028: a clinical row's sensitivity labels changed (on write, by the author's mark or by the backfill). Ids and category codes only. */
     CLINICAL_RECORD_SENSITIVITY_CHANGED("clinical.record.sensitivity_changed.v1", "core/clinical"),
     /** CLN-011: clinic or doctor clinical defaults changed (field names only, no clinical content). */
-    CLINICAL_SETTINGS_CHANGED("clinical.settings.changed.v1", "core/clinical");
+    CLINICAL_SETTINGS_CHANGED("clinical.settings.changed.v1", "core/clinical"),
+    /** IDC-029: the facility access policy (visibility mode, department cells, sensitive-category rules) changed. Version and actor id only. */
+    ACCESS_POLICY_CHANGED("organization.access_policy.changed.v1", "core/organization");
 
     private final String type;
     private final String source;

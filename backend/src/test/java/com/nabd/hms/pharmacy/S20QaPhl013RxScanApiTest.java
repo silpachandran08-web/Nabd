@@ -119,7 +119,7 @@ class S20QaPhl013RxScanApiTest extends ApiTestBase {
     private void bill(Clinic c, String qe, String code, int qty, String rxItem) {
         ResponseEntity<Map> bill = exchange("/v1/billing/checkout/" + qe, HttpMethod.POST, authedJsonBody(c.token(), Map.of("lineItems", List.of(
                 Map.of("chargeCode", code, "quantity", qty, "prescriptionItemId", rxItem)))), Map.class);
-        assertThat(bill.getStatusCode()).as("%s", bill.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(bill.getStatusCode()).as("%s", bill.getBody()).isEqualTo(HttpStatus.CREATED);
     }
 
     private void toCheckout(Clinic c, String qe) {

@@ -14,9 +14,11 @@
 //   POST {base}/public/links/{token}/otp                -> 202 (no body)      (410 link-expired, 423 link-locked, 429)
 //   POST {base}/public/links/{token}/open {otp}         -> 200 {fileUrl, mime, title, packageCard, dataExport}   (401 otp-invalid, 410, 423)
 //   GET  {base}/public/rx/keys                          -> JWKS               (CLN-023, public)
+//   GET  {base}/public/lab/verify/{code}                -> LabVerification    (PHL-049, public; 404 unknown)
 //
 // The access token lives in component state only: never in a URL, storage or cookie.
 
+import type { LabVerification } from "./labVerify";
 import type { Jwks, RxVerification } from "./rxVerify";
 
 export const API_BASE = (process.env.NEXT_PUBLIC_PATIENT_API_BASE_URL ?? "http://localhost:8080/v1").replace(/\/$/, "");
@@ -127,6 +129,8 @@ export const patientApi = (f: Fetch = (...a) => fetch(...a)) => ({
   // CLN-023: public Rx verification (no sign-in; the token is the signed QR payload) and the keys an offline check uses
   rxVerify: async (token: string): Promise<RxVerification> => (await call(f, `/public/rx/verify/${enc(token)}`)).json(),
   rxKeys: async (): Promise<Jwks> => (await call(f, "/public/rx/keys")).json(),
+  // PHL-049: public lab report verify (the QR on the report PDF)
+  labVerify: async (code: string): Promise<LabVerification> => (await call(f, `/public/lab/verify/${enc(code)}`)).json(),
   exportLink: async (token: string): Promise<ExportLink> => (await call(f, `/public/exports/${enc(token)}`)).json(),
   exportOtp: async (token: string): Promise<void> => { await call(f, `/public/exports/${enc(token)}/otp`, { method: "POST" }); },
   exportDownload: async (token: string, otp: string): Promise<Blob> =>

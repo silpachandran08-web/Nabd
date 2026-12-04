@@ -52,7 +52,7 @@ function SoloConsultInner() {
           {can("queue:edit") && <button type="button" className={styles.barBtn} disabled={!next || call.busy || inConsult} onClick={() => void call.callNext()}>{call.busy ? "Calling…" : "Call next"}</button>}
           {canEdit && entry && <button type="button" className={`${styles.barBtn} ${styles.barPrimary}`} onClick={() => go()}>Start</button>}
           {canEdit && entry && <button type="button" className={styles.barBtn} onClick={() => go("&step=plan")}>Rx</button>}
-          {canEdit && entry && <button type="button" className={styles.barBtn} onClick={() => go("&step=close")}>Done</button>}
+          {canEdit && entry && <button type="button" className={styles.barBtn} onClick={() => router.push(`/solo/done?entry=${encodeURIComponent(entry)}`)}>Done</button>}
         </nav>
       )}
     </main>

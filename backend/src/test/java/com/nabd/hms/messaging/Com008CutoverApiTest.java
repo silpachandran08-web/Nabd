@@ -92,8 +92,11 @@ class Com008CutoverApiTest extends ApiTestBase {
 
         HttpHeaders h = new HttpHeaders();
         h.set("X-Internal-Token", INTERNAL_COMMS_TOKEN);
-        assertThat(exchange("/internal/v1/notification-requests/" + rId, HttpMethod.GET, new HttpEntity<>(h), Map.class).getStatusCode())
-                .as("the gateway can still claim it").isEqualTo(HttpStatus.OK);
+        var claimed = exchange("/internal/v1/notification-requests/" + rId, HttpMethod.GET, new HttpEntity<>(h), Map.class);
+        assertThat(claimed.getStatusCode()).as("the gateway can still claim it").isEqualTo(HttpStatus.OK);
+        assertThat(claimed.getBody().get("remote")).as("and is told it owns the send").isEqualTo(true);
+        assertThat(exchange("/internal/v1/notification-requests/" + lId, HttpMethod.GET, new HttpEntity<>(h), Map.class).getBody().get("remote"))
+                .as("a local tenant's request is not the gateway's").isNotEqualTo(true);
     }
 
     @Test

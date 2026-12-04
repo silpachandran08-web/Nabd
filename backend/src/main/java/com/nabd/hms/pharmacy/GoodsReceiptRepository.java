@@ -24,10 +24,10 @@ class GoodsReceiptRepository {
     }
 
     UUID insertReceipt(UUID tenantId, UUID supplierId, String supplierName, String supplierKey, String billNumber, LocalDate billDate,
-                       BigDecimal subtotal, int lineCount, UUID postedBy) {
+                       BigDecimal subtotal, int lineCount, UUID postedBy, UUID purchaseOrderId) {
         return jdbc.queryForObject("INSERT INTO goods_receipts (tenant_id, supplier_id, supplier_name_snapshot, supplier_key, bill_number, " +
-                        "bill_date, subtotal, line_count, posted_by) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id",
-                UUID.class, tenantId, supplierId, supplierName, supplierKey, billNumber, java.sql.Date.valueOf(billDate), subtotal, lineCount, postedBy);
+                        "bill_date, subtotal, line_count, posted_by, purchase_order_id) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id",
+                UUID.class, tenantId, supplierId, supplierName, supplierKey, billNumber, java.sql.Date.valueOf(billDate), subtotal, lineCount, postedBy, purchaseOrderId);
     }
 
     void insertLine(UUID tenantId, UUID receiptId, int order, UUID itemId, String batchNo, LocalDate expiry, BigDecimal mrp, BigDecimal rate,
