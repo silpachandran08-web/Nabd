@@ -522,5 +522,30 @@
       "tooLong": "That prefix makes the number too long.",
       "taxReg": "That tax registration is not valid."
     }
+  },
+  "taxSetup": {
+    "title": "GST class for a charge",
+    "hint": "Answer the questions to set the tax class, SAC/HSN code and rate. The rates here are a starting point and need your CA's confirmation.",
+    "loading": "Loading the tax picker",
+    "loadFailed": "Couldn't load the tax picker.",
+    "noPicker": "There is no guided tax picker for your market.",
+    "noCharges": "Add a charge first.",
+    "charge": "Charge",
+    "class": {
+      "exempt": "GST-exempt",
+      "nil": "Nil-rated",
+      "taxable": "Taxable"
+    },
+    "sacHsn": "SAC or HSN code",
+    "sacError": "A SAC or HSN code is 4 to 8 digits.",
+    "rate": "GST rate (%)",
+    "inclusive": "The price already includes tax",
+    "save": "Save tax class",
+    "saving": "Saving…",
+    "saveFailed": "Couldn't save the tax class.",
+    "startOver": "Start over",
+    "saved": "Saved. For one unit at the base price:",
+    "preview": "Price {base}, tax {tax}.",
+    "billOfSupply": "A clinic with no GSTIN on file issues a Bill of Supply with no tax lines."
   }
 }
