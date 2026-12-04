@@ -1,6 +1,7 @@
 package com.nabd.hms.messaging;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.CurrentStaff;
 import com.nabd.hms.common.CurrentTenant;
@@ -58,7 +59,7 @@ public class InboxController {
                               UUID authorStaffRef, String channel) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record MessagePage(List<MessageItem> items, String nextCursor, UUID patientRef) {}
+    public record MessagePage(List<MessageItem> items, String nextCursor, UUID patientRef, List<UUID> familyPatientRefs) {}
 
     public record Assignee(UUID id, String name) {}
 
@@ -154,6 +155,10 @@ public class InboxController {
     @PostMapping("/threads/{id}/assign")
     @PreAuthorize("hasAuthority('inbox:edit')")
     public Object assign(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @RequestBody Map<String, Object> body) {
+        UUID assignee = body.get("staffId") instanceof String sid ? parse(sid) : null;
+        if (assignee == null || tenantScope.run(tenant, () -> actors.listActiveWithEdit(tenant, "inbox")).stream().noneMatch(a -> a.id().equals(assignee))) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "assignee-not-eligible", "ASSIGNEE_NOT_ELIGIBLE", "Assignee must be an active staff member who can act in the inbox");
+        }
         Object out = comms.call(HttpMethod.POST, "/threads/" + id + "/assign", tenant, staff, null, only(body, "staffId"), ANY);
         audited(tenant, staff, http, "inbox.assign", id, Map.of("assignee", String.valueOf(body.get("staffId"))));
         return out;
@@ -220,6 +225,14 @@ public class InboxController {
     private void audited(UUID tenant, UUID staff, HttpServletRequest http, String action, UUID entity, Map<String, Object> after) {
         String[] a = tenantScope.run(tenant, () -> actors.findActor(tenant, staff)).map(x -> new String[]{x.name(), x.role()}).orElse(new String[]{"Unknown", "Unknown"});
         audit.record(tenant, "staff", staff, a[0], a[1], RequestMeta.clientIp(http), action, "inbox_thread", entity, null, after);
+    }
+
+    private static UUID parse(String s) {
+        try {
+            return UUID.fromString(s);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private static String sha256(Object text) {
