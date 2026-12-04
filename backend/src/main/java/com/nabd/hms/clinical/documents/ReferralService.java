@@ -69,6 +69,10 @@ public class ReferralService {
         String department = repo.departmentName(tenantId, req.toDepartmentId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "department-not-found", "Department not found", "That department doesn't exist in this clinic."));
         boolean today = "today".equals(req.when());
+        // 'later' has no queue leg to validate the doctor, so check here: must be a clinician of this clinic.
+        if (!today && req.toDoctorId() != null && !actors.findActor(tenantId, req.toDoctorId()).map(a -> a.clinician()).orElse(false)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "doctor-not-found", "Doctor not found", "That doctor doesn't exist in this clinic.");
+        }
         String urgency = req.urgency() == null ? "routine" : req.urgency();
         String reason = req.reason().strip();
 
