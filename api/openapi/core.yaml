@@ -42610,6 +42610,11 @@ components:
     MessagePage:
       type: object
       properties:
+        familyPatientRefs:
+          type: array
+          items:
+            type: string
+            format: uuid
         items:
           type: array
           items:
@@ -42619,11 +42624,6 @@ components:
         patientRef:
           type: string
           format: uuid
-        familyPatientRefs:
-          type: array
-          items:
-            type: string
-            format: uuid
     MessageUsage:
       type: object
       properties:
@@ -45135,6 +45135,7 @@ components:
         damagedQty:
           type: integer
           format: int32
+          maximum: 1000000
           minimum: 0
         expiryDate:
           type: string
@@ -45142,6 +45143,7 @@ components:
         freeQty:
           type: integer
           format: int32
+          maximum: 1000000
           minimum: 0
         mrp:
           type: number
@@ -45153,6 +45155,7 @@ components:
           type: integer
           format: int32
           exclusiveMinimum: true
+          maximum: 1000000
           minimum: 0
         rate:
           type: number
