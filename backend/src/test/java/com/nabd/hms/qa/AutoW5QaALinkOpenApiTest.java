@@ -52,7 +52,9 @@ class AutoW5QaALinkOpenApiTest extends S15BillingTestBase {
         // validation and forged tokens
         assertThat(open(token, Map.of("otp", "12ab"), null).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(open(token, Map.of(), null).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(open("%%%not-a-token", Map.of("otp", "123456"), null).getStatusCode().value()).isEqualTo(410);
+        for (String bad : new String[]{"not-a-token", "AAAA", "!!!!"}) { // not base64 / wrong length; '%' sequences never reach the controller (servlet firewall)
+            assertThat(open(bad, Map.of("otp", "123456"), null).getStatusCode().value()).as(bad).isEqualTo(410);
+        }
         byte[] raw = new byte[48];
         System.arraycopy(java.util.Base64.getUrlDecoder().decode(token), 0, raw, 0, 16); // right clinic, random rest
         String forged = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(raw);

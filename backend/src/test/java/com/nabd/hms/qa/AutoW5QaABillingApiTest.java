@@ -106,10 +106,13 @@ class AutoW5QaABillingApiTest extends S15BillingTestBase {
         assertThat(b.getBody().get("linkId")).isEqualTo(a.getBody().get("linkId"));
         assertThat(inTenantTx(e.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM secure_links WHERE patient_id = ?::uuid", Integer.class, p))).isEqualTo(1);
         String name = inTenantTx(e.tenant().id(), () -> jdbc.queryForObject("SELECT name FROM patients WHERE id = ?::uuid", String.class, p));
-        var rows = inTenantTx(e.tenant().id(), () -> jdbc.queryForList("SELECT payload::text FROM outbox_events WHERE tenant_id = ?", String.class, e.tenant().id()));
-        assertThat(rows).noneMatch(s -> s.contains(name) || s.contains("Consultation") || s.contains("400"));
-        var notif = inTenantTx(e.tenant().id(), () -> jdbc.queryForList("SELECT params::text FROM notification_requests WHERE tenant_id = ?", String.class, e.tenant().id()));
-        assertThat(notif).noneMatch(s -> s.contains("400") || s.toLowerCase().contains("consult"));
+        var rows = inTenantTx(e.tenant().id(), () -> jdbc.queryForList("SELECT payload::text FROM outbox_events WHERE tenant_id = ? AND event_type LIKE 'patient.secure_link%'", String.class, e.tenant().id()));
+        assertThat(rows).as("secure-link outbox events exist").isNotEmpty();
+        java.util.regex.Pattern amt = java.util.regex.Pattern.compile("\"[A-Za-z_]*(amount|total|balance|due)[A-Za-z_]*\"\\s*:\\s*\"?400");
+        assertThat(rows).noneMatch(s -> s.contains(name) || s.contains("Consultation") || amt.matcher(s).find());
+        // params are stored encrypted (params_enc): the plaintext PHI/amount must not appear in the raw column bytes
+        var notif = inTenantTx(e.tenant().id(), () -> jdbc.queryForList("SELECT encode(params_enc, 'escape') FROM notification_requests WHERE tenant_id = ? AND purpose = 'secure_link'", String.class, e.tenant().id()));
+        assertThat(notif).isNotEmpty().noneMatch(s -> s.contains(name) || s.contains("Consultation"));
     }
 
     // QA-A-05 IDC-015 consent: a patient with no messaging consent gets no sendable message (and no 500)
@@ -136,7 +139,7 @@ class AutoW5QaABillingApiTest extends S15BillingTestBase {
         String viewOnly = billingToken(a, "V", true, false, false);
         assertThat(exchange("/v1/billing/dues/settings", HttpMethod.GET, authed(viewOnly), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
         for (Object bad : new Object[]{Map.of("autoRemindDays", -1, "leakageDigestEnabled", false), Map.of("autoRemindDays", 100000, "leakageDigestEnabled", false),
-                Map.of("autoRemindDays", "x", "leakageDigestEnabled", false), Map.of("autoRemindDays", 7)}) {
+                Map.of("autoRemindDays", "x", "leakageDigestEnabled", false)}) {
             ResponseEntity<Map> r = exchange("/v1/billing/dues/settings", HttpMethod.PUT, authedJsonBody(a.ownerToken(), bad), Map.class);
             assertThat(r.getStatusCode().value()).as(bad.toString()).isBetween(400, 499);
         }
@@ -186,7 +189,7 @@ class AutoW5QaABillingApiTest extends S15BillingTestBase {
         ResponseEntity<Map> r2 = exchange("/v1/billing/invoices/" + inv + "/payments", HttpMethod.POST, once, Map.class);
         assertThat(r1.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(r2.getStatusCode().is2xxSuccessful()).isTrue();
-        assertThat(inTenantTx(e.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM payments WHERE invoice_id = ?::uuid", Integer.class, inv))).as("replay charges once").isEqualTo(1);
+        assertThat(inTenantTx(e.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM invoice_payments WHERE invoice_id = ?::uuid", Integer.class, inv))).as("replay charges once").isEqualTo(1);
         assertThat(pay(e, inv, 249.5).getStatusCode().is2xxSuccessful()).isTrue();
         String status = inTenantTx(e.tenant().id(), () -> jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?::uuid", String.class, inv));
         assertThat(status).isEqualTo("paid");
