@@ -50,6 +50,8 @@ public class ClinicalInboxService {
 
     private final ClinicalInboxRepository repo;
     private final TenantContext tenant;
+    // shortcut: in-process claim, covers one instance only; move to a DB 'answering' state when the backend runs more than one replica.
+    private final Set<UUID> answering = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final TenantScope tenantScope;
     private final ClinicClock clock;
     private final EventPublisher events;
@@ -117,26 +119,29 @@ public class ClinicalInboxService {
     // ---- actions ----
 
     /** The nurse answers with an approved template or, inside the session window, free text. The Gateway enforces both; a refusal keeps its code. */
-    public Map<String, Object> reply(UUID id, UUID staff, String ip, UUID templateId, String text, String idemKey) {
+    public Map<String, Object> reply(UUID t, UUID id, UUID staff, String ip, UUID templateId, String text, String idemKey) {
         if ((templateId == null) == (text == null || text.isBlank())) throw invalid("Send either templateId or text.");
         if (text != null && text.length() > 1000) throw invalid("text: at most 1000 characters.");
-        UUID t = tenant.current();
-        ClinicalInboxRepository.Item item = tenantScope.run(t, () -> open(repo.find(id)));
-        UUID messageRef = templateId != null ? comms.sendTemplate(t, staff, item.conversationRef(), templateId, idemKey)
-                : comms.sendText(t, staff, item.conversationRef(), text, idemKey);
-        tenantScope.run(t, () -> {
-            if (!repo.markAnswered(id, staff, templateId)) throw alreadyHandled();
-            audited(t, staff, ip, "nursing.inbox_answered", id, Map.of("status", "answered", "templateId", String.valueOf(templateId), "messageRef", messageRef.toString()));
-        });
-        return Map.of("messageRef", messageRef);
+        if (!answering.add(id)) throw alreadyHandled(); // a second nurse arriving while the first send is in flight must not message the patient twice
+        try {
+            ClinicalInboxRepository.Item item = tenantScope.run(t, () -> open(repo.find(id))); // checked after the claim, so a late nurse sees 'answered'
+            UUID messageRef = templateId != null ? comms.sendTemplate(t, staff, item.conversationRef(), templateId, idemKey)
+                    : comms.sendText(t, staff, item.conversationRef(), text, idemKey);
+            tenantScope.run(t, () -> {
+                if (!repo.markAnswered(id, staff, templateId)) throw alreadyHandled();
+                audited(t, staff, ip, "nursing.inbox_answered", id, Map.of("status", "answered", "templateId", String.valueOf(templateId), "messageRef", messageRef.toString()));
+            });
+            return Map.of("messageRef", messageRef);
+        } finally {
+            answering.remove(id); // released only after the item is marked answered
+        }
     }
 
     /** One tap to the treating doctor. Until the doctor task list (CLN-017) exists the forwarded item itself is the task (taskId = item id). */
-    public Map<String, Object> forward(UUID id, UUID staff, String ip, UUID doctorId) {
-        UUID t = tenant.current();
+    public Map<String, Object> forward(UUID t, UUID id, UUID staff, String ip, UUID doctorId) {
         ClinicalInboxRepository.Item item = tenantScope.run(t, () -> {
             ClinicalInboxRepository.Item i = open(repo.find(id));
-            ActorDirectory.Actor d = actors.findActor(t, doctorId).filter(ActorDirectory.Actor::clinician).orElseThrow(() -> invalid("doctorId must be a clinician."));
+            ActorDirectory.Actor d = actors.listClinicians(t).stream().filter(a -> a.id().equals(doctorId)).findFirst().orElseThrow(() -> invalid("doctorId must be an active clinician."));
             if (!repo.markForwarded(id, d.id())) throw alreadyHandled();
             audited(t, staff, ip, "nursing.inbox_forwarded", id, Map.of("status", "forwarded", "doctorId", doctorId.toString()));
             return i;
@@ -150,8 +155,7 @@ public class ClinicalInboxService {
     }
 
     /** Owner/CSO: save the clinic's lists and SLA defaults, then hand the word lists to the Gateway. Saved even if the push fails (503: repeat the same PUT). */
-    public RulesView saveRules(UUID staff, String ip, RulesView in) {
-        UUID t = tenant.current();
+    public RulesView saveRules(UUID t, UUID staff, String ip, RulesView in) {
         List<String> kw = words(in.keywords());
         List<String> urgent = words(in.urgentKeywords());
         if (in.postProcedureDays() < 0 || in.postProcedureDays() > 60) throw invalid("postProcedureDays: 0 to 60.");
