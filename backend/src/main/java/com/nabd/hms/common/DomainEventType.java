@@ -153,6 +153,8 @@ public enum DomainEventType {
     LAB_CRITICAL_VALUE_ACKNOWLEDGED("lab.critical_value.acknowledged.v1", "core/lab"),
     /** PHL-044: an order's status changed in the worklist (ordered -> collected -> ...). Ids only, no PHI. */
     LAB_ORDER_STATUS_CHANGED("lab.order.status_changed.v1", "core/lab"),
+    /** PHL-046: a sample was rejected at the bench and its tests go back to collection. Ids and the reason code only. */
+    LAB_SAMPLE_REJECTED("lab.sample.rejected.v1", "core/lab"),
     /** ADM-042: an alert of the owner's live operations board became active (doctor late, pharmacy wait, booking requests waiting). A code and a severity only. */
     REPORTING_OPS_ALERT_RAISED("reporting.ops_alert.raised.v1", "core/reporting"),
     /** PLT-024: a patient linked to a sibling branch; staff can now access shared record (cross-brand). Ids only, no PHI. */

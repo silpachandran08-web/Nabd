@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:lab.sample.rejected.v1",
+  "title": "lab.sample.rejected.v1",
+  "description": "A sample was rejected at the bench (haemolysed, clotted, insufficient, mislabelled, other). Its tests go back to 'to collect' and a recollection task is open for the collecting desk. Ids and the reason code only, no PHI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "sampleId",
+    "orderId",
+    "reason",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "sampleId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "orderId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "haemolysed",
+        "clotted",
+        "insufficient",
+        "mislabelled",
+        "other"
+      ],
+      "description": "Why the sample was rejected."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "sampleId": "66666666-6666-4666-8666-666666666666",
+      "orderId": "55555555-5555-4555-8555-555555555555",
+      "reason": "haemolysed",
+      "version": 1
+    }
+  ]
+}

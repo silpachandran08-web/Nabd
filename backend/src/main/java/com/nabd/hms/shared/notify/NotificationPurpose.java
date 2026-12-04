@@ -51,6 +51,8 @@ public enum NotificationPurpose {
     PACKAGE_GRACE("package_grace", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PHL-043: the doctor ordered tests that need fasting; 2 params: first name, hours to fast (no test name). */
     LAB_FASTING("lab_fasting", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-046: a sample was rejected and the patient is asked to come back; 1 param: first name (no test name, no reason). The clinic's template is a Meta approval (external). */
+    LAB_RECOLLECT("lab_recollect", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PHL-015: the rest of a part-filled pharmacy order is ready; 1 param: first name (no drug name, no quantity). */
     RX_BALANCE_READY("rx_balance_ready", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PHL-031: the supply is running low and the class allows a self-serve refill; 1 param: first name (no drug name, no quantity). */
