@@ -44,7 +44,7 @@ class AuditTrailRepository {
             return List.of();
         }
         args.add(limit);
-        String sql = "(" + String.join(") UNION ALL (", branches) + ") ORDER BY at DESC, kind DESC, id DESC LIMIT ?";
+        String sql = "SELECT * FROM ((" + String.join(") UNION ALL (", branches) + ")) u ORDER BY at DESC, kind DESC, id DESC LIMIT ?";
         return jdbc.query(sql, (rs, i) -> new Row(rs.getTimestamp("at").toInstant(), rs.getString("kind"), rs.getLong("id"),
                 rs.getObject("actor_id", UUID.class), rs.getString("actor_name"), rs.getString("actor_role"), rs.getString("action"),
                 rs.getString("resource_type"), rs.getObject("resource_id", UUID.class), rs.getObject("patient_id", UUID.class),

@@ -2,7 +2,6 @@ package com.nabd.hms.shared.auditview;
 
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ModuleGrant;
-import com.nabd.hms.shared.phiread.PhiReadRecorder;
 import com.nabd.hms.staff.presets.RolePresets;
 import com.nabd.hms.support.ApiTestBase;
 import org.junit.jupiter.api.Test;
@@ -26,7 +25,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class Plt040AuditScreenApiTest extends ApiTestBase {
 
     @Autowired AuditService audit;
-    @Autowired PhiReadRecorder recorder;
 
     private record Clinic(SeededTenant t, SeededStaff owner, String ownerToken, String receptionistToken, String viewOnlyToken) {
     }
@@ -91,7 +89,8 @@ class Plt040AuditScreenApiTest extends ApiTestBase {
         read(c.t().id(), reader, p, now.plus(5, ChronoUnit.SECONDS), "treatment");
         read(c.t().id(), reader, other, now.plus(6, ChronoUnit.SECONDS), "billing");
 
-        ResponseEntity<Map> r = get("/v1/audit/events?patientId=" + p, c.ownerToken());
+        String future = "&to=" + Instant.now().plus(10, ChronoUnit.MINUTES); // the seeded reads are a few seconds ahead
+        ResponseEntity<Map> r = get("/v1/audit/events?patientId=" + p + future, c.ownerToken());
         assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK);
         List<Map<String, Object>> its = items(r);
         assertThat(its).extracting(i -> i.get("kind")).containsExactly("read", "write", "write");
@@ -103,10 +102,12 @@ class Plt040AuditScreenApiTest extends ApiTestBase {
         assertThat(its).extracting(i -> i.get("patientId")).containsOnly(p.toString());
         assertThat(its.toString()).doesNotContain("fields"); // no before/after payload
 
-        assertThat(items(get("/v1/audit/events?patientId=" + p + "&kind=read", c.ownerToken()))).hasSize(1);
-        assertThat(items(get("/v1/audit/events?patientId=" + p + "&kind=write&action=invoice.created", c.ownerToken()))).hasSize(1);
-        assertThat(items(get("/v1/audit/events?patientId=" + p + "&action=read", c.ownerToken()))).extracting(i -> i.get("kind")).containsOnly("read");
-        assertThat(items(get("/v1/audit/events?actorId=" + reader + "&kind=read", c.ownerToken()))).hasSize(2);
+        ResponseEntity<Map> rr = get("/v1/audit/events?patientId=" + p + "&kind=read" + future, c.ownerToken());
+        assertThat(rr.getStatusCode()).as(String.valueOf(rr.getBody())).isEqualTo(HttpStatus.OK);
+        assertThat(items(rr)).hasSize(1);
+        assertThat(items(get("/v1/audit/events?patientId=" + p + "&kind=write&action=invoice.created" + future, c.ownerToken()))).hasSize(1);
+        assertThat(items(get("/v1/audit/events?patientId=" + p + "&action=read" + future, c.ownerToken()))).extracting(i -> i.get("kind")).containsOnly("read");
+        assertThat(items(get("/v1/audit/events?actorId=" + reader + "&kind=read" + future, c.ownerToken()))).hasSize(2);
     }
 
     @Test
@@ -126,7 +127,7 @@ class Plt040AuditScreenApiTest extends ApiTestBase {
         do {
             ResponseEntity<Map> r = get("/v1/audit/events?patientId=" + p + "&limit=2&to=" + Instant.now().plus(10, ChronoUnit.MINUTES) + (cursor == null ? "" : "&cursor=" + cursor), c.ownerToken());
             assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK);
-            items(r).forEach(i -> seen.add(i.get("kind") + "@" + i.get("at") + "#" + seen.size()));
+            items(r).stream().filter(i -> !String.valueOf(i.get("action")).startsWith("audit.")).forEach(i -> seen.add(i.get("kind") + "@" + i.get("at") + "#" + seen.size()));
             cursor = (String) r.getBody().get("nextCursor");
             pages++;
         } while (cursor != null && pages < 10);
@@ -183,7 +184,7 @@ class Plt040AuditScreenApiTest extends ApiTestBase {
         UUID p = patient(c.t().id(), "Watched", 1);
         assertThat(get("/v1/audit/events?patientId=" + p, c.ownerToken()).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(get("/v1/audit/patients/" + p + "/access-history", c.ownerToken()).getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(recorder.awaitIdle(10_000)).isTrue();
+        for (int i = 0; i < 100 && su().queryForObject("SELECT count(*) FROM phi_read_log WHERE tenant_id = ? AND resource_type = 'access_history'", Integer.class, c.t().id()) == 0; i++) Thread.sleep(100); // the read row is written asynchronously
         List<String> actions = su().queryForList("SELECT action FROM audit_log WHERE tenant_id = ? AND actor_id = ? ORDER BY id", String.class, c.t().id(), c.owner().id());
         assertThat(actions).contains("audit.searched", "audit.patient_history_viewed");
         assertThat(su().queryForObject("SELECT count(*) FROM phi_read_log WHERE tenant_id = ? AND patient_id = ? AND resource_type = 'access_history' AND actor_id = ?",
@@ -231,7 +232,7 @@ class Plt040AuditScreenApiTest extends ApiTestBase {
                 + "SELECT ?, now() - (g || ' seconds')::interval, 'staff', ?, ?, 'note', 'treatment' FROM generate_series(1, 10001) g",
                 c.t().id(), c.owner().id(), p);
         ResponseEntity<Map> r = post("/v1/audit/exports", c.ownerToken(), Map.of("format", "csv", "filters", Map.of("patientId", p.toString())));
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
+        assertThat(r.getStatusCode().value()).isEqualTo(413);
         assertThat(r.getBody().get("code")).isEqualTo("TOO_MANY_ROWS");
         assertThat(su().queryForObject("SELECT count(*) FROM audit_exports WHERE tenant_id = ?", Integer.class, c.t().id())).isZero();
         assertThat(post("/v1/audit/exports", c.ownerToken(), Map.of("format", "pdf")).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);

@@ -25,6 +25,7 @@ import java.util.UUID;
  * values only). The tenant is bound from the caller's token at transaction start (no TenantContext.set here).
  */
 @Service
+@Transactional
 public class AuditTrailService {
 
     static final int MAX_EXPORT_ROWS = 10_000;
