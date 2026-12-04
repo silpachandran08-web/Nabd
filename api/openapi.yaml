@@ -22,6 +22,7 @@ tags:
   - name: Staff
   - name: Privacy
   - name: Realtime
+  - name: Inbox
   - name: Roles
   - name: Tenants
   - name: Setup
@@ -253,6 +254,7 @@ paths:
               properties:
                 challengeId: { type: string, description: "Opaque signed token, not a UUID" }
                 code: { type: string, pattern: "^[0-9]{6}$" }
+                target: { type: string, maxLength: 64, pattern: "^[A-Za-z0-9_:-]*$", description: "Step-up branch only. The one object or action this confirmation is for. The value break_glass (PLT-012) mints the emergency-access confirmation (purpose break_glass, single use, 5 minutes, bound to this session); 403 unless the caller holds clinical:breakGlass. Accepted only by POST /auth/break-glass/activate (X-Step-Up-Token)." }
       responses:
         "200":
           description: TokenPair (login flow) or a step-up token (already-authenticated flow)
@@ -510,6 +512,40 @@ paths:
                         grantId: { type: string, format: uuid }
                         message: { type: string }
                         createdAt: { type: string, format: date-time }
+
+  /break-glass/removed:
+    get:
+      tags: [Auth]
+      summary: PLT-012 Staff whose emergency access (clinical:breakGlass) was removed after a 'not justified' review, newest first
+      x-required-permission: staff:edit
+      responses:
+        "200":
+          description: Removed holders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        staffId: { type: string, format: uuid }
+                        staffName: { type: string }
+                        removedAt: { type: string, format: date-time }
+        "403": { description: Forbidden }
+
+  /break-glass/removed/{staffId}/restore:
+    post:
+      tags: [Auth]
+      summary: PLT-012 Give clinical:breakGlass back to one staff member (audited staff.break_glass_restored; Idempotency-Key)
+      x-required-permission: staff:edit
+      parameters: [{ name: staffId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "204": { description: Restored; takes effect at their next sign-in }
+        "403": { description: Forbidden }
+        "404": { description: This staff member has no removed emergency access (or is in another clinic) }
 
   /phi-read/alerts:
     get:
@@ -1264,6 +1300,28 @@ paths:
           description: "Problem type self-delegation, chained-delegation, grant-exceeds-base-role or step-up-required"
           content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
 
+  /roles/delegations/grantable:
+    get:
+      tags: [Roles]
+      summary: Roles the caller may delegate (ADM-019)
+      description: Roles whose permissions all sit within the caller's permanent role and that the caller does not hold on loan. Each row names its module:action permissions and whether delegating it needs a step-up.
+      x-required-permission: staff:edit
+      responses:
+        "200":
+          description: Delegable roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, name, permissions, stepUpRequired]
+                  properties:
+                    id: { type: string, format: uuid }
+                    name: { type: string }
+                    permissions: { type: array, items: { type: string } }
+                    stepUpRequired: { type: boolean }
+
   /roles/delegations/{id}:
     delete:
       tags: [Roles]
@@ -1915,6 +1973,28 @@ paths:
         "200": { description: "Published", content: { application/json: { schema: { $ref: "#/components/schemas/PrivacyNoticePublished" } } } }
         "409": { description: "version-conflict (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "422": { description: "mandatory-clause-locked | unknown-template (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /settings/privacy/metrics:
+    get:
+      tags: [Setup]
+      summary: Privacy metrics of the facility for the ADM-033 health card (IDC-025); an unknown facilityId is 404 facility-not-found
+      x-required-permission: setup:view
+      parameters:
+        - { name: facilityId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: "Metrics", content: { application/json: { schema: { $ref: "#/components/schemas/PrivacyMetrics" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /settings/privacy/grievance-contact:
+    put:
+      tags: [Setup]
+      summary: Set the facility's named grievance officer (IDC-025); required before go-live in India and KSA. Idempotent
+      x-required-permission: setup:edit
+      x-step-up: true
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/GrievanceContactRequest" } } }
+      responses:
+        "200": { description: "Saved" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /patients/{id}/consents:
     get:
       tags: [Patients]
@@ -2077,6 +2157,18 @@ paths:
         "409": { description: "abdm-disabled | abha-linked-elsewhere (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "422": { description: "abha-invalid (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "503": { description: "abdm-unavailable | abdm-not-configured (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /public/notices/{tenantSlug}:
+    get:
+      tags: [Setup]
+      summary: Public privacy notice page of one facility (IDC-025); current version in the language (English fallback), version history, grievance officer; HTML, no PHI, one minute public cache
+      security: []
+      x-required-permission: public
+      parameters:
+        - { name: tenantSlug, in: path, required: true, schema: { type: string } }
+        - { name: lang, in: query, required: false, schema: { type: string, default: en } }
+      responses:
+        "200": { description: "The notice page", content: { text/html: { schema: { type: string } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /public/notices/{tenantSlug}/{version}:
     get:
       tags: [Setup]
@@ -3011,6 +3103,81 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
 
   # --------------------------------------------------------------- Queue
+  /slot-types:
+    get:
+      tags: [Queue]
+      summary: "ACC-014: the clinic's slot types"
+      x-required-permission: queue:view
+      responses:
+        "200": { description: "Slot types", content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/SlotType" } } } } }
+    post:
+      tags: [Queue]
+      summary: "ACC-014: create a slot type (sick, well, procedure ...). setup:edit until a scheduling:configure permission is decided"
+      x-required-permission: setup:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SlotTypeWrite" } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { type: object, properties: { id: { type: string, format: uuid } } } } } }
+        "409": { description: "CODE_EXISTS", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
+  /doctors/{id}/working-hours/{hoursId}/slot-type-rules:
+    parameters:
+      - $ref: "#/components/parameters/PathId"
+      - { name: hoursId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Queue]
+      summary: "ACC-014: replace the slot-type rules of one session (fromMinute/toMinute both null = whole session). Audited"
+      x-required-permission: setup:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [rules], properties: { rules: { type: array, items: { $ref: "#/components/schemas/SlotTypeRule" } } } } } }
+      responses:
+        "200": { description: "Rules now in force", content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/SlotTypeRule" } } } } }
+        "400": { description: "INVALID_RULE or UNKNOWN_SLOT_TYPE", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /doctors/{id}/directory-profile:
+    put:
+      tags: [Queue]
+      summary: "ACC-014: a doctor's spoken languages (ISO 639 codes) and gender attribute; null fields keep the stored value. The KSA gender filter stays off (DEC-27 / CEO-13)"
+      x-required-permission: setup:edit
+      parameters: [{ $ref: "#/components/parameters/PathId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { languages: { type: array, items: { type: string } }, gender: { type: string, enum: [female, male] } } } } }
+      responses:
+        "200": { description: "Profile", content: { application/json: { schema: { type: object, properties: { languages: { type: array, items: { type: string } }, gender: { type: [string, "null"] } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /doctors:
+    get:
+      tags: [Queue]
+      summary: "ACC-014: doctor directory for booking, filtered by specialty, language and slot type"
+      x-required-permission: queue:view
+      parameters:
+        - { name: specialty, in: query, schema: { type: string } }
+        - { name: language, in: query, schema: { type: string } }
+        - { name: slotType, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Doctors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        displayName: { type: string }
+                        specialty: { type: [string, "null"] }
+                        languages: { type: array, items: { type: string } }
+                        slotTypes: { type: array, items: { type: string } }
+
   /doctors/{id}/working-hours:
     get:
       tags: [Queue]
@@ -3303,7 +3470,7 @@ paths:
       responses:
         "201": { description: "Booked", content: { application/json: { schema: { $ref: "#/components/schemas/Appointment" } } } }
         "404": { description: "patient-not-found or doctor-not-found (unknown id or another clinic's)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
-        "400": { description: "Problem `in-past`, `clinic-closed`, `doctor-on-leave`, `outside-hours` or `off-grid` (each also carries code IN_PAST, CLINIC_CLOSED, DOCTOR_ON_LEAVE, OUTSIDE_HOURS, OFF_GRID)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "400": { description: "Problem `in-past`, `clinic-closed`, `doctor-on-leave`, `outside-hours` or `off-grid` (each also carries code IN_PAST, CLINIC_CLOSED, DOCTOR_ON_LEAVE, OUTSIDE_HOURS, OFF_GRID); ACC-014: `slot-type-mismatch` (SLOT_TYPE_MISMATCH) or `slot-type-required` (SLOT_TYPE_REQUIRED) when the session is typed, unless slotType differs and slotTypeOverrideReason is given (audited), `unknown-slot-type`", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "409": { description: "Problem `slot-taken` (code SLOT_TAKEN; overlapping range, DB exclusion constraint) or `session-full`", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   /front-desk/exceptions:
@@ -3725,13 +3892,13 @@ paths:
         `event: heartbeat` every 25 s. Reconnect with `Last-Event-ID` within 5 minutes to replay missed deltas without a new snapshot.
         The stream ends when the access token expires, when the user's role/status changes or a session is revoked; reconnect with the current token.
         Deltas carry ids, statuses and versions only, never names.
-        Per topic: queue, doctor-status, exceptions need queue:view; messages (COM-006, delivery ticks) needs patients:view; nursing needs nursing:view; requests needs scheduling:review (403 TOPIC_FORBIDDEN otherwise).
+        Per topic: queue, doctor-status, exceptions need queue:view; messages (COM-006, delivery ticks) needs patients:view; inbox (COM-030, thread list changes) needs inbox:view; nursing needs nursing:view; requests needs scheduling:review (403 TOPIC_FORBIDDEN otherwise).
       x-required-permission: authenticated
       parameters:
         - name: topics
           in: query
           required: false
-          description: "Comma list of queue, nursing, doctor-status, requests, exceptions, messages. Omitted = every topic the caller may see."
+          description: "Comma list of queue, nursing, doctor-status, requests, exceptions, messages, inbox. Omitted = every topic the caller may see."
           schema: { type: string }
         - name: Last-Event-ID
           in: header
@@ -3777,23 +3944,23 @@ paths:
       tags: [Queue]
       summary: "State machine transition — illegal transitions rejected, every transition audited (NB-069)"
       x-required-permission: queue:edit
-      parameters: [{ $ref: "#/components/parameters/PathId" }]
+      parameters: [{ $ref: "#/components/parameters/PathId" }, { name: Idempotency-Key, in: header, required: false, description: "Optional UUID; a retry with the same key replays the stored 200 (Idempotent-Replayed: true) instead of re-moving the visit", schema: { type: string, format: uuid } }]
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [status]
+              required: [status, expectedStatus]
               properties:
                 status: { type: string, enum: [waiting, vitals_pending, vitals_done, in_consult, checkout_pending, no_show], description: "completed is not accepted here: only billing checkout completes a visit" }
-                expectedStatus: { type: string, description: "The status the caller's screen shows (compare-and-set). Omitted only by legacy clients; the server then guards against the row it just read." }
+                expectedStatus: { type: string, description: "The status the caller's screen shows (compare-and-set). Required: 400 when missing." }
       responses:
         "200": { description: "Updated", content: { application/json: { schema: { $ref: "#/components/schemas/QueueEntry" } } } }
         "400": { description: "Illegal transition (type illegal-transition), e.g. no_show from in_consult", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "403": { description: "status=completed (type completion-reserved-for-billing)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
-        "409": { description: "Stale screen (type stale-status): the visit is no longer in expectedStatus; the Problem carries currentStatus", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: "Stale screen (type stale-status): the visit is no longer in expectedStatus; the Problem carries currentStatus and, when a staff member made that move, movedBy (their name)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   /queue/{id}/transfer:
     post:
@@ -4006,6 +4173,66 @@ paths:
                 properties:
                   data: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }
                   page: { $ref: "#/components/schemas/PageMeta" }
+
+  /audit/events:
+    get:
+      tags: [Audit]
+      summary: Owner audit screen (PLT-040) - every write (audit_log) and every read (phi_read_log) of the clinic, newest first
+      description: >
+        Filters by patient, staff member, kind (write, read or all), action and date range (default the last 30 days, at most 13 months).
+        Keyset paging on (time, kind, id), at most 100 per page. Each first-page search is itself audited. Never returns before/after values.
+      x-required-permission: compliance:view
+      parameters:
+        - { name: patientId, in: query, schema: { type: string, format: uuid } }
+        - { name: actorId, in: query, schema: { type: string, format: uuid } }
+        - { name: kind, in: query, schema: { type: string, enum: [write, read, all] } }
+        - { name: action, in: query, schema: { type: string, maxLength: 100 }, description: "An audit action code; 'read' selects only reads" }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 50, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Page of events, content: { application/json: { schema: { $ref: "#/components/schemas/AuditTrailResponse" } } } }
+        "400": { description: "validation-failed, or code RANGE_TOO_LARGE for more than 13 months", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "403": { description: Without compliance:view, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /audit/patients/{patientId}/access-history:
+    get:
+      tags: [Audit]
+      summary: Who changed and who read one patient's record (PLT-040), newest first
+      description: Same items as /audit/events for one patient. Opening it is recorded as a read of that patient (purpose directory) and as an audit row. Another clinic's patient is a 404.
+      x-required-permission: compliance:view
+      parameters:
+        - { name: patientId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 50, minimum: 1, maximum: 100 } }
+      responses:
+        "200": { description: Page of events, content: { application/json: { schema: { $ref: "#/components/schemas/AuditTrailResponse" } } } }
+        "404": { description: Unknown patient in this clinic, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /audit/exports:
+    post:
+      tags: [Audit]
+      summary: Export the filtered audit events as CSV (PLT-040) - up to 10,000 rows, audited, formula-safe
+      description: Needs an Idempotency-Key. 202 with the export id; 413 TOO_MANY_ROWS above 10,000 rows; 429 after 10 exports in an hour. The export is audited.
+      x-required-permission: compliance:export
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AuditExportRequest" } } }
+      responses:
+        "202": { description: Accepted, content: { application/json: { schema: { $ref: "#/components/schemas/AuditExportAccepted" } } } }
+        "413": { description: TOO_MANY_ROWS, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /audit/exports/{id}:
+    get:
+      tags: [Audit]
+      summary: Read an export made by the caller (PLT-040); the CSV is in the body for one hour, then 410
+      x-required-permission: compliance:export
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: The export, content: { application/json: { schema: { $ref: "#/components/schemas/AuditExportResponse" } } } }
+        "404": { description: Not the caller's export, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "410": { description: Expired, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   # ------------------------------------------------- Clinical (allergies, Rx)
   /clinical/encounters:
@@ -4479,6 +4706,19 @@ paths:
           dispensedAt: { type: [string, "null"], format: date-time } } } } } }
         "404": { description: "UNKNOWN_TOKEN: malformed, altered, unknown key or no signed prescription (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "429": { description: "RATE_LIMITED (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /public/lab/verify/{code}:
+    get:
+      tags: [Clinical]
+      summary: "PHL-049. Public check of the QR on a lab report PDF (patient-web /lab/verify/<code> renders it). The code is 32 hex characters (128 random bits); malformed, unknown and not-ours codes all get the same 404. Says the report is genuine, its version and whether a newer version replaced it (superseded); never the patient, the tests or the values. pdfSha256 lets a holder of the file compare it. Per-IP rate limit of the public chain. No cache."
+      security: []
+      x-required-permission: public
+      parameters: [{ name: code, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{32}$" } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [clinicName, version, superseded, latestVersion, issuedAt, pdfSha256], properties: {
+          clinicName: { type: string }, version: { type: integer }, superseded: { type: boolean }, latestVersion: { type: integer },
+          issuedAt: { type: string, format: date-time }, pdfSha256: { type: string } } } } } }
+        "404": { description: "UNKNOWN_CODE (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "429": { description: "RATE_LIMITED (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /public/rx/keys:
     get:
       tags: [Clinical]
@@ -4535,6 +4775,23 @@ paths:
       x-required-permission: clinical:view
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AlertTiers" } } } }
+
+  /alert-tiers/{region}/versions:
+    servers: [{ url: https://api.nabd.health/internal/v1/clinical, description: "internal (platform operator token)" }]
+    parameters: [{ name: region, in: path, required: true, schema: { type: string, enum: [IN, SA, AE, QA] } }]
+    post:
+      tags: [Clinical]
+      summary: "CLN-033. The CSO's alert tier switch: record a new alert tier version for a region and make it the active one in one transaction. One row per (kind, severity); a pair left out keeps the shipped tier. csoAckRef is required (409 CSO_ACK_REQUIRED). 422 TIER_BELOW_FLOOR when a warning that needs a recorded decision today would become advisory. 400 TIERS_INVALID for an unknown region, kind, severity or tier. New warnings follow the new version; decisions already stored stay valid. Audited."
+      x-required-permission: kb_import:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AlertTierVersionRequest" } } }
+      responses:
+        "200": { description: Activated, content: { application/json: { schema: { type: object, required: [region, version, status], properties: { region: { type: string }, version: { type: integer }, status: { type: string, enum: [active] } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: "Forbidden (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: "CSO_ACK_REQUIRED (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "TIER_BELOW_FLOOR (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   /clinical/safety-dictionary:
     get:
@@ -5783,7 +6040,7 @@ paths:
         pricing_error, other). Without billing.discount an unknown code is 422 unknown-charge. Each discount is a row in invoice_discounts and
         invoices.discount is their sum across checkpoints; more than the remaining subtotal is 422 discount-exceeds-subtotal. The legacy scalar
         `discount` still works and is booked with reason `unspecified`. Every override and discount writes an audit row. Not gated by pharmacy mode.
-        Not done here: Idempotency-Key, an `emergency` tier (no catalogue column), the billing.invoice.issued.v1 event (no consumer yet).
+        Returns 201. The first checkpoint of a visit publishes billing.invoice.issued.v1. Not done here: an `emergency` tier (no catalogue column).
         PHL-001: a line whose catalogue item is prescription-only (`isRx`, the clinic's flag) needs `prescriptionItemId` (uuid) pointing at a
         signed prescription line of the same tenant and patient with quantity left (prescribed quantity minus units on non-void invoices;
         a line with no prescribed quantity has none left). Refusals are 422 Problem+JSON: rx-required (no link, or the id is unknown in this
@@ -5794,7 +6051,7 @@ paths:
       x-required-permission: billing:create
       parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }, { name: queueEntryId, in: path, required: true, schema: { type: string, format: uuid } }]
       responses:
-        "200": { description: The invoice, content: { application/json: { schema: { type: object } } } }
+        "201": { description: The invoice (created or extended), content: { application/json: { schema: { type: object } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { description: "Forbidden (including discount-not-permitted)" }
         "409": { description: Conflict }
@@ -5979,6 +6236,25 @@ paths:
       responses:
         "200": { description: A page, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { type: object } }, nextCursor: { type: string, nullable: true } } } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
+  /billing/dues/settings:
+    get:
+      tags: [Billing]
+      summary: FIN-014. The clinic's dues automation switches (both off by default).
+      x-required-permission: billing:view
+      responses:
+        "200": { description: Settings, content: { application/json: { schema: { $ref: "#/components/schemas/DuesSettings" } } } }
+    put:
+      tags: [Billing]
+      summary: >
+        FIN-014. Set the automatic reminder (`autoRemindDays` 1-90, null = off: a patient whose oldest open invoice is at least that old gets one
+        `dues_reminder` per that many days, consent and quiet hours apply) and the owner's daily leakage digest. Audited as `billing.dues_settings_changed`.
+      x-required-permission: billing:approve
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/DuesSettings" } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { $ref: "#/components/schemas/DuesSettings" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /billing/dues/{patientId}/remind:
     post:
       tags: [Billing]
@@ -6127,8 +6403,8 @@ paths:
       tags: [Billing]
       summary: >
         FIN-013: request a refund / credit note. Send `lines` (invoice line + quantity [+ `resaleable` for a stocked pharmacy item that goes back
-        on the shelf]) or a goodwill `amount`, never both; a `reasonCode`; and `refundTo` (payments to hand money back to, adding up to the credit
-        note total). Needs an Idempotency-Key. Audit `billing.refund_requested`. 409 OPEN_REQUEST_EXISTS (one pending request per invoice),
+        on the shelf]) or a goodwill `amount`, never both; a `reasonCode`; and optionally `refundTo` (payments to hand money back to, adding up to the credit
+        note total; left out, the total goes back to the invoice's payments in the order they were taken). Needs an Idempotency-Key. Audit `billing.refund_requested`. 409 OPEN_REQUEST_EXISTS (one pending request per invoice),
         409 invoice-not-refundable, 422 EXCEEDS_REFUNDABLE, 422 REFUND_TO_MISMATCH, 400 refund-basis.
       x-required-permission: billing:edit
       parameters:
@@ -6140,7 +6416,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [reasonCode, refundTo]
+              required: [reasonCode]
               properties:
                 lines:
                   type: array
@@ -6378,6 +6654,54 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PharmacyPurchaseOrder" } } } }
         "403": { description: Forbidden }
         "404": { $ref: "#/components/responses/NotFound" }
+  /visits/{queueEntryId}/complete:
+    post:
+      tags: [Billing]
+      summary: >
+        CLN-010: the solo doctor's one-tap close from the phone. The visit must already be signed and at checkout_pending (else 409 RX_UNSIGNED
+        or 409 ALREADY_COMPLETED). Request `{ followUp?: { inDays 1..730, reason: code }, payment: { method: cash|upi_link }, share: { rx, receipt } }`.
+        Runs checkout (PLT-035: the visit completes at checkout, the balance is carried as dues), the optional follow-up recall (COM-052),
+        cash payment or a UPI payment link (FIN-020), and the Rx / receipt sends over secure links (IDC-015; the message carries first name and
+        link only). Each step is its own transaction: the bill stands if a later step fails and the response lists `warnings` codes
+        (follow_up_failed, payment_failed, payment_link_failed, rx_not_signed, rx_share_failed, receipt_after_payment, receipt_share_failed).
+        The receipt waits for payment on a UPI link. 403 payment-not-permitted without billing:edit, 403 share-not-permitted without patients:edit.
+        Idempotency-Key supported.
+      x-required-permission: "hasAuthority('clinical:edit') and hasAuthority('billing:create')"
+      parameters:
+        - { name: queueEntryId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment, share]
+              properties:
+                followUp: { type: object, required: [inDays], properties: { inDays: { type: integer, minimum: 1, maximum: 730 }, reason: { type: string, pattern: "^[a-z0-9_.-]{1,64}$" } } }
+                payment: { type: object, required: [method], properties: { method: { type: string, enum: [cash, upi_link] } } }
+                share: { type: object, properties: { rx: { type: boolean }, receipt: { type: boolean } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  invoiceId: { type: string, format: uuid }
+                  paymentLinkId: { type: string, format: uuid }
+                  paymentUrl: { type: string }
+                  qrPayload: { type: string }
+                  linkExpiresAt: { type: string, format: date-time }
+                  status: { type: string }
+                  paid: { type: boolean }
+                  rxShared: { type: boolean }
+                  receiptShared: { type: boolean }
+                  followUpSet: { type: boolean }
+                  warnings: { type: array, items: { type: string } }
+        "403": { description: Forbidden (problem+json), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Conflict (problem+json), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /billing/checkout/{queueEntryId}/prefill:
     get:
       tags: [Billing]
@@ -6526,6 +6850,71 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/VaccineRecord" } } } } }
 
+  # ------------------------------------------------- Nursing clinical inbox (CLN-016)
+  /nursing/clinical-inbox:
+    get:
+      tags: [Nursing]
+      summary: "CLN-016 - clinical WhatsApp questions routed to the nurse (separate from the reception inbox), most urgent SLA first. Each item names the rule that routed it (bot_button, urgent_keyword, keyword, reception_forward); routing is rule based, never model inference. Message text is not returned here: read it from the inbox thread by conversationRef."
+      x-required-permission: nursing:view
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, answered, forwarded, closed], default: open } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 50 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalInboxPage" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /nursing/clinical-inbox/{id}/reply:
+    post:
+      tags: [Nursing]
+      summary: "CLN-016 - answer from the tenant number with exactly one of an approved templateId or free text (free text only inside the 24 h session window; 409 SESSION_WINDOW_CLOSED / OPTED_OUT / TEMPLATE_NOT_SENDABLE / TEXT_LOOKS_CLINICAL from the gateway). Marks the item answered (with the template id) and audits it. 409 inbox-item-handled when the item is no longer open. Idempotency-Key required."
+      x-required-permission: nursing:edit
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalInboxReply" } } }
+      responses:
+        "202": { description: Accepted, content: { application/json: { schema: { type: object, properties: { messageRef: { type: string, format: uuid } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Item already handled or the gateway refused the send, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /nursing/clinical-inbox/{id}/forward:
+    post:
+      tags: [Nursing]
+      summary: "CLN-016 - forward to a doctor (must be a clinician). Marks the item forwarded, returns taskId (the item id) and sends the patient the fixed text 'Your question is with the doctor.' on a best-effort basis (a closed window does not undo the forward). Idempotency-Key required."
+      x-required-permission: nursing:edit
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [doctorId], properties: { doctorId: { type: string, format: uuid } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { taskId: { type: string, format: uuid } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Item already handled, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /nursing/clinical-inbox/rules:
+    get:
+      tags: [Nursing]
+      summary: "CLN-016 - the clinic's routing keywords and SLAs (defaults when never set)."
+      x-required-permission: nursing:view
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalInboxRules" } } } }
+    put:
+      tags: [Nursing]
+      summary: "CLN-016 - replace the routing rules (owner / CSO). Keywords are lower-cased and de-duplicated (max 100, letters/digits/space/hyphen); SLA minutes 5-1440 and urgent 5-240; postProcedureDays 0-60. Audited; the keyword lists are pushed to the Comms Gateway, which matches them. Idempotency-Key required."
+      x-required-permission: clinical:approve
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalInboxRules" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalInboxRules" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
   /nursing/worklist:
     get:
       tags: [Nursing]
@@ -6642,6 +7031,99 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MoneyReport" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
+  /reports/revenue:
+    get:
+      tags: [Reports]
+      summary: "ADM-048 - Revenue by service, doctor or payer type for clinic days from..to (inclusive, default last 30 days). Amounts are minor units over non-void invoices and reconcile to the invoice ledger (service rows include an _adjustments row for tax, discount and round-off). payerMix is always the payer-type split (insurer, package, self_pay); insurerMixAvailable is false until an insured invoice exists; rejections is empty until claim rejections exist. 400 invalid-group-by or invalid-period."
+      x-required-permission: reports:view
+      parameters:
+        - { name: groupBy, in: query, required: false, schema: { type: string, enum: [service, doctor, payer], default: service } }
+        - { name: from, in: query, required: false, schema: { type: string, format: date } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, groupBy, currency, totalMinor, rows, payerMix, insurerMixAvailable, rejections]
+                properties:
+                  from: { type: string, format: date }
+                  to: { type: string, format: date }
+                  groupBy: { type: string }
+                  currency: { type: string }
+                  totalMinor: { type: integer, format: int64 }
+                  rows: { type: array, items: { $ref: "#/components/schemas/RevenueRow" } }
+                  payerMix: { type: array, items: { $ref: "#/components/schemas/RevenueRow" } }
+                  insurerMixAvailable: { type: boolean }
+                  rejections:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        insurer: { type: string }
+                        rejectionRate: { type: number }
+                        topReasons: { type: array, items: { type: string } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Caller lacks reports:view }
+  /reports/tax-summary:
+    get:
+      tags: [Reports]
+      summary: "ADM-050 - GST/VAT return figures for one clinic month of this facility (series are facility scoped, so facility = branch). Minor units, read from the stored line taxes and credit-note taxes, net of credit notes; void and cancelled invoices are excluded; no patient data. Without month the path serves the ADM-047 library frame. 400 invalid-month; 404 tax-registration-not-found when taxRegistrationId is not the facility's registration."
+      x-required-permission: reports:view
+      parameters:
+        - { name: month, in: query, required: true, schema: { type: string, example: "2026-09" } }
+        - { name: taxRegistrationId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [month, currency, invoiceCount, taxableMinor, exemptMinor, zeroRatedMinor, outputTaxMinor, byRate, creditNotes, seriesRanges]
+                properties:
+                  month: { type: string }
+                  currency: { type: string }
+                  taxRegistrationId: { type: string, format: uuid, nullable: true }
+                  invoiceCount: { type: integer }
+                  taxableMinor: { type: integer, format: int64 }
+                  exemptMinor: { type: integer, format: int64 }
+                  zeroRatedMinor: { type: integer, format: int64 }
+                  outputTaxMinor: { type: integer, format: int64 }
+                  byRate:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        sacHsn: { type: string }
+                        taxType: { type: string }
+                        ratePercent: { type: number }
+                        taxableMinor: { type: integer, format: int64 }
+                        taxMinor: { type: integer, format: int64 }
+                        creditTaxableMinor: { type: integer, format: int64 }
+                        creditTaxMinor: { type: integer, format: int64 }
+                  creditNotes:
+                    type: object
+                    properties:
+                      count: { type: integer }
+                      taxableMinor: { type: integer, format: int64 }
+                      taxMinor: { type: integer, format: int64 }
+                      totalMinor: { type: integer, format: int64 }
+                  seriesRanges:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: { type: string, enum: [invoice, credit_note] }
+                        prefix: { type: string }
+                        count: { type: integer }
+                        firstNumber: { type: string }
+                        lastNumber: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Caller lacks reports:view }
+        "404": { description: Unknown tax registration for this facility }
   /reports/eta-accuracy:
     get:
       tags: [Reports]
@@ -7225,8 +7707,8 @@ paths:
     post:
       tags: [Platform]
       summary: >
-        ADM-003 (sign-up half). Check the OTP (5 wrong tries burn the sign-up; 10 minutes). 400 OTP_INVALID, 410 SIGNUP_EXPIRED. Marks the sign-up verified; the provisioning job
-        (`jobId`, null for now) and the demo clinic are not created yet.
+        ADM-003. Check the OTP (5 wrong tries burn the sign-up; 10 minutes). 400 OTP_INVALID, 410 SIGNUP_EXPIRED. Queues the self-serve provisioning job
+        (`jobId`; status `provisioning`), which creates the tenant and the synthetic demo clinic in the background; poll `pollUrl`.
       security: []
       x-required-permission: public
       parameters: [{ name: signupId, in: path, required: true, schema: { type: string, format: uuid } }]
@@ -7240,12 +7722,12 @@ paths:
   /public/trials/{signupId}/status:
     get:
       tags: [Platform]
-      summary: ADM-003 (sign-up half). Sign-up status (otp_sent, verified, provisioning, ready, expired). 410 for an unknown or expired sign-up. No login code yet.
+      summary: ADM-003. Sign-up status (otp_sent, provisioning, ready, failed, expired) and the next unfinished provisioning step. 410 for an unknown or expired sign-up. No login code yet (decision pending).
       security: []
       x-required-permission: public
       parameters: [{ name: signupId, in: path, required: true, schema: { type: string, format: uuid } }]
       responses:
-        "200": { description: Status, content: { application/json: { schema: { type: object, properties: { status: { type: string } } } } } }
+        "200": { description: Status, content: { application/json: { schema: { type: object, properties: { status: { type: string }, step: { type: string, nullable: true } } } } } }
         "410": { description: SIGNUP_EXPIRED }
   /plans/catalogue:
     get:
@@ -7350,6 +7832,245 @@ paths:
         "400": { description: Invalid report }
         "413": { description: "TOO_LARGE: body over 4096 bytes" }
         "429": { description: RATE_LIMITED }
+
+  # COM-030/031/032: Core proxy of the Comms inbox. Core checks inbox:view / inbox:edit, audits every action and relays Comms 4xx codes (e.g. 409 SESSION_WINDOW_CLOSED).
+  /inbox/threads:
+    get:
+      tags: [Inbox]
+      summary: "List WhatsApp threads (filter all|mine|unassigned|clinical|bot; cursor paging)"
+      x-required-permission: inbox:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/messages:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Inbox]
+      summary: "Messages of a thread (PHI read is logged)"
+      x-required-permission: inbox:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/read:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Mark a thread read up to a message"
+      x-required-permission: inbox:view
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { upToMessageId: { type: string, format: uuid } } }
+      responses:
+        "204": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/notes:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Inbox]
+      summary: "Call notes of a thread"
+      x-required-permission: inbox:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+    post:
+      tags: [Inbox]
+      summary: "Add a call note (audited with a hash, never the text)"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { outcome: { type: string }, note: { type: string } } }
+      responses:
+        "201": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/canned-replies:
+    get:
+      tags: [Inbox]
+      summary: "Canned replies"
+      x-required-permission: inbox:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+    post:
+      tags: [Inbox]
+      summary: "Create a canned reply"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { title: { type: string }, body: { type: string }, language: { type: string } } }
+      responses:
+        "201": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/assignees:
+    get:
+      tags: [Inbox]
+      summary: "Active staff who hold inbox:edit"
+      x-required-permission: inbox:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/templates:
+    get:
+      tags: [Inbox]
+      summary: "Approved message templates"
+      x-required-permission: inbox:edit
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/replies:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Send a free-text reply (409 SESSION_WINDOW_CLOSED outside the 24h window; Idempotency-Key)"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { text: { type: string }, overrideClinical: { type: boolean } } }
+      responses:
+        "201": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/template-sends:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Send an approved template (Idempotency-Key)"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { templateId: { type: string, format: uuid }, params: { type: object } } }
+      responses:
+        "201": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/assign:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Assign a thread to staff (staffId null = unassign)"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { staffId: { type: [string, "null"], format: uuid } } }
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/mode:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Hand a thread to a human or back to the bot"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { mode: { type: string, enum: [bot, human] } } }
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/clinical:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Tag or untag a thread as clinical"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { clinical: { type: boolean } } }
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/patient:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Inbox]
+      summary: "Link a thread to a patient"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { patientRef: { type: string, format: uuid } } }
+      responses:
+        "204": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/messages/{id}/sms:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Send an undelivered WhatsApp message as SMS (404 when no SMS channel)"
+      x-required-permission: inbox:edit
+      responses:
+        "201": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
 
 components:
   securitySchemes:
@@ -7516,6 +8237,55 @@ components:
               page: { $ref: "#/components/schemas/PageMeta" }
 
   schemas:
+    DuesSettings:
+      type: object
+      required: [leakageDigestEnabled]
+      properties:
+        autoRemindDays: { type: integer, minimum: 1, maximum: 90, nullable: true }
+        leakageDigestEnabled: { type: boolean }
+    AuditTrailItem:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        kind: { type: string, enum: [write, read] }
+        actor: { type: object, properties: { id: { type: [string, "null"], format: uuid }, name: { type: [string, "null"] }, role: { type: [string, "null"] } } }
+        action: { type: string }
+        resourceType: { type: string }
+        resourceId: { type: [string, "null"], format: uuid }
+        patientId: { type: [string, "null"], format: uuid }
+        patientName: { type: [string, "null"] }
+        purpose: { type: [string, "null"] }
+        ip: { type: [string, "null"] }
+    AuditTrailResponse:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/AuditTrailItem" } }
+        nextCursor: { type: [string, "null"] }
+    AuditExportRequest:
+      type: object
+      properties:
+        filters:
+          type: object
+          properties:
+            patientId: { type: string, format: uuid }
+            actorId: { type: string, format: uuid }
+            kind: { type: string, enum: [write, read, all] }
+            action: { type: string }
+            from: { type: string, format: date-time }
+            to: { type: string, format: date-time }
+        format: { type: string, enum: [csv] }
+    AuditExportAccepted:
+      type: object
+      properties: { exportId: { type: string, format: uuid } }
+    AuditExportResponse:
+      type: object
+      properties:
+        exportId: { type: string, format: uuid }
+        status: { type: string, enum: [ready] }
+        rowCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        csv: { type: string }
     DuplicateBrief:
       type: object
       required: [patientId, mrn, displayName, dob, sex, phone]
@@ -7717,6 +8487,41 @@ components:
         lotNumber: { type: [string, "null"], maxLength: 100 }
         expiryDate: { type: [string, "null"], format: date }
         notes: { type: [string, "null"], maxLength: 1000 }
+        scheduleDoseCode: { type: [string, "null"], pattern: "^[A-Za-z0-9_.-]{1,40}$", description: "CLN-052 optional - the schedule dose this record gives; marks it given. 409 DOSE_ALREADY_GIVEN if already given, 400 for an unknown dose." }
+    ClinicalInboxItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        conversationRef: { type: string, format: uuid, nullable: true, description: Null for a check-in item (no chat thread). }
+        encounterId: { type: string, format: uuid, nullable: true, description: The visit a check-in item is about (COM-046). }
+        reason: { type: string, description: clinical_question, or checkin_not_well for a Not well reply to the day-after check-in. }
+        rule: { type: string, enum: [bot_button, urgent_keyword, keyword, reception_forward], description: The rule that fired. }
+        priority: { type: string, enum: [routine, urgent] }
+        slaDueAt: { type: string, format: date-time }
+        slaBreached: { type: boolean }
+        status: { type: string, enum: [open, answered, forwarded, closed] }
+        answeredBy: { type: string, format: uuid, nullable: true }
+        answeredAt: { type: string, format: date-time, nullable: true }
+        forwardedTo: { type: string, format: uuid, nullable: true }
+    ClinicalInboxPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ClinicalInboxItem" } }
+        nextCursor: { type: string, nullable: true }
+    ClinicalInboxReply:
+      type: object
+      description: Exactly one of templateId or text.
+      properties:
+        templateId: { type: string, format: uuid }
+        text: { type: string }
+    ClinicalInboxRules:
+      type: object
+      properties:
+        keywords: { type: array, items: { type: string } }
+        urgentKeywords: { type: array, items: { type: string } }
+        postProcedureDays: { type: integer }
+        slaMinutes: { type: integer }
+        urgentSlaMinutes: { type: integer }
     VaccineRecord:
       type: object
       properties:
@@ -7932,6 +8737,23 @@ components:
             by: { type: string, format: uuid }
             byName: { type: [string, "null"] }
             at: { type: string, format: date-time }
+    AlertTierVersionRequest:
+      type: object
+      required: [tiers]
+      properties:
+        csoAckRef: { type: string, maxLength: 200 }
+        tiers:
+          type: array
+          maxItems: 50
+          minItems: 1
+          items: { $ref: "#/components/schemas/AlertTierRow" }
+    AlertTierRow:
+      type: object
+      required: [kind, severity, tier]
+      properties:
+        kind: { type: string, maxLength: 20 }
+        severity: { type: string, maxLength: 20 }
+        tier: { type: string, maxLength: 20 }
     AlertTiers:
       type: object
       required: [version, tiers, reasons]
@@ -9082,6 +9904,27 @@ components:
             name (trigram similarity above 0.3). Only these three fields are compared.
           items: { type: string, enum: [phone, dob, name] }
 
+    SlotType:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        labels: { type: object, additionalProperties: { type: string } }
+        colour: { type: [string, "null"] }
+    SlotTypeWrite:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, pattern: "^[a-z0-9_]{1,30}$" }
+        labels: { type: object, additionalProperties: { type: string } }
+        colour: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+    SlotTypeRule:
+      type: object
+      required: [slotType]
+      properties:
+        slotType: { type: string }
+        fromMinute: { type: [integer, "null"], minimum: 0, maximum: 1439 }
+        toMinute: { type: [integer, "null"], minimum: 1, maximum: 1440 }
     WorkingHoursWrite:
       type: object
       required: [dayOfWeek, startTime, endTime]
@@ -9133,6 +9976,8 @@ components:
         startTime: { type: string, format: date-time }
         actedByPatientId: { type: [string, "null"], format: uuid, description: "IDC-011. Who booked on the patient's behalf (a family member with an active or pending proxy). Both acted-by fields or neither; 400 acted-by-invalid otherwise. Stored on the appointment, audited as proxy.acted." }
         actedByRelation: { type: [string, "null"], pattern: "^[a-z_]{2,20}$", description: "IDC-011. The relation to the patient (daughter); shown on the card as Booked by daughter" }
+        slotType: { type: [string, "null"], pattern: "^[a-z0-9_]{1,30}$", description: "ACC-014. The visit type asked first (sick, well ...). Required when the session is typed." }
+        slotTypeOverrideReason: { type: [string, "null"], maxLength: 300, description: "ACC-014. Desk override: books a type the session does not allow; audited as schedule.slot_type_override." }
 
     WaitlistEntry:
       type: object
@@ -9617,6 +10462,24 @@ components:
       type: object
       required: [version]
       properties: { version: { type: string } }
+    PrivacyMetrics:
+      type: object
+      required: [consentCoveragePct, openDsr, overdueDsr, pendingBtgReviews, noticeReackBacklog, grievanceContactMissing]
+      properties:
+        consentCoveragePct: { type: number, description: "Patients whose newest data_processing consent is granted, in percent; 100 when the clinic has no patients" }
+        openDsr: { type: integer }
+        overdueDsr: { type: integer }
+        pendingBtgReviews: { type: integer }
+        noticeReackBacklog: { type: integer, description: "Consenting patients whose accepted notice version is older than the current one" }
+        grievanceContactMissing: { type: boolean, description: "India or KSA facility with no officer name and email saved" }
+    GrievanceContactRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name: { type: string, maxLength: 200 }
+        email: { type: string, format: email, maxLength: 200 }
+        phone: { type: string, maxLength: 40 }
+        facilityId: { type: string, format: uuid, description: "Omitted or equal to the signed-in clinic" }
     ConsentDecision:
       type: object
       required: [purpose, granted]
@@ -10077,6 +10940,14 @@ components:
         name: { type: string }
         roleName: { type: string }
 
+    RevenueRow:
+      type: object
+      required: [key, label, amountMinor, count]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        amountMinor: { type: integer, format: int64 }
+        count: { type: integer }
     MoneyReport:
       type: object
       properties:

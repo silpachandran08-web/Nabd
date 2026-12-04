@@ -192,14 +192,15 @@ class PrescriptionRepository {
      * or the brand, trigram for 3+ characters), boosted by this clinic's and this doctor's usage (drug_usage, a small table:
      * no scan of prescription history); (1) pharmacy items not linked to a drug; (2) names this tenant prescribed before
      * that are free text (prefix only, V53 index). `like` is the brand pattern, `legacyLike`/`prefix` are already-escaped
-     * lower-cased patterns. Names and drug ids only: no patient, doctor or prescription identifiers leave this query. */
+     * lower-cased patterns. CLN-026: in_stock is read live from active, unexpired stock_batches (FEFO-usable), NULL for external-mode tenants, never cached. Names and drug ids only: no patient, doctor or prescription identifiers leave this query. */
     List<DrugSuggestionRow> searchDrugs(UUID tenantId, UUID doctorId, String region, String tsQuery, String brandLike,
                                         String legacyLike, String prefix, int limit) {
         return jdbc.query(
                 "SELECT name, source, code, in_stock, rx_only, drug_id, brand, strength, form, generic, schedule FROM (" +
                         " SELECT name, source, code, in_stock, rx_only, drug_id, brand, strength, form, generic, schedule, src_rank, boost, pfx FROM (" +
                         "  SELECT m.brand AS name, 'master' AS source, NULL::text AS code, " +
-                        "   EXISTS (SELECT 1 FROM charge_catalogue c WHERE c.tenant_id = ? AND c.drug_id = m.id AND c.active AND c.stock_qty > 0) AS in_stock, " +
+                        "   CASE WHEN EXISTS (SELECT 1 FROM pharmacy_settings ps WHERE ps.tenant_id = ? AND ps.mode <> 'external') THEN EXISTS (SELECT 1 FROM charge_catalogue c WHERE c.tenant_id = ? AND c.drug_id = m.id AND c.active AND " +
+                        "   EXISTS (SELECT 1 FROM stock_batches b WHERE b.tenant_id = c.tenant_id AND b.item_id = c.id AND b.status = 'active' AND b.qty_on_hand > 0 AND (b.expiry_date IS NULL OR b.expiry_date >= current_date))) END AS in_stock, " +
                         "   (cardinality(m.schedule) > 0) AS rx_only, m.id AS drug_id, m.brand AS brand, m.strength AS strength, m.form AS form, " +
                         "   (SELECT array_agg(g.name ORDER BY g.name) FROM drug_ingredients d JOIN ingredients g ON g.id = d.ingredient_id WHERE d.drug_id = m.id) AS generic, " +
                         "   m.schedule AS schedule, 0 AS src_rank, t.boost AS boost, t.pfx AS pfx " +
@@ -213,7 +214,7 @@ class PrescriptionRepository {
                         "        ORDER BY COALESCE(u.boost, 0) DESC, (lower(m2.brand) LIKE ? ESCAPE '\\') DESC, rnk DESC, m2.brand, m2.id LIMIT ?) t " +
                         "  JOIN drug_master m ON m.id = t.id) master_rows " +
                         " UNION ALL " +
-                        " SELECT c.name, 'pharmacy', c.code, (c.stock_qty > 0), c.is_rx, NULL, NULL, NULL, NULL, NULL::text[], NULL::text[], 1, 0, false " +
+                        " SELECT c.name, 'pharmacy', c.code, CASE WHEN EXISTS (SELECT 1 FROM pharmacy_settings ps WHERE ps.tenant_id = ? AND ps.mode <> 'external') THEN EXISTS (SELECT 1 FROM stock_batches b WHERE b.tenant_id = c.tenant_id AND b.item_id = c.id AND b.status = 'active' AND b.qty_on_hand > 0 AND (b.expiry_date IS NULL OR b.expiry_date >= current_date)) END, c.is_rx, NULL, NULL, NULL, NULL, NULL::text[], NULL::text[], 1, 0, false " +
                         "  FROM charge_catalogue c " +
                         "  WHERE c.tenant_id = ? AND c.stock_qty IS NOT NULL AND c.active AND c.drug_id IS NULL AND lower(c.name) LIKE ? ESCAPE '\\' " +
                         " UNION ALL " +
@@ -229,8 +230,8 @@ class PrescriptionRepository {
                         (Boolean) rs.getObject("in_stock"), (Boolean) rs.getObject("rx_only"), rs.getString("drug_id"),
                         rs.getString("brand"), rs.getString("strength"), rs.getString("form"), strings(rs.getArray("generic")),
                         strings(rs.getArray("schedule"))),
-                tenantId, prefix, tsQuery, tenantId, doctorId, region, tsQuery, brandLike, prefix, limit,
-                tenantId, legacyLike, tenantId, prefix, prefix, limit);
+                tenantId, tenantId, prefix, tsQuery, tenantId, doctorId, region, tsQuery, brandLike, prefix, limit,
+                tenantId, tenantId, legacyLike, tenantId, prefix, prefix, limit);
     }
 
     private static List<String> strings(java.sql.Array a) throws java.sql.SQLException {

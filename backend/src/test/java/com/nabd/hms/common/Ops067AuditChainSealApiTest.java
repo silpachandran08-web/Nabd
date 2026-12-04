@@ -31,9 +31,10 @@ class Ops067AuditChainSealApiTest extends ApiTestBase {
     @Autowired AuditService auditService;
     @Autowired TenantScope tenantScope;
     @Autowired MeterRegistry meters;
+    @Autowired EventPublisher eventPublisher;
 
     private AuditChainSealer sealer(String key) {
-        return new AuditChainSealer(jdbc, tenantScope, meters, key, java.time.Clock.systemUTC());
+        return new AuditChainSealer(jdbc, tenantScope, meters, key, java.time.Clock.systemUTC(), eventPublisher);
     }
 
     private void record(UUID t) {
@@ -120,5 +121,40 @@ class Ops067AuditChainSealApiTest extends ApiTestBase {
         int broken = sealer(KEY).verifyAll();
         assertThat(broken).isGreaterThanOrEqualTo(1);
         assertThat(meters.counter("audit.chain.verify.failures").count() - before).isGreaterThanOrEqualTo(broken);
+    }
+
+    @Test
+    void nightlyVerify_isIncrementalFromASignedCheckpoint_andFlagsTamperingWithAnEvent() throws Exception {
+        UUID t = seedTenant().id();
+        record(t);
+        record(t);
+        AuditChainSealer s = sealer(KEY);
+        s.verifyAll();
+        var su = new JdbcTemplate(superuserDataSource());
+        Map<String, Object> head = su.queryForMap("SELECT last_id, last_hash FROM audit_chain_heads WHERE tenant_id = ?", t);
+        Map<String, Object> cp = su.queryForMap("SELECT last_id, last_hash, signature FROM audit_chain_checkpoints WHERE tenant_id = ?", t);
+        assertThat(cp.get("last_id")).isEqualTo(head.get("last_id"));
+        assertThat(cp.get("signature")).isEqualTo(s.sign(t, (Long) head.get("last_id"), (String) head.get("last_hash")));
+        assertThat(inTenantTx(t, () -> jdbc.queryForObject("SELECT verify_audit_chain_from(?, ?, ?)", Long.class, t, cp.get("last_id"), cp.get("last_hash")))).isNull();
+
+        record(t);
+        s.verifyAll();
+        assertThat(su.queryForObject("SELECT count(*) FROM audit_chain_checkpoints WHERE tenant_id = ?", Integer.class, t)).as("head moved: new checkpoint").isEqualTo(2);
+        s.verifyAll();
+        assertThat(su.queryForObject("SELECT count(*) FROM audit_chain_checkpoints WHERE tenant_id = ?", Integer.class, t)).as("head unmoved: none").isEqualTo(2);
+        assertThat(inTenantTx(t, () -> jdbc.queryForObject("SELECT count(*) FROM audit_chain_checkpoints", Integer.class))).isEqualTo(2);
+        assertThatThrownBy(() -> inTenantTx(t, () -> jdbc.update("DELETE FROM audit_chain_checkpoints"))).as("append-only").isNotNull();
+
+        // a row that was already verified is altered: the incremental run must still catch it
+        long first = su.queryForObject("SELECT min(id) FROM audit_log WHERE tenant_id = ?", Long.class, t);
+        long last = su.queryForObject("SELECT max(last_id) FROM audit_chain_checkpoints WHERE tenant_id = ?", Long.class, t);
+        try (Connection c = superuserConnection(); Statement st = c.createStatement()) {
+            st.execute("SET session_replication_role = replica");
+            st.execute("UPDATE audit_log SET after = '{\"k\":\"changed\"}' WHERE id = " + last);
+        }
+        assertThat(s.verifyAll()).isGreaterThanOrEqualTo(1);
+        assertThat(su.queryForObject("SELECT count(*) FROM outbox_events WHERE tenant_id = ? AND event_type = 'shared.audit_chain.verify_failed.v1' "
+                + "AND (payload->>'firstBadId')::bigint = ? AND (payload->>'incremental')::boolean", Integer.class, t, last)).isEqualTo(1);
+        assertThat(first).isLessThan(last);
     }
 }

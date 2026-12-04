@@ -53,6 +53,14 @@ class ControlledRegisterRepository {
                 t, invoiceId);
     }
 
+    /** PHL-027: the statutory register an item is entered in (by its schedule class and the clinic's market); empty for an uncontrolled item. */
+    Optional<String> registerTypeOf(UUID t, UUID itemId) {
+        return jdbc.query("SELECT r.register_type FROM pharmacy_item_profiles p JOIN tenants tn ON tn.id = p.tenant_id " +
+                        "JOIN pharmacy_schedule_rules r ON r.schedule_class = p.schedule_class AND r.market = trim(tn.region_code) " +
+                        "WHERE p.tenant_id = ? AND p.item_id = ? AND r.register_type IS NOT NULL",
+                (rs, n) -> rs.getString(1), t, itemId).stream().findFirst();
+    }
+
     /** name and address of a patient, for the register row (the row stores them encrypted). */
     Optional<String[]> patient(UUID t, UUID patientId) {
         if (patientId == null) {

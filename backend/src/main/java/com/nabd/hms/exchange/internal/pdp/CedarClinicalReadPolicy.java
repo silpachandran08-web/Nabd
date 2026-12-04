@@ -67,16 +67,22 @@ class CedarClinicalReadPolicy implements ClinicalReadPolicy, InfoContributor {
             staffAttrs.put("role", new PrimString(f.role()));
             staffAttrs.put("scope", new PrimString(f.scope() == null ? "all_patients" : f.scope()));
             staffAttrs.put("verified", new PrimBool(f.verified()));
+            staffAttrs.put("hasDepartment", new PrimBool(f.staffHasDepartment()));
             Map<String, Value> patientAttrs = new HashMap<>();
             patientAttrs.put("exists", new PrimBool(f.patientExists()));
             patientAttrs.put("consentDefaultDeny", new PrimBool(f.consentDefaultDeny()));
             patientAttrs.put("consentGranted", new PrimBool(f.consentGranted()));
             patientAttrs.put("emergencyBasis", new PrimBool(f.emergencyBasis()));
             patientAttrs.put("consentWithdrawn", new PrimBool(f.consentWithdrawn()));
+            patientAttrs.put("hasEncounters", new PrimBool(f.patientHasEncounters()));
+            patientAttrs.put("seenInViewerDept", new PrimBool(f.seenInViewerDept()));
+            patientAttrs.put("careTeam", new PrimBool(f.careTeamMember()));
+            patientAttrs.put("deptOverride", new PrimString(f.deptOverride() == null ? "none" : f.deptOverride()));
             patientAttrs.put("treatedBy", new CedarList(new ArrayList<Value>(f.treatedByStaff() ? List.of(staff) : List.of())));
             Set<Entity> entities = Set.of(new Entity(staff, staffAttrs, Set.of()), new Entity(patient, patientAttrs, Set.of()));
             AuthorizationRequest req = new AuthorizationRequest(staff, uid("Action", action.cedarName), patient,
-                    Map.of("breakGlass", new PrimBool(f.breakGlass())));
+                    Map.of("breakGlass", new PrimBool(f.breakGlass()),
+                            "visibilityMode", new PrimString(f.visibilityMode() == null ? Facts.ALL_DEPARTMENTS : f.visibilityMode())));
             AuthorizationResponse r = engine.isAuthorized(req, bundle.policies, entities);
             if (r.type != AuthorizationResponse.SuccessOrFailure.Success || r.success.isEmpty() || !r.success.get().getErrors().isEmpty()) {
                 return failClosed("evaluation error: " + r);

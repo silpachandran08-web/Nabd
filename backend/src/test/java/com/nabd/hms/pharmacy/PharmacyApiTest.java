@@ -147,7 +147,7 @@ class PharmacyApiTest extends ApiTestBase {
         ResponseEntity<Map> firstCheckout = exchange("/v1/billing/checkout/" + firstEntry, HttpMethod.POST, authedJsonBody(token, Map.of(
                 "lineItems", List.of(Map.of("chargeCode", code, "chargeName", "Amoxicillin 500mg", "category", "Pharmacy",
                         "quantity", 1, "unitPrice", 350.00, "taxRatePercent", 12.00)))), Map.class);
-        assertThat(firstCheckout.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(firstCheckout.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
         ResponseEntity<List> afterFirst = exchange("/v1/pharmacy/items", HttpMethod.GET, authed(token), List.class);
         assertThat(((Map<?, ?>) afterFirst.getBody().get(0)).get("stockQty")).isEqualTo(1);
@@ -413,7 +413,7 @@ class PharmacyApiTest extends ApiTestBase {
         ResponseEntity<Map> cheap = exchange("/v1/billing/checkout/" + entry, HttpMethod.POST, authedJsonBody(token, Map.of(
                 "lineItems", List.of(Map.of("chargeCode", code, "chargeName", "Anything", "category", "Pharmacy",
                         "quantity", 1, "unitPrice", 1.00, "taxRatePercent", 0)))), Map.class);
-        assertThat(cheap.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(cheap.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Map<?, ?> line = (Map<?, ?>) ((List<?>) cheap.getBody().get("lineItems")).get(0);
         assertThat(line.get("chargeName")).isEqualTo("Recalled batch");
         assertThat(new java.math.BigDecimal(line.get("unitPrice").toString())).isEqualByComparingTo("350.00");

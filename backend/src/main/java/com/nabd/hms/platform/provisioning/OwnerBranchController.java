@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * PLT-022: the owner's branches (GET), "Add branch" (POST, 202 + a provisioning job) and retry of a job that stopped.
+ * PLT-022: the owner's branches (GET), "Add branch" (POST, 202 + a provisioning job), retry of a job that stopped and cancel of one.
  * setup:view / setup:edit like the rest of owner setup; the service also requires the brand's owner account with the built-in
  * Owner role, and a step-up bound to the branch code for the POST (no separate branch permission exists in the RBAC matrix).
  */
@@ -69,5 +69,11 @@ class OwnerBranchController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     OwnerBranchService.Started retry(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID jobId, HttpServletRequest http) {
         return service.retry(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), jobId);
+    }
+
+    @PostMapping("/jobs/{jobId}/cancel")
+    @PreAuthorize("hasAuthority('setup:edit')")
+    OwnerBranchService.Cancelled cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID jobId, HttpServletRequest http) {
+        return service.cancel(UUID.fromString(jwt.getClaimAsString("tenantId")), UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), jobId);
     }
 }

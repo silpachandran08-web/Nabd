@@ -77,6 +77,56 @@ public class PurchaseController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createOrders(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), req));
     }
 
+    /** Newest first (200 at most); status narrows to one status. */
+    @GetMapping("/purchase-orders")
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
+    @PreAuthorize("hasAuthority('pharmacy:purchase')")
+    public PurchaseDtos.OrderList orders(@RequestParam(required = false) String status) {
+        return service.orders(status);
+    }
+
+    /** The approval threshold: a PO whose total reaches it needs a second person's approval before it is sent. */
+    @GetMapping("/purchase-orders/settings")
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
+    @PreAuthorize("hasAuthority('pharmacy:purchase')")
+    public PurchaseDtos.Settings settings() {
+        return service.settings();
+    }
+
+    @PutMapping("/purchase-orders/settings")
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
+    @PreAuthorize("hasAuthority('pharmacy:approve')")
+    public PurchaseDtos.Settings setSettings(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PurchaseDtos.SettingsRequest req, HttpServletRequest http) {
+        return service.setSettings(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), req);
+    }
+
+    /** Maker-checker: 403 maker-checker when the caller created the PO. */
+    @Idempotent
+    @PostMapping("/purchase-orders/{id}/approve")
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
+    @PreAuthorize("hasAuthority('pharmacy:approve')")
+    public PurchaseDtos.Order approve(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, HttpServletRequest http) {
+        return service.approve(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), id);
+    }
+
+    /** Sends the supplier a document link by WhatsApp or email; 409 approval-required above the threshold when not yet approved. */
+    @Idempotent
+    @PostMapping("/purchase-orders/{id}/send")
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
+    @PreAuthorize("hasAuthority('pharmacy:purchase')")
+    public PurchaseDtos.Order send(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, HttpServletRequest http) {
+        return service.send(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), id);
+    }
+
+    /** 409 po-already-received once goods came in against it. */
+    @Idempotent
+    @PostMapping("/purchase-orders/{id}/cancel")
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
+    @PreAuthorize("hasAuthority('pharmacy:purchase')")
+    public PurchaseDtos.Order cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, HttpServletRequest http) {
+        return service.cancel(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), id);
+    }
+
     @GetMapping("/purchase-orders/{id}")
     @RequiresPharmacyMode(PharmacyMode.HYBRID)
     @PreAuthorize("hasAuthority('pharmacy:purchase')")

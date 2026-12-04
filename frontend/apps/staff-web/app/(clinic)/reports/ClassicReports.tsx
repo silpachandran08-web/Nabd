@@ -3,6 +3,7 @@
 import { formatNumber, moneyFormatter } from "@nabd/i18n";
 import { useCallback, useEffect, useState } from "react";
 import styles from "./reports.module.css";
+import RevenueTab from "./RevenueTab";
 import Link from "next/link";
 import { getIdentity } from "../../lib/session";
 import { formatClinicTime } from "../../lib/clinicTime";
@@ -63,8 +64,8 @@ const shortDate = (iso: string) => {
 // DESIGN.md owner "Reports": period switch, then seven tabs.
 type Period = "today" | "yesterday" | "week" | "month" | "custom";
 const PERIODS: [Period, string][] = [["today", "Today"], ["yesterday", "Yesterday"], ["week", "This week"], ["month", "This month"], ["custom", "Custom"]];
-type Tab = "money" | "sources" | "staff" | "packages" | "leakage" | "retention" | "punctuality";
-const TABS: [Tab, string][] = [["money", "Today's money"], ["sources", "Sources"], ["staff", "Staff"], ["packages", "Packages"], ["leakage", "Leakage"], ["retention", "Retention"], ["punctuality", "Punctuality"]];
+type Tab = "money" | "revenue" | "sources" | "staff" | "packages" | "leakage" | "retention" | "punctuality";
+const TABS: [Tab, string][] = [["money", "Today's money"], ["revenue", "Revenue"], ["sources", "Sources"], ["staff", "Staff"], ["packages", "Packages"], ["leakage", "Leakage"], ["retention", "Retention"], ["punctuality", "Punctuality"]];
 // Chart series colours (DESIGN §8.22); each column also carries its text label.
 const TENDER_COLORS: Record<string, string> = { cash: "var(--rp-series-1)", upi: "var(--rp-series-2)", card: "var(--rp-series-3)", other: "var(--nb-text-tertiary)" };
 
@@ -435,6 +436,8 @@ export default function ClassicReports() {
 
         </>
       )}
+
+      {tab === "revenue" && <RevenueTab from={range.from} to={range.to} />}
 
       {tab === "packages" && (
         <>

@@ -15,6 +15,9 @@ public interface SecureDocumentLinks {
 
     Issued issueForFile(UUID staffId, String ip, UUID fileId, UUID recipientPatientId, String language);
 
+    /** PHL-049: ends every open link to this file at once (a superseded lab report). Returns how many links were ended. */
+    int expireForFile(UUID fileId);
+
     /** COM-044: a link to the patient's package card (document type package_card), sent to the patient only. The caller sends it
      * (purpose package_card), so nothing is messaged here. Empty when the patient has no phone, is not active or has no
      * processing consent. {@code url} carries the one-time-shown token: put it only in the message. */
@@ -22,4 +25,8 @@ public interface SecureDocumentLinks {
     }
 
     java.util.Optional<CardLink> issuePackageCard(UUID staffId, UUID instanceId, UUID patientId);
+
+    /** FIN-030: like {@link #issuePackageCard} but for a stored file (document type document), sent to the patient only; the caller
+     * sends the message. Empty when the patient has no phone, is not active or has no processing consent. */
+    java.util.Optional<CardLink> issueFileLink(UUID staffId, UUID fileId, UUID patientId);
 }

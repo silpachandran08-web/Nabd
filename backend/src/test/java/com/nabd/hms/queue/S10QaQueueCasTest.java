@@ -166,7 +166,7 @@ class S10QaQueueCasTest extends ApiTestBase {
         ResponseEntity<Map> co = exchange("/v1/billing/checkout/" + id, HttpMethod.POST, authedJsonBody(c.token, Map.of(
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "X", "chargeName", "X", "category", "Service",
                         "quantity", 1, "unitPrice", 100, "taxRatePercent", 0)))), Map.class);
-        assertThat(co.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(co.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(db(c, id)).isEqualTo("completed");
     }
 

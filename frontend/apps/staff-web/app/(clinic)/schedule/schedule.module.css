@@ -757,3 +757,9 @@ button.slot {
 .confirm_ok { background: var(--nb-ok-tint); color: var(--nb-ok-500); }
 .confirm_warn { background: var(--nb-warn-tint); color: var(--nb-warn-500); }
 .confirm_danger { background: var(--nb-danger-tint); color: var(--nb-danger-500); }
+
+/* COM-006: delivery tick of the latest reminder, next to the confirmation chip */
+.reminderTick { display: inline-block; margin-inline-start: 6px; font-size: 11px; line-height: 18px; color: var(--nb-text-secondary); }
+.tick_grey { color: var(--nb-text-tertiary); }
+.tick_blue { color: var(--nb-info-500); }
+.tick_red { color: var(--nb-danger-500); font-weight: 700; }

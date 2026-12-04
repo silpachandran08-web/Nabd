@@ -1,6 +1,13 @@
 package com.nabd.hms.billing;
 
+import com.nabd.hms.common.ApiException;
+import com.nabd.hms.common.AuditService;
+import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.TenantContext;
+import com.nabd.hms.iam.api.ActorDirectory;
+import com.nabd.hms.shared.notify.NotificationPort;
+import com.nabd.hms.shared.notify.NotificationPurpose;
+import com.nabd.hms.shared.notify.NotificationRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,9 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
-/** FIN-001: nightly check that invoices.paid equals SUM(invoice_payments.amount) for every tenant.
- * shortcut: the "metric" is a log line (no metrics library in the app yet) and the alert is an ERROR log
- * line starting "ALERT payment-consistency"; wire both to the monitoring stack when one exists.
+/** FIN-001: nightly check that invoices.paid equals SUM(invoice_payments.amount) for every tenant. A mismatch raises a real alert:
+ * an audit event plus a message to each clinic owner (once per clinic day), besides the ERROR log line "ALERT payment-consistency".
+ * shortcut: the "metric" is a log line (no metrics library in the app yet); wire it to the monitoring stack when one exists.
  * Runs on every instance (no scheduler lock); the check is read-only so a double run is harmless. */
 @Component
 public class PaymentConsistencyJob {
@@ -24,8 +31,17 @@ public class PaymentConsistencyJob {
     private final JdbcTemplate jdbc;
     private final TenantContext tenantContext;
     private final PaymentConsistencyJob self;
+    private final ActorDirectory actors;
+    private final NotificationPort notifications;
+    private final AuditService audit;
+    private final ClinicClock clock;
 
-    PaymentConsistencyJob(JdbcTemplate jdbc, TenantContext tenantContext, @org.springframework.context.annotation.Lazy PaymentConsistencyJob self) {
+    PaymentConsistencyJob(JdbcTemplate jdbc, TenantContext tenantContext, @org.springframework.context.annotation.Lazy PaymentConsistencyJob self,
+                          ActorDirectory actors, NotificationPort notifications, AuditService audit, ClinicClock clock) {
+        this.actors = actors;
+        this.notifications = notifications;
+        this.audit = audit;
+        this.clock = clock;
         this.jdbc = jdbc;
         this.tenantContext = tenantContext;
         this.self = self;
@@ -45,7 +61,7 @@ public class PaymentConsistencyJob {
     }
 
     /** Returns the number of invoices of this tenant whose paid differs from the sum of their payments. */
-    @Transactional(readOnly = true)
+    @Transactional // writes the alert; the check itself only reads
     public int check(UUID tenantId) {
         tenantContext.set(tenantId);
         Integer mismatches = jdbc.queryForObject(
@@ -56,7 +72,28 @@ public class PaymentConsistencyJob {
         log.info("metric billing.payment_consistency.mismatches tenant={} value={}", tenantId, n);
         if (n > 0) {
             log.error("ALERT payment-consistency tenant={} mismatches={}", tenantId, n);
+            raiseAlert(tenantId, n);
         }
         return n;
+    }
+
+    private void raiseAlert(UUID tenantId, int n) {
+        var day = clock.clinicDate(tenantId);
+        audit.record(tenantId, "system", null, "Payment consistency check", "System", null, "billing.payment_mismatch_detected", "tenant", tenantId, null,
+                java.util.Map.of("mismatches", n, "day", day.toString()));
+        if (!notifications.sendable(NotificationPurpose.PAYMENT_MISMATCH_ALERT, "en")) {
+            return; // no approved template yet: the audit event and the log line still stand (a failed request would roll the audit back)
+        }
+        for (ActorDirectory.OwnerContact o : actors.activeOwners(tenantId)) {
+            if (o.mobilePhone() == null || o.mobilePhone().isBlank()) {
+                continue;
+            }
+            try {
+                notifications.request(new NotificationRequest(NotificationPurpose.PAYMENT_MISMATCH_ALERT, "payment_mismatch", tenantId, null, o.mobilePhone(), "en",
+                        List.of(String.valueOf(n)), null, null, null, "payment-mismatch:" + day + ":" + tenantId + ":" + o.id()));
+            } catch (ApiException e) { // no approved template yet; the audit event and the log line still stand
+                log.info("payment mismatch message for tenant {} not sent: {}", tenantId, e.getMessage());
+            }
+        }
     }
 }

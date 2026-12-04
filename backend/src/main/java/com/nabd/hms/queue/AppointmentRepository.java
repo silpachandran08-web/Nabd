@@ -45,6 +45,11 @@ class AppointmentRepository {
         return id;
     }
 
+    /** ACC-014: the visit type the booking was made for. */
+    void stampSlotType(UUID tenantId, UUID id, String slotType) {
+        jdbc.update("UPDATE appointments SET slot_type_code = ? WHERE tenant_id = ? AND id = ?", slotType, tenantId, id);
+    }
+
     /** IDC-011: who booked on the patient's behalf (null columns = the patient or the desk acted for themselves). */
     void stampActedBy(UUID tenantId, UUID id, UUID actorPatientId, String relation) {
         jdbc.update("UPDATE appointments SET acted_by_patient_id = ?, acted_by_relation = ? WHERE tenant_id = ? AND id = ?", actorPatientId, relation, tenantId, id);

@@ -25,6 +25,11 @@ class PlanRepository {
         return jdbc.query("SELECT * FROM master.plans ORDER BY monthly_price_cents", mapper());
     }
 
+    /** Clinics subscribed to the plan (any version): master.subscriptions is not tenant-scoped. */
+    List<UUID> tenantsOn(UUID planId) {
+        return jdbc.queryForList("SELECT tenant_id FROM master.subscriptions WHERE plan_id = ?", UUID.class, planId);
+    }
+
     Optional<Plan> findById(UUID id) {
         return jdbc.query("SELECT * FROM master.plans WHERE id = ?", mapper(), id).stream().findFirst();
     }
