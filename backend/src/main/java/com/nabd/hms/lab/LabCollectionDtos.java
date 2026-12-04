@@ -4,9 +4,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 import java.util.List;
@@ -25,7 +27,7 @@ public final class LabCollectionDtos {
 
     /** container: type from the test catalogue (EDTA, plain, SST, etc). testItemIds: order items this container serves. */
     @Schema(name = "LabCollectionContainerRequest")
-    public record ContainerRequest(@NotNull String container,
+    public record ContainerRequest(@NotBlank @Size(max = 64) String container,
                                    @NotEmpty List<@NotNull UUID> testItemIds) {
     }
 
