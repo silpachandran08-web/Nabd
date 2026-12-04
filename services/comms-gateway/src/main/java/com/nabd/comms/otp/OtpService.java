@@ -58,7 +58,7 @@ public class OtpService {
     }
 
     public Sent send(UUID tenant, String phone, String code, String purpose, String language) {
-        if (phone == null || !E164.matcher(phone).matches() || code == null || !CODE.matcher(code).matches() || !PURPOSES.contains(purpose)) {
+        if (phone == null || !E164.matcher(phone).matches() || code == null || !CODE.matcher(code).matches() || purpose == null || !PURPOSES.contains(purpose)) {
             throw new InboxException(HttpStatus.BAD_REQUEST, "INVALID_OTP_REQUEST");
         }
         String lang = language != null && LANG.matcher(language).matches() ? language : "en";
