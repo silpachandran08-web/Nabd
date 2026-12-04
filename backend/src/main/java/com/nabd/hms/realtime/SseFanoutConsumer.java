@@ -44,6 +44,8 @@ class SseFanoutConsumer implements EventConsumer {
         for (String t : List.of("comms.inbound.received.v1", "comms.thread.mode_changed.v1", "comms.thread.tagged_clinical.v1")) all.put(t, inbox);
         all.put("nursing.inbox_item.created.v1", new Route(List.of(RealtimeTopic.NURSING), "itemId")); // CLN-016
         all.put("nursing.inbox_item.sla_breached.v1", new Route(List.of(RealtimeTopic.NURSING), "itemId"));
+        all.put("nursing.task.created.v1", new Route(List.of(RealtimeTopic.NURSING), "taskId")); // CLN-017
+        all.put("nursing.task.escalated.v1", new Route(List.of(RealtimeTopic.NURSING), "taskId"));
         all.put("billing.payment.recorded.v1", BILLING_ROUTE);
         all.put("billing.invoice.paid.v1", BILLING_ROUTE);
         Route approvals = new Route(List.of(RealtimeTopic.BILLING), "approvalId"); // FIN-018: the desk banner and the owner inbox

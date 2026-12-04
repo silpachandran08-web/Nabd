@@ -7,6 +7,7 @@ import { can } from "../../../lib/permissions";
 import type { AuthedFetch, PatientDetail, PrescriptionItem, Row } from "../shared";
 import AttachmentsPanel from "../AttachmentsPanel";
 import DoctorOrders from "../DoctorOrders";
+import NurseTasks from "./NurseTasks";
 import FollowUpPanel from "../FollowUpPanel";
 import type { Recall } from "../recall";
 import PackageSessionCard from "../PackageSessionCard";
@@ -41,6 +42,7 @@ export default function ToolsAside({ entry, patient, authedFetch, rxItems, rxSta
     <aside className={styles.tools} aria-label={t("contextualTools")}>
       {!quick && <PanelBoundary panel="rxSummary"><RxSummary items={rxItems} status={rxStatus} onOpen={onOpenRx} /></PanelBoundary>}
       <PanelBoundary panel="orders"><DoctorOrders authedFetch={authedFetch} queueEntryId={entry.id} /></PanelBoundary>
+      <PanelBoundary panel="nurseTasks"><NurseTasks key={entry.id} queueEntryId={entry.id} patientId={entry.patientId} /></PanelBoundary>
       {can("clinical:view") && <PanelBoundary panel="attachments"><AttachmentsPanel key={entry.id} visitId={entry.id} canView canAttach={can("clinical:edit")} /></PanelBoundary>}
       <PanelBoundary panel="labTests"><LabTestsCard key={entry.id} entry={entry} /></PanelBoundary>
       {!quick && <FollowUp {...{ entry, authedFetch, onFollowUp, canSetRecall, onRecall }} />}

@@ -1312,5 +1312,34 @@
     "bannerLetter": "Referral letter",
     "loadingReferral": "Loading referral",
     "bannerError": "Couldn't load the referral letter for this visit."
+  },
+  "nurseTasks": {
+    "title": "Task for nurse",
+    "templateLabel": "Task",
+    "dueLabel": "Due",
+    "dueIn": "Due in {minutes} min",
+    "send": "Send to nurses",
+    "saving": "Sending",
+    "template": {
+      "dressing": "Dressing change",
+      "injection": "Injection",
+      "callBack": "Call back the patient",
+      "ecg": "ECG"
+    },
+    "status": {
+      "open": "Waiting for a nurse",
+      "acknowledged": "Acknowledged",
+      "done": "Done",
+      "declined": "Declined",
+      "cancelled": "Cancelled"
+    },
+    "hasIt": "{name} has it",
+    "declinedBecause": "Declined: {reason}",
+    "none": "No tasks for this visit.",
+    "loading": "Loading tasks",
+    "loadFailed": "Couldn't load this visit's tasks.",
+    "retry": "Retry",
+    "notCreated": "The task was not created.",
+    "noServer": "Couldn't reach the server."
   }
 }
