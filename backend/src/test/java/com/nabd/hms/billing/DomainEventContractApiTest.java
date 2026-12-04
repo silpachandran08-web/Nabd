@@ -373,6 +373,9 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.PATIENT_SECURE_LINK_ISSUED.type()); // IDC-015: Idc015SecureLinkApiTest
         expected.remove(DomainEventType.PATIENT_SECURE_LINK_OPENED.type()); // IDC-015: Idc015SecureLinkApiTest
         expected.remove(DomainEventType.PHARMACY_REFILL_DUE.type()); // PHL-031: Phl031RefillApiTest
+        expected.remove(DomainEventType.GATEWAY_CONNECTED.type()); // FIN-019: Fin019GatewayApiTest
+        expected.remove(DomainEventType.PAYMENT_INTENT_PAID.type()); // FIN-020: Fin020PaymentIntentApiTest
+        expected.remove(DomainEventType.AUDIT_CHAIN_VERIFY_FAILED.type()); // PLT-038: Ops067AuditChainSealApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content
