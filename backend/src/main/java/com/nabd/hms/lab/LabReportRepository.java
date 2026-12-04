@@ -24,7 +24,7 @@ class LabReportRepository {
     /** One released result with what the sheet prints beside it. */
     record Line(String accession, Instant collectedAt, Instant receivedAt, String code, String name, String method, BigDecimal value,
                 String valueText, String unit, String flag, String comment, BigDecimal low, BigDecimal high, String textRange,
-                boolean sensitive, boolean autoRelease, UUID validatedBy, Instant releasedAt) {
+                boolean sensitive, boolean autoRelease, UUID validatedBy, Instant releasedAt, String performedAt) {
     }
 
     private static final String COLS = "r.id, r.order_id, r.patient_id, r.version, r.status, r.sensitive, r.critical, r.file_id, r.pdf_sha256, "
@@ -51,10 +51,13 @@ class LabReportRepository {
     List<Line> lines(UUID tenantId, UUID orderId, String sex, int ageDays) {
         return jdbc.query("SELECT s.accession, s.collected_at, s.received_at, t.code, t.name, t.method, r.value_numeric, r.value_text, "
                         + "COALESCE(r.unit, t.unit) AS unit, r.flag, r.comment, rr.low, rr.high, rr.text_range, t.sensitive, t.auto_release_to_patient, "
-                        + "r.validated_by, r.released_at "
+                        + "r.validated_by, r.released_at, po.name AS performed_at "
                         + "FROM lab_results r JOIN lab_order_items i ON i.tenant_id = r.tenant_id AND i.id = r.order_item_id "
                         + "JOIN lab_tests t ON t.tenant_id = r.tenant_id AND t.id = r.test_id "
                         + "JOIN lab_samples s ON s.tenant_id = r.tenant_id AND s.id = r.sample_id "
+                        + "LEFT JOIN lab_send_out_lines sl ON sl.tenant_id = r.tenant_id AND sl.order_item_id = r.order_item_id " // PHL-055: sent to a partner lab
+                        + "LEFT JOIN lab_send_outs so ON so.tenant_id = sl.tenant_id AND so.id = sl.send_out_id "
+                        + "LEFT JOIN lab_partner_labs po ON po.tenant_id = so.tenant_id AND po.id = so.partner_lab_id "
                         + "LEFT JOIN LATERAL (SELECT x.low, x.high, x.text_range FROM lab_reference_ranges x WHERE x.tenant_id = r.tenant_id "
                         + "  AND x.test_id = r.test_id AND x.version = r.range_version AND x.age_min_days <= ? AND (x.age_max_days IS NULL OR x.age_max_days > ?) "
                         + "  ORDER BY CASE WHEN x.sex = ? THEN 0 WHEN x.sex = 'any' THEN 1 ELSE 2 END LIMIT 1) rr ON true "
@@ -63,7 +66,7 @@ class LabReportRepository {
                         rs.getString("code"), rs.getString("name"), rs.getString("method"), rs.getBigDecimal("value_numeric"), rs.getString("value_text"),
                         rs.getString("unit"), rs.getString("flag"), rs.getString("comment"), rs.getBigDecimal("low"), rs.getBigDecimal("high"),
                         rs.getString("text_range"), rs.getBoolean("sensitive"), rs.getBoolean("auto_release_to_patient"),
-                        rs.getObject("validated_by", UUID.class), instant(rs.getTimestamp("released_at"))),
+                        rs.getObject("validated_by", UUID.class), instant(rs.getTimestamp("released_at")), rs.getString("performed_at")),
                 ageDays, ageDays, sex, tenantId, orderId);
     }
 

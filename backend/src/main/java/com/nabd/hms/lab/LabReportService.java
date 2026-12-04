@@ -306,7 +306,8 @@ public class LabReportService {
             }
             String value = l.value() != null ? l.value().stripTrailingZeros().toPlainString() : l.valueText();
             out.add("  " + l.name() + ": " + value + (l.unit() == null ? "" : " " + l.unit()) + "   " + flag(l.flag()) + "   Ref: " + range(l)
-                    + (l.method() == null ? "" : "   Method: " + l.method()));
+                    + (l.method() == null ? "" : "   Method: " + l.method())
+                    + (l.performedAt() == null ? "" : "   Performed at " + l.performedAt())); // PHL-055
             if (l.comment() != null && !l.comment().isBlank()) out.add("    Note: " + l.comment());
         }
         out.add("");

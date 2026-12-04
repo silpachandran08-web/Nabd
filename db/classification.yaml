@@ -1752,6 +1752,37 @@ schemas:
       actor_id: operational
       at: operational
       note: phi  # free text
+    lab_partner_labs:  # PHL-055: the clinic's partner (reference) labs
+      id: operational
+      tenant_id: operational
+      name: operational
+      accreditation: operational
+      contact: operational
+      linked_tenant_ref: operational
+      tat_minutes: operational
+      cost_list: financial
+      active: operational
+      created_at: operational
+    lab_send_outs:  # PHL-055: a manifest of tests sent to a partner lab
+      id: operational
+      tenant_id: operational
+      partner_lab_id: operational
+      status: operational
+      dispatched_at: operational
+      dispatched_by: operational
+      due_at: operational
+      completed_at: operational
+    lab_send_out_lines:  # PHL-055
+      id: operational
+      tenant_id: operational
+      send_out_id: operational
+      sample_id: operational
+      order_item_id: operational
+      partner_ref: operational
+      cost: financial
+      status: operational
+      result_document_id: operational
+      resulted_at: operational
     lab_transfer_manifest_lines:  # PHL-046
       tenant_id: operational
       manifest_id: operational
