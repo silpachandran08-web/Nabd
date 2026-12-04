@@ -84,6 +84,7 @@ owner,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,allow
 owner,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,allow
 owner,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,allow
 owner,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,allow
+owner,GET /v1/clinical/referrals/pending,queue:create,allow
 owner,GET /v1/clinical/rx-sets,clinical:view,allow
 owner,GET /v1/clinical/rx-validity-rules,clinical:view,allow
 owner,GET /v1/clinical/safety-dictionary,clinical:view,allow
@@ -91,6 +92,7 @@ owner,GET /v1/clinical/settings,clinical:view|setup:edit,allow
 owner,GET /v1/clinical/smart-phrases,clinical:view,allow
 owner,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,allow
 owner,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,allow
+owner,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,allow
 owner,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,allow
 owner,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,allow
 owner,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,allow
@@ -136,6 +138,7 @@ owner,GET /v1/lab/orders,lab:order,allow
 owner,GET /v1/lab/orders/{id}/collection-plan,lab:collect,allow
 owner,GET /v1/lab/orders/{id}/sheet,lab:order,allow
 owner,GET /v1/lab/panels,lab:view,allow
+owner,GET /v1/lab/partner-labs,lab:view,allow
 owner,GET /v1/lab/recollection-tasks,lab:collect,allow
 owner,GET /v1/lab/referring-doctors,lab:register,allow
 owner,GET /v1/lab/reports/inbox,lab:view,allow
@@ -146,6 +149,8 @@ owner,GET /v1/lab/results/{id},lab:result|lab:view,allow
 owner,GET /v1/lab/samples/{accession}/label,lab:collect,allow
 owner,GET /v1/lab/samples/{ref}/events,lab:view,allow
 owner,GET /v1/lab/samples/{ref}/results,lab:result,allow
+owner,GET /v1/lab/send-outs,lab:view,allow
+owner,GET /v1/lab/send-outs/{id},lab:view,allow
 owner,GET /v1/lab/setup,lab:view,allow
 owner,GET /v1/lab/tests,lab:view,allow
 owner,GET /v1/lab/tests/{id}/ranges,lab:view,allow
@@ -159,6 +164,7 @@ owner,GET /v1/nursing/clinical-inbox/rules,nursing:view,allow
 owner,GET /v1/nursing/consent-templates,nursing:view,allow
 owner,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,allow
 owner,GET /v1/nursing/procedure-orders/today,nursing:view,allow
+owner,GET /v1/nursing/tasks,clinical:view|nursing:view,allow
 owner,GET /v1/nursing/vaccine-records/today,nursing:view,allow
 owner,GET /v1/nursing/worklist,queue:view,allow
 owner,GET /v1/organization/invoice-series,setup:view,allow
@@ -328,6 +334,7 @@ owner,GET /v1/setup/payroll-export,setup:view,allow
 owner,GET /v1/setup/policies,setup:view,allow
 owner,GET /v1/setup/price-templates,setup:view,allow
 owner,GET /v1/setup/profile,setup:view,allow
+owner,GET /v1/setup/review-settings,setup:view,allow
 owner,GET /v1/setup/shifts,setup:view,allow
 owner,GET /v1/setup/staff,setup:view,allow
 owner,GET /v1/setup/subscription,setup:view,allow
@@ -347,7 +354,10 @@ owner,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:view
 owner,GET /v1/specialty/dental/plans,specialty_dental:view,allow
 owner,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 owner,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
+owner,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
+owner,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,allow
 owner,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,allow
+owner,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,allow
 owner,GET /v1/specialty/profiles,staff:view,allow
 owner,GET /v1/staff,staff:view,allow
 owner,GET /v1/staff/clinician-review,staff:view,allow
@@ -467,6 +477,7 @@ owner,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:approve|clini
 owner,POST /v1/clinical/rx-sets,clinical:edit,deny-403
 owner,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-403
 owner,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-403
+owner,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-403
 owner,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-403
 owner,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-403
 owner,POST /v1/departments,departments:create,allow
@@ -506,12 +517,15 @@ owner,POST /v1/lab/orders,lab:order,allow
 owner,POST /v1/lab/orders/{id}/cancel,lab:order,allow
 owner,POST /v1/lab/orders/{id}/collections,lab:collect,allow
 owner,POST /v1/lab/panels,lab:catalogue,allow
+owner,POST /v1/lab/partner-labs,lab:catalogue,allow
 owner,POST /v1/lab/reports/{id}/ack,lab:view,allow
 owner,POST /v1/lab/reports/{id}/release,lab:order|lab:release,allow
 owner,POST /v1/lab/results/{id}/amendments,lab:validate,allow
 owner,POST /v1/lab/samples/receipts,lab:collect,allow
 owner,POST /v1/lab/samples/{id}/reject,lab:result,allow
 owner,POST /v1/lab/samples/{id}/validation,lab:validate,allow
+owner,POST /v1/lab/send-outs,lab:collect,allow
+owner,POST /v1/lab/send-outs/{id}/results,lab:result,allow
 owner,POST /v1/lab/setup/printer-test,lab:catalogue,allow
 owner,POST /v1/lab/tests,lab:catalogue,allow
 owner,POST /v1/lab/walk-ins,lab:register,allow
@@ -524,6 +538,10 @@ owner,POST /v1/nursing/consent-templates,clinical:approve,deny-403
 owner,POST /v1/nursing/procedure-orders,nursing:create,allow
 owner,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,allow
 owner,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,allow
+owner,POST /v1/nursing/tasks,clinical:edit|nursing:create,allow
+owner,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,allow
+owner,POST /v1/nursing/tasks/{id}/complete,nursing:edit,allow
+owner,POST /v1/nursing/tasks/{id}/decline,nursing:edit,allow
 owner,POST /v1/nursing/vaccine-records,nursing:create,allow
 owner,POST /v1/owner/branches,setup:edit,allow
 owner,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,allow
@@ -716,9 +734,11 @@ owner,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,allow
 owner,PUT /v1/setup/messaging-settings,setup:edit,allow
 owner,PUT /v1/setup/policies/booking_deposit,setup:edit,allow
 owner,PUT /v1/setup/policies/follow_up_window_days,setup:edit,allow
+owner,PUT /v1/setup/review-settings,setup:edit,allow
 owner,PUT /v1/specialty/dental/settings,setup:edit,allow
 owner,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,allow
 owner,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-403
+owner,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-403
 owner,PUT /v1/staff/{id}/clinical-licence,staff:edit,allow
 owner,PUT /v1/staff/{id}/hpr,staff:edit,allow
 owner,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,allow
@@ -805,6 +825,7 @@ owner_doctor,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,allow
 owner_doctor,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,allow
 owner_doctor,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,allow
 owner_doctor,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,allow
+owner_doctor,GET /v1/clinical/referrals/pending,queue:create,allow
 owner_doctor,GET /v1/clinical/rx-sets,clinical:view,allow
 owner_doctor,GET /v1/clinical/rx-validity-rules,clinical:view,allow
 owner_doctor,GET /v1/clinical/safety-dictionary,clinical:view,allow
@@ -812,6 +833,7 @@ owner_doctor,GET /v1/clinical/settings,clinical:view|setup:edit,allow
 owner_doctor,GET /v1/clinical/smart-phrases,clinical:view,allow
 owner_doctor,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,allow
 owner_doctor,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,allow
+owner_doctor,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,allow
 owner_doctor,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,allow
 owner_doctor,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,allow
 owner_doctor,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,allow
@@ -857,6 +879,7 @@ owner_doctor,GET /v1/lab/orders,lab:order,allow
 owner_doctor,GET /v1/lab/orders/{id}/collection-plan,lab:collect,allow
 owner_doctor,GET /v1/lab/orders/{id}/sheet,lab:order,allow
 owner_doctor,GET /v1/lab/panels,lab:view,allow
+owner_doctor,GET /v1/lab/partner-labs,lab:view,allow
 owner_doctor,GET /v1/lab/recollection-tasks,lab:collect,allow
 owner_doctor,GET /v1/lab/referring-doctors,lab:register,allow
 owner_doctor,GET /v1/lab/reports/inbox,lab:view,allow
@@ -867,6 +890,8 @@ owner_doctor,GET /v1/lab/results/{id},lab:result|lab:view,allow
 owner_doctor,GET /v1/lab/samples/{accession}/label,lab:collect,allow
 owner_doctor,GET /v1/lab/samples/{ref}/events,lab:view,allow
 owner_doctor,GET /v1/lab/samples/{ref}/results,lab:result,allow
+owner_doctor,GET /v1/lab/send-outs,lab:view,allow
+owner_doctor,GET /v1/lab/send-outs/{id},lab:view,allow
 owner_doctor,GET /v1/lab/setup,lab:view,allow
 owner_doctor,GET /v1/lab/tests,lab:view,allow
 owner_doctor,GET /v1/lab/tests/{id}/ranges,lab:view,allow
@@ -880,6 +905,7 @@ owner_doctor,GET /v1/nursing/clinical-inbox/rules,nursing:view,allow
 owner_doctor,GET /v1/nursing/consent-templates,nursing:view,allow
 owner_doctor,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,allow
 owner_doctor,GET /v1/nursing/procedure-orders/today,nursing:view,allow
+owner_doctor,GET /v1/nursing/tasks,clinical:view|nursing:view,allow
 owner_doctor,GET /v1/nursing/vaccine-records/today,nursing:view,allow
 owner_doctor,GET /v1/nursing/worklist,queue:view,allow
 owner_doctor,GET /v1/organization/invoice-series,setup:view,allow
@@ -1049,6 +1075,7 @@ owner_doctor,GET /v1/setup/payroll-export,setup:view,allow
 owner_doctor,GET /v1/setup/policies,setup:view,allow
 owner_doctor,GET /v1/setup/price-templates,setup:view,allow
 owner_doctor,GET /v1/setup/profile,setup:view,allow
+owner_doctor,GET /v1/setup/review-settings,setup:view,allow
 owner_doctor,GET /v1/setup/shifts,setup:view,allow
 owner_doctor,GET /v1/setup/staff,setup:view,allow
 owner_doctor,GET /v1/setup/subscription,setup:view,allow
@@ -1068,7 +1095,10 @@ owner_doctor,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dent
 owner_doctor,GET /v1/specialty/dental/plans,specialty_dental:view,allow
 owner_doctor,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 owner_doctor,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
+owner_doctor,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
+owner_doctor,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,allow
 owner_doctor,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,allow
+owner_doctor,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,allow
 owner_doctor,GET /v1/specialty/profiles,staff:view,allow
 owner_doctor,GET /v1/staff,staff:view,allow
 owner_doctor,GET /v1/staff/clinician-review,staff:view,allow
@@ -1188,6 +1218,7 @@ owner_doctor,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:approv
 owner_doctor,POST /v1/clinical/rx-sets,clinical:edit,allow
 owner_doctor,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,allow
 owner_doctor,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,allow
+owner_doctor,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,allow
 owner_doctor,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,allow
 owner_doctor,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,allow
 owner_doctor,POST /v1/departments,departments:create,allow
@@ -1227,12 +1258,15 @@ owner_doctor,POST /v1/lab/orders,lab:order,allow
 owner_doctor,POST /v1/lab/orders/{id}/cancel,lab:order,allow
 owner_doctor,POST /v1/lab/orders/{id}/collections,lab:collect,allow
 owner_doctor,POST /v1/lab/panels,lab:catalogue,allow
+owner_doctor,POST /v1/lab/partner-labs,lab:catalogue,allow
 owner_doctor,POST /v1/lab/reports/{id}/ack,lab:view,allow
 owner_doctor,POST /v1/lab/reports/{id}/release,lab:order|lab:release,allow
 owner_doctor,POST /v1/lab/results/{id}/amendments,lab:validate,allow
 owner_doctor,POST /v1/lab/samples/receipts,lab:collect,allow
 owner_doctor,POST /v1/lab/samples/{id}/reject,lab:result,allow
 owner_doctor,POST /v1/lab/samples/{id}/validation,lab:validate,allow
+owner_doctor,POST /v1/lab/send-outs,lab:collect,allow
+owner_doctor,POST /v1/lab/send-outs/{id}/results,lab:result,allow
 owner_doctor,POST /v1/lab/setup/printer-test,lab:catalogue,allow
 owner_doctor,POST /v1/lab/tests,lab:catalogue,allow
 owner_doctor,POST /v1/lab/walk-ins,lab:register,allow
@@ -1245,6 +1279,10 @@ owner_doctor,POST /v1/nursing/consent-templates,clinical:approve,allow
 owner_doctor,POST /v1/nursing/procedure-orders,nursing:create,allow
 owner_doctor,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,allow
 owner_doctor,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,allow
+owner_doctor,POST /v1/nursing/tasks,clinical:edit|nursing:create,allow
+owner_doctor,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,allow
+owner_doctor,POST /v1/nursing/tasks/{id}/complete,nursing:edit,allow
+owner_doctor,POST /v1/nursing/tasks/{id}/decline,nursing:edit,allow
 owner_doctor,POST /v1/nursing/vaccine-records,nursing:create,allow
 owner_doctor,POST /v1/owner/branches,setup:edit,allow
 owner_doctor,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,allow
@@ -1437,9 +1475,11 @@ owner_doctor,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,allow
 owner_doctor,PUT /v1/setup/messaging-settings,setup:edit,allow
 owner_doctor,PUT /v1/setup/policies/booking_deposit,setup:edit,allow
 owner_doctor,PUT /v1/setup/policies/follow_up_window_days,setup:edit,allow
+owner_doctor,PUT /v1/setup/review-settings,setup:edit,allow
 owner_doctor,PUT /v1/specialty/dental/settings,setup:edit,allow
 owner_doctor,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,allow
 owner_doctor,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-403
+owner_doctor,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-403
 owner_doctor,PUT /v1/staff/{id}/clinical-licence,staff:edit,allow
 owner_doctor,PUT /v1/staff/{id}/hpr,staff:edit,allow
 owner_doctor,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,allow
@@ -1526,6 +1566,7 @@ doctor,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,allow
 doctor,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,allow
 doctor,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,allow
 doctor,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,allow
+doctor,GET /v1/clinical/referrals/pending,queue:create,deny-403
 doctor,GET /v1/clinical/rx-sets,clinical:view,allow
 doctor,GET /v1/clinical/rx-validity-rules,clinical:view,allow
 doctor,GET /v1/clinical/safety-dictionary,clinical:view,allow
@@ -1533,6 +1574,7 @@ doctor,GET /v1/clinical/settings,clinical:view|setup:edit,allow
 doctor,GET /v1/clinical/smart-phrases,clinical:view,allow
 doctor,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,allow
 doctor,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,allow
+doctor,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,allow
 doctor,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,allow
 doctor,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,allow
 doctor,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,allow
@@ -1578,6 +1620,7 @@ doctor,GET /v1/lab/orders,lab:order,allow
 doctor,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-403
 doctor,GET /v1/lab/orders/{id}/sheet,lab:order,allow
 doctor,GET /v1/lab/panels,lab:view,allow
+doctor,GET /v1/lab/partner-labs,lab:view,allow
 doctor,GET /v1/lab/recollection-tasks,lab:collect,deny-403
 doctor,GET /v1/lab/referring-doctors,lab:register,deny-403
 doctor,GET /v1/lab/reports/inbox,lab:view,allow
@@ -1588,6 +1631,8 @@ doctor,GET /v1/lab/results/{id},lab:result|lab:view,allow
 doctor,GET /v1/lab/samples/{accession}/label,lab:collect,deny-403
 doctor,GET /v1/lab/samples/{ref}/events,lab:view,allow
 doctor,GET /v1/lab/samples/{ref}/results,lab:result,deny-403
+doctor,GET /v1/lab/send-outs,lab:view,allow
+doctor,GET /v1/lab/send-outs/{id},lab:view,allow
 doctor,GET /v1/lab/setup,lab:view,allow
 doctor,GET /v1/lab/tests,lab:view,allow
 doctor,GET /v1/lab/tests/{id}/ranges,lab:view,allow
@@ -1601,6 +1646,7 @@ doctor,GET /v1/nursing/clinical-inbox/rules,nursing:view,allow
 doctor,GET /v1/nursing/consent-templates,nursing:view,allow
 doctor,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,allow
 doctor,GET /v1/nursing/procedure-orders/today,nursing:view,allow
+doctor,GET /v1/nursing/tasks,clinical:view|nursing:view,allow
 doctor,GET /v1/nursing/vaccine-records/today,nursing:view,allow
 doctor,GET /v1/nursing/worklist,queue:view,allow
 doctor,GET /v1/organization/invoice-series,setup:view,deny-403
@@ -1770,6 +1816,7 @@ doctor,GET /v1/setup/payroll-export,setup:view,deny-403
 doctor,GET /v1/setup/policies,setup:view,deny-403
 doctor,GET /v1/setup/price-templates,setup:view,deny-403
 doctor,GET /v1/setup/profile,setup:view,deny-403
+doctor,GET /v1/setup/review-settings,setup:view,deny-403
 doctor,GET /v1/setup/shifts,setup:view,deny-403
 doctor,GET /v1/setup/staff,setup:view,deny-403
 doctor,GET /v1/setup/subscription,setup:view,deny-403
@@ -1789,7 +1836,10 @@ doctor,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:vie
 doctor,GET /v1/specialty/dental/plans,specialty_dental:view,allow
 doctor,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 doctor,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
+doctor,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
+doctor,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,allow
 doctor,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,allow
+doctor,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,allow
 doctor,GET /v1/specialty/profiles,staff:view,deny-403
 doctor,GET /v1/staff,staff:view,deny-403
 doctor,GET /v1/staff/clinician-review,staff:view,deny-403
@@ -1909,6 +1959,7 @@ doctor,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:approve|clin
 doctor,POST /v1/clinical/rx-sets,clinical:edit,allow
 doctor,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,allow
 doctor,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,allow
+doctor,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,allow
 doctor,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,allow
 doctor,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,allow
 doctor,POST /v1/departments,departments:create,deny-403
@@ -1948,12 +1999,15 @@ doctor,POST /v1/lab/orders,lab:order,allow
 doctor,POST /v1/lab/orders/{id}/cancel,lab:order,allow
 doctor,POST /v1/lab/orders/{id}/collections,lab:collect,deny-403
 doctor,POST /v1/lab/panels,lab:catalogue,deny-403
+doctor,POST /v1/lab/partner-labs,lab:catalogue,deny-403
 doctor,POST /v1/lab/reports/{id}/ack,lab:view,allow
 doctor,POST /v1/lab/reports/{id}/release,lab:order|lab:release,allow
 doctor,POST /v1/lab/results/{id}/amendments,lab:validate,deny-403
 doctor,POST /v1/lab/samples/receipts,lab:collect,deny-403
 doctor,POST /v1/lab/samples/{id}/reject,lab:result,deny-403
 doctor,POST /v1/lab/samples/{id}/validation,lab:validate,deny-403
+doctor,POST /v1/lab/send-outs,lab:collect,deny-403
+doctor,POST /v1/lab/send-outs/{id}/results,lab:result,deny-403
 doctor,POST /v1/lab/setup/printer-test,lab:catalogue,deny-403
 doctor,POST /v1/lab/tests,lab:catalogue,deny-403
 doctor,POST /v1/lab/walk-ins,lab:register,deny-403
@@ -1966,6 +2020,10 @@ doctor,POST /v1/nursing/consent-templates,clinical:approve,deny-403
 doctor,POST /v1/nursing/procedure-orders,nursing:create,allow
 doctor,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-403
 doctor,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-403
+doctor,POST /v1/nursing/tasks,clinical:edit|nursing:create,allow
+doctor,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-403
+doctor,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-403
+doctor,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-403
 doctor,POST /v1/nursing/vaccine-records,nursing:create,allow
 doctor,POST /v1/owner/branches,setup:edit,deny-403
 doctor,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-403
@@ -2158,9 +2216,11 @@ doctor,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
 doctor,PUT /v1/setup/messaging-settings,setup:edit,deny-403
 doctor,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 doctor,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
+doctor,PUT /v1/setup/review-settings,setup:edit,deny-403
 doctor,PUT /v1/specialty/dental/settings,setup:edit,deny-403
 doctor,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,allow
 doctor,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-403
+doctor,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-403
 doctor,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-403
 doctor,PUT /v1/staff/{id}/hpr,staff:edit,deny-403
 doctor,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-403
@@ -2247,6 +2307,7 @@ nurse,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,allow
 nurse,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,allow
 nurse,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,allow
 nurse,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,allow
+nurse,GET /v1/clinical/referrals/pending,queue:create,deny-403
 nurse,GET /v1/clinical/rx-sets,clinical:view,allow
 nurse,GET /v1/clinical/rx-validity-rules,clinical:view,allow
 nurse,GET /v1/clinical/safety-dictionary,clinical:view,allow
@@ -2254,6 +2315,7 @@ nurse,GET /v1/clinical/settings,clinical:view|setup:edit,allow
 nurse,GET /v1/clinical/smart-phrases,clinical:view,allow
 nurse,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,allow
 nurse,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,allow
+nurse,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,allow
 nurse,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,allow
 nurse,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,allow
 nurse,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,allow
@@ -2299,6 +2361,7 @@ nurse,GET /v1/lab/orders,lab:order,deny-403
 nurse,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-403
 nurse,GET /v1/lab/orders/{id}/sheet,lab:order,deny-403
 nurse,GET /v1/lab/panels,lab:view,deny-403
+nurse,GET /v1/lab/partner-labs,lab:view,deny-403
 nurse,GET /v1/lab/recollection-tasks,lab:collect,deny-403
 nurse,GET /v1/lab/referring-doctors,lab:register,deny-403
 nurse,GET /v1/lab/reports/inbox,lab:view,deny-403
@@ -2309,6 +2372,8 @@ nurse,GET /v1/lab/results/{id},lab:result|lab:view,deny-403
 nurse,GET /v1/lab/samples/{accession}/label,lab:collect,deny-403
 nurse,GET /v1/lab/samples/{ref}/events,lab:view,deny-403
 nurse,GET /v1/lab/samples/{ref}/results,lab:result,deny-403
+nurse,GET /v1/lab/send-outs,lab:view,deny-403
+nurse,GET /v1/lab/send-outs/{id},lab:view,deny-403
 nurse,GET /v1/lab/setup,lab:view,deny-403
 nurse,GET /v1/lab/tests,lab:view,deny-403
 nurse,GET /v1/lab/tests/{id}/ranges,lab:view,deny-403
@@ -2322,6 +2387,7 @@ nurse,GET /v1/nursing/clinical-inbox/rules,nursing:view,allow
 nurse,GET /v1/nursing/consent-templates,nursing:view,allow
 nurse,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,allow
 nurse,GET /v1/nursing/procedure-orders/today,nursing:view,allow
+nurse,GET /v1/nursing/tasks,clinical:view|nursing:view,allow
 nurse,GET /v1/nursing/vaccine-records/today,nursing:view,allow
 nurse,GET /v1/nursing/worklist,queue:view,allow
 nurse,GET /v1/organization/invoice-series,setup:view,deny-403
@@ -2491,6 +2557,7 @@ nurse,GET /v1/setup/payroll-export,setup:view,deny-403
 nurse,GET /v1/setup/policies,setup:view,deny-403
 nurse,GET /v1/setup/price-templates,setup:view,deny-403
 nurse,GET /v1/setup/profile,setup:view,deny-403
+nurse,GET /v1/setup/review-settings,setup:view,deny-403
 nurse,GET /v1/setup/shifts,setup:view,deny-403
 nurse,GET /v1/setup/staff,setup:view,deny-403
 nurse,GET /v1/setup/subscription,setup:view,deny-403
@@ -2510,7 +2577,10 @@ nurse,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:view
 nurse,GET /v1/specialty/dental/plans,specialty_dental:view,allow
 nurse,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 nurse,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
+nurse,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
+nurse,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,allow
 nurse,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,allow
+nurse,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,allow
 nurse,GET /v1/specialty/profiles,staff:view,deny-403
 nurse,GET /v1/staff,staff:view,deny-403
 nurse,GET /v1/staff/clinician-review,staff:view,deny-403
@@ -2630,6 +2700,7 @@ nurse,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:approve|clini
 nurse,POST /v1/clinical/rx-sets,clinical:edit,allow
 nurse,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,allow
 nurse,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,allow
+nurse,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,allow
 nurse,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,allow
 nurse,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,allow
 nurse,POST /v1/departments,departments:create,deny-403
@@ -2669,12 +2740,15 @@ nurse,POST /v1/lab/orders,lab:order,deny-403
 nurse,POST /v1/lab/orders/{id}/cancel,lab:order,deny-403
 nurse,POST /v1/lab/orders/{id}/collections,lab:collect,deny-403
 nurse,POST /v1/lab/panels,lab:catalogue,deny-403
+nurse,POST /v1/lab/partner-labs,lab:catalogue,deny-403
 nurse,POST /v1/lab/reports/{id}/ack,lab:view,deny-403
 nurse,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-403
 nurse,POST /v1/lab/results/{id}/amendments,lab:validate,deny-403
 nurse,POST /v1/lab/samples/receipts,lab:collect,deny-403
 nurse,POST /v1/lab/samples/{id}/reject,lab:result,deny-403
 nurse,POST /v1/lab/samples/{id}/validation,lab:validate,deny-403
+nurse,POST /v1/lab/send-outs,lab:collect,deny-403
+nurse,POST /v1/lab/send-outs/{id}/results,lab:result,deny-403
 nurse,POST /v1/lab/setup/printer-test,lab:catalogue,deny-403
 nurse,POST /v1/lab/tests,lab:catalogue,deny-403
 nurse,POST /v1/lab/walk-ins,lab:register,deny-403
@@ -2687,6 +2761,10 @@ nurse,POST /v1/nursing/consent-templates,clinical:approve,deny-403
 nurse,POST /v1/nursing/procedure-orders,nursing:create,allow
 nurse,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,allow
 nurse,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,allow
+nurse,POST /v1/nursing/tasks,clinical:edit|nursing:create,allow
+nurse,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,allow
+nurse,POST /v1/nursing/tasks/{id}/complete,nursing:edit,allow
+nurse,POST /v1/nursing/tasks/{id}/decline,nursing:edit,allow
 nurse,POST /v1/nursing/vaccine-records,nursing:create,allow
 nurse,POST /v1/owner/branches,setup:edit,deny-403
 nurse,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-403
@@ -2879,9 +2957,11 @@ nurse,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
 nurse,PUT /v1/setup/messaging-settings,setup:edit,deny-403
 nurse,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 nurse,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
+nurse,PUT /v1/setup/review-settings,setup:edit,deny-403
 nurse,PUT /v1/specialty/dental/settings,setup:edit,deny-403
 nurse,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-403
 nurse,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-403
+nurse,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-403
 nurse,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-403
 nurse,PUT /v1/staff/{id}/hpr,staff:edit,deny-403
 nurse,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-403
@@ -2968,6 +3048,7 @@ receptionist,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,deny-40
 receptionist,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-403
 receptionist,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-403
 receptionist,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-403
+receptionist,GET /v1/clinical/referrals/pending,queue:create,allow
 receptionist,GET /v1/clinical/rx-sets,clinical:view,deny-403
 receptionist,GET /v1/clinical/rx-validity-rules,clinical:view,deny-403
 receptionist,GET /v1/clinical/safety-dictionary,clinical:view,deny-403
@@ -2975,6 +3056,7 @@ receptionist,GET /v1/clinical/settings,clinical:view|setup:edit,deny-403
 receptionist,GET /v1/clinical/smart-phrases,clinical:view,deny-403
 receptionist,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-403
 receptionist,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-403
+receptionist,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,deny-403
 receptionist,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-403
 receptionist,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,deny-403
 receptionist,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,deny-403
@@ -3020,6 +3102,7 @@ receptionist,GET /v1/lab/orders,lab:order,deny-403
 receptionist,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-403
 receptionist,GET /v1/lab/orders/{id}/sheet,lab:order,deny-403
 receptionist,GET /v1/lab/panels,lab:view,deny-403
+receptionist,GET /v1/lab/partner-labs,lab:view,deny-403
 receptionist,GET /v1/lab/recollection-tasks,lab:collect,deny-403
 receptionist,GET /v1/lab/referring-doctors,lab:register,deny-403
 receptionist,GET /v1/lab/reports/inbox,lab:view,deny-403
@@ -3030,6 +3113,8 @@ receptionist,GET /v1/lab/results/{id},lab:result|lab:view,deny-403
 receptionist,GET /v1/lab/samples/{accession}/label,lab:collect,deny-403
 receptionist,GET /v1/lab/samples/{ref}/events,lab:view,deny-403
 receptionist,GET /v1/lab/samples/{ref}/results,lab:result,deny-403
+receptionist,GET /v1/lab/send-outs,lab:view,deny-403
+receptionist,GET /v1/lab/send-outs/{id},lab:view,deny-403
 receptionist,GET /v1/lab/setup,lab:view,deny-403
 receptionist,GET /v1/lab/tests,lab:view,deny-403
 receptionist,GET /v1/lab/tests/{id}/ranges,lab:view,deny-403
@@ -3043,6 +3128,7 @@ receptionist,GET /v1/nursing/clinical-inbox/rules,nursing:view,deny-403
 receptionist,GET /v1/nursing/consent-templates,nursing:view,deny-403
 receptionist,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,deny-403
 receptionist,GET /v1/nursing/procedure-orders/today,nursing:view,deny-403
+receptionist,GET /v1/nursing/tasks,clinical:view|nursing:view,deny-403
 receptionist,GET /v1/nursing/vaccine-records/today,nursing:view,deny-403
 receptionist,GET /v1/nursing/worklist,queue:view,allow
 receptionist,GET /v1/organization/invoice-series,setup:view,deny-403
@@ -3212,6 +3298,7 @@ receptionist,GET /v1/setup/payroll-export,setup:view,deny-403
 receptionist,GET /v1/setup/policies,setup:view,deny-403
 receptionist,GET /v1/setup/price-templates,setup:view,deny-403
 receptionist,GET /v1/setup/profile,setup:view,deny-403
+receptionist,GET /v1/setup/review-settings,setup:view,deny-403
 receptionist,GET /v1/setup/shifts,setup:view,deny-403
 receptionist,GET /v1/setup/staff,setup:view,deny-403
 receptionist,GET /v1/setup/subscription,setup:view,deny-403
@@ -3231,7 +3318,10 @@ receptionist,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dent
 receptionist,GET /v1/specialty/dental/plans,specialty_dental:view,deny-403
 receptionist,GET /v1/specialty/dental/settings,specialty_dental:view,deny-403
 receptionist,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
+receptionist,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
+receptionist,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-403
 receptionist,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-403
+receptionist,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,deny-403
 receptionist,GET /v1/specialty/profiles,staff:view,deny-403
 receptionist,GET /v1/staff,staff:view,deny-403
 receptionist,GET /v1/staff/clinician-review,staff:view,deny-403
@@ -3351,6 +3441,7 @@ receptionist,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:approv
 receptionist,POST /v1/clinical/rx-sets,clinical:edit,deny-403
 receptionist,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-403
 receptionist,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-403
+receptionist,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-403
 receptionist,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-403
 receptionist,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-403
 receptionist,POST /v1/departments,departments:create,deny-403
@@ -3390,12 +3481,15 @@ receptionist,POST /v1/lab/orders,lab:order,deny-403
 receptionist,POST /v1/lab/orders/{id}/cancel,lab:order,deny-403
 receptionist,POST /v1/lab/orders/{id}/collections,lab:collect,deny-403
 receptionist,POST /v1/lab/panels,lab:catalogue,deny-403
+receptionist,POST /v1/lab/partner-labs,lab:catalogue,deny-403
 receptionist,POST /v1/lab/reports/{id}/ack,lab:view,deny-403
 receptionist,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-403
 receptionist,POST /v1/lab/results/{id}/amendments,lab:validate,deny-403
 receptionist,POST /v1/lab/samples/receipts,lab:collect,deny-403
 receptionist,POST /v1/lab/samples/{id}/reject,lab:result,deny-403
 receptionist,POST /v1/lab/samples/{id}/validation,lab:validate,deny-403
+receptionist,POST /v1/lab/send-outs,lab:collect,deny-403
+receptionist,POST /v1/lab/send-outs/{id}/results,lab:result,deny-403
 receptionist,POST /v1/lab/setup/printer-test,lab:catalogue,deny-403
 receptionist,POST /v1/lab/tests,lab:catalogue,deny-403
 receptionist,POST /v1/lab/walk-ins,lab:register,deny-403
@@ -3408,6 +3502,10 @@ receptionist,POST /v1/nursing/consent-templates,clinical:approve,deny-403
 receptionist,POST /v1/nursing/procedure-orders,nursing:create,deny-403
 receptionist,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-403
 receptionist,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-403
+receptionist,POST /v1/nursing/tasks,clinical:edit|nursing:create,deny-403
+receptionist,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-403
+receptionist,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-403
+receptionist,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-403
 receptionist,POST /v1/nursing/vaccine-records,nursing:create,deny-403
 receptionist,POST /v1/owner/branches,setup:edit,deny-403
 receptionist,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-403
@@ -3600,9 +3698,11 @@ receptionist,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
 receptionist,PUT /v1/setup/messaging-settings,setup:edit,deny-403
 receptionist,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 receptionist,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
+receptionist,PUT /v1/setup/review-settings,setup:edit,deny-403
 receptionist,PUT /v1/specialty/dental/settings,setup:edit,deny-403
 receptionist,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-403
 receptionist,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-403
+receptionist,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-403
 receptionist,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-403
 receptionist,PUT /v1/staff/{id}/hpr,staff:edit,deny-403
 receptionist,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-403
@@ -3689,6 +3789,7 @@ frontdesk_vitals,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,all
 frontdesk_vitals,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,allow
+frontdesk_vitals,GET /v1/clinical/referrals/pending,queue:create,allow
 frontdesk_vitals,GET /v1/clinical/rx-sets,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/rx-validity-rules,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/safety-dictionary,clinical:view,allow
@@ -3696,6 +3797,7 @@ frontdesk_vitals,GET /v1/clinical/settings,clinical:view|setup:edit,allow
 frontdesk_vitals,GET /v1/clinical/smart-phrases,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,allow
+frontdesk_vitals,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,allow
@@ -3741,6 +3843,7 @@ frontdesk_vitals,GET /v1/lab/orders,lab:order,deny-403
 frontdesk_vitals,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-403
 frontdesk_vitals,GET /v1/lab/orders/{id}/sheet,lab:order,deny-403
 frontdesk_vitals,GET /v1/lab/panels,lab:view,deny-403
+frontdesk_vitals,GET /v1/lab/partner-labs,lab:view,deny-403
 frontdesk_vitals,GET /v1/lab/recollection-tasks,lab:collect,deny-403
 frontdesk_vitals,GET /v1/lab/referring-doctors,lab:register,deny-403
 frontdesk_vitals,GET /v1/lab/reports/inbox,lab:view,deny-403
@@ -3751,6 +3854,8 @@ frontdesk_vitals,GET /v1/lab/results/{id},lab:result|lab:view,deny-403
 frontdesk_vitals,GET /v1/lab/samples/{accession}/label,lab:collect,deny-403
 frontdesk_vitals,GET /v1/lab/samples/{ref}/events,lab:view,deny-403
 frontdesk_vitals,GET /v1/lab/samples/{ref}/results,lab:result,deny-403
+frontdesk_vitals,GET /v1/lab/send-outs,lab:view,deny-403
+frontdesk_vitals,GET /v1/lab/send-outs/{id},lab:view,deny-403
 frontdesk_vitals,GET /v1/lab/setup,lab:view,deny-403
 frontdesk_vitals,GET /v1/lab/tests,lab:view,deny-403
 frontdesk_vitals,GET /v1/lab/tests/{id}/ranges,lab:view,deny-403
@@ -3764,6 +3869,7 @@ frontdesk_vitals,GET /v1/nursing/clinical-inbox/rules,nursing:view,deny-403
 frontdesk_vitals,GET /v1/nursing/consent-templates,nursing:view,deny-403
 frontdesk_vitals,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,deny-403
 frontdesk_vitals,GET /v1/nursing/procedure-orders/today,nursing:view,deny-403
+frontdesk_vitals,GET /v1/nursing/tasks,clinical:view|nursing:view,allow
 frontdesk_vitals,GET /v1/nursing/vaccine-records/today,nursing:view,deny-403
 frontdesk_vitals,GET /v1/nursing/worklist,queue:view,allow
 frontdesk_vitals,GET /v1/organization/invoice-series,setup:view,deny-403
@@ -3933,6 +4039,7 @@ frontdesk_vitals,GET /v1/setup/payroll-export,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/policies,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/price-templates,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/profile,setup:view,deny-403
+frontdesk_vitals,GET /v1/setup/review-settings,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/shifts,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/staff,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/subscription,setup:view,deny-403
@@ -3952,7 +4059,10 @@ frontdesk_vitals,GET /v1/specialty/dental/patients/{patientId}/images,specialty_
 frontdesk_vitals,GET /v1/specialty/dental/plans,specialty_dental:view,deny-403
 frontdesk_vitals,GET /v1/specialty/dental/settings,specialty_dental:view,deny-403
 frontdesk_vitals,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
+frontdesk_vitals,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
+frontdesk_vitals,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-403
 frontdesk_vitals,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-403
+frontdesk_vitals,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,deny-403
 frontdesk_vitals,GET /v1/specialty/profiles,staff:view,deny-403
 frontdesk_vitals,GET /v1/staff,staff:view,deny-403
 frontdesk_vitals,GET /v1/staff/clinician-review,staff:view,deny-403
@@ -4072,6 +4182,7 @@ frontdesk_vitals,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:ap
 frontdesk_vitals,POST /v1/clinical/rx-sets,clinical:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-403
+frontdesk_vitals,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-403
 frontdesk_vitals,POST /v1/departments,departments:create,deny-403
@@ -4111,12 +4222,15 @@ frontdesk_vitals,POST /v1/lab/orders,lab:order,deny-403
 frontdesk_vitals,POST /v1/lab/orders/{id}/cancel,lab:order,deny-403
 frontdesk_vitals,POST /v1/lab/orders/{id}/collections,lab:collect,deny-403
 frontdesk_vitals,POST /v1/lab/panels,lab:catalogue,deny-403
+frontdesk_vitals,POST /v1/lab/partner-labs,lab:catalogue,deny-403
 frontdesk_vitals,POST /v1/lab/reports/{id}/ack,lab:view,deny-403
 frontdesk_vitals,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-403
 frontdesk_vitals,POST /v1/lab/results/{id}/amendments,lab:validate,deny-403
 frontdesk_vitals,POST /v1/lab/samples/receipts,lab:collect,deny-403
 frontdesk_vitals,POST /v1/lab/samples/{id}/reject,lab:result,deny-403
 frontdesk_vitals,POST /v1/lab/samples/{id}/validation,lab:validate,deny-403
+frontdesk_vitals,POST /v1/lab/send-outs,lab:collect,deny-403
+frontdesk_vitals,POST /v1/lab/send-outs/{id}/results,lab:result,deny-403
 frontdesk_vitals,POST /v1/lab/setup/printer-test,lab:catalogue,deny-403
 frontdesk_vitals,POST /v1/lab/tests,lab:catalogue,deny-403
 frontdesk_vitals,POST /v1/lab/walk-ins,lab:register,deny-403
@@ -4129,6 +4243,10 @@ frontdesk_vitals,POST /v1/nursing/consent-templates,clinical:approve,deny-403
 frontdesk_vitals,POST /v1/nursing/procedure-orders,nursing:create,deny-403
 frontdesk_vitals,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-403
 frontdesk_vitals,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-403
+frontdesk_vitals,POST /v1/nursing/tasks,clinical:edit|nursing:create,deny-403
+frontdesk_vitals,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-403
+frontdesk_vitals,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-403
+frontdesk_vitals,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-403
 frontdesk_vitals,POST /v1/nursing/vaccine-records,nursing:create,deny-403
 frontdesk_vitals,POST /v1/owner/branches,setup:edit,deny-403
 frontdesk_vitals,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-403
@@ -4321,9 +4439,11 @@ frontdesk_vitals,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/messaging-settings,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
+frontdesk_vitals,PUT /v1/setup/review-settings,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/specialty/dental/settings,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-403
 frontdesk_vitals,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-403
+frontdesk_vitals,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-403
 frontdesk_vitals,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-403
 frontdesk_vitals,PUT /v1/staff/{id}/hpr,staff:edit,deny-403
 frontdesk_vitals,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-403
@@ -4410,6 +4530,7 @@ lab_technician,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,deny-
 lab_technician,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-403
 lab_technician,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-403
 lab_technician,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-403
+lab_technician,GET /v1/clinical/referrals/pending,queue:create,deny-403
 lab_technician,GET /v1/clinical/rx-sets,clinical:view,deny-403
 lab_technician,GET /v1/clinical/rx-validity-rules,clinical:view,deny-403
 lab_technician,GET /v1/clinical/safety-dictionary,clinical:view,deny-403
@@ -4417,6 +4538,7 @@ lab_technician,GET /v1/clinical/settings,clinical:view|setup:edit,deny-403
 lab_technician,GET /v1/clinical/smart-phrases,clinical:view,deny-403
 lab_technician,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-403
 lab_technician,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-403
+lab_technician,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,deny-403
 lab_technician,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-403
 lab_technician,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,deny-403
 lab_technician,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,deny-403
@@ -4462,6 +4584,7 @@ lab_technician,GET /v1/lab/orders,lab:order,deny-403
 lab_technician,GET /v1/lab/orders/{id}/collection-plan,lab:collect,allow
 lab_technician,GET /v1/lab/orders/{id}/sheet,lab:order,deny-403
 lab_technician,GET /v1/lab/panels,lab:view,allow
+lab_technician,GET /v1/lab/partner-labs,lab:view,allow
 lab_technician,GET /v1/lab/recollection-tasks,lab:collect,allow
 lab_technician,GET /v1/lab/referring-doctors,lab:register,allow
 lab_technician,GET /v1/lab/reports/inbox,lab:view,allow
@@ -4472,6 +4595,8 @@ lab_technician,GET /v1/lab/results/{id},lab:result|lab:view,allow
 lab_technician,GET /v1/lab/samples/{accession}/label,lab:collect,allow
 lab_technician,GET /v1/lab/samples/{ref}/events,lab:view,allow
 lab_technician,GET /v1/lab/samples/{ref}/results,lab:result,allow
+lab_technician,GET /v1/lab/send-outs,lab:view,allow
+lab_technician,GET /v1/lab/send-outs/{id},lab:view,allow
 lab_technician,GET /v1/lab/setup,lab:view,allow
 lab_technician,GET /v1/lab/tests,lab:view,allow
 lab_technician,GET /v1/lab/tests/{id}/ranges,lab:view,allow
@@ -4485,6 +4610,7 @@ lab_technician,GET /v1/nursing/clinical-inbox/rules,nursing:view,deny-403
 lab_technician,GET /v1/nursing/consent-templates,nursing:view,deny-403
 lab_technician,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,deny-403
 lab_technician,GET /v1/nursing/procedure-orders/today,nursing:view,deny-403
+lab_technician,GET /v1/nursing/tasks,clinical:view|nursing:view,deny-403
 lab_technician,GET /v1/nursing/vaccine-records/today,nursing:view,deny-403
 lab_technician,GET /v1/nursing/worklist,queue:view,deny-403
 lab_technician,GET /v1/organization/invoice-series,setup:view,deny-403
@@ -4654,6 +4780,7 @@ lab_technician,GET /v1/setup/payroll-export,setup:view,deny-403
 lab_technician,GET /v1/setup/policies,setup:view,deny-403
 lab_technician,GET /v1/setup/price-templates,setup:view,deny-403
 lab_technician,GET /v1/setup/profile,setup:view,deny-403
+lab_technician,GET /v1/setup/review-settings,setup:view,deny-403
 lab_technician,GET /v1/setup/shifts,setup:view,deny-403
 lab_technician,GET /v1/setup/staff,setup:view,deny-403
 lab_technician,GET /v1/setup/subscription,setup:view,deny-403
@@ -4673,7 +4800,10 @@ lab_technician,GET /v1/specialty/dental/patients/{patientId}/images,specialty_de
 lab_technician,GET /v1/specialty/dental/plans,specialty_dental:view,deny-403
 lab_technician,GET /v1/specialty/dental/settings,specialty_dental:view,deny-403
 lab_technician,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
+lab_technician,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
+lab_technician,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-403
 lab_technician,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-403
+lab_technician,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,deny-403
 lab_technician,GET /v1/specialty/profiles,staff:view,deny-403
 lab_technician,GET /v1/staff,staff:view,deny-403
 lab_technician,GET /v1/staff/clinician-review,staff:view,deny-403
@@ -4793,6 +4923,7 @@ lab_technician,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:appr
 lab_technician,POST /v1/clinical/rx-sets,clinical:edit,deny-403
 lab_technician,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-403
 lab_technician,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-403
+lab_technician,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-403
 lab_technician,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-403
 lab_technician,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-403
 lab_technician,POST /v1/departments,departments:create,deny-403
@@ -4832,12 +4963,15 @@ lab_technician,POST /v1/lab/orders,lab:order,deny-403
 lab_technician,POST /v1/lab/orders/{id}/cancel,lab:order,deny-403
 lab_technician,POST /v1/lab/orders/{id}/collections,lab:collect,allow
 lab_technician,POST /v1/lab/panels,lab:catalogue,deny-403
+lab_technician,POST /v1/lab/partner-labs,lab:catalogue,deny-403
 lab_technician,POST /v1/lab/reports/{id}/ack,lab:view,allow
 lab_technician,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-403
 lab_technician,POST /v1/lab/results/{id}/amendments,lab:validate,deny-403
 lab_technician,POST /v1/lab/samples/receipts,lab:collect,allow
 lab_technician,POST /v1/lab/samples/{id}/reject,lab:result,allow
 lab_technician,POST /v1/lab/samples/{id}/validation,lab:validate,deny-403
+lab_technician,POST /v1/lab/send-outs,lab:collect,allow
+lab_technician,POST /v1/lab/send-outs/{id}/results,lab:result,allow
 lab_technician,POST /v1/lab/setup/printer-test,lab:catalogue,deny-403
 lab_technician,POST /v1/lab/tests,lab:catalogue,deny-403
 lab_technician,POST /v1/lab/walk-ins,lab:register,allow
@@ -4850,6 +4984,10 @@ lab_technician,POST /v1/nursing/consent-templates,clinical:approve,deny-403
 lab_technician,POST /v1/nursing/procedure-orders,nursing:create,deny-403
 lab_technician,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-403
 lab_technician,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-403
+lab_technician,POST /v1/nursing/tasks,clinical:edit|nursing:create,deny-403
+lab_technician,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-403
+lab_technician,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-403
+lab_technician,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-403
 lab_technician,POST /v1/nursing/vaccine-records,nursing:create,deny-403
 lab_technician,POST /v1/owner/branches,setup:edit,deny-403
 lab_technician,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-403
@@ -5042,9 +5180,11 @@ lab_technician,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
 lab_technician,PUT /v1/setup/messaging-settings,setup:edit,deny-403
 lab_technician,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 lab_technician,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
+lab_technician,PUT /v1/setup/review-settings,setup:edit,deny-403
 lab_technician,PUT /v1/specialty/dental/settings,setup:edit,deny-403
 lab_technician,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-403
 lab_technician,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-403
+lab_technician,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-403
 lab_technician,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-403
 lab_technician,PUT /v1/staff/{id}/hpr,staff:edit,deny-403
 lab_technician,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-403

@@ -84,6 +84,7 @@ super_admin,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,deny-401
 super_admin,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-401
 super_admin,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-401
 super_admin,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-401
+super_admin,GET /v1/clinical/referrals/pending,queue:create,deny-401
 super_admin,GET /v1/clinical/rx-sets,clinical:view,deny-401
 super_admin,GET /v1/clinical/rx-validity-rules,clinical:view,deny-401
 super_admin,GET /v1/clinical/safety-dictionary,clinical:view,deny-401
@@ -91,6 +92,7 @@ super_admin,GET /v1/clinical/settings,clinical:view|setup:edit,deny-401
 super_admin,GET /v1/clinical/smart-phrases,clinical:view,deny-401
 super_admin,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-401
 super_admin,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-401
+super_admin,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,deny-401
 super_admin,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-401
 super_admin,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,deny-401
 super_admin,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,deny-401
@@ -136,6 +138,7 @@ super_admin,GET /v1/lab/orders,lab:order,deny-401
 super_admin,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-401
 super_admin,GET /v1/lab/orders/{id}/sheet,lab:order,deny-401
 super_admin,GET /v1/lab/panels,lab:view,deny-401
+super_admin,GET /v1/lab/partner-labs,lab:view,deny-401
 super_admin,GET /v1/lab/recollection-tasks,lab:collect,deny-401
 super_admin,GET /v1/lab/referring-doctors,lab:register,deny-401
 super_admin,GET /v1/lab/reports/inbox,lab:view,deny-401
@@ -146,6 +149,8 @@ super_admin,GET /v1/lab/results/{id},lab:result|lab:view,deny-401
 super_admin,GET /v1/lab/samples/{accession}/label,lab:collect,deny-401
 super_admin,GET /v1/lab/samples/{ref}/events,lab:view,deny-401
 super_admin,GET /v1/lab/samples/{ref}/results,lab:result,deny-401
+super_admin,GET /v1/lab/send-outs,lab:view,deny-401
+super_admin,GET /v1/lab/send-outs/{id},lab:view,deny-401
 super_admin,GET /v1/lab/setup,lab:view,deny-401
 super_admin,GET /v1/lab/tests,lab:view,deny-401
 super_admin,GET /v1/lab/tests/{id}/ranges,lab:view,deny-401
@@ -159,6 +164,7 @@ super_admin,GET /v1/nursing/clinical-inbox/rules,nursing:view,deny-401
 super_admin,GET /v1/nursing/consent-templates,nursing:view,deny-401
 super_admin,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,deny-401
 super_admin,GET /v1/nursing/procedure-orders/today,nursing:view,deny-401
+super_admin,GET /v1/nursing/tasks,clinical:view|nursing:view,deny-401
 super_admin,GET /v1/nursing/vaccine-records/today,nursing:view,deny-401
 super_admin,GET /v1/nursing/worklist,queue:view,deny-401
 super_admin,GET /v1/organization/invoice-series,setup:view,deny-401
@@ -328,6 +334,7 @@ super_admin,GET /v1/setup/payroll-export,setup:view,deny-401
 super_admin,GET /v1/setup/policies,setup:view,deny-401
 super_admin,GET /v1/setup/price-templates,setup:view,deny-401
 super_admin,GET /v1/setup/profile,setup:view,deny-401
+super_admin,GET /v1/setup/review-settings,setup:view,deny-401
 super_admin,GET /v1/setup/shifts,setup:view,deny-401
 super_admin,GET /v1/setup/staff,setup:view,deny-401
 super_admin,GET /v1/setup/subscription,setup:view,deny-401
@@ -347,7 +354,10 @@ super_admin,GET /v1/specialty/dental/patients/{patientId}/images,specialty_denta
 super_admin,GET /v1/specialty/dental/plans,specialty_dental:view,deny-401
 super_admin,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 super_admin,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
+super_admin,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
+super_admin,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 super_admin,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
+super_admin,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,deny-401
 super_admin,GET /v1/specialty/profiles,staff:view,deny-401
 super_admin,GET /v1/staff,staff:view,deny-401
 super_admin,GET /v1/staff/clinician-review,staff:view,deny-401
@@ -467,6 +477,7 @@ super_admin,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:approve
 super_admin,POST /v1/clinical/rx-sets,clinical:edit,deny-401
 super_admin,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-401
 super_admin,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-401
+super_admin,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-401
 super_admin,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-401
 super_admin,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-401
 super_admin,POST /v1/departments,departments:create,deny-401
@@ -506,12 +517,15 @@ super_admin,POST /v1/lab/orders,lab:order,deny-401
 super_admin,POST /v1/lab/orders/{id}/cancel,lab:order,deny-401
 super_admin,POST /v1/lab/orders/{id}/collections,lab:collect,deny-401
 super_admin,POST /v1/lab/panels,lab:catalogue,deny-401
+super_admin,POST /v1/lab/partner-labs,lab:catalogue,deny-401
 super_admin,POST /v1/lab/reports/{id}/ack,lab:view,deny-401
 super_admin,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-401
 super_admin,POST /v1/lab/results/{id}/amendments,lab:validate,deny-401
 super_admin,POST /v1/lab/samples/receipts,lab:collect,deny-401
 super_admin,POST /v1/lab/samples/{id}/reject,lab:result,deny-401
 super_admin,POST /v1/lab/samples/{id}/validation,lab:validate,deny-401
+super_admin,POST /v1/lab/send-outs,lab:collect,deny-401
+super_admin,POST /v1/lab/send-outs/{id}/results,lab:result,deny-401
 super_admin,POST /v1/lab/setup/printer-test,lab:catalogue,deny-401
 super_admin,POST /v1/lab/tests,lab:catalogue,deny-401
 super_admin,POST /v1/lab/walk-ins,lab:register,deny-401
@@ -524,6 +538,10 @@ super_admin,POST /v1/nursing/consent-templates,clinical:approve,deny-401
 super_admin,POST /v1/nursing/procedure-orders,nursing:create,deny-401
 super_admin,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-401
 super_admin,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-401
+super_admin,POST /v1/nursing/tasks,clinical:edit|nursing:create,deny-401
+super_admin,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
+super_admin,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
+super_admin,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 super_admin,POST /v1/nursing/vaccine-records,nursing:create,deny-401
 super_admin,POST /v1/owner/branches,setup:edit,deny-401
 super_admin,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
@@ -716,9 +734,11 @@ super_admin,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
 super_admin,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 super_admin,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 super_admin,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
+super_admin,PUT /v1/setup/review-settings,setup:edit,deny-401
 super_admin,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 super_admin,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 super_admin,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
+super_admin,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 super_admin,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 super_admin,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 super_admin,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
@@ -805,6 +825,7 @@ implementation,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,deny-
 implementation,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-401
 implementation,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-401
 implementation,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-401
+implementation,GET /v1/clinical/referrals/pending,queue:create,deny-401
 implementation,GET /v1/clinical/rx-sets,clinical:view,deny-401
 implementation,GET /v1/clinical/rx-validity-rules,clinical:view,deny-401
 implementation,GET /v1/clinical/safety-dictionary,clinical:view,deny-401
@@ -812,6 +833,7 @@ implementation,GET /v1/clinical/settings,clinical:view|setup:edit,deny-401
 implementation,GET /v1/clinical/smart-phrases,clinical:view,deny-401
 implementation,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-401
 implementation,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-401
+implementation,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,deny-401
 implementation,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-401
 implementation,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,deny-401
 implementation,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,deny-401
@@ -857,6 +879,7 @@ implementation,GET /v1/lab/orders,lab:order,deny-401
 implementation,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-401
 implementation,GET /v1/lab/orders/{id}/sheet,lab:order,deny-401
 implementation,GET /v1/lab/panels,lab:view,deny-401
+implementation,GET /v1/lab/partner-labs,lab:view,deny-401
 implementation,GET /v1/lab/recollection-tasks,lab:collect,deny-401
 implementation,GET /v1/lab/referring-doctors,lab:register,deny-401
 implementation,GET /v1/lab/reports/inbox,lab:view,deny-401
@@ -867,6 +890,8 @@ implementation,GET /v1/lab/results/{id},lab:result|lab:view,deny-401
 implementation,GET /v1/lab/samples/{accession}/label,lab:collect,deny-401
 implementation,GET /v1/lab/samples/{ref}/events,lab:view,deny-401
 implementation,GET /v1/lab/samples/{ref}/results,lab:result,deny-401
+implementation,GET /v1/lab/send-outs,lab:view,deny-401
+implementation,GET /v1/lab/send-outs/{id},lab:view,deny-401
 implementation,GET /v1/lab/setup,lab:view,deny-401
 implementation,GET /v1/lab/tests,lab:view,deny-401
 implementation,GET /v1/lab/tests/{id}/ranges,lab:view,deny-401
@@ -880,6 +905,7 @@ implementation,GET /v1/nursing/clinical-inbox/rules,nursing:view,deny-401
 implementation,GET /v1/nursing/consent-templates,nursing:view,deny-401
 implementation,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,deny-401
 implementation,GET /v1/nursing/procedure-orders/today,nursing:view,deny-401
+implementation,GET /v1/nursing/tasks,clinical:view|nursing:view,deny-401
 implementation,GET /v1/nursing/vaccine-records/today,nursing:view,deny-401
 implementation,GET /v1/nursing/worklist,queue:view,deny-401
 implementation,GET /v1/organization/invoice-series,setup:view,deny-401
@@ -1049,6 +1075,7 @@ implementation,GET /v1/setup/payroll-export,setup:view,deny-401
 implementation,GET /v1/setup/policies,setup:view,deny-401
 implementation,GET /v1/setup/price-templates,setup:view,deny-401
 implementation,GET /v1/setup/profile,setup:view,deny-401
+implementation,GET /v1/setup/review-settings,setup:view,deny-401
 implementation,GET /v1/setup/shifts,setup:view,deny-401
 implementation,GET /v1/setup/staff,setup:view,deny-401
 implementation,GET /v1/setup/subscription,setup:view,deny-401
@@ -1068,7 +1095,10 @@ implementation,GET /v1/specialty/dental/patients/{patientId}/images,specialty_de
 implementation,GET /v1/specialty/dental/plans,specialty_dental:view,deny-401
 implementation,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 implementation,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
+implementation,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
+implementation,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 implementation,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
+implementation,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,deny-401
 implementation,GET /v1/specialty/profiles,staff:view,deny-401
 implementation,GET /v1/staff,staff:view,deny-401
 implementation,GET /v1/staff/clinician-review,staff:view,deny-401
@@ -1188,6 +1218,7 @@ implementation,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:appr
 implementation,POST /v1/clinical/rx-sets,clinical:edit,deny-401
 implementation,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-401
 implementation,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-401
+implementation,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-401
 implementation,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-401
 implementation,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-401
 implementation,POST /v1/departments,departments:create,deny-401
@@ -1227,12 +1258,15 @@ implementation,POST /v1/lab/orders,lab:order,deny-401
 implementation,POST /v1/lab/orders/{id}/cancel,lab:order,deny-401
 implementation,POST /v1/lab/orders/{id}/collections,lab:collect,deny-401
 implementation,POST /v1/lab/panels,lab:catalogue,deny-401
+implementation,POST /v1/lab/partner-labs,lab:catalogue,deny-401
 implementation,POST /v1/lab/reports/{id}/ack,lab:view,deny-401
 implementation,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-401
 implementation,POST /v1/lab/results/{id}/amendments,lab:validate,deny-401
 implementation,POST /v1/lab/samples/receipts,lab:collect,deny-401
 implementation,POST /v1/lab/samples/{id}/reject,lab:result,deny-401
 implementation,POST /v1/lab/samples/{id}/validation,lab:validate,deny-401
+implementation,POST /v1/lab/send-outs,lab:collect,deny-401
+implementation,POST /v1/lab/send-outs/{id}/results,lab:result,deny-401
 implementation,POST /v1/lab/setup/printer-test,lab:catalogue,deny-401
 implementation,POST /v1/lab/tests,lab:catalogue,deny-401
 implementation,POST /v1/lab/walk-ins,lab:register,deny-401
@@ -1245,6 +1279,10 @@ implementation,POST /v1/nursing/consent-templates,clinical:approve,deny-401
 implementation,POST /v1/nursing/procedure-orders,nursing:create,deny-401
 implementation,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-401
 implementation,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-401
+implementation,POST /v1/nursing/tasks,clinical:edit|nursing:create,deny-401
+implementation,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
+implementation,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
+implementation,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 implementation,POST /v1/nursing/vaccine-records,nursing:create,deny-401
 implementation,POST /v1/owner/branches,setup:edit,deny-401
 implementation,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
@@ -1437,9 +1475,11 @@ implementation,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
 implementation,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 implementation,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 implementation,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
+implementation,PUT /v1/setup/review-settings,setup:edit,deny-401
 implementation,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 implementation,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 implementation,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
+implementation,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 implementation,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 implementation,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 implementation,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
@@ -1526,6 +1566,7 @@ support_engineer,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,den
 support_engineer,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-401
 support_engineer,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-401
 support_engineer,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-401
+support_engineer,GET /v1/clinical/referrals/pending,queue:create,deny-401
 support_engineer,GET /v1/clinical/rx-sets,clinical:view,deny-401
 support_engineer,GET /v1/clinical/rx-validity-rules,clinical:view,deny-401
 support_engineer,GET /v1/clinical/safety-dictionary,clinical:view,deny-401
@@ -1533,6 +1574,7 @@ support_engineer,GET /v1/clinical/settings,clinical:view|setup:edit,deny-401
 support_engineer,GET /v1/clinical/smart-phrases,clinical:view,deny-401
 support_engineer,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-401
 support_engineer,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-401
+support_engineer,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,deny-401
 support_engineer,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-401
 support_engineer,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,deny-401
 support_engineer,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,deny-401
@@ -1578,6 +1620,7 @@ support_engineer,GET /v1/lab/orders,lab:order,deny-401
 support_engineer,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-401
 support_engineer,GET /v1/lab/orders/{id}/sheet,lab:order,deny-401
 support_engineer,GET /v1/lab/panels,lab:view,deny-401
+support_engineer,GET /v1/lab/partner-labs,lab:view,deny-401
 support_engineer,GET /v1/lab/recollection-tasks,lab:collect,deny-401
 support_engineer,GET /v1/lab/referring-doctors,lab:register,deny-401
 support_engineer,GET /v1/lab/reports/inbox,lab:view,deny-401
@@ -1588,6 +1631,8 @@ support_engineer,GET /v1/lab/results/{id},lab:result|lab:view,deny-401
 support_engineer,GET /v1/lab/samples/{accession}/label,lab:collect,deny-401
 support_engineer,GET /v1/lab/samples/{ref}/events,lab:view,deny-401
 support_engineer,GET /v1/lab/samples/{ref}/results,lab:result,deny-401
+support_engineer,GET /v1/lab/send-outs,lab:view,deny-401
+support_engineer,GET /v1/lab/send-outs/{id},lab:view,deny-401
 support_engineer,GET /v1/lab/setup,lab:view,deny-401
 support_engineer,GET /v1/lab/tests,lab:view,deny-401
 support_engineer,GET /v1/lab/tests/{id}/ranges,lab:view,deny-401
@@ -1601,6 +1646,7 @@ support_engineer,GET /v1/nursing/clinical-inbox/rules,nursing:view,deny-401
 support_engineer,GET /v1/nursing/consent-templates,nursing:view,deny-401
 support_engineer,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,deny-401
 support_engineer,GET /v1/nursing/procedure-orders/today,nursing:view,deny-401
+support_engineer,GET /v1/nursing/tasks,clinical:view|nursing:view,deny-401
 support_engineer,GET /v1/nursing/vaccine-records/today,nursing:view,deny-401
 support_engineer,GET /v1/nursing/worklist,queue:view,deny-401
 support_engineer,GET /v1/organization/invoice-series,setup:view,deny-401
@@ -1770,6 +1816,7 @@ support_engineer,GET /v1/setup/payroll-export,setup:view,deny-401
 support_engineer,GET /v1/setup/policies,setup:view,deny-401
 support_engineer,GET /v1/setup/price-templates,setup:view,deny-401
 support_engineer,GET /v1/setup/profile,setup:view,deny-401
+support_engineer,GET /v1/setup/review-settings,setup:view,deny-401
 support_engineer,GET /v1/setup/shifts,setup:view,deny-401
 support_engineer,GET /v1/setup/staff,setup:view,deny-401
 support_engineer,GET /v1/setup/subscription,setup:view,deny-401
@@ -1789,7 +1836,10 @@ support_engineer,GET /v1/specialty/dental/patients/{patientId}/images,specialty_
 support_engineer,GET /v1/specialty/dental/plans,specialty_dental:view,deny-401
 support_engineer,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 support_engineer,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
+support_engineer,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
+support_engineer,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 support_engineer,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
+support_engineer,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,deny-401
 support_engineer,GET /v1/specialty/profiles,staff:view,deny-401
 support_engineer,GET /v1/staff,staff:view,deny-401
 support_engineer,GET /v1/staff/clinician-review,staff:view,deny-401
@@ -1909,6 +1959,7 @@ support_engineer,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:ap
 support_engineer,POST /v1/clinical/rx-sets,clinical:edit,deny-401
 support_engineer,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-401
 support_engineer,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-401
+support_engineer,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-401
 support_engineer,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-401
 support_engineer,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-401
 support_engineer,POST /v1/departments,departments:create,deny-401
@@ -1948,12 +1999,15 @@ support_engineer,POST /v1/lab/orders,lab:order,deny-401
 support_engineer,POST /v1/lab/orders/{id}/cancel,lab:order,deny-401
 support_engineer,POST /v1/lab/orders/{id}/collections,lab:collect,deny-401
 support_engineer,POST /v1/lab/panels,lab:catalogue,deny-401
+support_engineer,POST /v1/lab/partner-labs,lab:catalogue,deny-401
 support_engineer,POST /v1/lab/reports/{id}/ack,lab:view,deny-401
 support_engineer,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-401
 support_engineer,POST /v1/lab/results/{id}/amendments,lab:validate,deny-401
 support_engineer,POST /v1/lab/samples/receipts,lab:collect,deny-401
 support_engineer,POST /v1/lab/samples/{id}/reject,lab:result,deny-401
 support_engineer,POST /v1/lab/samples/{id}/validation,lab:validate,deny-401
+support_engineer,POST /v1/lab/send-outs,lab:collect,deny-401
+support_engineer,POST /v1/lab/send-outs/{id}/results,lab:result,deny-401
 support_engineer,POST /v1/lab/setup/printer-test,lab:catalogue,deny-401
 support_engineer,POST /v1/lab/tests,lab:catalogue,deny-401
 support_engineer,POST /v1/lab/walk-ins,lab:register,deny-401
@@ -1966,6 +2020,10 @@ support_engineer,POST /v1/nursing/consent-templates,clinical:approve,deny-401
 support_engineer,POST /v1/nursing/procedure-orders,nursing:create,deny-401
 support_engineer,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-401
 support_engineer,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-401
+support_engineer,POST /v1/nursing/tasks,clinical:edit|nursing:create,deny-401
+support_engineer,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
+support_engineer,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
+support_engineer,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 support_engineer,POST /v1/nursing/vaccine-records,nursing:create,deny-401
 support_engineer,POST /v1/owner/branches,setup:edit,deny-401
 support_engineer,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
@@ -2158,9 +2216,11 @@ support_engineer,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
 support_engineer,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 support_engineer,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 support_engineer,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
+support_engineer,PUT /v1/setup/review-settings,setup:edit,deny-401
 support_engineer,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 support_engineer,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 support_engineer,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
+support_engineer,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 support_engineer,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 support_engineer,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 support_engineer,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
@@ -2247,6 +2307,7 @@ billing,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,deny-401
 billing,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-401
 billing,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-401
 billing,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-401
+billing,GET /v1/clinical/referrals/pending,queue:create,deny-401
 billing,GET /v1/clinical/rx-sets,clinical:view,deny-401
 billing,GET /v1/clinical/rx-validity-rules,clinical:view,deny-401
 billing,GET /v1/clinical/safety-dictionary,clinical:view,deny-401
@@ -2254,6 +2315,7 @@ billing,GET /v1/clinical/settings,clinical:view|setup:edit,deny-401
 billing,GET /v1/clinical/smart-phrases,clinical:view,deny-401
 billing,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-401
 billing,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-401
+billing,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,deny-401
 billing,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-401
 billing,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,deny-401
 billing,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,deny-401
@@ -2299,6 +2361,7 @@ billing,GET /v1/lab/orders,lab:order,deny-401
 billing,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-401
 billing,GET /v1/lab/orders/{id}/sheet,lab:order,deny-401
 billing,GET /v1/lab/panels,lab:view,deny-401
+billing,GET /v1/lab/partner-labs,lab:view,deny-401
 billing,GET /v1/lab/recollection-tasks,lab:collect,deny-401
 billing,GET /v1/lab/referring-doctors,lab:register,deny-401
 billing,GET /v1/lab/reports/inbox,lab:view,deny-401
@@ -2309,6 +2372,8 @@ billing,GET /v1/lab/results/{id},lab:result|lab:view,deny-401
 billing,GET /v1/lab/samples/{accession}/label,lab:collect,deny-401
 billing,GET /v1/lab/samples/{ref}/events,lab:view,deny-401
 billing,GET /v1/lab/samples/{ref}/results,lab:result,deny-401
+billing,GET /v1/lab/send-outs,lab:view,deny-401
+billing,GET /v1/lab/send-outs/{id},lab:view,deny-401
 billing,GET /v1/lab/setup,lab:view,deny-401
 billing,GET /v1/lab/tests,lab:view,deny-401
 billing,GET /v1/lab/tests/{id}/ranges,lab:view,deny-401
@@ -2322,6 +2387,7 @@ billing,GET /v1/nursing/clinical-inbox/rules,nursing:view,deny-401
 billing,GET /v1/nursing/consent-templates,nursing:view,deny-401
 billing,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,deny-401
 billing,GET /v1/nursing/procedure-orders/today,nursing:view,deny-401
+billing,GET /v1/nursing/tasks,clinical:view|nursing:view,deny-401
 billing,GET /v1/nursing/vaccine-records/today,nursing:view,deny-401
 billing,GET /v1/nursing/worklist,queue:view,deny-401
 billing,GET /v1/organization/invoice-series,setup:view,deny-401
@@ -2491,6 +2557,7 @@ billing,GET /v1/setup/payroll-export,setup:view,deny-401
 billing,GET /v1/setup/policies,setup:view,deny-401
 billing,GET /v1/setup/price-templates,setup:view,deny-401
 billing,GET /v1/setup/profile,setup:view,deny-401
+billing,GET /v1/setup/review-settings,setup:view,deny-401
 billing,GET /v1/setup/shifts,setup:view,deny-401
 billing,GET /v1/setup/staff,setup:view,deny-401
 billing,GET /v1/setup/subscription,setup:view,deny-401
@@ -2510,7 +2577,10 @@ billing,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:vi
 billing,GET /v1/specialty/dental/plans,specialty_dental:view,deny-401
 billing,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 billing,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
+billing,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
+billing,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 billing,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
+billing,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,deny-401
 billing,GET /v1/specialty/profiles,staff:view,deny-401
 billing,GET /v1/staff,staff:view,deny-401
 billing,GET /v1/staff/clinician-review,staff:view,deny-401
@@ -2630,6 +2700,7 @@ billing,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:approve|cli
 billing,POST /v1/clinical/rx-sets,clinical:edit,deny-401
 billing,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-401
 billing,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-401
+billing,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-401
 billing,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-401
 billing,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-401
 billing,POST /v1/departments,departments:create,deny-401
@@ -2669,12 +2740,15 @@ billing,POST /v1/lab/orders,lab:order,deny-401
 billing,POST /v1/lab/orders/{id}/cancel,lab:order,deny-401
 billing,POST /v1/lab/orders/{id}/collections,lab:collect,deny-401
 billing,POST /v1/lab/panels,lab:catalogue,deny-401
+billing,POST /v1/lab/partner-labs,lab:catalogue,deny-401
 billing,POST /v1/lab/reports/{id}/ack,lab:view,deny-401
 billing,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-401
 billing,POST /v1/lab/results/{id}/amendments,lab:validate,deny-401
 billing,POST /v1/lab/samples/receipts,lab:collect,deny-401
 billing,POST /v1/lab/samples/{id}/reject,lab:result,deny-401
 billing,POST /v1/lab/samples/{id}/validation,lab:validate,deny-401
+billing,POST /v1/lab/send-outs,lab:collect,deny-401
+billing,POST /v1/lab/send-outs/{id}/results,lab:result,deny-401
 billing,POST /v1/lab/setup/printer-test,lab:catalogue,deny-401
 billing,POST /v1/lab/tests,lab:catalogue,deny-401
 billing,POST /v1/lab/walk-ins,lab:register,deny-401
@@ -2687,6 +2761,10 @@ billing,POST /v1/nursing/consent-templates,clinical:approve,deny-401
 billing,POST /v1/nursing/procedure-orders,nursing:create,deny-401
 billing,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-401
 billing,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-401
+billing,POST /v1/nursing/tasks,clinical:edit|nursing:create,deny-401
+billing,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
+billing,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
+billing,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 billing,POST /v1/nursing/vaccine-records,nursing:create,deny-401
 billing,POST /v1/owner/branches,setup:edit,deny-401
 billing,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
@@ -2879,9 +2957,11 @@ billing,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
 billing,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 billing,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 billing,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
+billing,PUT /v1/setup/review-settings,setup:edit,deny-401
 billing,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 billing,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 billing,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
+billing,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 billing,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 billing,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 billing,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
@@ -2968,6 +3048,7 @@ sre,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,deny-401
 sre,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-401
 sre,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-401
 sre,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-401
+sre,GET /v1/clinical/referrals/pending,queue:create,deny-401
 sre,GET /v1/clinical/rx-sets,clinical:view,deny-401
 sre,GET /v1/clinical/rx-validity-rules,clinical:view,deny-401
 sre,GET /v1/clinical/safety-dictionary,clinical:view,deny-401
@@ -2975,6 +3056,7 @@ sre,GET /v1/clinical/settings,clinical:view|setup:edit,deny-401
 sre,GET /v1/clinical/smart-phrases,clinical:view,deny-401
 sre,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-401
 sre,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-401
+sre,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,deny-401
 sre,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-401
 sre,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,deny-401
 sre,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,deny-401
@@ -3020,6 +3102,7 @@ sre,GET /v1/lab/orders,lab:order,deny-401
 sre,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-401
 sre,GET /v1/lab/orders/{id}/sheet,lab:order,deny-401
 sre,GET /v1/lab/panels,lab:view,deny-401
+sre,GET /v1/lab/partner-labs,lab:view,deny-401
 sre,GET /v1/lab/recollection-tasks,lab:collect,deny-401
 sre,GET /v1/lab/referring-doctors,lab:register,deny-401
 sre,GET /v1/lab/reports/inbox,lab:view,deny-401
@@ -3030,6 +3113,8 @@ sre,GET /v1/lab/results/{id},lab:result|lab:view,deny-401
 sre,GET /v1/lab/samples/{accession}/label,lab:collect,deny-401
 sre,GET /v1/lab/samples/{ref}/events,lab:view,deny-401
 sre,GET /v1/lab/samples/{ref}/results,lab:result,deny-401
+sre,GET /v1/lab/send-outs,lab:view,deny-401
+sre,GET /v1/lab/send-outs/{id},lab:view,deny-401
 sre,GET /v1/lab/setup,lab:view,deny-401
 sre,GET /v1/lab/tests,lab:view,deny-401
 sre,GET /v1/lab/tests/{id}/ranges,lab:view,deny-401
@@ -3043,6 +3128,7 @@ sre,GET /v1/nursing/clinical-inbox/rules,nursing:view,deny-401
 sre,GET /v1/nursing/consent-templates,nursing:view,deny-401
 sre,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,deny-401
 sre,GET /v1/nursing/procedure-orders/today,nursing:view,deny-401
+sre,GET /v1/nursing/tasks,clinical:view|nursing:view,deny-401
 sre,GET /v1/nursing/vaccine-records/today,nursing:view,deny-401
 sre,GET /v1/nursing/worklist,queue:view,deny-401
 sre,GET /v1/organization/invoice-series,setup:view,deny-401
@@ -3212,6 +3298,7 @@ sre,GET /v1/setup/payroll-export,setup:view,deny-401
 sre,GET /v1/setup/policies,setup:view,deny-401
 sre,GET /v1/setup/price-templates,setup:view,deny-401
 sre,GET /v1/setup/profile,setup:view,deny-401
+sre,GET /v1/setup/review-settings,setup:view,deny-401
 sre,GET /v1/setup/shifts,setup:view,deny-401
 sre,GET /v1/setup/staff,setup:view,deny-401
 sre,GET /v1/setup/subscription,setup:view,deny-401
@@ -3231,7 +3318,10 @@ sre,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental:view,d
 sre,GET /v1/specialty/dental/plans,specialty_dental:view,deny-401
 sre,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 sre,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
+sre,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
+sre,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 sre,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
+sre,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,deny-401
 sre,GET /v1/specialty/profiles,staff:view,deny-401
 sre,GET /v1/staff,staff:view,deny-401
 sre,GET /v1/staff/clinician-review,staff:view,deny-401
@@ -3351,6 +3441,7 @@ sre,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:approve|clinica
 sre,POST /v1/clinical/rx-sets,clinical:edit,deny-401
 sre,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-401
 sre,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-401
+sre,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-401
 sre,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-401
 sre,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-401
 sre,POST /v1/departments,departments:create,deny-401
@@ -3390,12 +3481,15 @@ sre,POST /v1/lab/orders,lab:order,deny-401
 sre,POST /v1/lab/orders/{id}/cancel,lab:order,deny-401
 sre,POST /v1/lab/orders/{id}/collections,lab:collect,deny-401
 sre,POST /v1/lab/panels,lab:catalogue,deny-401
+sre,POST /v1/lab/partner-labs,lab:catalogue,deny-401
 sre,POST /v1/lab/reports/{id}/ack,lab:view,deny-401
 sre,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-401
 sre,POST /v1/lab/results/{id}/amendments,lab:validate,deny-401
 sre,POST /v1/lab/samples/receipts,lab:collect,deny-401
 sre,POST /v1/lab/samples/{id}/reject,lab:result,deny-401
 sre,POST /v1/lab/samples/{id}/validation,lab:validate,deny-401
+sre,POST /v1/lab/send-outs,lab:collect,deny-401
+sre,POST /v1/lab/send-outs/{id}/results,lab:result,deny-401
 sre,POST /v1/lab/setup/printer-test,lab:catalogue,deny-401
 sre,POST /v1/lab/tests,lab:catalogue,deny-401
 sre,POST /v1/lab/walk-ins,lab:register,deny-401
@@ -3408,6 +3502,10 @@ sre,POST /v1/nursing/consent-templates,clinical:approve,deny-401
 sre,POST /v1/nursing/procedure-orders,nursing:create,deny-401
 sre,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-401
 sre,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-401
+sre,POST /v1/nursing/tasks,clinical:edit|nursing:create,deny-401
+sre,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
+sre,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
+sre,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 sre,POST /v1/nursing/vaccine-records,nursing:create,deny-401
 sre,POST /v1/owner/branches,setup:edit,deny-401
 sre,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
@@ -3600,9 +3698,11 @@ sre,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
 sre,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 sre,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 sre,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
+sre,PUT /v1/setup/review-settings,setup:edit,deny-401
 sre,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 sre,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 sre,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
+sre,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 sre,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 sre,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 sre,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
@@ -3689,6 +3789,7 @@ commercial,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,deny-401
 commercial,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-401
 commercial,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-401
 commercial,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-401
+commercial,GET /v1/clinical/referrals/pending,queue:create,deny-401
 commercial,GET /v1/clinical/rx-sets,clinical:view,deny-401
 commercial,GET /v1/clinical/rx-validity-rules,clinical:view,deny-401
 commercial,GET /v1/clinical/safety-dictionary,clinical:view,deny-401
@@ -3696,6 +3797,7 @@ commercial,GET /v1/clinical/settings,clinical:view|setup:edit,deny-401
 commercial,GET /v1/clinical/smart-phrases,clinical:view,deny-401
 commercial,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-401
 commercial,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-401
+commercial,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,deny-401
 commercial,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-401
 commercial,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,deny-401
 commercial,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,deny-401
@@ -3741,6 +3843,7 @@ commercial,GET /v1/lab/orders,lab:order,deny-401
 commercial,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-401
 commercial,GET /v1/lab/orders/{id}/sheet,lab:order,deny-401
 commercial,GET /v1/lab/panels,lab:view,deny-401
+commercial,GET /v1/lab/partner-labs,lab:view,deny-401
 commercial,GET /v1/lab/recollection-tasks,lab:collect,deny-401
 commercial,GET /v1/lab/referring-doctors,lab:register,deny-401
 commercial,GET /v1/lab/reports/inbox,lab:view,deny-401
@@ -3751,6 +3854,8 @@ commercial,GET /v1/lab/results/{id},lab:result|lab:view,deny-401
 commercial,GET /v1/lab/samples/{accession}/label,lab:collect,deny-401
 commercial,GET /v1/lab/samples/{ref}/events,lab:view,deny-401
 commercial,GET /v1/lab/samples/{ref}/results,lab:result,deny-401
+commercial,GET /v1/lab/send-outs,lab:view,deny-401
+commercial,GET /v1/lab/send-outs/{id},lab:view,deny-401
 commercial,GET /v1/lab/setup,lab:view,deny-401
 commercial,GET /v1/lab/tests,lab:view,deny-401
 commercial,GET /v1/lab/tests/{id}/ranges,lab:view,deny-401
@@ -3764,6 +3869,7 @@ commercial,GET /v1/nursing/clinical-inbox/rules,nursing:view,deny-401
 commercial,GET /v1/nursing/consent-templates,nursing:view,deny-401
 commercial,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,deny-401
 commercial,GET /v1/nursing/procedure-orders/today,nursing:view,deny-401
+commercial,GET /v1/nursing/tasks,clinical:view|nursing:view,deny-401
 commercial,GET /v1/nursing/vaccine-records/today,nursing:view,deny-401
 commercial,GET /v1/nursing/worklist,queue:view,deny-401
 commercial,GET /v1/organization/invoice-series,setup:view,deny-401
@@ -3933,6 +4039,7 @@ commercial,GET /v1/setup/payroll-export,setup:view,deny-401
 commercial,GET /v1/setup/policies,setup:view,deny-401
 commercial,GET /v1/setup/price-templates,setup:view,deny-401
 commercial,GET /v1/setup/profile,setup:view,deny-401
+commercial,GET /v1/setup/review-settings,setup:view,deny-401
 commercial,GET /v1/setup/shifts,setup:view,deny-401
 commercial,GET /v1/setup/staff,setup:view,deny-401
 commercial,GET /v1/setup/subscription,setup:view,deny-401
@@ -3952,7 +4059,10 @@ commercial,GET /v1/specialty/dental/patients/{patientId}/images,specialty_dental
 commercial,GET /v1/specialty/dental/plans,specialty_dental:view,deny-401
 commercial,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 commercial,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
+commercial,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
+commercial,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 commercial,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
+commercial,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,deny-401
 commercial,GET /v1/specialty/profiles,staff:view,deny-401
 commercial,GET /v1/staff,staff:view,deny-401
 commercial,GET /v1/staff/clinician-review,staff:view,deny-401
@@ -4072,6 +4182,7 @@ commercial,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:approve|
 commercial,POST /v1/clinical/rx-sets,clinical:edit,deny-401
 commercial,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-401
 commercial,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-401
+commercial,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-401
 commercial,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-401
 commercial,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-401
 commercial,POST /v1/departments,departments:create,deny-401
@@ -4111,12 +4222,15 @@ commercial,POST /v1/lab/orders,lab:order,deny-401
 commercial,POST /v1/lab/orders/{id}/cancel,lab:order,deny-401
 commercial,POST /v1/lab/orders/{id}/collections,lab:collect,deny-401
 commercial,POST /v1/lab/panels,lab:catalogue,deny-401
+commercial,POST /v1/lab/partner-labs,lab:catalogue,deny-401
 commercial,POST /v1/lab/reports/{id}/ack,lab:view,deny-401
 commercial,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-401
 commercial,POST /v1/lab/results/{id}/amendments,lab:validate,deny-401
 commercial,POST /v1/lab/samples/receipts,lab:collect,deny-401
 commercial,POST /v1/lab/samples/{id}/reject,lab:result,deny-401
 commercial,POST /v1/lab/samples/{id}/validation,lab:validate,deny-401
+commercial,POST /v1/lab/send-outs,lab:collect,deny-401
+commercial,POST /v1/lab/send-outs/{id}/results,lab:result,deny-401
 commercial,POST /v1/lab/setup/printer-test,lab:catalogue,deny-401
 commercial,POST /v1/lab/tests,lab:catalogue,deny-401
 commercial,POST /v1/lab/walk-ins,lab:register,deny-401
@@ -4129,6 +4243,10 @@ commercial,POST /v1/nursing/consent-templates,clinical:approve,deny-401
 commercial,POST /v1/nursing/procedure-orders,nursing:create,deny-401
 commercial,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-401
 commercial,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-401
+commercial,POST /v1/nursing/tasks,clinical:edit|nursing:create,deny-401
+commercial,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
+commercial,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
+commercial,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 commercial,POST /v1/nursing/vaccine-records,nursing:create,deny-401
 commercial,POST /v1/owner/branches,setup:edit,deny-401
 commercial,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
@@ -4321,9 +4439,11 @@ commercial,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
 commercial,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 commercial,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 commercial,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
+commercial,PUT /v1/setup/review-settings,setup:edit,deny-401
 commercial,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 commercial,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 commercial,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
+commercial,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 commercial,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 commercial,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 commercial,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
@@ -4410,6 +4530,7 @@ compliance_dpo,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,deny-
 compliance_dpo,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-401
+compliance_dpo,GET /v1/clinical/referrals/pending,queue:create,deny-401
 compliance_dpo,GET /v1/clinical/rx-sets,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/rx-validity-rules,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/safety-dictionary,clinical:view,deny-401
@@ -4417,6 +4538,7 @@ compliance_dpo,GET /v1/clinical/settings,clinical:view|setup:edit,deny-401
 compliance_dpo,GET /v1/clinical/smart-phrases,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/visits/{queueEntryId}/documents,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/visits/{queueEntryId}/documents/summary-prefill,clinical:view,deny-401
+compliance_dpo,GET /v1/clinical/visits/{queueEntryId}/referral-in,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/visits/{queueEntryId}/summary,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/visits/{visitId}/attachments,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/vitals/patient/{patientId}/previous,clinical:view,deny-401
@@ -4462,6 +4584,7 @@ compliance_dpo,GET /v1/lab/orders,lab:order,deny-401
 compliance_dpo,GET /v1/lab/orders/{id}/collection-plan,lab:collect,deny-401
 compliance_dpo,GET /v1/lab/orders/{id}/sheet,lab:order,deny-401
 compliance_dpo,GET /v1/lab/panels,lab:view,deny-401
+compliance_dpo,GET /v1/lab/partner-labs,lab:view,deny-401
 compliance_dpo,GET /v1/lab/recollection-tasks,lab:collect,deny-401
 compliance_dpo,GET /v1/lab/referring-doctors,lab:register,deny-401
 compliance_dpo,GET /v1/lab/reports/inbox,lab:view,deny-401
@@ -4472,6 +4595,8 @@ compliance_dpo,GET /v1/lab/results/{id},lab:result|lab:view,deny-401
 compliance_dpo,GET /v1/lab/samples/{accession}/label,lab:collect,deny-401
 compliance_dpo,GET /v1/lab/samples/{ref}/events,lab:view,deny-401
 compliance_dpo,GET /v1/lab/samples/{ref}/results,lab:result,deny-401
+compliance_dpo,GET /v1/lab/send-outs,lab:view,deny-401
+compliance_dpo,GET /v1/lab/send-outs/{id},lab:view,deny-401
 compliance_dpo,GET /v1/lab/setup,lab:view,deny-401
 compliance_dpo,GET /v1/lab/tests,lab:view,deny-401
 compliance_dpo,GET /v1/lab/tests/{id}/ranges,lab:view,deny-401
@@ -4485,6 +4610,7 @@ compliance_dpo,GET /v1/nursing/clinical-inbox/rules,nursing:view,deny-401
 compliance_dpo,GET /v1/nursing/consent-templates,nursing:view,deny-401
 compliance_dpo,GET /v1/nursing/procedure-consents/{consentId}/pdf,nursing:view,deny-401
 compliance_dpo,GET /v1/nursing/procedure-orders/today,nursing:view,deny-401
+compliance_dpo,GET /v1/nursing/tasks,clinical:view|nursing:view,deny-401
 compliance_dpo,GET /v1/nursing/vaccine-records/today,nursing:view,deny-401
 compliance_dpo,GET /v1/nursing/worklist,queue:view,deny-401
 compliance_dpo,GET /v1/organization/invoice-series,setup:view,deny-401
@@ -4654,6 +4780,7 @@ compliance_dpo,GET /v1/setup/payroll-export,setup:view,deny-401
 compliance_dpo,GET /v1/setup/policies,setup:view,deny-401
 compliance_dpo,GET /v1/setup/price-templates,setup:view,deny-401
 compliance_dpo,GET /v1/setup/profile,setup:view,deny-401
+compliance_dpo,GET /v1/setup/review-settings,setup:view,deny-401
 compliance_dpo,GET /v1/setup/shifts,setup:view,deny-401
 compliance_dpo,GET /v1/setup/staff,setup:view,deny-401
 compliance_dpo,GET /v1/setup/subscription,setup:view,deny-401
@@ -4673,7 +4800,10 @@ compliance_dpo,GET /v1/specialty/dental/patients/{patientId}/images,specialty_de
 compliance_dpo,GET /v1/specialty/dental/plans,specialty_dental:view,deny-401
 compliance_dpo,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 compliance_dpo,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
+compliance_dpo,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
+compliance_dpo,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 compliance_dpo,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
+compliance_dpo,GET /v1/specialty/ped/visits/{queueEntryId}/milestones,nursing:view|specialty_ped:view,deny-401
 compliance_dpo,GET /v1/specialty/profiles,staff:view,deny-401
 compliance_dpo,GET /v1/staff,staff:view,deny-401
 compliance_dpo,GET /v1/staff/clinician-review,staff:view,deny-401
@@ -4793,6 +4923,7 @@ compliance_dpo,POST /v1/clinical/prescriptions/{queueEntryId}/sign,clinical:appr
 compliance_dpo,POST /v1/clinical/rx-sets,clinical:edit,deny-401
 compliance_dpo,POST /v1/clinical/visits/{queueEntryId}/documents,clinical:edit,deny-401
 compliance_dpo,POST /v1/clinical/visits/{queueEntryId}/lab-order-sheet,clinical:edit,deny-401
+compliance_dpo,POST /v1/clinical/visits/{queueEntryId}/referrals,clinical:approve|clinical:edit,deny-401
 compliance_dpo,POST /v1/clinical/visits/{visitId}/attachments,clinical:edit,deny-401
 compliance_dpo,POST /v1/clinical/{resourceType}/{id}/sensitivity,clinical:edit,deny-401
 compliance_dpo,POST /v1/departments,departments:create,deny-401
@@ -4832,12 +4963,15 @@ compliance_dpo,POST /v1/lab/orders,lab:order,deny-401
 compliance_dpo,POST /v1/lab/orders/{id}/cancel,lab:order,deny-401
 compliance_dpo,POST /v1/lab/orders/{id}/collections,lab:collect,deny-401
 compliance_dpo,POST /v1/lab/panels,lab:catalogue,deny-401
+compliance_dpo,POST /v1/lab/partner-labs,lab:catalogue,deny-401
 compliance_dpo,POST /v1/lab/reports/{id}/ack,lab:view,deny-401
 compliance_dpo,POST /v1/lab/reports/{id}/release,lab:order|lab:release,deny-401
 compliance_dpo,POST /v1/lab/results/{id}/amendments,lab:validate,deny-401
 compliance_dpo,POST /v1/lab/samples/receipts,lab:collect,deny-401
 compliance_dpo,POST /v1/lab/samples/{id}/reject,lab:result,deny-401
 compliance_dpo,POST /v1/lab/samples/{id}/validation,lab:validate,deny-401
+compliance_dpo,POST /v1/lab/send-outs,lab:collect,deny-401
+compliance_dpo,POST /v1/lab/send-outs/{id}/results,lab:result,deny-401
 compliance_dpo,POST /v1/lab/setup/printer-test,lab:catalogue,deny-401
 compliance_dpo,POST /v1/lab/tests,lab:catalogue,deny-401
 compliance_dpo,POST /v1/lab/walk-ins,lab:register,deny-401
@@ -4850,6 +4984,10 @@ compliance_dpo,POST /v1/nursing/consent-templates,clinical:approve,deny-401
 compliance_dpo,POST /v1/nursing/procedure-orders,nursing:create,deny-401
 compliance_dpo,POST /v1/nursing/procedure-orders/{id}/consent,nursing:edit,deny-401
 compliance_dpo,POST /v1/nursing/procedure-orders/{id}/consent/withdraw,nursing:edit,deny-401
+compliance_dpo,POST /v1/nursing/tasks,clinical:edit|nursing:create,deny-401
+compliance_dpo,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
+compliance_dpo,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
+compliance_dpo,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 compliance_dpo,POST /v1/nursing/vaccine-records,nursing:create,deny-401
 compliance_dpo,POST /v1/owner/branches,setup:edit,deny-401
 compliance_dpo,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
@@ -5042,9 +5180,11 @@ compliance_dpo,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
+compliance_dpo,PUT /v1/setup/review-settings,setup:edit,deny-401
 compliance_dpo,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 compliance_dpo,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 compliance_dpo,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
+compliance_dpo,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 compliance_dpo,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 compliance_dpo,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 compliance_dpo,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
