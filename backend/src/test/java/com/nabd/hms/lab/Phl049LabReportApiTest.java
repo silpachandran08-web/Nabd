@@ -326,4 +326,33 @@ class Phl049LabReportApiTest extends ApiTestBase {
         assertThat(exchange("/v1/lab/reports/" + id + "/release", HttpMethod.POST, authedJsonBody(b.owner(), Map.of()), Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(one(b, "SELECT count(*) FROM lab_reports WHERE tenant_id = ?", Integer.class, a.t().id())).isZero();
     }
+
+    // ---- the QR's public verify: no sign-in, genuine + version, superseded after an amendment, nothing about the patient ----
+    @Test
+    void thePublicVerifyAnswersForTheQrCodeAndSaysWhenItWasReplaced() {
+        Clinic c = clinic();
+        String k = test(c, "K", "3.5", "5.1", "6.5");
+        policy(c, k, false, true);
+        Sample s = sample(c, new LinkedHashMap<>(Map.of("K", k)));
+        consent(c, s);
+        String rid = enter(c.tech(), s, Map.of("K", "6.6")).get("K");
+        assertThat(validate(c.pathologist(), s, List.of(rid), STAFF_PIN).getStatusCode()).isEqualTo(HttpStatus.OK);
+        String code1 = String.valueOf(report(c, s, 1).get("verify_code"));
+        String pdf = text(exchange("/v1/lab/reports/" + report(c, s, 1).get("id") + "/pdf", HttpMethod.GET, authed(c.owner()), byte[].class).getBody());
+        assertThat(pdf).contains("/lab/verify/" + code1.substring(0, 8)).isNotNull();
+
+        ResponseEntity<Map> v = exchange("/v1/public/lab/verify/" + code1, HttpMethod.GET, org.springframework.http.HttpEntity.EMPTY, Map.class);
+        assertThat(v.getStatusCode()).as("%s", v.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(v.getBody()).containsEntry("version", 1).containsEntry("superseded", false).containsEntry("latestVersion", 1)
+                .containsEntry("pdfSha256", report(c, s, 1).get("pdf_sha256")).containsKeys("clinicName", "issuedAt");
+        assertThat(v.getBody().keySet()).as("no patient, test or value").doesNotContain("patientId", "patientName", "results", "orderId");
+
+        assertThat(amend(c.pathologist(), rid, "4.6", "haemolysed sample").getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        ResponseEntity<Map> old = exchange("/v1/public/lab/verify/" + code1, HttpMethod.GET, org.springframework.http.HttpEntity.EMPTY, Map.class);
+        assertThat(old.getBody()).containsEntry("version", 1).containsEntry("superseded", true).containsEntry("latestVersion", 2);
+
+        for (String bad : List.of("x", "0".repeat(32), "G".repeat(32), code1.toUpperCase())) {
+            assertThat(exchange("/v1/public/lab/verify/" + bad, HttpMethod.GET, org.springframework.http.HttpEntity.EMPTY, Map.class).getStatusCode()).as(bad).isEqualTo(HttpStatus.NOT_FOUND);
+        }
+    }
 }
