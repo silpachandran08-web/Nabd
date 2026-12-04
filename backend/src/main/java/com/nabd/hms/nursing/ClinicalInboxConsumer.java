@@ -42,7 +42,12 @@ class ClinicalInboxConsumer implements EventConsumer {
     public void handle(Event e) {
         String thread = e.data().path("threadId").asString("");
         if (thread.isEmpty()) return; // an inbound message not filed in an inbox thread cannot be routed
-        UUID conversation = UUID.fromString(thread);
+        UUID conversation;
+        try {
+            conversation = UUID.fromString(thread);
+        } catch (IllegalArgumentException bad) {
+            return; // a malformed id can never be routed; retrying it would only poison the stream
+        }
         if (INBOUND.equals(e.type())) {
             String rule = e.data().path("clinicalRule").asString("");
             if (ClinicalInboxService.RULES.contains(rule)) service.route(e.tenantId(), conversation, rule);
