@@ -33,19 +33,26 @@ public class LifecycleApprovals {
         if (cell == null) throw new CellException(404, "TENANT_NOT_FOUND", "No clinic with a pinned cell has that id.", false);
         UUID id = UUID.randomUUID();
         jdbc.update("INSERT INTO master.tenant_lifecycle_requests (id, tenant_id, cell, to_status, reason, requested_by) VALUES (?, ?, ?, ?, ?, ?)",
-                id, tenantId, cell, to, reason, requestedBy);
+                id, tenantId, cell, to, reason, norm(requestedBy));
         return id;
+    }
+
+    private static String norm(String id) {
+        return id.trim();
     }
 
     /** Returns the request's final status: executed, or rejected (the cell refused the move). A dropped network leaves it pending. */
     public String approve(UUID requestId, String approver) {
-        Map<String, Object> r = jdbc.queryForMap("SELECT tenant_id, cell, to_status, reason, requested_by, approved_by, status "
+        approver = norm(approver);
+        List<Map<String, Object>> rows = jdbc.queryForList("SELECT tenant_id, cell, to_status, reason, requested_by, approved_by, status "
                 + "FROM master.tenant_lifecycle_requests WHERE id = ?", requestId);
+        if (rows.isEmpty()) throw new CellException(404, "REQUEST_NOT_FOUND", "No such lifecycle request.", false);
+        Map<String, Object> r = rows.get(0);
         if (!"pending".equals(r.get("status"))) return (String) r.get("status");
-        if (approver.equals(r.get("requested_by"))) {
+        if (approver.equalsIgnoreCase(norm((String) r.get("requested_by")))) {
             throw new CellException(403, "SELF_APPROVAL", "A second operator must approve.", false);
         }
-        if (r.get("approved_by") != null && !approver.equals(r.get("approved_by"))) {
+        if (r.get("approved_by") != null && !approver.equalsIgnoreCase(norm((String) r.get("approved_by")))) {
             throw new CellException(409, "ALREADY_APPROVED", "Another operator already approved this request.", false);
         }
         jdbc.update("UPDATE master.tenant_lifecycle_requests SET approved_by = ? WHERE id = ?", approver, requestId);

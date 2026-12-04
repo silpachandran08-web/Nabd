@@ -12,6 +12,7 @@ import com.nabd.hms.auth.dto.BreakGlassListResponse;
 import com.nabd.hms.auth.dto.TokenPairResponse;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
+import com.nabd.hms.common.DomainEventType;
 import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
 import org.slf4j.Logger;
@@ -64,7 +65,7 @@ public class BreakGlassService {
     public BreakGlassActivateResponse activate(Jwt caller, BreakGlassActivateRequest req, String stepUpToken, String ip, String device, String userAgent) {
         UUID staffId = UUID.fromString(caller.getSubject());
         UUID tenantId = UUID.fromString(caller.getClaimAsString("tenantId"));
-        requireStepUp(stepUpToken, staffId, caller.getClaimAsString("sid"));
+        UUID stepUpJti = requireStepUp(stepUpToken, staffId, caller.getClaimAsString("sid"));
         tenantContext.set(tenantId);
         Staff staff = staffDir.findStaffById(staffId).orElseThrow(() -> forbidden("Not allowed."));
         // PLT-013: an owner's 'not justified' review removed it from this person; an access token minted before that still carries the grant
@@ -72,6 +73,9 @@ public class BreakGlassService {
             throw forbidden("Emergency access was removed from your account after a review. Ask the clinic owner.");
         }
 
+        if (repo.stepUpUsed(stepUpJti)) { // single use: one confirmation opens one grant
+            throw stepUpRequired();
+        }
         staffDir.expireStaleBreakGlass(staffId);
         if (repo.hasActive(staffId)) {
             throw new ApiException(HttpStatus.CONFLICT, "already-active", "Emergency access already active",
@@ -81,7 +85,7 @@ public class BreakGlassService {
         UUID sessionId = UUID.randomUUID();
         UUID grantId;
         try {
-            grantId = repo.insert(tenantId, staffId, req.reasonCode(), req.reasonText(), req.patientId(), expiresAt, sessionId, device);
+            grantId = repo.insert(tenantId, staffId, req.reasonCode(), req.reasonText(), req.patientId(), expiresAt, sessionId, device, stepUpJti);
         } catch (org.springframework.dao.DuplicateKeyException e) { // uq_break_glass_one_active: lost the race
             throw new ApiException(HttpStatus.CONFLICT, "already-active", "Emergency access already active",
                     "You already have an active emergency access grant.");
@@ -95,7 +99,7 @@ public class BreakGlassService {
         Map<String, Object> payload = Map.of("tenantId", tenantId.toString(), "grantId", grantId.toString(),
                 "staffId", staffId.toString(), "reasonCode", req.reasonCode(), "expiresAt", expiresAt.toString(),
                 "activatedAt", Instant.now(clock).toString());
-        publisher.publish(tenantId, BreakGlassPolicy.ACTIVATED_EVENT, payload);
+        publisher.publish(tenantId, DomainEventType.BREAK_GLASS_ACTIVATED, grantId, payload);
         publisher.publish(tenantId, BreakGlassPolicy.OWNER_WHATSAPP_EVENT, payload);
 
         TokenPairResponse tokens = authService.mintTokenPair(staff, UUID.randomUUID(), ip, device, userAgent,
@@ -119,12 +123,15 @@ public class BreakGlassService {
         if (!grant.active()) {
             return;
         }
-        repo.deactivate(tenantId, grantId, callerId, holder ? "manual" : "revoked_by_owner");
+        String endReason = holder ? "manual" : "revoked_by_owner";
+        repo.deactivate(tenantId, grantId, callerId, endReason);
         if (grant.sessionId() != null) {
             repo.revokeSession(tenantId, grant.sessionId());
         }
         auditService.record(tenantId, "staff", callerId, "", "", null, "auth.break_glass_deactivated",
                 "break_glass_grant", grantId, null, null);
+        publisher.publish(tenantId, DomainEventType.BREAK_GLASS_ENDED, grantId, Map.of("grantId", grantId.toString(),
+                "staffId", grant.staffId().toString(), "endReason", endReason, "endedAt", Instant.now(clock).toString()));
     }
 
     @Transactional
@@ -140,7 +147,7 @@ public class BreakGlassService {
     }
 
     /** A step-up token with purpose break_glass, for this staff member, bound to the caller's session. */
-    private void requireStepUp(String token, UUID staffId, String sid) {
+    private UUID requireStepUp(String token, UUID staffId, String sid) {
         if (token == null || token.isBlank()) {
             throw stepUpRequired();
         }
@@ -152,6 +159,11 @@ public class BreakGlassService {
         }
         if (!"break_glass".equals(t.getClaimAsString("purpose")) || !staffId.toString().equals(t.getSubject())
                 || sid == null || !sid.equals(t.getClaimAsString("sid"))) {
+            throw stepUpRequired();
+        }
+        try {
+            return UUID.fromString(t.getId());
+        } catch (RuntimeException e) { // no jti: cannot be made single use
             throw stepUpRequired();
         }
     }

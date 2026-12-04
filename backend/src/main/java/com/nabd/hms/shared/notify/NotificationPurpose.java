@@ -55,6 +55,10 @@ public enum NotificationPurpose {
     RX_BALANCE_READY("rx_balance_ready", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** FIN-021: a booking deposit went back to the original payment source after a timely cancel; 1 param: first name (no amount, no visit reason). */
     DEPOSIT_REFUNDED("deposit_refunded", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** FIN-030: a priced treatment estimate to approve; 3 params: first name, estimate number, the OTP-protected PDF link (no treatment names, no amounts). */
+    ESTIMATE_READY("estimate_ready", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-050: an urgent lab result needs the doctor's (or owner's) attention; staff recipient, 1 param: the link to the alert. NO value, NO patient, NO test name. The clinic's template is a Meta approval (external). */
+    LAB_CRITICAL_ATTENTION("lab_critical_attention", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     OTP("otp", ConsentClass.NONE, Priority.OTP, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PLT-012: owner alert (staff recipient, no patient consent). */
     EMERGENCY_ACCESS_USED("emergency_access_used", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
@@ -84,7 +88,9 @@ public enum NotificationPurpose {
     /** PLT-048: the erasure is paused by a legal hold; no params (the reason stays with the clinic and the DPO). */
     ERASURE_ON_HOLD("erasure_on_hold", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** PLT-048: the erasure is done; 2 params: what was erased and what is kept with how long (data classes only, no patient data). */
-    ERASURE_COMPLETED("erasure_completed", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
+    ERASURE_COMPLETED("erasure_completed", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** PHL-026: a purchase order is ready for the supplier (a business contact, no consent class); 2 params: the PO number and the document link. No patient data. */
+    PURCHASE_ORDER_SENT("purchase_order_sent", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
 
     private final String code;
     private final ConsentClass consentClass;

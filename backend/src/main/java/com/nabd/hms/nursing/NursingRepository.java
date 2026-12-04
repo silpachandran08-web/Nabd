@@ -182,6 +182,13 @@ class NursingRepository {
                 this::mapProcedure, tenantId, java.sql.Date.valueOf(day));
     }
 
+    /** CLN-048: the visit's newest ordered or prepped order for the charge code. */
+    Optional<UUID> findOpenOrderId(UUID tenantId, UUID queueEntryId, String chargeCode) {
+        return jdbc.query("SELECT id FROM procedure_orders WHERE tenant_id = ? AND queue_entry_id = ? AND charge_code = ? "
+                + "AND status IN ('ordered', 'prepped') ORDER BY created_at DESC LIMIT 1",
+                (rs, i) -> rs.getObject(1, UUID.class), tenantId, queueEntryId, chargeCode).stream().findFirst();
+    }
+
     Optional<ProcedureOrderRow> findProcedureOrder(UUID tenantId, UUID id) {
         return jdbc.query(
                 "SELECT p.id, p.queue_entry_id, p.patient_id, p.ordered_by, p.charge_code, p.charge_name, p.base_amount, " +

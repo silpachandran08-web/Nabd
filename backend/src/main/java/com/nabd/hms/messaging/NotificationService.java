@@ -255,7 +255,7 @@ public class NotificationService implements NotificationPort {
         var purpose = NotificationPurpose.ofCode(row.purpose());
         return new NotificationClaim(row.id(), row.tenantId(), purpose.code(), purpose.templateKey(), row.language(), params,
                 new NotificationClaim.Recipient(phone, row.recipientPatientId()), purpose.consentClass().name().toLowerCase(),
-                row.notBefore(), row.notAfter());
+                row.notBefore(), row.notAfter(), "requested".equals(row.status()) && cutover.remote(row.tenantId()));
     }
 
     private void cancelled(UUID tenantId, UUID id, CancelReason reason) {

@@ -7,6 +7,8 @@ import { api, reasonText } from "../../lib/api";
 import ThemeSwitch from "../../shell/ThemeSwitch";
 import PushToggle from "../../components/pwa/PushToggle";
 import DeviceNameCard from "./DeviceNameCard";
+import { can } from "../../lib/permissions";
+import { requestStepUpToken } from "../../lib/stepUp";
 
 // E05: self-service security — MFA enrollment (NB-042), session list/revoke (NB-043), and
 // self-activated emergency access (NB-048). All work against a normal logged-in access token.
@@ -25,6 +27,8 @@ export default function AccountPage() {
   const [mfaBusy, setMfaBusy] = useState(false);
 
   const [bgReason, setBgReason] = useState("");
+  const [bgReasonCode, setBgReasonCode] = useState("unconscious_patient"); // the server's four reason codes (PLT-012)
+  const [bgCode, setBgCode] = useState(""); // authenticator code: the emergency confirmation is a fresh MFA step-up
   const [bgBusy, setBgBusy] = useState(false);
   const [bgError, setBgError] = useState<string | null>(null);
   const [bgActive, setBgActive] = useState(false);
@@ -95,9 +99,13 @@ export default function AccountPage() {
     }
     setBgBusy(true);
     try {
-      storeTokens(await api.post<Parameters<typeof storeTokens>[0]>("/auth/break-glass/activate", { reasonCode: "other", reasonText: bgReason.trim() }));
+      const su = await requestStepUpToken(bgCode, "break_glass");
+      if ("error" in su) { setBgError(su.error); return; }
+      storeTokens(await api.post<Parameters<typeof storeTokens>[0]>("/auth/break-glass/activate", { reasonCode: bgReasonCode, reasonText: bgReason.trim() },
+        { headers: { "X-Step-Up-Token": su.token } }));
       setBgActive(true);
       setBgReason("");
+      setBgCode("");
     } catch (e) {
       setBgError(reasonText(e, "Couldn't activate emergency access."));
     } finally {
@@ -167,6 +175,7 @@ export default function AccountPage() {
         )}
       </div>
 
+      {can("clinical:breakGlass") && <>
       <h2 className={styles.sectionTitle}>Emergency access</h2>
       <div className={styles.card}>
         {bgActive ? (
@@ -178,13 +187,28 @@ export default function AccountPage() {
             </p>
             {bgError && <div className={styles.formError} role="alert">{bgError}</div>}
             <div className={styles.field}>
+              <label className={styles.label} htmlFor="bgReasonCode">Reason type</label>
+              <select id="bgReasonCode" className={styles.input} value={bgReasonCode} onChange={(e) => setBgReasonCode(e.target.value)}>
+                <option value="unconscious_patient">Unconscious patient</option>
+                <option value="life_threatening">Life-threatening condition</option>
+                <option value="no_treating_clinician_available">No treating clinician available</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div className={styles.field}>
               <label className={styles.label} htmlFor="bgReason">Reason</label>
               <textarea id="bgReason" className={styles.textarea} value={bgReason} onChange={(e) => setBgReason(e.target.value)} required />
             </div>
-            <button className={styles.btnDanger} type="submit" disabled={bgBusy}>{bgBusy ? "Activating…" : "Activate emergency access"}</button>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="bgCode">Authenticator code</label>
+              <input id="bgCode" className={styles.input} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code"
+                value={bgCode} onChange={(e) => setBgCode(e.target.value.replace(/\D/g, ""))} required />
+            </div>
+            <button className={styles.btnDanger} type="submit" disabled={bgBusy || bgCode.length !== 6}>{bgBusy ? "Activating…" : "Activate emergency access"}</button>
           </form>
         )}
       </div>
+      </>}
     </main>
   );
 }

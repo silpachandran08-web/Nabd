@@ -8,7 +8,7 @@ import type { FilterId, Message, Thread } from "./inboxLogic";
 
 type Page<T> = { items?: T[]; nextCursor?: string | null };
 
-/** GET /v1/inbox/threads (oldest waiting first). Refreshes on the SSE `messages` topic and by polling while there is no stream. */
+/** GET /v1/inbox/threads (oldest waiting first). Refreshes on the SSE `inbox` topic and by polling while there is no stream. */
 export function useThreads(filter: FilterId) {
   const [threads, setThreads] = useState<Thread[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -25,7 +25,7 @@ export function useThreads(filter: FilterId) {
     }
   }, [filter]);
   useEffect(() => { setThreads(null); void Promise.resolve().then(load); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect
-  useLiveRefresh(["messages"], load);
+  useLiveRefresh(["inbox"], load);
   usePolling(load, 15_000);
   return { threads, failed, reload: load };
 }
@@ -55,7 +55,7 @@ export function useMessages(threadId: string | null, onRead: () => void) {
     }
   }, [threadId, onRead]);
   useEffect(() => { setMessages(null); setFailed(false); void Promise.resolve().then(load); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect
-  useLiveRefresh(["messages"], load);
+  useLiveRefresh(["inbox"], load);
   usePolling(load, 15_000);
   return { messages, failed, reload: load };
 }

@@ -414,3 +414,14 @@
 .cardPad24 { padding: 24px; }
 .anchorBtn { display: inline-flex; align-items: center; text-decoration: none; }
 .mtS { margin-block-start: 8px; }
+
+/* CLN-009: sticky sign dock for one-thumb signing on a phone; hidden on wider screens where the header button is used. */
+.signDock { display: none; }
+@media (max-width: 430px) {
+  .hidePhone { display: none; }
+  .signDock { position: sticky; inset-block-end: var(--nb-mnav-h, 0px); z-index: var(--z-sticky); display: flex; flex-direction: column; gap: var(--nb-space-4); padding: var(--nb-space-8) 0; background: var(--nb-surface-overlay); }
+  .signDock button { min-height: 48px; inline-size: 100%; }
+}
+.phoneTabs { display: flex; gap: var(--nb-space-8); position: sticky; inset-block-start: 0; z-index: var(--z-sticky); padding: var(--nb-space-8) 0; background: var(--nb-surface-overlay); }
+.phoneTab { flex: 1; min-height: 44px; border: 1px solid var(--nb-border-default); border-radius: var(--nb-radius-md); background: var(--nb-surface-3); color: var(--nb-text-primary); font: inherit; cursor: pointer; }
+.phoneTab[aria-selected="true"] { background: var(--nb-accent-500); color: var(--nb-on-accent); border-color: var(--nb-accent-500); }

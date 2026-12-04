@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { api, errorText } from "../../../lib/api";
+import { getPermissions } from "../../../lib/session";
 import AccessGate from "../../../components/ui/AccessGate";
 import styles from "./worklist.module.css";
 
@@ -40,7 +44,12 @@ function LabWorklistInner() {
   const [worklist, setWorklist] = useState<Worklist | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const t = useTranslations("shell.lab.collection");
+  const canCollect = getPermissions().includes("lab:collect");
   const [filters, setFilters] = useState({ status: "", priority: "", source: "" });
+  // the clock the overdue and amber flags compare against; ticks each minute so they turn without a reload
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(id); }, []);
 
   const fetchWorklist = async () => {
     try {
@@ -50,15 +59,11 @@ function LabWorklistInner() {
       if (filters.priority) params.append("priority", filters.priority);
       if (filters.source) params.append("source", filters.source);
 
-      const response = await fetch(`/v1/lab/worklist?${params}`, {
-        credentials: "include",
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
+      const data = await api.get<Worklist>(`/lab/worklist?${params}`);
       setWorklist(data);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load worklist");
+      setError(errorText(err, "Failed to load worklist"));
       setWorklist(null);
     } finally {
       setLoading(false);
@@ -75,12 +80,11 @@ function LabWorklistInner() {
   if (error) return <div className={styles.page}><p className={styles.error}>Error: {error}</p></div>;
   if (!worklist) return <div className={styles.page}><p>No data</p></div>;
 
-  const isOverdue = (dueAt: string) => new Date(dueAt) < new Date();
-  const isAmber = (dueAt: string) => {
-    const due = new Date(dueAt);
-    const now = new Date();
-    const percent = (due.getTime() - now.getTime()) / (due.getTime() - new Date().getTime());
-    return percent < 0.2 && percent > 0;
+  const isOverdue = (dueAt: string) => new Date(dueAt).getTime() < now;
+  // amber: 80% or more of the time from ordering to the deadline has passed and it is not yet due
+  const isAmber = (o: WorklistOrder) => {
+    const start = new Date(o.orderedAt).getTime(), due = new Date(o.dueAt).getTime();
+    return due > start && now < due && (now - start) / (due - start) >= 0.8;
   };
 
   return (
@@ -159,10 +163,13 @@ function LabWorklistInner() {
               </div>
             </div>
             <div className={styles.status}>{order.status}</div>
+            {canCollect && order.status === "ordered" && (
+              <Link href={`/lab/collect?orderId=${order.id}`} className={styles.collectLink}>{t("collectLink")}</Link>
+            )}
             <div
               className={styles.dueBadge}
               data-overdue={isOverdue(order.dueAt)}
-              data-amber={isAmber(order.dueAt)}
+              data-amber={isAmber(order)}
             >
               Due: {new Date(order.dueAt).toLocaleTimeString()}
             </div>

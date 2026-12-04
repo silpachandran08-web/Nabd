@@ -54,7 +54,8 @@ class BranchController {
     }
 
     @PostMapping("/v1/auth/branches/select")
-    TokenPairResponse select(@AuthenticationPrincipal Jwt caller, @Valid @RequestBody BranchSelectRequest req, HttpServletRequest http) {
+    // no @Valid: the credential is checked first, so an anonymous call is 401 whatever the body (the service then requires tenantId)
+    TokenPairResponse select(@AuthenticationPrincipal Jwt caller, @RequestBody BranchSelectRequest req, HttpServletRequest http) {
         return service.select(caller, req, RequestMeta.clientIp(http), RequestMeta.deviceLabel(http), RequestMeta.userAgent(http));
     }
 

@@ -175,6 +175,7 @@ export default function DrugCombobox({
               <span className={s.optionMeta}>
                 {it.source === "master" ? <span>{t("drugList")}</span> : it.source === "pharmacy" ? <span>{t("pharmacyList")}</span> : <span>{t("prescribedBefore")}</span>}
                 {it.source === "master" && it.inStock === true && <StatusPill tone="ok" label={t("inStock")} />}
+                {it.source === "master" && it.inStock === false && <StatusPill tone="warn" label={t("outOfStock")} />}
                 {it.source === "pharmacy" && it.inStock === true && <StatusPill tone="ok" label={t("inStock")} />}
                 {it.source === "pharmacy" && it.inStock === false && <StatusPill tone="warn" label={t("outOfStock")} />}
                 {it.prescriptionOnly === true && <span>{t("rxOnly")}</span>}

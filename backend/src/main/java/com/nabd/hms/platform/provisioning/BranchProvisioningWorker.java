@@ -36,6 +36,18 @@ class BranchProvisioningWorker {
         executor.shutdownNow();
     }
 
+    /** Runs the work on the worker thread and waits: that thread has no request transaction or signed-in tenant bound (the owner's cancel). */
+    void runAndWait(Runnable work) {
+        try {
+            executor.submit(work).get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        } catch (java.util.concurrent.ExecutionException e) {
+            throw e.getCause() instanceof RuntimeException r ? r : new IllegalStateException(e.getCause());
+        }
+    }
+
     void kick(UUID jobId) {
         executor.submit(() -> runToEnd(jobId));
     }
