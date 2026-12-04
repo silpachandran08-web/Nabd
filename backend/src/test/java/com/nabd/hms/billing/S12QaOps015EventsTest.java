@@ -210,7 +210,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
             assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CREATED);
             entry[0] = id(r);
         });
-        assertThat(types(evs)).containsExactly("visit.queue_entry.created.v1"); // walk-in: nothing else
+        assertThat(types(evs)).containsExactly("visit.queue_entry.created.v1", "visit.checked_in.v1"); // walk-in: created + checked_in (ACC-002), nothing else
         Map<String, Object> d = data(evs.get(0));
         assertThat(d.keySet()).containsExactlyInAnyOrder("tenantId", "entryId", "doctorId", "queueDate", "status", "version");
         assertThat(d).containsEntry("entryId", entry[0]).containsEntry("doctorId", e.owner().id().toString()).containsEntry("status", "checked_in")
@@ -230,7 +230,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         UUID appt = appointmentNow(t, p, e.owner().id());
         List<Map<String, Object>> evs = eventsOf(t, () -> call(e, HttpMethod.POST, "/v1/queue/check-in", Map.of(
                 "patientId", p, "doctorId", e.owner().id().toString(), "appointmentId", appt.toString())));
-        assertThat(types(evs)).containsExactlyInAnyOrder("visit.queue_entry.created.v1", "scheduling.appointment.arrived.v1");
+        assertThat(types(evs)).containsExactlyInAnyOrder("visit.queue_entry.created.v1", "visit.checked_in.v1", "scheduling.appointment.arrived.v1");
         Map<String, Object> arrived = evs.stream().filter(x -> x.get("type").equals("scheduling.appointment.arrived.v1")).findFirst().orElseThrow();
         assertThat(data(arrived)).containsEntry("appointmentId", appt.toString()).containsEntry("status", "arrived");
     }
@@ -272,7 +272,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         String[] entry = new String[1];
         evs = eventsOf(t, () -> entry[0] = id(call(e, HttpMethod.POST, "/v1/queue/check-in", Map.of("patientId", p, "doctorId", doctor.toString(),
                 "appointmentId", today.toString()))));
-        assertThat(types(evs)).containsExactlyInAnyOrder("visit.queue_entry.created.v1", "scheduling.appointment.arrived.v1");
+        assertThat(types(evs)).containsExactlyInAnyOrder("visit.queue_entry.created.v1", "visit.checked_in.v1", "scheduling.appointment.arrived.v1");
         seen.addAll(types(evs));
 
         for (String[] step : new String[][]{{"checked_in", "waiting"}, {"waiting", "vitals_pending"}, {"vitals_pending", "vitals_done"},
@@ -384,6 +384,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("platform.entitlements.changed.v1"); // PLT-059: operator-plane producer, Plt059EntitlementsApiTest
         expected.remove("organization.privacy_notice.published.v1"); // IDC-003: Idc003PrivacyNoticeApiTest
         expected.remove("billing.refund.approved.v1"); // FIN-013: Fin013RefundApiTest
+        expected.remove("billing.credit_note.issued.v1"); // FIN-013: produced by refund approval, Fin013RefundApiTest
         expected.remove("billing.gateway_refund.processed.v1"); // FIN-021: produced by the gateway webhook, Fin021GatewayRefundApiTest
         expected.remove("comms.sender.throttled.v1"); // COM-021: produced by services/comms-gateway
         expected.remove("comms.sender.activated.v1"); // COM-017: produced by services/comms-gateway

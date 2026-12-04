@@ -113,7 +113,7 @@ class Fin013RefundApiTest extends S10QaBillingSupport {
         assertThat(ev.get("d").toString()).contains("118000").contains("cash").doesNotContain("note");
         Map<String, Object> cnEv = inTenantTx(f.env().tenant().id(), () -> jdbc.queryForMap(
                 "SELECT envelope->'data' AS d FROM outbox_cloudevents WHERE envelope->>'type' = 'billing.credit_note.issued.v1' AND envelope->'data'->>'invoiceId' = ?", id(inv)));
-        assertThat(cnEv.get("d").toString()).contains("118000").contains("creditNoteId").contains("INR");
+        assertThat(cnEv.get("d").toString()).contains("118000").contains("creditId").contains("INR");
         // a fully refunded invoice takes no more refunds or payments
         assertThat(request(f.maker(), inv, wholeLine(inv, 0, 1)).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(pay(f.env().token(), id(inv), "cash", 1).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
