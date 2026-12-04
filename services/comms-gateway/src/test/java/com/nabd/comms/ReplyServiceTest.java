@@ -43,6 +43,7 @@ class ReplyServiceTest {
     static InboxService inbox;
     static ReplyService replies;
     static FieldCrypto crypto;
+    static StringRedisTemplate valkey;
 
     @BeforeAll
     static void start() throws Exception {
@@ -58,9 +59,10 @@ class ReplyServiceTest {
         new java.security.SecureRandom().nextBytes(key);
         crypto = new FieldCrypto(key);
         var props = new CommsConsumerProperties("rep", new CommsConsumerProperties.Consumer(true, 50, 5, 60000));
-        var events = new StreamEventPublisher(new StringRedisTemplate(cf), props, JsonMapper.builder().build(), CLOCK);
+        valkey = new StringRedisTemplate(cf);
+        var events = new StreamEventPublisher(valkey, props, JsonMapper.builder().build(), CLOCK);
         inbox = new InboxService(app, tx, crypto, events, new StaticListableBeanFactory().getBeanProvider(PatientDirectory.class), CLOCK);
-        replies = new ReplyService(app, tx, crypto, CLOCK);
+        replies = new ReplyService(app, tx, crypto, CLOCK, events);
     }
 
     static String phone() {
@@ -139,6 +141,23 @@ class ReplyServiceTest {
         var b = replies.reply(tenant, th, STAFF, "one", false, key);
         assertThat(b.messageId()).isEqualTo(a.messageId());
         assertThat(su.queryForObject("SELECT count(*) FROM outbound_messages WHERE thread_id = ?", Integer.class, th)).isEqualTo(1);
+    }
+
+    /** COM-032: handover and the clinical tag publish PHI-free events (ids and the new value) for SSE, the Edge and the nurse inbox. */
+    @Test
+    void modeAndClinicalChangesPublishEventsWithoutText() {
+        UUID tenant = UUID.randomUUID();
+        UUID th = thread(tenant, "rash after peel", Duration.ofMinutes(1));
+        replies.setMode(tenant, th, STAFF, "bot"); // a new thread is already human, so hand back to the bot to change it
+        replies.tagClinical(tenant, th, STAFF, true);
+        var seen = new java.util.ArrayList<String>();
+        for (var rec : valkey.opsForStream().range("ev:rep:comms", org.springframework.data.domain.Range.unbounded())) {
+            String ce = String.valueOf(rec.getValue().get("ce"));
+            if (ce.contains(th.toString())) seen.add(ce);
+        }
+        assertThat(seen).anyMatch(c -> c.contains("comms.thread.mode_changed.v1") && c.contains("\"mode\":\"bot\""));
+        assertThat(seen).anyMatch(c -> c.contains("comms.thread.tagged_clinical.v1") && c.contains("\"clinical\":true"));
+        assertThat(seen).noneMatch(c -> c.contains("rash after peel"));
     }
 
     @Test

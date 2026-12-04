@@ -379,6 +379,8 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.NOTIFICATION_CANCELLED.type());
         expected.remove("comms.inbound.received.v1");
         expected.remove("comms.message.status_changed.v1");
+        expected.remove("comms.thread.mode_changed.v1"); // COM-030: produced by services/comms-gateway ReplyService
+        expected.remove("comms.thread.tagged_clinical.v1");
         expected.remove("organization.import.completed.v1"); // ADM-012: produced by the import worker, Adm012ImportApiTest
         expected.remove("clinical.drug_master.version_activated.v1"); // CLN-019: DrugMasterApiTest
         expected.remove("platform.entitlements.changed.v1"); // PLT-059: operator-plane producer, Plt059EntitlementsApiTest
@@ -494,6 +496,8 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
             }
         }
         referenced.add(DomainEventType.SENDER_THROTTLED.name()); // COM-021: produced by services/comms-gateway, not by backend main code
+        referenced.add(DomainEventType.THREAD_MODE_CHANGED.name()); // COM-030: produced by services/comms-gateway
+        referenced.add(DomainEventType.THREAD_TAGGED_CLINICAL.name());
         referenced.add(DomainEventType.SENDER_ACTIVATED.name()); // COM-017: produced by services/comms-gateway, not by backend main code
         Set<String> missing = Arrays.stream(DomainEventType.values()).map(Enum::name).filter(n -> !referenced.contains(n))
                 .collect(Collectors.toCollection(TreeSet::new));

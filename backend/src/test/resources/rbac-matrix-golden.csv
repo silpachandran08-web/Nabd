@@ -86,8 +86,14 @@ lab_technician,specialty_dental,N,-,-,-,-,-,-,extension
 lab_technician,departments,Y,-,-,-,-,-,-,extension
 lab_technician,lab,Y,-,Y,-,-,-,-,extension
 owner,insurance,Y,Y,Y,Y,Y,Y,Y,extension
+owner,inbox,Y,Y,Y,Y,Y,Y,Y,extension
 doctor,insurance,N,-,-,-,-,-,-,extension
+doctor,inbox,N,-,-,-,-,-,-,extension
 nurse,insurance,N,-,-,-,-,-,-,extension
+nurse,inbox,N,-,-,-,-,-,-,extension
 receptionist,insurance,Y,-,Y,-,-,-,-,extension
+receptionist,inbox,Y,-,Y,-,-,-,-,extension
 frontdesk_vitals,insurance,Y,-,Y,-,-,-,-,extension
+frontdesk_vitals,inbox,Y,-,Y,-,-,-,-,extension
 lab_technician,insurance,N,-,-,-,-,-,-,extension
+lab_technician,inbox,N,-,-,-,-,-,-,extension

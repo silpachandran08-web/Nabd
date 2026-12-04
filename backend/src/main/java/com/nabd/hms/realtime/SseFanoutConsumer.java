@@ -23,7 +23,7 @@ class SseFanoutConsumer implements EventConsumer {
     }
 
     private static final java.util.Map<String, Route> BASE_ROUTES = java.util.Map.of(
-            "comms.message.status_changed.v1", new Route(List.of(RealtimeTopic.MESSAGES), "messageId"), // COM-006
+            "comms.message.status_changed.v1", new Route(List.of(RealtimeTopic.MESSAGES, RealtimeTopic.INBOX), "messageId"), // COM-006; COM-031: ticks in the inbox
             "visit.queue_entry.created.v1", new Route(List.of(RealtimeTopic.QUEUE, RealtimeTopic.NURSING), "entryId"),
             "visit.queue_entry.changed.v1", new Route(List.of(RealtimeTopic.QUEUE, RealtimeTopic.NURSING), "entryId"),
             "visit.eta.updated.v1", new Route(List.of(RealtimeTopic.QUEUE), "entryId"),
@@ -40,6 +40,8 @@ class SseFanoutConsumer implements EventConsumer {
         java.util.Map<String, Route> all = new java.util.HashMap<>(BASE_ROUTES);
         all.put("scheduling.appointment.no_show.v1", new Route(List.of(RealtimeTopic.REQUESTS), "appointmentId"));
         all.put("scheduling.appointment.confirmed.v1", new Route(List.of(RealtimeTopic.REQUESTS, RealtimeTopic.QUEUE), "appointmentId")); // COM-043: confirmed-by-patient chip
+        Route inbox = new Route(List.of(RealtimeTopic.INBOX), "threadId"); // COM-030/032: ids only; the open inbox then re-reads
+        for (String t : List.of("comms.inbound.received.v1", "comms.thread.mode_changed.v1", "comms.thread.tagged_clinical.v1")) all.put(t, inbox);
         all.put("billing.payment.recorded.v1", BILLING_ROUTE);
         all.put("billing.invoice.paid.v1", BILLING_ROUTE);
         Route approvals = new Route(List.of(RealtimeTopic.BILLING), "approvalId"); // FIN-018: the desk banner and the owner inbox

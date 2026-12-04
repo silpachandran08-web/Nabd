@@ -66,7 +66,7 @@ const RECEPTION: NavItem[] = [
   { id: "patients", href: "/patients", label: "Patients", short: "Patients", icon: "users", perms: ["patients:view"], owner: ACC },
   { id: "checkin", href: "/checkin", label: "Self check-in", short: "Check-in", icon: "qr", perms: ["queue:view"], owner: ACC, planned: { module: ["queue_eta"] } },
   { id: "display", href: "/display", label: "Display", short: "Display", icon: "list", perms: ["queue:view"], owner: ACC, planned: { module: ["queue_eta"] } },
-  { id: "messages", href: "/messages", label: "WhatsApp inbox", short: "Inbox", icon: "inbox", perms: ["patients:view"], owner: ACC, planned: { module: ["whatsapp_booking"] } },
+  { id: "messages", href: "/messages", label: "WhatsApp inbox", short: "Inbox", icon: "inbox", perms: ["inbox:view"], owner: ACC, planned: { module: ["whatsapp_booking"] } },
   { id: "billing", href: "/billing", label: "Checkout & Billing", short: "Billing", icon: "receipt", perms: ["billing:view"], owner: MON, badge: "checkout", active: (p) => p.startsWith("/billing") || p.startsWith("/checkout") },
   { id: "pharmacy", href: "/pharmacy", label: "Pharmacy", short: "Pharmacy", icon: "syringe", perms: ["pharmacy:view"], owner: MON, keywords: ["stock", "stock & expiry", "expiry", "inventory"] },
   { id: "packages", href: "/packages", label: "Treatment Packages", short: "Packages", icon: "package", perms: ["packages:view"], owner: MON },

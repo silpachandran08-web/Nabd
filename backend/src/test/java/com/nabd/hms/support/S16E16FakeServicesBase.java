@@ -51,11 +51,24 @@ public abstract class S16E16FakeServicesBase extends ApiTestBase {
         return new Reply(200, "{\"entity\":\"collection\",\"count\":0,\"items\":[]}");
     });
 
+    /** COM-030: what the fake inbox saw, "METHOD uri staff=<X-Staff-Id> body". */
+    public static final List<String> INBOX_SEEN = new CopyOnWriteArrayList<>();
+    /** COM-030: the patient the fake thread belongs to. */
+    public static final UUID INBOX_PATIENT = UUID.randomUUID();
+
     private static final HttpServer COMMS = server(ex -> {
         String commsBody = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         COMMS_SEEN.add(ex.getRequestMethod() + " " + ex.getRequestURI() + " tenant=" + ex.getRequestHeaders().getFirst("X-Tenant-Id"));
         if (!COMMS_TOKEN.equals(ex.getRequestHeaders().getFirst("X-Internal-Token"))) return new Reply(401, "{}");
         String path = ex.getRequestURI().getPath();
+        if (path.contains("/internal/v1/inbox/")) {
+            INBOX_SEEN.add(ex.getRequestMethod() + " " + ex.getRequestURI() + " staff=" + ex.getRequestHeaders().getFirst("X-Staff-Id") + " " + commsBody);
+            if (path.endsWith("/replies") && commsBody.contains("CLOSED")) return new Reply(409, "{\"code\":\"SESSION_WINDOW_CLOSED\"}");
+            if (path.endsWith("/threads")) return new Reply(200, "{\"items\":[{\"id\":\"" + UUID.randomUUID() + "\",\"patientRef\":\"" + INBOX_PATIENT + "\",\"displayName\":\"A\",\"unread\":1,\"optedOut\":true,\"mode\":\"bot\",\"surprise\":1}],\"nextCursor\":null}");
+            if (path.endsWith("/messages")) return new Reply(200, "{\"items\":[],\"nextCursor\":null,\"patientRef\":\"" + INBOX_PATIENT + "\"}");
+            if (ex.getRequestMethod().equals("GET")) return new Reply(200, "[]");
+            return new Reply(path.endsWith("/read") || path.endsWith("/patient") ? 204 : 200, path.endsWith("/read") || path.endsWith("/patient") ? "" : "{\"id\":\"" + UUID.randomUUID() + "\"}");
+        }
         if (path.endsWith("/internal/v1/senders/onboarding")) {
             if ("POST".equals(ex.getRequestMethod())) {
                 ONBOARDING_BODIES.add(commsBody);
