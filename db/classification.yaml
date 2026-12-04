@@ -671,6 +671,23 @@ schemas:
       issued_at: operational
       created_at: operational
       updated_at: operational
+    referrals:  # CLN-013: reason is the doctor's typed referral reason
+      sensitivity: phi
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      from_queue_entry_id: operational
+      document_id: operational
+      to_department_id: operational
+      to_doctor_id: operational
+      when_kind: operational
+      urgency: operational
+      reason: phi
+      new_queue_entry_id: operational
+      booking_request_id: operational
+      status: operational
+      created_by: operational
+      created_at: operational
     clinical_notes:
       sensitivity: phi
       id: operational
