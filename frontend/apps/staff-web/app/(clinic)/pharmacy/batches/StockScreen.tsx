@@ -100,7 +100,7 @@ function BatchDrawer({ item, today, onClose }: { item: StockItem; today: string;
         <table className={s.table}>
           <thead><tr>
             <th scope="col">Batch</th><th scope="col">Expiry</th><th scope="col" className={s.num}>MRP</th><th scope="col" className={s.num}>Cost</th><th scope="col" className={s.num}>Qty</th><th scope="col">Location</th>
-            {can("pharmacy:edit") && <th scope="col"><span className="sr-only">Correct</span></th>}
+            {can("pharmacy:edit") && <th scope="col"><span className="srOnly">Correct</span></th>}
           </tr></thead>
           <tbody>
             {batches.map((b) => (

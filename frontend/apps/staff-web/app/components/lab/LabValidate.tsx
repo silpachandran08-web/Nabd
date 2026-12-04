@@ -89,9 +89,9 @@ export default function LabValidate() {
               <div className={styles.tableWrap}>
                 <table className={styles.table}>
                   <thead><tr>
-                    {view === "pending" && <th scope="col"><span className="sr-only">Select</span></th>}
+                    {view === "pending" && <th scope="col"><span className="srOnly">Select</span></th>}
                     <th scope="col">Test</th><th scope="col">Result</th><th scope="col">Flag</th><th scope="col">{view === "pending" ? "QC" : "Status"}</th>
-                    {view === "released" && <th scope="col"><span className="sr-only">Actions</span></th>}
+                    {view === "released" && <th scope="col"><span className="srOnly">Actions</span></th>}
                   </tr></thead>
                   <tbody>
                     {s.results.map((r) => {
