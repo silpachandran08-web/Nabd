@@ -108,7 +108,7 @@ class Cln010VisitCompleteApiTest extends ApiTestBase {
         assertThat(count(c, "SELECT count(*) FROM queue_entries WHERE id = ?::uuid AND status = 'completed'", qe)).isEqualTo(1);
         assertThat(count(c, "SELECT count(*) FROM recall_orders WHERE source_encounter_id = ?::uuid AND interval_days = 14", qe)).isEqualTo(1);
         assertThat(count(c, "SELECT count(*) FROM secure_links")).isEqualTo(2);
-        assertThat(count(c, "SELECT count(*) FROM audit_events WHERE action = 'visit.completed_from_phone'")).isEqualTo(1);
+        assertThat(count(c, "SELECT count(*) FROM audit_log WHERE action = 'visit.completed_from_phone'")).isEqualTo(1);
     }
 
     @Test
@@ -120,6 +120,8 @@ class Cln010VisitCompleteApiTest extends ApiTestBase {
                 VALUES (?, 'payment_link', ?, 'en', 'UTILITY', 'Clinic', 'Pay {{2}} to {{1}}: {{3}}', 3, 'approved')
                 """, c.tenant().id(), "m_" + UUID.randomUUID().toString().replace("-", "")));
         String qe = visit(c, "checkout_pending");
+        inTenantTx(c.tenant().id(), () -> jdbc.update("INSERT INTO consents (tenant_id, patient_id, consent_type) "
+                + "SELECT tenant_id, patient_id, 'messaging' FROM queue_entries WHERE id = ?::uuid", qe)); // the pay link is a WhatsApp message
 
         ResponseEntity<Map> r = complete(c.token(), qe, body("upi_link", false, true, null), UUID.randomUUID().toString());
         assertThat(r.getStatusCode()).as("%s", r.getBody()).isEqualTo(HttpStatus.OK);
