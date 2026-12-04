@@ -31,6 +31,7 @@ class Com006ReminderTickApiTest extends ApiTestBase {
     @Test
     void theBookingShowsItsLatestReminderStatusAndNoneWhenNoReminderWasRequested() {
         SeededTenant tenant = seedTenant();
+        new JdbcTemplate(superuserDataSource()).update("UPDATE tenants SET timezone = 'Asia/Kolkata' WHERE id = ?", tenant.id());
         SeededStaff doctor = seedStaff(tenant, seedFullAccessRole(tenant.id()), "c6@a.com", "+919611223344", false);
         String token = loginAndGetAccessToken(doctor);
         LocalDate day = LocalDate.now(ZoneId.of("Asia/Kolkata")).plusDays(1);
