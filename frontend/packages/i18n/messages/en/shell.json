@@ -130,6 +130,10 @@
       "label": "WhatsApp Senders",
       "short": "Senders"
     },
+    "alertTiers": {
+      "label": "Alert tiers",
+      "short": "Alerts"
+    },
     "pricing": {
       "label": "Pricing & Packaging",
       "short": "Pricing"
@@ -459,6 +463,11 @@
     "switchClinic": "Switch clinic",
     "signsOut": "Signs you out here; sign in again to pick a clinic."
   },
+  "readOnly": {
+    "open": "This part of your plan is read-only. Your records are kept and you can still view them. You can export your data until {date}.",
+    "closed": "This part of your plan is read-only. Your records are kept and you can still view them.",
+    "export": "Export your data"
+  },
   "gate": {
     "loading": "Loading {screen}",
     "noAccess": "You do not have access to {screen}.",
@@ -569,7 +578,21 @@
       "followUpsEmpty": "No follow-up visits booked from today.",
       "seeAll": "See all follow-ups",
       "chipNew": "New visit",
-      "chipFollowUp": "Follow-up"
+      "chipFollowUp": "Follow-up",
+      "pendingPlans": "Pending treatment plans",
+      "pendingPlansHint": "Active staged plans with stages still to do, clinic-wide.",
+      "pendingPlansEmpty": "No active treatment plans.",
+      "planProgress": "{done} of {total} done",
+      "moreCount": "+{n} more",
+      "labDueBack": "Lab work due back",
+      "labDueBackHint": "Lab work not yet received, overdue first.",
+      "labDueBackEmpty": "No lab work outstanding.",
+      "planKind": {
+        "implant": "Implant",
+        "crown": "Crown",
+        "ortho": "Braces",
+        "general": "General"
+      }
     }
   },
   "dermPhotos": {
@@ -1268,6 +1291,44 @@
       "pending": "Samples to collect: {count}",
       "toCollection": "Collect samples",
       "next": "Next walk-in"
+    },
+    "collection": {
+      "title": "Collect samples",
+      "loading": "Loading the order",
+      "loadFailed": "Could not load this order for collection.",
+      "retry": "Try again",
+      "alreadyDone": "Nothing to collect",
+      "step1": "1. Patient identity",
+      "step2": "2. Fasting check",
+      "step3": "3. Tubes in order of draw",
+      "identityHint": "Ask the patient to say their name and confirm a second identifier. Check both against the order.",
+      "identityConfirmed": "I confirmed two identifiers with the patient",
+      "next": "Next",
+      "back": "Back",
+      "method": {
+        "name_dob": "Name and date of birth",
+        "name_phone": "Name and phone number",
+        "name_mrn": "Name and MRN"
+      },
+      "fastingRequired": "This order needs {hours} hours of fasting.",
+      "fastingNone": "This order has no fasting requirement.",
+      "fastingHours": "Hours the patient has fasted",
+      "hoursError": {
+        "missing": "Enter the hours fasted, 0 if none.",
+        "range": "Enter a whole number from 0 to 24."
+      },
+      "nonFastingWarning": "Fasted for less than the {hours} hours required. The sample will be marked non-fasting on the report.",
+      "noContainers": "This order has no tests to collect.",
+      "noDrawOrder": "(no draw order set)",
+      "drawOrderReview": "The order of draw is set by the lab and awaits its review.",
+      "collect": "Collect",
+      "collecting": "Collecting",
+      "failed": "Could not record the collection. Try again.",
+      "doneTitle": "Samples collected",
+      "printLabel": "Print label",
+      "labelFailed": "Could not open the label. Try again.",
+      "orderRequired": "Open this screen from an order on the worklist.",
+      "collectLink": "Collect"
     }
   },
   "branch": {
@@ -1276,5 +1337,80 @@
     "allReports": "All branches (reports)",
     "switching": "Switching…",
     "failed": "Couldn't switch branch. You are still signed in here."
+  },
+  "brandDirectory": {
+    "title": "Other branches",
+    "search": "Check other branches for this number",
+    "searchHint": "Looks for this mobile number at your other branches. Every check is logged at both branches.",
+    "loading": "Checking your other branches",
+    "none": "This number is not registered at another branch.",
+    "noneHint": "Register the patient here as usual.",
+    "failed": "The other branches could not be checked.",
+    "tooMany": "Too many checks in a minute. Wait a minute and try again.",
+    "registeredAt": "Registered at {branch}",
+    "bornIn": "born {year}",
+    "sex_female": "Female",
+    "sex_male": "Male",
+    "sex_other": "Other",
+    "checkInPerson": "This number is registered at another branch, but the date of birth does not match. Check the patient's identity in person and register them here if needed.",
+    "dob": "Date of birth (ask the patient)",
+    "link": "Link",
+    "linking": "Linking…",
+    "linked": "Linked. The patient is now registered at this branch too.",
+    "problem": {
+      "dobMismatch": "The date of birth does not match the record at the other branch. Check the patient's identity in person.",
+      "optedOut": "This patient chose not to be found from other branches. Register them here.",
+      "alreadyLinked": "This patient is already linked to that branch.",
+      "disabled": "Finding patients of other branches is switched off.",
+      "tooMany": "Too many attempts in a minute. Wait a minute and try again.",
+      "gone": "That record can no longer be linked. Check the number again.",
+      "failed": "The patient could not be linked. Nothing was copied."
+    },
+    "links": {
+      "label": "Other branches",
+      "badge": "Linked: {branch}",
+      "none": "Not linked to another branch.",
+      "loadFailed": "Links to other branches could not be loaded.",
+      "unlink": "Remove link",
+      "unlinkLabel": "Remove the link to {branch}",
+      "unlinkConfirm": "Remove the link to {branch}? Both records stay as they are; they are just no longer connected.",
+      "unlinkYes": "Remove link",
+      "unlinkNo": "Keep",
+      "unlinkFailed": "The link could not be removed.",
+      "optOut": "Do not show this patient to other branches",
+      "optOutHint": "The patient's own choice. Other branches will not find this record by phone.",
+      "optOutFailed": "The choice could not be saved."
+    },
+    "registerOptOut": "The patient does not want to be found from our other branches",
+    "sharing": {
+      "title": "Finding patients across your branches",
+      "intro": "When this is on, a receptionist at one branch can look up a mobile number and see whether the person is registered at another branch of this brand: name, sex and year of birth only. Linking copies the name, mobile, date of birth and sex. Clinical records are never shared this way. Every lookup is logged at both branches, and a patient can opt out.",
+      "loading": "Loading the sharing setting",
+      "loadFailed": "The sharing setting could not be loaded.",
+      "stateOn": "On: name, sex and year of birth can be found from your other branches.",
+      "stateOff": "Off: branches cannot find each other's patients.",
+      "branches": "{count, plural, =0 {You have no other branch in this region yet.} one {Applies to # other branch.} other {Applies to # other branches.}}",
+      "ownerOnly": "Only the brand's owner can change this.",
+      "notice": "I confirm that our published privacy notice tells patients that their name, sex and year of birth can be found from our other branches, and that they can opt out.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "saving": "Saving…",
+      "saveFailed": "The setting could not be saved."
+    },
+    "log": {
+      "title": "Lookups between branches",
+      "intro": "Checks of a patient's details between your branches in the last 30 days.",
+      "loading": "Loading lookups between branches",
+      "loadFailed": "The lookups between branches could not be loaded.",
+      "empty": "No lookups between branches",
+      "emptyHint": "When a branch checks a number at another branch, it shows here at both branches.",
+      "outgoing": "{staff} checked a number at {branch}",
+      "outgoingLink": "{staff} linked {patient} with {branch}",
+      "incoming": "{branch} looked up {patient}",
+      "incomingLink": "{branch} linked and copied the details of {patient}",
+      "unknownStaff": "Staff member",
+      "unknownPatient": "a patient",
+      "unknownBranch": "another branch"
+    }
   }
 }

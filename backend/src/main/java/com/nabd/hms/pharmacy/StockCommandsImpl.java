@@ -1,6 +1,7 @@
 package com.nabd.hms.pharmacy;
 
 import com.nabd.hms.common.ApiException;
+import com.nabd.hms.shared.UuidV7;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.DomainEventType;
@@ -78,14 +79,14 @@ class StockCommandsImpl implements StockCommands {
     }
 
     @Override
-    public StockResult issue(UUID itemId, int qty, UUID invoiceId, String reason) {
+    public StockResult issue(UUID itemId, int qty, UUID invoiceId, String reason, Integer courseDays) {
         if (qty == 0) { // a zero-quantity line moves nothing
             int have = lock(itemId);
             return result(itemId, have, have);
         }
         requirePositive(qty);
         int have = lock(itemId);
-        List<Leg> legs = planOrRefuse(itemId, qty, null, have).stream().map(p -> new Leg(p.batchId(), -p.qty())).toList();
+        List<Leg> legs = planOrRefuse(itemId, qty, courseDays, have).stream().map(p -> new Leg(p.batchId(), -p.qty())).toList();
         return apply(itemId, have, legs, "dispense", reason, null, invoiceId, null, null);
     }
 
@@ -140,8 +141,15 @@ class StockCommandsImpl implements StockCommands {
             }
             UUID t = tenant.current();
             String no = r.batchNo().trim();
-            batchId = batches.find(t, itemId, no, r.expiryDate()).map(Batch::id)
-                    .orElseGet(() -> batches.insert(t, itemId, no, r.expiryDate(), r.mrp(), r.purchaseRate(), r.location(), r.supplierId(), r.grnLineId()));
+            var existing = batches.find(t, itemId, no, r.expiryDate());
+            if (existing.isPresent() && "quarantined".equals(existing.get().status())) {
+                // PHL-027 B5: never merge fresh stock into quarantine (nor release it): the delivery gets its own saleable batch, the quarantined one is untouched
+                String fresh = no.substring(0, Math.min(no.length(), 50)) + "-R" + UuidV7.next().toString().substring(24);
+                batchId = batches.insert(t, itemId, fresh, r.expiryDate(), r.mrp(), r.purchaseRate(), r.location(), r.supplierId(), r.grnLineId());
+            } else {
+                batchId = existing.map(Batch::id)
+                        .orElseGet(() -> batches.insert(t, itemId, no, r.expiryDate(), r.mrp(), r.purchaseRate(), r.location(), r.supplierId(), r.grnLineId()));
+            }
         } else {
             batchId = implicitBatch(itemId); // Hybrid: one implicit batch, no batch fields
         }

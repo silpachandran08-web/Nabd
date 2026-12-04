@@ -50,7 +50,7 @@ class Plt012BreakGlassS9QaTest extends ApiTestBase {
     private String stepUp(String access, String purpose, String sid, String subject, long ttlSeconds) {
         Map<String, Object> c = claims(access);
         Instant now = Instant.now();
-        JwtClaimsSet.Builder b = JwtClaimsSet.builder().issuer("https://api.nabd.health").issuedAt(now.minusSeconds(1000))
+        JwtClaimsSet.Builder b = JwtClaimsSet.builder().issuer("https://api.nabd.health").issuedAt(now.minusSeconds(1000)).id(UUID.randomUUID().toString())
                 .expiresAt(now.plusSeconds(ttlSeconds)).subject(subject != null ? subject : (String) c.get("sub")).claim("purpose", purpose);
         if (sid != null) {
             b.claim("sid", sid);

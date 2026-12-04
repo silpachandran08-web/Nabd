@@ -63,7 +63,7 @@
 .receipt { inline-size: 100%; block-size: 60vh; border: 1px solid var(--nb-border-subtle); border-radius: var(--nb-radius-md); background: var(--nb-surface-2); }
 .video { inline-size: 100%; max-block-size: 50vh; border-radius: var(--nb-radius-md); background: var(--nb-surface-2); }
 
-.srOnly { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srOnly { position: absolute; inset-inline-start: 0; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 1023px) {
   .layout, .done { grid-template-columns: minmax(0, 1fr); }

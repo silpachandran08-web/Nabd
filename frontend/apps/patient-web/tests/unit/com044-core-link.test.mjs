@@ -40,9 +40,11 @@ test("the code opens the link on Core's open call and the package card comes bac
   assert.ok(!seen[0].url.includes("123456"), "the code is never in a URL");
 });
 
-test("a file link is not shown as a card and its signed URL is not kept", async () => {
+test("a file link is not shown as a card; IDC-015 hands its signed URL to a new-tab button (FileLinkView), nothing stored", async () => {
   const r = await api(() => json(200, { fileUrl: "/files-blob/object?s=x", mime: "application/pdf", title: "Report", packageCard: null })).coreLinkOpen(TOKEN, "123456");
-  assert.deepEqual(r, { kind: "unsupported" });
+  assert.deepEqual(r, { kind: "file", url: "/files-blob/object?s=x", mime: "application/pdf" });
+  const view = readFileSync(new URL("../../app/components/FileLinkView.tsx", import.meta.url), "utf8");
+  assert.ok(view.includes('rel="noopener noreferrer"') && !/localStorage|sessionStorage|document\.cookie/.test(view));
 });
 
 test("Core's refusals read as the page's own states", async () => {

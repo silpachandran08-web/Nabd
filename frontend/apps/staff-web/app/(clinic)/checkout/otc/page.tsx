@@ -17,6 +17,7 @@ import PaperRxDialog, { type PaperRxLink } from "../../../components/checkout/Pa
 import { rxErrorMessage, unlinkedRx } from "../../../components/checkout/rxLink";
 import ScheduleAckDialog from "../../../components/checkout/ScheduleAckDialog";
 import { ackRefusedCode } from "../../../components/checkout/scheduleAck";
+import { useQuote, ZERO_TOTALS } from "../../../lib/quote";
 import { api, ApiError, errorText, intentKeys } from "../../../lib/api";
 import { usePriceReasons } from "../../../components/checkout/priceReasons";
 import ApprovalBanner from "../../../components/checkout/ApprovalBanner";
@@ -29,9 +30,6 @@ import type { Charge, Invoice, LineItem, OtcContext, RxLine } from "@nabd/api-cl
 
 // NB-186: a counter sale — no patient record, no queue token (GET /billing/otc-charges, POST /billing/otc-checkout).
 
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
 
 // A counter sale exists only to create an invoice (POST /billing/otc-checkout needs billing:create),
 // so the whole route is gated on that grant, matching the Arrivals entry button (PHA-016). The gate
@@ -159,12 +157,13 @@ function OtcCheckoutInner() {
     setItems((prev) => prev.map((i) => (i.chargeCode === code ? { ...i, quantity: qty } : i)));
   }
 
-  const subtotal = round2(items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0));
-  const tax = round2(items.reduce((sum, i) => sum + round2((i.unitPrice * i.quantity * i.taxRatePercent) / 100), 0));
   const discountNum = canDiscount ? Math.max(0, Number(discount) || 0) : 0;
-  const rawTotal = subtotal - discountNum + tax;
-  const previewTotal = Math.round(rawTotal);
-  const roundOff = round2(previewTotal - rawTotal);
+  // FIN-008 / FEF-037: totals are the server's quote; no tax or rounding maths here
+  const qs = useQuote(items.length > 0 ? { lines: items.map((i) => ({ chargeCode: i.chargeCode, quantity: i.quantity })),
+    ...(discountNum > 0 ? { discounts: [{ kind: "amount", value: discountNum, reasonCode: discountReason }] } : {}) } : null, tv("quoteFailed"));
+  const totals = qs.quote?.totals ?? ZERO_TOTALS;
+  const subtotal = totals.subtotalMinor, tax = totals.taxMinor, roundOff = totals.roundOffMinor, previewTotal = totals.totalMinor;
+  const money = (minor: number) => formatMoney(minor, context?.currency, { minor: true });
   const waitingForRx = unlinkedRx(items, context?.charges ?? []);
 
   async function submitCheckout() {
@@ -409,7 +408,7 @@ function OtcCheckoutInner() {
 
           <div className={styles.card}>
             <div className={styles.totals}>
-              <div className={styles.totalsRow}><span>{tv("subtotal")}</span><span>{formatMoney(subtotal, context.currency)}</span></div>
+              <div className={styles.totalsRow}><span>{tv("subtotal")}</span><span>{money(subtotal)}</span></div>
               {canDiscount && (
                 <div className={styles.totalsRow}>
                   <span>{tv("discount")}</span>
@@ -425,17 +424,20 @@ function OtcCheckoutInner() {
                   </select>
                 </div>
               )}
-              <div className={styles.totalsRow}><span>{tv("taxRow", { tax: taxName })}</span><span>{formatMoney(tax, context.currency)}</span></div>
-              <div className={styles.totalsRow}><span>{tv("roundOff")}</span><span>{roundOff >= 0 ? "+" : "−"}{formatMoney(Math.abs(roundOff), context.currency)}</span></div>
-              <div className={styles.totalsRowMain}><span>{tv("total")}</span><span>{formatMoney(previewTotal, context.currency)}</span></div>
+              <div className={styles.totalsRow}><span>{tv("taxRow", { tax: taxName })}</span><span>{money(tax)}</span></div>
+              <div className={styles.totalsRow}><span>{tv("roundOff")}</span><span>{roundOff >= 0 ? "+" : "−"}{money(Math.abs(roundOff))}</span></div>
+              <div className={styles.totalsRowMain}><span>{tv("total")}</span><span>{money(previewTotal)}</span></div>
             </div>
+            {qs.loading && <p className={styles.muted} role="status">{tv("quoteLoading")}</p>}
+            {qs.error && <div className={styles.errorState} role="alert" data-testid="quote-error">{qs.error}</div>}
+            {qs.quote?.documentType === "bill_of_supply" && <p className={styles.muted} data-testid="bill-of-supply-note">{tv("billOfSupplyNote")}</p>}
             <p className={styles.muted}>{tr("noRecord")}</p>
             {waitingForRx.length > 0 && (
               <div className={styles.errorState} data-testid="rx-wait">{tr("rxWait")}</div>
             )}
             {createError && <div className={styles.errorState} role="alert">{createError}</div>}
             {canCheckout && (
-              <button className={styles.checkoutBtn} onClick={submitCheckout} disabled={creating || items.length === 0 || waitingForRx.length > 0}>
+              <button className={styles.checkoutBtn} onClick={submitCheckout} disabled={creating || items.length === 0 || waitingForRx.length > 0 || qs.loading || !!qs.error}>
                 {creating ? tr("generating") : tv("checkout")}
               </button>
             )}

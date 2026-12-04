@@ -110,10 +110,15 @@ class ProvisioningRepository {
                 (rs, i) -> rs.getString(1), tenantId, ownerId).stream().findFirst();
     }
 
-    /** This owner's add-branch jobs that are not finished, newest first. */
+    /** This owner's add-branch jobs that are not finished, newest first; an undone one (cancelled or fatally failed) stays visible for a day. */
     List<Job> openBranchJobs(String ownerEmail) {
         return jdbc.query("SELECT " + JOB_COLUMNS + "FROM master.provisioning_jobs WHERE source_tenant_id IS NOT NULL AND status <> 'done' " +
-                "AND owner_email = ?::citext ORDER BY created_at DESC", jobMapper(), ownerEmail);
+                "AND (status <> 'rolled_back' OR created_at > now() - interval '1 day') AND owner_email = ?::citext ORDER BY created_at DESC", jobMapper(), ownerEmail);
+    }
+
+    /** PLT-022: takes a stopped add-branch job for the owner's cancel; false when it is not 'failed' any more (a retry or another cancel got it). */
+    boolean claimJobForCancel(UUID jobId) {
+        return jdbc.update("UPDATE master.provisioning_jobs SET status = 'running' WHERE id = ? AND status = 'failed'", jobId) == 1;
     }
 
     /** PHL-032: the edition the job provisions (a new job is a clinic until this says otherwise). */

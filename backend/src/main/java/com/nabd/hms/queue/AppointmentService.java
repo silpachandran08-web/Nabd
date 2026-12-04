@@ -48,6 +48,7 @@ public class AppointmentService {
 
     private final ClinicClock clock;
     private final SlotValidator slotValidator;
+    private final SlotTypeService slotTypes; // ACC-014
     private final EventPublisher events;
     private final com.nabd.hms.shared.notify.NotificationPort notifications;
     private final com.nabd.hms.queue.api.ReasonCodes reasons;
@@ -59,7 +60,7 @@ public class AppointmentService {
 
     AppointmentService(AppointmentRepository repo, ScheduleRepository scheduleRepo, QueueRepository queueRepo,
                         WaitlistService waitlistService, TenantContext tenantContext, ClinicClock clock,
-                        SlotValidator slotValidator, EventPublisher events,
+                        SlotValidator slotValidator, SlotTypeService slotTypes, EventPublisher events,
                         com.nabd.hms.shared.notify.NotificationPort notifications, com.nabd.hms.queue.api.ReasonCodes reasons, AppointmentChangeNotifier changeNotifier,
                         com.nabd.hms.patient.api.ProxyAccess proxy, com.nabd.hms.engagement.api.RecallBookings recalls,
                         com.nabd.hms.shared.booking.PackageSessionPort packageSessions, com.nabd.hms.shared.booking.BookingDepositPort deposits) {
@@ -72,6 +73,7 @@ public class AppointmentService {
         this.events = events;
         this.notifications = notifications;
         this.slotValidator = slotValidator;
+        this.slotTypes = slotTypes;
         this.clock = clock;
         this.repo = repo;
         this.scheduleRepo = scheduleRepo;
@@ -95,10 +97,14 @@ public class AppointmentService {
         }
         int slotMinutes = slotValidator.validate(tenantId, req.doctorId(), req.startTime(), clock.now());
         slotValidator.requireNoLiveOffer(tenantId, req.doctorId(), req.startTime(), null);
+        slotTypes.require(tenantId, callerStaffId, req.doctorId(), req.startTime(), req.slotType(), req.slotTypeOverrideReason());
         enforceSessionCapacity(tenantId, req.doctorId(), req.startTime());
         Instant end = req.startTime().plus(slotMinutes, ChronoUnit.MINUTES);
         try {
             UUID id = repo.insert(tenantId, req.patientId(), req.doctorId(), req.startTime(), end, req.isFollowUpOrDefault(), callerStaffId == null ? "system" : "staff");
+            if (req.slotType() != null) {
+                repo.stampSlotType(tenantId, id, req.slotType());
+            }
             log.info("appointment {} booked by {}: patient {} with doctor {} at {}",
                     id, callerStaffId, req.patientId(), req.doctorId(), req.startTime());
             actedBy(tenantId, id, by);

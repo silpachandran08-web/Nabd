@@ -121,7 +121,7 @@ class CheckoutServerPricingApiTest extends ApiTestBase {
         ResponseEntity<Map> inv = exchange("/v1/billing/checkout/" + first, HttpMethod.POST, authedJsonBody(token, Map.of(
                 "lineItems", List.of(Map.of("chargeCode", "CONS", "chargeName", "x", "category", "Consultation",
                         "quantity", 1, "unitPrice", 1, "taxRatePercent", 0)))), Map.class);
-        assertThat(inv.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(inv.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(((Number) inv.getBody().get("total")).doubleValue()).isEqualTo(400.00);
 
         // same patient + doctor again, within 14 days of a completed visit -> follow-up amount 150, even if client sends 400

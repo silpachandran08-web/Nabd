@@ -32,7 +32,7 @@ import java.util.UUID;
  * due-recall sender (COM-054) only ever messages 'pending' rows.
  */
 @Service
-public class RecallService implements RecallBookings {
+public class RecallService implements RecallBookings, com.nabd.hms.engagement.api.VisitRecalls {
 
     static final String SUBJECT = "recall_order";
     static final int MAX_INTERVAL_DAYS = 730;
@@ -105,6 +105,13 @@ public class RecallService implements RecallBookings {
     public List<VaccineDueResponse> vaccinesDueToday(UUID tenantId, UUID staffId) {
         LocalDate today = clock.clinicDate(tenantId);
         return repo.vaccinesDue(tenantId, staffId, today, clock.dayStart(tenantId, today), clock.dayStart(tenantId, today.plusDays(1)));
+    }
+
+    @Override
+    @Transactional
+    public void setFollowUp(UUID tenantId, UUID staffId, Jwt jwt, UUID visitId, int inDays, String reasonCode) {
+        if (!forEncounter(tenantId, jwt, visitId).isEmpty()) return; // already set from the consult chips
+        create(tenantId, staffId, jwt, visitId, new RecallOrderRequest(inDays, null, reasonCode));
     }
 
     @Override

@@ -14,9 +14,10 @@ export const LIVE_RESOURCES = ["queue", "wait-estimate", "doctor-delay", "nursin
 
 /** Event type (without the .vN suffix) -> the cache resources it makes stale. */
 export function resourcesFor(type: string): readonly string[] {
-  if (type.startsWith("queue.")) return ["queue", "wait-estimate"];
+  // ACC-017/021: the server sends the outbox type (visit.queue_entry.*, scheduling.doctor_status.*) and the ETA delta (visit.eta.updated)
+  if (type.startsWith("queue.") || type.startsWith("visit.queue_entry.") || type.startsWith("visit.eta.")) return ["queue", "wait-estimate"];
   if (type.startsWith("nursing.")) return ["nursing"];
-  if (type.startsWith("doctor.status")) return ["roster", "doctor-delay", "wait-estimate", "doctor-status"];
+  if (type.startsWith("doctor.status") || type.startsWith("scheduling.doctor_status.") || type.startsWith("scheduling.doctor_delay.")) return ["roster", "doctor-delay", "wait-estimate", "doctor-status"];
   if (type.startsWith("comms.message.")) return ["patient-messages"]; // COM-006
   if (type === "scheduling.appointment.confirmed") return ["booking-requests", "schedule", "queue"]; // COM-043: confirmed-by-patient chip
   if (type.startsWith("scheduling.booking.") || type.startsWith("scheduling.appointment.")) return ["booking-requests"]; // ACC-010
@@ -49,9 +50,10 @@ export function createApplier(cache: CacheLike, prefix: (resource: string) => re
     }
     const resources = resourcesFor(type);
     const patch: Record<string, unknown> = {};
-    for (const f of PATCHABLE) if (typeof m.data[f] === "string") patch[f] = m.data[f];
+    const fields = (m.data.fields ?? {}) as Record<string, unknown>; // hub deltas carry the event data under "fields"
+    for (const f of PATCHABLE) if (typeof m.data[f] === "string") patch[f] = m.data[f]; else if (typeof fields[f] === "string") patch[f] = fields[f];
     let patched = false;
-    if (type.startsWith("queue.") && typeof id === "string" && Object.keys(patch).length) {
+    if ((type.startsWith("queue.") || type.startsWith("visit.queue_entry.")) && typeof id === "string" && Object.keys(patch).length) {
       for (const [key, data] of cache.getQueriesData({ queryKey: prefix("queue") })) {
         if (!Array.isArray(data) || !data.some((r) => r?.id === id)) continue;
         cache.setQueryData(key, (old) => (old as { id?: string }[]).map((r) => (r.id === id ? { ...r, ...patch } : r)));

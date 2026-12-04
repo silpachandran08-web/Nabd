@@ -8,7 +8,7 @@ import { landingPathFor } from "../../app/lib/session.ts";
 const all = (codes) => ({ modules: codes.map((code) => ({ code, enabled: true })), killedFeatures: [], seatLimit: null });
 const ENT = all(["billing", "packages", "pharmacy_inhouse", "whatsapp_booking", "queue_eta", "lab", "ipd", "patient_app", "emr_erx", "teleconsult"]);
 const labels = (i) => i.items.map((x) => x.id);
-const RECEPTION = ["queue:view", "queue:create", "queue:edit", "patients:view", "billing:view"];
+const RECEPTION = ["queue:view", "queue:create", "queue:edit", "patients:view", "billing:view", "inbox:view"];
 const DOCTOR = ["clinical:edit", "clinical:view", "queue:view", "patients:view"];
 
 test("reception order, all modules entitled", () => {

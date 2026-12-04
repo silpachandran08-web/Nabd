@@ -406,7 +406,7 @@ class QueueApiTest extends ApiTestBase {
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "CONSULT", "chargeName", "Consultation fee",
                         "category", "Consultation", "quantity", 1, "unitPrice", 500.00, "taxRatePercent", 0.00)),
                 "discount", 0)), Map.class);
-        assertThat(interim.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(interim.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(((Number) interim.getBody().get("total")).doubleValue()).isEqualTo(500.00);
         String invoiceId = (String) interim.getBody().get("id");
 
@@ -422,7 +422,7 @@ class QueueApiTest extends ApiTestBase {
         // line items, on the SAME invoice, for the same total ("checkout with 0 payment").
         ResponseEntity<Map> finalCheckout = exchange("/v1/billing/checkout/" + entryId, HttpMethod.POST, authedJsonBody(token, Map.of(
                 "lineItems", List.of(), "discount", 0)), Map.class);
-        assertThat(finalCheckout.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(finalCheckout.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(finalCheckout.getBody().get("id")).isEqualTo(invoiceId);
         assertThat(((Number) finalCheckout.getBody().get("total")).doubleValue()).isEqualTo(500.00);
         assertThat(queueStatus(tenant.id(), entryId)).isEqualTo("completed");
@@ -465,7 +465,7 @@ class QueueApiTest extends ApiTestBase {
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "FILLING", "chargeName", "Tooth filling",
                         "category", "Procedure", "quantity", 1, "unitPrice", 2000.00, "taxRatePercent", 0.00)),
                 "discount", 0)), Map.class);
-        assertThat(firstBill.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(firstBill.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String invoiceId = (String) firstBill.getBody().get("id");
         assertThat(((Number) firstBill.getBody().get("total")).doubleValue()).isEqualTo(2000.00);
 
@@ -477,7 +477,7 @@ class QueueApiTest extends ApiTestBase {
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "XRAY", "chargeName", "Dental X-ray",
                         "category", "Procedure", "quantity", 1, "unitPrice", 300.00, "taxRatePercent", 0.00)),
                 "discount", 0)), Map.class);
-        assertThat(secondBill.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(secondBill.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(secondBill.getBody().get("id")).isEqualTo(invoiceId); // same invoice, accumulated
         assertThat(((Number) secondBill.getBody().get("total")).doubleValue()).isEqualTo(2300.00);
         List<Map<String, Object>> lineItems = (List<Map<String, Object>>) secondBill.getBody().get("lineItems");

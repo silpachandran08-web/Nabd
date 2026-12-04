@@ -12,22 +12,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import static com.nabd.hms.queue.QueueModels.WorkingHoursRow;
 
 /** ACC-012: applies {@link CallOrderPolicy} to a doctor's open queue: call-next, and position / reason / expected range for lists. */
 @Service
 public class CallOrderService {
-    private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
 
     private final QueueRepository queueRepo;
     private final ScheduleRepository scheduleRepo;
@@ -38,10 +33,14 @@ public class CallOrderService {
     private final ClinicClock clock;
     private final AuditService audit;
     private final ActorDirectory actors;
+    private final EtaService eta;
+    private final CallOrderResolver resolver;
 
     CallOrderService(QueueRepository queueRepo, ScheduleRepository scheduleRepo, DoctorSessionRepository sessionRepo,
                      QueueService queueService, OrganizationConfig departments, TenantContext tenantContext, ClinicClock clock,
-                     AuditService audit, ActorDirectory actors) {
+                     AuditService audit, ActorDirectory actors, EtaService eta, CallOrderResolver resolver) {
+        this.eta = eta;
+        this.resolver = resolver;
         this.queueRepo = queueRepo;
         this.scheduleRepo = scheduleRepo;
         this.sessionRepo = sessionRepo;
@@ -54,22 +53,8 @@ public class CallOrderService {
     }
 
     /** The doctor's open queue in call order, under the session rules covering "now" (defaults when no session covers it). */
-    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the caller's tx
     private List<CallOrderPolicy.Placed> order(UUID tenantId, UUID doctorId, LocalDate day, ZoneId zone) {
-        Instant now = clock.now();
-        CallOrderPolicy.Rules rules = scheduleRepo.blockAt(tenantId, doctorId, now)
-                .map(b -> rules(b)).orElse(CallOrderPolicy.Rules.defaults());
-        return CallOrderPolicy.order(queueRepo.openCandidates(tenantId, doctorId, day), rules.withSince(queueRepo.bookedSinceWalkin(tenantId, doctorId, day)), zone);
-    }
-
-    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the caller's tx
-    private CallOrderPolicy.Rules rules(WorkingHoursRow b) {
-        CallOrderPolicy.Mode mode = switch (b.walkinMode()) {
-            case "reserved_only" -> CallOrderPolicy.Mode.RESERVED_ONLY;
-            case "none" -> CallOrderPolicy.Mode.NONE;
-            default -> CallOrderPolicy.Mode.INTERLEAVE;
-        };
-        return new CallOrderPolicy.Rules(mode, b.walkinRatio(), b.lateGraceMinutes(), scheduleRepo.reservedMinutes(b.id()));
+        return resolver.order(tenantId, doctorId, day, clock.now(), zone);
     }
 
     @Transactional
@@ -112,10 +97,9 @@ public class CallOrderService {
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the caller's tx
     private List<QueueEntryResponse> annotate(UUID tenantId, List<QueueEntryResponse> entries) {
         ZoneId zone = clock.zone(tenantId);
-        Instant now = clock.now();
         Map<UUID, CallOrderPolicy.Placed> byId = new HashMap<>();
         Map<UUID, Integer> pos = new HashMap<>();
-        Map<UUID, Double> avgByDoctor = new HashMap<>();
+        Map<UUID, String> rangeById = new HashMap<>();
         for (var key : entries.stream().map(e -> List.of(e.doctorId(), e.queueDate())).distinct().toList()) {
             UUID doctorId = (UUID) key.get(0);
             var placed = order(tenantId, doctorId, (LocalDate) key.get(1), zone);
@@ -123,14 +107,16 @@ public class CallOrderService {
                 pos.put(placed.get(i).id(), i + 1);
                 byId.put(placed.get(i).id(), placed.get(i));
             }
-            if (!placed.isEmpty()) avgByDoctor.put(doctorId, queueRepo.averageRecentVisitMinutes(tenantId, doctorId, 30).orElse(15.0));
+            if (!placed.isEmpty()) { // ACC-017: the real range from the ETA projection (p50-p80, 5-minute grid)
+                for (var r : eta.day(doctorId, (LocalDate) key.get(1)).results()) if (r.entryId() != null) rangeById.put(r.entryId(), eta.label(r));
+            }
         }
         return entries.stream().map(e -> {
             Integer p = pos.get(e.id());
             if (p == null) return e;
             var pl = byId.get(e.id());
             String why = pl.lateAsWalkin() && !"priority".equals(pl.reason()) ? CallOrderPolicy.LATE_TEXT : pl.reason();
-            return withPlacement(e, p, why, range(now, p - 1, avgByDoctor.get(e.doctorId()), zone));
+            return withPlacement(e, p, why, rangeById.get(e.id()));
         }).toList();
     }
 
@@ -138,12 +124,6 @@ public class CallOrderService {
     @Transactional
     public QueueEntryResponse checkInAnnotated(UUID tenantId, UUID callerStaffId, com.nabd.hms.queue.dto.CheckInRequest req) {
         return annotate(tenantId, List.of(queueService.checkIn(tenantId, callerStaffId, req))).get(0);
-    }
-
-    /** Stand-in until the ETA engine (ACC-017) supplies p50/p80: patients ahead x the doctor's recent average consult. */
-    private static String range(Instant now, int ahead, double avgMinutes, ZoneId zone) {
-        long lo = Math.round(ahead * avgMinutes * 0.8 / 5.0) * 5, hi = Math.round((ahead * avgMinutes * 1.2 + avgMinutes) / 5.0) * 5;
-        return now.plus(Duration.ofMinutes(lo)).atZone(zone).format(HHMM) + "-" + now.plus(Duration.ofMinutes(Math.max(hi, lo + 5))).atZone(zone).format(HHMM);
     }
 
     private static QueueEntryResponse withPlacement(QueueEntryResponse e, Integer position, String reason, String range) {

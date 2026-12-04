@@ -1,6 +1,7 @@
 package com.nabd.hms.auth;
 
 import com.nabd.hms.auth.dto.BreakGlassReadsResponse;
+import com.nabd.hms.auth.dto.BreakGlassRemovedResponse;
 import com.nabd.hms.auth.dto.BreakGlassReviewQueueResponse;
 import com.nabd.hms.auth.dto.BreakGlassReviewRequest;
 import com.nabd.hms.auth.dto.BreakGlassReviewResponse;
@@ -128,6 +129,23 @@ public class BreakGlassReviewService {
         }
         publisher.publish(tenantId, DomainEventType.BREAK_GLASS_REVIEWED, grantId, Map.of("grantId", grantId.toString(), "outcome", req.outcome()));
         return new BreakGlassReviewResponse(reviewedAt, revoke);
+    }
+
+    @Transactional(readOnly = true)
+    public BreakGlassRemovedResponse removed(UUID tenantId) {
+        return new BreakGlassRemovedResponse(repo.removedHolders(tenantId));
+    }
+
+    /** PLT-012: gives clinical:breakGlass back to one staff member (the permission staff:edit already covers removing it by
+     * ending a grant). The next sign-in carries it again; an access token minted meanwhile does not. */
+    @Transactional
+    public void restore(Jwt caller, UUID staffId, String ip) {
+        UUID tenantId = UUID.fromString(caller.getClaimAsString("tenantId"));
+        if (!repo.restoreBreakGlass(tenantId, staffId)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "No removed emergency access for this staff member.");
+        }
+        auditService.record(tenantId, "staff", UUID.fromString(caller.getSubject()), caller.getClaimAsString("staffName"),
+                caller.getClaimAsString("roleName"), ip, "staff.break_glass_restored", "staff", staffId, null, null);
     }
 
     /** Reminder job, step 1: grants still unreviewed 24 h after they ended (all clinics, ids only). */

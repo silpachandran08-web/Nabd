@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -51,10 +52,12 @@ public class PharmacyDispenseService {
     private final AuditService audit;
     private final ActorDirectory actors;
     private final PractitionerRecords practitioners;
+    private final DispenseHints hints;
+    private final RefillService refills;
 
     PharmacyDispenseService(PharmacyWorklistRepository entries, PharmacyWorklistService worklist, PharmacyDispenseRepository repo, PharmacyRepository items,
                             RxGateRepository rxLines, SignedRxLines rx, StockCommands stock, DispenseInvoicing invoicing, TenantContext tenant,
-                            EventPublisher events, AuditService audit, ActorDirectory actors, PractitionerRecords practitioners) {
+                            EventPublisher events, AuditService audit, ActorDirectory actors, PractitionerRecords practitioners, DispenseHints hints, RefillService refills) {
         this.entries = entries;
         this.worklist = worklist;
         this.repo = repo;
@@ -68,6 +71,8 @@ public class PharmacyDispenseService {
         this.audit = audit;
         this.actors = actors;
         this.practitioners = practitioners;
+        this.hints = hints;
+        this.refills = refills;
     }
 
     /** The pre-filled bill: every signed line of the prescription with its mapped item (null = "choose item"), the quantity to dispense and the FEFO batches. */
@@ -98,9 +103,9 @@ public class PharmacyDispenseService {
         boolean inStock = false;
         if (qty != null) {
             try {
-                List<StockCommands.Pick> picks = stock.pick(item.id(), qty, null);
+                List<StockCommands.Pick> picks = stock.pick(item.id(), qty, RxQuantity.days(l.duration()));
                 Map<UUID, String> nos = repo.batchNos(t, picks.stream().map(StockCommands.Pick::batchId).toArray(UUID[]::new));
-                batches = picks.stream().map(p -> new DispenseDtos.Batch(p.batchId(), nos.get(p.batchId()), p.expiryDate(), p.qty())).toList();
+                batches = picks.stream().map(p -> new DispenseDtos.Batch(p.batchId(), nos.get(p.batchId()), p.expiryDate(), p.qty(), p.warning())).toList();
                 inStock = true;
             } catch (ApiException e) { // too little usable stock, or only expired stock: the line shows "out of stock", the pharmacist decides
                 inStock = false;
@@ -129,6 +134,9 @@ public class PharmacyDispenseService {
         rx.forVisit(entry.queueEntryId()).forEach(l -> rxItems.add(l.prescriptionItemId()));
         List<DispenseInvoicing.Line> bill = new ArrayList<>();
         Set<UUID> seenItems = new HashSet<>(), seenLines = new HashSet<>();
+        Map<UUID, String> durations = new HashMap<>();
+        rx.forVisit(entry.queueEntryId()).forEach(l -> durations.put(l.prescriptionItemId(), l.duration()));
+        Map<UUID, DispenseHints.Hint> hintMap = new HashMap<>();
         for (DispenseDtos.LineRequest l : req.lines()) {
             if (!rxItems.contains(l.prescriptionItemId()) || !seenLines.add(l.prescriptionItemId())) {
                 throw invalid("Each line must be a different line of this prescription.");
@@ -144,6 +152,20 @@ public class PharmacyDispenseService {
             }
             String code = items.findItem(t, l.itemId()).filter(PharmacyModels.PharmacyItemRow::active).map(PharmacyModels.PharmacyItemRow::code)
                     .orElseThrow(() -> invalid("The chosen item is not a stocked pharmacy item."));
+            List<DispenseHints.Pick> picks = null;
+            if (l.batchPicks() != null && !l.batchPicks().isEmpty()) {
+                if (l.fefoOverrideReason() == null || l.fefoOverrideReason().isBlank()) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "override-reason-required", "Reason required",
+                            "Choosing a batch other than the first-expiry one needs a reason.");
+                }
+                if (l.batchPicks().stream().mapToInt(DispenseDtos.BatchPickRequest::qty).sum() != l.qty()
+                        || l.batchPicks().stream().map(DispenseDtos.BatchPickRequest::batchId).distinct().count() != l.batchPicks().size()) {
+                    throw invalid("The chosen batches must be different and add up to the quantity of the line.");
+                }
+                picks = l.batchPicks().stream().map(b -> new DispenseHints.Pick(b.batchId(), b.qty())).toList();
+            }
+            hintMap.put(l.itemId(), new DispenseHints.Hint(RxQuantity.days(durations.get(l.prescriptionItemId())), picks,
+                    picks == null ? null : l.fefoOverrideReason().trim(), staffId));
             bill.add(new DispenseInvoicing.Line(code, l.qty(), l.prescriptionItemId(), l.scheduleAckReason()));
         }
         if (bill.isEmpty()) {
@@ -153,12 +175,15 @@ public class PharmacyDispenseService {
                 .map(p -> new DispenseInvoicing.Payment(p.method(), p.amount(), p.reference())).toList();
         DispenseInvoicing.Issued issued;
         try {
+            hints.set(hintMap);
             issued = invoicing.invoice(staffId, ip, bill, pay);
         } catch (ApiException e) {
             if ("insufficient-stock".equals(e.typeSlug())) { // the spec's code for "not enough on the shelf" is 409
                 throw new ApiException(HttpStatus.CONFLICT, e.typeSlug(), e.title(), e.getMessage());
             }
             throw e;
+        } finally {
+            hints.clear();
         }
         UUID id = repo.idByInvoice(t, issued.invoiceId()).orElseThrow(() -> new IllegalStateException("dispense row missing for invoice " + issued.invoiceId()));
         repo.insertLines(t, id, issued.invoiceId());
@@ -171,6 +196,7 @@ public class PharmacyDispenseService {
         audit.record(t, "staff", staffId, actor.name(), actor.role(), ip, "pharmacy.dispensed", "dispense", id, null,
                 Map.of("invoiceId", issued.invoiceId(), "status", status, "lineCount", view.lines().size()));
         events.publish(t, DomainEventType.PHARMACY_DISPENSED, id, payload(t, view));
+        refills.scheduleAfterDispense(t, id, signed.patientId(), rx.forVisit(entry.queueEntryId())); // PHL-031: when the supply runs out
         return new DispenseDtos.Created(id, issued.invoiceId(), issued.invoiceNumber(), status);
     }
 

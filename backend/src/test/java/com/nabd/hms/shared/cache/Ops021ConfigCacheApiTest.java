@@ -145,7 +145,7 @@ class Ops021ConfigCacheApiTest extends ApiTestBase {
     private double checkoutPrice(String token, UUID doctor, String code) {
         ResponseEntity<Map> r = exchange("/v1/billing/checkout/" + pendingEntry(token, doctor), HttpMethod.POST,
                 authedJsonBody(token, Map.of("lineItems", List.of(Map.of("chargeCode", code, "quantity", 1)))), Map.class);
-        assertThat(r.getStatusCode()).as("checkout: %s", r.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(r.getStatusCode()).as("checkout: %s", r.getBody()).isEqualTo(HttpStatus.CREATED);
         return ((Number) ((Map) ((List) r.getBody().get("lineItems")).get(0)).get("unitPrice")).doubleValue();
     }
 

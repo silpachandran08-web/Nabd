@@ -54,12 +54,14 @@ class ProvisioningStepRunner {
     private final OwnerService ownerService;
     private final com.nabd.hms.common.EventPublisher events;
     private final com.nabd.hms.organization.api.RegionRules regions;
+    private final com.nabd.hms.organization.api.BranchSeriesSeeder branchSeries;
     private final com.nabd.hms.common.tenantkey.TenantKeyService tenantKeys;
     private final com.nabd.hms.common.ConfigBundle configBundle;
     // PLT-036: owners, roles, staff and departments are written by their owning modules
     private final com.nabd.hms.common.ProvisioningSeeds.Owners ownerSeeds;
     private final com.nabd.hms.common.ProvisioningSeeds.Iam iamSeeds;
     private final com.nabd.hms.common.ProvisioningSeeds.Departments departmentSeeds;
+    private final com.nabd.hms.common.ProvisioningSeeds.Templates templateSeeds;
 
     ProvisioningStepRunner(com.nabd.hms.common.ConfigBundle configBundle, com.nabd.hms.common.tenantkey.TenantKeyService tenantKeys, ProvisioningRepository repo, TenantContext tenantContext,
                             WabaProvisioningGateway wabaGateway, ObjectMapper objectMapper,
@@ -69,10 +71,14 @@ class ProvisioningStepRunner {
                             com.nabd.hms.organization.api.RegionRules regions, CatalogueTemplates catalogueTemplates,
                             com.nabd.hms.common.ProvisioningSeeds.Owners ownerSeeds, com.nabd.hms.common.ProvisioningSeeds.Iam iamSeeds,
                             com.nabd.hms.common.ProvisioningSeeds.Departments departmentSeeds,
-                            com.nabd.hms.pharmacy.api.PharmacyEdition pharmacyEdition) {
+                            com.nabd.hms.common.ProvisioningSeeds.Templates templateSeeds,
+                            com.nabd.hms.pharmacy.api.PharmacyEdition pharmacyEdition,
+                            com.nabd.hms.organization.api.BranchSeriesSeeder branchSeries) {
+        this.branchSeries = branchSeries;
         this.ownerSeeds = ownerSeeds;
         this.iamSeeds = iamSeeds;
         this.departmentSeeds = departmentSeeds;
+        this.templateSeeds = templateSeeds;
         this.pharmacyEdition = pharmacyEdition;
         this.tenantKeys = tenantKeys;
         this.configBundle = configBundle;
@@ -206,7 +212,9 @@ class ProvisioningStepRunner {
         tenantContext.set(tenantId);
         repo.deleteSubscription(tenantId); // PHL-032, PHL-056: the pharmacy or lab plan subscription (no-op for a clinic); before the tenant row (FK)
         iamSeeds.deleteSeededRoles(tenantId);
+        templateSeeds.deleteAll(tenantId); // before undoCreateTenant deletes the tenant row (FK)
         departmentSeeds.deleteAll(tenantId); // before undoCreateTenant deletes the tenant row (FK)
+        branchSeries.remove(tenantId); // PLT-025: the branch's invoice series, before the tenant row (FK)
     }
 
     private void undoInviteOwner(Job job) {
@@ -284,6 +292,8 @@ class ProvisioningStepRunner {
             iamSeeds.insertPresetRole(tenantId, p.name(), p.builtIn(), writeGrantsJson(p.grants()), p.code(), RolePresets.VERSION);
         }
         departmentSeeds.seedDefault(tenantId);
+        if (job.isBranch()) branchSeries.seed(tenantId, job.branch().code()); // PLT-025: BLR2-26-27-00001 for this branch only
+        templateSeeds.seedStarters(tenantId); // CLN-044: one empty clinic starter per specialty profile
         if (job.pharmacy()) { // PHL-032: the pharmacy edition keeps stock in-house from day one and sells on the pharmacy plan
             pharmacyEdition.startInHouse(tenantId);
             repo.subscribeToPlan(tenantId, PHARMACY_PLAN, regions.region(job.region()).currency());
