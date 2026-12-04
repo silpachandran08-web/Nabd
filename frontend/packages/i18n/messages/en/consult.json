@@ -1202,7 +1202,11 @@
     "chipsFailed": "Couldn't load your complaint chips. You can still type the complaint.",
     "retry": "Retry",
     "noChips": "No complaint chips yet. Save a note template with a Subjective text (full note) and it appears here.",
-    "tab": { "note": "Note", "rx": "Rx", "done": "Done" },
+    "tab": {
+      "note": "Note",
+      "rx": "Rx",
+      "done": "Done"
+    },
     "doneNeeds": "Before Done: {items}.",
     "blocker": {
       "noDiagnosis": "add a diagnosis",
@@ -1280,5 +1284,33 @@
       "tooSmall": "Too small",
       "tooBig": "Too large"
     }
+  },
+  "referral": {
+    "refer": "Refer to specialty",
+    "dialogTitle": "Refer to another department",
+    "loadingDepartments": "Loading departments",
+    "department": "Department",
+    "selectADepartment": "Select a department",
+    "noDepartments": "No other department is set up to refer to.",
+    "when": "When",
+    "today": "Today: join their queue now",
+    "later": "Later: the desk books a visit",
+    "urgent": "Urgent",
+    "reason": "Reason for referral",
+    "reasonHint": "This goes on the referral letter the other doctor reads.",
+    "cancel": "Cancel",
+    "send": "Refer",
+    "sending": "Referring",
+    "couldNotLoad": "Couldn't load departments.",
+    "noDoctor": "Nobody in that department is on duty today. Choose \"Later\" instead.",
+    "notPrescriber": "Only the doctor on this visit, or a clinician with approval rights, can refer this patient.",
+    "failed": "Couldn't refer the patient. Check your connection and try again.",
+    "doneToday": "Referred. Token {token} in the {department} queue.",
+    "doneLater": "Referred. The desk will book the visit.",
+    "bannerTitle": "Referred by a colleague",
+    "bannerUrgent": "Urgent referral",
+    "bannerLetter": "Referral letter",
+    "loadingReferral": "Loading referral",
+    "bannerError": "Couldn't load the referral letter for this visit."
   }
 }
