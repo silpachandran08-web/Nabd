@@ -12,6 +12,7 @@ public enum DomainEventType {
     APPOINTMENT_NO_SHOW("scheduling.appointment.no_show.v1", "core/scheduling"),
     APPOINTMENT_ARRIVED("scheduling.appointment.arrived.v1", "core/scheduling"),
     QUEUE_ENTRY_CREATED("visit.queue_entry.created.v1", "core/visit"),
+    VISIT_CHECKED_IN("visit.checked_in.v1", "core/visit"),
     QUEUE_ENTRY_CHANGED("visit.queue_entry.changed.v1", "core/visit"),
     VISIT_COMPLETED("visit.completed.v1", "core/visit"),
     DOCTOR_DELAY_CHANGED("scheduling.doctor_delay.changed.v1", "core/scheduling"),

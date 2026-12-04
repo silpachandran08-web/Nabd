@@ -3777,23 +3777,23 @@ paths:
       tags: [Queue]
       summary: "State machine transition — illegal transitions rejected, every transition audited (NB-069)"
       x-required-permission: queue:edit
-      parameters: [{ $ref: "#/components/parameters/PathId" }]
+      parameters: [{ $ref: "#/components/parameters/PathId" }, { name: Idempotency-Key, in: header, required: false, description: "Optional UUID; a retry with the same key replays the stored 200 (Idempotent-Replayed: true) instead of re-moving the visit", schema: { type: string, format: uuid } }]
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [status]
+              required: [status, expectedStatus]
               properties:
                 status: { type: string, enum: [waiting, vitals_pending, vitals_done, in_consult, checkout_pending, no_show], description: "completed is not accepted here: only billing checkout completes a visit" }
-                expectedStatus: { type: string, description: "The status the caller's screen shows (compare-and-set). Omitted only by legacy clients; the server then guards against the row it just read." }
+                expectedStatus: { type: string, description: "The status the caller's screen shows (compare-and-set). Required: 400 when missing." }
       responses:
         "200": { description: "Updated", content: { application/json: { schema: { $ref: "#/components/schemas/QueueEntry" } } } }
         "400": { description: "Illegal transition (type illegal-transition), e.g. no_show from in_consult", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "403": { description: "status=completed (type completion-reserved-for-billing)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
-        "409": { description: "Stale screen (type stale-status): the visit is no longer in expectedStatus; the Problem carries currentStatus", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: "Stale screen (type stale-status): the visit is no longer in expectedStatus; the Problem carries currentStatus and, when a staff member made that move, movedBy (their name)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   /queue/{id}/transfer:
     post:

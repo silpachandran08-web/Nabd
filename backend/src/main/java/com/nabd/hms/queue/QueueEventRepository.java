@@ -42,4 +42,10 @@ class QueueEventRepository {
                     Timestamp.from(at), tenantId, entryId, tenantId, entryId);
         }
     }
+
+    /** ACC-002: who made the latest transition of this entry (null for the patient's own or a system move). */
+    UUID lastTransitionActor(UUID tenantId, UUID entryId) {
+        return jdbc.query("SELECT actor_id FROM queue_entry_events WHERE tenant_id = ? AND queue_entry_id = ? AND kind = 'transition' " +
+                "ORDER BY id DESC LIMIT 1", (rs, i) -> rs.getObject(1, UUID.class), tenantId, entryId).stream().findFirst().orElse(null);
+    }
 }
