@@ -198,7 +198,8 @@
     "printReceipt": "Print receipt",
     "printInvoice": "Print invoice",
     "sending": "Sending…",
-    "sendWhatsapp": "Send on WhatsApp"
+    "sendWhatsapp": "Send on WhatsApp",
+    "refund": "Refund"
   },
   "tier": {
     "group": "Price tier for {name}",

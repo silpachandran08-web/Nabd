@@ -198,7 +198,8 @@
     "printReceipt": "रसीद प्रिंट करें",
     "printInvoice": "इनवॉइस प्रिंट करें",
     "sending": "भेजा जा रहा है…",
-    "sendWhatsapp": "WhatsApp पर भेजें"
+    "sendWhatsapp": "WhatsApp पर भेजें",
+    "refund": "रिफंड"
   },
   "tier": {
     "group": "{name} के लिए कीमत स्तर",
