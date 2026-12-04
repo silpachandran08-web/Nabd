@@ -21,14 +21,27 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * ACC-017: loads one doctor-day, runs EtaEngine and keeps the Valkey projection current. Call order is the existing queue order
- * (priority first, then check-in time) until the CallOrderPolicy of ACC-012 is merged; booked-not-arrived patients follow the
- * checked-in ones and cannot be called before their slot.
+ * ACC-017: loads one doctor-day, runs EtaEngine and keeps the Valkey projection current. Call order is the CallOrderPolicy
+ * of ACC-012; booked-not-arrived patients follow the checked-in ones and cannot be called before their slot.
  */
 @Service
 public class EtaService {
 
     private static final Set<String> RUNNING = Set.of("in_consult");
+
+    /**
+     * ACC-012: checked_in / waiting entries follow the CallOrderPolicy (priority, booked, walk-in interleave, reserved slots). Entries
+     * in another pre-stage (vitals, billing) and the running consult keep their place ahead of them, in check-in order.
+     */
+    @Transactional(propagation = Propagation.MANDATORY) // marker: always called inside the caller's tx
+    private List<Entry> inCallOrder(List<Entry> entries, UUID tid, UUID doctorId, LocalDate day, Instant now, ZoneId zone) {
+        var placed = callOrder.order(tid, doctorId, day, now, zone);
+        java.util.Map<UUID, Integer> rank = new java.util.HashMap<>();
+        for (int i = 0; i < placed.size(); i++) rank.put(placed.get(i).id(), i);
+        List<Entry> out = new ArrayList<>(entries.stream().filter(e -> !rank.containsKey(e.id())).toList());
+        out.addAll(entries.stream().filter(e -> rank.containsKey(e.id())).sorted(java.util.Comparator.comparingInt(e -> rank.get(e.id()))).toList());
+        return out;
+    }
 
     /** Live compute plus the newcomer figure (a patient checking in right now), both from the same pass. */
     record Computed(List<Result> results, Instant newcomerP50) {
@@ -39,8 +52,16 @@ public class EtaService {
     private final EtaProjection projection;
     private final TenantContext tenantContext;
     private final ClinicClock clock;
+    private final CallOrderResolver callOrder;
+    private final EtaAccuracyRepository accuracy;
+    private final EtaPredictionLog predictions;
 
-    EtaService(EtaRepository repo, ServiceTimeService serviceTimes, EtaProjection projection, TenantContext tenantContext, ClinicClock clock) {
+    EtaService(EtaRepository repo, ServiceTimeService serviceTimes, EtaProjection projection, TenantContext tenantContext, ClinicClock clock,
+               CallOrderResolver callOrder,
+               EtaAccuracyRepository accuracy, EtaPredictionLog predictions) {
+        this.accuracy = accuracy;
+        this.predictions = predictions;
+        this.callOrder = callOrder;
         this.repo = repo;
         this.serviceTimes = serviceTimes;
         this.projection = projection;
@@ -53,7 +74,7 @@ public class EtaService {
         UUID tid = tenantContext.current();
         Instant now = clock.now();
         ZoneId zone = clock.zone(tid);
-        List<Entry> entries = repo.entries(tid, doctorId, day);
+        List<Entry> entries = inCallOrder(repo.entries(tid, doctorId, day), tid, doctorId, day, now, zone);
         Running running = null;
         List<Item> ahead = new ArrayList<>();
         for (Entry e : entries) {
@@ -83,7 +104,21 @@ public class EtaService {
     @Transactional(propagation = Propagation.MANDATORY)
     public long recompute(UUID doctorId, LocalDate day) {
         Computed c = compute(doctorId, day);
-        return projection.write(tenantContext.current(), doctorId, day, c.results(), c.newcomerP50());
+        long v = projection.write(tenantContext.current(), doctorId, day, c.results(), c.newcomerP50());
+        logFirstPredictions(doctorId, day, c.results());
+        return v;
+    }
+
+    /** ACC-019: the first range shown for a checked-in patient is the promise the accuracy rollup measures. Off the request path (runs in the debounced recompute). */
+    @Transactional(propagation = Propagation.MANDATORY) // marker: always called inside the caller's tx
+    private void logFirstPredictions(UUID doctorId, LocalDate day, List<Result> results) {
+        accuracy.lockDay(tenantContext.current(), doctorId, day);
+        var logged = accuracy.loggedEntries(tenantContext.current(), doctorId, day);
+        for (Result r : results) {
+            if (r.entryId() != null && !logged.contains(r.entryId())) {
+                predictions.record(r.entryId(), r.appointmentId(), doctorId, r.p50At(), r.p80At());
+            }
+        }
     }
 
     /** The projection if present, else a live compute that also fills it. */

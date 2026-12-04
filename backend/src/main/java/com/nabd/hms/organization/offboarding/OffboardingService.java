@@ -90,11 +90,12 @@ public class OffboardingService {
     private final ObjectStorage storage;
     private final DeletionCertificateSigner signer;
     private final ObjectMapper json;
+    private final com.nabd.hms.patient.api.LegalHolds holds;
     private final String signerName;
     private final String apiBase;
 
     OffboardingService(JdbcTemplate jdbc, TenantContext tenantContext, ClinicClock clock, AuditService audit, ActorDirectory actors, TenantLifecyclePort lifecycle,
-                       EventPublisher events, ObjectStorage storage, DeletionCertificateSigner signer, ObjectMapper json,
+                       EventPublisher events, ObjectStorage storage, DeletionCertificateSigner signer, ObjectMapper json, com.nabd.hms.patient.api.LegalHolds holds,
                        @Value("${app.deletion-cert.signer-name:}") String signerName, @Value("${app.api-base-url:http://localhost:8080}") String apiBase) {
         this.jdbc = jdbc;
         this.tenantContext = tenantContext;
@@ -106,6 +107,7 @@ public class OffboardingService {
         this.storage = storage;
         this.signer = signer;
         this.json = json;
+        this.holds = holds;
         this.signerName = signerName.trim();
         this.apiBase = apiBase.replaceAll("/+$", "");
     }
@@ -196,6 +198,24 @@ public class OffboardingService {
     }
 
     // ---------------------------------------------------------------- worker steps (each its own transaction bound to the clinic)
+
+    /**
+     * PLT-049: true while any legal hold is active. The worker then neither claims nor erases (the request stays as it is and is retried
+     * once the holds are released); the block is audited once a day per request, ids and a code only.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    boolean blockedByHold() {
+        if (!holds.anyActive()) {
+            return false;
+        }
+        UUID tenant = tenantContext.current();
+        UUID id = jdbc.queryForList("SELECT id FROM offboarding_requests WHERE tenant_id = ? AND status IN ('cooling_off', 'erasing') AND (status = 'erasing' OR cooling_off_ends_at <= now())",
+                UUID.class, tenant).stream().findFirst().orElse(null);
+        if (id != null && jdbc.queryForList("SELECT 1 FROM audit_log WHERE tenant_id = ? AND action = 'dsr.erasure_blocked' AND entity_id = ? AND created_at > now() - interval '1 day'", tenant, id).isEmpty()) {
+            audit.record(tenant, "system", null, WORKER, "System", null, "dsr.erasure_blocked", "offboarding_request", id, null, Map.of("reason", "LEGAL_HOLD"));
+        }
+        return true;
+    }
 
     /**
      * The clinic's request the worker must act on, or null. A request whose cooling-off has ended becomes 'erasing' and the

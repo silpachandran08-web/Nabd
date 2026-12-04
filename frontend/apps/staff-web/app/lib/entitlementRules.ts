@@ -7,7 +7,16 @@ export type Entitlements = {
   tenantStatus?: string | null;
   /** PHL-032, PHL-056: "pharmacy" or "lab" for a pharmacy-only or lab-only tenant; absent on an older backend (treated as a clinic). */
   edition?: string;
+  /** PLT-059: modules a downgrade turned read-only (history stays readable); exportUntil ends the 90-day export window. Absent on an older server. */
+  readOnlyModules?: { code: string; exportUntil: string }[];
 };
+
+/** PLT-059: the read-only entry of a screen whose plan modules are all off (null when any is on, or none was turned read-only). */
+export function readOnlyEntry(ent: Entitlements | null, needs: readonly string[]): { code: string; exportUntil: string } | null {
+  if (!ent || needs.some((c) => ent.modules.some((m) => m.code === c && m.enabled))) return null;
+  return ent.readOnlyModules?.find((r) => needs.includes(r.code)) ?? null;
+}
+const isReadOnly = (ent: Entitlements, code: string) => !!ent.readOnlyModules?.some((r) => r.code === code);
 
 /** PHL-032: a pharmacy-only tenant sees only these areas (and their sub-routes); the server answers 403 on every clinical or scheduling endpoint. */
 export const PHARMACY_EDITION_HREFS = ["/pharmacy", "/checkout/otc", "/billing", "/reports", "/overview", "/setup", "/staff", "/plan", "/compliance", "/account", "/patients"];
@@ -43,7 +52,7 @@ export const NAV_MODULES: Record<string, string[]> = {
 export function navAllowed(href: string, ent: Entitlements | null): boolean {
   const needs = NAV_MODULES[href.split("?")[0]];
   if (!ent || !needs) return true;
-  return needs.some((code) => ent.modules.some((m) => m.code === code && m.enabled));
+  return needs.some((code) => isReadOnly(ent, code) || ent.modules.some((m) => m.code === code && m.enabled)); // read-only: history stays reachable
 }
 
 const FEATURE_LABEL: Record<string, string> = { whatsapp_bot: "The WhatsApp assistant", pharmacy_inhouse: "In-house pharmacy stock" };

@@ -39,3 +39,23 @@ test("seat meter: used of limit, capped at 100, full at the limit, unlimited wit
   assert.equal(seatMeter(7, 5).percent, 100);
   assert.deepEqual(seatMeter(2, null), { label: "2 seats used (no limit)", percent: null, full: false });
 });
+
+// PLT-059: a module a downgrade turned read-only keeps its screen (no deletion), with the 90-day export window.
+import { readOnlyEntry } from "../../app/lib/entitlementRules.ts";
+import { counterRouteState, itemVisible, findItem } from "../../app/shell/navRegistry.ts";
+
+test("read-only module: nav stays reachable, gate opens with the banner entry; fully off stays blocked", () => {
+  const until = "2027-03-01T00:00:00Z";
+  const ro = { ...ent(["billing"]), readOnlyModules: [{ code: "packages", exportUntil: until }] };
+  assert.equal(navAllowed("/packages", ro), true);
+  assert.equal(navAllowed("/packages", ent(["billing"])), false);
+  assert.deepEqual(readOnlyEntry(ro, ["packages"]), { code: "packages", exportUntil: until });
+  assert.equal(readOnlyEntry(ent(["billing", "packages"]), ["packages"]), null, "module on: no banner");
+  assert.equal(readOnlyEntry(null, ["packages"]), null);
+  const perms = ["packages:view"];
+  const g = counterRouteState("billing", { perms, owner: false, ent: ro }, "/packages", true);
+  assert.equal(g.kind, "open");
+  assert.deepEqual(g.readOnly, { code: "packages", exportUntil: until });
+  assert.equal(counterRouteState("billing", { perms, owner: false, ent: ent(["billing"]) }, "/packages", true).kind, "blocked");
+  assert.ok(itemVisible(findItem("billing-packages"), perms, ro));
+});

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:pharmacy.purchase_order.sent.v1",
+  "title": "pharmacy.purchase_order.sent.v1",
+  "description": "A purchase order was sent to its supplier as a document link by WhatsApp or email. Ids, the channel and the line count. No supplier contact details, no prices.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "purchaseOrderId",
+    "supplierId",
+    "channel",
+    "lineCount",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "purchaseOrderId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "supplierId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "whatsapp",
+        "email"
+      ]
+    },
+    "lineCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "purchaseOrderId": "77777777-7777-4777-8777-777777777777",
+      "supplierId": "66666666-6666-4666-8666-666666666666",
+      "channel": "whatsapp",
+      "lineCount": 3,
+      "version": 1
+    }
+  ]
+}

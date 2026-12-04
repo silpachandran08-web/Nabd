@@ -8,7 +8,12 @@ import java.util.UUID;
  */
 public interface Provider {
 
-    record OutboundRequest(UUID messageId, String phoneNumberId, String to, String templateName) {}
+    /** language and params are the template's (COM-007 send path); the 4-argument form is the shape the simulations use. */
+    record OutboundRequest(UUID messageId, String phoneNumberId, String to, String templateName, String language, java.util.List<String> params) {
+        public OutboundRequest(UUID messageId, String phoneNumberId, String to, String templateName) {
+            this(messageId, phoneNumberId, to, templateName, "en", java.util.List.of());
+        }
+    }
 
     sealed interface SendResult permits Accepted, RateLimited, Transient, Rejected {}
 

@@ -64,7 +64,7 @@ test("AC5: live progress by polling only while a job moves; the failed step is n
 
 test("restricted controls are absent: Add and Retry only for the owner with setup:edit, after mount; the tab only for the owner", () => {
   assert.match(src, /const canAdd = mounted && isOwner\(\) && can\("setup:edit"\)/);
-  assert.match(src, /\{job\.failedStep && canAdd && <button/);
+  assert.match(src, /\{cancellable\(job\) && canAdd && \(/); // W4-S4: retry and cancel sit inside the owner-only block
   assert.match(src, /\{canAdd && \(atLimit\(list\)/);
   assert.ok(!/disabled=\{!canAdd/.test(src));
   assert.match(layout, /\(t\.key !== "branches" \|\| owner\)/);

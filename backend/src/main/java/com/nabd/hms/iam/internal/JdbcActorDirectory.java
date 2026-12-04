@@ -52,6 +52,12 @@ class JdbcActorDirectory implements ActorDirectory {
     }
 
     @Override
+    public List<Actor> listActiveWithEdit(UUID tenantId, String module) {
+        return jdbc.query(SELECT + "WHERE s.tenant_id = ? AND s.status = 'active' AND EXISTS (SELECT 1 FROM jsonb_array_elements(r.grants) g "
+                + "WHERE g->>'module' = ? AND (g->>'edit')::boolean) ORDER BY s.name", MAPPER, tenantId, module);
+    }
+
+    @Override
     public List<OwnerContact> activeOwners(UUID tenantId) {
         return jdbc.query("SELECT s.id, s.mobile_phone FROM staff s JOIN roles r ON r.id = s.role_id WHERE s.tenant_id = ? AND r.built_in AND s.status = 'active' ORDER BY s.id",
                 (rs, i) -> new OwnerContact(rs.getObject("id", UUID.class), rs.getString("mobile_phone")), tenantId);

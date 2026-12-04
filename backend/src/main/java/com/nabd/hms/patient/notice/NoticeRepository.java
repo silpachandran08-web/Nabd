@@ -108,4 +108,22 @@ class NoticeRepository {
         jdbc.update("INSERT INTO consents (tenant_id, patient_id, consent_type, version, notice_version, language, channel, captured_by) " +
                 "VALUES (?,?,'data_processing',?,?,?,'DESK',?)", tenantId, patientId, v, version, language, staffId);
     }
+
+    /** IDC-025: one pass over each patient's newest data_processing consent. shortcut: live aggregate, no rollup table yet; add one if a clinic's patient count makes this slow. */
+    com.nabd.hms.patient.api.PrivacyNotices.Stats stats() {
+        return jdbc.queryForObject("""
+                WITH latest AS (SELECT DISTINCT ON (patient_id) patient_id, notice_version, language, withdrawn_at IS NULL AS granted FROM consents
+                                WHERE tenant_id = app_tenant_id() AND consent_type = 'data_processing' ORDER BY patient_id, created_at DESC, id DESC)
+                SELECT (SELECT count(*) FROM patients WHERE tenant_id = app_tenant_id()),
+                       count(*) FILTER (WHERE l.granted),
+                       count(*) FILTER (WHERE l.granted AND l.notice_version IS NOT NULL AND cur.version IS NOT NULL AND cur.version <> l.notice_version)
+                FROM latest l LEFT JOIN LATERAL (SELECT n.version FROM privacy_notices n WHERE n.tenant_id = app_tenant_id() AND n.language = l.language
+                                                 AND n.effective_from <= now() ORDER BY n.effective_from DESC, n.created_at DESC LIMIT 1) cur ON true
+                """, (rs, i) -> new com.nabd.hms.patient.api.PrivacyNotices.Stats(rs.getInt(1), rs.getInt(2), rs.getInt(3)));
+    }
+
+    /** All versions of a language in force now, newest first, for the public history list. */
+    List<Notice> history(String language) {
+        return jdbc.query(SELECT + "AND n.language = ? AND n.effective_from <= now() ORDER BY n.effective_from DESC, n.created_at DESC", NoticeRepository::notice, language);
+    }
 }

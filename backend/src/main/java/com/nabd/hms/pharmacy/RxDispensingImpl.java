@@ -32,10 +32,12 @@ class RxDispensingImpl implements RxDispensing {
     private final ActorDirectory actors;
     private final PharmacyWorklistService worklist;
     private final ControlledRegisterService registers;
+    private final DispenseHints hints;
 
-    RxDispensingImpl(StockCommands stock, PharmacyRepository items, RxDispensingRepository repo, TenantContext tenant, AuditService audit,
+    RxDispensingImpl(DispenseHints hints, StockCommands stock, PharmacyRepository items, RxDispensingRepository repo, TenantContext tenant, AuditService audit,
                      ActorDirectory actors, PharmacyWorklistService worklist, ControlledRegisterService registers) {
         this.registers = registers;
+        this.hints = hints;
         this.worklist = worklist;
         this.stock = stock;
         this.items = items;
@@ -48,7 +50,15 @@ class RxDispensingImpl implements RxDispensing {
     @Override
     public Issued issue(UUID itemId, int qty, UUID invoiceId, String shortfallReason) {
         if (shortfallReason == null) {
-            StockCommands.StockResult r = stock.issue(itemId, qty, invoiceId, "Dispensed at checkout");
+            DispenseHints.Hint h = hints.of(itemId);
+            if (h != null && h.picks() != null) { // PHL-006: the pharmacist's batches, each with the override reason
+                StockCommands.StockResult r = null;
+                for (DispenseHints.Pick p : h.picks()) {
+                    r = stock.issueFromBatch(itemId, p.batchId(), p.qty(), invoiceId, h.actorId(), h.reason());
+                }
+                return new Issued(r.scheduleClass(), 0, h.picks().size() == 1 ? r.batchId() : null);
+            }
+            StockCommands.StockResult r = stock.issue(itemId, qty, invoiceId, "Dispensed at checkout", h == null ? null : h.courseDays());
             return new Issued(r.scheduleClass(), 0, r.batchId());
         }
         if (shortfallReason.isBlank()) {

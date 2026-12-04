@@ -1,0 +1,22 @@
+/* CLN-044: schema-driven specialty form. Tokens only; logical properties so RTL works. */
+.group { display: flex; flex-direction: column; gap: var(--nb-space-12); margin-block-end: var(--nb-space-16); }
+.field { display: flex; flex-direction: column; gap: var(--nb-space-4); min-inline-size: 0; }
+.label { font-size: 13px; font-weight: 600; color: var(--nb-text-primary); }
+.input, .select, .textarea { min-height: 44px; padding-block: var(--nb-space-8); padding-inline: var(--nb-space-12); border: 1px solid var(--nb-border-default); border-radius: var(--nb-radius-md); background: var(--nb-surface-1); color: var(--nb-text-primary); font: inherit; font-size: 14px; inline-size: 100%; box-sizing: border-box; }
+.textarea { min-height: 88px; resize: vertical; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--nb-space-8); }
+.chip { min-height: 44px; padding-inline: var(--nb-space-16); border-radius: 999px; border: 1px solid var(--nb-border-default); background: transparent; color: var(--nb-text-secondary); font: inherit; font-size: 14px; cursor: pointer; }
+.chipOn { background: var(--nb-accent-tint); color: var(--nb-accent-500); border-color: var(--nb-accent-500); }
+.stepper { display: inline-flex; align-items: center; gap: var(--nb-space-8); }
+.stepBtn { inline-size: 44px; min-height: 44px; border-radius: var(--nb-radius-md); border: 1px solid var(--nb-border-default); background: var(--nb-surface-3); color: var(--nb-text-primary); font: inherit; font-size: 18px; cursor: pointer; }
+.stepInput { inline-size: 96px; text-align: center; font-variant-numeric: tabular-nums; }
+.error { font-size: 12px; color: var(--nb-danger-500); }
+.readValue { margin: 0; font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.readRow { margin: 0; display: grid; grid-template-columns: minmax(120px, 1fr) 2fr; gap: var(--nb-space-8); }
+.readRow dt { font-size: 12px; color: var(--nb-text-tertiary); }
+.readRow dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nb-space-12); }
+.save { min-height: 44px; padding-inline: var(--nb-space-16); border-radius: var(--nb-radius-md); border: 1px solid var(--nb-accent-500); background: var(--nb-accent-500); color: var(--nb-on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+.save:disabled { opacity: 0.6; cursor: not-allowed; }
+.ok { font-size: 13px; color: var(--nb-ok-500); }
+.banner { padding: var(--nb-space-8) var(--nb-space-12); border-radius: var(--nb-radius-md); background: var(--nb-warn-tint); color: var(--nb-text-primary); font-size: 13px; }

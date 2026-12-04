@@ -69,6 +69,9 @@ public class OffboardingJob {
     }
 
     private boolean process(UUID tenant) {
+        if (tenantScope.run(tenant, service::blockedByHold)) { // PLT-049: a legal hold stops erasure until released
+            return false;
+        }
         OffboardingService.Due due = tenantScope.run(tenant, service::claim);
         if (due == null) {
             return false;

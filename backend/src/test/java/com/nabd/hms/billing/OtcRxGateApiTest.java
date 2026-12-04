@@ -168,7 +168,7 @@ class OtcRxGateApiTest extends ApiTestBase {
 
         ResponseEntity<Map> ok = exchange("/v1/billing/checkout/" + script.queueEntryId(), HttpMethod.POST,
                 authedJsonBody(c.token(), Map.of("lineItems", List.of(line(rx, 3, script.itemId())))), Map.class);
-        assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(stock(c, rx)).isEqualTo(17);
         Map<String, Object> row = su().queryForMap("SELECT is_rx, prescription_item_id FROM invoice_line_items WHERE tenant_id = ? AND charge_code = ?",
                 c.tenant().id(), rx);
@@ -385,6 +385,6 @@ class OtcRxGateApiTest extends ApiTestBase {
         l.put("chargeCode", "FT-" + SEQ.incrementAndGet());
         l.put("chargeName", "Dressing");
         ResponseEntity<Map> ok = exchange("/v1/billing/checkout/" + qe, HttpMethod.POST, authedJsonBody(c.token(), Map.of("lineItems", List.of(l))), Map.class);
-        assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.CREATED);
     }
 }

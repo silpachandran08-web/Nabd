@@ -30,7 +30,7 @@ class ProvisioningRepository {
             "id, requested_by, tenant_slug, tenant_name, region, owner_email, owner_name, owner_mobile, brand_name, " +
                     "status, path, created_tenant_id, created_owner_id, created_brand_id, " +
                     "owner_newly_created, brand_newly_created, approved_at, approved_by, " +
-                    "source_tenant_id, requested_by_staff, planned_tenant_id, branch_code, branch_address, timezone, copy_sections, edition ";
+                    "source_tenant_id, requested_by_staff, planned_tenant_id, branch_code, branch_address, timezone, copy_sections, edition, origin, demo_specialty, trial_signup_id ";
 
     void insertJob(UUID id, UUID requestedBy, String tenantSlug, String tenantName, String region,
                    String ownerEmail, String ownerName, String ownerMobile, String brandName, String path) {
@@ -110,13 +110,26 @@ class ProvisioningRepository {
                 (rs, i) -> rs.getString(1), tenantId, ownerId).stream().findFirst();
     }
 
-    /** This owner's add-branch jobs that are not finished, newest first. */
+    /** This owner's add-branch jobs that are not finished, newest first; an undone one (cancelled or fatally failed) stays visible for a day. */
     List<Job> openBranchJobs(String ownerEmail) {
         return jdbc.query("SELECT " + JOB_COLUMNS + "FROM master.provisioning_jobs WHERE source_tenant_id IS NOT NULL AND status <> 'done' " +
-                "AND owner_email = ?::citext ORDER BY created_at DESC", jobMapper(), ownerEmail);
+                "AND (status <> 'rolled_back' OR created_at > now() - interval '1 day') AND owner_email = ?::citext ORDER BY created_at DESC", jobMapper(), ownerEmail);
+    }
+
+    /** PLT-022: takes a stopped add-branch job for the owner's cancel; false when it is not 'failed' any more (a retry or another cancel got it). */
+    boolean claimJobForCancel(UUID jobId) {
+        return jdbc.update("UPDATE master.provisioning_jobs SET status = 'running' WHERE id = ? AND status = 'failed'", jobId) == 1;
     }
 
     /** PHL-032: the edition the job provisions (a new job is a clinic until this says otherwise). */
+    /** ADM-003: the job of a verified trial sign-up: no operator, no email (the owner signs in by mobile), plan trial. */
+    void insertTrialJob(UUID id, UUID signupId, String tenantSlug, String tenantName, String region, String ownerEmail, String ownerName,
+                        String brandName, String specialty) {
+        jdbc.update("INSERT INTO master.provisioning_jobs (id, tenant_slug, tenant_name, region, owner_email, owner_name, brand_name, path, " +
+                        "origin, plan_code, demo_specialty, trial_signup_id) VALUES (?,?,?,?,?,?,?,'self_serve','self_serve','trial',?,?)",
+                id, tenantSlug, tenantName, region, ownerEmail, ownerName, brandName, specialty, signupId);
+    }
+
     void setJobEdition(UUID jobId, String edition) {
         jdbc.update("UPDATE master.provisioning_jobs SET edition = ? WHERE id = ?", edition, jobId);
     }
@@ -380,7 +393,7 @@ class ProvisioningRepository {
                             uuidOrNull(rs.getString("source_tenant_id")), uuidOrNull(rs.getString("requested_by_staff")),
                             uuidOrNull(rs.getString("planned_tenant_id")), rs.getString("branch_code"), rs.getString("branch_address"),
                             rs.getString("timezone"), List.of((String[]) rs.getArray("copy_sections").getArray())),
-                    rs.getString("edition"));
+                    rs.getString("edition"), rs.getString("origin"), rs.getString("demo_specialty"), uuidOrNull(rs.getString("trial_signup_id")));
         };
     }
 

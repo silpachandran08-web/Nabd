@@ -62,7 +62,7 @@ export default function DisplayDevices() {
         <EmptyState icon="inbox" title="No screens paired" hint="Show a pairing code, then enter it on the TV." />
       ) : (
         <table className={styles.table}>
-          <thead><tr><th scope="col">Screen</th><th scope="col">Paired</th><th scope="col">Last seen</th>{canEdit && <th scope="col"><span className="sr-only">Actions</span></th>}</tr></thead>
+          <thead><tr><th scope="col">Screen</th><th scope="col">Paired</th><th scope="col">Last seen</th>{canEdit && <th scope="col"><span className="srOnly">Actions</span></th>}</tr></thead>
           <tbody>
             {devices.map((d) => (
               <tr key={d.id}>

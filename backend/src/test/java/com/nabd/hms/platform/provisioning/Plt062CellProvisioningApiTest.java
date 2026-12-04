@@ -175,13 +175,19 @@ class Plt062CellProvisioningApiTest extends ApiTestBase {
         SeededTenant clinic = seedTenant();
         SeededStaff staff = seedStaff(clinic, seedFullAccessRole(clinic.id()), "plt062-" + UUID.randomUUID() + "@a.com", "+919300062001", false);
         loginAndGetAccessToken(staff);
+        inTenantTx(clinic.id(), () -> jdbc.update("""
+                INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count, status)
+                VALUES (?, 'tenant_status_changed', ?, 'en', 'UTILITY', 'Nabd', 'Your Nabd clinic account is now {{1}}.', 1, 'approved')
+                """, clinic.id(), "tsc_" + clinic.id().toString().substring(0, 8)));
         String path = "/internal/v1/tenants/" + clinic.id() + "/lifecycle";
+        String told = "SELECT count(*) FROM notification_requests WHERE purpose = 'tenant_status_changed' AND subject_id = ?";
 
         assertThat(post(cp(), UUID.randomUUID(), path, Map.of("to", "suspended", "reason", "non-payment", "approvedBy", List.of("op-a"))).getStatusCode())
                 .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(post(cp(), UUID.randomUUID(), path, Map.of("to", "suspended", "reason", "non-payment", "approvedBy", List.of("op-a", "op-a"))).getStatusCode())
                 .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(su.queryForObject("SELECT status FROM tenants WHERE id = ?", String.class, clinic.id())).isEqualTo("active");
+        assertThat(inTenantTx(clinic.id(), () -> jdbc.queryForObject(told, Integer.class, clinic.id()))).as("a refused move tells nobody").isZero();
 
         UUID key = UUID.randomUUID();
         Map<String, Object> ok = Map.of("to", "suspended", "reason", "non-payment", "approvedBy", List.of("op-a", "op-b"));
@@ -191,8 +197,11 @@ class Plt062CellProvisioningApiTest extends ApiTestBase {
         assertThat(su.queryForObject("SELECT count(*) FROM sessions WHERE tenant_id = ? AND revoked_reason = 'tenant_suspended'", Integer.class, clinic.id()))
                 .isPositive();
 
+        // PLT-062 AC4: the owner is told once, by message, and the replay does not tell them again
+        assertThat(inTenantTx(clinic.id(), () -> jdbc.queryForObject(told, Integer.class, clinic.id()))).isEqualTo(1);
         // the retry of the same command is a replay, not a second transition
         assertThat(post(cp(), key, path, ok).getHeaders().getFirst("Idempotent-Replayed")).isEqualTo("true");
+        assertThat(inTenantTx(clinic.id(), () -> jdbc.queryForObject(told, Integer.class, clinic.id()))).isEqualTo(1);
         // a nonsense transition
         assertThat(post(cp(), UUID.randomUUID(), path, Map.of("to", "provisioning", "reason", "x", "approvedBy", List.of("op-a", "op-b"))).getStatusCode())
                 .isEqualTo(HttpStatus.CONFLICT);

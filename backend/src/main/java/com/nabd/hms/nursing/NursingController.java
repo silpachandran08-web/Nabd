@@ -168,6 +168,7 @@ public class NursingController {
         return activityService.today(tenantId, staffId);
     }
 
+    @com.nabd.hms.shared.Idempotent
     @PostMapping("/vaccine-records")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('nursing:create')")
