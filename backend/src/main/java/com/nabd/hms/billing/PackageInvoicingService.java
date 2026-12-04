@@ -72,7 +72,7 @@ class PackageInvoicingService implements PackageInvoicing {
         UUID creditNoteId = refunds.insertCreditNote(tenantId, invoiceId, null, seriesId, number, invoice.currency(), note, staffId);
         for (CreditNoteMath.Reversal r : reversals) refunds.insertCreditNoteLine(tenantId, creditNoteId, UUID.fromString(r.lineKey()), r);
         events.publish(tenantId, com.nabd.hms.common.DomainEventType.CREDIT_NOTE_ISSUED, creditNoteId, Map.of("invoiceId", invoiceId,
-                "creditNoteId", creditNoteId, "totalMinor", note.totalMinor(), "currency", invoice.currency()));
+                "creditId", creditNoteId, "totalMinor", note.totalMinor(), "currency", invoice.currency()));
         return creditNoteId;
     }
 }

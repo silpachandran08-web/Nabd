@@ -188,7 +188,7 @@ public class RefundService {
                 Map.of("status", "approved", "creditNoteId", creditNoteId, "creditNoteNumber", number, "amountMinor", note.totalMinor(), "invoiceStatus", status));
         events.publish(tenantId, DomainEventType.REFUND_APPROVED, requestId, Map.of("refundRequestId", requestId, "invoiceId", invoice.id(),
                 "amountMinor", note.totalMinor(), "methods", List.copyOf(methods)));
-        events.publish(tenantId, DomainEventType.CREDIT_NOTE_ISSUED, creditNoteId, Map.of("invoiceId", invoice.id(), "creditNoteId", creditNoteId,
+        events.publish(tenantId, DomainEventType.CREDIT_NOTE_ISSUED, creditNoteId, Map.of("invoiceId", invoice.id(), "creditId", creditNoteId,
                 "totalMinor", note.totalMinor(), "currency", req.currency()));
         if (!returned.isEmpty()) { // PHL-011: goods came back into stock with this credit note
             events.publish(tenantId, DomainEventType.PHARMACY_RETURN_ACCEPTED, creditNoteId, Map.of("invoiceId", invoice.id(), "creditId", creditNoteId,

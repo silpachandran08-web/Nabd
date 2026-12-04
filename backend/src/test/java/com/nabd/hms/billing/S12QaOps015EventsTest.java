@@ -62,12 +62,15 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
             Map.entry("scheduling.appointment.rescheduled.v1", List.of("appointmentId", "doctorId", "startTime", "status", "previousAppointmentId", "previousStartTime", "by?", "reasonCode?")),
             Map.entry("scheduling.appointment.arrived.v1", List.of("appointmentId", "doctorId", "queueEntryId", "status")),
             Map.entry("visit.queue_entry.created.v1", List.of("entryId", "doctorId", "queueDate", "status")),
+            Map.entry("visit.checked_in.v1", List.of("entryId", "doctorId", "queueDate", "tokenNumber", "source")), // ACC-002
             Map.entry("visit.queue_entry.changed.v1", List.of("entryId", "doctorId", "queueDate", "status", "fromStatus?", "priority?")),
             Map.entry("visit.completed.v1", List.of("encounterId", "entryId", "doctorId", "queueDate", "status")),
             Map.entry("scheduling.doctor_delay.changed.v1", List.of("doctorId", "delayId", "delayMinutes", "status")),
             Map.entry("scheduling.doctor_status.changed.v1", List.of("doctorId", "status")),
             Map.entry("clinical.rx.signed.v1", List.of("prescriptionId", "queueEntryId", "signedBy", "status")),
             Map.entry("clinical.allergy.changed.v1", List.of("patientId", "allergyId?", "change", "status")),
+            Map.entry("billing.invoice.issued.v1", List.of("invoiceId", "visitId", "totalMinor", "discountMinor", "currency", "hasOverrides")), // FIN-003
+            Map.entry("billing.credit_note.issued.v1", List.of("invoiceId", "creditId", "totalMinor", "currency")), // FIN-013
             Map.entry("billing.invoice.paid.v1", List.of("invoiceId", "totalMinor", "currency", "status")),
             Map.entry("billing.invoice.settled.v1", List.of("invoiceId", "visitId", "settledAt", "settledBy")), // PLT-035
             Map.entry("billing.payment.recorded.v1", List.of("invoiceId", "paymentId", "method", "amountMinor", "currency", "balanceMinor", "status")),
