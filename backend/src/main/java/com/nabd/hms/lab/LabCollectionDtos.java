@@ -50,6 +50,28 @@ public final class LabCollectionDtos {
     public record CollectionResponse(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Sample> samples) {
     }
 
+    @Schema(name = "LabCollectionPlanItem")
+    public record PlannedItem(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID itemId,
+                              @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String code,
+                              @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name) {
+    }
+
+    /** drawSequence: position in the order of draw; null when no draw order is configured for this container (listed last). */
+    @Schema(name = "LabCollectionPlanContainer")
+    public record PlannedContainer(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) String container,
+                                   String sampleType, Integer drawSequence,
+                                   @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<PlannedItem> items) {
+    }
+
+    /** What the collector confirms: patient name and MRN to check identity against, the order's fasting requirement, containers in order of draw. */
+    @Schema(name = "LabCollectionPlan")
+    public record CollectionPlan(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID orderId,
+                                 @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID patientId,
+                                 @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String patientName,
+                                 String mrn, Integer fastingRequiredHours,
+                                 @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<PlannedContainer> containers) {
+    }
+
     @Schema(name = "LabSampleLabel")
     public record SampleLabel(String zpl, @NotNull byte[] html) {
     }
