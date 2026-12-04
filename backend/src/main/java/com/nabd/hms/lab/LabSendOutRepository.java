@@ -95,6 +95,11 @@ class LabSendOutRepository {
         return jdbc.query(HEAD + "WHERE s.tenant_id = ? " + (openOnly ? "AND s.status <> 'completed' " : "") + "ORDER BY s.dispatched_at DESC LIMIT 100", HEAD_ROW, tenantId);
     }
 
+    /** Open send-outs past their due time, oldest due first; the filter is in SQL so the limit cannot hide the oldest. */
+    List<Head> overdueHeads(UUID tenantId, java.time.Instant now) {
+        return jdbc.query(HEAD + "WHERE s.tenant_id = ? AND s.status <> 'completed' AND s.due_at < ? ORDER BY s.due_at ASC LIMIT 100", HEAD_ROW, tenantId, java.sql.Timestamp.from(now));
+    }
+
     Optional<Head> head(UUID tenantId, UUID id) {
         return jdbc.query(HEAD + "WHERE s.tenant_id = ? AND s.id = ?", HEAD_ROW, tenantId, id).stream().findFirst();
     }

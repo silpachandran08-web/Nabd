@@ -128,7 +128,7 @@ public class LabSendOutService {
     public List<SendOut> list(boolean openOnly, boolean overdueOnly) {
         UUID tenantId = tenantContext.current();
         Instant now = clock.now();
-        return repo.heads(tenantId, openOnly || overdueOnly).stream().map(h -> view(tenantId, h, now)).filter(s -> !overdueOnly || s.overdue()).toList();
+        return (overdueOnly ? repo.overdueHeads(tenantId, now) : repo.heads(tenantId, openOnly)).stream().map(h -> view(tenantId, h, now)).toList();
     }
 
     /** The manifest with its lines, for the printout. 404. */
