@@ -180,7 +180,13 @@ public class OwnerBranchService {
             throw new ApiException(HttpStatus.CONFLICT, "JOB_NOT_CANCELLABLE", "JOB_NOT_CANCELLABLE",
                     "Only an attempt that stopped on a failed step can be cancelled.");
         }
-        worker.runAndWait(() -> provisioning.rollback(jobId, job, null, ip)); // worker thread: no request transaction pinned to the owner's clinic
+        try {
+            worker.runAndWait(() -> provisioning.rollback(jobId, job, null, ip)); // worker thread: no request transaction pinned to the owner's clinic
+        } catch (RuntimeException e) {
+            // Back to 'failed' (retryable, replay-safe: finished steps already marked rolled_back are skipped) instead of stranded in 'running'.
+            repo.updateJobStatus(jobId, "failed");
+            throw e;
+        }
         tenantScope.run(callerTenant, () -> audit.record(callerTenant, "staff", staffId, owner.staffName(), "Owner", ip, "setup.branch_add_cancelled",
                 "provisioning_job", jobId, null, Map.of("branchTenantId", job.branch().plannedTenantId(), "branchCode", job.branch().code())));
         return new Cancelled(jobId, "rolled_back");

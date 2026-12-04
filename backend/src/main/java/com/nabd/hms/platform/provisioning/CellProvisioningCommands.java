@@ -222,7 +222,7 @@ class CellProvisioningCommands {
         return claimed(key, "lifecycle", tenantId, req, () -> {
             Set<String> approvers = new LinkedHashSet<>();
             if (req.approvedBy() != null) {
-                req.approvedBy().stream().filter(a -> a != null && !a.isBlank()).forEach(approvers::add);
+                req.approvedBy().stream().filter(a -> a != null && !a.isBlank()).map(a -> a.trim().toLowerCase(java.util.Locale.ROOT)).forEach(approvers::add);
             }
             if (NEEDS_TWO_APPROVERS.contains(req.to()) && approvers.size() < 2) {
                 throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "APPROVAL_REQUIRED", "Second approval required",
