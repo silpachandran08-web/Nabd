@@ -13,7 +13,7 @@ import { prefix } from "../../../lib/query";
 import { failText } from "../failText";
 import type { Staff } from "../types";
 
-const DELAY_PRESETS = [15, 30, 45, 60];
+const DELAY_PRESETS = [15, 30, 60, 120, 240]; // ACC-001: the server accepts 1..240
 
 export function DelayForm({ doctor, waiting, onClose }: { doctor?: Staff; waiting: number; onClose: () => void }) {
   const qc = useQueryClient();
@@ -23,7 +23,7 @@ export function DelayForm({ doctor, waiting, onClose }: { doctor?: Staff; waitin
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mins = Number(minutes);
-  const valid = minutes.trim() !== "" && Number.isInteger(mins) && mins >= 1;
+  const valid = minutes.trim() !== "" && Number.isInteger(mins) && mins >= 1 && mins <= 240;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -63,7 +63,7 @@ export function DelayForm({ doctor, waiting, onClose }: { doctor?: Staff; waitin
         </div>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="delayMinutes">{t("delay.other")}</label>
-          <input id="delayMinutes" type="number" min="1" step="1" className={styles.input} value={minutes} onChange={(e) => setMinutes(e.target.value)} required />
+          <input id="delayMinutes" type="number" min="1" max="240" step="1" className={styles.input} value={minutes} onChange={(e) => setMinutes(e.target.value)} required />
           {!valid && minutes !== "" && <span className={styles.formError} role="alert">{t("delay.invalid")}</span>}
         </div>
         <div className={styles.field}>
