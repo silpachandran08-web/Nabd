@@ -72,7 +72,10 @@
     "complete": "Complete checkout",
     "recording": "Recording…",
     "reasonsFailed": "Couldn't load the price-change reasons, so discounts and overrides can't be applied. Reload to try again.",
-    "noInvoice": "No invoice has been generated for this visit yet."
+    "noInvoice": "No invoice has been generated for this visit yet.",
+    "quoteFailed": "Couldn't work out the tax for this bill. Try again.",
+    "quoteLoading": "Working out the total…",
+    "billOfSupplyNote": "No tax is charged: this clinic issues a Bill of Supply because it is not registered for GST."
   },
   "otc": {
     "surface": "Counter sale",

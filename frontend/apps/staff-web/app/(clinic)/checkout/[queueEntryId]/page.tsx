@@ -20,6 +20,7 @@ import type { Charge, CheckoutContext, FlowStep, Invoice, LineItem } from "@nabd
 import { usePriceReasons } from "../../../components/checkout/priceReasons";
 import ApprovalBanner from "../../../components/checkout/ApprovalBanner";
 import { bannerApproval, needsApproval, type DiscountApproval } from "../../../components/checkout/discountApproval";
+import { useQuote, ZERO_TOTALS } from "../../../lib/quote";
 import { useLiveRefresh } from "../../../lib/live";
 import { FieldError, useFormErrors } from "../../../lib/formErrors";
 import { useFormValidation, useUnsavedGuard } from "../../../lib/formValidation";
@@ -52,11 +53,6 @@ function resolveSequence(steps: FlowStep[]): string[] {
   sequence.push("checkout_pending", "completed");
   return sequence;
 }
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
 
 export default function CheckoutPage() {
   const tr = useTranslations("checkout.visit");
@@ -248,12 +244,20 @@ export default function CheckoutPage() {
     setItems((prev) => prev.map((i) => (i.chargeCode === code ? { ...i, quantity: qty } : i)));
   }
 
-  const subtotal = round2(items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0));
-  const tax = round2(items.reduce((sum, i) => sum + round2((i.unitPrice * i.quantity * i.taxRatePercent) / 100), 0));
   const discountNum = canDiscount ? Math.max(0, Number(discount) || 0) : 0;
-  const rawTotal = subtotal - discountNum + tax;
-  const previewTotal = Math.round(rawTotal);
-  const roundOff = round2(previewTotal - rawTotal);
+  // codes only: the server prices every line from the catalogue (FIN-003); the same lines feed the quote and the bill
+  const lineItems = items.map((i) => ({ chargeCode: i.chargeCode, quantity: i.quantity, ...(canDiscount && i.override ? { override: i.override } : {}),
+    ...(() => { const tl = tierLineOf(i.chargeCode); const t = tl ? tierToSend(tl, tierPicks[i.chargeCode]) : undefined; return t ? { tier: t } : {}; })(),
+    ...(i.prescriptionItemId ? { prescriptionItemId: i.prescriptionItemId } : {}), ...(i.estimateItemId ? { estimateItemId: i.estimateItemId } : {}), ...(i.shortfallReason ? { shortfallReason: i.shortfallReason } : {}) }));
+  const discounts = canDiscount && discountNum > 0 ? [{ kind: "amount", value: discountNum, reasonCode: discountReason }] : undefined;
+  // FIN-008 / FEF-037: totals are the server's quote; no tax or rounding maths here
+  const qs = useQuote(items.length > 0 ? { lines: lineItems, ...(discounts ? { discounts } : {}) } : null, tr("quoteFailed"));
+  const totals = qs.quote?.totals ?? ZERO_TOTALS;
+  const subtotal = totals.subtotalMinor;
+  const tax = totals.taxMinor;
+  const roundOff = totals.roundOffMinor;
+  const previewTotalMinor = totals.totalMinor;
+  const money = (minor: number) => formatMoney(minor, context?.currency, { minor: true });
   const waitingForRx = unlinkedRx(items, context?.charges ?? []);
   const rxChoices = (context?.prescribedItems ?? []).filter((p) => p.remainingQty > 0);
 
@@ -268,14 +272,11 @@ export default function CheckoutPage() {
       return null;
     }
     // FEF-033: a typed discount (even a negative one) is checked against the API's discount schema; errors sit on the fields.
-    if (canDiscount && Number(discount) !== 0 && !fv.submit(discountSchema(subtotal), { value: Number(discount), reasonCode: discountReason }, document.body)) return null;
+    if (canDiscount && Number(discount) !== 0 && !fv.submit(discountSchema(subtotal / 100), { value: Number(discount), reasonCode: discountReason }, document.body)) return null;
     setCreating(true);
     const body = {
-        // codes only: the server prices every line from the catalogue (FIN-003)
-        lineItems: items.map((i) => ({ chargeCode: i.chargeCode, quantity: i.quantity, ...(canDiscount && i.override ? { override: i.override } : {}),
-          ...(() => { const tl = tierLineOf(i.chargeCode); const t = tl ? tierToSend(tl, tierPicks[i.chargeCode]) : undefined; return t ? { tier: t } : {}; })(),
-          ...(i.prescriptionItemId ? { prescriptionItemId: i.prescriptionItemId } : {}), ...(i.estimateItemId ? { estimateItemId: i.estimateItemId } : {}), ...(i.shortfallReason ? { shortfallReason: i.shortfallReason } : {}) })),
-        ...(canDiscount && discountNum > 0 ? { discounts: [{ kind: "amount", value: discountNum, reasonCode: discountReason }] } : {}),
+        lineItems,
+        ...(discounts ? { discounts } : {}),
         ...(approval?.billStatus === "approved" ? { discountApprovalId: approval.approvalId } : {}),
       };
     try {
@@ -377,7 +378,7 @@ export default function CheckoutPage() {
   const collect = () => once(async () => {
     setPaymentError(null);
     if (canPay && !invoice) {
-      const err = tenderError(tenders, previewTotal * 100);
+      const err = tenderError(tenders, previewTotalMinor);
       if (err) { setPaymentError(err); return; }
     }
     const inv = await billVisit();
@@ -517,28 +518,31 @@ export default function CheckoutPage() {
 
       <div className={styles.card}>
         <div className={styles.totals}>
-          <div className={styles.totalsRow}><span>{tr("subtotal")}</span><span>{formatMoney(subtotal, context.currency)}</span></div>
+          <div className={styles.totalsRow}><span>{tr("subtotal")}</span><span>{money(subtotal)}</span></div>
           {canDiscount && (
             <div className={styles.totalsRow}>
               <span>{tr("discount")}</span>
-              <input aria-label={tr("discountAmount")} className={styles.discountInput} type="number" step="0.01" min="0" value={discount} onChange={(e) => { fe.clearField("value"); setDiscount(e.target.value); }} onBlur={() => Number(discount) !== 0 && fv.blur(discountSchema(subtotal), "value", { value: Number(discount), reasonCode: "x" })} {...fe.attrs("value")} />
+              <input aria-label={tr("discountAmount")} className={styles.discountInput} type="number" step="0.01" min="0" value={discount} onChange={(e) => { fe.clearField("value"); setDiscount(e.target.value); }} onBlur={() => Number(discount) !== 0 && fv.blur(discountSchema(subtotal / 100), "value", { value: Number(discount), reasonCode: "x" })} {...fe.attrs("value")} />
             </div>
           )}
           {canDiscount && <FieldError fe={fe} name="value" className={styles.errorState} />}
           {canDiscount && Number(discount) > 0 && (
             <div className={styles.totalsRow}>
               <span>{tr("discountReason")}</span>
-              <select aria-label={tr("discountReason")} className={styles.discountInput} value={discountReason} onChange={(e) => { fe.clearField("reasonCode"); setDiscountReason(e.target.value); }} onBlur={() => fv.blur(discountSchema(subtotal), "reasonCode", { value: 1, reasonCode: discountReason })} {...fe.attrs("reasonCode")}>
+              <select aria-label={tr("discountReason")} className={styles.discountInput} value={discountReason} onChange={(e) => { fe.clearField("reasonCode"); setDiscountReason(e.target.value); }} onBlur={() => fv.blur(discountSchema(subtotal / 100), "reasonCode", { value: 1, reasonCode: discountReason })} {...fe.attrs("reasonCode")}>
                 <option value="">{tr("reasonPlaceholder")}</option>
                 {reasons.items.map((r) => <option key={r.code} value={r.code}>{r.label}</option>)}
               </select>
             </div>
           )}
           {canDiscount && <FieldError fe={fe} name="reasonCode" className={styles.errorState} />}
-          <div className={styles.totalsRow}><span>{tr("taxRow", { tax: taxName })}</span><span>{formatMoney(tax, context.currency)}</span></div>
-          <div className={styles.totalsRow}><span>{tr("roundOff")}</span><span>{roundOff >= 0 ? "+" : "−"}{formatMoney(Math.abs(roundOff), context.currency)}</span></div>
-          <div className={styles.totalsRowMain}><span>{tr("total")}</span><span>{formatMoney(previewTotal, context.currency)}</span></div>
+          <div className={styles.totalsRow}><span>{tr("taxRow", { tax: taxName })}</span><span>{money(tax)}</span></div>
+          <div className={styles.totalsRow}><span>{tr("roundOff")}</span><span>{roundOff >= 0 ? "+" : "−"}{money(Math.abs(roundOff))}</span></div>
+          <div className={styles.totalsRowMain}><span>{tr("total")}</span><span>{money(previewTotalMinor)}</span></div>
         </div>
+        {qs.loading && <p className={styles.muted} role="status">{tr("quoteLoading")}</p>}
+        {qs.error && <div className={styles.errorState} role="alert" data-testid="quote-error">{qs.error}</div>}
+        {qs.quote?.documentType === "bill_of_supply" && <p className={styles.muted} data-testid="bill-of-supply-note">{tr("billOfSupplyNote")}</p>}
         <p className={styles.muted}>{tr("totalNote")}</p>
         {waitingForRx.length > 0 && (
           <div className={styles.errorState} data-testid="rx-wait">{tr("rxWait")}</div>
@@ -546,7 +550,7 @@ export default function CheckoutPage() {
         {createError && <div className={styles.errorState} role="alert">{createError}</div>}
         {canPay && !invoice && (
           <>
-            <TenderRows rows={tenders} onChange={setTenders} region={region} balanceMinor={previewTotal * 100} disabled={creating || recording} />
+            <TenderRows rows={tenders} onChange={setTenders} region={region} balanceMinor={previewTotalMinor} disabled={creating || recording} />
             {paymentError && <div className={styles.errorState}>{paymentError}</div>}
           </>
         )}
@@ -559,10 +563,10 @@ export default function CheckoutPage() {
   const collectBar = (
     <div className={styles.collectBar}>
       <div className={styles.collectNums}>
-        <span>{tr("total")} <b>{formatMoney(previewTotal, context.currency)}</b></span>
-        {canPay && !invoice && <span>{tr("balanceDue")} <b data-testid="balance-due">{formatMoney(Math.max(0, previewTotal * 100 - tenderedMinor) / 100, context.currency)}</b></span>}
+        <span>{tr("total")} <b>{money(previewTotalMinor)}</b></span>
+        {canPay && !invoice && <span>{tr("balanceDue")} <b data-testid="balance-due">{money(Math.max(0, previewTotalMinor - tenderedMinor))}</b></span>}
       </div>
-      <button className={styles.collectBtn} onClick={invoice ? submitCheckout : collect} disabled={creating || recording || (!invoice && items.length === 0) || waitingForRx.length > 0}>
+      <button className={styles.collectBtn} onClick={invoice ? submitCheckout : collect} disabled={creating || recording || (!invoice && items.length === 0) || waitingForRx.length > 0 || (items.length > 0 && (qs.loading || !!qs.error))}>
         {creating || recording ? tr("working") : invoice ? tr("addToInvoice") : canPay && tenderedMinor > 0 ? tr("collectAmount", { amount: formatMoney(tenderedMinor / 100, context.currency) }) : tr("checkout")}
       </button>
     </div>
@@ -598,7 +602,7 @@ export default function CheckoutPage() {
       {invoice && (
         <div className={styles.layout} style={{ gridTemplateColumns: "1fr 300px" }}>
           <div className={styles.card}>
-            <h2 className={styles.cardTitle}>{invoice.invoiceNumber}</h2>
+            <h2 className={styles.cardTitle}>{invoice.documentTitle && invoice.documentTitle !== "Invoice" ? `${invoice.documentTitle} · ` : ""}{invoice.invoiceNumber}</h2>
             <table className={styles.table}>
               <thead><tr><th scope="col">{tr("colCharge")}</th><th scope="col">{tr("colQty")}</th><th scope="col">{tr("colUnitPrice")}</th><th scope="col">{tr("colTaxPct", { tax: taxName })}</th><th scope="col">{tr("colLineTotal")}</th></tr></thead>
               <tbody>
