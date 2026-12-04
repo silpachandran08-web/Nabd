@@ -102,6 +102,18 @@
     "save": "Save",
     "saving": "Saving..."
   },
+  "breakGlassRemoved": {
+    "title": "Removed emergency access",
+    "intro": "These people lost emergency access after a review found it was not justified. Restoring it takes effect at their next sign-in.",
+    "loading": "Loading removed emergency access",
+    "loadError": "Could not load removed emergency access.",
+    "empty": "No one has had emergency access removed.",
+    "removedOn": "Removed {date}",
+    "restore": "Restore access",
+    "restoring": "Restoring...",
+    "restoreError": "Could not restore emergency access. Try again.",
+    "restored": "Emergency access restored."
+  },
   "breakGlassReview": {
     "title": "Emergency access reviews",
     "intro": "Every use of emergency (break-glass) access, once it has ended. Check what was opened and record whether it was justified.",

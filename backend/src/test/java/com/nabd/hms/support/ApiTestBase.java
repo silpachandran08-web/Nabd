@@ -343,7 +343,7 @@ public abstract class ApiTestBase {
             Map<String, Object> c = objectMapper.readValue(java.util.Base64.getUrlDecoder().decode(accessToken.split("\\.")[1]), Map.class);
             java.time.Instant now = java.time.Instant.now();
             org.springframework.security.oauth2.jwt.JwtClaimsSet.Builder b = org.springframework.security.oauth2.jwt.JwtClaimsSet.builder()
-                    .issuer("https://api.nabd.health").issuedAt(now).expiresAt(now.plusSeconds(300))
+                    .issuer("https://api.nabd.health").issuedAt(now).expiresAt(now.plusSeconds(300)).id(java.util.UUID.randomUUID().toString())
                     .subject((String) c.get("sub")).claim("purpose", "break_glass").claim("sid", c.get("sid"));
             com.nabd.hms.shared.security.TokenType.STEP_UP.stamp(b, com.nabd.hms.shared.security.Audience.STEP_UP);
             String stepUp = bgStepUpEncoder.encode(org.springframework.security.oauth2.jwt.JwtEncoderParameters.from(b.build())).getTokenValue();
