@@ -3823,12 +3823,12 @@ paths:
               $ref: "#/components/schemas/CheckoutRequest"
         required: true
       responses:
-        "200":
+        "201":
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/InvoiceResponse"
-          description: OK
+          description: Created
         "401":
           content:
             application/problem+json:
@@ -41929,6 +41929,8 @@ components:
           type: string
         recipient:
           $ref: "#/components/schemas/NotificationClaimRecipient"
+        remote:
+          type: boolean
         requestId:
           type: string
           format: uuid
@@ -43418,6 +43420,20 @@ components:
         qty:
           type: integer
           format: int32
+        warning:
+          type: string
+    PharmacyDispenseBatchPick:
+      type: object
+      properties:
+        batchId:
+          type: string
+          format: uuid
+        qty:
+          type: integer
+          format: int32
+          minimum: 1
+      required:
+      - batchId
     PharmacyDispenseCreated:
       type: object
       properties:
@@ -43434,6 +43450,16 @@ components:
     PharmacyDispenseLineRequest:
       type: object
       properties:
+        batchPicks:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyDispenseBatchPick"
+          maxItems: 10
+          minItems: 0
+        fefoOverrideReason:
+          type: string
+          maxLength: 200
+          minLength: 0
         itemId:
           type: string
           format: uuid
@@ -45928,10 +45954,12 @@ components:
       properties:
         expectedStatus:
           type: string
+          minLength: 1
         status:
           type: string
           minLength: 1
       required:
+      - expectedStatus
       - status
     QuietHoursRequest:
       type: object
