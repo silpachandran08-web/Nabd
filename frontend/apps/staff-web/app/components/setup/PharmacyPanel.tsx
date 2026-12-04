@@ -439,6 +439,7 @@ export default function PharmacyPanel() {
             </div>
           )}
 
+          <p><Link href="/pharmacy/stock" className={styles.btn}>Stock &amp; batches</Link></p>
           {canWrite && <p>{mode === "hybrid" && <><Link href="/pharmacy/receipt" className={styles.btn}>Enter supplier bill</Link>{" "}</>}<Link href="/pharmacy/stock-take" className={styles.btn}>Stock take</Link></p>}
           {can("pharmacy:dispense") && (
             <p><button type="button" className={styles.btn} data-testid="scan-rx" onClick={() => setScanning(true)}><Icon name="qr" size={14} /> Scan prescription QR</button></p>
