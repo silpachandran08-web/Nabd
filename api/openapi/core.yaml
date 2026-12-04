@@ -3170,6 +3170,221 @@ paths:
       tags:
       - queue
       x-required-permission: queue:edit
+  /v1/audit/events:
+    get:
+      operationId: AuditTrailController_events
+      parameters:
+      - in: query
+        name: patientId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: actorId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: kind
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: action
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuditTrailResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - shared
+      x-required-permission: compliance:view
+  /v1/audit/exports:
+    post:
+      operationId: AuditTrailController_export
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuditExportRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuditExportAccepted"
+          description: Accepted
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - shared
+      x-required-permission: compliance:export
+  /v1/audit/exports/{id}:
+    get:
+      operationId: AuditTrailController_download
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuditExportResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - shared
+      x-required-permission: compliance:export
+  /v1/audit/patients/{patientId}/access-history:
+    get:
+      operationId: AuditTrailController_accessHistory
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuditTrailResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - shared
+      x-required-permission: compliance:view
   /v1/auth/branches:
     get:
       operationId: BranchController_list
@@ -11586,6 +11801,696 @@ paths:
       tags:
       - queue
       x-required-permission: queue:edit
+  /v1/inbox/assignees:
+    get:
+      operationId: InboxController_assignees
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assignee"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:view
+  /v1/inbox/canned-replies:
+    get:
+      operationId: InboxController_canned
+      parameters:
+      - in: query
+        name: language
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:view
+    post:
+      operationId: InboxController_createCanned
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
+  /v1/inbox/messages/{id}/sms:
+    post:
+      operationId: InboxController_sendAsSms
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
+  /v1/inbox/templates:
+    get:
+      operationId: InboxController_templates
+      parameters:
+      - in: query
+        name: language
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
+  /v1/inbox/threads:
+    get:
+      operationId: InboxController_threads
+      parameters:
+      - in: query
+        name: filter
+        required: false
+        schema:
+          type: string
+          default: all
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ThreadPage"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:view
+  /v1/inbox/threads/{id}/assign:
+    post:
+      operationId: InboxController_assign
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
+  /v1/inbox/threads/{id}/clinical:
+    post:
+      operationId: InboxController_clinical
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
+  /v1/inbox/threads/{id}/messages:
+    get:
+      operationId: InboxController_messages
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MessagePage"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:view
+  /v1/inbox/threads/{id}/mode:
+    post:
+      operationId: InboxController_mode
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
+  /v1/inbox/threads/{id}/notes:
+    get:
+      operationId: InboxController_notes
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:view
+    post:
+      operationId: InboxController_addNote
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
+  /v1/inbox/threads/{id}/patient:
+    put:
+      operationId: InboxController_pickPatient
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
+  /v1/inbox/threads/{id}/read:
+    post:
+      operationId: InboxController_read
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:view
+  /v1/inbox/threads/{id}/replies:
+    post:
+      operationId: InboxController_reply
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
+  /v1/inbox/threads/{id}/template-sends:
+    post:
+      operationId: InboxController_templateSend
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
   /v1/insurance/invoices/{invoiceId}/payer-payments:
     post:
       operationId: InsuranceController_recordPayerPayment
@@ -19193,6 +20098,50 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PharmacyPurchaseOrder"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:purchase
+  /v1/pharmacy/purchase-orders/{id}/receipts:
+    post:
+      operationId: GoodsReceiptController_postAgainstPo
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyPoReceiptRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PharmacyPoReceiptResponse"
           description: OK
         "401":
           content:
@@ -32497,6 +33446,14 @@ components:
           pattern: "^[A-Z]{2,8}$"
       required:
       - primary
+    Assignee:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
     AttachmentCreateRequest:
       type: object
       properties:
@@ -32537,6 +33494,16 @@ components:
           format: uuid
         status:
           type: string
+    AuditActor:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        role:
+          type: string
     AuditEntryResponse:
       type: object
       properties:
@@ -32575,6 +33542,57 @@ components:
           type: string
         tenantSlug:
           type: string
+    AuditExportAccepted:
+      type: object
+      properties:
+        exportId:
+          type: string
+          format: uuid
+    AuditExportFilters:
+      type: object
+      properties:
+        action:
+          type: string
+        actorId:
+          type: string
+          format: uuid
+        from:
+          type: string
+          format: date-time
+        kind:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        to:
+          type: string
+          format: date-time
+    AuditExportRequest:
+      type: object
+      properties:
+        filters:
+          $ref: "#/components/schemas/AuditExportFilters"
+        format:
+          type: string
+    AuditExportResponse:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        csv:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        exportId:
+          type: string
+          format: uuid
+        rowCount:
+          type: integer
+          format: int32
+        status:
+          type: string
     AuditLogPage:
       type: object
       properties:
@@ -32584,6 +33602,41 @@ components:
             $ref: "#/components/schemas/AuditEntryResponse"
         page:
           $ref: "#/components/schemas/PageMeta"
+    AuditTrailItem:
+      type: object
+      properties:
+        action:
+          type: string
+        actor:
+          $ref: "#/components/schemas/AuditActor"
+        at:
+          type: string
+          format: date-time
+        ip:
+          type: string
+        kind:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        purpose:
+          type: string
+        resourceId:
+          type: string
+          format: uuid
+        resourceType:
+          type: string
+    AuditTrailResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditTrailItem"
+        nextCursor:
+          type: string
     BatchAdjustmentRequest:
       type: object
       properties:
@@ -41527,6 +42580,45 @@ components:
           format: uuid
       required:
       - duplicatePatientId
+    MessageItem:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        author:
+          type: string
+        authorStaffRef:
+          type: string
+          format: uuid
+        channel:
+          type: string
+        direction:
+          type: string
+        id:
+          type: string
+          format: uuid
+        mediaRef:
+          type: string
+          format: uuid
+        status:
+          type: string
+        templateName:
+          type: string
+        text:
+          type: string
+    MessagePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MessageItem"
+        nextCursor:
+          type: string
+        patientRef:
+          type: string
+          format: uuid
     MessageUsage:
       type: object
       properties:
@@ -44001,6 +45093,111 @@ components:
             $ref: "#/components/schemas/PharmacyOpenBalance"
         nextCursor:
           type: string
+    PharmacyPoReceiptLine:
+      type: object
+      properties:
+        acceptedQty:
+          type: integer
+          format: int32
+        batchId:
+          type: string
+          format: uuid
+        damagedBatchId:
+          type: string
+          format: uuid
+        damagedQty:
+          type: integer
+          format: int32
+        itemId:
+          type: string
+          format: uuid
+        poLineId:
+          type: string
+          format: uuid
+        rateVariance:
+          type: number
+        rateVariancePct:
+          type: number
+        rateWarning:
+          type: boolean
+    PharmacyPoReceiptLineRequest:
+      type: object
+      properties:
+        batchNo:
+          type: string
+          maxLength: 60
+          minLength: 0
+        damagedQty:
+          type: integer
+          format: int32
+          minimum: 0
+        expiryDate:
+          type: string
+          format: date
+        freeQty:
+          type: integer
+          format: int32
+          minimum: 0
+        mrp:
+          type: number
+          minimum: 0
+        poLineId:
+          type: string
+          format: uuid
+        qty:
+          type: integer
+          format: int32
+          exclusiveMinimum: true
+          minimum: 0
+        rate:
+          type: number
+          minimum: 0
+        taxRate:
+          type: number
+          minimum: 0
+      required:
+      - batchNo
+      - expiryDate
+      - mrp
+      - poLineId
+      - rate
+    PharmacyPoReceiptRequest:
+      type: object
+      properties:
+        billDate:
+          type: string
+          format: date
+        billNumber:
+          type: string
+          maxLength: 60
+          minLength: 0
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyPoReceiptLineRequest"
+          maxItems: 200
+          minItems: 0
+      required:
+      - billDate
+      - billNumber
+      - lines
+    PharmacyPoReceiptResponse:
+      type: object
+      properties:
+        balancesWaiting:
+          type: integer
+          format: int32
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyPoReceiptLine"
+        poStatus:
+          type: string
+        receiptId:
+          type: string
+          format: uuid
+        subtotal:
+          type: number
     PharmacyPurchaseOrder:
       type: object
       properties:
@@ -44055,6 +45252,9 @@ components:
     PharmacyPurchaseOrderLine:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
         itemId:
           type: string
           format: uuid
@@ -49638,6 +50838,52 @@ components:
         testId:
           type: string
           format: uuid
+    ThreadItem:
+      type: object
+      properties:
+        assignedTo:
+          type: string
+          format: uuid
+        clinical:
+          type: boolean
+        clinicalSuggested:
+          type: boolean
+        displayName:
+          type: string
+        familyPatientRefs:
+          type: array
+          items:
+            type: string
+            format: uuid
+        id:
+          type: string
+          format: uuid
+        lastMessagePreview:
+          type: string
+        mode:
+          type: string
+        optedOut:
+          type: boolean
+        patientRef:
+          type: string
+          format: uuid
+        unread:
+          type: integer
+          format: int32
+        waitingMinutes:
+          type: integer
+          format: int64
+        window:
+          $ref: "#/components/schemas/Window"
+    ThreadPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ThreadItem"
+        nextCursor:
+          type: string
     TicketResponse:
       type: object
       properties:
@@ -50673,6 +51919,14 @@ components:
       - code
       - phoneNumberId
       - wabaId
+    Window:
+      type: object
+      properties:
+        closesAt:
+          type: string
+          format: date-time
+        state:
+          type: string
     WindowRequest:
       type: object
       properties:

@@ -52,11 +52,19 @@ export type ApproveRefundRequest = { expectedAmount?: number; };
 export type ApproveRequest = { phoneHash: string; positions?: Array<number>; };
 export type ApproveResponse = { approvedAt?: string; bookingRequestIds?: Array<string>; };
 export type AssignRequest = { primary: string; secondary?: string; };
+export type Assignee = { id?: string; name?: string; };
 export type AttachmentCreateRequest = { fileId: string; kind: string; note?: string; };
 export type AttachmentCreateResponse = { attachmentId?: string; };
 export type Attempt = { amount?: number; completedAt?: string; createdAt?: string; failureReason?: string; gatewayRefundId?: string; status?: string; };
+export type AuditActor = { id?: string; name?: string; role?: string; };
 export type AuditEntryResponse = { action?: string; actorId?: string; actorName?: string; actorRole?: string; actorType?: string; after?: JsonNode; before?: JsonNode; createdAt?: string; entityId?: string; entityType?: string; id?: number; ipAddress?: string; tenantId?: string; tenantName?: string; tenantSlug?: string; };
+export type AuditExportAccepted = { exportId?: string; };
+export type AuditExportFilters = { action?: string; actorId?: string; from?: string; kind?: string; patientId?: string; to?: string; };
+export type AuditExportRequest = { filters?: AuditExportFilters; format?: string; };
+export type AuditExportResponse = { createdAt?: string; csv?: string; expiresAt?: string; exportId?: string; rowCount?: number; status?: string; };
 export type AuditLogPage = { data?: Array<AuditEntryResponse>; page?: PageMeta; };
+export type AuditTrailItem = { action?: string; actor?: AuditActor; at?: string; ip?: string; kind?: string; patientId?: string; patientName?: string; purpose?: string; resourceId?: string; resourceType?: string; };
+export type AuditTrailResponse = { items?: Array<AuditTrailItem>; nextCursor?: string; };
 export type BatchAdjustmentRequest = { approverPin?: string; approverStaffId?: string; delta?: number; note?: string; reasonCode: string; setTo?: number; };
 export type BatchAdjustmentResponse = { approverName?: string; batchId?: string; delta?: number; itemId?: string; makerName?: string; qtyAfter?: number; qtyBefore?: number; reasonCode?: string; };
 export type BatchQuarantineRequest = { note?: string; reason: string; };
@@ -591,6 +599,8 @@ export type Match = { birthYear?: number; branchLabel?: string; displayName?: st
 export type MeEntitlements = { edition?: string; killedFeatures?: Array<string>; modules?: Array<ModuleState>; readOnlyModules?: Array<ReadOnlyModule>; seatLimit?: number; tenantStatus?: string; };
 export type Member = { age?: number; displayName?: string; guardianId?: string; lastVisitAt?: string; patientId?: string; relation?: string; sex?: string; };
 export type MergeRequest = { duplicatePatientId: string; };
+export type MessageItem = { at?: string; author?: string; authorStaffRef?: string; channel?: string; direction?: string; id?: string; mediaRef?: string; status?: string; templateName?: string; text?: string; };
+export type MessagePage = { items?: Array<MessageItem>; nextCursor?: string; patientRef?: string; };
 export type MessageUsage = { alerts?: Array<MessageUsageAlert>; allowance?: MessageUsageAllowance; channels?: Array<MessageUsageItem>; month?: string; };
 export type MessageUsageAlert = { at?: string; thresholdPct?: number; };
 export type MessageUsageAllowance = { limit?: number; used?: number; };
@@ -732,8 +742,12 @@ export type PharmacyOpenBalance = { entry?: PharmacyWorklistEntry; lastFillAt?: 
 export type PharmacyOpenBalanceNotifyRequest = { worklistEntryIds: Array<string>; };
 export type PharmacyOpenBalanceNotifyResult = { accepted?: number; skipped?: number; };
 export type PharmacyOpenBalancePage = { items?: Array<PharmacyOpenBalance>; nextCursor?: string; };
+export type PharmacyPoReceiptLine = { acceptedQty?: number; batchId?: string; damagedBatchId?: string; damagedQty?: number; itemId?: string; poLineId?: string; rateVariance?: number; rateVariancePct?: number; rateWarning?: boolean; };
+export type PharmacyPoReceiptLineRequest = { batchNo: string; damagedQty?: number; expiryDate: string; freeQty?: number; mrp: number; poLineId: string; qty?: number; rate: number; taxRate?: number; };
+export type PharmacyPoReceiptRequest = { billDate: string; billNumber: string; lines: Array<PharmacyPoReceiptLineRequest>; };
+export type PharmacyPoReceiptResponse = { balancesWaiting?: number; lines?: Array<PharmacyPoReceiptLine>; poStatus?: string; receiptId?: string; subtotal?: number; };
 export type PharmacyPurchaseOrder = { approvedAt?: string; approvedBy?: string; createdAt?: string; createdBy?: string; drugLicence?: string; gstin?: string; id?: string; lines?: Array<PharmacyPurchaseOrderLine>; note?: string; paymentTermsDays?: number; poNumber?: string; requiresApproval?: boolean; sentAt?: string; sentChannel?: string; status?: string; supplierId?: string; supplierName?: string; totalAmount?: number; vatNo?: string; };
-export type PharmacyPurchaseOrderLine = { itemId?: string; itemName?: string; qty?: number; rate?: number; receivedQty?: number; suggestedQty?: number; };
+export type PharmacyPurchaseOrderLine = { id?: string; itemId?: string; itemName?: string; qty?: number; rate?: number; receivedQty?: number; suggestedQty?: number; };
 export type PharmacyPurchaseOrderLineRequest = { itemId: string; qty: number; rate?: number; suggestedQty?: number; supplierId: string; };
 export type PharmacyPurchaseOrderList = { orders?: Array<PharmacyPurchaseOrderSummary>; };
 export type PharmacyPurchaseOrderSummary = { createdAt?: string; id?: string; lineCount?: number; poNumber?: string; requiresApproval?: boolean; status?: string; supplierName?: string; totalAmount?: number; };
@@ -1056,6 +1070,8 @@ export type TenantRegionResponse = { regionCode?: string; tenantId?: string; };
 export type TenantSummaryResponse = { brandName?: string; createdAt?: string; id?: string; name?: string; ownerEmail?: string; ownerName?: string; privilegedMfaEnrolled?: number; privilegedMfaPercent?: number; privilegedUsers?: number; region?: string; slug?: string; status?: string; };
 export type Tender = { amount?: number; count?: number; method?: string; };
 export type TestRun = { paymentLinkUrl?: string; testId?: string; };
+export type ThreadItem = { assignedTo?: string; clinical?: boolean; clinicalSuggested?: boolean; displayName?: string; familyPatientRefs?: Array<string>; id?: string; lastMessagePreview?: string; mode?: string; optedOut?: boolean; patientRef?: string; unread?: number; waitingMinutes?: number; window?: Window; };
+export type ThreadPage = { items?: Array<ThreadItem>; nextCursor?: string; };
 export type TicketResponse = { bodyRedacted?: boolean; createdAt?: string; description?: string; id?: string; priority?: string; raisedByEmail?: string; raisedByName?: string; raisedByRole?: string; redactionCount?: number; resolvedAt?: string; slaBreached?: boolean; slaDueAt?: string; source?: string; status?: string; subject?: string; tenantId?: string; tenantName?: string; tenantSlug?: string; };
 export type TokenPairResponse = { accessToken?: string; expiresIn?: number; refreshExpiresIn?: number; refreshToken?: string; };
 export type ToothHistoryEntryResponse = { action?: string; actorName?: string; actorRole?: string; after?: string; before?: string; occurredAt?: string; };
@@ -1119,6 +1135,7 @@ export type WaitlistAcceptRequest = { slotStart?: string; };
 export type WaitlistEntryResponse = { bookedAppointmentId?: string; doctorId?: string; id?: string; joinedAt?: string; offerExpiresAt?: string; offeredSlotStart?: string; patientId?: string; patientName?: string; status?: string; };
 export type WaitlistJoinRequest = { doctorId: string; patientId: string; };
 export type WhatsAppEmbeddedSignupRequest = { code: string; phoneNumberId: string; wabaId: string; };
+export type Window = { closesAt?: string; state?: string; };
 export type WindowRequest = { value?: number; };
 export type WithdrawConsentRequest = { channel?: string; consentType?: string; };
 export type WorkflowTemplateResponse = { code?: string; name?: string; steps?: Array<string>; toggleKeys?: Array<string>; };
@@ -1208,6 +1225,10 @@ export type Operations = {
   NoShowController_undo: { method: "post"; path: "/v1/appointments/{id}/no-show/undo"; permission: "queue:edit"; pathParams: { id: string; }; query: never; body: never; response: AppointmentResponse };
   ChangeOfferController_offer: { method: "post"; path: "/v1/appointments/{id}/offer-alternatives"; permission: "queue:edit"; pathParams: { id: string; }; query: never; body: ChangeOfferRequest; response: Record<string, Record<string, unknown>> };
   AppointmentController_reschedule: { method: "post"; path: "/v1/appointments/{id}/reschedule"; permission: "queue:edit"; pathParams: { id: string; }; query: never; body: RescheduleRequest; response: AppointmentResponse };
+  AuditTrailController_events: { method: "get"; path: "/v1/audit/events"; permission: "compliance:view"; pathParams: never; query: { patientId?: string; actorId?: string; kind?: string; action?: string; from?: string; to?: string; cursor?: string; limit?: number; }; body: never; response: AuditTrailResponse };
+  AuditTrailController_export: { method: "post"; path: "/v1/audit/exports"; permission: "compliance:export"; pathParams: never; query: never; body: AuditExportRequest; response: AuditExportAccepted };
+  AuditTrailController_download: { method: "get"; path: "/v1/audit/exports/{id}"; permission: "compliance:export"; pathParams: { id: string; }; query: never; body: never; response: AuditExportResponse };
+  AuditTrailController_accessHistory: { method: "get"; path: "/v1/audit/patients/{patientId}/access-history"; permission: "compliance:view"; pathParams: { patientId: string; }; query: { from?: string; to?: string; cursor?: string; limit?: number; }; body: never; response: AuditTrailResponse };
   BranchController_list: { method: "get"; path: "/v1/auth/branches"; permission: "authenticated"; pathParams: never; query: never; body: never; response: BranchListResponse };
   BranchController_select: { method: "post"; path: "/v1/auth/branches/select"; permission: "authenticated"; pathParams: never; query: never; body: BranchSelectRequest; response: TokenPairResponse };
   BreakGlassController_activate: { method: "post"; path: "/v1/auth/break-glass/activate"; permission: "clinical:breakGlass"; pathParams: never; query: never; body: BreakGlassActivateRequest; response: BreakGlassActivateResponse };
@@ -1423,6 +1444,22 @@ export type Operations = {
   AttachmentController_downloadUrl: { method: "post"; path: "/v1/files/{id}/download-url"; permission: "clinical:view"; pathParams: { id: string; }; query: never; body: never; response: FileDownloadUrlResponse };
   DeskExceptionController_list: { method: "get"; path: "/v1/front-desk/exceptions"; permission: "queue:view"; pathParams: never; query: { kind?: string; cursor?: string; limit?: number; }; body: never; response: DeskExceptionPage };
   DeskExceptionController_act: { method: "post"; path: "/v1/front-desk/exceptions/{id}/{action}"; permission: "queue:edit"; pathParams: { id: string; action: string; }; query: never; body: ActionRequest; response: DeskExceptionActionResponse };
+  InboxController_assignees: { method: "get"; path: "/v1/inbox/assignees"; permission: "inbox:view"; pathParams: never; query: never; body: never; response: Array<Assignee> };
+  InboxController_canned: { method: "get"; path: "/v1/inbox/canned-replies"; permission: "inbox:view"; pathParams: never; query: { language?: string; }; body: never; response: Record<string, unknown> };
+  InboxController_createCanned: { method: "post"; path: "/v1/inbox/canned-replies"; permission: "inbox:edit"; pathParams: never; query: never; body: Record<string, Record<string, unknown>>; response: Record<string, unknown> };
+  InboxController_sendAsSms: { method: "post"; path: "/v1/inbox/messages/{id}/sms"; permission: "inbox:edit"; pathParams: { id: string; }; query: never; body: never; response: Record<string, unknown> };
+  InboxController_templates: { method: "get"; path: "/v1/inbox/templates"; permission: "inbox:edit"; pathParams: never; query: { language?: string; }; body: never; response: Record<string, unknown> };
+  InboxController_threads: { method: "get"; path: "/v1/inbox/threads"; permission: "inbox:view"; pathParams: never; query: { filter?: string; cursor?: string; limit?: number; }; body: never; response: ThreadPage };
+  InboxController_assign: { method: "post"; path: "/v1/inbox/threads/{id}/assign"; permission: "inbox:edit"; pathParams: { id: string; }; query: never; body: Record<string, Record<string, unknown>>; response: Record<string, unknown> };
+  InboxController_clinical: { method: "post"; path: "/v1/inbox/threads/{id}/clinical"; permission: "inbox:edit"; pathParams: { id: string; }; query: never; body: Record<string, Record<string, unknown>>; response: Record<string, unknown> };
+  InboxController_messages: { method: "get"; path: "/v1/inbox/threads/{id}/messages"; permission: "inbox:view"; pathParams: { id: string; }; query: { cursor?: string; limit?: number; }; body: never; response: MessagePage };
+  InboxController_mode: { method: "post"; path: "/v1/inbox/threads/{id}/mode"; permission: "inbox:edit"; pathParams: { id: string; }; query: never; body: Record<string, Record<string, unknown>>; response: Record<string, unknown> };
+  InboxController_notes: { method: "get"; path: "/v1/inbox/threads/{id}/notes"; permission: "inbox:view"; pathParams: { id: string; }; query: never; body: never; response: Record<string, unknown> };
+  InboxController_addNote: { method: "post"; path: "/v1/inbox/threads/{id}/notes"; permission: "inbox:edit"; pathParams: { id: string; }; query: never; body: Record<string, Record<string, unknown>>; response: Record<string, unknown> };
+  InboxController_pickPatient: { method: "put"; path: "/v1/inbox/threads/{id}/patient"; permission: "inbox:edit"; pathParams: { id: string; }; query: never; body: Record<string, Record<string, unknown>>; response: void };
+  InboxController_read: { method: "post"; path: "/v1/inbox/threads/{id}/read"; permission: "inbox:view"; pathParams: { id: string; }; query: never; body: Record<string, Record<string, unknown>>; response: void };
+  InboxController_reply: { method: "post"; path: "/v1/inbox/threads/{id}/replies"; permission: "inbox:edit"; pathParams: { id: string; }; query: never; body: Record<string, Record<string, unknown>>; response: Record<string, unknown> };
+  InboxController_templateSend: { method: "post"; path: "/v1/inbox/threads/{id}/template-sends"; permission: "inbox:edit"; pathParams: { id: string; }; query: never; body: Record<string, Record<string, unknown>>; response: Record<string, unknown> };
   InsuranceController_recordPayerPayment: { method: "post"; path: "/v1/insurance/invoices/{invoiceId}/payer-payments"; permission: "insurance:edit"; pathParams: { invoiceId: string; }; query: never; body: PayerPaymentRequest; response: PayerPosition };
   InsuranceController_policies: { method: "get"; path: "/v1/insurance/patients/{patientId}/policies"; permission: "insurance:view"; pathParams: { patientId: string; }; query: never; body: never; response: PolicyList };
   InsuranceController_addPolicy: { method: "post"; path: "/v1/insurance/patients/{patientId}/policies"; permission: "insurance:edit"; pathParams: { patientId: string; }; query: never; body: PolicyRequest; response: Policy };
@@ -1623,6 +1660,7 @@ export type Operations = {
   PurchaseController_order: { method: "get"; path: "/v1/pharmacy/purchase-orders/{id}"; permission: "pharmacy:purchase"; pathParams: { id: string; }; query: never; body: never; response: PharmacyPurchaseOrder };
   PurchaseController_approve: { method: "post"; path: "/v1/pharmacy/purchase-orders/{id}/approve"; permission: "pharmacy:approve"; pathParams: { id: string; }; query: never; body: never; response: PharmacyPurchaseOrder };
   PurchaseController_cancel: { method: "post"; path: "/v1/pharmacy/purchase-orders/{id}/cancel"; permission: "pharmacy:purchase"; pathParams: { id: string; }; query: never; body: never; response: PharmacyPurchaseOrder };
+  GoodsReceiptController_postAgainstPo: { method: "post"; path: "/v1/pharmacy/purchase-orders/{id}/receipts"; permission: "pharmacy:purchase"; pathParams: { id: string; }; query: never; body: PharmacyPoReceiptRequest; response: PharmacyPoReceiptResponse };
   PurchaseController_send: { method: "post"; path: "/v1/pharmacy/purchase-orders/{id}/send"; permission: "pharmacy:purchase"; pathParams: { id: string; }; query: never; body: never; response: PharmacyPurchaseOrder };
   QuarantineController_bin: { method: "get"; path: "/v1/pharmacy/quarantine"; permission: "pharmacy:view"; pathParams: never; query: never; body: never; response: QuarantineBin };
   GoodsReceiptController_post: { method: "post"; path: "/v1/pharmacy/receipts"; permission: "pharmacy:edit"; pathParams: never; query: never; body: GoodsReceiptRequest; response: GoodsReceiptResponse };
@@ -1967,11 +2005,14 @@ export type Permission =
   | "clinical:view"
   | "clinics_fleet:view"
   | "compliance:approve"
+  | "compliance:export"
   | "compliance:view"
   | "departments:create"
   | "departments:delete"
   | "departments:edit"
   | "departments:view"
+  | "inbox:edit"
+  | "inbox:view"
   | "insurance:edit"
   | "insurance:view"
   | "kb_import:edit"
