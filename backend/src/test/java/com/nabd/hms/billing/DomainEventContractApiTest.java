@@ -333,6 +333,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.SPECIALTY_PHOTO_ADDED.type()); // CLN-047: Cln047DermPhotosApiTest
         expected.remove(DomainEventType.SPECIALTY_DENTAL_PLAN_STAGE_CHANGED.type()); // CLN-051: Cln051DentalPlansApiTest
         expected.remove(DomainEventType.SPECIALTY_OBSERVATION_RECORDED.type()); // CLN-044: Cln044SpecialtyFieldsApiTest
+        expected.remove(DomainEventType.SPECIALTY_SESSION_COMPLETED.type()); // CLN-048: Cln048ProcedureSessionsApiTest
         expected.remove(DomainEventType.PHARMACY_OTC_SALE_COMPLETED.type()); // PHL-019: Phl019CounterSaleApiTest
         expected.remove(DomainEventType.ORGANIZATION_BRANCH_CREATED.type()); // PLT-022: Plt022OwnerBranchApiTest
         expected.remove(DomainEventType.BRANCH_SWITCHED.type()); // PLT-023: Plt023BranchSwitchApiTest

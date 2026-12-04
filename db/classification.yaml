@@ -3326,6 +3326,37 @@ schemas:
       scope: operational
       json_schema: operational
       ui_hints: operational
+    procedure_catalogue:
+      id: operational
+      tenant_id: operational
+      profile_code: operational
+      name: operational
+      charge_code: operational
+      kind: operational
+      session_field_set_id: operational
+      pre_care: operational
+      post_care: operational
+      fluence_limits: operational
+      active: operational
+      created_by: operational
+      created_at: operational
+      updated_at: operational
+    procedure_sessions:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      procedure_id: operational
+      procedure_order_id: operational
+      package_instance_item_id: operational
+      settings: phi
+      reaction_grade: phi
+      fitzpatrick: phi
+      warning_reason: phi
+      photo_id: operational
+      next_due_on: phi
+      performed_by: operational
+      performed_at: operational
     specialty_observations:
       id: operational
       tenant_id: operational

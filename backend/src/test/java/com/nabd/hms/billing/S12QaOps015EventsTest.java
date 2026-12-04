@@ -431,6 +431,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("specialty.photo.added.v1"); // CLN-047: Cln047DermPhotosApiTest
         expected.remove("specialty.dental_plan.stage_changed.v1"); // CLN-051: Cln051DentalPlansApiTest
         expected.remove("specialty.observation.recorded.v1"); // CLN-044: Cln044SpecialtyFieldsApiTest
+        expected.remove("specialty.session.completed.v1"); // CLN-048: Cln048ProcedureSessionsApiTest
         expected.remove("pharmacy.otc_sale.completed.v1"); // PHL-019: Phl019CounterSaleApiTest
         expected.remove("clinical.rx_alert.decided.v1"); // CLN-033: Cln033AlertTiersApiTest
         expected.remove("reporting.export.created.v1"); // ADM-047: Adm047ReportsLibraryApiTest
