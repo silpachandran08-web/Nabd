@@ -246,7 +246,8 @@ public class GrowthService implements GrowthAlertLink {
         after.put("indicator", a.indicator());
         after.put("rule", a.rule());
         audit.record(t, "staff", staffId, actor.name(), actor.role(), null, "specialty.growth_alert_raised", "growth_watch", patientId, null, after);
-        events.publish(t, DomainEventType.SPECIALTY_GROWTH_ALERT_RAISED, patientId, Map.of("tenantId", t, "patientRef", refs.refFor(patientId), "indicator", a.indicator()));
+        events.publish(t, DomainEventType.SPECIALTY_GROWTH_ALERT_RAISED, UUID.randomUUID(), // opaque alert id: the CloudEvent subject must not be the patient id
+                 Map.of("tenantId", t, "patientRef", refs.refFor(patientId), "indicator", a.indicator()));
         return true;
     }
 }

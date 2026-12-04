@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nabd:event-schema:specialty.growth.alert_raised.v1",
   "title": "specialty.growth.alert_raised.v1",
-  "description": "A child joined the growth-watch list because a faltering rule fired when vitals were saved (CLN-053): z-score below -2 SD, or a drop across two major percentile lines. Subject = the child. Ids and the chart indicator only: never a measurement, z-score or percentile.",
+  "description": "A child joined the growth-watch list because a faltering rule fired when vitals were saved (CLN-053): z-score below -2 SD, or a drop across two major percentile lines. Subject = an opaque per-alert id, never the patient id (patientRef identifies the child). Ids and the chart indicator only: never a measurement, z-score or percentile.",
   "type": "object",
   "additionalProperties": false,
   "required": ["tenantId", "patientRef", "indicator", "version"],
