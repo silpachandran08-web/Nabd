@@ -2,6 +2,7 @@ package com.nabd.hms.reports;
 
 import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.reports.dto.MoneyResponse;
+import com.nabd.hms.reports.dto.RevenueResponse;
 import com.nabd.hms.reports.dto.OverviewResponse;
 import com.nabd.hms.reports.dto.PackagesReportResponse;
 import com.nabd.hms.common.ClinicClock;
@@ -166,6 +167,26 @@ public class ReportsService {
                 repo.taxBilledBetween(tenantId, start, end), bookings[1], bookings[0],
                 includesToday ? repo.waitingNow(tenantId, today) : null,
                 repo.tenderBetween(tenantId, start, end), repo.topServicesBetween(tenantId, start, end, 5), null);
+    }
+
+    /** ADM-048 Revenue by service, doctor or payer type for a period of clinic days (inclusive). */
+    @Transactional(readOnly = true)
+    public RevenueResponse revenue(UUID tenantId, Range r, String groupBy) {
+        if (!java.util.Set.of("service", "doctor", "payer").contains(groupBy)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid-group-by", "Invalid groupBy", "groupBy must be service, doctor or payer.");
+        }
+        ZoneId zone = clock.zone(tenantId);
+        Instant start = r.from().atStartOfDay(zone).toInstant();
+        Instant end = r.to().plusDays(1).atStartOfDay(zone).toInstant();
+        var region = regions.region(repo.region(tenantId).orElse("IN"));
+        var mix = repo.revenueByPayerType(tenantId, start, end);
+        var rows = switch (groupBy) {
+            case "service" -> repo.revenueByService(tenantId, start, end);
+            case "doctor" -> repo.revenueByDoctor(tenantId, start, end);
+            default -> mix;
+        };
+        return new RevenueResponse(r.from(), r.to(), groupBy, region.currency(), repo.revenueTotalMinor(tenantId, start, end), rows, mix,
+                mix.stream().anyMatch(m -> m.key().equals("insurer")), List.of());
     }
 
     /** OWN-026 Reports → Packages for a period of clinic days (inclusive). No revenue recognition split. */
