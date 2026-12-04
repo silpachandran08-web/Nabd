@@ -130,6 +130,10 @@
       "label": "WhatsApp Senders",
       "short": "Senders"
     },
+    "alertTiers": {
+      "label": "Alert tiers",
+      "short": "Alerts"
+    },
     "pricing": {
       "label": "Pricing & Packaging",
       "short": "Pricing"
