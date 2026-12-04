@@ -289,6 +289,7 @@ super_admin,GET /v1/reports/revenue,reports:view,deny-401
 super_admin,GET /v1/reports/schedules,reports:view,deny-401
 super_admin,GET /v1/reports/sources,reports:view,deny-401
 super_admin,GET /v1/reports/staff-performance,reports:view,deny-401
+super_admin,GET /v1/reports/tax-summary,reports:view,deny-401
 super_admin,GET /v1/reports/{reportId},reports:view,deny-401
 super_admin,GET /v1/roles,staff:view,deny-401
 super_admin,GET /v1/roles/delegations,staff:view,deny-401
@@ -1009,6 +1010,7 @@ implementation,GET /v1/reports/revenue,reports:view,deny-401
 implementation,GET /v1/reports/schedules,reports:view,deny-401
 implementation,GET /v1/reports/sources,reports:view,deny-401
 implementation,GET /v1/reports/staff-performance,reports:view,deny-401
+implementation,GET /v1/reports/tax-summary,reports:view,deny-401
 implementation,GET /v1/reports/{reportId},reports:view,deny-401
 implementation,GET /v1/roles,staff:view,deny-401
 implementation,GET /v1/roles/delegations,staff:view,deny-401
@@ -1729,6 +1731,7 @@ support_engineer,GET /v1/reports/revenue,reports:view,deny-401
 support_engineer,GET /v1/reports/schedules,reports:view,deny-401
 support_engineer,GET /v1/reports/sources,reports:view,deny-401
 support_engineer,GET /v1/reports/staff-performance,reports:view,deny-401
+support_engineer,GET /v1/reports/tax-summary,reports:view,deny-401
 support_engineer,GET /v1/reports/{reportId},reports:view,deny-401
 support_engineer,GET /v1/roles,staff:view,deny-401
 support_engineer,GET /v1/roles/delegations,staff:view,deny-401
@@ -2449,6 +2452,7 @@ billing,GET /v1/reports/revenue,reports:view,deny-401
 billing,GET /v1/reports/schedules,reports:view,deny-401
 billing,GET /v1/reports/sources,reports:view,deny-401
 billing,GET /v1/reports/staff-performance,reports:view,deny-401
+billing,GET /v1/reports/tax-summary,reports:view,deny-401
 billing,GET /v1/reports/{reportId},reports:view,deny-401
 billing,GET /v1/roles,staff:view,deny-401
 billing,GET /v1/roles/delegations,staff:view,deny-401
@@ -3169,6 +3173,7 @@ sre,GET /v1/reports/revenue,reports:view,deny-401
 sre,GET /v1/reports/schedules,reports:view,deny-401
 sre,GET /v1/reports/sources,reports:view,deny-401
 sre,GET /v1/reports/staff-performance,reports:view,deny-401
+sre,GET /v1/reports/tax-summary,reports:view,deny-401
 sre,GET /v1/reports/{reportId},reports:view,deny-401
 sre,GET /v1/roles,staff:view,deny-401
 sre,GET /v1/roles/delegations,staff:view,deny-401
@@ -3889,6 +3894,7 @@ commercial,GET /v1/reports/revenue,reports:view,deny-401
 commercial,GET /v1/reports/schedules,reports:view,deny-401
 commercial,GET /v1/reports/sources,reports:view,deny-401
 commercial,GET /v1/reports/staff-performance,reports:view,deny-401
+commercial,GET /v1/reports/tax-summary,reports:view,deny-401
 commercial,GET /v1/reports/{reportId},reports:view,deny-401
 commercial,GET /v1/roles,staff:view,deny-401
 commercial,GET /v1/roles/delegations,staff:view,deny-401
@@ -4609,6 +4615,7 @@ compliance_dpo,GET /v1/reports/revenue,reports:view,deny-401
 compliance_dpo,GET /v1/reports/schedules,reports:view,deny-401
 compliance_dpo,GET /v1/reports/sources,reports:view,deny-401
 compliance_dpo,GET /v1/reports/staff-performance,reports:view,deny-401
+compliance_dpo,GET /v1/reports/tax-summary,reports:view,deny-401
 compliance_dpo,GET /v1/reports/{reportId},reports:view,deny-401
 compliance_dpo,GET /v1/roles,staff:view,deny-401
 compliance_dpo,GET /v1/roles/delegations,staff:view,deny-401

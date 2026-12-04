@@ -27348,6 +27348,49 @@ paths:
       tags:
       - reports
       x-required-permission: reports:view
+  /v1/reports/tax-summary:
+    get:
+      operationId: TaxSummaryController_summary
+      parameters:
+      - in: query
+        name: month
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: taxRegistrationId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Summary"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - reports
+      x-required-permission: reports:view
   /v1/reports/{reportId}:
     get:
       operationId: ReportLibraryController_run
@@ -35203,6 +35246,8 @@ components:
         appointmentId:
           type: string
           format: uuid
+        bookingKind:
+          type: string
         confirmationState:
           type: string
         patientId:
@@ -35213,6 +35258,11 @@ components:
         queueEntryId:
           type: string
           format: uuid
+        reminderStatus:
+          type: string
+        sessionToken:
+          type: integer
+          format: int32
         status:
           type: string
         time:
@@ -43629,20 +43679,6 @@ components:
       - source
       - status
       - testCount
-    LastRun:
-      type: object
-      properties:
-        at:
-          type: string
-          format: date-time
-        deliveries:
-          type: integer
-          format: int32
-        failedDeliveries:
-          type: integer
-          format: int32
-        status:
-          type: string
     LateArrivalRequest:
       type: object
       properties:
@@ -49311,6 +49347,27 @@ components:
         visits:
           type: integer
           format: int32
+    RateRow:
+      type: object
+      properties:
+        creditTaxMinor:
+          type: integer
+          format: int64
+        creditTaxableMinor:
+          type: integer
+          format: int64
+        ratePercent:
+          type: number
+        sacHsn:
+          type: string
+        taxMinor:
+          type: integer
+          format: int64
+        taxType:
+          type: string
+        taxableMinor:
+          type: integer
+          format: int64
     ReadOnlyModule:
       type: object
       properties:
@@ -51048,6 +51105,20 @@ components:
           type: array
           items:
             type: number
+    SeriesRange:
+      type: object
+      properties:
+        count:
+          type: integer
+          format: int32
+        firstNumber:
+          type: string
+        kind:
+          type: string
+        lastNumber:
+          type: string
+        prefix:
+          type: string
     Service:
       type: object
       properties:
@@ -52732,29 +52803,38 @@ components:
     Summary:
       type: object
       properties:
-        dayOfMonth:
+        byRate:
+          type: array
+          items:
+            $ref: "#/components/schemas/RateRow"
+        creditNotes:
+          $ref: "#/components/schemas/CreditNotes"
+        currency:
+          type: string
+        exemptMinor:
+          type: integer
+          format: int64
+        invoiceCount:
           type: integer
           format: int32
-        dayOfWeek:
+        month:
+          type: string
+        outputTaxMinor:
           type: integer
-          format: int32
-        frequency:
-          type: string
-        lastRun:
-          $ref: "#/components/schemas/LastRun"
-        nextRunAt:
-          type: string
-          format: date-time
-        recipients:
-          type: integer
-          format: int32
-        reportId:
-          type: string
-        scheduleId:
+          format: int64
+        seriesRanges:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeriesRange"
+        taxRegistrationId:
           type: string
           format: uuid
-        time:
-          type: string
+        taxableMinor:
+          type: integer
+          format: int64
+        zeroRatedMinor:
+          type: integer
+          format: int64
     SummaryPrefillResponse:
       type: object
       properties:

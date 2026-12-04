@@ -72,7 +72,7 @@ export type BillingLeakageResponse = { entries?: Array<Entry>; rule?: string; th
 export type BillingSettingsRequest = { gstin?: string; stateCode: string; taxMode: string; };
 export type BookRequest = { notes?: string; preferredSlots: Array<string>; };
 export type Booked = { engagementId?: string; fee?: Fee; paymentLink?: string; waiverReason?: string; };
-export type Booking = { actedByRelation?: string; appointmentId?: string; confirmationState?: string; patientId?: string; patientName?: string; queueEntryId?: string; status?: string; time?: string; token?: number; visitType?: string; };
+export type Booking = { actedByRelation?: string; appointmentId?: string; bookingKind?: string; confirmationState?: string; patientId?: string; patientName?: string; queueEntryId?: string; reminderStatus?: string; sessionToken?: number; status?: string; time?: string; token?: number; visitType?: string; };
 export type BookingDepositRequest = { amount?: number; appliesTo?: string; enabled?: boolean; };
 export type BookingPolicyChange = { after?: Record<string, unknown>; before?: Record<string, unknown>; pointer?: string; };
 export type BookingPolicyCurrent = { draft?: BookingPolicyDraft; published?: BookingPolicyPublished; };
@@ -580,7 +580,6 @@ export type LabWalkInRequest = { items: Array<LabOrderItemRequest>; newPatient?:
 export type LabWorklist = { counts: LabWorklistCounts; items: Array<LabWorklistOrder>; };
 export type LabWorklistCounts = { collected: number; inProgress: number; ordered: number; resulted: number; validated: number; };
 export type LabWorklistOrder = { dueAt: string; id: string; orderedAt: string; patientId: string; priority: string; source: string; status: string; testCount: number; };
-export type LastRun = { at?: string; deliveries?: number; failedDeliveries?: number; status?: string; };
 export type LateArrivalRequest = { appointmentId: string; };
 export type LeakageItem = { amountMinor: number; appliedBy?: string; appliedByName?: string; approvalMethod: string; approverId?: string; approverName?: string; at: string; id: string; invoiceId: string; invoiceNumber?: string; reasonCode: string; type: string; };
 export type LeakageResponse = { currency: string; from: string; items: Array<LeakageItem>; to: string; totals: LeakageTotals; };
@@ -885,6 +884,7 @@ export type QuoteResponse = { currency?: string; documentType?: string; lines?: 
 export type QuoteTotals = { discountMinor?: number; roundOffMinor?: number; subtotalMinor?: number; taxMinor?: number; totalMinor?: number; };
 export type RaiseTicketRequest = { description: string; priority?: string; subject: string; };
 export type RangeTotals = { asOf?: string; billed?: number; byMethod?: Record<string, number>; collected?: number; completed?: number; from?: string; noShows?: number; packagesSold?: number; to?: string; visits?: number; };
+export type RateRow = { creditTaxMinor?: number; creditTaxableMinor?: number; ratePercent?: number; sacHsn?: string; taxMinor?: number; taxType?: string; taxableMinor?: number; };
 export type ReadOnlyModule = { code?: string; exportUntil?: string; };
 export type ReasonCodeAddRequest = { code: string; kind: string; labels: Record<string, string>; };
 export type ReasonCodeList = { items?: Array<Item>; };
@@ -995,6 +995,7 @@ export type SensitiveCategoryRule = { category?: string; departmentIds?: Array<s
 export type SensitivityMarkRequest = { categories: Array<string>; reason: string; };
 export type SensitivityResponse = { sensitivity?: Array<string>; };
 export type Series = { id?: string; label?: string; values?: Array<number>; };
+export type SeriesRange = { count?: number; firstNumber?: string; kind?: string; lastNumber?: string; prefix?: string; };
 export type Service = { name?: string; revenue?: number; };
 export type ServiceTimeItem = { medianMin?: number; n?: number; p80Min?: number; priorSource?: string; visitType?: string; };
 export type ServiceTimesResponse = { items?: Array<ServiceTimeItem>; };
@@ -1095,7 +1096,7 @@ export type SubscriptionSummaryResponse = { activePatientsLimit?: number; active
 export type SubscriptionTransitionRequest = { reason: string; toStatus: string; };
 export type SubscriptionUpsertRequest = { mrrCents?: number; planId: string; renewalDate: string; startTrial?: boolean; };
 export type SuggestedLine = { chargeCode?: string; emergencyAmount?: number; followUpAmount?: number; name?: string; normalAmount?: number; reason?: string; tier?: string; unitPrice?: number; };
-export type Summary = { dayOfMonth?: number; dayOfWeek?: number; frequency?: string; lastRun?: LastRun; nextRunAt?: string; recipients?: number; reportId?: string; scheduleId?: string; time?: string; };
+export type Summary = { byRate?: Array<RateRow>; creditNotes?: CreditNotes; currency?: string; exemptMinor?: number; invoiceCount?: number; month?: string; outputTaxMinor?: number; seriesRanges?: Array<SeriesRange>; taxRegistrationId?: string; taxableMinor?: number; zeroRatedMinor?: number; };
 export type SummaryPrefillResponse = { body?: Record<string, string>; noteSigned?: boolean; prescriptionSigned?: boolean; };
 export type SupernumeraryToothRequest = { nearToothNumber?: number; note?: string; status?: string; };
 export type SupplierReturn = { createdAt?: string; createdByName?: string; debitNoteNumber?: string; lines?: Array<QuarantineDocumentLine>; reason?: string; returnId?: string; status?: string; supplierId?: string; supplierName?: string; value?: number; };
@@ -1897,6 +1898,7 @@ export type Operations = {
   ReportScheduleController_create: { method: "post"; path: "/v1/reports/schedules"; permission: "reports:export"; pathParams: never; query: never; body: CreateRequest; response: Created };
   ReportsController_sources: { method: "get"; path: "/v1/reports/sources"; permission: "reports:view"; pathParams: never; query: { days?: number; from?: string; to?: string; }; body: never; response: Array<SourceBreakdownResponse> };
   ReportsController_staffPerformance: { method: "get"; path: "/v1/reports/staff-performance"; permission: "reports:view"; pathParams: never; query: { days?: number; from?: string; to?: string; }; body: never; response: StaffPerformanceReport };
+  TaxSummaryController_summary: { method: "get"; path: "/v1/reports/tax-summary"; permission: "reports:view"; pathParams: never; query: { month: string; taxRegistrationId?: string; }; body: never; response: Summary };
   ReportLibraryController_run: { method: "get"; path: "/v1/reports/{reportId}"; permission: "reports:view"; pathParams: { reportId: string; }; query: { from?: string; to?: string; branch?: string; cursor?: string; threshold?: number; }; body: never; response: ReportFrame };
   ReportLibraryController_export: { method: "post"; path: "/v1/reports/{reportId}/exports"; permission: "reports:export"; pathParams: { reportId: string; }; query: never; body: ReportExportRequest; response: ReportExportResponse };
   RoleController_list: { method: "get"; path: "/v1/roles"; permission: "staff:view"; pathParams: never; query: { limit?: number; }; body: never; response: Array<RoleResponse> };

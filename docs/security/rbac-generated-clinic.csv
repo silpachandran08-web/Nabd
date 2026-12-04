@@ -289,6 +289,7 @@ owner,GET /v1/reports/revenue,reports:view,allow
 owner,GET /v1/reports/schedules,reports:view,allow
 owner,GET /v1/reports/sources,reports:view,allow
 owner,GET /v1/reports/staff-performance,reports:view,allow
+owner,GET /v1/reports/tax-summary,reports:view,allow
 owner,GET /v1/reports/{reportId},reports:view,allow
 owner,GET /v1/roles,staff:view,allow
 owner,GET /v1/roles/delegations,staff:view,allow
@@ -1009,6 +1010,7 @@ owner_doctor,GET /v1/reports/revenue,reports:view,allow
 owner_doctor,GET /v1/reports/schedules,reports:view,allow
 owner_doctor,GET /v1/reports/sources,reports:view,allow
 owner_doctor,GET /v1/reports/staff-performance,reports:view,allow
+owner_doctor,GET /v1/reports/tax-summary,reports:view,allow
 owner_doctor,GET /v1/reports/{reportId},reports:view,allow
 owner_doctor,GET /v1/roles,staff:view,allow
 owner_doctor,GET /v1/roles/delegations,staff:view,allow
@@ -1729,6 +1731,7 @@ doctor,GET /v1/reports/revenue,reports:view,allow
 doctor,GET /v1/reports/schedules,reports:view,allow
 doctor,GET /v1/reports/sources,reports:view,allow
 doctor,GET /v1/reports/staff-performance,reports:view,allow
+doctor,GET /v1/reports/tax-summary,reports:view,allow
 doctor,GET /v1/reports/{reportId},reports:view,allow
 doctor,GET /v1/roles,staff:view,deny-403
 doctor,GET /v1/roles/delegations,staff:view,deny-403
@@ -2449,6 +2452,7 @@ nurse,GET /v1/reports/revenue,reports:view,deny-403
 nurse,GET /v1/reports/schedules,reports:view,deny-403
 nurse,GET /v1/reports/sources,reports:view,deny-403
 nurse,GET /v1/reports/staff-performance,reports:view,deny-403
+nurse,GET /v1/reports/tax-summary,reports:view,deny-403
 nurse,GET /v1/reports/{reportId},reports:view,deny-403
 nurse,GET /v1/roles,staff:view,deny-403
 nurse,GET /v1/roles/delegations,staff:view,deny-403
@@ -3169,6 +3173,7 @@ receptionist,GET /v1/reports/revenue,reports:view,deny-403
 receptionist,GET /v1/reports/schedules,reports:view,deny-403
 receptionist,GET /v1/reports/sources,reports:view,deny-403
 receptionist,GET /v1/reports/staff-performance,reports:view,deny-403
+receptionist,GET /v1/reports/tax-summary,reports:view,deny-403
 receptionist,GET /v1/reports/{reportId},reports:view,deny-403
 receptionist,GET /v1/roles,staff:view,deny-403
 receptionist,GET /v1/roles/delegations,staff:view,deny-403
@@ -3889,6 +3894,7 @@ frontdesk_vitals,GET /v1/reports/revenue,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/schedules,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/sources,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/staff-performance,reports:view,deny-403
+frontdesk_vitals,GET /v1/reports/tax-summary,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/{reportId},reports:view,deny-403
 frontdesk_vitals,GET /v1/roles,staff:view,deny-403
 frontdesk_vitals,GET /v1/roles/delegations,staff:view,deny-403
@@ -4609,6 +4615,7 @@ lab_technician,GET /v1/reports/revenue,reports:view,deny-403
 lab_technician,GET /v1/reports/schedules,reports:view,deny-403
 lab_technician,GET /v1/reports/sources,reports:view,deny-403
 lab_technician,GET /v1/reports/staff-performance,reports:view,deny-403
+lab_technician,GET /v1/reports/tax-summary,reports:view,deny-403
 lab_technician,GET /v1/reports/{reportId},reports:view,deny-403
 lab_technician,GET /v1/roles,staff:view,deny-403
 lab_technician,GET /v1/roles/delegations,staff:view,deny-403
