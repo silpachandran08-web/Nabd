@@ -30,6 +30,10 @@ public enum DomainEventType {
     /** FIN-013: an approved refund issued a credit note (RefundService.approve). Consumers: core.reporting, comms-gateway. */
     CREDIT_NOTE_ISSUED("billing.credit_note.issued.v1", "core/billing"),
     GATEWAY_REFUND_PROCESSED("billing.gateway_refund.processed.v1", "core/billing"), // FIN-021
+    /** FIN-019: the owner connected the clinic's own payment gateway (GatewayAccountService.connect). Consumer: control-plane (activation funnel), none yet. */
+    GATEWAY_CONNECTED("billing.gateway.connected.v1", "core/billing"),
+    /** FIN-020: a payment link / QR was paid and the payment recorded (PaymentIntentService.applyPaid). Consumers: core.realtime, comms-gateway, core.reporting; none yet. */
+    PAYMENT_INTENT_PAID("billing.payment_intent.paid.v1", "core/billing"),
     CONSENT_CHANGED("consent.changed.v1", "core/patient"),
     ORGANIZATION_CONFIG_CHANGED("organization.config.changed.v1", "core/organization"),
     TENANT_REGION_PINNED("organization.tenant.region_pinned.v1", "core/organization"),
