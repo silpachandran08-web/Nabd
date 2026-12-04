@@ -810,6 +810,7 @@ schemas:
       step_up_id: operational
       started_at: operational
       completed_at: operational
+      branch_ids: operational
     data_export_links:
       id: operational
       tenant_id: operational
