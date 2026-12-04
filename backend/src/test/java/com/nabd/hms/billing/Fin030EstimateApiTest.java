@@ -216,7 +216,7 @@ class Fin030EstimateApiTest extends ApiTestBase {
 
         Map<String, Object> line = new HashMap<>(Map.of("chargeCode", "XRAY", "quantity", 1, "estimateItemId", item.get("estimateItemId")));
         ResponseEntity<Map> bill = exchange("/v1/billing/checkout/" + entry, HttpMethod.POST, authedJsonBody(e.token(), Map.of("lineItems", List.of(line))), Map.class);
-        assertThat(bill.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(bill.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Map<?, ?> l = (Map<?, ?>) ((List<?>) bill.getBody().get("lineItems")).get(0);
         assertThat(((Number) l.get("unitPrice")).doubleValue()).isEqualTo(500.0);
 
@@ -249,7 +249,7 @@ class Fin030EstimateApiTest extends ApiTestBase {
 
         Map<String, Object> line = new HashMap<>(Map.of("chargeCode", "XRAY", "quantity", 1, "estimateItemId", offeredId));
         assertThat(exchange("/v1/billing/checkout/" + entry, HttpMethod.POST, authedJsonBody(e.token(), Map.of("lineItems", List.of(line))), Map.class)
-                .getStatusCode()).isEqualTo(HttpStatus.OK);
+                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
         assertThat(exchange("/v1/billing/checkout/" + entry + "/estimate-items", HttpMethod.GET, authed(e.token()), List.class).getBody()).isEmpty();
         line.put("estimateItemId", otherId); // the other version's copy of the same charge, on a later visit

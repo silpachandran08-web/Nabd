@@ -122,7 +122,7 @@ class ConcurrencyApiTest extends ApiTestBase {
         ResponseEntity<Map> inv = exchange("/v1/billing/checkout/" + entry, HttpMethod.POST, authedJsonBody(c.token(), Map.of(
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "X", "chargeName", "X", "category", "Service",
                         "quantity", 1, "unitPrice", 500, "taxRatePercent", 0)))), Map.class);
-        assertThat(inv.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(inv.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String invoiceId = (String) inv.getBody().get("id");
 
         List<ResponseEntity<Map>> rs = ConcurrencyHarness.race(List.of(

@@ -249,7 +249,7 @@ class Acc003ArrivedTest extends ApiTestBase {
         // ACC-002: the last leg completes only through checkout
         assertThat(exchange("/v1/billing/checkout/" + leg2, HttpMethod.POST, authedJsonBody(c.token, Map.of(
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "X", "chargeName", "X", "category", "Service",
-                        "quantity", 1, "unitPrice", 100, "taxRatePercent", 0)))), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+                        "quantity", 1, "unitPrice", 100, "taxRatePercent", 0)))), Map.class).getStatusCode()).isEqualTo(HttpStatus.CREATED);
         last = sql("SELECT status FROM queue_entries WHERE id = ?", UUID.fromString(leg2));
         assertThat(last).isEqualTo("completed");
         assertThat(sql("SELECT status FROM appointments WHERE id = ?", a)).isEqualTo("completed");

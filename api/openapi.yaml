@@ -5783,7 +5783,7 @@ paths:
         pricing_error, other). Without billing.discount an unknown code is 422 unknown-charge. Each discount is a row in invoice_discounts and
         invoices.discount is their sum across checkpoints; more than the remaining subtotal is 422 discount-exceeds-subtotal. The legacy scalar
         `discount` still works and is booked with reason `unspecified`. Every override and discount writes an audit row. Not gated by pharmacy mode.
-        Not done here: Idempotency-Key, an `emergency` tier (no catalogue column), the billing.invoice.issued.v1 event (no consumer yet).
+        Returns 201. The first checkpoint of a visit publishes billing.invoice.issued.v1. Not done here: an `emergency` tier (no catalogue column).
         PHL-001: a line whose catalogue item is prescription-only (`isRx`, the clinic's flag) needs `prescriptionItemId` (uuid) pointing at a
         signed prescription line of the same tenant and patient with quantity left (prescribed quantity minus units on non-void invoices;
         a line with no prescribed quantity has none left). Refusals are 422 Problem+JSON: rx-required (no link, or the id is unknown in this
@@ -5794,7 +5794,7 @@ paths:
       x-required-permission: billing:create
       parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }, { name: queueEntryId, in: path, required: true, schema: { type: string, format: uuid } }]
       responses:
-        "200": { description: The invoice, content: { application/json: { schema: { type: object } } } }
+        "201": { description: The invoice (created or extended), content: { application/json: { schema: { type: object } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { description: "Forbidden (including discount-not-permitted)" }
         "409": { description: Conflict }
@@ -6127,8 +6127,8 @@ paths:
       tags: [Billing]
       summary: >
         FIN-013: request a refund / credit note. Send `lines` (invoice line + quantity [+ `resaleable` for a stocked pharmacy item that goes back
-        on the shelf]) or a goodwill `amount`, never both; a `reasonCode`; and `refundTo` (payments to hand money back to, adding up to the credit
-        note total). Needs an Idempotency-Key. Audit `billing.refund_requested`. 409 OPEN_REQUEST_EXISTS (one pending request per invoice),
+        on the shelf]) or a goodwill `amount`, never both; a `reasonCode`; and optionally `refundTo` (payments to hand money back to, adding up to the credit
+        note total; left out, the total goes back to the invoice's payments in the order they were taken). Needs an Idempotency-Key. Audit `billing.refund_requested`. 409 OPEN_REQUEST_EXISTS (one pending request per invoice),
         409 invoice-not-refundable, 422 EXCEEDS_REFUNDABLE, 422 REFUND_TO_MISMATCH, 400 refund-basis.
       x-required-permission: billing:edit
       parameters:
@@ -6140,7 +6140,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [reasonCode, refundTo]
+              required: [reasonCode]
               properties:
                 lines:
                   type: array

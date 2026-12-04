@@ -209,6 +209,11 @@ public class CheckoutService {
             repo.insertDiscounts(tenantId, invoiceId, t.newDiscounts(), staffId, approvalId);
             if (approvalId != null) approvals.markUsed(tenantId, approvalId, invoiceId);
             auditPricing(tenantId, staffId, ip, invoiceId, lineItems, t.newDiscounts(), BigDecimal.ZERO);
+            String issuedCurrency = currencyFor(tenantId);
+            eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.INVOICE_ISSUED, invoiceId, java.util.Map.of(
+                    "invoiceId", invoiceId, "visitId", queueEntryId, "totalMinor", Money.of(t.total(), issuedCurrency).amountMinor(),
+                    "discountMinor", Money.of(t.discount(), issuedCurrency).amountMinor(), "currency", issuedCurrency,
+                    "hasOverrides", lineItems.stream().anyMatch(li -> li.overrideReasonCode() != null))); // FIN-003
             log.info("invoice {} created for queue entry {} by {} (tenant {}, total {})",
                     invoiceId, queueEntryId, staffId, tenantId, t.total());
         } else {
