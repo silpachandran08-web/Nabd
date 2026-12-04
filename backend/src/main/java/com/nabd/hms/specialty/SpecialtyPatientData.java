@@ -19,6 +19,7 @@ class SpecialtyPatientData implements PatientDataExporter {
         return List.of(Table.of("specialty_observations").retain("clinical"),
                 Table.of("specialty_patient_attributes").retain("clinical"),
                 Table.of("specialty_patient_attribute_events").retain("clinical"),
-                Table.of("procedure_sessions").retain("clinical")); // CLN-048
+                Table.of("procedure_sessions").retain("clinical"), // CLN-048
+                Table.of("child_vaccine_doses").retain("clinical")); // CLN-052
     }
 }

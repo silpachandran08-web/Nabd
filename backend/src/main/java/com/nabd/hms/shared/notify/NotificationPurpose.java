@@ -71,6 +71,10 @@ public enum NotificationPurpose {
     PAYMENT_MISMATCH_ALERT("payment_mismatch_alert", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** COM-046: the day-after check-in (10:00 clinic time); 1 param: the doctor's display name. No diagnosis, no advice. Three quick replies read by engagement. */
     CHECKIN_FEEDBACK("checkin_feedback", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_ONLY),
+    /** CLN-052: a child's vaccination is due; to the guardian; 1 param: the due date (never the child's name, the vaccine or the dose; under-18, no marketing). */
+    VACCINE_DUE("vaccine_due", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** CLN-052 (PED-02): the same with a booked visit within 3 days: ONE message; 2 params: the due date, the visit date. */
+    VACCINE_DUE_WITH_VISIT("vaccine_due_with_visit", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
     OTP("otp", ConsentClass.NONE, Priority.OTP, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PLT-012: owner alert (staff recipient, no patient consent). */
     EMERGENCY_ACCESS_USED("emergency_access_used", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
