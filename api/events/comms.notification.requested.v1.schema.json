@@ -45,7 +45,8 @@
         "lab_fasting",
         "rx_balance_ready",
         "deposit_refunded",
-        "estimate_ready"
+        "estimate_ready",
+        "checkin_feedback"
       ]
     },
     "priority": {

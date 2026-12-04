@@ -4,11 +4,13 @@ import com.nabd.hms.common.DomainEventType;
 import com.nabd.hms.common.OutboxEvent;
 import com.nabd.hms.common.OutboxEventHandler;
 import com.nabd.hms.common.TenantScope;
+import com.nabd.hms.common.VisitCompletedListener;
 import com.nabd.hms.shared.events.consumer.EventConsumer;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -20,8 +22,10 @@ class VisitInstructionsConsumer implements OutboxEventHandler, EventConsumer {
     private final CareFanoutService service;
     private final TenantScope tenantScope;
     private final ObjectMapper json;
+    private final List<VisitCompletedListener> listeners;
 
-    VisitInstructionsConsumer(CareFanoutService service, TenantScope tenantScope, ObjectMapper json) {
+    VisitInstructionsConsumer(CareFanoutService service, TenantScope tenantScope, ObjectMapper json, List<VisitCompletedListener> listeners) {
+        this.listeners = listeners;
         this.service = service;
         this.tenantScope = tenantScope;
         this.json = json;
@@ -60,7 +64,9 @@ class VisitInstructionsConsumer implements OutboxEventHandler, EventConsumer {
 
     private void apply(JsonNode d) {
         if (d.hasNonNull("entryId")) {
-            service.visitCompleted(UUID.fromString(d.path("entryId").asString()));
+            UUID entry = UUID.fromString(d.path("entryId").asString());
+            service.visitCompleted(entry);
+            listeners.forEach(l -> l.onVisitCompleted(entry)); // COM-046: the day-after check-in
         }
     }
 }

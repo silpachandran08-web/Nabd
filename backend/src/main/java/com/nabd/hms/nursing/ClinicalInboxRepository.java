@@ -16,13 +16,13 @@ import java.util.UUID;
 class ClinicalInboxRepository {
 
     record Item(UUID id, UUID patientId, UUID conversationRef, String rule, String priority, String status, Instant slaDueAt, Instant slaBreachedAt,
-                UUID answeredBy, Instant answeredAt, UUID forwardedTo, Instant createdAt) {}
+                UUID answeredBy, Instant answeredAt, UUID forwardedTo, Instant createdAt, UUID encounterId) {}
 
     record Rules(List<String> keywords, List<String> urgentKeywords, int postProcedureDays, int slaMinutes, int urgentSlaMinutes) {
         static final Rules DEFAULTS = new Rules(List.of(), List.of(), 0, 120, 15);
     }
 
-    private static final String COLS = "id, patient_id, conversation_ref, routed_by_rule, priority, status, sla_due_at, sla_breached_at, answered_by, answered_at, forwarded_to, created_at";
+    private static final String COLS = "id, patient_id, conversation_ref, routed_by_rule, priority, status, sla_due_at, sla_breached_at, answered_by, answered_at, forwarded_to, created_at, encounter_id";
 
     private final JdbcTemplate jdbc;
 
@@ -33,7 +33,7 @@ class ClinicalInboxRepository {
     private static Item item(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
         return new Item(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getObject(3, UUID.class), rs.getString(4), rs.getString(5), rs.getString(6),
                 rs.getTimestamp(7).toInstant(), instant(rs.getTimestamp(8)), rs.getObject(9, UUID.class), instant(rs.getTimestamp(10)),
-                rs.getObject(11, UUID.class), rs.getTimestamp(12).toInstant());
+                rs.getObject(11, UUID.class), rs.getTimestamp(12).toInstant(), rs.getObject(13, UUID.class));
     }
 
     private static Instant instant(Timestamp t) {
@@ -47,6 +47,14 @@ class ClinicalInboxRepository {
                 ON CONFLICT (tenant_id, conversation_ref) WHERE status = 'open' DO NOTHING RETURNING id""",
                 (rs, i) -> rs.getObject(1, UUID.class), tenant, conversation, rule, priority, Timestamp.from(dueAt));
         return id.stream().findFirst();
+    }
+
+    /** COM-046: one open item per check-in (no chat thread); a redelivery finds it (empty result). */
+    Optional<UUID> insertCheckin(UUID tenant, UUID patient, UUID encounter, UUID checkin, Instant dueAt) {
+        return jdbc.query("""
+                INSERT INTO clinical_inbox_items (tenant_id, patient_id, routed_by_rule, priority, sla_due_at, source_ref, encounter_id) VALUES (?,?,'bot_button','routine',?,?,?)
+                ON CONFLICT (tenant_id, source_ref) WHERE source_ref IS NOT NULL DO NOTHING RETURNING id""",
+                (rs, i) -> rs.getObject(1, UUID.class), tenant, patient, Timestamp.from(dueAt), checkin, encounter).stream().findFirst();
     }
 
     /** An urgent keyword arrived on a conversation that already has an open routine item: make it urgent (never the other way). */

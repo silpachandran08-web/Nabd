@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
  * shortcut: SLA minutes are wall-clock, not clinic working hours; move to ClinicCalendar when the clinic's hours are wanted (see DECISIONS_PENDING).
  */
 @Service
-public class ClinicalInboxService {
+public class ClinicalInboxService implements com.nabd.hms.nursing.api.CheckinInbox {
 
     private static final Logger log = LoggerFactory.getLogger(ClinicalInboxService.class);
 
@@ -42,7 +42,7 @@ public class ClinicalInboxService {
     private static final String DOCTOR_NOTICE = "Your question is with the doctor."; // fixed text, no clinical content
 
     public record ItemView(UUID id, UUID conversationRef, String reason, String rule, String priority, Instant slaDueAt, boolean slaBreached, String status,
-                           UUID answeredBy, Instant answeredAt, UUID forwardedTo) {}
+                           UUID answeredBy, Instant answeredAt, UUID forwardedTo, UUID encounterId) {}
 
     public record Page(List<ItemView> items, String nextCursor) {}
 
@@ -91,6 +91,17 @@ public class ClinicalInboxService {
         }
     }
 
+    /** COM-046: a "Not well" check-in reply. Same SLA default as any routed item; the item carries the visit, never text. */
+    @Override
+    @Transactional
+    public void openForCheckin(UUID tenantId, UUID patientId, UUID encounterId, UUID checkinId) {
+        Instant due = clock.now().plus(repo.rules(tenantId).slaMinutes(), ChronoUnit.MINUTES);
+        repo.insertCheckin(tenantId, patientId, encounterId, checkinId, due).ifPresent(id -> {
+            audit.record(tenantId, "system", null, "System", "System", null, "nursing.inbox_routed", "clinical_inbox_item", id, null, Map.of("rule", "checkin_not_well", "priority", "routine"));
+            events.publish(tenantId, DomainEventType.NURSING_INBOX_ITEM_CREATED, id, Map.of("itemId", id, "priority", "routine", "slaDueAt", due.toString()));
+        });
+    }
+
     /** Reception cleared the clinical tag: an unanswered item is closed. */
     @Transactional
     public void tagCleared(UUID tenantId, UUID conversation) {
@@ -125,6 +136,7 @@ public class ClinicalInboxService {
         if (!answering.add(id)) throw alreadyHandled(); // a second nurse arriving while the first send is in flight must not message the patient twice
         try {
             ClinicalInboxRepository.Item item = tenantScope.run(t, () -> open(repo.find(id))); // checked after the claim, so a late nurse sees 'answered'
+            if (item.conversationRef() == null) throw invalid("This item came from a check-in and has no chat thread. Forward it to the doctor or call the patient.");
             UUID messageRef = templateId != null ? comms.sendTemplate(t, staff, item.conversationRef(), templateId, idemKey)
                     : comms.sendText(t, staff, item.conversationRef(), text, idemKey);
             tenantScope.run(t, () -> {
@@ -146,6 +158,7 @@ public class ClinicalInboxService {
             audited(t, staff, ip, "nursing.inbox_forwarded", id, Map.of("status", "forwarded", "doctorId", doctorId.toString()));
             return i;
         });
+        if (item.conversationRef() == null) return Map.of("taskId", id); // a check-in item has no chat thread to tell
         try { // the patient is told in the same session window; a closed window or a Gateway outage never undoes the forward
             comms.sendText(t, staff, item.conversationRef(), DOCTOR_NOTICE, "inbox-forward-" + id);
         } catch (RuntimeException e) {
@@ -219,8 +232,8 @@ public class ClinicalInboxService {
     }
 
     private static ItemView view(ClinicalInboxRepository.Item i) {
-        return new ItemView(i.id(), i.conversationRef(), "clinical_question", i.rule(), i.priority(), i.slaDueAt(), i.slaBreachedAt() != null, i.status(),
-                i.answeredBy(), i.answeredAt(), i.forwardedTo());
+        return new ItemView(i.id(), i.conversationRef(), i.conversationRef() == null ? "checkin_not_well" : "clinical_question", i.rule(), i.priority(), i.slaDueAt(), i.slaBreachedAt() != null, i.status(),
+                i.answeredBy(), i.answeredAt(), i.forwardedTo(), i.encounterId());
     }
 
     private static ApiException alreadyHandled() {
