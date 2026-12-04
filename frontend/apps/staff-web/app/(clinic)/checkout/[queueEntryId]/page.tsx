@@ -33,6 +33,7 @@ import { initialTicks, toBillLine, type PrefillLine } from "../../../components/
 import { chipLine, visibleChips, type EstimateChip } from "../../../lib/estimateChips"; // FIN-030
 import CoverageBar from "../../../components/checkout/CoverageBar"; // FIN-036
 import InsuranceSplit from "../../../components/checkout/InsuranceSplit";
+import PayLinkPanel from "../../../components/checkout/PayLinkPanel"; // FIN-020
 
 
 // Mirrors DepartmentService.resolveStatusSequence on the backend — checked_in/waiting always
@@ -677,6 +678,8 @@ export default function CheckoutPage() {
                 </button>
               </>
             )}
+
+            {invoice.id && <PayLinkPanel invoiceId={invoice.id} invoiceStatus={invoice.status} balance={invoice.balanceDue} currency={invoice.currency} onPaid={() => void load()} />}
 
             {invoice.status !== "paid" && invoice.status !== "void" && canPay && (
               <>

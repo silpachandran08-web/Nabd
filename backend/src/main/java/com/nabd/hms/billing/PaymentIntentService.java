@@ -6,6 +6,8 @@ import com.nabd.hms.billing.dto.PaymentRequest;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ClinicClock;
+import com.nabd.hms.common.DomainEventType;
+import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.common.TenantScope;
 import com.nabd.hms.organization.api.RegionRules;
@@ -64,11 +66,13 @@ public class PaymentIntentService {
     private final AuditService audit;
     private final GatewayRefundService gatewayRefunds; // FIN-021
     private final GatewayRefundRepository advances; // FIN-021
+    private final EventPublisher events;
 
     PaymentIntentService(List<PaymentGatewayPort> gateways, PaymentIntentRepository repo, CheckoutRepository checkoutRepo,
                          CheckoutService checkout, TenantContext tenantContext, TenantScope scope, ClinicClock clock,
                          RegionRules regions, GuardianLookup guardians, NotificationPort notifications, AuditService audit,
-                         GatewayRefundService gatewayRefunds, GatewayRefundRepository advances) {
+                         GatewayRefundService gatewayRefunds, GatewayRefundRepository advances, EventPublisher events) {
+        this.events = events;
         this.gatewayRefunds = gatewayRefunds;
         this.advances = advances;
         this.gateways = gateways;
@@ -239,6 +243,8 @@ public class PaymentIntentService {
         repo.markPaid(intentId, clock.now(), gatewayRef, paymentId);
         audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.payment_intent_paid", "invoice", in.invoiceId(),
                 null, Map.of("intentId", intentId, "paymentId", paymentId, "amountMinor", in.amountMinor(), "payerKind", in.payerKind()));
+        events.publish(tenantId, DomainEventType.PAYMENT_INTENT_PAID, intentId, Map.of("intentId", intentId, "invoiceId", in.invoiceId(),
+                "amountMinor", in.amountMinor(), "currency", in.currency(), "payerKind", in.payerKind())); // ids and amounts only
         return true;
     }
 

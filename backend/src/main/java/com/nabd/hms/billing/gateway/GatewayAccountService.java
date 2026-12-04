@@ -4,6 +4,8 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import com.nabd.hms.billing.gateway.GatewayAccountStore.Account;
 import com.nabd.hms.common.ApiException;
+import com.nabd.hms.common.DomainEventType;
+import com.nabd.hms.common.EventPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -48,8 +50,10 @@ public class GatewayAccountService {
     private final List<PaymentGateway> gateways;
     private final ObjectProvider<GatewaySecrets> secrets;
     private final ObjectMapper json;
+    private final EventPublisher events;
 
-    GatewayAccountService(GatewayAccountStore store, List<PaymentGateway> gateways, ObjectProvider<GatewaySecrets> secrets, ObjectMapper json) {
+    GatewayAccountService(GatewayAccountStore store, List<PaymentGateway> gateways, ObjectProvider<GatewaySecrets> secrets, ObjectMapper json, EventPublisher events) {
+        this.events = events;
         this.store = store;
         this.gateways = gateways;
         this.secrets = secrets;
@@ -87,7 +91,9 @@ public class GatewayAccountService {
             throw new IllegalStateException("could not encode the gateway keys");
         }
         try {
-            return view(store.insert(gw.provider(), name, staffId, ip));
+            Account saved = store.insert(gw.provider(), name, staffId, ip);
+            events.publish(tenantId, DomainEventType.GATEWAY_CONNECTED, saved.id(), Map.of("provider", gw.provider()));
+            return view(saved);
         } catch (RuntimeException e) {
             vault.delete(tenantId, name); // the pointer row was not saved: do not leave orphan keys behind
             throw e;

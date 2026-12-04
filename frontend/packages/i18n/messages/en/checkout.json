@@ -400,5 +400,18 @@
     "sending": "Sending…",
     "sent": "Messages asked for: {accepted}. Skipped: {skipped} (already told, or opted out).",
     "failed": "Couldn't send the messages. Try again."
+  },
+  "payLink": {
+    "title": "Pay by UPI or link",
+    "qr": "UPI QR",
+    "sendLink": "Send link on WhatsApp",
+    "creating": "Creating...",
+    "failed": "Could not create the payment request. Record the payment by hand instead.",
+    "waitingQr": "Waiting for the patient to pay {amount}. This turns paid by itself.",
+    "waitingLink": "Payment link sent for {amount}. This turns paid by itself.",
+    "openUpi": "Open in a UPI app",
+    "paid": "Paid. The invoice is updated.",
+    "declined": "The payment did not go through. Create a new request.",
+    "expired": "This request expired. Create a new one."
   }
 }
