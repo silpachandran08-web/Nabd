@@ -103,4 +103,15 @@ class MetaCloudProviderTest {
         status = 500;
         assertThat(provider().phoneStatus("12345").rating()).isEqualTo("UNKNOWN");
     }
+
+    @Test
+    void anAuthenticationTemplateAlsoCarriesTheCodeInTheCopyCodeButton() {
+        status = 200;
+        answer = "{\"messages\":[{\"id\":\"wamid.OTP\"}]}";
+
+        provider().send(new Provider.OutboundRequest(UUID.randomUUID(), "12345", "+919876543210", "nabd_otp", "en", List.of("123456"), true));
+
+        assertThat(body.get()).contains("\"type\":\"button\"", "\"sub_type\":\"url\"", "\"index\":\"0\"");
+        assertThat(body.get().split("123456", -1)).hasSize(3); // body parameter and button parameter
+    }
 }

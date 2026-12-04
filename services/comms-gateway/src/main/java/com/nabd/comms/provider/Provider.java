@@ -8,10 +8,15 @@ import java.util.UUID;
  */
 public interface Provider {
 
-    /** language and params are the template's (COM-007 send path); the 4-argument form is the shape the simulations use. */
-    record OutboundRequest(UUID messageId, String phoneNumberId, String to, String templateName, String language, java.util.List<String> params) {
+    /** language and params are the template's (COM-007 send path); copyCodeButton = an AUTHENTICATION template whose one param is also the copy-code button (COM-009); the 4-argument form is the shape the simulations use. */
+    record OutboundRequest(UUID messageId, String phoneNumberId, String to, String templateName, String language, java.util.List<String> params,
+                           boolean copyCodeButton) {
+        public OutboundRequest(UUID messageId, String phoneNumberId, String to, String templateName, String language, java.util.List<String> params) {
+            this(messageId, phoneNumberId, to, templateName, language, params, false);
+        }
+
         public OutboundRequest(UUID messageId, String phoneNumberId, String to, String templateName) {
-            this(messageId, phoneNumberId, to, templateName, "en", java.util.List.of());
+            this(messageId, phoneNumberId, to, templateName, "en", java.util.List.of(), false);
         }
     }
 
