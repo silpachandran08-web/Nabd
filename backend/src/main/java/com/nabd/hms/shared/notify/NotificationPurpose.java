@@ -53,6 +53,12 @@ public enum NotificationPurpose {
     LAB_FASTING("lab_fasting", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PHL-015: the rest of a part-filled pharmacy order is ready; 1 param: first name (no drug name, no quantity). */
     RX_BALANCE_READY("rx_balance_ready", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-031: the supply is running low and the class allows a self-serve refill; 1 param: first name (no drug name, no quantity). */
+    REFILL_REMINDER("refill_reminder", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-031: the same for a restricted class (H1, X, controlled): "visit with your prescription", never self-serve. */
+    REFILL_VISIT_REMINDER("refill_visit_reminder", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-031: the pharmacist packed a requested refill; 1 param: first name (no drug name). */
+    REFILL_READY("refill_ready", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** FIN-021: a booking deposit went back to the original payment source after a timely cancel; 1 param: first name (no amount, no visit reason). */
     DEPOSIT_REFUNDED("deposit_refunded", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** FIN-030: a priced treatment estimate to approve; 3 params: first name, estimate number, the OTP-protected PDF link (no treatment names, no amounts). */

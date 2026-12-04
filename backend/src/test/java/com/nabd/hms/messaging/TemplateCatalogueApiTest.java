@@ -31,8 +31,8 @@ class TemplateCatalogueApiTest extends ApiTestBase {
     void everyCatalogueTemplatePassesPhiLintMetaRulesAndRendersWithNoVariableLeft() {
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT key, language, category, body, example_values, slot_types FROM template_catalogue ORDER BY key, language");
-        assertThat(rows).hasSize(96); // FIN-030: estimate_ready en/hi/kn/te; FIN-021: deposit_refunded en/hi/kn/te; PHL-015: rx_balance_ready; COM-043: appt_nudge; COM-044: package_session_nudge, package_grace; FEF-041: kn/te for those three and hi/kn/te for queue_paused; PHL-043: lab_fasting
-        assertThat(rows.stream().map(r -> r.get("key")).distinct()).hasSize(24);
+        assertThat(rows).hasSize(102); // FIN-030: estimate_ready en/hi/kn/te; FIN-021: deposit_refunded en/hi/kn/te; PHL-015: rx_balance_ready; COM-043: appt_nudge; COM-044: package_session_nudge, package_grace; FEF-041: kn/te for those three and hi/kn/te for queue_paused; PHL-043: lab_fasting
+        assertThat(rows.stream().map(r -> r.get("key")).distinct()).hasSize(27);
         assertThat(rows.stream().map(r -> r.get("language")).distinct()).containsExactlyInAnyOrder("en", "hi", "kn", "te");
         for (Map<String, Object> r : rows) {
             String body = (String) r.get("body");
@@ -76,20 +76,20 @@ class TemplateCatalogueApiTest extends ApiTestBase {
 
         ResponseEntity<Map> resp = exchange(path, HttpMethod.POST, authedJsonBody(op, Map.of("languages", List.of("en", "hi"))), Map.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
-        assertThat(resp.getBody().get("submitted")).isEqualTo(48); // FIN-030: + estimate_ready EN/HI; FIN-021: + deposit_refunded EN/HI; PHL-015: + rx_balance_ready EN/HI; PHL-043: + lab_fasting EN/HI; COM-044: + 2 package templates x EN/HI; FEF-041: queue_paused in HI
+        assertThat(resp.getBody().get("submitted")).isEqualTo(54); // PHL-031: + refill_reminder, refill_visit_reminder, refill_ready EN/HI; FIN-030: + estimate_ready EN/HI; FIN-021: + deposit_refunded EN/HI; PHL-015: + rx_balance_ready EN/HI; PHL-043: + lab_fasting EN/HI; COM-044: + 2 package templates x EN/HI; FEF-041: queue_paused in HI
 
         String owner = ownerToken(tenant);
         List<Map<String, Object>> queued = exchange(LIST, HttpMethod.GET, authed(owner), List.class).getBody();
-        assertThat(queued).hasSize(48).allMatch(t -> "catalogue".equals(t.get("source")) && "queued".equals(t.get("status")));
+        assertThat(queued).hasSize(54).allMatch(t -> "catalogue".equals(t.get("source")) && "queued".equals(t.get("status")));
         assertThat(queued).allMatch(t -> ("Test Clinic " + tenant.slug()).equals(t.get("headerText"))); // NB-198: header = clinic name
 
         for (int i = 0; i < 30 && stillQueued(tenant); i++) {
             job.runOnce(); // paced: perRun templates per run, shared with whatever else is queued
         }
         List<Map<String, Object>> done = exchange(LIST, HttpMethod.GET, authed(owner), List.class).getBody();
-        assertThat(done).hasSize(48).allMatch(t -> "approved".equals(t.get("status"))); // LoggingWhatsAppClient auto-approves
+        assertThat(done).hasSize(54).allMatch(t -> "approved".equals(t.get("status"))); // LoggingWhatsAppClient auto-approves
         assertThat(done.stream().map(t -> t.get("language")).distinct()).containsExactlyInAnyOrder("en", "hi");
-        assertThat(done.stream().map(t -> t.get("key")).distinct()).hasSize(24);
+        assertThat(done.stream().map(t -> t.get("key")).distinct()).hasSize(27);
 
         // the second call is refused; bad input and a clinic token are refused
         ResponseEntity<Map> again = exchange(path, HttpMethod.POST, authedJsonBody(op, Map.of("languages", List.of("en"))), Map.class);
@@ -108,7 +108,7 @@ class TemplateCatalogueApiTest extends ApiTestBase {
         SeededTenant b = seedTenant();
         catalogueTemplates.instantiateDefaults(a.id(), "SA");
         assertThat(exchange(LIST, HttpMethod.GET, authed(ownerToken(b)), List.class).getBody()).isEmpty();
-        assertThat(exchange(LIST, HttpMethod.GET, authed(ownerToken(a)), List.class).getBody()).hasSize(24);
+        assertThat(exchange(LIST, HttpMethod.GET, authed(ownerToken(a)), List.class).getBody()).hasSize(27);
     }
 
     @Test
@@ -127,7 +127,7 @@ class TemplateCatalogueApiTest extends ApiTestBase {
         assertThat(last.get("status")).isEqualTo("done");
         UUID tenantId = UUID.fromString((String) last.get("createdTenantId"));
         assertThat(inTenantTx(tenantId, () -> jdbc.queryForObject("SELECT count(*) FROM whatsapp_templates WHERE catalogue_key IS NOT NULL", Integer.class)))
-                .isEqualTo(48); // FIN-030: estimate_ready EN + HI; FIN-021: deposit_refunded EN + HI; PHL-015: rx_balance_ready EN + HI; PHL-043: lab_fasting EN + HI; India: EN + HI; FEF-041 queue_paused has HI too; COM-044 added 2 package templates (the clinic's state language is not recorded yet)
+                .isEqualTo(54); // PHL-031: refill_reminder, refill_visit_reminder, refill_ready EN + HI; FIN-030: estimate_ready EN + HI; FIN-021: deposit_refunded EN + HI; PHL-015: rx_balance_ready EN + HI; PHL-043: lab_fasting EN + HI; India: EN + HI; FEF-041 queue_paused has HI too; COM-044 added 2 package templates (the clinic's state language is not recorded yet)
         assertThat(catalogueTemplates.instantiateDefaults(tenantId, "IN")).isZero();
     }
 

@@ -2241,6 +2241,25 @@ schemas:
       substitution_reason: operational
       fefo_override_reason: operational
       invoice_line_id: operational
+    refill_schedules:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      dispense_line_id: operational
+      due_on: operational
+      self_serve: operational
+      status: operational
+      sent_at: operational
+      created_at: operational
+    refill_requests:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      source_schedule_id: operational
+      status: operational
+      approved_by: operational
+      packed_at: operational
+      created_at: operational
     goods_receipts:
       id: operational
       tenant_id: operational

@@ -53,10 +53,11 @@ public class PharmacyDispenseService {
     private final ActorDirectory actors;
     private final PractitionerRecords practitioners;
     private final DispenseHints hints;
+    private final RefillService refills;
 
     PharmacyDispenseService(PharmacyWorklistRepository entries, PharmacyWorklistService worklist, PharmacyDispenseRepository repo, PharmacyRepository items,
                             RxGateRepository rxLines, SignedRxLines rx, StockCommands stock, DispenseInvoicing invoicing, TenantContext tenant,
-                            EventPublisher events, AuditService audit, ActorDirectory actors, PractitionerRecords practitioners, DispenseHints hints) {
+                            EventPublisher events, AuditService audit, ActorDirectory actors, PractitionerRecords practitioners, DispenseHints hints, RefillService refills) {
         this.entries = entries;
         this.worklist = worklist;
         this.repo = repo;
@@ -71,6 +72,7 @@ public class PharmacyDispenseService {
         this.actors = actors;
         this.practitioners = practitioners;
         this.hints = hints;
+        this.refills = refills;
     }
 
     /** The pre-filled bill: every signed line of the prescription with its mapped item (null = "choose item"), the quantity to dispense and the FEFO batches. */
@@ -194,6 +196,7 @@ public class PharmacyDispenseService {
         audit.record(t, "staff", staffId, actor.name(), actor.role(), ip, "pharmacy.dispensed", "dispense", id, null,
                 Map.of("invoiceId", issued.invoiceId(), "status", status, "lineCount", view.lines().size()));
         events.publish(t, DomainEventType.PHARMACY_DISPENSED, id, payload(t, view));
+        refills.scheduleAfterDispense(t, id, signed.patientId(), rx.forVisit(entry.queueEntryId())); // PHL-031: when the supply runs out
         return new DispenseDtos.Created(id, issued.invoiceId(), issued.invoiceNumber(), status);
     }
 
