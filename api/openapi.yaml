@@ -7067,6 +7067,63 @@ paths:
                         topReasons: { type: array, items: { type: string } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { description: Caller lacks reports:view }
+  /reports/tax-summary:
+    get:
+      tags: [Reports]
+      summary: "ADM-050 - GST/VAT return figures for one clinic month of this facility (series are facility scoped, so facility = branch). Minor units, read from the stored line taxes and credit-note taxes, net of credit notes; void and cancelled invoices are excluded; no patient data. Without month the path serves the ADM-047 library frame. 400 invalid-month; 404 tax-registration-not-found when taxRegistrationId is not the facility's registration."
+      x-required-permission: reports:view
+      parameters:
+        - { name: month, in: query, required: true, schema: { type: string, example: "2026-09" } }
+        - { name: taxRegistrationId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [month, currency, invoiceCount, taxableMinor, exemptMinor, zeroRatedMinor, outputTaxMinor, byRate, creditNotes, seriesRanges]
+                properties:
+                  month: { type: string }
+                  currency: { type: string }
+                  taxRegistrationId: { type: string, format: uuid, nullable: true }
+                  invoiceCount: { type: integer }
+                  taxableMinor: { type: integer, format: int64 }
+                  exemptMinor: { type: integer, format: int64 }
+                  zeroRatedMinor: { type: integer, format: int64 }
+                  outputTaxMinor: { type: integer, format: int64 }
+                  byRate:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        sacHsn: { type: string }
+                        taxType: { type: string }
+                        ratePercent: { type: number }
+                        taxableMinor: { type: integer, format: int64 }
+                        taxMinor: { type: integer, format: int64 }
+                        creditTaxableMinor: { type: integer, format: int64 }
+                        creditTaxMinor: { type: integer, format: int64 }
+                  creditNotes:
+                    type: object
+                    properties:
+                      count: { type: integer }
+                      taxableMinor: { type: integer, format: int64 }
+                      taxMinor: { type: integer, format: int64 }
+                      totalMinor: { type: integer, format: int64 }
+                  seriesRanges:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: { type: string, enum: [invoice, credit_note] }
+                        prefix: { type: string }
+                        count: { type: integer }
+                        firstNumber: { type: string }
+                        lastNumber: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Caller lacks reports:view }
+        "404": { description: Unknown tax registration for this facility }
   /reports/eta-accuracy:
     get:
       tags: [Reports]
