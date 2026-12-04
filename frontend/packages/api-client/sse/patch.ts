@@ -13,7 +13,8 @@ export type CacheLike = {
 export const LIVE_RESOURCES = ["queue", "wait-estimate", "doctor-delay", "nursing", "roster", "doctor-status", "patient-messages", "desk-exceptions", "pharmacy-worklist", "live-ops"] as const;
 
 /** Event type (without the .vN suffix) -> the cache resources it makes stale. */
-export function resourcesFor(type: string): readonly string[] {
+export function resourcesFor(rawType: string): readonly string[] {
+  const type = rawType.replace(/\.v\d+$/, ""); // the server sends "scheduling.appointment.confirmed.v1"
   // ACC-017/021: the server sends the outbox type (visit.queue_entry.*, scheduling.doctor_status.*) and the ETA delta (visit.eta.updated)
   if (type.startsWith("queue.") || type.startsWith("visit.queue_entry.") || type.startsWith("visit.eta.")) return ["queue", "wait-estimate"];
   if (type.startsWith("nursing.")) return ["nursing"];
