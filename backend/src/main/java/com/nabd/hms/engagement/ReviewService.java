@@ -41,8 +41,8 @@ import java.util.UUID;
 class ReviewService implements VisitCompletedListener {
 
     static final Duration SEND_WINDOW = Duration.ofHours(24); // a request quiet hours push past this is dropped, not sent days late
-    // shortcut: a fixed host list for the Google review link (g.page, the place-id writereview page, Maps share links); extend when Google adds hosts.
-    static final Set<String> HOSTS = Set.of("g.page", "g.co", "search.google.com", "www.google.com", "google.com", "maps.app.goo.gl", "goo.gl");
+    // shortcut: the narrowest known review-link shapes (host -> required path prefix); google.com/url, g.co and goo.gl are open redirectors and stay out. Extend when Google adds a shape.
+    static final Map<String, String> HOSTS = Map.of("g.page", "/", "search.google.com", "/local/writereview", "www.google.com", "/maps/", "maps.app.goo.gl", "/");
     private static final String SUBJECT = "review_request";
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH);
 
@@ -136,7 +136,12 @@ class ReviewService implements VisitCompletedListener {
     static boolean validLink(String url) {
         try {
             URI u = new URI(url);
-            return "https".equals(u.getScheme()) && u.getUserInfo() == null && u.getHost() != null && HOSTS.contains(u.getHost().toLowerCase(Locale.ROOT)) && url.length() <= 500;
+            String prefix = u.getHost() == null ? null : HOSTS.get(u.getHost().toLowerCase(Locale.ROOT));
+            String path = u.getPath() == null ? "" : u.getPath();
+            String query = u.getQuery() == null ? "" : u.getQuery();
+            return "https".equals(u.getScheme()) && u.getUserInfo() == null && prefix != null && url.length() <= 500
+                    && path.length() > prefix.length() - (prefix.endsWith("/") ? 0 : 1) && path.startsWith(prefix) && !path.contains("..")
+                    && !query.contains("://"); // a redirect target in the query
         } catch (java.net.URISyntaxException e) {
             return false;
         }

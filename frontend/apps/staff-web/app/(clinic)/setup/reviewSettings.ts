@@ -7,14 +7,16 @@ export type ReviewSettings = {
 };
 
 // Same host list as the server (ReviewService.HOSTS); the server stays the judge (422 INVALID_REVIEW_LINK).
-const HOSTS = new Set(["g.page", "g.co", "search.google.com", "www.google.com", "google.com", "maps.app.goo.gl", "goo.gl"]);
+const HOSTS: Record<string, string> = { "g.page": "/", "search.google.com": "/local/writereview", "www.google.com": "/maps/", "maps.app.goo.gl": "/" };
 
 export function validLink(v: string): boolean {
   const s = v.trim();
   if (s === "") return true; // empty clears the link
   try {
     const u = new URL(s);
-    return u.protocol === "https:" && !u.username && HOSTS.has(u.hostname.toLowerCase()) && s.length <= 500;
+    const prefix = HOSTS[u.hostname.toLowerCase()];
+    return u.protocol === "https:" && !u.username && prefix !== undefined && s.length <= 500
+      && u.pathname.length > prefix.length - (prefix.endsWith("/") ? 0 : 1) && u.pathname.startsWith(prefix) && !u.pathname.includes("..") && !u.search.includes("://");
   } catch {
     return false;
   }
