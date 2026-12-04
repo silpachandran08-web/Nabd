@@ -14,7 +14,7 @@ import java.util.UUID;
  * the realtime topics. Idempotent on the CloudEvents id (Valkey key), so a redelivery never duplicates a delta; v is the
  * event's own monotonic version, so clients apply a delta only when v is newer. The event data is PHI-free by contract
  * and is passed through minus the tenant id: ids, statuses, tokens, versions, no names.
- * visit.eta.updated.v1 (ETA engine) has no producer yet; it is listed so it flows as soon as it exists.
+ * visit.eta.updated.v1 is pushed by EtaProjection straight to the hub (a Valkey delta, not an outbox event); the route stays for outbox producers.
  */
 @Component
 class SseFanoutConsumer implements EventConsumer {

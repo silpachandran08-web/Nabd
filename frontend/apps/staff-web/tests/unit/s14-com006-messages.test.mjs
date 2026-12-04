@@ -21,7 +21,7 @@ test("not-yet-sent and terminal states have their own wording, unknown falls bac
 
 test("a comms.message.status_changed delta makes patient-messages stale, once per version", () => {
   assert.deepEqual(resourcesFor("comms.message.status_changed.v1"), ["patient-messages"]);
-  assert.deepEqual(resourcesFor("visit.queue_entry.changed.v1"), []);
+  assert.deepEqual(resourcesFor("visit.queue_entry.changed.v1"), ["queue", "wait-estimate"]); // ACC-017: the real queue type refreshes the board
   const inv = [];
   const cache = { getQueriesData: () => [], setQueryData: () => {}, invalidateQueries: ({ queryKey }) => inv.push(queryKey.at(-1)) };
   const apply = createApplier(cache, (r) => ["t", "x", r]);
