@@ -10,6 +10,7 @@ public enum RealtimeTopic {
     DOCTOR_STATUS("doctor-status", "queue:view"),
     REQUESTS("requests", "queue:create"),
     EXCEPTIONS("exceptions", "queue:view"),
+    INBOX("inbox", "inbox:view"), // COM-030: the WhatsApp inbox (thread ids only; the screen then reads /v1/inbox)
     MESSAGES("messages", "patients:view"), // COM-006: delivery ticks on the patient file
     BILLING("billing", "billing:view"), // FIN-020: an invoice turns paid on the checkout screen
     PHARMACY_WORKLIST("pharmacy.worklist", "pharmacy:dispense"), // PHL-012: the In-house dispensing worklist

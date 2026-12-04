@@ -22,6 +22,7 @@ tags:
   - name: Staff
   - name: Privacy
   - name: Realtime
+  - name: Inbox
   - name: Roles
   - name: Tenants
   - name: Setup
@@ -3782,13 +3783,13 @@ paths:
         `event: heartbeat` every 25 s. Reconnect with `Last-Event-ID` within 5 minutes to replay missed deltas without a new snapshot.
         The stream ends when the access token expires, when the user's role/status changes or a session is revoked; reconnect with the current token.
         Deltas carry ids, statuses and versions only, never names.
-        Per topic: queue, doctor-status, exceptions need queue:view; messages (COM-006, delivery ticks) needs patients:view; nursing needs nursing:view; requests needs scheduling:review (403 TOPIC_FORBIDDEN otherwise).
+        Per topic: queue, doctor-status, exceptions need queue:view; messages (COM-006, delivery ticks) needs patients:view; inbox (COM-030, thread list changes) needs inbox:view; nursing needs nursing:view; requests needs scheduling:review (403 TOPIC_FORBIDDEN otherwise).
       x-required-permission: authenticated
       parameters:
         - name: topics
           in: query
           required: false
-          description: "Comma list of queue, nursing, doctor-status, requests, exceptions, messages. Omitted = every topic the caller may see."
+          description: "Comma list of queue, nursing, doctor-status, requests, exceptions, messages, inbox. Omitted = every topic the caller may see."
           schema: { type: string }
         - name: Last-Event-ID
           in: header
@@ -7485,6 +7486,245 @@ paths:
         "400": { description: Invalid report }
         "413": { description: "TOO_LARGE: body over 4096 bytes" }
         "429": { description: RATE_LIMITED }
+
+  # COM-030/031/032: Core proxy of the Comms inbox. Core checks inbox:view / inbox:edit, audits every action and relays Comms 4xx codes (e.g. 409 SESSION_WINDOW_CLOSED).
+  /inbox/threads:
+    get:
+      tags: [Inbox]
+      summary: "List WhatsApp threads (filter all|mine|unassigned|clinical|bot; cursor paging)"
+      x-required-permission: inbox:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/messages:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Inbox]
+      summary: "Messages of a thread (PHI read is logged)"
+      x-required-permission: inbox:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/read:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Mark a thread read up to a message"
+      x-required-permission: inbox:view
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { upToMessageId: { type: string, format: uuid } } }
+      responses:
+        "204": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/notes:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Inbox]
+      summary: "Call notes of a thread"
+      x-required-permission: inbox:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+    post:
+      tags: [Inbox]
+      summary: "Add a call note (audited with a hash, never the text)"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { outcome: { type: string }, note: { type: string } } }
+      responses:
+        "201": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/canned-replies:
+    get:
+      tags: [Inbox]
+      summary: "Canned replies"
+      x-required-permission: inbox:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+    post:
+      tags: [Inbox]
+      summary: "Create a canned reply"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { title: { type: string }, body: { type: string }, language: { type: string } } }
+      responses:
+        "201": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/assignees:
+    get:
+      tags: [Inbox]
+      summary: "Active staff who hold inbox:edit"
+      x-required-permission: inbox:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/templates:
+    get:
+      tags: [Inbox]
+      summary: "Approved message templates"
+      x-required-permission: inbox:edit
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/replies:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Send a free-text reply (409 SESSION_WINDOW_CLOSED outside the 24h window; Idempotency-Key)"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { text: { type: string }, overrideClinical: { type: boolean } } }
+      responses:
+        "201": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/template-sends:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Send an approved template (Idempotency-Key)"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { templateId: { type: string, format: uuid }, params: { type: object } } }
+      responses:
+        "201": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/assign:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Assign a thread to staff (staffId null = unassign)"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { staffId: { type: [string, "null"], format: uuid } } }
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/mode:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Hand a thread to a human or back to the bot"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { mode: { type: string, enum: [bot, human] } } }
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/clinical:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Tag or untag a thread as clinical"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { clinical: { type: boolean } } }
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/threads/{id}/patient:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Inbox]
+      summary: "Link a thread to a patient"
+      x-required-permission: inbox:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { patientRef: { type: string, format: uuid } } }
+      responses:
+        "204": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
+  /inbox/messages/{id}/sms:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Inbox]
+      summary: "Send an undelivered WhatsApp message as SMS (404 when no SMS channel)"
+      x-required-permission: inbox:edit
+      responses:
+        "201": { description: OK }
+        "403": { description: Missing the permission }
+        "404": { description: THREAD_NOT_FOUND }
+        "503": { description: "Problem `messaging-unavailable` (the WhatsApp gateway did not answer)" }
+
 
 components:
   securitySchemes:

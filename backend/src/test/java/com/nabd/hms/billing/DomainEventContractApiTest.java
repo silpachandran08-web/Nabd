@@ -283,6 +283,8 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         // COM-001: produced by the WhatsApp webhook processor, not over this HTTP flow; WhatsAppInboxApiTest covers the producer
         expected.remove(DomainEventType.INBOUND_RECEIVED.type());
         expected.remove(DomainEventType.MESSAGE_STATUS_CHANGED.type());
+        expected.remove(DomainEventType.THREAD_MODE_CHANGED.type()); // COM-032: produced by services/comms-gateway (ReplyServiceTest)
+        expected.remove(DomainEventType.THREAD_TAGGED_CLINICAL.type());
         expected.remove(DomainEventType.ORGANIZATION_IMPORT_COMPLETED.type()); // ADM-012: produced by the import worker, Adm012ImportApiTest
         expected.remove(DomainEventType.DRUG_MASTER_VERSION_ACTIVATED.type()); // CLN-019: published on drug master activation (DrugMasterApiTest)
         expected.remove(DomainEventType.PLATFORM_ENTITLEMENTS_CHANGED.type()); // PLT-059: operator-plane producer, Plt059EntitlementsApiTest
