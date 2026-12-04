@@ -6378,6 +6378,54 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PharmacyPurchaseOrder" } } } }
         "403": { description: Forbidden }
         "404": { $ref: "#/components/responses/NotFound" }
+  /visits/{queueEntryId}/complete:
+    post:
+      tags: [Billing]
+      summary: >
+        CLN-010: the solo doctor's one-tap close from the phone. The visit must already be signed and at checkout_pending (else 409 RX_UNSIGNED
+        or 409 ALREADY_COMPLETED). Request `{ followUp?: { inDays 1..730, reason: code }, payment: { method: cash|upi_link }, share: { rx, receipt } }`.
+        Runs checkout (PLT-035: the visit completes at checkout, the balance is carried as dues), the optional follow-up recall (COM-052),
+        cash payment or a UPI payment link (FIN-020), and the Rx / receipt sends over secure links (IDC-015; the message carries first name and
+        link only). Each step is its own transaction: the bill stands if a later step fails and the response lists `warnings` codes
+        (follow_up_failed, payment_failed, payment_link_failed, rx_not_signed, rx_share_failed, receipt_after_payment, receipt_share_failed).
+        The receipt waits for payment on a UPI link. 403 payment-not-permitted without billing:edit, 403 share-not-permitted without patients:edit.
+        Idempotency-Key supported.
+      x-required-permission: "hasAuthority('clinical:edit') and hasAuthority('billing:create')"
+      parameters:
+        - { name: queueEntryId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment, share]
+              properties:
+                followUp: { type: object, required: [inDays], properties: { inDays: { type: integer, minimum: 1, maximum: 730 }, reason: { type: string, pattern: "^[a-z0-9_.-]{1,64}$" } } }
+                payment: { type: object, required: [method], properties: { method: { type: string, enum: [cash, upi_link] } } }
+                share: { type: object, properties: { rx: { type: boolean }, receipt: { type: boolean } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  invoiceId: { type: string, format: uuid }
+                  paymentLinkId: { type: string, format: uuid }
+                  paymentUrl: { type: string }
+                  qrPayload: { type: string }
+                  linkExpiresAt: { type: string, format: date-time }
+                  status: { type: string }
+                  paid: { type: boolean }
+                  rxShared: { type: boolean }
+                  receiptShared: { type: boolean }
+                  followUpSet: { type: boolean }
+                  warnings: { type: array, items: { type: string } }
+        "403": { description: Forbidden (problem+json), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Conflict (problem+json), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /billing/checkout/{queueEntryId}/prefill:
     get:
       tags: [Billing]
