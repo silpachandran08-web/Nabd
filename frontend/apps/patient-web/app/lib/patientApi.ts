@@ -52,9 +52,11 @@ export type Resolved =
   | { kind: "document"; contentType: string; fileName?: string | null }
   | { kind: "package"; card: PackageCard }
   | { kind: "dataExport"; file: DataExportFile }
-  // shortcut: a Core file link (report, document) is not shown: this origin may not fetch Core's signed file URL (no CORS on the blob
-  // path, CSP allows blob: frames only). Render it in DocumentView once security has decided how patient-web loads that URL.
+  // shortcut: a Core file link is opened in a new tab, not previewed in the page (see the "file" kind); an inline preview needs security's decision on how patient-web loads the signed URL.
   | { kind: "unsupported" }
+  // IDC-015: a Core file link (Rx, invoice, report, document). The 60-second signed URL is opened by navigation (a new tab), never fetched or framed here,
+  // so this origin needs no CORS or frame-src grant for the file store.
+  | { kind: "file"; url: string; mime: string }
   | { kind: "consent"; consent: ConsentSummary }
   | { kind: "booking"; booking: Booking };
 
@@ -115,8 +117,9 @@ export const patientApi = (f: Fetch = (...a) => fetch(...a)) => ({
   // IDC-015 / COM-044: Core's secure-link calls (see the header). Limits, lock and expiry are Core's; nothing is kept here.
   coreLinkOtp: async (token: string): Promise<void> => { await call(f, `/public/links/${enc(token)}/otp`, { method: "POST" }); },
   coreLinkOpen: async (token: string, otp: string): Promise<Resolved> => {
-    const r = (await (await call(f, `/public/links/${enc(token)}/open`, { method: "POST", body: JSON.stringify({ otp }) })).json()) as { packageCard?: PackageCard | null; dataExport?: DataExportFile | null };
-    return r.packageCard ? { kind: "package", card: r.packageCard } : r.dataExport ? { kind: "dataExport", file: r.dataExport } : { kind: "unsupported" };
+    const r = (await (await call(f, `/public/links/${enc(token)}/open`, { method: "POST", body: JSON.stringify({ otp }) })).json()) as { fileUrl?: string | null; mime?: string | null; packageCard?: PackageCard | null; dataExport?: DataExportFile | null };
+    return r.packageCard ? { kind: "package", card: r.packageCard } : r.dataExport ? { kind: "dataExport", file: r.dataExport }
+      : r.fileUrl ? { kind: "file", url: r.fileUrl, mime: r.mime ?? "application/octet-stream" } : { kind: "unsupported" };
   },
   proxyInvite: async (token: string): Promise<ProxyInvite> => (await call(f, `/proxy-invites/${enc(token)}`)).json(),
   proxyOtp: async (token: string): Promise<void> => { await call(f, `/proxy-invites/${enc(token)}/otp`, { method: "POST" }); },
