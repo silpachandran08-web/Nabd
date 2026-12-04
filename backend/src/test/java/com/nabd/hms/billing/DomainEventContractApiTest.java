@@ -369,6 +369,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.PROVISIONING_JOB_COMPLETED.type()); // ADM-003: Adm003TrialApiTest
         expected.remove(DomainEventType.PROVISIONING_TRIAL_STARTED.type()); // ADM-003: Adm003TrialApiTest
         expected.remove(DomainEventType.SPECIALTY_VACCINE_DUE.type()); // CLN-052: Cln052VaccineScheduleApiTest
+        expected.remove(DomainEventType.SPECIALTY_GROWTH_ALERT_RAISED.type()); // CLN-053: Cln053GrowthApiTest
         expected.remove(DomainEventType.LAB_SAMPLE_REJECTED.type()); // PHL-046: Phl046LabBenchApiTest
         expected.remove(DomainEventType.PATIENT_SECURE_LINK_ISSUED.type()); // IDC-015: Idc015SecureLinkApiTest
         expected.remove(DomainEventType.PATIENT_SECURE_LINK_OPENED.type()); // IDC-015: Idc015SecureLinkApiTest
