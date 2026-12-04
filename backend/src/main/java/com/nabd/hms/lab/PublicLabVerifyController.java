@@ -34,7 +34,8 @@ class PublicLabVerifyController {
     }
 
     @GetMapping("/verify/{code}")
-    ResponseEntity<LabReportService.Verification> verify(@PathVariable String code) {
+    ResponseEntity<LabReportService.Verification> verify(@PathVariable String code, jakarta.servlet.http.HttpServletResponse res) {
+        res.setHeader("Cache-Control", CacheControl.noStore().getHeaderValue()); // the 404 must not be cached either
         UUID tenant = CODE.matcher(code).matches() ? service.verifyTenant(code) : null;
         Optional<LabReportService.Verification> v = tenant == null ? Optional.empty() : tenantScope.run(tenant, () -> service.verify(code));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(v.orElseThrow(PublicLabVerifyController::unknown));
