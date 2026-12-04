@@ -30,7 +30,7 @@ import static com.nabd.hms.queue.QueueModels.QueueEntryRow;
 import static com.nabd.hms.queue.QueueModels.WorkingHoursRow;
 
 @Service
-public class QueueService {
+public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
 
     private static final Logger log = LoggerFactory.getLogger(QueueService.class);
 
@@ -354,6 +354,28 @@ public class QueueService {
         return new TransferResponse(
                 toResponse(repo.findById(tenantId, id).orElseThrow()),
                 toResponse(repo.findById(tenantId, newId).orElseThrow()));
+    }
+
+    /** CLN-013: see {@link com.nabd.hms.queue.api.VisitReferrals}. Same encounter, parent = the referring leg, starts at "waiting" (the patient is on site). */
+    @Override
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public Leg openReferredLeg(UUID tenantId, UUID staffId, UUID fromQueueEntryId, UUID toDepartmentId, UUID toDoctorId, String reason) {
+        QueueEntryRow from = repo.findById(tenantId, fromQueueEntryId).orElseThrow(ApiException::notFound);
+        LocalDate today = clock.clinicDate(tenantId);
+        List<UUID> onDuty = repo.onDutyDoctors(tenantId, toDepartmentId, today);
+        UUID doctor = toDoctorId == null ? (onDuty.isEmpty() ? null : onDuty.get(0)) : (onDuty.contains(toDoctorId) ? toDoctorId : null);
+        if (doctor == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "no-doctor-on-duty", "No doctor on duty",
+                    "Nobody in that department is on duty today. Refer for a later date instead.",
+                    java.util.Map.of("code", "NO_DOCTOR_ON_DUTY", "suggest", "later"));
+        }
+        repo.lockDoctorDay(tenantId, doctor, today);
+        int token = repo.nextTokenNumber(tenantId, doctor, today);
+        UUID newId = repo.insert(tenantId, null, from.patientId(), doctor, toDepartmentId, from.id(), from.encounterId(),
+                today, token, "referral", "waiting", null, null, null, null, clock.now());
+        log.info("queue entry {} opened by referral from {} (doctor {}, department {})", newId, fromQueueEntryId, doctor, toDepartmentId);
+        entryCreated(tenantId, newId, doctor, today, "waiting", staffId);
+        return new Leg(newId, doctor, token);
     }
 
     @Transactional
