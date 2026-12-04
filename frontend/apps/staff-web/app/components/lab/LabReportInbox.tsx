@@ -96,7 +96,7 @@ export default function LabReportInbox() {
             <table className={styles.table}>
               <thead><tr>
                 <th scope="col">Patient</th><th scope="col">Report</th><th scope="col">With the patient</th><th scope="col">Date</th>
-                <th scope="col"><span className="sr-only">Actions</span></th>
+                <th scope="col"><span className="srOnly">Actions</span></th>
               </tr></thead>
               <tbody>
                 {items.map((r) => (
