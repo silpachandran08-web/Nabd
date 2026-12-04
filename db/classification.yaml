@@ -619,6 +619,33 @@ schemas:
       updated_at: operational
       draft: pii            # ADM-007: a step's in-progress form (doctor names and phones)
       version: operational
+    clinical_inbox_items:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      conversation_ref: operational
+      routed_by_rule: operational
+      priority: operational
+      status: operational
+      sla_due_at: operational
+      sla_breached_at: operational
+      assigned_to: operational
+      answered_by: operational
+      answered_at: operational
+      answered_template_id: operational
+      forwarded_to: operational
+      forwarded_at: operational
+      forwarded_task_id: operational
+      created_at: operational
+    clinical_inbox_rules:
+      tenant_id: operational
+      keywords: operational
+      urgent_keywords: operational
+      post_procedure_days: operational
+      sla_minutes: operational
+      urgent_sla_minutes: operational
+      updated_by: operational
+      updated_at: operational
     clinical_documents:
       sensitivity: phi
       id: operational

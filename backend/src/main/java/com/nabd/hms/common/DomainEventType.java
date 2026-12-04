@@ -99,6 +99,10 @@ public enum DomainEventType {
     PHARMACY_PURCHASE_ORDER_SENT("pharmacy.purchase_order.sent.v1", "core/pharmacy"),
     /** PHL-027: a delivery was received against a purchase order (batches posted, damaged units quarantined). Ids only; no prices. */
     PHARMACY_GRN_POSTED("pharmacy.grn.posted.v1", "core/pharmacy"),
+    /** CLN-016: a patient's clinical WhatsApp question was routed to the nurse's clinical inbox. Ids, priority and SLA time; never the text. */
+    NURSING_INBOX_ITEM_CREATED("nursing.inbox_item.created.v1", "core/nursing"),
+    /** CLN-016: a clinical inbox item passed its SLA unanswered (the charge nurse sees it red). Ids only. */
+    NURSING_INBOX_ITEM_SLA_BREACHED("nursing.inbox_item.sla_breached.v1", "core/nursing"),
     SPECIALTY_PHOTO_ADDED("specialty.photo.added.v1", "core/specialty"),
     /** CLN-048: a procedure session (peel, laser) was recorded and its order completed. Ids and a flag only: never settings, grades or care text. */
     SPECIALTY_SESSION_COMPLETED("specialty.session.completed.v1", "core/specialty"),

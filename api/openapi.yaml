@@ -6722,6 +6722,71 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/VaccineRecord" } } } } }
 
+  # ------------------------------------------------- Nursing clinical inbox (CLN-016)
+  /nursing/clinical-inbox:
+    get:
+      tags: [Nursing]
+      summary: "CLN-016 - clinical WhatsApp questions routed to the nurse (separate from the reception inbox), most urgent SLA first. Each item names the rule that routed it (bot_button, urgent_keyword, keyword, reception_forward); routing is rule based, never model inference. Message text is not returned here: read it from the inbox thread by conversationRef."
+      x-required-permission: nursing:view
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, answered, forwarded, closed], default: open } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 50 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalInboxPage" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /nursing/clinical-inbox/{id}/reply:
+    post:
+      tags: [Nursing]
+      summary: "CLN-016 - answer from the tenant number with exactly one of an approved templateId or free text (free text only inside the 24 h session window; 409 SESSION_WINDOW_CLOSED / OPTED_OUT / TEMPLATE_NOT_SENDABLE / TEXT_LOOKS_CLINICAL from the gateway). Marks the item answered (with the template id) and audits it. 409 inbox-item-handled when the item is no longer open. Idempotency-Key required."
+      x-required-permission: nursing:edit
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalInboxReply" } } }
+      responses:
+        "202": { description: Accepted, content: { application/json: { schema: { type: object, properties: { messageRef: { type: string, format: uuid } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Item already handled or the gateway refused the send, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /nursing/clinical-inbox/{id}/forward:
+    post:
+      tags: [Nursing]
+      summary: "CLN-016 - forward to a doctor (must be a clinician). Marks the item forwarded, returns taskId (the item id) and sends the patient the fixed text 'Your question is with the doctor.' on a best-effort basis (a closed window does not undo the forward). Idempotency-Key required."
+      x-required-permission: nursing:edit
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [doctorId], properties: { doctorId: { type: string, format: uuid } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { taskId: { type: string, format: uuid } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Item already handled, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /nursing/clinical-inbox/rules:
+    get:
+      tags: [Nursing]
+      summary: "CLN-016 - the clinic's routing keywords and SLAs (defaults when never set)."
+      x-required-permission: nursing:view
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalInboxRules" } } } }
+    put:
+      tags: [Nursing]
+      summary: "CLN-016 - replace the routing rules (owner / CSO). Keywords are lower-cased and de-duplicated (max 100, letters/digits/space/hyphen); SLA minutes 5-1440 and urgent 5-240; postProcedureDays 0-60. Audited; the keyword lists are pushed to the Comms Gateway, which matches them. Idempotency-Key required."
+      x-required-permission: clinical:approve
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalInboxRules" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicalInboxRules" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
   /nursing/worklist:
     get:
       tags: [Nursing]
@@ -8195,6 +8260,39 @@ components:
         lotNumber: { type: [string, "null"], maxLength: 100 }
         expiryDate: { type: [string, "null"], format: date }
         notes: { type: [string, "null"], maxLength: 1000 }
+    ClinicalInboxItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        conversationRef: { type: string, format: uuid }
+        reason: { type: string }
+        rule: { type: string, enum: [bot_button, urgent_keyword, keyword, reception_forward], description: The rule that fired. }
+        priority: { type: string, enum: [routine, urgent] }
+        slaDueAt: { type: string, format: date-time }
+        slaBreached: { type: boolean }
+        status: { type: string, enum: [open, answered, forwarded, closed] }
+        answeredBy: { type: string, format: uuid, nullable: true }
+        answeredAt: { type: string, format: date-time, nullable: true }
+        forwardedTo: { type: string, format: uuid, nullable: true }
+    ClinicalInboxPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ClinicalInboxItem" } }
+        nextCursor: { type: string, nullable: true }
+    ClinicalInboxReply:
+      type: object
+      description: Exactly one of templateId or text.
+      properties:
+        templateId: { type: string, format: uuid }
+        text: { type: string }
+    ClinicalInboxRules:
+      type: object
+      properties:
+        keywords: { type: array, items: { type: string } }
+        urgentKeywords: { type: array, items: { type: string } }
+        postProcedureDays: { type: integer }
+        slaMinutes: { type: integer }
+        urgentSlaMinutes: { type: integer }
     VaccineRecord:
       type: object
       properties:

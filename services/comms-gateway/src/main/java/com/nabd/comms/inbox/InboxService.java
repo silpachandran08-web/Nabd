@@ -131,10 +131,39 @@ public class InboxService {
             if (m.buttonPayload() != null && m.buttonPayload().matches("^[A-Za-z0-9_.: -]{1,64}$")) {
                 d.put("buttonPayload", m.buttonPayload());
             }
+            String rule = clinicalRule(m);
+            if (rule != null) d.put("clinicalRule", rule); // CLN-016: Core opens the nurse's item from this; the text stays here
             d.put("receivedAt", m.receivedAt().toString());
             d.put("version", seq.get(0));
             events.publish("inbound-" + seq.get(0), "comms.inbound.received.v1", tenantId, d);
             return new Receipt(threadId, id, false);
+        });
+    }
+
+    /** CLN-016: runs inside the tenant transaction of {@link #recordInbound}. */
+    private String clinicalRule(Inbound m) {
+        List<List<String>> lists = jdbc.query("SELECT keywords, urgent_keywords FROM clinical_routing_rules", (rs, i) -> List.of(
+                List.of((String[]) rs.getArray(1).getArray()), List.of((String[]) rs.getArray(2).getArray())));
+        List<String> kw = lists.isEmpty() ? List.of() : lists.get(0);
+        List<String> urgent = lists.isEmpty() ? List.of() : lists.get(1);
+        return ClinicalText.routingRule(kw, urgent, m.text(), m.buttonPayload());
+    }
+
+    /** CLN-016: Core pushes the clinic's word lists (idempotent upsert). */
+    public void saveClinicalRules(UUID tenantId, List<String> keywords, List<String> urgentKeywords) {
+        tx.executeWithoutResult(s -> {
+            bind(tenantId);
+            jdbc.execute((java.sql.Connection c) -> {
+                try (var ps = c.prepareStatement("""
+                        INSERT INTO clinical_routing_rules (tenant_id, keywords, urgent_keywords) VALUES (?,?,?)
+                        ON CONFLICT (tenant_id) DO UPDATE SET keywords = EXCLUDED.keywords, urgent_keywords = EXCLUDED.urgent_keywords, updated_at = now()""")) {
+                    ps.setObject(1, tenantId);
+                    ps.setArray(2, c.createArrayOf("text", keywords.toArray()));
+                    ps.setArray(3, c.createArrayOf("text", urgentKeywords.toArray()));
+                    ps.executeUpdate();
+                }
+                return null;
+            });
         });
     }
 

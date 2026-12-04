@@ -400,6 +400,8 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("billing.discount.approval_requested.v1"); // FIN-018: Fin018DiscountApprovalApiTest
         expected.remove("billing.discount.approval_decided.v1"); // FIN-018: Fin018DiscountApprovalApiTest
         expected.remove("pharmacy.stock_take.posted.v1"); // PHL-010: Phl010StockTakeApiTest
+        expected.remove("nursing.inbox_item.created.v1"); // CLN-016: Cln016ClinicalInboxApiTest
+        expected.remove("nursing.inbox_item.sla_breached.v1"); // CLN-016: Cln016ClinicalInboxApiTest
         expected.remove("pharmacy.worklist.entry_created.v1"); // PHL-012: Phl012WorklistApiTest
         expected.remove("pharmacy.worklist.status_changed.v1"); // PHL-012: Phl012WorklistApiTest
         expected.remove("pharmacy.dispensed.v1"); // PHL-014: Phl014DispenseApiTest
