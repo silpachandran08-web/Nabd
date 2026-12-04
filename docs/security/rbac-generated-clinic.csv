@@ -53,6 +53,7 @@ owner,GET /v1/booking-policy/versions,queue:view,allow
 owner,GET /v1/booking-requests,queue:create,allow
 owner,GET /v1/break-glass/grants,compliance:view|staff:edit,allow
 owner,GET /v1/break-glass/grants/{id}/reads,compliance:view,allow
+owner,GET /v1/break-glass/removed,staff:edit,allow
 owner,GET /v1/clinical/alert-tiers,clinical:view,allow
 owner,GET /v1/clinical/conditions/due,clinical:view,allow
 owner,GET /v1/clinical/documents/{id},clinical:view,allow
@@ -272,6 +273,7 @@ owner,GET /v1/reports/staff-performance,reports:view,allow
 owner,GET /v1/reports/{reportId},reports:view,allow
 owner,GET /v1/roles,staff:view,allow
 owner,GET /v1/roles/delegations,staff:view,allow
+owner,GET /v1/roles/delegations/grantable,staff:edit,allow
 owner,GET /v1/roles/{id},staff:view,allow
 owner,GET /v1/schedule/day,queue:view,allow
 owner,GET /v1/schedule/week,queue:view,allow
@@ -423,6 +425,7 @@ owner,POST /v1/booking-requests/{id}/accept,queue:create,allow
 owner,POST /v1/booking-requests/{id}/decline,queue:create,allow
 owner,POST /v1/booking-requests/{id}/suggest,queue:create,allow
 owner,POST /v1/break-glass/grants/{id}/review,compliance:approve,allow
+owner,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,allow
 owner,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-403
 owner,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-403
 owner,POST /v1/clinical/note-templates,clinical:edit,deny-403
@@ -614,6 +617,7 @@ owner,POST /v1/staff/{id}/mfa/remind,staff:edit,allow
 owner,POST /v1/staff/{id}/mfa/reset,staff:edit,allow
 owner,POST /v1/staff/{id}/suspend,staff:delete,allow
 owner,POST /v1/support-access/requests/{id}/decision,compliance:approve,allow
+owner,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 owner,POST /v1/waitlist,queue:create,allow
 owner,POST /v1/waitlist/{id}/accept,queue:edit,allow
 owner,PUT /v1/billing/einvoice/settings,billing:approve,allow
@@ -716,6 +720,7 @@ owner_doctor,GET /v1/booking-policy/versions,queue:view,allow
 owner_doctor,GET /v1/booking-requests,queue:create,allow
 owner_doctor,GET /v1/break-glass/grants,compliance:view|staff:edit,allow
 owner_doctor,GET /v1/break-glass/grants/{id}/reads,compliance:view,allow
+owner_doctor,GET /v1/break-glass/removed,staff:edit,allow
 owner_doctor,GET /v1/clinical/alert-tiers,clinical:view,allow
 owner_doctor,GET /v1/clinical/conditions/due,clinical:view,allow
 owner_doctor,GET /v1/clinical/documents/{id},clinical:view,allow
@@ -935,6 +940,7 @@ owner_doctor,GET /v1/reports/staff-performance,reports:view,allow
 owner_doctor,GET /v1/reports/{reportId},reports:view,allow
 owner_doctor,GET /v1/roles,staff:view,allow
 owner_doctor,GET /v1/roles/delegations,staff:view,allow
+owner_doctor,GET /v1/roles/delegations/grantable,staff:edit,allow
 owner_doctor,GET /v1/roles/{id},staff:view,allow
 owner_doctor,GET /v1/schedule/day,queue:view,allow
 owner_doctor,GET /v1/schedule/week,queue:view,allow
@@ -1086,6 +1092,7 @@ owner_doctor,POST /v1/booking-requests/{id}/accept,queue:create,allow
 owner_doctor,POST /v1/booking-requests/{id}/decline,queue:create,allow
 owner_doctor,POST /v1/booking-requests/{id}/suggest,queue:create,allow
 owner_doctor,POST /v1/break-glass/grants/{id}/review,compliance:approve,allow
+owner_doctor,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,allow
 owner_doctor,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,allow
 owner_doctor,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,allow
 owner_doctor,POST /v1/clinical/note-templates,clinical:edit,allow
@@ -1277,6 +1284,7 @@ owner_doctor,POST /v1/staff/{id}/mfa/remind,staff:edit,allow
 owner_doctor,POST /v1/staff/{id}/mfa/reset,staff:edit,allow
 owner_doctor,POST /v1/staff/{id}/suspend,staff:delete,allow
 owner_doctor,POST /v1/support-access/requests/{id}/decision,compliance:approve,allow
+owner_doctor,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,allow
 owner_doctor,POST /v1/waitlist,queue:create,allow
 owner_doctor,POST /v1/waitlist/{id}/accept,queue:edit,allow
 owner_doctor,PUT /v1/billing/einvoice/settings,billing:approve,allow
@@ -1379,6 +1387,7 @@ doctor,GET /v1/booking-policy/versions,queue:view,allow
 doctor,GET /v1/booking-requests,queue:create,deny-403
 doctor,GET /v1/break-glass/grants,compliance:view|staff:edit,deny-403
 doctor,GET /v1/break-glass/grants/{id}/reads,compliance:view,deny-403
+doctor,GET /v1/break-glass/removed,staff:edit,deny-403
 doctor,GET /v1/clinical/alert-tiers,clinical:view,allow
 doctor,GET /v1/clinical/conditions/due,clinical:view,allow
 doctor,GET /v1/clinical/documents/{id},clinical:view,allow
@@ -1598,6 +1607,7 @@ doctor,GET /v1/reports/staff-performance,reports:view,allow
 doctor,GET /v1/reports/{reportId},reports:view,allow
 doctor,GET /v1/roles,staff:view,deny-403
 doctor,GET /v1/roles/delegations,staff:view,deny-403
+doctor,GET /v1/roles/delegations/grantable,staff:edit,deny-403
 doctor,GET /v1/roles/{id},staff:view,deny-403
 doctor,GET /v1/schedule/day,queue:view,allow
 doctor,GET /v1/schedule/week,queue:view,allow
@@ -1749,6 +1759,7 @@ doctor,POST /v1/booking-requests/{id}/accept,queue:create,deny-403
 doctor,POST /v1/booking-requests/{id}/decline,queue:create,deny-403
 doctor,POST /v1/booking-requests/{id}/suggest,queue:create,deny-403
 doctor,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-403
+doctor,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-403
 doctor,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,allow
 doctor,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,allow
 doctor,POST /v1/clinical/note-templates,clinical:edit,allow
@@ -1940,6 +1951,7 @@ doctor,POST /v1/staff/{id}/mfa/remind,staff:edit,deny-403
 doctor,POST /v1/staff/{id}/mfa/reset,staff:edit,deny-403
 doctor,POST /v1/staff/{id}/suspend,staff:delete,deny-403
 doctor,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-403
+doctor,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 doctor,POST /v1/waitlist,queue:create,deny-403
 doctor,POST /v1/waitlist/{id}/accept,queue:edit,allow
 doctor,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
@@ -2042,6 +2054,7 @@ nurse,GET /v1/booking-policy/versions,queue:view,allow
 nurse,GET /v1/booking-requests,queue:create,deny-403
 nurse,GET /v1/break-glass/grants,compliance:view|staff:edit,deny-403
 nurse,GET /v1/break-glass/grants/{id}/reads,compliance:view,deny-403
+nurse,GET /v1/break-glass/removed,staff:edit,deny-403
 nurse,GET /v1/clinical/alert-tiers,clinical:view,allow
 nurse,GET /v1/clinical/conditions/due,clinical:view,allow
 nurse,GET /v1/clinical/documents/{id},clinical:view,allow
@@ -2261,6 +2274,7 @@ nurse,GET /v1/reports/staff-performance,reports:view,deny-403
 nurse,GET /v1/reports/{reportId},reports:view,deny-403
 nurse,GET /v1/roles,staff:view,deny-403
 nurse,GET /v1/roles/delegations,staff:view,deny-403
+nurse,GET /v1/roles/delegations/grantable,staff:edit,deny-403
 nurse,GET /v1/roles/{id},staff:view,deny-403
 nurse,GET /v1/schedule/day,queue:view,allow
 nurse,GET /v1/schedule/week,queue:view,allow
@@ -2412,6 +2426,7 @@ nurse,POST /v1/booking-requests/{id}/accept,queue:create,deny-403
 nurse,POST /v1/booking-requests/{id}/decline,queue:create,deny-403
 nurse,POST /v1/booking-requests/{id}/suggest,queue:create,deny-403
 nurse,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-403
+nurse,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-403
 nurse,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,allow
 nurse,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,allow
 nurse,POST /v1/clinical/note-templates,clinical:edit,allow
@@ -2603,6 +2618,7 @@ nurse,POST /v1/staff/{id}/mfa/remind,staff:edit,deny-403
 nurse,POST /v1/staff/{id}/mfa/reset,staff:edit,deny-403
 nurse,POST /v1/staff/{id}/suspend,staff:delete,deny-403
 nurse,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-403
+nurse,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 nurse,POST /v1/waitlist,queue:create,deny-403
 nurse,POST /v1/waitlist/{id}/accept,queue:edit,allow
 nurse,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
@@ -2705,6 +2721,7 @@ receptionist,GET /v1/booking-policy/versions,queue:view,allow
 receptionist,GET /v1/booking-requests,queue:create,allow
 receptionist,GET /v1/break-glass/grants,compliance:view|staff:edit,deny-403
 receptionist,GET /v1/break-glass/grants/{id}/reads,compliance:view,deny-403
+receptionist,GET /v1/break-glass/removed,staff:edit,deny-403
 receptionist,GET /v1/clinical/alert-tiers,clinical:view,deny-403
 receptionist,GET /v1/clinical/conditions/due,clinical:view,deny-403
 receptionist,GET /v1/clinical/documents/{id},clinical:view,deny-403
@@ -2924,6 +2941,7 @@ receptionist,GET /v1/reports/staff-performance,reports:view,deny-403
 receptionist,GET /v1/reports/{reportId},reports:view,deny-403
 receptionist,GET /v1/roles,staff:view,deny-403
 receptionist,GET /v1/roles/delegations,staff:view,deny-403
+receptionist,GET /v1/roles/delegations/grantable,staff:edit,deny-403
 receptionist,GET /v1/roles/{id},staff:view,deny-403
 receptionist,GET /v1/schedule/day,queue:view,allow
 receptionist,GET /v1/schedule/week,queue:view,allow
@@ -3075,6 +3093,7 @@ receptionist,POST /v1/booking-requests/{id}/accept,queue:create,allow
 receptionist,POST /v1/booking-requests/{id}/decline,queue:create,allow
 receptionist,POST /v1/booking-requests/{id}/suggest,queue:create,allow
 receptionist,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-403
+receptionist,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-403
 receptionist,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-403
 receptionist,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-403
 receptionist,POST /v1/clinical/note-templates,clinical:edit,deny-403
@@ -3266,6 +3285,7 @@ receptionist,POST /v1/staff/{id}/mfa/remind,staff:edit,deny-403
 receptionist,POST /v1/staff/{id}/mfa/reset,staff:edit,deny-403
 receptionist,POST /v1/staff/{id}/suspend,staff:delete,deny-403
 receptionist,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-403
+receptionist,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 receptionist,POST /v1/waitlist,queue:create,allow
 receptionist,POST /v1/waitlist/{id}/accept,queue:edit,allow
 receptionist,PUT /v1/billing/einvoice/settings,billing:approve,allow
@@ -3368,6 +3388,7 @@ frontdesk_vitals,GET /v1/booking-policy/versions,queue:view,allow
 frontdesk_vitals,GET /v1/booking-requests,queue:create,allow
 frontdesk_vitals,GET /v1/break-glass/grants,compliance:view|staff:edit,deny-403
 frontdesk_vitals,GET /v1/break-glass/grants/{id}/reads,compliance:view,deny-403
+frontdesk_vitals,GET /v1/break-glass/removed,staff:edit,deny-403
 frontdesk_vitals,GET /v1/clinical/alert-tiers,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/conditions/due,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/documents/{id},clinical:view,allow
@@ -3587,6 +3608,7 @@ frontdesk_vitals,GET /v1/reports/staff-performance,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/{reportId},reports:view,deny-403
 frontdesk_vitals,GET /v1/roles,staff:view,deny-403
 frontdesk_vitals,GET /v1/roles/delegations,staff:view,deny-403
+frontdesk_vitals,GET /v1/roles/delegations/grantable,staff:edit,deny-403
 frontdesk_vitals,GET /v1/roles/{id},staff:view,deny-403
 frontdesk_vitals,GET /v1/schedule/day,queue:view,allow
 frontdesk_vitals,GET /v1/schedule/week,queue:view,allow
@@ -3738,6 +3760,7 @@ frontdesk_vitals,POST /v1/booking-requests/{id}/accept,queue:create,allow
 frontdesk_vitals,POST /v1/booking-requests/{id}/decline,queue:create,allow
 frontdesk_vitals,POST /v1/booking-requests/{id}/suggest,queue:create,allow
 frontdesk_vitals,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-403
+frontdesk_vitals,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/note-templates,clinical:edit,deny-403
@@ -3929,6 +3952,7 @@ frontdesk_vitals,POST /v1/staff/{id}/mfa/remind,staff:edit,deny-403
 frontdesk_vitals,POST /v1/staff/{id}/mfa/reset,staff:edit,deny-403
 frontdesk_vitals,POST /v1/staff/{id}/suspend,staff:delete,deny-403
 frontdesk_vitals,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-403
+frontdesk_vitals,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 frontdesk_vitals,POST /v1/waitlist,queue:create,allow
 frontdesk_vitals,POST /v1/waitlist/{id}/accept,queue:edit,allow
 frontdesk_vitals,PUT /v1/billing/einvoice/settings,billing:approve,allow
@@ -4031,6 +4055,7 @@ lab_technician,GET /v1/booking-policy/versions,queue:view,deny-403
 lab_technician,GET /v1/booking-requests,queue:create,deny-403
 lab_technician,GET /v1/break-glass/grants,compliance:view|staff:edit,deny-403
 lab_technician,GET /v1/break-glass/grants/{id}/reads,compliance:view,deny-403
+lab_technician,GET /v1/break-glass/removed,staff:edit,deny-403
 lab_technician,GET /v1/clinical/alert-tiers,clinical:view,deny-403
 lab_technician,GET /v1/clinical/conditions/due,clinical:view,deny-403
 lab_technician,GET /v1/clinical/documents/{id},clinical:view,deny-403
@@ -4250,6 +4275,7 @@ lab_technician,GET /v1/reports/staff-performance,reports:view,deny-403
 lab_technician,GET /v1/reports/{reportId},reports:view,deny-403
 lab_technician,GET /v1/roles,staff:view,deny-403
 lab_technician,GET /v1/roles/delegations,staff:view,deny-403
+lab_technician,GET /v1/roles/delegations/grantable,staff:edit,deny-403
 lab_technician,GET /v1/roles/{id},staff:view,deny-403
 lab_technician,GET /v1/schedule/day,queue:view,deny-403
 lab_technician,GET /v1/schedule/week,queue:view,deny-403
@@ -4401,6 +4427,7 @@ lab_technician,POST /v1/booking-requests/{id}/accept,queue:create,deny-403
 lab_technician,POST /v1/booking-requests/{id}/decline,queue:create,deny-403
 lab_technician,POST /v1/booking-requests/{id}/suggest,queue:create,deny-403
 lab_technician,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-403
+lab_technician,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-403
 lab_technician,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-403
 lab_technician,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-403
 lab_technician,POST /v1/clinical/note-templates,clinical:edit,deny-403
@@ -4592,6 +4619,7 @@ lab_technician,POST /v1/staff/{id}/mfa/remind,staff:edit,deny-403
 lab_technician,POST /v1/staff/{id}/mfa/reset,staff:edit,deny-403
 lab_technician,POST /v1/staff/{id}/suspend,staff:delete,deny-403
 lab_technician,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-403
+lab_technician,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 lab_technician,POST /v1/waitlist,queue:create,deny-403
 lab_technician,POST /v1/waitlist/{id}/accept,queue:edit,deny-403
 lab_technician,PUT /v1/billing/einvoice/settings,billing:approve,deny-403

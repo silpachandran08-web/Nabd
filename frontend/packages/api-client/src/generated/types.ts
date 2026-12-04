@@ -109,6 +109,7 @@ export type BreakGlassActivateResponse = { accessToken?: string; expiresAt?: str
 export type BreakGlassAlertResponse = { items?: Array<Item>; };
 export type BreakGlassListResponse = { items?: Array<BreakGlassResponse>; };
 export type BreakGlassReadsResponse = { items?: Array<Item>; };
+export type BreakGlassRemovedResponse = { items?: Array<Item>; };
 export type BreakGlassResponse = { activatedAt?: string; expiresAt?: string; grantId?: string; reasonCode?: string; staffName?: string; };
 export type BreakGlassReviewQueueResponse = { items?: Array<Item>; nextCursor?: string; };
 export type BreakGlassReviewRequest = { note?: string; outcome: string; revokePermission?: boolean; };
@@ -413,6 +414,7 @@ export type GoodsReceiptLineRequest = { batchNo: string; expiryDate: string; fre
 export type GoodsReceiptRequest = { billDate: string; billNumber: string; lines: Array<GoodsReceiptLineRequest>; purchaseOrderId?: string; supplierId?: string; supplierName: string; };
 export type GoodsReceiptResponse = { balancesWaiting?: number; batches?: Array<GoodsReceiptBatch>; billDate?: string; billNumber?: string; receiptId?: string; subtotal?: number; supplierName?: string; };
 export type GrantResponse = { active?: boolean; declineNote?: string; expiresAt?: string; grantedAt?: string; id?: string; minutes?: number; operatorId?: string; operatorName?: string; operatorRole?: string; reason?: string; revokedAt?: string; scope?: string; status?: string; tenantId?: string; ticketId?: string; windowEndsAt?: string; windowStartedAt?: string; };
+export type GrantableRoleResponse = { id?: string; name?: string; permissions?: Array<string>; stepUpRequired?: boolean; };
 export type Granted = { caregiverFirstName?: string; id?: string; relation?: string; scope?: string; status?: string; };
 export type Gstr1ExportResponse = { contentBase64?: string; contentType?: string; creditNotes?: number; exportId?: string; fileName?: string; format?: string; invoices?: number; period?: string; reconciled?: boolean; };
 export type GuardianConsent = { channel?: string; confirmed?: boolean; };
@@ -586,7 +588,7 @@ export type LogItem = { at?: string; branchLabel?: string; direction?: string; i
 export type LoginRequest = { email: string; pin: string; tenantSlug: string; };
 export type Lookup = { checkInPerson?: boolean; matches?: Array<Match>; };
 export type Match = { birthYear?: number; branchLabel?: string; displayName?: string; sex?: string; sourcePatientRef?: string; sourceTenantId?: string; };
-export type MeEntitlements = { edition?: string; killedFeatures?: Array<string>; modules?: Array<ModuleState>; seatLimit?: number; tenantStatus?: string; };
+export type MeEntitlements = { edition?: string; killedFeatures?: Array<string>; modules?: Array<ModuleState>; readOnlyModules?: Array<ReadOnlyModule>; seatLimit?: number; tenantStatus?: string; };
 export type Member = { age?: number; displayName?: string; guardianId?: string; lastVisitAt?: string; patientId?: string; relation?: string; sex?: string; };
 export type MergeRequest = { duplicatePatientId: string; };
 export type MessageUsage = { alerts?: Array<MessageUsageAlert>; allowance?: MessageUsageAllowance; channels?: Array<MessageUsageItem>; month?: string; };
@@ -845,6 +847,7 @@ export type QuoteResponse = { currency?: string; documentType?: string; lines?: 
 export type QuoteTotals = { discountMinor?: number; roundOffMinor?: number; subtotalMinor?: number; taxMinor?: number; totalMinor?: number; };
 export type RaiseTicketRequest = { description: string; priority?: string; subject: string; };
 export type RangeTotals = { asOf?: string; billed?: number; byMethod?: Record<string, number>; collected?: number; completed?: number; from?: string; noShows?: number; packagesSold?: number; to?: string; visits?: number; };
+export type ReadOnlyModule = { code?: string; exportUntil?: string; };
 export type ReasonCodeAddRequest = { code: string; kind: string; labels: Record<string, string>; };
 export type ReasonCodeList = { items?: Array<Item>; };
 export type RecallOrderRequest = { intervalDays?: number; reasonCode?: string; ruleId?: string; };
@@ -1087,11 +1090,17 @@ export type VaccineDueResponse = { arrived?: boolean; dueDate?: string; patientI
 export type VaccineRecordRequest = { dose: string; expiryDate?: string; lotNumber?: string; notes?: string; patientId: string; queueEntryId?: string; route: string; site?: string; vaccineName: string; };
 export type VaccineRecordResponse = { administeredAt?: string; dose?: string; expiryDate?: string; id?: string; lotNumber?: string; notes?: string; patientId?: string; patientName?: string; queueEntryId?: string; recordedByName?: string; route?: string; site?: string; vaccineName?: string; };
 export type ValidityRule = { classId?: string; defaultDays?: number; fixed?: boolean; maxDays?: number; maxRefills?: number; };
+export type Verification = { clinicName?: string; issuedAt?: string; latestVersion?: number; pdfSha256?: string; superseded?: boolean; version?: number; };
 export type VerifyRequest = { otp?: string; };
 export type VersionInfo = { active?: boolean; body?: string; createdAt?: string; headerText?: string; id?: string; rejectionReason?: string; status?: string; version?: number; };
 export type View = { certificateDueBy?: string; coolingOffEndsAt?: string; exportId?: string; requestId?: string; requestedAt?: string; status?: string; waived?: boolean; };
 export type VisitAttachmentItem = { attachmentId?: string; contentType?: string; createdAt?: string; fileId?: string; kind?: string; note?: string; patientId?: string; };
 export type VisitAttachmentList = { items?: Array<VisitAttachmentItem>; };
+export type VisitCompleteFollowUp = { inDays?: number; reason?: string; };
+export type VisitCompletePayment = { method: string; };
+export type VisitCompleteRequest = { followUp?: VisitCompleteFollowUp; payment: VisitCompletePayment; share: VisitCompleteShare; };
+export type VisitCompleteResponse = { followUpSet?: boolean; invoiceId?: string; linkExpiresAt?: string; paid?: boolean; paymentLinkId?: string; paymentUrl?: string; qrPayload?: string; receiptShared?: boolean; rxShared?: boolean; status?: string; warnings?: Array<string>; };
+export type VisitCompleteShare = { receipt?: boolean; rx?: boolean; };
 export type VisitSummaryAllergy = { reaction?: string; severity?: string; substance?: string; };
 export type VisitSummaryCondition = { condition?: string; reviewDueDate?: string; };
 export type VisitSummaryIntake = { paymentMode?: string; presentingComplaint?: string; };
@@ -1291,6 +1300,8 @@ export type Operations = {
   BreakGlassReviewController_queue: { method: "get"; path: "/v1/break-glass/grants"; permission: "compliance:view | staff:edit"; pathParams: never; query: { status?: string; cursor?: string; limit?: number; }; body: never; response: BreakGlassReviewQueueResponse };
   BreakGlassReviewController_reads: { method: "get"; path: "/v1/break-glass/grants/{id}/reads"; permission: "compliance:view"; pathParams: { id: string; }; query: never; body: never; response: BreakGlassReadsResponse };
   BreakGlassReviewController_review: { method: "post"; path: "/v1/break-glass/grants/{id}/review"; permission: "compliance:approve"; pathParams: { id: string; }; query: never; body: BreakGlassReviewRequest; response: BreakGlassReviewResponse };
+  BreakGlassRestoreController_removed: { method: "get"; path: "/v1/break-glass/removed"; permission: "staff:edit"; pathParams: never; query: never; body: never; response: BreakGlassRemovedResponse };
+  BreakGlassRestoreController_restore: { method: "post"; path: "/v1/break-glass/removed/{staffId}/restore"; permission: "staff:edit"; pathParams: { staffId: string; }; query: never; body: never; response: void };
   ClientTelemetryController_ingest: { method: "post"; path: "/v1/client-telemetry"; permission: "isAuthenticated()"; pathParams: never; query: never; body: Report; response: void };
   ClinicDayStartController_put: { method: "put"; path: "/v1/clinic/settings/day-start"; permission: "setup:edit"; pathParams: never; query: never; body: ClinicDayStartRequest; response: ClinicDayStartResponse };
   AlertTierController_tiers: { method: "get"; path: "/v1/clinical/alert-tiers"; permission: "clinical:view"; pathParams: never; query: never; body: never; response: Record<string, Record<string, unknown>> };
@@ -1723,6 +1734,7 @@ export type Operations = {
   DataExportController_view: { method: "get"; path: "/v1/public/exports/{token}"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: LinkView };
   DataExportController_download: { method: "post"; path: "/v1/public/exports/{token}/download"; permission: "public"; pathParams: { token: string; }; query: never; body: DataExportDownloadRequest; response: string };
   DataExportController_otp: { method: "post"; path: "/v1/public/exports/{token}/otp"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: Record<string, boolean> };
+  PublicLabVerifyController_verify: { method: "get"; path: "/v1/public/lab/verify/{code}"; permission: "public"; pathParams: { code: string; }; query: never; body: never; response: Verification };
   PublicSecureLinkController_open: { method: "post"; path: "/v1/public/links/{token}/open"; permission: "public"; pathParams: { token: string; }; query: never; body: SecureLinkOpenRequest; response: SecureLinkOpenResponse };
   PublicSecureLinkController_otp: { method: "post"; path: "/v1/public/links/{token}/otp"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: void };
   PublicNoticeController_page: { method: "get"; path: "/v1/public/notices/{tenantSlug}/{version}"; permission: "public"; pathParams: { tenantSlug: string; version: string; }; query: { lang?: string; }; body: never; response: string };
@@ -1781,6 +1793,7 @@ export type Operations = {
   RoleController_create: { method: "post"; path: "/v1/roles"; permission: "staff:create"; pathParams: never; query: never; body: RoleWriteRequest; response: RoleResponse };
   RoleController_listDelegations: { method: "get"; path: "/v1/roles/delegations"; permission: "staff:view"; pathParams: never; query: never; body: never; response: Array<DelegationResponse> };
   RoleController_createDelegation: { method: "post"; path: "/v1/roles/delegations"; permission: "staff:edit"; pathParams: never; query: never; body: DelegationRequest; response: DelegationResponse };
+  RoleController_grantable: { method: "get"; path: "/v1/roles/delegations/grantable"; permission: "staff:edit"; pathParams: never; query: never; body: never; response: Array<GrantableRoleResponse> };
   RoleController_revokeDelegation: { method: "delete"; path: "/v1/roles/delegations/{id}"; permission: "staff:edit"; pathParams: { id: string; }; query: never; body: never; response: void };
   RoleController_get: { method: "get"; path: "/v1/roles/{id}"; permission: "staff:view"; pathParams: { id: string; }; query: never; body: never; response: RoleResponse };
   RoleController_update: { method: "patch"; path: "/v1/roles/{id}"; permission: "staff:edit"; pathParams: { id: string; }; query: never; body: RoleWriteRequest; response: RoleResponse };
@@ -1927,6 +1940,7 @@ export type Operations = {
   TrainingController_roster: { method: "get"; path: "/v1/training/completions"; permission: "staff:view"; pathParams: never; query: never; body: never; response: TrainingRoster };
   TrainingController_record: { method: "post"; path: "/v1/training/completions"; permission: "authenticated"; pathParams: never; query: never; body: TrainingCompletionRequest; response: TrainingCompletion };
   TrainingController_mine: { method: "get"; path: "/v1/training/completions/me"; permission: "authenticated"; pathParams: never; query: never; body: never; response: TrainingStatus };
+  VisitCompletionController_complete: { method: "post"; path: "/v1/visits/{queueEntryId}/complete"; permission: "hasAuthority('clinical:edit') and hasAuthority('billing:create')"; pathParams: { queueEntryId: string; }; query: never; body: VisitCompleteRequest; response: VisitCompleteResponse };
   WaitlistController_list: { method: "get"; path: "/v1/waitlist"; permission: "queue:view"; pathParams: never; query: { doctorId: string; }; body: never; response: Array<WaitlistEntryResponse> };
   WaitlistController_join: { method: "post"; path: "/v1/waitlist"; permission: "queue:create"; pathParams: never; query: never; body: WaitlistJoinRequest; response: WaitlistEntryResponse };
   WaitlistController_cancel: { method: "delete"; path: "/v1/waitlist/{id}"; permission: "queue:edit"; pathParams: { id: string; }; query: never; body: never; response: void };

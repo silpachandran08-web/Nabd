@@ -6671,6 +6671,71 @@ paths:
       tags:
       - auth
       x-required-permission: compliance:approve
+  /v1/break-glass/removed:
+    get:
+      operationId: BreakGlassRestoreController_removed
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BreakGlassRemovedResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - auth
+      x-required-permission: staff:edit
+  /v1/break-glass/removed/{staffId}/restore:
+    post:
+      operationId: BreakGlassRestoreController_restore
+      parameters:
+      - in: path
+        name: staffId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - auth
+      x-required-permission: staff:edit
   /v1/client-telemetry:
     post:
       operationId: ClientTelemetryController_ingest
@@ -23363,6 +23428,31 @@ paths:
       tags:
       - organization
       x-required-permission: public
+  /v1/public/lab/verify/{code}:
+    get:
+      operationId: PublicLabVerifyController_verify
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Verification"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: public
   /v1/public/links/{token}/open:
     post:
       operationId: PublicSecureLinkController_open
@@ -25547,6 +25637,39 @@ paths:
               schema:
                 $ref: "#/components/schemas/DelegationResponse"
           description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - staff
+      x-required-permission: staff:edit
+  /v1/roles/delegations/grantable:
+    get:
+      operationId: RoleController_grantable
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GrantableRoleResponse"
+          description: OK
         "401":
           content:
             application/problem+json:
@@ -31221,6 +31344,50 @@ paths:
       tags:
       - staff
       x-required-permission: authenticated
+  /v1/visits/{queueEntryId}/complete:
+    post:
+      operationId: VisitCompletionController_complete
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VisitCompleteRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VisitCompleteResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: hasAuthority('clinical:edit') and hasAuthority('billing:create')
   /v1/waitlist:
     get:
       operationId: WaitlistController_list
@@ -33099,6 +33266,13 @@ components:
           items:
             $ref: "#/components/schemas/BreakGlassResponse"
     BreakGlassReadsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+    BreakGlassRemovedResponse:
       type: object
       properties:
         items:
@@ -38037,6 +38211,20 @@ components:
         windowStartedAt:
           type: string
           format: date-time
+    GrantableRoleResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        stepUpRequired:
+          type: boolean
     Granted:
       type: object
       properties:
@@ -41301,6 +41489,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ModuleState"
+        readOnlyModules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReadOnlyModule"
         seatLimit:
           type: integer
           format: int32
@@ -46079,6 +46271,14 @@ components:
         visits:
           type: integer
           format: int32
+    ReadOnlyModule:
+      type: object
+      properties:
+        code:
+          type: string
+        exportUntil:
+          type: string
+          format: date-time
     ReasonCodeAddRequest:
       type: object
       properties:
@@ -50008,6 +50208,24 @@ components:
         maxRefills:
           type: integer
           format: int32
+    Verification:
+      type: object
+      properties:
+        clinicName:
+          type: string
+        issuedAt:
+          type: string
+          format: date-time
+        latestVersion:
+          type: integer
+          format: int32
+        pdfSha256:
+          type: string
+        superseded:
+          type: boolean
+        version:
+          type: integer
+          format: int32
     VerifyRequest:
       type: object
       properties:
@@ -50085,6 +50303,74 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/VisitAttachmentItem"
+    VisitCompleteFollowUp:
+      type: object
+      properties:
+        inDays:
+          type: integer
+          format: int32
+          maximum: 730
+          minimum: 1
+        reason:
+          type: string
+          pattern: "^[a-z0-9_.-]{1,64}$"
+    VisitCompletePayment:
+      type: object
+      properties:
+        method:
+          type: string
+          pattern: cash|upi_link
+      required:
+      - method
+    VisitCompleteRequest:
+      type: object
+      properties:
+        followUp:
+          $ref: "#/components/schemas/VisitCompleteFollowUp"
+        payment:
+          $ref: "#/components/schemas/VisitCompletePayment"
+        share:
+          $ref: "#/components/schemas/VisitCompleteShare"
+      required:
+      - payment
+      - share
+    VisitCompleteResponse:
+      type: object
+      properties:
+        followUpSet:
+          type: boolean
+        invoiceId:
+          type: string
+          format: uuid
+        linkExpiresAt:
+          type: string
+          format: date-time
+        paid:
+          type: boolean
+        paymentLinkId:
+          type: string
+          format: uuid
+        paymentUrl:
+          type: string
+        qrPayload:
+          type: string
+        receiptShared:
+          type: boolean
+        rxShared:
+          type: boolean
+        status:
+          type: string
+        warnings:
+          type: array
+          items:
+            type: string
+    VisitCompleteShare:
+      type: object
+      properties:
+        receipt:
+          type: boolean
+        rx:
+          type: boolean
     VisitSummaryAllergy:
       type: object
       properties:
