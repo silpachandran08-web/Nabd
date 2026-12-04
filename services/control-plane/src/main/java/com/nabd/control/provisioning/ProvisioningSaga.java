@@ -67,6 +67,12 @@ public class ProvisioningSaga {
 
     /** Records the job (queued). A branch job's region is the source clinic's pinned region: a different one is refused. */
     public UUID submit(Request r) {
+        if (blank(r.slug()) || blank(r.name()) || blank(r.ownerName()) || blank(r.ownerEmail())) {
+            throw new CellException(400, "MISSING_FIELD", "slug, name, ownerName and ownerEmail are required.", false);
+        }
+        if (r.requestedBy() != null && jdbc.queryForObject("SELECT count(*) FROM master.operators WHERE id = ?", Integer.class, r.requestedBy()) == 0) {
+            throw new CellException(400, "UNKNOWN_OPERATOR", "X-Operator-Id is not a known operator.", false);
+        }
         String region = r.region() == null ? null : r.region().toUpperCase();
         if (r.sourceTenantId() != null) {
             String pinned = jdbc.query("SELECT region_code FROM tenant_directory WHERE tenant_id = ?", rs -> rs.next() ? rs.getString(1) : null, r.sourceTenantId());
@@ -155,6 +161,10 @@ public class ProvisioningSaga {
             throw e;
         }
         jdbc.update("UPDATE master.provisioning_jobs SET region = ?, cell = ? WHERE id = ?", region, cellOf(region), jobId);
+    }
+
+    private static boolean blank(String v) {
+        return v == null || v.isBlank();
     }
 
     /** organization.tenant.provisioned.v1 from the cell: the cell itself confirms it finished. */
