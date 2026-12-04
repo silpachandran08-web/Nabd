@@ -90,6 +90,15 @@ public class PoReceiptService {
                         "Line " + (i + 1) + " has an expiry date in the past; expired stock cannot be received.", at);
             }
         }
+        // B2: damaged units count against the PO line too (accepted units alone leave damaged unbounded)
+        Map<UUID, Integer> delivered = new HashMap<>();
+        for (var l : req.lines()) {
+            PurchaseRepository.PoLine pl = poLines.get(l.poLineId());
+            if (delivered.merge(pl.id(), l.qty(), Integer::sum) > pl.qty() - pl.receivedQty()) {
+                throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "po-over-receipt", "More than ordered",
+                        "The delivery (damaged units included) is more than is still open on this purchase order line.");
+            }
+        }
         String key = po.supplierId().toString();
         if (repo.billExists(t, key, bill)) {
             throw duplicate();

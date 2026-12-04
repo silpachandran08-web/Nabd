@@ -2,6 +2,8 @@ package com.nabd.hms.pharmacy.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -29,12 +31,12 @@ public final class PoReceiptDtos {
             @NotNull UUID poLineId,
             @NotBlank @Size(max = 60) String batchNo,
             @NotNull LocalDate expiryDate,
-            @NotNull @PositiveOrZero BigDecimal mrp,
-            @NotNull @PositiveOrZero BigDecimal rate,
-            @Positive int qty,
-            @PositiveOrZero Integer freeQty,
-            @PositiveOrZero Integer damagedQty,
-            @PositiveOrZero BigDecimal taxRate) {
+            @NotNull @PositiveOrZero @Digits(integer = 10, fraction = 2) BigDecimal mrp,
+            @NotNull @PositiveOrZero @Digits(integer = 6, fraction = 2) BigDecimal rate, // rate x qty (max 1e6) must fit line_total numeric(14,2)
+            @Positive @Max(1_000_000) int qty,
+            @PositiveOrZero @Max(1_000_000) Integer freeQty,
+            @PositiveOrZero @Max(1_000_000) Integer damagedQty,
+            @PositiveOrZero @Digits(integer = 3, fraction = 2) BigDecimal taxRate) {
         public int freeQtyOrZero() {
             return freeQty == null ? 0 : freeQty;
         }
