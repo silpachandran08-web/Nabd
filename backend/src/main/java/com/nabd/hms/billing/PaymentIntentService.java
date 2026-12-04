@@ -172,7 +172,11 @@ public class PaymentIntentService {
                     signature.trim().getBytes(StandardCharsets.UTF_8))) {
                 return null;
             }
-            return gw.parse(body);
+            try {
+                return gw.parse(body);
+            } catch (RuntimeException e) { // signed but unparseable: refuse, no event stored
+                throw new ApiException(HttpStatus.BAD_REQUEST, "bad-webhook-body", "Bad webhook body", "The webhook body could not be read.", Map.of("code", "BAD_WEBHOOK_BODY"));
+            }
         });
         if (ev == null) {
             throw badSignature();
