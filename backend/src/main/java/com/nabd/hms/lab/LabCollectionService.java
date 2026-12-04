@@ -1,6 +1,8 @@
 package com.nabd.hms.lab;
 
 import com.nabd.hms.common.ApiException;
+import com.nabd.hms.common.AuditService;
+import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.common.DomainEventType;
 import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.EventPublisher;
@@ -50,13 +52,16 @@ public class LabCollectionService {
     private final JdbcTemplate jdbc;
     private final ClinicClock clock;
     private final PatientSummaries patients;
+    private final AuditService audit;
+    private final ActorDirectory actors;
 
     /** Catalogue container code -> the name its draw position is stored under in lab_container_order. NEEDS LAB REVIEW (decision 197). */
     private static final Map<String, String> DRAW_NAME = Map.of("citrate_blue", "Citrate", "sst_gold", "Serum Separator (SST)",
             "heparin_green", "Heparin", "edta_lavender", "EDTA", "fluoride_grey", "Glucose", "plain_red", "Plain");
 
     LabCollectionService(LabCollectionRepository samples, LabOrderRepository orders, LabRepository catalogue,
-                         TenantContext tenantContext, EventPublisher events, JdbcTemplate jdbc, ClinicClock clock, PatientSummaries patients) {
+                         TenantContext tenantContext, EventPublisher events, JdbcTemplate jdbc, ClinicClock clock, PatientSummaries patients,
+                         AuditService audit, ActorDirectory actors) {
         this.samples = samples;
         this.orders = orders;
         this.catalogue = catalogue;
@@ -65,14 +70,16 @@ public class LabCollectionService {
         this.jdbc = jdbc;
         this.clock = clock;
         this.patients = patients;
+        this.audit = audit;
+        this.actors = actors;
     }
 
     @Transactional
-    public CollectionResponse collect(UUID orderId, UUID staffId, CollectionRequest req) {
+    public CollectionResponse collect(UUID orderId, UUID staffId, String ip, CollectionRequest req) {
         UUID tenantId = tenantContext.current();
 
         // Fetch and validate the order.
-        Optional<OrderRow> orderOpt = orders.find(tenantId, orderId, false);
+        Optional<OrderRow> orderOpt = orders.find(tenantId, orderId, true); // row lock: a parallel collect waits, then sees 'collected' and gets 409
         if (orderOpt.isEmpty()) throw ApiException.notFound("Order not found.");
         OrderRow order = orderOpt.get();
 
@@ -100,6 +107,7 @@ public class LabCollectionService {
 
         // Validate containers: each must map to at least one item in the order.
         Map<String, List<UUID>> containerToItems = new LinkedHashMap<>();
+        Set<UUID> submitted = new HashSet<>();
         for (ContainerRequest cr : req.containers()) {
             List<UUID> itemsForContainer = new ArrayList<>();
             for (UUID itemId : cr.testItemIds()) {
@@ -107,9 +115,16 @@ public class LabCollectionService {
                     throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
                             "Order item " + itemId + " not found in this order.");
                 }
+                if (!submitted.add(itemId)) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
+                            "Order item " + itemId + " is listed more than once.");
+                }
                 itemsForContainer.add(itemId);
             }
-            containerToItems.put(cr.container(), itemsForContainer);
+            if (containerToItems.putIfAbsent(cr.container(), itemsForContainer) != null) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
+                        "Container " + cr.container() + " is listed more than once.");
+            }
         }
 
         // Check fasting: actual below the requirement (0 hours, or not stated, counts as below) marks the sample non-fasting.
@@ -134,7 +149,14 @@ public class LabCollectionService {
 
         // The order is now collected: the worklist moves it, a second collection gets 409 and the order can no longer be cancelled.
         jdbc.update("UPDATE lab_orders SET status = 'collected' WHERE tenant_id = ? AND id = ? AND status = 'ordered'", tenantId, orderId);
-        jdbc.update("UPDATE lab_order_items SET status = 'collected' WHERE tenant_id = ? AND order_id = ? AND status = 'ordered'", tenantId, orderId);
+        // Only the items a sample covers; the rest stay 'ordered'.
+        for (UUID itemId : submitted) {
+            jdbc.update("UPDATE lab_order_items SET status = 'collected' WHERE tenant_id = ? AND id = ? AND status = 'ordered'", tenantId, itemId);
+        }
+
+        String[] a = actors.findActor(tenantId, staffId).map(x -> new String[]{x.name(), x.role()}).orElse(new String[]{"Unknown", "Unknown"});
+        audit.record(tenantId, "staff", staffId, a[0], a[1], ip, "lab.sample.collect", "lab_order", orderId, null,
+                Map.of("sampleCount", created.size(), "itemCount", submitted.size())); // ids and counts only, no PHI
 
         // Publish event.
         List<UUID> sampleIds = created.stream().map(Sample::sampleId).toList();
