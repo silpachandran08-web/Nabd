@@ -8264,8 +8264,9 @@ components:
       type: object
       properties:
         id: { type: string, format: uuid }
-        conversationRef: { type: string, format: uuid }
-        reason: { type: string }
+        conversationRef: { type: string, format: uuid, nullable: true, description: Null for a check-in item (no chat thread). }
+        encounterId: { type: string, format: uuid, nullable: true, description: The visit a check-in item is about (COM-046). }
+        reason: { type: string, description: clinical_question, or checkin_not_well for a Not well reply to the day-after check-in. }
         rule: { type: string, enum: [bot_button, urgent_keyword, keyword, reception_forward], description: The rule that fired. }
         priority: { type: string, enum: [routine, urgent] }
         slaDueAt: { type: string, format: date-time }

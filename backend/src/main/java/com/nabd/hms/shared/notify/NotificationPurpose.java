@@ -59,6 +59,8 @@ public enum NotificationPurpose {
     ESTIMATE_READY("estimate_ready", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PHL-050: an urgent lab result needs the doctor's (or owner's) attention; staff recipient, 1 param: the link to the alert. NO value, NO patient, NO test name. The clinic's template is a Meta approval (external). */
     LAB_CRITICAL_ATTENTION("lab_critical_attention", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** COM-046: the day-after check-in (10:00 clinic time); 1 param: the doctor's display name. No diagnosis, no advice. Three quick replies read by engagement. */
+    CHECKIN_FEEDBACK("checkin_feedback", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_ONLY),
     OTP("otp", ConsentClass.NONE, Priority.OTP, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PLT-012: owner alert (staff recipient, no patient consent). */
     EMERGENCY_ACCESS_USED("emergency_access_used", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),

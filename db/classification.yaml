@@ -637,6 +637,8 @@ schemas:
       forwarded_at: operational
       forwarded_task_id: operational
       created_at: operational
+      source_ref: operational
+      encounter_id: operational
     clinical_inbox_rules:
       tenant_id: operational
       keywords: operational
@@ -2830,6 +2832,24 @@ schemas:
       effective_from: operational
       created_by: operational
       created_at: operational
+    engagement_checkins:
+      id: operational
+      tenant_id: operational
+      encounter_id: operational
+      patient_id: pii
+      doctor_id: operational
+      request_id: operational
+      send_at: operational
+      response: phi
+      responded_at: operational
+      routed_to: operational
+      created_at: operational
+    engagement_checkin_settings:
+      tenant_id: operational
+      enabled: operational
+      disabled_visit_types: operational
+      updated_by: operational
+      updated_at: operational
     recall_orders:
       id: operational
       tenant_id: operational
