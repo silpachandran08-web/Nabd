@@ -1291,6 +1291,44 @@
       "pending": "Samples to collect: {count}",
       "toCollection": "Collect samples",
       "next": "Next walk-in"
+    },
+    "collection": {
+      "title": "Collect samples",
+      "loading": "Loading the order",
+      "loadFailed": "Could not load this order for collection.",
+      "retry": "Try again",
+      "alreadyDone": "Nothing to collect",
+      "step1": "1. Patient identity",
+      "step2": "2. Fasting check",
+      "step3": "3. Tubes in order of draw",
+      "identityHint": "Ask the patient to say their name and confirm a second identifier. Check both against the order.",
+      "identityConfirmed": "I confirmed two identifiers with the patient",
+      "next": "Next",
+      "back": "Back",
+      "method": {
+        "name_dob": "Name and date of birth",
+        "name_phone": "Name and phone number",
+        "name_mrn": "Name and MRN"
+      },
+      "fastingRequired": "This order needs {hours} hours of fasting.",
+      "fastingNone": "This order has no fasting requirement.",
+      "fastingHours": "Hours the patient has fasted",
+      "hoursError": {
+        "missing": "Enter the hours fasted, 0 if none.",
+        "range": "Enter a whole number from 0 to 24."
+      },
+      "nonFastingWarning": "Fasted for less than the {hours} hours required. The sample will be marked non-fasting on the report.",
+      "noContainers": "This order has no tests to collect.",
+      "noDrawOrder": "(no draw order set)",
+      "drawOrderReview": "The order of draw is set by the lab and awaits its review.",
+      "collect": "Collect",
+      "collecting": "Collecting",
+      "failed": "Could not record the collection. Try again.",
+      "doneTitle": "Samples collected",
+      "printLabel": "Print label",
+      "labelFailed": "Could not open the label. Try again.",
+      "orderRequired": "Open this screen from an order on the worklist.",
+      "collectLink": "Collect"
     }
   },
   "branch": {
