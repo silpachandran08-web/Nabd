@@ -9,6 +9,7 @@ import com.nabd.hms.common.EventPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -94,6 +95,8 @@ public class GatewayAccountService {
             Account saved = store.insert(gw.provider(), name, staffId, ip);
             events.publish(tenantId, DomainEventType.GATEWAY_CONNECTED, saved.id(), Map.of("provider", gw.provider()));
             return view(saved);
+        } catch (DuplicateKeyException e) { // a parallel connect won the live-account unique index: keep the shared secret (it is the winner's)
+            throw new ApiException(HttpStatus.CONFLICT, "ALREADY_CONNECTED", "Already connected", "This clinic already has a payment gateway. Disconnect it first.");
         } catch (RuntimeException e) {
             vault.delete(tenantId, name); // the pointer row was not saved: do not leave orphan keys behind
             throw e;
