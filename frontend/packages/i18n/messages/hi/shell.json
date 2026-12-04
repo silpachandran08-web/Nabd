@@ -130,6 +130,10 @@
       "label": "WhatsApp प्रेषक",
       "short": "प्रेषक"
     },
+    "alertTiers": {
+      "label": "अलर्ट स्तर",
+      "short": "अलर्ट"
+    },
     "pricing": {
       "label": "मूल्य और पैकेज",
       "short": "मूल्य"

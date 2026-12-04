@@ -4536,6 +4536,23 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AlertTiers" } } } }
 
+  /alert-tiers/{region}/versions:
+    servers: [{ url: https://api.nabd.health/internal/v1/clinical, description: "internal (platform operator token)" }]
+    parameters: [{ name: region, in: path, required: true, schema: { type: string, enum: [IN, SA, AE, QA] } }]
+    post:
+      tags: [Clinical]
+      summary: "CLN-033. The CSO's alert tier switch: record a new alert tier version for a region and make it the active one in one transaction. One row per (kind, severity); a pair left out keeps the shipped tier. csoAckRef is required (409 CSO_ACK_REQUIRED). 422 TIER_BELOW_FLOOR when a warning that needs a recorded decision today would become advisory. 400 TIERS_INVALID for an unknown region, kind, severity or tier. New warnings follow the new version; decisions already stored stay valid. Audited."
+      x-required-permission: kb_import:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AlertTierVersionRequest" } } }
+      responses:
+        "200": { description: Activated, content: { application/json: { schema: { type: object, required: [region, version, status], properties: { region: { type: string }, version: { type: integer }, status: { type: string, enum: [active] } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: "Forbidden (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: "CSO_ACK_REQUIRED (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "TIER_BELOW_FLOOR (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
   /clinical/safety-dictionary:
     get:
       tags: [Clinical]
@@ -7932,6 +7949,23 @@ components:
             by: { type: string, format: uuid }
             byName: { type: [string, "null"] }
             at: { type: string, format: date-time }
+    AlertTierVersionRequest:
+      type: object
+      required: [tiers]
+      properties:
+        csoAckRef: { type: string, maxLength: 200 }
+        tiers:
+          type: array
+          maxItems: 50
+          minItems: 1
+          items: { $ref: "#/components/schemas/AlertTierRow" }
+    AlertTierRow:
+      type: object
+      required: [kind, severity, tier]
+      properties:
+        kind: { type: string, maxLength: 20 }
+        severity: { type: string, maxLength: 20 }
+        tier: { type: string, maxLength: 20 }
     AlertTiers:
       type: object
       required: [version, tiers, reasons]
