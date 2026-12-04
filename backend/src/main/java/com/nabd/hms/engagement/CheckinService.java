@@ -86,6 +86,10 @@ class CheckinService implements VisitCompletedListener, InboundButtonListener {
         if (id.isEmpty()) return; // redelivered event
         NotificationOutcome out = notifications.request(new NotificationRequest(NotificationPurpose.CHECKIN_FEEDBACK, SUBJECT, id.get(), v.patientId(), null, null,
                 List.of(doctor), null, sendAt, sendAt.plus(SEND_WINDOW), "checkin:" + entryId));
+        if (!"requested".equalsIgnoreCase(out.status())) { // not accepted (e.g. no consent): nothing was sent, so there is nothing for a later button press to answer
+            repo.delete(id.get());
+            return;
+        }
         repo.setRequest(id.get(), out.requestId());
     }
 
@@ -93,6 +97,7 @@ class CheckinService implements VisitCompletedListener, InboundButtonListener {
     @Override
     @Transactional
     public void onButton(UUID patientId, String payload) {
+        if (payload == null) return;
         String response = PAYLOADS.get(payload.trim().toUpperCase(Locale.ROOT));
         if (response == null) return;
         UUID t = tenant.current();

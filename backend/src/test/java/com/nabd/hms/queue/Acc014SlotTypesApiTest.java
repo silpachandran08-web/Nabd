@@ -58,7 +58,7 @@ class Acc014SlotTypesApiTest extends ApiTestBase {
     private ResponseEntity<Map> book(Ctx c, String hhmm, String slotType, String override) {
         ResponseEntity<Map> p = exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.token, Map.of(
                 "name", UUID.randomUUID().toString().replace("-", "").substring(0, 10) + " Zq", "phone", "+91996" + (4000000 + SEQ.incrementAndGet()),
-                "dob", "2024-05-05", "gender", "female")), Map.class);
+                "dob", "1990-05-05", "gender", "female")), Map.class);
         Map<String, Object> body = new HashMap<>(Map.of("doctorId", c.doctor.id().toString(), "patientId", p.getBody().get("id"), "startTime", c.at(hhmm).toString()));
         if (slotType != null) body.put("slotType", slotType);
         if (override != null) body.put("slotTypeOverrideReason", override);
