@@ -164,6 +164,13 @@ class Idc015SecureLinkApiTest extends ApiTestBase {
         assertThat(again.getStatusCode()).as("the code is single use").isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(code(again)).endsWith("otp-invalid");
         assertThat(open(k.token(), "12ab56").getStatusCode()).as("a non-numeric code is a validation error").isEqualTo(HttpStatus.BAD_REQUEST);
+        // PLT-041: every attempt is a patient_link read row (no OTP, no raw user agent); the open also emits patient.secure_link.opened.v1
+        for (int i = 0; i < 100 && count("SELECT count(*) FROM phi_read_log WHERE actor_type = 'patient_link' AND actor_id = ?", k.id()) < 2; i++) {
+            Thread.sleep(100); // the row is written by PhiReadRecorder's background writer
+        }
+        assertThat(su.queryForList("SELECT outcome FROM phi_read_log WHERE actor_type = 'patient_link' AND actor_id = ? ORDER BY id", String.class, k.id()))
+                .containsExactly("otp_ok", "otp_failed");
+        assertThat(count("SELECT count(*) FROM outbox_events WHERE ce_type = 'patient.secure_link.opened.v1' AND aggregate_id = ?", k.id())).isEqualTo(1);
     }
 
     @Test

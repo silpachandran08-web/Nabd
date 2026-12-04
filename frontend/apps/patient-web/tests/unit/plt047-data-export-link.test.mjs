@@ -17,8 +17,9 @@ test("a data package in Core's open answer becomes the dataExport content, and t
   assert.deepEqual(JSON.parse(seen[0].init.body), { otp: "123456" });
 });
 
-test("an answer without a package or card is still the unsupported file link; the package card is unchanged", async () => {
-  assert.deepEqual(await api(() => json(200, { fileUrl: "x", mime: "application/pdf", title: "Report" })).coreLinkOpen(TOKEN, "123456"), { kind: "unsupported" });
+test("an answer with only a file URL is the file link (IDC-015), one with nothing is unsupported; the package card is unchanged", async () => {
+  assert.deepEqual(await api(() => json(200, { fileUrl: "https://files.example/x", mime: "application/pdf", title: "Report" })).coreLinkOpen(TOKEN, "123456"), { kind: "file", url: "https://files.example/x", mime: "application/pdf" });
+  assert.deepEqual(await api(() => json(200, { title: "Report" })).coreLinkOpen(TOKEN, "123456"), { kind: "unsupported" });
   const card = { packageName: "P", status: "active", items: [], sessionsUsed: 0, sessionsTotal: 1, paid: 0, due: 0, saved: 0 };
   assert.equal((await api(() => json(200, { packageCard: card, dataExport: FILE })).coreLinkOpen(TOKEN, "123456")).kind, "package");
 });

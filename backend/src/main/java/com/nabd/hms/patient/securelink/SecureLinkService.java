@@ -2,6 +2,8 @@ package com.nabd.hms.patient.securelink;
 
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
+import com.nabd.hms.common.DomainEventType;
+import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.patient.api.ConsentGateSql;
@@ -106,13 +108,18 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
     private final com.nabd.hms.patient.api.PackageCards packageCards;
     private final com.nabd.hms.patient.internal.RecordAccess recordAccess;
     private final com.nabd.hms.patient.internal.privacy.DsrGate dsr; // PLT-047
+    private final com.nabd.hms.shared.phiread.LinkOpenLog openLog; // PLT-041
+    private final EventPublisher events;
 
     SecureLinkService(JdbcTemplate jdbc, TenantContext tenantContext, Clock clock, FileStore files, NotificationPort notifications,
                       SecureLinkOtpDelivery otpSender, AuditService audit, ActorDirectory actors,
                       @Value("${app.secure-links.base-url:http://localhost:3810}") String baseUrl,
                       com.nabd.hms.patient.internal.PhoneReverificationService reverifications,
                       com.nabd.hms.patient.api.PackageCards packageCards,
-                      com.nabd.hms.patient.internal.RecordAccess recordAccess, com.nabd.hms.patient.internal.privacy.DsrGate dsr) {
+                      com.nabd.hms.patient.internal.RecordAccess recordAccess, com.nabd.hms.patient.internal.privacy.DsrGate dsr,
+                      com.nabd.hms.shared.phiread.LinkOpenLog openLog, EventPublisher events) {
+        this.openLog = openLog;
+        this.events = events;
         this.dsr = dsr;
         this.recordAccess = recordAccess;
         this.packageCards = packageCards;
@@ -134,9 +141,9 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
     public Issued issue(UUID staffId, String ip, IssueRequest req) {
         UUID tenant = tenantContext.current();
         if (!List.of("report", "document").contains(req.documentType())) {
-            // rx and invoice PDFs have no stored file to link to yet (no Rx PDF renderer; invoice PDFs are not in the file store)
+            // a signed Rx and an invoice are linked through their own sends (POST /v1/prescriptions/{id}/pdf/send, POST /v1/billing/invoices/{id}/document/send), which store the PDF first
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "document-type-unavailable", "Document type not available",
-                    "Only report and document links can be issued for now.");
+                    "Only report and document links can be issued here; send a prescription or invoice from its own page.");
         }
         FileStore.FileInfo f = files.info(req.documentId()).filter(i -> "available".equals(i.status()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "The document was not found."));
@@ -192,6 +199,8 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
         UUID id = jdbc.queryForObject("INSERT INTO secure_links (tenant_id, token_hash, document_type, document_id, patient_id, recipient_patient_id, expires_at, created_by) "
                         + "VALUES (?,?,?,?,?,?,?,?) RETURNING id", UUID.class, tenant, sha256(token), documentType, documentId, patient, recipient,
                 java.sql.Timestamp.from(expires), createdBy);
+        events.publish(tenant, DomainEventType.PATIENT_SECURE_LINK_ISSUED, id,
+                Map.of("linkId", id, "recipientRef", recipient, "documentType", documentType)); // ids and type only: no token, no document
         return new Minted(id, baseUrl + "/l/" + token, expires);
     }
 
@@ -294,7 +303,7 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
         Instant now = clock.instant();
         if (l == null || gone(l, now) || scopeEnded(l)) {
             if (l != null) {
-                logOpen(tenant, l.id(), ip, userAgent, "expired");
+                logOpen(tenant, l, ip, userAgent, "expired");
             }
             return Result.no(Refusal.EXPIRED);
         }
@@ -302,7 +311,7 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
             return Result.no(Refusal.LOCKED);
         }
         if (reverifications.held(tenant, l.recipientId())) { // COM-041: the recipient's number must re-verify in chat first
-            logOpen(tenant, l.id(), ip, userAgent, "locked");
+            logOpen(tenant, l, ip, userAgent, "locked");
             return Result.no(Refusal.REVERIFY);
         }
         Instant hourAgo = now.minus(Duration.ofHours(1));
@@ -320,7 +329,7 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
         String phone = jdbc.queryForObject("SELECT phone FROM patients WHERE tenant_id = ? AND id = ?", String.class, tenant, l.recipientId());
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
         jdbc.update("UPDATE secure_links SET otp_hash = ?, otp_expires_at = ? WHERE id = ?", otpHash(l.id(), code), java.sql.Timestamp.from(now.plus(OTP_TTL)), l.id());
-        logOpen(tenant, l.id(), ip, userAgent, "otp_sent");
+        logOpen(tenant, l, ip, userAgent, "otp_sent");
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
@@ -339,15 +348,15 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
             return Result.no(Refusal.EXPIRED);
         }
         if (gone(l, now) || !processable(l.patientId()) || scopeEnded(l)) {
-            logOpen(tenant, l.id(), ip, userAgent, "expired");
+            logOpen(tenant, l, ip, userAgent, "expired");
             return Result.no(Refusal.EXPIRED);
         }
         if (l.lockedUntil() != null && l.lockedUntil().isAfter(now)) {
-            logOpen(tenant, l.id(), ip, userAgent, "locked");
+            logOpen(tenant, l, ip, userAgent, "locked");
             return Result.no(Refusal.LOCKED);
         }
         if (reverifications.held(tenant, l.recipientId())) { // COM-041
-            logOpen(tenant, l.id(), ip, userAgent, "locked");
+            logOpen(tenant, l, ip, userAgent, "locked");
             return Result.no(Refusal.REVERIFY);
         }
         boolean ok = l.otpHash() != null && l.otpExpiresAt() != null && l.otpExpiresAt().isAfter(now)
@@ -356,21 +365,21 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
             int failed = l.failedOtps() + 1;
             if (failed >= MAX_FAILED) {
                 jdbc.update("UPDATE secure_links SET failed_otps = 0, otp_hash = NULL, otp_expires_at = NULL, locked_until = ? WHERE id = ?", java.sql.Timestamp.from(now.plus(LOCK)), l.id());
-                logOpen(tenant, l.id(), ip, userAgent, "locked");
+                logOpen(tenant, l, ip, userAgent, "locked");
                 return Result.no(Refusal.LOCKED);
             }
             jdbc.update("UPDATE secure_links SET failed_otps = ? WHERE id = ?", failed, l.id());
-            logOpen(tenant, l.id(), ip, userAgent, "otp_failed");
+            logOpen(tenant, l, ip, userAgent, "otp_failed");
             return Result.no(Refusal.OTP_INVALID);
         }
         if ("package_card".equals(l.documentType())) { // COM-044: the card is read now (sessions, expiry, paid/due), there is no file
             Optional<com.nabd.hms.patient.api.PackageCards.Card> card = packageCards.card(l.documentId(), l.patientId());
             if (card.isEmpty()) {
-                logOpen(tenant, l.id(), ip, userAgent, "expired");
+                logOpen(tenant, l, ip, userAgent, "expired");
                 return Result.no(Refusal.EXPIRED);
             }
             jdbc.update("UPDATE secure_links SET otp_hash = NULL, otp_expires_at = NULL, failed_otps = 0, open_count = open_count + 1 WHERE id = ?", l.id());
-            logOpen(tenant, l.id(), ip, userAgent, "opened");
+            logOpen(tenant, l, ip, userAgent, "opened");
             audit.record(tenant, "system", null, "patient via secure link", "Patient", ip, "secure_link.opened", "secure_link", l.id(), null,
                     Map.of("documentType", l.documentType()));
             return Result.ok(new Opened(null, null, "Package card", card.get(), null));
@@ -378,11 +387,11 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
         if ("data_export".equals(l.documentType())) { // PLT-047: asked again now: the request, its recipient and the guardian link must all still stand
             Optional<byte[]> zip = dsr.packageFor(l.documentId(), l.patientId(), l.recipientId());
             if (zip.isEmpty()) {
-                logOpen(tenant, l.id(), ip, userAgent, "expired");
+                logOpen(tenant, l, ip, userAgent, "expired");
                 return Result.no(Refusal.EXPIRED);
             }
             jdbc.update("UPDATE secure_links SET otp_hash = NULL, otp_expires_at = NULL, failed_otps = 0, open_count = open_count + 1 WHERE id = ?", l.id());
-            logOpen(tenant, l.id(), ip, userAgent, "opened");
+            logOpen(tenant, l, ip, userAgent, "opened");
             audit.record(tenant, "system", null, "patient via secure link", "Patient", ip, "dsr.downloaded", "dsr_request", l.documentId(), null,
                     Map.of("linkId", l.id().toString(), "open", l.openCount() + 1));
             return Result.ok(new Opened(null, "application/zip", "Your data", null,
@@ -390,11 +399,11 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
         }
         Optional<FileStore.FileInfo> f = files.info(l.documentId()).filter(i -> "available".equals(i.status()) && l.patientId().equals(i.patientId()));
         if (f.isEmpty()) {
-            logOpen(tenant, l.id(), ip, userAgent, "expired");
+            logOpen(tenant, l, ip, userAgent, "expired");
             return Result.no(Refusal.EXPIRED);
         }
         jdbc.update("UPDATE secure_links SET otp_hash = NULL, otp_expires_at = NULL, failed_otps = 0, open_count = open_count + 1 WHERE id = ?", l.id());
-        logOpen(tenant, l.id(), ip, userAgent, "opened");
+        logOpen(tenant, l, ip, userAgent, "opened");
         audit.record(tenant, "system", null, "patient via secure link", "Patient", ip, "secure_link.opened", "secure_link", l.id(), null,
                 Map.of("documentType", l.documentType()));
         FileStore.SignedUrl url = files.downloadUrl(l.documentId(), FILE_URL_TTL);
@@ -421,9 +430,22 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
         return !l.expiresAt().isAfter(now) || l.openCount() >= l.maxOpens();
     }
 
-    private void logOpen(UUID tenant, UUID linkId, String ip, String ua, String outcome) {
+    private void logOpen(UUID tenant, Link l, String ip, String ua, String outcome) {
         jdbc.update("INSERT INTO secure_link_opens (tenant_id, link_id, opened_at, ip, user_agent, outcome) VALUES (?,?,?,?::inet,?,?)",
-                tenant, linkId, java.sql.Timestamp.from(clock.instant()), ip, ua == null ? null : ua.substring(0, Math.min(ua.length(), 300)), outcome);
+                tenant, l.id(), java.sql.Timestamp.from(clock.instant()), ip, ua == null ? null : ua.substring(0, Math.min(ua.length(), 300)), outcome);
+        if ("otp_sent".equals(outcome)) {
+            return;
+        }
+        // PLT-041: every open attempt is also a phi_read_log row (actor patient_link); a refused attempt while locked counts as otp_failed
+        com.nabd.hms.shared.phiread.LinkOpenLog.Outcome o = switch (outcome) {
+            case "opened" -> com.nabd.hms.shared.phiread.LinkOpenLog.Outcome.OTP_OK;
+            case "expired" -> com.nabd.hms.shared.phiread.LinkOpenLog.Outcome.EXPIRED;
+            default -> com.nabd.hms.shared.phiread.LinkOpenLog.Outcome.OTP_FAILED;
+        };
+        openLog.record(new com.nabd.hms.shared.phiread.LinkOpenLog.Open(tenant, l.id(), l.patientId(), l.documentType(), l.documentId(), o, ua, ip, null));
+        if ("opened".equals(outcome)) {
+            events.publish(tenant, DomainEventType.PATIENT_SECURE_LINK_OPENED, l.id(), Map.of("linkId", l.id(), "at", clock.instant().toString()));
+        }
     }
 
     /** IDC-006 default-deny gate on the document's patient: a withdrawn or missing processing consent stops issue and open. */
