@@ -253,6 +253,7 @@ paths:
               properties:
                 challengeId: { type: string, description: "Opaque signed token, not a UUID" }
                 code: { type: string, pattern: "^[0-9]{6}$" }
+                target: { type: string, maxLength: 64, pattern: "^[A-Za-z0-9_:-]*$", description: "Step-up branch only. The one object or action this confirmation is for. The value break_glass (PLT-012) mints the emergency-access confirmation (purpose break_glass, single use, 5 minutes, bound to this session); 403 unless the caller holds clinical:breakGlass. Accepted only by POST /auth/break-glass/activate (X-Step-Up-Token)." }
       responses:
         "200":
           description: TokenPair (login flow) or a step-up token (already-authenticated flow)
@@ -510,6 +511,40 @@ paths:
                         grantId: { type: string, format: uuid }
                         message: { type: string }
                         createdAt: { type: string, format: date-time }
+
+  /break-glass/removed:
+    get:
+      tags: [Auth]
+      summary: PLT-012 Staff whose emergency access (clinical:breakGlass) was removed after a 'not justified' review, newest first
+      x-required-permission: staff:edit
+      responses:
+        "200":
+          description: Removed holders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        staffId: { type: string, format: uuid }
+                        staffName: { type: string }
+                        removedAt: { type: string, format: date-time }
+        "403": { description: Forbidden }
+
+  /break-glass/removed/{staffId}/restore:
+    post:
+      tags: [Auth]
+      summary: PLT-012 Give clinical:breakGlass back to one staff member (audited staff.break_glass_restored; Idempotency-Key)
+      x-required-permission: staff:edit
+      parameters: [{ name: staffId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "204": { description: Restored; takes effect at their next sign-in }
+        "403": { description: Forbidden }
+        "404": { description: This staff member has no removed emergency access (or is in another clinic) }
 
   /phi-read/alerts:
     get:

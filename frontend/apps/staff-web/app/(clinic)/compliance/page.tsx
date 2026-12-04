@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, Skeleton } from "../../components/ui/StateViews
 import { can } from "../../lib/permissions";
 import { api, ApiError } from "../../lib/api";
 import BreakGlassReview from "./BreakGlassReview";
+import BreakGlassRemoved from "./BreakGlassRemoved";
 import PrivacyRequests from "./PrivacyRequests";
 import RetentionPanel from "./RetentionPanel";
 import DirectoryLog from "../../components/brandDirectory/DirectoryLog";
@@ -107,6 +108,7 @@ function Inner() {
       <PrivacyRequests />
       <RetentionPanel />
       <BreakGlassReview />
+      <BreakGlassRemoved />
       <DirectoryLog />
     </main>
   );

@@ -496,6 +496,7 @@ schemas:
       review_outcome: operational
       review_note: phi  # free-text review / incident note may name a condition
       review_reminded_at: operational
+      step_up_jti: operational
     charge_catalogue:
       drug_id: operational
       id: operational

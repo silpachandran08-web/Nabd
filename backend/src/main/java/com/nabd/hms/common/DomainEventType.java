@@ -82,6 +82,10 @@ public enum DomainEventType {
     RX_REVOKED("clinical.prescription.revoked.v1", "core/clinical"),
     MESSAGING_SETTINGS_CHANGED("organization.messaging_settings.changed.v1", "core/organization"),
     BREAK_GLASS_REVIEWED("iam.break_glass.reviewed.v1", "core/iam"),
+    /** PLT-012: an emergency (break-glass) access grant started. Ids, reason code and times; never the free-text reason. */
+    BREAK_GLASS_ACTIVATED("iam.break_glass.activated.v1", "core/iam"),
+    /** PLT-012: a grant was ended early by its holder or by someone with staff:edit (a grant that simply expires is not an event). */
+    BREAK_GLASS_ENDED("iam.break_glass.ended.v1", "core/iam"),
     /** COM-044: a package was sold and paid at the desk; core.billing (packages) requests the package card message. Ids only. */
     PACKAGE_SOLD("billing.package.sold.v1", "core/billing"),
     /** FIN-030: the patient approved some or all items of a treatment estimate; one open treatment request per approved item. Ids and counts only. */

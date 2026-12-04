@@ -292,6 +292,8 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.REFUND_APPROVED.type()); // FIN-013: Fin013RefundApiTest
         expected.remove(DomainEventType.CREDIT_NOTE_ISSUED.type()); // FIN-013: produced by refund approval, Fin013RefundApiTest
         expected.remove(DomainEventType.GATEWAY_REFUND_PROCESSED.type()); // FIN-021: produced by the gateway webhook, Fin021GatewayRefundApiTest
+        expected.remove(DomainEventType.BREAK_GLASS_ACTIVATED.type()); // PLT-012: Plt012BreakGlassStepUpApiTest
+        expected.remove(DomainEventType.BREAK_GLASS_ENDED.type()); // PLT-012: Plt012BreakGlassStepUpApiTest
         expected.remove("patient.dsr.received.v1"); // PLT-047: Plt047DsrApiTest
         expected.remove("patient.dsr.export_ready.v1"); // PLT-047: produced by the export worker, Plt047DsrExportApiTest
         expected.remove("patient.erasure.scheduled.v1"); // PLT-048: Plt048ErasureApiTest
