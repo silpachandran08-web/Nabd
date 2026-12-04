@@ -1299,6 +1299,28 @@ paths:
           description: "Problem type self-delegation, chained-delegation, grant-exceeds-base-role or step-up-required"
           content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
 
+  /roles/delegations/grantable:
+    get:
+      tags: [Roles]
+      summary: Roles the caller may delegate (ADM-019)
+      description: Roles whose permissions all sit within the caller's permanent role and that the caller does not hold on loan. Each row names its module:action permissions and whether delegating it needs a step-up.
+      x-required-permission: staff:edit
+      responses:
+        "200":
+          description: Delegable roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, name, permissions, stepUpRequired]
+                  properties:
+                    id: { type: string, format: uuid }
+                    name: { type: string }
+                    permissions: { type: array, items: { type: string } }
+                    stepUpRequired: { type: boolean }
+
   /roles/delegations/{id}:
     delete:
       tags: [Roles]
