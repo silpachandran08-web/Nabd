@@ -44,6 +44,7 @@ schemas:
       refuse_reason: phi
       recorded_at: operational
     appointments:
+      slot_type_code: operational
       acted_by_patient_id: pii
       acted_by_relation: pii
       id: operational
@@ -3830,3 +3831,22 @@ schemas:
       role: operational
       added_by: operational
       created_at: operational
+    slot_types:
+      id: operational
+      tenant_id: operational
+      code: operational
+      labels: operational
+      colour: operational
+      created_at: operational
+    session_slot_type_rules:
+      id: operational
+      tenant_id: operational
+      working_hours_id: operational
+      slot_type_id: operational
+      from_minute: operational
+      to_minute: operational
+    doctor_directory_profiles:
+      tenant_id: operational
+      staff_id: operational
+      languages: operational
+      gender: pii
