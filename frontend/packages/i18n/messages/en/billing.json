@@ -414,7 +414,51 @@
     "next": "Next",
     "confirm": "Add branch",
     "adding": "Adding…",
-    "addFailed": "The branch could not be added."
+    "addFailed": "The branch could not be added.",
+    "cancelJob": "Cancel this branch",
+    "cancelling": "Cancelling…",
+    "cancelConfirm": "Cancel setting up {name}? Everything made so far for it is removed. Your other branches are not touched.",
+    "cancelYes": "Yes, cancel it",
+    "cancelKeep": "Keep it",
+    "cancelFailed": "The branch could not be cancelled.",
+    "undone": "{name} was cancelled and everything made for it was removed. You can add the branch again.",
+    "summary": {
+      "title": "All branches at a glance",
+      "loading": "Loading branch numbers",
+      "loadFailed": "The branch numbers could not be loaded.",
+      "empty": "No numbers for this period yet.",
+      "range": {
+        "today": "Today",
+        "d7": "7 days",
+        "d30": "30 days"
+      },
+      "rangeLabel": "Period",
+      "branch": "Branch",
+      "visits": "Visits",
+      "revenue": "Revenue",
+      "noShows": "No-shows",
+      "wait": "Median wait",
+      "waitUnit": "{min} min",
+      "noWait": "n/a",
+      "total": "All branches",
+      "from": "{from} to {to}"
+    },
+    "billing": {
+      "open": "Invoice settings",
+      "title": "Invoice settings: {name}",
+      "taxMode": "Bill through",
+      "group": "The group GSTIN",
+      "own": "This branch's own GSTIN",
+      "stateCode": "GST state code (2 digits)",
+      "gstin": "GSTIN of this branch",
+      "gstinHint": "15 characters; the first two digits are the state code.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Invoice settings saved for {name}.",
+      "failed": "The invoice settings could not be saved.",
+      "stateNeedsOwn": "The group GSTIN is for another state. Enter the GSTIN registered in this branch's state.",
+      "cancel": "Cancel"
+    }
   },
   "refundSource": {
     "title": "Refunds to the original payment",
