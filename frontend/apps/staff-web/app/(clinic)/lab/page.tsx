@@ -1,6 +1,7 @@
 import PlannedScreen from "../../shell/PlannedScreen";
+import Worklist from "./worklist/page";
 
-// FEF-057 route skeleton: the owning squad fills it (navRegistry names the owner).
+// The lab home is the worklist (the nav's Worklist item points at /lab).
 export default function Page() {
-  return <PlannedScreen id="lab-worklist" />;
+  return <PlannedScreen id="lab-worklist"><Worklist /></PlannedScreen>;
 }

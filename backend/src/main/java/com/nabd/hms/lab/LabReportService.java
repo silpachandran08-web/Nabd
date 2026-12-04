@@ -39,6 +39,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -237,6 +238,26 @@ public class LabReportService {
         byte[] bytes = files.content(r.fileId()).orElseThrow(() -> integrity("The stored report PDF is missing from storage."));
         if (!sha256(bytes).equals(r.pdfSha256())) throw integrity("The stored report PDF no longer matches the hash recorded when it was made.");
         return new Pdf(bytes, r.pdfSha256());
+    }
+
+    // ------------------------------------------------------------------ public verify (the QR on the PDF)
+
+    /** What a stranger who scans the QR learns: the report is ours, which version, whether a newer one replaced it. No patient, no values. */
+    public record Verification(String clinicName, int version, boolean superseded, int latestVersion, Instant issuedAt, String pdfSha256) {
+    }
+
+    /** Tenant-less first step of the public verify; null for an unknown code. */
+    public UUID verifyTenant(String code) {
+        return repo.verifyTenant(code);
+    }
+
+    /** Second step, with the tenant bound by the caller. */
+    @Transactional(readOnly = true)
+    public Optional<Verification> verify(String code) {
+        UUID tenantId = tenantContext.current();
+        return repo.byVerifyCode(tenantId, code).map(m -> new Verification(orders.clinicName(tenantId), ((Number) m.get("version")).intValue(),
+                "superseded".equals(m.get("status")), ((Number) m.get("latest")).intValue(), ((java.sql.Timestamp) m.get("created_at")).toInstant(),
+                (String) m.get("pdf_sha256")));
     }
 
     // ------------------------------------------------------------------ catalogue and tenant settings

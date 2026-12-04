@@ -4479,6 +4479,19 @@ paths:
           dispensedAt: { type: [string, "null"], format: date-time } } } } } }
         "404": { description: "UNKNOWN_TOKEN: malformed, altered, unknown key or no signed prescription (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "429": { description: "RATE_LIMITED (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /public/lab/verify/{code}:
+    get:
+      tags: [Clinical]
+      summary: "PHL-049. Public check of the QR on a lab report PDF (patient-web /lab/verify/<code> renders it). The code is 32 hex characters (128 random bits); malformed, unknown and not-ours codes all get the same 404. Says the report is genuine, its version and whether a newer version replaced it (superseded); never the patient, the tests or the values. pdfSha256 lets a holder of the file compare it. Per-IP rate limit of the public chain. No cache."
+      security: []
+      x-required-permission: public
+      parameters: [{ name: code, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{32}$" } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [clinicName, version, superseded, latestVersion, issuedAt, pdfSha256], properties: {
+          clinicName: { type: string }, version: { type: integer }, superseded: { type: boolean }, latestVersion: { type: integer },
+          issuedAt: { type: string, format: date-time }, pdfSha256: { type: string } } } } } }
+        "404": { description: "UNKNOWN_CODE (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "429": { description: "RATE_LIMITED (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /public/rx/keys:
     get:
       tags: [Clinical]

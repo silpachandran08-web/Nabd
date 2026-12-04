@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -96,6 +97,18 @@ class LabReportRepository {
     Optional<Report> find(UUID tenantId, UUID id, boolean forUpdate) {
         return jdbc.query("SELECT " + COLS + FROM + "WHERE r.tenant_id = ? AND r.id = ?" + (forUpdate ? " FOR UPDATE OF r" : ""), REPORT, tenantId, id)
                 .stream().findFirst();
+    }
+
+    /** The clinic that owns a verify code (public page: no tenant bound yet); null when no report has it. */
+    UUID verifyTenant(String code) {
+        return jdbc.queryForObject("SELECT lab_report_verify_tenant(?)", UUID.class, code);
+    }
+
+    /** status, version, created_at, pdf hash of the report with this verify code, plus the order's newest version. Tenant bound by the caller. */
+    Optional<Map<String, Object>> byVerifyCode(UUID tenantId, String code) {
+        return jdbc.queryForList("SELECT r.status, r.version, r.created_at, r.pdf_sha256, (SELECT max(x.version) FROM lab_reports x "
+                + "WHERE x.tenant_id = r.tenant_id AND x.order_id = r.order_id) AS latest FROM lab_reports r WHERE r.tenant_id = ? AND r.verify_code = ?",
+                tenantId, code).stream().findFirst();
     }
 
     UUID insert(UUID tenantId, UUID orderId, UUID patientId, int version, boolean sensitive, boolean critical, UUID fileId, String sha256,
