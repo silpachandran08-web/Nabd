@@ -15,6 +15,7 @@ import { useStepUp } from "./useStepUp";
 import { useRoleBuilder, useRowActions } from "./useStaffActions";
 import { useInviteForm } from "./useInviteForm";
 import { InvitesTab, PeopleCard, PeopleExtras, RolesTab, TeamSummary, type StaffTab } from "./StaffTables";
+import DelegationsPanel from "../../components/staff/DelegationsPanel";
 import TrainingRoster from "./TrainingRoster";
 import { CloneRoleDialog, InviteDialog, RoleBuilderModal, StepUpDialog } from "./StaffDialogs";
 
@@ -84,7 +85,7 @@ export default function StaffAccessPage() {
       {rows.rowNotice && <div className={styles.formError} role="status">{rows.rowNotice}</div>}
       {!loading && !forbidden && staff.length > 0 && <TeamSummary kpis={kpis} tab={tab} setTab={setTab} />}
 
-      {tab === "invites" && !loading && !forbidden && <InvitesTab pending={pending} roles={roles} canInvite={g.canInvite} rows={rows} />}
+      {tab === "invites" && !loading && !forbidden && <><InvitesTab pending={pending} roles={roles} canInvite={g.canInvite} rows={rows} /><DelegationsPanel staff={staff} canEdit={g.canEditRoles} /></>}
 
       <PeopleCard d={d} hidden={tab !== "people"} g={g} rows={rows} su={su} onRegEdit={setRegEdit} onSpecEdit={setSpecEdit} />
 
