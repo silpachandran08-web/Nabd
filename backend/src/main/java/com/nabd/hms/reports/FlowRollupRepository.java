@@ -43,18 +43,19 @@ class FlowRollupRepository {
                            GROUP BY doctor_id, queue_entry_id),
                      c AS (SELECT doctor_id, round(percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM ce - cs)))::int AS med,
                                   min(cs) AS first_call, count(ce) AS n, COALESCE(round(sum(extract(epoch FROM ce - cs)) / 60, 2), 0) AS mins
-                           FROM e WHERE cs IS NOT NULL GROUP BY doctor_id)
-                SELECT ?, c.doctor_id, ?, c.med,
+                           FROM e WHERE cs IS NOT NULL GROUP BY doctor_id),
+                     d AS (SELECT doctor_id FROM c UNION SELECT doctor_id FROM doctor_working_hours WHERE tenant_id = ? AND day_of_week = ?)
+                SELECT ?, d.doctor_id, ?, c.med,
                        (SELECT round(extract(epoch FROM (c.first_call AT TIME ZONE ?) - (?::date + min(w.start_time))))::int
-                        FROM doctor_working_hours w WHERE w.tenant_id = ? AND w.doctor_id = c.doctor_id AND w.day_of_week = ?),
-                       c.n, c.mins,
+                        FROM doctor_working_hours w WHERE w.tenant_id = ? AND w.doctor_id = d.doctor_id AND w.day_of_week = ?),
+                       COALESCE(c.n, 0), COALESCE(c.mins, 0),
                        COALESCE((SELECT round(sum(extract(epoch FROM w.end_time - w.start_time)) / 60)::int
-                                 FROM doctor_working_hours w WHERE w.tenant_id = ? AND w.doctor_id = c.doctor_id AND w.day_of_week = ?), 0)
-                FROM c
+                                 FROM doctor_working_hours w WHERE w.tenant_id = ? AND w.doctor_id = d.doctor_id AND w.day_of_week = ?), 0)
+                FROM d LEFT JOIN c ON c.doctor_id = d.doctor_id
                 ON CONFLICT (tenant_id, doctor_id, day) DO UPDATE SET median_consult_s = EXCLUDED.median_consult_s,
                   first_call_delay_s = EXCLUDED.first_call_delay_s, consults = EXCLUDED.consults,
                   consult_minutes = EXCLUDED.consult_minutes, scheduled_minutes = EXCLUDED.scheduled_minutes, updated_at = now()
-                """, tenantId, d, tenantId, d, zone.getId(), d, tenantId, day.getDayOfWeek().getValue() % 7,
+                """, tenantId, d, tenantId, day.getDayOfWeek().getValue() % 7, tenantId, d, zone.getId(), d, tenantId, day.getDayOfWeek().getValue() % 7,
                 tenantId, day.getDayOfWeek().getValue() % 7);
         jdbc.update("""
                 INSERT INTO tenant_daily_metrics (tenant_id, day, bookings, flow_n, wait_p50_s, door_to_doctor_p50_s, consult_n, consult_p50_s,
