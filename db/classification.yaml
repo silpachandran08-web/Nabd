@@ -3192,6 +3192,9 @@ schemas:
       last_event_id: operational
       updated_at: operational
     queue_entries:
+      provisional_token: operational
+      offline_device_id: operational
+      offline_created_at: operational
       acted_by_patient_id: pii
       acted_by_relation: pii
       id: operational
@@ -3881,6 +3884,13 @@ schemas:
       window_end: operational
       channel: operational
       offered_doctor_id: operational
+    offline_sync_batches:
+      id: operational
+      tenant_id: operational
+      device_id: operational
+      batch_hash: operational
+      received_at: operational
+      results: pii
     waitlist_offers:
       id: operational
       tenant_id: operational

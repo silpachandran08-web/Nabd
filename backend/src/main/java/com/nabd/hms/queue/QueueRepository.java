@@ -117,6 +117,18 @@ class QueueRepository {
         return id;
     }
 
+    /** ACC-034: the offline desk's device and provisional token (unique per device) on the entry its check-in replay made. */
+    void stampOffline(UUID tenantId, UUID id, String deviceId, String provisionalToken, Instant clientTime) {
+        jdbc.update("UPDATE queue_entries SET offline_device_id = ?, provisional_token = ?, offline_created_at = ? WHERE tenant_id = ? AND id = ?",
+                deviceId, provisionalToken, clientTime == null ? null : Timestamp.from(clientTime), tenantId, id);
+    }
+
+    /** ACC-034: the entry a device already made for a provisional token (queue entry id and the real token), if any. */
+    java.util.Optional<java.util.Map<String, Object>> findOfflineEntry(UUID tenantId, String deviceId, String provisionalToken) {
+        return jdbc.queryForList("SELECT id, token_number FROM queue_entries WHERE tenant_id = ? AND offline_device_id = ? AND provisional_token = ?",
+                tenantId, deviceId, provisionalToken).stream().findFirst();
+    }
+
     /** IDC-011: who checked the patient in on their behalf. */
     void stampActedBy(UUID tenantId, UUID id, UUID actorPatientId, String relation) {
         jdbc.update("UPDATE queue_entries SET acted_by_patient_id = ?, acted_by_relation = ? WHERE tenant_id = ? AND id = ?", actorPatientId, relation, tenantId, id);

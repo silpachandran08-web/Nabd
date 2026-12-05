@@ -108,8 +108,17 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
         this.tenantContext = tenantContext;
     }
 
+    /** ACC-034: an offline desk's provisional token and device, stored on the entry the replay creates. */
+    public record OfflineMeta(String deviceId, String provisionalToken, Instant clientTime) {
+    }
+
     @Transactional
     public QueueEntryResponse checkIn(UUID tenantId, UUID callerStaffId, CheckInRequest req) {
+        return checkIn(tenantId, callerStaffId, req, null);
+    }
+
+    @Transactional
+    public QueueEntryResponse checkIn(UUID tenantId, UUID callerStaffId, CheckInRequest req, OfflineMeta offline) {
         tenantContext.set(tenantId);
         LocalDate today = clock.clinicDate(tenantId);
 
@@ -177,13 +186,20 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
             }
             throw e;
         }
+        if (offline != null) {
+            repo.stampOffline(tenantId, id, offline.deviceId(), offline.provisionalToken(), offline.clientTime()); // unique per device: a second replay hits the index
+        }
         if (by != null) {
             repo.stampActedBy(tenantId, id, by.patientId(), by.relation());
             proxy.audit(by, "check_in", "queue_entry", id);
         }
         entryCreated(tenantId, id, req.doctorId(), today, "checked_in", callerStaffId);
-        events.publish(tenantId, DomainEventType.VISIT_CHECKED_IN, id, java.util.Map.of("entryId", id, "doctorId", req.doctorId(),
-                "queueDate", today, "tokenNumber", token, "source", source));
+        var checkedIn = new java.util.HashMap<String, Object>(java.util.Map.of("entryId", id, "doctorId", req.doctorId(),
+                "queueDate", today, "tokenNumber", token, "source", offline == null ? source : "offline"));
+        if (offline != null) {
+            checkedIn.put("provisionalToken", offline.provisionalToken());
+        }
+        events.publish(tenantId, DomainEventType.VISIT_CHECKED_IN, id, checkedIn);
         if (lateAfterGrace != null && clock.now().isAfter(lateAfterGrace)) { // ACC-012
             repo.markLateArrival(tenantId, id);
         }

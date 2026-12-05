@@ -43,6 +43,11 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]{0,39}$"
     },
+    "provisionalToken": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,20}$",
+      "description": "ACC-034: the token the offline desk printed (P-07); present only when source is offline."
+    },
     "version": {
       "type": "integer",
       "minimum": 1,
