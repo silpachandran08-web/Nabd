@@ -392,6 +392,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.WAITLIST_OFFER_ACCEPTED.type()); // ACC-027: Acc027WaitlistSelfJoinApiTest
         expected.remove(DomainEventType.MEDIA_ATTACHED.type()); // COM-033: published by the Comms Gateway (InboundMediaServiceTest)
         expected.remove(DomainEventType.RECALL_DUE.type()); // COM-054: Com054RecallDueApiTest
+        expected.remove(DomainEventType.SPECIALTY_CAST_REMOVAL_DUE.type()); // CLN-055: Cln055OrthApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content
