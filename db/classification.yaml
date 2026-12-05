@@ -1419,6 +1419,23 @@ schemas:
       connected_by: operational
       connected_at: operational
       disabled_at: operational
+    referral_sources:
+      id: operational
+      tenant_id: operational
+      kind: operational
+      name: pii
+      external_doctor_ref: pii
+      active: operational
+      created_by: operational
+      created_at: operational
+    referral_fee_rules:
+      id: operational
+      tenant_id: operational
+      referrer_id: operational
+      percent: financial
+      fixed_minor: financial
+      updated_by: operational
+      updated_at: operational
     payout_rules:
       id: operational
       tenant_id: operational
@@ -3403,6 +3420,7 @@ schemas:
       last_event_id: operational
       updated_at: operational
     queue_entries:
+      referral_source_id: operational
       provisional_token: operational
       offline_device_id: operational
       offline_op_id: operational

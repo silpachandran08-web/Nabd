@@ -237,7 +237,7 @@ public class PayoutService {
     public Payouts.Detail detail(UUID id) {
         UUID tenantId = tenantContext.current();
         StatementRow s = repo.statement(tenantId, id).orElseThrow(() -> ApiException.notFound("Statement not found."));
-        return new Payouts.Detail(summary(tenantId, s), repo.lines(tenantId, id), repo.adjustments(tenantId, id));
+        return new Payouts.Detail(summary(tenantId, s), repo.lines(tenantId, id), repo.adjustments(tenantId, id), null);
     }
 
     /** Owner only; needs a step-up token for this statement (single use). Adjustments need a reason. The statement is locked from here on. */

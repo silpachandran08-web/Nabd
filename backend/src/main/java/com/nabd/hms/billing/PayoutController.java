@@ -31,8 +31,11 @@ class PayoutController {
 
     private final PayoutService service;
 
-    PayoutController(PayoutService service) {
+    private final ReferralSourceService referrals;
+
+    PayoutController(PayoutService service, ReferralSourceService referrals) {
         this.service = service;
+        this.referrals = referrals;
     }
 
     @GetMapping("/rules/{doctorId}")
@@ -66,7 +69,9 @@ class PayoutController {
     @GetMapping("/statements/{id}")
     @PreAuthorize("hasAuthority('payouts:view')")
     Payouts.Detail get(@PathVariable UUID id) {
-        return service.detail(id);
+        Payouts.Detail d = service.detail(id);
+        // FIN-034: the referral-fee section exists only where the market flag is on
+        return new Payouts.Detail(d.statement(), d.lines(), d.adjustments(), referrals.statementFees(d.statement()));
     }
 
     /** Owner only, with a step-up token whose target is "payout:approve:{id}". 403 STEP_UP_REQUIRED, 409 ALREADY_APPROVED. */
