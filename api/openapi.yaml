@@ -3858,6 +3858,19 @@ paths:
         "404": { description: "Problem `patient-not-found`, `doctor-not-found` (unknown or other-tenant id) or `not-found` (appointment mismatch, cancelled/completed)" }
         "409": { description: "Problem `session-full` (walk-in only): the doctor's session covering now has reached maxPatients. Occupancy = scheduled + arrived + completed appointments starting in the block + walk-in/transfer entries created in it (except no_show). Serialized per doctor-day with booking. Also `already-checked-in` (code ALREADY_CHECKED_IN, ACC-003): the appointment is already arrived (a second desk or a retry); extra members tokenNumber, queueEntryId, checkedInAt name the first check-in; no second token is issued. Also `appointment-not-today` (scheduled only): the appointment's date in the clinic timezone is not today's clinic date (ACC-001); nothing is created.", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
+  /offline/sync:
+    post:
+      tags: [Queue]
+      summary: "ACC-034. Apply a desk device's offline operation log, oldest first, each op under the normal rules. Ops: check_in (payload { patientId | patientRef, doctorId, appointmentId?, provisionalToken, presentingComplaint? }), status (payload { queueEntryId | provisionalToken, status, expectedStatus }, needs queue:edit), register (payload { name, phone, ageYears, gender }, adult walk-in, needs patients:create; a later op names it with patientRef = the register opId). Outcomes per op: applied, duplicate (the appointment or provisional token was already checked in: the first check-in's real token is returned and no second one is made) or rejected (error = the problem slug). One op failing never stops the others. Max 200 ops."
+      x-required-permission: queue:create
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/OfflineSyncRequest" } } }
+      responses:
+        "200": { description: "One result per op, in order", content: { application/json: { schema: { $ref: "#/components/schemas/OfflineSyncResponse" } } } }
+        "400": { description: "Empty log, more than 200 ops, or a malformed op", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: "Problem `batch-already-applied` (code BATCH_ALREADY_APPLIED): this exact log was applied before; the stored `results` member is returned and nothing is applied again. The device treats it as success.", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
   /queue/late-arrival:
     post:
       tags: [Queue]
@@ -10287,6 +10300,39 @@ components:
         delayId: { type: string, format: uuid }
         expiresAt: { type: string, format: date-time, description: "End of the session it was announced in (ACC-024)" }
         recipients: { type: integer, nullable: true, description: "Patients messaged by this announce or change" }
+    OfflineSyncRequest:
+      type: object
+      required: [deviceId, ops]
+      properties:
+        deviceId: { type: string, maxLength: 64 }
+        ops:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: object
+            required: [opId, type, payload]
+            properties:
+              opId: { type: string, maxLength: 64, description: "Made on the device; names a register op for later ops" }
+              type: { type: string, enum: [check_in, status, register] }
+              payload: { type: object, additionalProperties: true }
+              clientTime: { type: [string, "null"], format: date-time, description: "Device time of the action; ignored when in the future" }
+    OfflineSyncResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            required: [opId, outcome]
+            properties:
+              opId: { type: string }
+              outcome: { type: string, enum: [applied, duplicate, rejected] }
+              realToken: { type: [integer, "null"], description: "The real token number of the entry; for a duplicate, the first check-in's" }
+              error: { type: [string, "null"], description: "Problem slug of a rejected op" }
+              queueEntryId: { type: [string, "null"], format: uuid }
+              patientId: { type: [string, "null"], format: uuid, description: "The patient a register op made" }
     CheckInRequest:
       type: object
       required: [patientId, doctorId]
