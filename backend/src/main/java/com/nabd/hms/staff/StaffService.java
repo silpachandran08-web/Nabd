@@ -252,6 +252,7 @@ public class StaffService {
         staffRepo.suspend(tenantId, id);
         int revoked = revokeSessions(tenantId, id, "suspended"); // NB-047: every device
         staffChanged(tenantId, id, "suspended");
+        eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.STAFF_SUSPENDED, id, Map.of("staffId", id));
         StaffRow caller = staffRepo.findById(tenantId, callerStaffId).orElse(null);
         auditService.record(tenantId, "staff", callerStaffId, caller == null ? "Staff" : caller.name(),
                 caller == null ? "Staff" : roleRepo.findById(tenantId, caller.roleId()).map(r -> r.name()).orElse("Staff"),
