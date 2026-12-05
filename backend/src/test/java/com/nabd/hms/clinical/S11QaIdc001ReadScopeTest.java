@@ -102,7 +102,7 @@ class S11QaIdc001ReadScopeTest extends ApiTestBase {
     }
 
     private int phiRows(UUID tenantId, String patientId) {
-        return su.queryForObject("SELECT count(*) FROM phi_read_log WHERE tenant_id = ? AND patient_id = ?::uuid", Integer.class, tenantId, patientId);
+        return su.queryForObject("SELECT count(*) FROM phi_read_log WHERE tenant_id = ? AND patient_id = ?::uuid AND decision IS DISTINCT FROM 'deny'", Integer.class, tenantId, patientId);
     }
 
     /** PLT-039 writes off the request thread: wait until the count stops moving. */

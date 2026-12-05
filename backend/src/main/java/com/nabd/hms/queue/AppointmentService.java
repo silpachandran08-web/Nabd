@@ -48,6 +48,7 @@ public class AppointmentService {
 
     private final ClinicClock clock;
     private final SlotValidator slotValidator;
+    private final SlotTypeService slotTypes; // ACC-014
     private final EventPublisher events;
     private final com.nabd.hms.shared.notify.NotificationPort notifications;
     private final com.nabd.hms.queue.api.ReasonCodes reasons;
@@ -59,7 +60,7 @@ public class AppointmentService {
 
     AppointmentService(AppointmentRepository repo, ScheduleRepository scheduleRepo, QueueRepository queueRepo,
                         WaitlistService waitlistService, TenantContext tenantContext, ClinicClock clock,
-                        SlotValidator slotValidator, EventPublisher events,
+                        SlotValidator slotValidator, SlotTypeService slotTypes, EventPublisher events,
                         com.nabd.hms.shared.notify.NotificationPort notifications, com.nabd.hms.queue.api.ReasonCodes reasons, AppointmentChangeNotifier changeNotifier,
                         com.nabd.hms.patient.api.ProxyAccess proxy, com.nabd.hms.engagement.api.RecallBookings recalls,
                         com.nabd.hms.shared.booking.PackageSessionPort packageSessions, com.nabd.hms.shared.booking.BookingDepositPort deposits) {
@@ -72,6 +73,7 @@ public class AppointmentService {
         this.events = events;
         this.notifications = notifications;
         this.slotValidator = slotValidator;
+        this.slotTypes = slotTypes;
         this.clock = clock;
         this.repo = repo;
         this.scheduleRepo = scheduleRepo;
@@ -95,10 +97,14 @@ public class AppointmentService {
         }
         int slotMinutes = slotValidator.validate(tenantId, req.doctorId(), req.startTime(), clock.now());
         slotValidator.requireNoLiveOffer(tenantId, req.doctorId(), req.startTime(), null);
+        slotTypes.require(tenantId, callerStaffId, req.doctorId(), req.startTime(), req.slotType(), req.slotTypeOverrideReason());
         enforceSessionCapacity(tenantId, req.doctorId(), req.startTime());
         Instant end = req.startTime().plus(slotMinutes, ChronoUnit.MINUTES);
         try {
             UUID id = repo.insert(tenantId, req.patientId(), req.doctorId(), req.startTime(), end, req.isFollowUpOrDefault(), callerStaffId == null ? "system" : "staff");
+            if (req.slotType() != null) {
+                repo.stampSlotType(tenantId, id, req.slotType());
+            }
             log.info("appointment {} booked by {}: patient {} with doctor {} at {}",
                     id, callerStaffId, req.patientId(), req.doctorId(), req.startTime());
             actedBy(tenantId, id, by);
@@ -157,11 +163,12 @@ public class AppointmentService {
 
         boolean hasMore = rows.size() > limit;
         List<AppointmentRow> page = hasMore ? rows.subList(0, limit) : rows;
+        java.util.Set<UUID> pkg = repo.packageSessionIds(tenantId, page.stream().map(AppointmentRow::id).toList());
         String nextCursor = hasMore
                 ? new Cursor(page.get(page.size() - 1).createdAt(), page.get(page.size() - 1).id()).encode()
                 : null;
 
-        return new AppointmentPage(page.stream().map(this::toResponse).toList(), new PageMeta(nextCursor, limit));
+        return new AppointmentPage(page.stream().map((r) -> toResponse(r, pkg.contains(r.id()))).toList(), new PageMeta(nextCursor, limit));
     }
 
     @Transactional
@@ -328,10 +335,15 @@ public class AppointmentService {
         requirePatientAndDoctor(repo, tenantId, patientId, doctorId);
     }
 
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the caller's tx
     private AppointmentResponse toResponse(AppointmentRow row) {
+        return toResponse(row, !repo.packageSessionIds(row.tenantId(), List.of(row.id())).isEmpty());
+    }
+
+    private AppointmentResponse toResponse(AppointmentRow row, boolean packageSession) {
         return new AppointmentResponse(row.id(), row.patientId(), row.doctorId(), row.startTime(), row.endTime(),
                 row.status(), row.isFollowUp(), row.cancelReason(), row.decisionSource(), row.channel(), row.bookingKind(), row.sessionToken(), expectedRange(row),
-                row.cancelReasonCode(), row.noShowAt(), row.noShowMarkedBy(), row.lateArrivalQueueEntryId(), row.patientConfirmedAt(), row.confirmationState());
+                row.cancelReasonCode(), row.noShowAt(), row.noShowMarkedBy(), row.lateArrivalQueueEntryId(), row.patientConfirmedAt(), row.confirmationState(), packageSession);
     }
 
     /** ACC-011: a token booking shows an expected range from the average consult time, never a fixed time. */

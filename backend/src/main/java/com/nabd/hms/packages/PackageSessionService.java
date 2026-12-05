@@ -21,8 +21,10 @@ class PackageSessionService implements PackageSessionPort {
     private final PackageMessagingRepository repo;
     private final TenantContext tenantContext;
     private final ClinicClock clock;
+    private final PackagePlanService plan;
 
-    PackageSessionService(PackageRepository packages, PackageMessagingRepository repo, TenantContext tenantContext, ClinicClock clock) {
+    PackageSessionService(PackageRepository packages, PackageMessagingRepository repo, TenantContext tenantContext, ClinicClock clock, @org.springframework.context.annotation.Lazy PackagePlanService plan) {
+        this.plan = plan;
         this.packages = packages;
         this.repo = repo;
         this.tenantContext = tenantContext;
@@ -42,6 +44,7 @@ class PackageSessionService implements PackageSessionPort {
     @Override
     @Transactional
     public void requireBookable(UUID patientId, UUID instanceId, UUID doctorId) {
+        plan.requireFirstInstalmentPaid(tenantContext.current(), instanceId); // FIN-026: same gate as the desk
         Bookable b = bookable(patientId).stream().filter(x -> x.instanceId().equals(instanceId)).findFirst()
                 .orElseThrow(() -> new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "package-not-bookable", "Package session not bookable",
                         "This package has no session left to book.", Map.of("code", "PACKAGE_NOT_BOOKABLE")));
@@ -55,6 +58,7 @@ class PackageSessionService implements PackageSessionPort {
     @Transactional
     public void linkAppointment(UUID patientId, UUID instanceId, UUID appointmentId) {
         UUID tenantId = tenantContext.current();
+        plan.requireFirstInstalmentPaid(tenantId, instanceId);
         packages.lockInstance(tenantId, instanceId); // serialises two bookings of the last session (and FIN-004 refunds)
         Bookable b = bookable(patientId).stream().filter(x -> x.instanceId().equals(instanceId)).findFirst()
                 .orElseThrow(() -> new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "package-not-bookable", "Package session not bookable",

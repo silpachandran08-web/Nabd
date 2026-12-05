@@ -115,6 +115,23 @@ class OwnerPlanRepository {
                 staffId, stepUpId, status) == 1;
     }
 
+    /** PLT-059: modules the move turned read-only start (or keep) their window; modules the new plan includes drop theirs. */
+    void recordReadOnly(UUID tenantId, List<String> lost, List<String> kept, Instant exportUntil) {
+        for (String m : kept) {
+            jdbc.update("DELETE FROM master.tenant_module_readonly WHERE tenant_id = ? AND module_code = ?", tenantId, m);
+        }
+        for (String m : lost) {
+            jdbc.update("INSERT INTO master.tenant_module_readonly (tenant_id, module_code, export_until) VALUES (?,?,?) ON CONFLICT DO NOTHING",
+                    tenantId, m, Timestamp.from(exportUntil));
+        }
+    }
+
+    /** Clinic's tenant transaction: the clinic's own rows only. */
+    List<Object[]> readOnlyModules(UUID tenantId) {
+        return jdbc.query("SELECT module_code, export_until FROM master.tenant_module_readonly WHERE tenant_id = ? ORDER BY module_code",
+                (rs, i) -> new Object[]{rs.getString(1), rs.getTimestamp(2).toInstant()}, tenantId);
+    }
+
     void moveSubscription(UUID tenantId, UUID planId, int version, long mrrMinor) {
         jdbc.update("UPDATE master.subscriptions SET plan_id = ?, plan_version = ?, mrr_cents = ? WHERE tenant_id = ?",
                 planId, version, Math.toIntExact(mrrMinor), tenantId);

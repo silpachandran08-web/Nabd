@@ -288,9 +288,16 @@ public class StaffService {
     @Transactional
     public CallerInfo getCallerInfo(UUID tenantId, UUID staffId) {
         tenantContext.set(tenantId);
-        StaffRow row = staffRepo.findById(tenantId, staffId).orElseThrow(ApiException::notFound);
-        String roleCode = row.roleId() == null ? null : roleRepo.findById(tenantId, row.roleId()).map(RoleRow::presetCode).orElse(null);
-        return new CallerInfo(row.scope(), row.emailVerified(), row.mobileVerified(), row.fieldGrants(), roleCode);
+        return findCallerInfo(tenantId, staffId).orElseThrow(ApiException::notFound);
+    }
+
+    /** Non-throwing variant: a caller already inside a transaction can test existence without marking it rollback-only. The tenant must already be bound. */
+    @Transactional
+    public java.util.Optional<CallerInfo> findCallerInfo(UUID tenantId, UUID staffId) {
+        return staffRepo.findById(tenantId, staffId).map(row -> {
+            String roleCode = row.roleId() == null ? null : roleRepo.findById(tenantId, row.roleId()).map(RoleRow::presetCode).orElse(null);
+            return new CallerInfo(row.scope(), row.emailVerified(), row.mobileVerified(), row.fieldGrants(), roleCode);
+        });
     }
 
     private StaffResponse toResponse(StaffRow row) {

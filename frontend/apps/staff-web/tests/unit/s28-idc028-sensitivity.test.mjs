@@ -53,3 +53,22 @@ test("loading, empty and error states, and a refused mark shows the not-author m
   assert.match(control, /t\("none"\)/);
   assert.match(control, /e\.status === 403 \? "notAuthor"/);
 });
+
+test("IDC-028 unmark: clearing every category is allowed only when the record already carries labels", () => {
+  assert.deepEqual(markRequest([], "Patient asked", ["genetic"]), { ok: true, body: { categories: [], reason: "Patient asked" } });
+  assert.deepEqual(markRequest([], "Patient asked", []), { ok: false, error: "pickCategory" });
+  assert.deepEqual(markRequest([], "abc", ["genetic"]), { ok: false, error: "reasonLength" });
+  assert.match(control, /markRequest\(selected, reason, load\.labels\)/);
+  for (const k of ["unmarkHint", "notAuthorRecord"]) assert.ok(messages[k], k);
+});
+
+test("IDC-028 allergies: chip and Mark sensitive on each allergy row, the action absent without clinical:edit", () => {
+  const section = read("../../app/(clinic)/patients/drawer/AllergySection.tsx");
+  const allergy = read("../../app/(clinic)/patients/drawer/AllergySensitivity.tsx");
+  assert.match(section, /<AllergySensitivity allergyId=\{a\.id\} labels=\{a\.sensitivity\} canMark=\{clinicalEdit\}/);
+  assert.match(allergy, /\{canMark && \(/);
+  assert.doesNotMatch(allergy, /disabled=\{!canMark\}/);
+  assert.match(allergy, /api\.post\(`\/clinical\/allergies\/\$\{allergyId\}\/sensitivity`/);
+  assert.match(allergy, /icon="lock"/);
+  assert.match(allergy, /e\.status === 403 \? "notAuthorRecord"/);
+});

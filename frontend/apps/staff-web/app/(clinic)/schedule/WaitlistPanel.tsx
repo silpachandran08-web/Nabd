@@ -16,7 +16,9 @@ import type { WaitlistEntryResponse } from "@nabd/api-client/generated";
 
 // WaitlistController (/v1/waitlist): GET ?doctorId= (queue:view), POST {doctorId, patientId}
 // (queue:create), POST /{id}/accept (queue:edit), DELETE /{id} (queue:edit). Response = WaitlistEntryResponse.
-type WaitlistEntry = Full<WaitlistEntryResponse, "offeredSlotStart" | "offerExpiresAt" | "bookedAppointmentId">;
+// ACC-027: channel says where the entry was made (chat = the patient joined on WhatsApp, desk = reception). Until the generated client
+// carries the field it is read through this intersection.
+type WaitlistEntry = Full<WaitlistEntryResponse, "offeredSlotStart" | "offerExpiresAt" | "bookedAppointmentId"> & { channel?: "desk" | "chat" };
 type Patient = PatientHit;
 
 const STATUS: Record<string, { tone: PillTone; label: string }> = {
@@ -241,6 +243,7 @@ export default function WaitlistPanel({ doctors, timezone, canJoin, onClose, onB
               const sub = [
                 p && `Priority ${p}`,
                 doctor,
+                w.channel === "chat" ? "WhatsApp" : "Front desk",
                 `joined ${new Date(w.joinedAt).toLocaleDateString(undefined, { timeZone: timezone })}`,
                 w.offeredSlotStart && `slot ${new Date(w.offeredSlotStart).toLocaleDateString(undefined, { timeZone: timezone })} ${clinicTime(w.offeredSlotStart, timezone)}`,
               ].filter(Boolean).join(" · ");

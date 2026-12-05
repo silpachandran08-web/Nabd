@@ -3,9 +3,11 @@ package com.nabd.hms.clinical;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.common.VisitReadGate;
+import com.nabd.hms.exchange.api.AccessPolicies;
 import com.nabd.hms.exchange.api.ClinicalReadPolicy;
 import com.nabd.hms.patient.api.ConsentGateSql;
 import com.nabd.hms.shared.phiread.PhiReadDecisions;
+import com.nabd.hms.shared.phiread.PhiReadRecorder;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import com.nabd.hms.staff.StaffService;
@@ -50,13 +52,17 @@ public class ClinicalReadScope implements VisitReadGate {
     private final StaffService staffService;
     private final TenantContext tenantContext;
     private final ClinicalReadPolicy pdp;
+    private final AccessPolicies access;
     private final Timer pepTimer;
+    private final PhiReadRecorder recorder;
 
-    ClinicalReadScope(JdbcTemplate jdbc, StaffService staffService, TenantContext tenantContext, ClinicalReadPolicy pdp, MeterRegistry meters) {
+    ClinicalReadScope(PhiReadRecorder recorder, JdbcTemplate jdbc, StaffService staffService, TenantContext tenantContext, ClinicalReadPolicy pdp, AccessPolicies access, MeterRegistry meters) {
+        this.recorder = recorder;
         this.jdbc = jdbc;
         this.staffService = staffService;
         this.tenantContext = tenantContext;
         this.pdp = pdp;
+        this.access = access;
         this.pepTimer = Timer.builder("nabd.pep.clinical_read").description("PEP overhead per clinical read: facts query plus policy decision")
                 .publishPercentiles(0.95).register(meters);
     }
@@ -96,13 +102,13 @@ public class ClinicalReadScope implements VisitReadGate {
     /** Gate resolved through the visit's patient (queue_entries.patient_id). */
     @Transactional(readOnly = true)
     public void requireVisit(ReadScope scope, UUID queueEntryId) {
-        enforce(scope, ClinicalReadPolicy.Action.READ_PATIENT, visitPatient(scope, queueEntryId));
+        enforce(scope, ClinicalReadPolicy.Action.READ_PATIENT, visitPatient(scope, queueEntryId), visitEncounter(scope, queueEntryId));
     }
 
     /** IDC-027 AC6: the note body and its amendments, which billing and reception roles never read (platform floor). */
     @Transactional(readOnly = true)
     public void requireNote(ReadScope scope, UUID queueEntryId) {
-        enforce(scope, ClinicalReadPolicy.Action.READ_NOTE, visitPatient(scope, queueEntryId));
+        enforce(scope, ClinicalReadPolicy.Action.READ_NOTE, visitPatient(scope, queueEntryId), visitEncounter(scope, queueEntryId));
     }
 
     /** VisitReadGate for modules that cannot import clinical; runs in the caller's transaction (self-calls skip the proxy). */
@@ -136,6 +142,8 @@ public class ClinicalReadScope implements VisitReadGate {
                 verdict.put(e.getKey(), d.permit());
                 if (d.permit()) {
                     PhiReadDecisions.note(d.bundleVersion(), d.policyIds());
+                } else {
+                    logDeny(scope, ClinicalReadPolicy.Action.READ_PATIENT, e.getKey(), e.getValue().patientExists(), d);
                 }
             }
         } finally {
@@ -144,9 +152,38 @@ public class ClinicalReadScope implements VisitReadGate {
         return rows.stream().filter(r -> verdict.getOrDefault(patientId.apply(r), false)).toList();
     }
 
+    /**
+     * IDC-029 simulator: the decision the PEP would reach for this staff member reading this patient now (no token, so never
+     * break-glass). Null = no such staff member in the tenant.
+     */
+    @Transactional(readOnly = true)
+    public Simulated simulate(UUID tenantId, UUID staffId, UUID patientId, ClinicalReadPolicy.Action action) {
+        CallerInfo caller = staffService.findCallerInfo(tenantId, staffId).orElse(null);
+        if (caller == null) {
+            return null;
+        }
+        ReadScope scope = new ReadScope(tenantId, staffId, null, List.of(), caller.roleCode() == null ? "custom" : caller.roleCode(), caller.scope(), false);
+        probe(scope);
+        ClinicalReadPolicy.Facts f = facts(scope, List.of(patientId)).get(patientId);
+        f = new ClinicalReadPolicy.Facts(f.staffId(), f.role(), f.scope(), caller.emailVerified() && caller.mobileVerified(), false, f.patientId(),
+                f.patientExists(), f.consentDefaultDeny(), f.consentGranted(), f.emergencyBasis(), f.consentWithdrawn(), f.treatedByStaff(),
+                f.visibilityMode(), f.staffHasDepartment(), f.patientHasEncounters(), f.seenInViewerDept(), f.careTeamMember(), f.deptOverride());
+        return new Simulated(pdp.decide(action, f));
+    }
+
+    /** What the simulator reports: the decision and the policies that determined it. */
+    public record Simulated(ClinicalReadPolicy.Decision decision) {
+    }
+
     /** The single tenant-binding site (name frozen in the tenancy baseline): every read binds the caller's tenant here. */
     private void probe(ReadScope scope) {
         tenantContext.set(scope.tenantId());
+    }
+
+    /** IDC-029: the encounter (first leg) of a visit, so a department rule judges that encounter and not the patient's other ones. */
+    private UUID visitEncounter(ReadScope scope, UUID queueEntryId) {
+        return jdbc.queryForList("SELECT COALESCE(q.encounter_id, q.id) FROM queue_entries q WHERE q.tenant_id = ? AND q.id = ?", UUID.class,
+                scope.tenantId(), queueEntryId).stream().findFirst().orElse(null);
     }
 
     private UUID visitPatient(ReadScope scope, UUID queueEntryId) {
@@ -157,13 +194,18 @@ public class ClinicalReadScope implements VisitReadGate {
 
     /** One read of one patient (null = the id resolved to nothing): facts, decision, then the error the decision maps to. */
     private void enforce(ReadScope scope, ClinicalReadPolicy.Action action, UUID patientId) {
+        enforce(scope, action, patientId, null);
+    }
+
+    private void enforce(ReadScope scope, ClinicalReadPolicy.Action action, UUID patientId, UUID encounterId) {
         if (patientId == null) {
             throw patientNotFound();
         }
         Timer.Sample t = Timer.start();
         try {
             probe(scope);
-            ClinicalReadPolicy.Decision d = pdp.decide(action, facts(scope, List.of(patientId)).get(patientId));
+            ClinicalReadPolicy.Facts f = facts(scope, List.of(patientId), encounterId).get(patientId);
+            ClinicalReadPolicy.Decision d = pdp.decide(action, f);
             if (d.permit()) {
                 PhiReadDecisions.note(d.bundleVersion(), d.policyIds());
                 return;
@@ -171,6 +213,7 @@ public class ClinicalReadScope implements VisitReadGate {
             if (d.error()) {
                 throw policyUnavailable();
             }
+            logDeny(scope, action, patientId, f.patientExists(), d);
             if (d.determinedBy("floor-staff-unverified")) {
                 throw verificationRequired();
             }
@@ -184,8 +227,21 @@ public class ClinicalReadScope implements VisitReadGate {
         }
     }
 
+    /** IDC-027 AC3: a denial is a decision too; one row per denied read (a patient that does not exist has nothing to log against). */
+    private void logDeny(ReadScope scope, ClinicalReadPolicy.Action action, UUID patientId, boolean patientExists, ClinicalReadPolicy.Decision d) {
+        if (!patientExists) {
+            return;
+        }
+        recorder.recordDeny(scope.tenantId(), scope.staffId(), scope.breakGlass(), patientId, "clinical_" + action.name().toLowerCase() + "_denied",
+                d.bundleVersion(), d.policyIds());
+    }
+
     /** The facts of every patient asked for; one that does not exist in the caller's tenant comes back with patientExists=false. */
     private Map<UUID, ClinicalReadPolicy.Facts> facts(ReadScope scope, Collection<UUID> patientIds) {
+        return facts(scope, patientIds, null);
+    }
+
+    private Map<UUID, ClinicalReadPolicy.Facts> facts(ReadScope scope, Collection<UUID> patientIds, UUID encounterId) {
         probe(scope);
         Map<UUID, ClinicalReadPolicy.Facts> out = new HashMap<>();
         String sql = "SELECT p.id, " + ConsentGateSql.facts("p.id", "p.tenant_id") + ", "
@@ -209,6 +265,13 @@ public class ClinicalReadScope implements VisitReadGate {
             out.computeIfAbsent(id, k -> new ClinicalReadPolicy.Facts(scope.staffId(), scope.role(), scope.staffScope(), true, scope.breakGlass(), k,
                     false, false, false, false, false, false));
         }
+        // IDC-029: the facility's visibility mode, department cells and care team, read now (a policy change applies on the next request)
+        Map<UUID, AccessPolicies.ViewFacts> view = access.viewFacts(scope.tenantId(), scope.staffId(), patientIds, encounterId);
+        out.replaceAll((id, f) -> {
+            AccessPolicies.ViewFacts v = view.get(id);
+            return v == null ? f : f.withView(v.visibilityMode(), v.staffHasDepartment(), v.patientHasEncounters(), v.seenInViewerDept(),
+                    v.careTeamMember(), v.deptOverride());
+        });
         return out;
     }
 

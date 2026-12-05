@@ -41,11 +41,24 @@ public class RateLimiter {
         return check("ip", "edge:rl:ip:" + ipHash, props.ipPerMin());
     }
 
+    /** ACC-047: OTP sends per hour. phoneHash is the sha-256 of the phone digits, ipHash a sha-256 prefix; both are counted per clinic page. */
+    public Decision otpPhone(UUID tenantId, String phoneHash) {
+        return check("otp_phone", "edge:rl:otp:phone:{" + tenantId + "}:" + phoneHash, 5, 3_600_000L);
+    }
+
+    public Decision otpIp(String ipHash) {
+        return check("otp_ip", "edge:rl:otp:ip:" + ipHash, 20, 3_600_000L);
+    }
+
     private Decision check(String dimension, String key, int limit) {
+        return check(dimension, key, limit, 60_000L);
+    }
+
+    private Decision check(String dimension, String key, int limit, long windowMs) {
         try {
-            String k = key + ":" + clock.millis() / 60_000;
+            String k = key + ":" + clock.millis() / windowMs;
             Long n = valkey.opsForValue().increment(k);
-            valkey.expire(k, Duration.ofSeconds(90));
+            valkey.expire(k, Duration.ofMillis(windowMs + 30_000L));
             if (n == null || n <= limit) {
                 return Decision.ALLOW;
             }

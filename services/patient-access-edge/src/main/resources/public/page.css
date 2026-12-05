@@ -1,0 +1,9 @@
+:root { --nb-primary: #0b5fff; --nb-accent: #0b5fff; --nb-bg: #ffffff; --nb-text: #1a1a1a; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--nb-bg); color: var(--nb-text); }
+main { max-width: 480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.25rem; margin: 8px 0; }
+img.logo { max-height: 56px; max-width: 100%; }
+button, select, input { font: inherit; min-height: 44px; margin: 4px 0; padding: 0 12px; max-width: 100%; }
+button { background: var(--nb-primary); color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+button.slot { background: transparent; color: var(--nb-primary); border: 1px solid var(--nb-primary); margin-inline-end: 6px; }
+.err { color: #b00020; }

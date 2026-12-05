@@ -25,8 +25,9 @@ final class SensitivityRules {
             Map.entry("addiction", "substance_use"), Map.entry("de_addiction", "substance_use"), Map.entry("substance_use", "substance_use"),
             Map.entry("genetics", "genetic"), Map.entry("medical_genetics", "genetic"));
 
-    // shortcut: no column stores ICD-10 codes yet (diagnosis and condition are free text), so codes are read as tokens out
-    // of that text (letter + 2 digits, optional .suffix); switch to the coded column when one exists.
+    // shortcut: a condition now carries a structured chronic_conditions.icd10_code (the labeler reads it first), but notes keep a
+    // free-text diagnosis and conditions recorded before the column have only text, so codes are still read as tokens out of
+    // text (letter + 2 digits, optional .suffix); drop this once notes carry a coded diagnosis.
     private static final Pattern ICD = Pattern.compile("(?<![A-Za-z0-9])([A-Za-z])(\\d{2})(?:\\.[0-9A-Za-z]{1,4})?(?![A-Za-z0-9])");
 
     private SensitivityRules() {

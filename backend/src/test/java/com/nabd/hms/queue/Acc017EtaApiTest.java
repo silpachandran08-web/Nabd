@@ -22,6 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class Acc017EtaApiTest extends ApiTestBase {
 
     @Autowired ClinicClock clock;
+    @Autowired EtaService etaService;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     private SeededTenant tenant;
     private SeededStaff doctor;
@@ -118,5 +120,34 @@ class Acc017EtaApiTest extends ApiTestBase {
         SeededTenant other = seedTenant();
         SeededStaff owner = seedStaff(other, seedFullAccessRole(other.id()), "o" + UUID.randomUUID().toString().substring(0, 6) + "@a.com", "+9196" + (10000000 + (int) (Math.random() * 8999999)), false);
         assertThat((List) eta(loginAndGetAccessToken(owner), doctor.id()).get("items")).isEmpty();
+    }
+
+    @Test
+    void aPriorityFlagMovesThatPatientToTheFrontOfTheEtaOrder() { // ACC-012 CallOrderPolicy is the single order of the ETA engine
+        setUp();
+        checkIn("Eta P1");
+        String second = checkIn("Eta P2");
+        assertThat(exchange("/v1/queue/" + second + "/status", HttpMethod.PATCH, authedJsonBody(token, Map.of("status", "waiting")), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(exchange("/v1/queue/" + second + "/reorder", HttpMethod.POST,
+                authedJsonBody(token, Map.of("priority", true, "reason", "chest pain")), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        List<Map<String, Object>> items = (List<Map<String, Object>>) eta(token, doctor.id()).get("items");
+        assertThat(items.get(0).get("queueEntryId")).isEqualTo(second);
+        assertThat(items.get(0).get("position")).isEqualTo(1);
+    }
+
+    @Test
+    void theFirstRangeShownToACheckedInPatientIsLoggedOnceForTheAccuracyRollup() { // ACC-019 predictions
+        setUp();
+        String a = checkIn("Eta L1");
+        checkIn("Eta L2");
+        for (int round = 0; round < 2; round++) { // recompute twice: still one row per entry
+            inTenantTx(tenant.id(), () -> etaService.recompute(doctor.id(), clock.clinicDate(tenant.id())));
+        }
+        Integer rows = inTenantTx(tenant.id(), () -> jdbc.queryForObject(
+                "SELECT count(*) FROM eta_prediction_log WHERE tenant_id = ? AND doctor_id = ?", Integer.class, tenant.id(), doctor.id()));
+        assertThat(rows).isEqualTo(2);
+        Integer mine = inTenantTx(tenant.id(), () -> jdbc.queryForObject(
+                "SELECT count(*) FROM eta_prediction_log WHERE tenant_id = ? AND queue_entry_id = ?", Integer.class, tenant.id(), UUID.fromString(a)));
+        assertThat(mine).isEqualTo(1);
     }
 }

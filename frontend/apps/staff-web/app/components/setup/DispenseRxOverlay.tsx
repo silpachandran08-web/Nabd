@@ -9,7 +9,8 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { api, ApiError, errorText, intentKeys } from "../../lib/api";
 import { usePermissions } from "../../lib/usePermissions";
 import { buildIndex, searchIndex, type PosIndex } from "../../(clinic)/pharmacy/pos/posIndex";
-import { batchChip, canDispense, dispenseBody, quoteLines, rowsFrom, rowState, unresolved, type Proposal, type Row } from "./dispenseLogic";
+import { batchChip, batchExpired, canDispense, dispenseBody, pickable, quoteLines, rowsFrom, rowState, unresolved, type Equivalent, type Proposal, type Row, type ShelfBatch } from "./dispenseLogic";
+import { clinicToday } from "../../lib/clinicTime";
 import styles from "./dispenseRx.module.css";
 
 type Done = { dispenseId: string; invoiceId: string; invoiceNumber: string; status: string };
@@ -32,6 +33,8 @@ export default function DispenseRxOverlay({ entryId, onClose }: { entryId: strin
   const [done, setDone] = useState<Done | null>(null);
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   const [picking, setPicking] = useState<string | null>(null);
+  const [shelf, setShelf] = useState<{ rowId: string; batches: ShelfBatch[] | null; error: boolean } | null>(null); // PHL-006: "change batch"
+  const today = clinicToday();
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState<PosIndex | null>(null);
   const keys = useRef(intentKeys()); // one Idempotency-Key per dispense: a retry after a timeout cannot dispense twice
@@ -65,9 +68,22 @@ export default function DispenseRxOverlay({ entryId, onClose }: { entryId: strin
     setQuery("");
     if (!index) setIndex(buildIndex(await api.get<PharmacyItemIndexEntry[]>("/pharmacy/items/index").catch(() => [])));
   }
+  async function startBatchChoice(r: Row) {
+    if (!r.itemId) return;
+    setShelf({ rowId: r.prescriptionItemId, batches: null, error: false });
+    try {
+      const b = await api.get<ShelfBatch[]>(`/pharmacy/items/${r.itemId}/batches`);
+      setShelf({ rowId: r.prescriptionItemId, batches: b, error: false });
+    } catch { setShelf({ rowId: r.prescriptionItemId, batches: null, error: true }); }
+  }
+  /** PHL-016: swap in a stocked equivalent; consent and reason are asked on the line before it can be billed. */
+  function substitute(id: string, e: Equivalent) {
+    const row = rows.find((r) => r.prescriptionItemId === id);
+    patch(id, { qty: row?.qty || row?.remainingQty || 1, itemId: e.itemId, itemName: e.name, chargeCode: e.chargeCode, unitPrice: e.price, inStock: e.onHand > 0, batches: [], pick: null, sub: { consent: false, reason: "" }, substitutes: [] });
+  }
   function choose(id: string, item: { id: string; code: string; name: string; price: number; onHand: number }) {
     const row = rows.find((r) => r.prescriptionItemId === id);
-    patch(id, { qty: row?.qty || row?.remainingQty || 1, itemId: item.id, itemName: item.name, chargeCode: item.code, unitPrice: item.price, inStock: item.onHand > 0, batches: [] });
+    patch(id, { qty: row?.qty || row?.remainingQty || 1, itemId: item.id, itemName: item.name, chargeCode: item.code, unitPrice: item.price, inStock: item.onHand > 0, batches: [], pick: null, sub: null });
     setPicking(null);
   }
 
@@ -140,7 +156,46 @@ export default function DispenseRxOverlay({ entryId, onClose }: { entryId: strin
                             {r.itemName ?? <strong>{t("chooseItem")}</strong>}{" "}
                             <button type="button" className={styles.secondary} onClick={() => void startPicking(r.prescriptionItemId)}>{r.itemName ? t("change") : t("chooseItem")}</button>
                             {s === "out-of-stock" && <span className={styles.err}> {t("outOfStock")}</span>}
-                            {r.batches.length > 0 && <div className={styles.chips} aria-label={t("batches")}>{r.batches.map((b) => <span key={b.batchId} className={styles.chip}>{batchChip(b)}</span>)}</div>}
+                            {(s === "out-of-stock" || s === "choose") && !r.sub && !r.noSubstitution && (r.substitutes ?? []).length > 0 && (
+                              <div className={styles.chips} aria-label={t("substitutes")}>
+                                {(r.substitutes ?? []).map((e) => <button key={e.itemId} type="button" className={styles.secondary} onClick={() => substitute(r.prescriptionItemId, e)}>{t("substituteWith", { name: e.name })}</button>)}
+                              </div>
+                            )}
+                            {r.sub && (
+                              <div data-testid="substitution">
+                                <label className={styles.sig}>
+                                  <input type="checkbox" checked={r.sub.consent} onChange={(e) => patch(r.prescriptionItemId, { sub: { ...r.sub!, consent: e.target.checked } })} /> {t("substitutionConsent")}
+                                </label>
+                                <input className={styles.input} aria-label={t("substitutionReason")} placeholder={t("substitutionReason")} value={r.sub.reason} onChange={(e) => patch(r.prescriptionItemId, { sub: { ...r.sub!, reason: e.target.value } })} />
+                              </div>
+                            )}
+                            {r.batches.length > 0 && <div className={styles.chips} aria-label={t("batches")}>{r.batches.map((b) => <span key={b.batchId} className={styles.chip}>{batchChip(b)}{b.warning === "expires-mid-course" && <strong className={styles.err}> · {t("midCourse")}</strong>}</span>)}</div>}
+                            {r.pick && <div className={styles.chips}><span className={styles.chip}>{r.pick.label}</span></div>}
+                            {s === "ready" && (
+                              <>
+                                <button type="button" className={styles.secondary} onClick={() => (shelf?.rowId === r.prescriptionItemId ? setShelf(null) : void startBatchChoice(r))}>{t("changeBatch")}</button>
+                                {r.pick && <input className={styles.input} aria-label={t("batchReason")} placeholder={t("batchReason")} value={r.pick.reason} onChange={(e) => patch(r.prescriptionItemId, { pick: { ...r.pick!, reason: e.target.value } })} />}
+                                {shelf?.rowId === r.prescriptionItemId && (
+                                  <ul className={styles.pick} aria-label={t("changeBatch")}>
+                                    {shelf.error && <li role="alert" className={styles.err}>{t("loadFailed")}</li>}
+                                    {!shelf.batches && !shelf.error && <li>{t("loading")}</li>}
+                                    {r.pick && <li><button type="button" onClick={() => { patch(r.prescriptionItemId, { pick: null }); setShelf(null); }}>{t("useFefo")}</button></li>}
+                                    {shelf.batches?.filter((b) => b.qtyOnHand > 0).map((b) => {
+                                      const locked = batchExpired(b, today);
+                                      const ok = pickable(b, today, r.qty);
+                                      return (
+                                        <li key={b.batchId}>
+                                          <button type="button" disabled={!ok} aria-label={`${b.batchNo ?? "batch"}${locked ? ` ${t("expired")}` : ""}`}
+                                                  onClick={() => { patch(r.prescriptionItemId, { pick: { batchId: b.batchId, label: `${b.batchNo ?? "OPENING"} · ${b.expiryDate ?? "—"}`, reason: r.pick?.reason ?? "" } }); setShelf(null); }}>
+                                            {locked && <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>} {b.batchNo ?? "OPENING"} · {b.expiryDate ?? "—"} ×{b.qtyOnHand}{locked && ` · ${t("expired")}`}{!locked && b.qtyOnHand < r.qty && ` · ${t("batchShort", { n: b.qtyOnHand })}`}
+                                          </button>
+                                        </li>
+                                      );
+                                    })}
+                                  </ul>
+                                )}
+                              </>
+                            )}
                           </>
                         )}
                         {s !== "nothing-left" && (

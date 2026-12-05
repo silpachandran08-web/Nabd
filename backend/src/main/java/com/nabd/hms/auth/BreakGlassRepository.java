@@ -2,6 +2,7 @@ package com.nabd.hms.auth;
 
 import com.nabd.hms.auth.dto.BreakGlassAlertResponse;
 import com.nabd.hms.auth.dto.BreakGlassReadsResponse;
+import com.nabd.hms.auth.dto.BreakGlassRemovedResponse;
 import com.nabd.hms.auth.dto.BreakGlassReviewQueueResponse;
 import com.nabd.hms.auth.dto.BreakGlassResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -38,11 +39,30 @@ class BreakGlassRepository {
     }
 
     UUID insert(UUID tenantId, UUID staffId, String reasonCode, String reasonText, UUID patientId, Instant expiresAt, UUID sessionId,
-                String deviceLabel) {
+                String deviceLabel, UUID stepUpJti) {
         return jdbc.queryForObject(
-                "INSERT INTO break_glass_grants (tenant_id, staff_id, reason_code, reason, patient_id, expires_at, session_id, step_up_verified, device_label) " +
-                        "VALUES (?,?,?,?,?,?,?,true,?) RETURNING id",
-                UUID.class, tenantId, staffId, reasonCode, reasonText, patientId, Timestamp.from(expiresAt), sessionId, deviceLabel);
+                "INSERT INTO break_glass_grants (tenant_id, staff_id, reason_code, reason, patient_id, expires_at, session_id, step_up_verified, device_label, step_up_jti) " +
+                        "VALUES (?,?,?,?,?,?,?,true,?,?) RETURNING id",
+                UUID.class, tenantId, staffId, reasonCode, reasonText, patientId, Timestamp.from(expiresAt), sessionId, deviceLabel, stepUpJti);
+    }
+
+    /** PLT-012: this step-up token already opened a grant. */
+    boolean stepUpUsed(UUID jti) {
+        return !jdbc.queryForList("SELECT 1 FROM break_glass_grants WHERE step_up_jti = ?", Integer.class, jti).isEmpty();
+    }
+
+    /** PLT-012: staff whose clinical:breakGlass an owner removed after a 'not justified' review (newest first). */
+    List<BreakGlassRemovedResponse.Item> removedHolders(UUID tenantId) {
+        return jdbc.query("SELECT id, name, break_glass_revoked_at FROM staff WHERE tenant_id = ? AND break_glass_revoked_at IS NOT NULL " +
+                        "ORDER BY break_glass_revoked_at DESC",
+                (rs, i) -> new BreakGlassRemovedResponse.Item(rs.getObject("id", UUID.class), rs.getString("name"),
+                        rs.getTimestamp("break_glass_revoked_at").toInstant()), tenantId);
+    }
+
+    /** PLT-012: gives clinical:breakGlass back to one staff member; false when it was not removed. */
+    boolean restoreBreakGlass(UUID tenantId, UUID staffId) {
+        return jdbc.update("UPDATE staff SET break_glass_revoked_at = NULL WHERE tenant_id = ? AND id = ? AND break_glass_revoked_at IS NOT NULL",
+                tenantId, staffId) == 1;
     }
 
     Optional<Grant> find(UUID tenantId, UUID id) {
@@ -136,6 +156,10 @@ class BreakGlassRepository {
                         rs.getTimestamp("activated_at").toInstant(), rs.getTimestamp("ended_at").toInstant(), rs.getInt("reads"),
                         rs.getString("review_outcome"), rs.getTimestamp("reviewed_at") == null ? null : rs.getTimestamp("reviewed_at").toInstant()),
                 tenantId, reviewed, ts(afterActivatedAt), ts(afterActivatedAt), afterId, limit);
+    }
+
+    int countUnreviewed() {
+        return jdbc.queryForObject("SELECT count(*) FROM break_glass_grants g WHERE g.tenant_id = app_tenant_id() AND " + ENDED + " AND g.reviewed_at IS NULL", Integer.class);
     }
 
     Optional<ReviewTarget> reviewTarget(UUID tenantId, UUID id) {

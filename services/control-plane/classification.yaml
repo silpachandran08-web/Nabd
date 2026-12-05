@@ -19,6 +19,15 @@ schemas:
       region: operational
       cell: operational
       updated_at: operational
+    tenant_message_usage_daily:
+      tenant_id: operational
+      day: operational
+      channel: operational
+      category: operational
+      message_count: operational
+      cost_minor: financial
+      currency: operational
+      updated_at: operational
   master:
     slug_reservations:
       slug: operational

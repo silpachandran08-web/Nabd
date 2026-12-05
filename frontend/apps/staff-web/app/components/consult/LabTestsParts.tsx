@@ -6,16 +6,6 @@ import { PRIORITIES, type Priority } from "../../lib/labOrders";
 import s from "./consultParts.module.css";
 import c from "./labTests.module.css";
 
-/** Opens a PDF answer in a new tab for viewing or printing. */
-export async function openPdf(get: () => Promise<Blob>): Promise<boolean> {
-  try {
-    const url = URL.createObjectURL(await get());
-    window.open(url, "_blank", "noopener");
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    return true;
-  } catch { return false; }
-}
-
 export function PriorityToggle({ value, onChange }: { value: Priority; onChange: (p: Priority) => void }) {
   const t = useTranslations("consult.labTests");
   return (

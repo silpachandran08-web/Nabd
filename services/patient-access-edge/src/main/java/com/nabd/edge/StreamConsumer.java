@@ -40,12 +40,13 @@ public class StreamConsumer {
     private final ConversationEngine engine;
     private final AvailabilityProjection projection;
     private final EtaNotifications notifications;
+    private final WaitlistIntent waitlist;
     private final ConcurrentHashMap<String, Integer> attempts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Long> lastPending = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> groups = new ConcurrentHashMap<>();
 
     StreamConsumer(StringRedisTemplate valkey, ObjectMapper json, EdgeProperties props, MeterRegistry meters, ConversationEngine engine,
-                   AvailabilityProjection projection, EtaNotifications notifications) {
+                   AvailabilityProjection projection, EtaNotifications notifications, WaitlistIntent waitlist) {
         this.valkey = valkey;
         this.json = json;
         this.props = props;
@@ -53,6 +54,7 @@ public class StreamConsumer {
         this.engine = engine;
         this.projection = projection;
         this.notifications = notifications;
+        this.waitlist = waitlist;
     }
 
     @Scheduled(fixedDelay = 100)
@@ -157,6 +159,11 @@ public class StreamConsumer {
                     projection.invalidateDoctor(tenant(ce), UUID.fromString(ce.path("data").path("doctorId").asString("")));
             case "scheduling.appointment.arrived.v1" -> notifications.markArrived(tenant(ce), ce.path("data").path("appointmentId").asString(""));
             case "scheduling.booking_policy.published.v1" -> projection.invalidateTenant(tenant(ce));
+            case "scheduling.waitlist.offer_made.v1" -> {
+                JsonNode d = ce.path("data");
+                waitlist.onOfferMade(tenant(ce), d.path("waitlistEntryId").asString(""), java.time.Instant.parse(d.path("slotStart").asString("")),
+                        java.time.Instant.parse(d.path("expiresAt").asString("")));
+            }
             default -> { }
         }
     }

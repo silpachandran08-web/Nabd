@@ -84,12 +84,15 @@ class BookingRequestService {
     private final com.nabd.hms.shared.notify.NotificationPort notifications;
     private final com.nabd.hms.shared.booking.PackageSessionPort packageSessions;
     private final com.nabd.hms.shared.booking.BookingDepositPort deposits;
+    private final com.nabd.hms.patient.api.ProxyAccess proxy;
 
     BookingRequestService(TenantScope tenantScope, TenantContext tenantContext, BookingRequestRepository repo, AppointmentService appointments,
                           AppointmentRepository appointmentRepo, QueueRepository queueRepo, ScheduleRepository scheduleRepo, SlotValidator slotValidator,
                           SlotAlternatives alternatives, WaitlistService waitlist, PatientRefs patientRefs, ActorDirectory actors, AuditService audit,
                           EventPublisher events, ClinicClock clock, com.nabd.hms.shared.notify.NotificationPort notifications,
-                          com.nabd.hms.shared.booking.PackageSessionPort packageSessions, com.nabd.hms.shared.booking.BookingDepositPort deposits) {
+                          com.nabd.hms.shared.booking.PackageSessionPort packageSessions, com.nabd.hms.shared.booking.BookingDepositPort deposits,
+                          com.nabd.hms.patient.api.ProxyAccess proxy) {
+        this.proxy = proxy;
         this.packageSessions = packageSessions;
         this.deposits = deposits;
         this.tenantScope = tenantScope;
@@ -113,7 +116,7 @@ class BookingRequestService {
     // ---- ACC-009: a booking from a patient channel ------------------------------------------------------------------------
 
     Map<String, Object> route(UUID tid, ServiceIdentity edge, String patientRef, UUID doctorId, Instant slotStart, String visitType, String channel,
-                              List<String> triageFlags, boolean group, String note, UUID packageInstanceId) {
+                              List<String> triageFlags, boolean group, String note, UUID packageInstanceId, String actedByRef) {
         if (!CHANNELS.contains(channel)) throw invalid("channel must be one of " + String.join(", ", CHANNELS) + ".");
         if (visitType != null && !VISIT_TYPES.contains(visitType)) throw invalid("visitType must be new, follow_up, procedure or tele.");
         List<String> flags = triageFlags == null ? List.of() : triageFlags;
@@ -125,6 +128,7 @@ class BookingRequestService {
         Map<String, Object> routed = tenantScope.run(tid, () -> {
             UUID patientId = patientRefs.patientIdFor(patientRef).orElseThrow(BookingRequestService::notOwner);
             patient[0] = patientId;
+            var by = actedByRef == null ? null : proxy.resolve(actedByRef, patientId); // IDC-011
             AppointmentService.requirePatientAndDoctor(appointmentRepo, tid, patientId, doctorId);
             if (packageInstanceId != null) { // COM-044: 'Book session N of M': the patient's own package, a session left, an eligible doctor
                 packageSessions.requireBookable(patientId, packageInstanceId, doctorId);
@@ -151,11 +155,15 @@ class BookingRequestService {
             if (packageInstanceId != null) {
                 packageSessions.linkAppointment(patientId, packageInstanceId, id);
             }
+            if (by != null) {
+                appointmentRepo.stampActedBy(tid, id, by.patientId(), by.relation());
+                proxy.audit(by, "booking", "appointment", id);
+            }
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("appointmentId", id);
             if (o.confirmed()) {
                 out.put("status", "CONFIRMED");
-                publishBooked(tid, id, doctorId, slotStart, "scheduled");
+                publishBooked(tid, id, doctorId, slotStart, "scheduled", by == null ? null : by.ref());
                 routed(tid, id, doctorId, slotStart, "confirmed", Map.of("channel", channel, "decisionSource", "auto"));
                 record(tid, edge, "booking.auto_confirmed", id, Map.of("patientRef", patientRef, "channel", channel, "policyVersion", policy.version()));
             } else {
@@ -363,7 +371,13 @@ class BookingRequestService {
     }
 
     private void publishBooked(UUID tid, UUID id, UUID doctorId, Instant start, String status) {
-        events.publish(tid, DomainEventType.APPOINTMENT_BOOKED, id, Map.of("appointmentId", id, "doctorId", doctorId, "startTime", start, "status", status));
+        publishBooked(tid, id, doctorId, start, status, null);
+    }
+
+    private void publishBooked(UUID tid, UUID id, UUID doctorId, Instant start, String status, String actedByRef) {
+        Map<String, Object> data = new LinkedHashMap<>(Map.of("appointmentId", id, "doctorId", doctorId, "startTime", start, "status", status));
+        if (actedByRef != null) data.put("actedByRef", actedByRef); // IDC-011
+        events.publish(tid, DomainEventType.APPOINTMENT_BOOKED, id, data);
     }
 
     private void routed(UUID tid, UUID id, UUID doctorId, Instant start, String outcome, Map<String, Object> extra) {

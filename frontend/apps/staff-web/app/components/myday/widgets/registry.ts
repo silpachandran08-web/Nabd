@@ -12,6 +12,8 @@ export type WidgetEntry = { permission: AppPermission; Component: ComponentType<
 export const WIDGETS: Record<string, WidgetEntry> = {
   vaccinesDueToday: { permission: "clinical:view", Component: dynamic(() => import("./VaccinesDueWidget")) },
   followUpsDue: { permission: "queue:view", Component: dynamic(() => import("./FollowUpsDueWidget")) },
+  pendingPlans: { permission: "specialty_dental:view", Component: dynamic(() => import("./PendingPlansWidget")) },
+  labDueBack: { permission: "specialty_dental:view", Component: dynamic(() => import("./LabDueBackWidget")) },
 };
 
 /** The configured widgets this user gets: known ids whose permission they hold (restricted widgets are absent), config order, no repeats. */
