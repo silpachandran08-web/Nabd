@@ -246,6 +246,7 @@ public class NotificationService implements NotificationPort {
         repo.setMessage(tenantId, id, messageId); // COM-044: status events of the message map back to this request
     }
 
+    @Transactional(propagation = Propagation.MANDATORY) // only called inside claim()'s TenantScope or deliver()'s transaction
     private NotificationClaim render(NotificationRequestRepository.Row row, java.util.function.Supplier<java.util.Optional<String>> patientPhone) {
         if ("cancelled".equals(row.status()) || "blocked".equals(row.status()) || row.paramsEnc() == null) {
             throw gone();

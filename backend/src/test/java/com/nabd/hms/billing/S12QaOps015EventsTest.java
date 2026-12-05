@@ -526,6 +526,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         referenced.add(DomainEventType.SENDER_THROTTLED.name()); // COM-021: produced by services/comms-gateway, not by backend main code
         referenced.add(DomainEventType.THREAD_MODE_CHANGED.name()); // COM-030: produced by services/comms-gateway
         referenced.add(DomainEventType.THREAD_TAGGED_CLINICAL.name());
+        referenced.add(DomainEventType.MEDIA_ATTACHED.name()); // COM-033: produced by services/comms-gateway, not by backend main code
         referenced.add(DomainEventType.SENDER_ACTIVATED.name()); // COM-017: produced by services/comms-gateway, not by backend main code
         Set<String> missing = Arrays.stream(DomainEventType.values()).map(Enum::name).filter(n -> !referenced.contains(n))
                 .collect(Collectors.toCollection(TreeSet::new));
