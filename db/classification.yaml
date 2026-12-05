@@ -1402,6 +1402,51 @@ schemas:
       connected_by: operational
       connected_at: operational
       disabled_at: operational
+    payout_rules:
+      id: operational
+      tenant_id: operational
+      doctor_id: operational
+      scope: operational
+      scope_ref: financial
+      basis: financial
+      percent: financial
+      fixed_minor: financial
+      effective_from: operational
+      effective_to: operational
+      retired_at: operational
+      created_by: operational
+      created_at: operational
+    payout_statements:
+      id: operational
+      tenant_id: operational
+      doctor_id: operational
+      period: operational
+      status: operational
+      gross_minor: financial
+      share_minor: financial
+      adjustments_minor: financial
+      currency: operational
+      approved_by: operational
+      approved_at: operational
+      approval_assertion_id: operational
+      created_at: operational
+    payout_statement_lines:
+      id: operational
+      tenant_id: operational
+      statement_id: operational
+      invoice_line_id: operational
+      credit_note_line_id: operational
+      basis_minor: financial
+      share_minor: financial
+      rule_id: operational
+    payout_statement_adjustments:
+      id: operational
+      tenant_id: operational
+      statement_id: operational
+      amount_minor: financial
+      reason: financial
+      created_by: operational
+      created_at: operational
     credit_notes:
       id: operational
       tenant_id: operational

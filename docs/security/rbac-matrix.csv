@@ -7,6 +7,7 @@
 #   PHL-012: pharmacy dispense (not a sheet column) is derived from pharmacy edit (GrantsFlattener) in the same way.
 #   PHL-022: pharmacy register (the controlled-drug registers: read, export, correct) is derived from pharmacy edit as well.
 #   PHL-017: pharmacy verify (the pharmacist's check before dispensing) is derived from pharmacy edit as well.
+#   FIN-033: payouts view|manage|approve (revenue-share rules, payout statements) are derived from billing refundDiscount (the owner) in GrantsFlattener; the server also requires the Owner role.
 #   PHL-030: pharmacy report (valuation, sales and margin, attach-rate) is derived from pharmacy approve, i.e. the owner.
 #   PHL-028: pharmacy payables (what is owed to each supplier, payments, ageing) is derived from pharmacy approve, i.e. the owner.
 #   PHL-025: pharmacy purchase (suppliers, reorder suggestions, draft purchase orders) is derived from pharmacy edit as well.
