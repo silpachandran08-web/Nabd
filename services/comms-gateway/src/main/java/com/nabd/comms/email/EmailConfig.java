@@ -26,9 +26,11 @@ class EmailConfig {
 
     @Bean
     EmailProvider emailProvider(@Value("${comms.email.provider:ses}") String name, @Value("${comms.email.relay.url}") String url,
-                                @Value("${comms.email.relay.api-key:}") String apiKey, @Value("${comms.email.sns.allowed-topics:}") String topics, ObjectMapper json) {
+                                @Value("${comms.email.relay.api-key:}") String apiKey, @Value("${comms.email.sns.allowed-topics:}") String topics,
+                                @Value("${comms.email.sns.max-age-minutes:15}") long maxAgeMinutes, ObjectMapper json) {
         return new HttpEmailProvider(name, url, apiKey, json,
-                Arrays.stream(topics.split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toUnmodifiableSet()));
+                Arrays.stream(topics.split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toUnmodifiableSet()),
+                java.time.Duration.ofMinutes(maxAgeMinutes));
     }
 
     @Bean

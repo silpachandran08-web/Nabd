@@ -23,6 +23,7 @@ class EmailProviderTest {
 
     static final ObjectMapper JSON = JsonMapper.builder().build();
     static final String CERT_URL = "https://sns.ap-south-1.amazonaws.com/SimpleNotificationService-test.pem";
+    static final java.time.Clock CLOCK = java.time.Clock.fixed(java.time.Instant.parse("2026-12-05T05:00:00Z"), java.time.ZoneOffset.UTC);
     static final String TOPIC = "arn:aws:sns:ap-south-1:111122223333:nabd-ses-events";
 
     static KeyPair keys;
@@ -39,7 +40,7 @@ class EmailProviderTest {
     }
 
     static HttpEmailProvider provider(Set<String> topics) {
-        return new HttpEmailProvider("ses", "http://127.0.0.1:9", "k", JSON, topics, url -> cert);
+        return new HttpEmailProvider("ses", "http://127.0.0.1:9", "k", JSON, topics, url -> cert, CLOCK, java.time.Duration.ofMinutes(15));
     }
 
     static byte[] sns(String message, String certUrl, boolean tamper) throws Exception {
@@ -64,22 +65,37 @@ class EmailProviderTest {
 
     @Test
     void aValidSignatureIsAuthenticAndATamperedBodyIsNot() throws Exception {
-        assertThat(provider(Set.of()).authentic(sns(BOUNCE, CERT_URL, false))).isTrue();
-        assertThat(provider(Set.of()).authentic(sns(BOUNCE, CERT_URL, true))).isFalse();
+        assertThat(provider(Set.of(TOPIC)).authentic(sns(BOUNCE, CERT_URL, false))).isTrue();
+        assertThat(provider(Set.of(TOPIC)).authentic(sns(BOUNCE, CERT_URL, true))).isFalse();
+    }
+
+    @Test
+    void noConfiguredTopicsRefusesEveryMessage() throws Exception {
+        assertThat(provider(Set.of()).authentic(sns(BOUNCE, CERT_URL, false))).isFalse();
+    }
+
+    @Test
+    void aMessageOutsideTheAgeWindowIsRefused() throws Exception {
+        var late = new HttpEmailProvider("ses", "http://127.0.0.1:9", "k", JSON, Set.of(TOPIC), url -> cert,
+                java.time.Clock.fixed(java.time.Instant.parse("2026-12-05T05:20:00Z"), java.time.ZoneOffset.UTC), java.time.Duration.ofMinutes(15));
+        assertThat(late.authentic(sns(BOUNCE, CERT_URL, false))).isFalse();
+        var early = new HttpEmailProvider("ses", "http://127.0.0.1:9", "k", JSON, Set.of(TOPIC), url -> cert,
+                java.time.Clock.fixed(java.time.Instant.parse("2026-12-05T04:00:00Z"), java.time.ZoneOffset.UTC), java.time.Duration.ofMinutes(15));
+        assertThat(early.authentic(sns(BOUNCE, CERT_URL, false))).isFalse();
     }
 
     @Test
     void aCertificateUrlOutsideAmazonSnsOrATopicOutsideTheAllowListIsRefused() throws Exception {
-        assertThat(provider(Set.of()).authentic(sns(BOUNCE, "https://evil.example.com/cert.pem", false))).isFalse();
-        assertThat(provider(Set.of()).authentic(sns(BOUNCE, "http://sns.ap-south-1.amazonaws.com/c.pem", false))).isFalse();
+        assertThat(provider(Set.of(TOPIC)).authentic(sns(BOUNCE, "https://evil.example.com/cert.pem", false))).isFalse();
+        assertThat(provider(Set.of(TOPIC)).authentic(sns(BOUNCE, "http://sns.ap-south-1.amazonaws.com/c.pem", false))).isFalse();
         assertThat(provider(Set.of("arn:aws:sns:ap-south-1:999:other")).authentic(sns(BOUNCE, CERT_URL, false))).isFalse();
         assertThat(provider(Set.of(TOPIC)).authentic(sns(BOUNCE, CERT_URL, false))).isTrue();
-        assertThat(provider(Set.of()).authentic("not json".getBytes(StandardCharsets.UTF_8))).isFalse();
+        assertThat(provider(Set.of(TOPIC)).authentic("not json".getBytes(StandardCharsets.UTF_8))).isFalse();
     }
 
     @Test
     void permanentBounceAndComplaintBecomeEventsTransientBounceAndHandshakeDoNot() throws Exception {
-        var p = provider(Set.of());
+        var p = provider(Set.of(TOPIC));
         assertThat(p.parseEvents(sns(BOUNCE, CERT_URL, false))).containsExactly(new EmailProvider.Event("ses-1", "hard_bounce", "Gone@Example.com"));
         String soft = BOUNCE.replace("Permanent", "Transient");
         assertThat(p.parseEvents(sns(soft, CERT_URL, false))).isEmpty();
