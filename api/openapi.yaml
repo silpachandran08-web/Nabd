@@ -3562,6 +3562,24 @@ paths:
         "202": { description: "{ requested: true }", content: { application/json: { schema: { type: object } } } }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: "messaging-consent-missing or already-completed (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /patients/desk-tasks:
+    get:
+      tags: [Patients]
+      summary: "COM-041. Open desk alerts, oldest first (max 200): id, kind (phone_reverify_locked = the patient's phone failed re-verification and is locked, confirm_assisted_consent), patientId, patientName, mrn, createdAt."
+      x-required-permission: patients:edit
+      responses:
+        "200": { description: "Array of open tasks", content: { application/json: { schema: { type: array, items: { type: object } } } } }
+  /patients/desk-tasks/{id}/done:
+    post:
+      tags: [Patients]
+      summary: "COM-041. The desk has dealt with the alert. 404 when it is unknown or already done. Audit patient.desk_task_done. Idempotency-Key required."
+      x-required-permission: patients:edit
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: "Marked done" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /proxy-invites/{token}:
     parameters: [{ name: token, in: path, required: true, schema: { type: string, pattern: "^[A-Za-z0-9_-]{16,128}$" } }]
     get:

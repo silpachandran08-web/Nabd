@@ -57,8 +57,8 @@ public class CommsConsumer {
     private final Counter dlq;
     private final Clock clock;
     private final String name = "comms-" + UUID.randomUUID();
-    private final AtomicLong lagSeconds = new AtomicLong();
-    private volatile boolean groupReady;
+    private final java.util.Map<String, AtomicLong> lagSeconds = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Set<String> groupsReady = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     CommsConsumer(StringRedisTemplate valkey, JdbcTemplate jdbc, TransactionTemplate tx, ObjectMapper json,
                   CommsConsumerProperties props, List<CommsEventHandler> handlers, MeterRegistry meters, Clock clock) {
@@ -70,7 +70,9 @@ public class CommsConsumer {
         this.handlers = handlers;
         this.clock = clock;
         this.dlq = Counter.builder("consumer.dlq").tag("group", GROUP).register(meters); // same names as Core's consumers
-        Gauge.builder("consumer.lag.seconds", lagSeconds, AtomicLong::get).tags("group", GROUP, "stream", props.stream()).register(meters);
+        for (String s : props.streams()) {
+            Gauge.builder("consumer.lag.seconds", lagSeconds.computeIfAbsent(s, k -> new AtomicLong()), AtomicLong::get).tags("group", GROUP, "stream", s).register(meters);
+        }
     }
 
     // OPS-013: no @SchedulerLock on purpose: every replica is a consumer of the group, Valkey splits the entries
@@ -84,51 +86,58 @@ public class CommsConsumer {
     /** Our own pending entries (retries), then new ones, then entries stuck on a dead replica. */
     public List<Outcome> pollOnce() {
         List<Outcome> out = new ArrayList<>();
-        try {
-            ensureGroup();
-            int n = props.consumer().batchSize();
-            for (ReadOffset from : List.of(ReadOffset.from("0"), ReadOffset.lastConsumed())) {
-                List<MapRecord<String, Object, Object>> recs = valkey.opsForStream().read(Consumer.from(GROUP, name),
-                        StreamReadOptions.empty().count(n), StreamOffset.create(props.stream(), from));
-                if (recs != null) {
-                    recs.forEach(r -> out.add(deliver(r)));
+        for (String stream : props.streams()) { // one stream failing (NOGROUP, trimmed) must not starve the others
+            try {
+                pollStream(stream, out);
+            } catch (RuntimeException e) { // Valkey down or restarting: the next pass retries, readiness reports it
+                if (String.valueOf(e.getMessage()).contains("NOGROUP")) {
+                    groupsReady.remove(stream);
                 }
+                log.warn("comms consumer pass failed: {}", e.getClass().getSimpleName());
             }
-            List<?> ids = valkey.execute(AUTOCLAIM, List.of(props.stream()), GROUP, name,
-                    String.valueOf(props.consumer().claimIdleMs()), String.valueOf(n));
-            for (Object id : ids == null ? List.<Object>of() : ids) {
-                List<MapRecord<String, Object, Object>> r = valkey.opsForStream().range(props.stream(),
-                        org.springframework.data.domain.Range.closed(String.valueOf(id), String.valueOf(id)));
-                if (r == null || r.isEmpty()) {
-                    valkey.opsForStream().acknowledge(props.stream(), GROUP, String.valueOf(id)); // trimmed away
-                } else {
-                    out.add(deliver(r.get(0)));
-                }
-            }
-            refreshLag();
-        } catch (RuntimeException e) { // Valkey down or restarting: the next pass retries, readiness reports it
-            if (String.valueOf(e.getMessage()).contains("NOGROUP")) {
-                groupReady = false;
-            }
-            log.warn("comms consumer pass failed: {}", e.getClass().getSimpleName());
         }
         return out;
     }
 
-    Outcome deliver(MapRecord<String, Object, Object> r) {
+
+    private void pollStream(String stream, List<Outcome> out) {
+        ensureGroup(stream);
+        int n = props.consumer().batchSize();
+        for (ReadOffset from : List.of(ReadOffset.from("0"), ReadOffset.lastConsumed())) {
+            List<MapRecord<String, Object, Object>> recs = valkey.opsForStream().read(Consumer.from(GROUP, name),
+                    StreamReadOptions.empty().count(n), StreamOffset.create(stream, from));
+            if (recs != null) {
+                recs.forEach(r -> out.add(deliver(stream, r)));
+            }
+        }
+        List<?> ids = valkey.execute(AUTOCLAIM, List.of(stream), GROUP, name,
+                String.valueOf(props.consumer().claimIdleMs()), String.valueOf(n));
+        for (Object id : ids == null ? List.<Object>of() : ids) {
+            List<MapRecord<String, Object, Object>> r = valkey.opsForStream().range(stream,
+                    org.springframework.data.domain.Range.closed(String.valueOf(id), String.valueOf(id)));
+            if (r == null || r.isEmpty()) {
+                valkey.opsForStream().acknowledge(stream, GROUP, String.valueOf(id)); // trimmed away
+            } else {
+                out.add(deliver(stream, r.get(0)));
+            }
+        }
+        refreshLag(stream);
+    }
+
+    Outcome deliver(String stream, MapRecord<String, Object, Object> r) {
         String entryId = r.getId().getValue();
         CommsEventHandler.Event e;
         try {
             e = parse(r.getValue().get("ce"));
         } catch (RuntimeException bad) { // deterministic: retrying cannot help
-            deadLetter(entryId, "", 1, "malformed_envelope");
+            deadLetter(stream, entryId, "", 1, "malformed_envelope");
             return Outcome.DEAD_LETTERED;
         }
         List<CommsEventHandler> mine = handlers.stream().filter(h -> h.types().contains(e.type())).toList();
-        String failKey = "comms:failures:{" + GROUP + "}:" + entryId;
+        String failKey = "comms:failures:{" + GROUP + "}:" + stream + ":" + entryId;
         try {
             Outcome o = mine.isEmpty() ? Outcome.IGNORED : apply(mine, e);
-            valkey.opsForStream().acknowledge(props.stream(), GROUP, entryId);
+            valkey.opsForStream().acknowledge(stream, GROUP, entryId);
             valkey.delete(failKey);
             return o;
         } catch (RuntimeException ex) {
@@ -136,7 +145,7 @@ public class CommsConsumer {
             valkey.expire(failKey, Duration.ofDays(1));
             long attempts = n == null ? 1 : n;
             if (attempts >= props.consumer().maxAttempts()) {
-                deadLetter(entryId, e.id(), attempts, ex.getClass().getSimpleName());
+                deadLetter(stream, entryId, e.id(), attempts, ex.getClass().getSimpleName());
                 valkey.delete(failKey);
                 return Outcome.DEAD_LETTERED;
             }
@@ -170,47 +179,47 @@ public class CommsConsumer {
         return new CommsEventHandler.Event(id, type, UUID.fromString(n.path("tenantid").asString()), n.get("data").toString());
     }
 
-    private void deadLetter(String entryId, String eventId, long attempts, String reason) {
+    private void deadLetter(String stream, String entryId, String eventId, long attempts, String reason) {
         Map<String, String> f = new LinkedHashMap<>();
-        f.put("originalStream", props.stream());
+        f.put("originalStream", stream);
         f.put("entryId", entryId);
         f.put("eventId", eventId);
         f.put("consumer", GROUP);
         f.put("attempts", String.valueOf(attempts));
         f.put("lastError", reason);
         valkey.opsForStream().add(StreamRecords.newRecord().in(props.dlq()).ofMap(f));
-        valkey.opsForStream().acknowledge(props.stream(), GROUP, entryId);
+        valkey.opsForStream().acknowledge(stream, GROUP, entryId);
         dlq.increment();
-        log.error("event dead-lettered: stream={} entry={} event={} attempts={} reason={}", props.stream(), entryId, eventId, attempts, reason);
+        log.error("event dead-lettered: stream={} entry={} event={} attempts={} reason={}", stream, entryId, eventId, attempts, reason);
     }
 
-    private void ensureGroup() {
-        if (groupReady) {
+    private void ensureGroup(String stream) {
+        if (groupsReady.contains(stream)) {
             return;
         }
         try { // from 0: entries XADDed before the group existed are still delivered
             valkey.execute((RedisCallback<String>) c -> c.streamCommands()
-                    .xGroupCreate(props.stream().getBytes(StandardCharsets.UTF_8), GROUP, ReadOffset.from("0"), true));
+                    .xGroupCreate(stream.getBytes(StandardCharsets.UTF_8), GROUP, ReadOffset.from("0"), true));
         } catch (RuntimeException e) {
             if (!String.valueOf(e.getMessage()).contains("BUSYGROUP") && !String.valueOf(e.getCause()).contains("BUSYGROUP")) {
                 throw e;
             }
         }
-        groupReady = true;
+        groupsReady.add(stream);
     }
 
     /** Age of the oldest entry not yet delivered to the group (0 when caught up). */
-    private void refreshLag() {
-        var g = valkey.opsForStream().groups(props.stream()).stream().filter(x -> GROUP.equals(x.groupName())).findFirst().orElse(null);
+    private void refreshLag(String stream) {
+        var g = valkey.opsForStream().groups(stream).stream().filter(x -> GROUP.equals(x.groupName())).findFirst().orElse(null);
         if (g == null) {
             return;
         }
         String last = g.lastDeliveredId();
         int dash = last.indexOf('-');
         String next = last.substring(0, dash + 1) + (Long.parseLong(last.substring(dash + 1)) + 1);
-        var oldest = valkey.opsForStream().range(props.stream(),
+        var oldest = valkey.opsForStream().range(stream,
                 org.springframework.data.domain.Range.rightUnbounded(org.springframework.data.domain.Range.Bound.inclusive(next)),
                 org.springframework.data.redis.connection.Limit.limit().count(1));
-        lagSeconds.set(oldest == null || oldest.isEmpty() ? 0 : Math.max(0, (clock.millis() - oldest.get(0).getId().getTimestamp()) / 1000));
+        lagSeconds.computeIfAbsent(stream, k -> new AtomicLong()).set(oldest == null || oldest.isEmpty() ? 0 : Math.max(0, (clock.millis() - oldest.get(0).getId().getTimestamp()) / 1000));
     }
 }

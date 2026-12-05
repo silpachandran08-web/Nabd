@@ -32,4 +32,5 @@ comms:
 #   comms.field-key (base64, 32 bytes) + comms.internal-token   COM-030 inbox (COMMS_FIELD_KEY, COMMS_INTERNAL_TOKEN)
 #   comms.sms.bsp.url + comms.sms.bsp.api-key + comms.sms.webhook.secret (+ comms.sms.webhook.allowed-ips)   COM-026 SMS, India only (needs comms.field-key)
 #   comms.field-key + comms.secret-key (base64, 32 bytes, COMMS_SECRET_KEY) + comms.core.base-url   COM-007 WhatsApp send path: intake of comms.notification.requested.v1, sender selection, Meta Cloud API sends
+#   comms.meta.webhook.app-secret (META_APP_SECRET) + comms.meta.webhook.verify-token   COM-015 Meta status webhook, GET/POST /v1/webhooks/whatsapp (needs comms.field-key); unset = no endpoint
 #   comms.meta.base-url (https://graph.facebook.com), comms.meta.graph-version (v21.0), comms.send.per-second (80), comms.send.max-attempts (5), comms.send.tick-ms (1000), comms.send.batch (500)
