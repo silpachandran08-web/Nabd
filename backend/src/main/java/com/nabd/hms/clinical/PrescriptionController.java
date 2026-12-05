@@ -53,6 +53,7 @@ public class PrescriptionController {
         return service.get(scope.tenantId(), queueEntryId);
     }
 
+    @com.nabd.hms.shared.Idempotent // CLN-009: a retried draft save after a dropped connection runs once (PATCH: only when the caller sends a UUID key)
     @PatchMapping("/prescriptions/{queueEntryId}")
     @PreAuthorize("hasAuthority('clinical:edit')")
     public PrescriptionResponse upsert(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @AuthenticationPrincipal Jwt jwt, @PathVariable UUID queueEntryId,

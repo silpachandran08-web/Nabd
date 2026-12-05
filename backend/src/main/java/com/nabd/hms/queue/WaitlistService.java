@@ -4,6 +4,8 @@ import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
+import com.nabd.hms.common.DomainEventType;
+import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.queue.dto.WaitlistEntryResponse;
 import org.slf4j.Logger;
@@ -57,14 +59,23 @@ public class WaitlistService {
     private final SlotValidator slotValidator;
 
     private final ActorDirectory actors;
+    private final EventPublisher events;
+    private final com.nabd.hms.engagement.api.RecallBookings recalls; // COM-054
     private final int minLeadMinutes;
+    private final int offerFanout;
 
     WaitlistService(WaitlistRepository repo, AppointmentRepository appointmentRepo, ScheduleRepository scheduleRepo,
                      QueueRepository queueRepo, TenantContext tenantContext, AuditService auditService, ClinicClock clock,
-                     SlotValidator slotValidator, ActorDirectory actors,
-                     @org.springframework.beans.factory.annotation.Value("${app.waitlist.min-lead-minutes:30}") int minLeadMinutes) {
+                     SlotValidator slotValidator, ActorDirectory actors, EventPublisher events,
+                     @org.springframework.beans.factory.annotation.Value("${app.waitlist.min-lead-minutes:30}") int minLeadMinutes,
+                     // ACC-027: 1 = one offer at a time in queue order (default); 3 = "offer to the top 3, first accept wins"
+                     @org.springframework.beans.factory.annotation.Value("${app.waitlist.offer-fanout:1}") int offerFanout,
+                     com.nabd.hms.engagement.api.RecallBookings recalls) {
+        this.recalls = recalls;
         this.minLeadMinutes = minLeadMinutes;
+        this.offerFanout = Math.max(1, offerFanout);
         this.actors = actors;
+        this.events = events;
         this.slotValidator = slotValidator;
         this.clock = clock;
         this.repo = repo;
@@ -105,12 +116,28 @@ public class WaitlistService {
             return;
         }
         queueRepo.lockDoctorDay(tenantId, doctorId, clock.clinicDate(tenantId, freedSlotStart)); // same lock as booking
-        repo.findOldestWaiting(tenantId, doctorId).ifPresent(entry -> {
+        if (!repo.hasLiveOffer(tenantId, doctorId, freedSlotStart)) {
+            offerSlot(tenantId, doctorId, freedSlotStart);
+        }
+    }
+
+    /**
+     * ACC-027: offers the slot to the next eligible waiting entries (one, or the top {@code offerFanout} in broadcast mode), 15 minutes each,
+     * and publishes scheduling.waitlist.offer_made.v1 per offer (the Edge sends the WhatsApp buttons for chat entries). Caller holds the doctor-day lock.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    private void offerSlot(UUID tenantId, UUID doctorId, Instant slot) {
+        java.time.LocalTime local = slot.atZone(clock.zone(tenantId)).toLocalTime();
+        for (WaitlistEntryRow next : repo.findEligible(tenantId, doctorId, slot, clock.clinicDate(tenantId, slot), local, offerFanout)) {
             Instant expiresAt = clock.now().plus(OFFER_WINDOW_MINUTES, ChronoUnit.MINUTES);
-            repo.offer(tenantId, entry.id(), freedSlotStart, expiresAt);
-            log.info("waitlist entry {} (patient {}) offered freed slot {} for doctor {}, expires {}",
-                    entry.id(), entry.patientId(), freedSlotStart, doctorId, expiresAt);
-        });
+            UUID offerId = repo.offer(tenantId, next.id(), doctorId, slot, expiresAt);
+            if (offerId == null) {
+                continue;
+            }
+            events.publish(tenantId, DomainEventType.WAITLIST_OFFER_MADE, offerId, Map.of("offerId", offerId, "waitlistEntryId", next.id(),
+                    "doctorId", doctorId, "slotStart", slot, "expiresAt", expiresAt));
+            log.info("waitlist entry {} offered freed slot {} for doctor {}, expires {}", next.id(), slot, doctorId, expiresAt);
+        }
     }
 
     /** ACC-026: only a slot that starts at least the minimum lead time from now may be offered. */
@@ -126,20 +153,24 @@ public class WaitlistService {
         return doctors.size();
     }
 
-    /** Closes out any offer past its 15-minute window and re-offers the same slot to whoever is next in line. */
+    /** Closes out any offer past its 15-minute window and re-offers each lapsed slot to whoever is next in line (once per slot, even in broadcast mode). */
     private void expireAndCascade(UUID tenantId, UUID doctorId) {
+        if (doctorId == null) {
+            return;
+        }
+        java.util.Set<Instant> slots = new java.util.LinkedHashSet<>();
         for (WaitlistEntryRow stale : repo.findStaleOffers(tenantId, doctorId)) {
             repo.markExpired(tenantId, stale.id());
+            repo.closeOffers(tenantId, stale.id(), "expired");
             log.info("waitlist offer {} expired unaccepted (patient {}, slot {})", stale.id(), stale.patientId(), stale.offeredSlotStart());
-            if (!offerable(stale.offeredSlotStart())) {
-                continue;
+            if (offerable(stale.offeredSlotStart())) {
+                slots.add(stale.offeredSlotStart());
             }
-            repo.findOldestWaiting(tenantId, doctorId).ifPresent(next -> {
-                Instant expiresAt = clock.now().plus(OFFER_WINDOW_MINUTES, ChronoUnit.MINUTES);
-                repo.offer(tenantId, next.id(), stale.offeredSlotStart(), expiresAt);
-                log.info("waitlist entry {} (patient {}) re-offered slot {} for doctor {}, expires {}",
-                        next.id(), next.patientId(), stale.offeredSlotStart(), doctorId, expiresAt);
-            });
+        }
+        for (Instant slot : slots) {
+            if (!repo.hasLiveOffer(tenantId, doctorId, slot)) {
+                offerSlot(tenantId, doctorId, slot);
+            }
         }
     }
 
@@ -192,9 +223,16 @@ public class WaitlistService {
             throw new ApiException(HttpStatus.CONFLICT, "offer-expired", "Offer no longer available",
                     "This waitlist offer has expired or was already used.");
         }
+        settleAccepted(tenantId, entry, entry.offeredSlotStart(), appointmentId);
         log.info("waitlist entry {} accepted by {}: appointment {} booked for patient {} with doctor {}",
                 id, callerStaffId, appointmentId, entry.patientId(), entry.doctorId());
         return toResponse(repo.findById(tenantId, id).orElseThrow());
+    }
+
+    /** Every booking path publishes scheduling.appointment.booked.v1 (COM-054); same payload as AppointmentService. */
+    private void publishBooked(UUID tenantId, UUID appointmentId, UUID doctorId, Instant start) {
+        events.publish(tenantId, DomainEventType.APPOINTMENT_BOOKED, appointmentId,
+                Map.of("appointmentId", appointmentId, "doctorId", doctorId, "startTime", start, "status", "scheduled"));
     }
 
     /**
@@ -229,15 +267,14 @@ public class WaitlistService {
             throw new ApiException(HttpStatus.CONFLICT, "waitlist-entry-closed", "Waitlist entry closed",
                     "This waitlist entry was already booked or removed.");
         }
+        publishBooked(tenantId, appointmentId, doctorId, slotStart);
         if ("offered".equals(entry.status()) && entry.offeredSlotStart() != null) {
             // the slot this entry was holding is free again: offer it on, exactly as an expiry would
             Instant releasedSlot = entry.offeredSlotStart();
-            if (offerable(releasedSlot)) repo.findOldestWaiting(tenantId, doctorId).ifPresent(next -> {
-                Instant expiresAt = clock.now().plus(OFFER_WINDOW_MINUTES, ChronoUnit.MINUTES);
-                repo.offer(tenantId, next.id(), releasedSlot, expiresAt);
-                log.info("waitlist entry {} (patient {}) offered released slot {} for doctor {}, expires {}",
-                        next.id(), next.patientId(), releasedSlot, doctorId, expiresAt);
-            });
+            repo.closeOffers(tenantId, entry.id(), "expired");
+            if (offerable(releasedSlot) && !repo.hasLiveOffer(tenantId, doctorId, releasedSlot)) {
+                offerSlot(tenantId, doctorId, releasedSlot);
+            }
         }
         // ids and the slot only: no patient name or phone in the audit row
         Map<String, Object> after = new LinkedHashMap<>();
@@ -273,6 +310,138 @@ public class WaitlistService {
                 action, "waitlist_entry", entityId, before, after);
     }
 
+    // ---- ACC-027: the chat side (Patient Access Edge, internal API) --------------------------------------------------
+
+    public record ChatJoin(UUID waitlistEntryId, int position) {
+    }
+
+    public record ChatAccept(UUID appointmentId, String status) {
+    }
+
+    /** Self-join from chat: one doctor, or any doctor of a specialty, on a day, with an optional time window. A duplicate is 409 ALREADY_ON_WAITLIST. */
+    @Transactional
+    public ChatJoin joinFromChat(UUID tenantId, UUID patientId, UUID doctorId, String specialtyCode, LocalDate date,
+                                 LocalTime windowStart, LocalTime windowEnd) {
+        String specialty = specialtyCode == null || specialtyCode.isBlank() ? null : specialtyCode.trim();
+        if ((doctorId == null) == (specialty == null)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "Give either doctorId or specialtyCode.");
+        }
+        if (date.isBefore(clock.today(tenantId))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "in-past", "Date in the past", "The waitlist day has already passed.", Map.of("code", "IN_PAST"));
+        }
+        if (windowStart != null && windowEnd != null && !windowStart.isBefore(windowEnd)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "windowStart must be before windowEnd.");
+        }
+        if (!appointmentRepo.patientExists(tenantId, patientId)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "patient-not-found", "Patient not found", "patientRef does not reference a patient in this clinic.");
+        }
+        if (doctorId != null && !appointmentRepo.doctorExists(tenantId, doctorId)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "doctor-not-found", "Doctor not found", "doctorId does not reference a doctor in this clinic.");
+        }
+        try {
+            UUID id = repo.insertChat(tenantId, doctorId, specialty, patientId, date, windowStart, windowEnd);
+            log.info("waitlist entry {} joined from chat (scope {})", id, doctorId == null ? "day" : "doctor");
+            return new ChatJoin(id, repo.position(tenantId, id));
+        } catch (DataIntegrityViolationException e) {
+            throw new ApiException(HttpStatus.CONFLICT, "already-on-waitlist", "Already on the waitlist",
+                    "This patient is already on the waitlist for that doctor and day.", Map.of("code", "ALREADY_ON_WAITLIST"));
+        }
+    }
+
+    /**
+     * The patient taps "Take it". Exactly one accept wins per slot: the doctor-day lock serialises broadcast accepts, the open->accepted flip
+     * is a compare-and-set in the offers table (check in the WHERE clause, so a lapsed offer cannot win) and a unique index allows one accepted
+     * offer per doctor and slot. 410 OFFER_EXPIRED when the 15 minutes ran out, 409 OFFER_TAKEN when another patient won (the loser stays waiting).
+     * Replaying a won accept returns the same booking.
+     */
+    @Transactional
+    public ChatAccept acceptFromChat(UUID tenantId, UUID entryId, UUID expectedPatientId, Instant slotStart, String actorLabel) {
+        WaitlistEntryRow entry = repo.findById(tenantId, entryId).orElseThrow(ApiException::notFound);
+        if (expectedPatientId != null && !expectedPatientId.equals(entry.patientId())) {
+            throw ApiException.notFound(); // another person's entry looks like a missing one
+        }
+        if ("booked".equals(entry.status()) && entry.bookedAppointmentId() != null && slotStart.equals(entry.offeredSlotStart())) {
+            return new ChatAccept(entry.bookedAppointmentId(), "CONFIRMED"); // replay
+        }
+        var probe = repo.findOffer(tenantId, entryId, slotStart).orElseThrow(ApiException::notFound);
+        UUID doctorId = probe.doctorId();
+        queueRepo.lockDoctorDay(tenantId, doctorId, clock.clinicDate(tenantId, slotStart)); // same lock as booking and broadcast accepts
+        var offer = repo.lockOffer(tenantId, entryId, slotStart).orElseThrow(ApiException::notFound); // re-read: the winner may have committed while we waited
+        entry = repo.findById(tenantId, entryId).orElseThrow(ApiException::notFound);
+        if ("booked".equals(entry.status()) && entry.bookedAppointmentId() != null && slotStart.equals(entry.offeredSlotStart())) {
+            return new ChatAccept(entry.bookedAppointmentId(), "CONFIRMED");
+        }
+        if ("lost".equals(offer.status()) || "accepted".equals(offer.status())) {
+            throw offerTaken();
+        }
+        if (!"open".equals(offer.status()) || !offer.expiresAt().isAfter(clock.now())) {
+            throw new ApiException(HttpStatus.GONE, "offer-expired", "Offer expired", "This waitlist offer has expired.", Map.of("code", "OFFER_EXPIRED"));
+        }
+        if (!slotStart.isAfter(clock.now())) { // never book into the past
+            throw new ApiException(HttpStatus.BAD_REQUEST, "in-past", "Time in the past", "The offered slot has already started.", Map.of("code", "IN_PAST"));
+        }
+        if (!repo.acceptOffer(tenantId, offer.id())) {
+            throw offerTaken();
+        }
+        int slotMinutes = resolveSlotMinutes(tenantId, doctorId, slotStart);
+        UUID appointmentId;
+        try {
+            appointmentId = appointmentRepo.insert(tenantId, entry.patientId(), doctorId, slotStart, slotStart.plus(slotMinutes, ChronoUnit.MINUTES), false, "system");
+        } catch (DataIntegrityViolationException | org.springframework.dao.PessimisticLockingFailureException e) {
+            throw offerTaken(); // the slot went to someone else by another route; the transaction rolls the offer flip back
+        }
+        if (!repo.claimOffer(tenantId, entryId, appointmentId)) {
+            throw new ApiException(HttpStatus.GONE, "offer-expired", "Offer expired", "This waitlist offer has expired.", Map.of("code", "OFFER_EXPIRED"));
+        }
+        WaitlistEntryRow booked = new WaitlistEntryRow(entry.id(), doctorId, entry.patientId(), entry.patientName(), entry.joinedAt(), "booked", slotStart,
+                entry.offerExpiresAt(), appointmentId, entry.channel(), entry.scope(), entry.preferredDate(), entry.windowStart(), entry.windowEnd());
+        settleAccepted(tenantId, booked, slotStart, appointmentId);
+        // ids only: no patient name or phone in the audit row
+        auditService.record(tenantId, "system", null, "patient via edge", actorLabel, null, "waitlist.accepted_via_chat", "waitlist_entry", entryId,
+                Map.of("status", "offered"), Map.of("status", "booked", "appointmentId", appointmentId.toString(), "doctorId", doctorId.toString(), "slotStart", slotStart.toString()));
+        log.info("waitlist entry {} accepted from chat: appointment {} with doctor {}", entryId, appointmentId, doctorId);
+        return new ChatAccept(appointmentId, "CONFIRMED");
+    }
+
+    /** "No thanks": the offer closes, the patient keeps waiting and the slot goes to the next in line at once. */
+    @Transactional
+    public void declineFromChat(UUID tenantId, UUID entryId, UUID expectedPatientId, Instant slotStart) {
+        WaitlistEntryRow entry = repo.findById(tenantId, entryId).orElseThrow(ApiException::notFound);
+        if (expectedPatientId != null && !expectedPatientId.equals(entry.patientId())) {
+            throw ApiException.notFound();
+        }
+        var probe = repo.findOffer(tenantId, entryId, slotStart).orElseThrow(ApiException::notFound);
+        queueRepo.lockDoctorDay(tenantId, probe.doctorId(), clock.clinicDate(tenantId, slotStart)); // advisory lock first, then the row
+        var offer = repo.lockOffer(tenantId, entryId, slotStart).orElseThrow(ApiException::notFound);
+        if (!"open".equals(offer.status())) {
+            return; // already decided: nothing to undo
+        }
+        repo.declineOffer(tenantId, entryId, offer.id());
+        if (offerable(slotStart) && !repo.hasLiveOffer(tenantId, offer.doctorId(), slotStart)) {
+            offerSlot(tenantId, offer.doctorId(), slotStart);
+        }
+    }
+
+    private static ApiException offerTaken() {
+        return new ApiException(HttpStatus.CONFLICT, "offer-taken", "Offer taken", "Another patient took this slot; you are still on the waitlist.",
+                Map.of("code", "OFFER_TAKEN"));
+    }
+
+    /** After an entry booked its offered slot: broadcast losers go back to waiting, and the booking and acceptance events go out. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    private void settleAccepted(UUID tenantId, WaitlistEntryRow entry, Instant slot, UUID appointmentId) {
+        UUID doctorId = entry.doctorId();
+        repo.lockOffer(tenantId, entry.id(), slot).ifPresent(o -> {
+            if ("open".equals(o.status())) {
+                repo.acceptOffer(tenantId, o.id());
+            }
+            events.publish(tenantId, DomainEventType.WAITLIST_OFFER_ACCEPTED, o.id(), Map.of("offerId", o.id(), "appointmentId", appointmentId));
+        });
+        repo.loseOtherOffers(tenantId, doctorId, slot, entry.id());
+        recalls.appointmentBooked(tenantId, null, entry.patientId(), doctorId, appointmentId, slot);
+        publishBooked(tenantId, appointmentId, doctorId, slot);
+    }
+
     @Transactional
     public void cancelMembership(UUID tenantId, UUID id) {
         tenantContext.set(tenantId);
@@ -288,6 +457,7 @@ public class WaitlistService {
 
     private WaitlistEntryResponse toResponse(WaitlistEntryRow row) {
         return new WaitlistEntryResponse(row.id(), row.doctorId(), row.patientId(), row.patientName(), row.joinedAt(),
-                row.status(), row.offeredSlotStart(), row.offerExpiresAt(), row.bookedAppointmentId());
+                row.status(), row.offeredSlotStart(), row.offerExpiresAt(), row.bookedAppointmentId(),
+                row.channel(), row.scope(), row.preferredDate(), row.windowStart(), row.windowEnd());
     }
 }

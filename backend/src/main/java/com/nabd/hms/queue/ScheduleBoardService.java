@@ -28,7 +28,11 @@ public class ScheduleBoardService {
     private final TenantContext tenantContext;
     private final ClinicClock clock;
 
-    ScheduleBoardService(ScheduleBoardRepository repo, TenantContext tenantContext, ClinicClock clock) {
+    private final com.nabd.hms.messaging.api.ReminderStatus reminders;
+
+    ScheduleBoardService(ScheduleBoardRepository repo, TenantContext tenantContext, ClinicClock clock,
+                         com.nabd.hms.messaging.api.ReminderStatus reminders) {
+        this.reminders = reminders;
         this.repo = repo;
         this.tenantContext = tenantContext;
         this.clock = clock;
@@ -104,13 +108,14 @@ public class ScheduleBoardService {
                 blocks.getOrDefault(d.id(), List.of()), partial.getOrDefault(d.id(), List.of()))).toList();
 
         List<ScheduleGrid.BookingInput> bookings = new ArrayList<>();
+        Map<UUID, String> reminderOf = reminders.latestByAppointment(appts.stream().map(ScheduleBoardRepository.AppointmentRow::id).toList());
         for (ScheduleBoardRepository.AppointmentRow a : appts) {
             int start = clock.secondOfClinicDay(tenantId, day, a.start()) / 60; // ACC-005: 00:30 after the evening session is minute 1470
             int end = clock.secondOfClinicDay(tenantId, day, a.end()) / 60;
             bookings.add(new ScheduleGrid.BookingInput(a.doctorId(), start, Math.max(end, start + 1), new ScheduleDayResponse.Booking(
                     a.id(), a.queueEntryId(), a.patientId(), a.patientName(), a.followUp() ? "follow_up" : "appointment",
                     ScheduleGrid.hhmm(start), a.token(), a.queueStatus() != null ? a.queueStatus() : a.status(), a.actedByRelation(),
-                    a.confirmationState())));
+                    a.confirmationState(), reminderOf.get(a.id()), a.bookingKind(), a.sessionToken())));
         }
         for (ScheduleBoardRepository.WalkInRow w : walkIns) {
             if (w.doctorId() == null) {

@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -40,13 +41,17 @@ class InboxActionsController {
 
     record ClinicalRequest(Boolean clinical) {}
 
+    record ClinicalRulesRequest(List<String> keywords, List<String> urgentKeywords) {}
+
     record CannedRequest(String title, String body, String language) {}
 
     private final ReplyService replies;
+    private final InboxService inbox;
     private final byte[] token;
 
-    InboxActionsController(ReplyService replies, @Value("${comms.internal-token:}") String token) {
+    InboxActionsController(ReplyService replies, InboxService inbox, @Value("${comms.internal-token:}") String token) {
         this.replies = replies;
+        this.inbox = inbox;
         this.token = token.getBytes(StandardCharsets.UTF_8);
     }
 
@@ -69,6 +74,20 @@ class InboxActionsController {
             throw new InboxException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_NOT_SENDABLE");
         }
         return replies.sendTemplate(tenant, id, staff, b.templateId(), b.params(), key);
+    }
+
+    /** CLN-016: the clinic's clinical routing word lists, pushed by Core. At most 100 words each (Core validated their shape). */
+    @PutMapping("/clinical-rules")
+    java.util.Map<String, Object> clinicalRules(@RequestHeader(value = "X-Internal-Token", required = false) String t, @RequestHeader("X-Tenant-Id") UUID tenant,
+                                                @RequestBody ClinicalRulesRequest b) {
+        auth(t);
+        List<String> kw = b.keywords() == null ? List.of() : b.keywords();
+        List<String> urgent = b.urgentKeywords() == null ? List.of() : b.urgentKeywords();
+        if (kw.size() > 100 || urgent.size() > 100 || kw.stream().anyMatch(w -> w == null || w.length() > 40) || urgent.stream().anyMatch(w -> w == null || w.length() > 40)) {
+            throw new InboxException(HttpStatus.BAD_REQUEST, "RULES_INVALID");
+        }
+        inbox.saveClinicalRules(tenant, kw, urgent);
+        return java.util.Map.of("saved", true);
     }
 
     @PostMapping("/threads/{id}/assign")

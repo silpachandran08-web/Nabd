@@ -218,4 +218,14 @@ class Acc009BookingRoutingApiTest extends BookingRequestTestBase {
         ResponseEntity<Map> inbox = exchange("/v1/booking-requests", HttpMethod.GET, authed(b.staffToken()), Map.class);
         assertThat((List<?>) inbox.getBody().get("items")).isEmpty();
     }
+
+    /** ADM-032: every patient channel (Edge, aggregator) is refused for a doctor hidden by a lapsed licence. */
+    @Test
+    void aDoctorHiddenForALapsedLicenceCannotBeRouted() {
+        Clinic c = clinic();
+        su().update("UPDATE staff SET bookable_online = false WHERE id = ?", c.doctorId());
+        ResponseEntity<Map> r = route(c, c.refA(), c.slot(), Map.of("channel", "aggregator"));
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(su().queryForObject("SELECT count(*) FROM appointments WHERE tenant_id = ?", Integer.class, c.tenant().id())).isZero();
+    }
 }

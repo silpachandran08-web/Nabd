@@ -26,7 +26,12 @@ public interface StockCommands {
     StockResult reserve(UUID itemId, int qty);
 
     /** Dispense: takes {@code qty} off the shelf for an invoice. */
-    StockResult issue(UUID itemId, int qty, UUID invoiceId, String reason);
+    default StockResult issue(UUID itemId, int qty, UUID invoiceId, String reason) {
+        return issue(itemId, qty, invoiceId, reason, null);
+    }
+
+    /** Dispense with a course length (PHL-006): batches that expire mid-course are skipped while the rest of the stock covers {@code qty}. */
+    StockResult issue(UUID itemId, int qty, UUID invoiceId, String reason, Integer courseDays);
 
     /** Goods received: adds {@code qty}. */
     StockResult receive(UUID itemId, int qty, UUID actorId, String reason);

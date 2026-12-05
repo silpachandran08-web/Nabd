@@ -31,6 +31,8 @@ public class StepUpTokenService {
 
     private static final Logger log = LoggerFactory.getLogger(StepUpTokenService.class);
 
+    static final String BREAK_GLASS = "break_glass";
+
     private final CredentialRepository credentials;
     private final StaffDirectoryRepository staffDir;
     private final TenantContext tenantContext;
@@ -59,6 +61,12 @@ public class StepUpTokenService {
     @Transactional(noRollbackFor = ApiException.class)
     public StepUpTokenResponse issueStepUpToken(Jwt callerJwt, String code, String target) {
         UUID staffId = UUID.fromString(callerJwt.getSubject());
+        // PLT-012: target "break_glass" asks for the emergency-access confirmation, only for someone who may activate it
+        boolean breakGlass = BREAK_GLASS.equals(target);
+        java.util.List<String> perms = callerJwt.getClaimAsStringList("permissions");
+        if (breakGlass && (perms == null || !perms.contains("clinical:breakGlass"))) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Forbidden", "Not allowed.");
+        }
         tenantContext.set(UUID.fromString(callerJwt.getClaimAsString("tenantId")));
         Staff staff = staffDir.findStaffById(staffId).orElseThrow(AuthErrors::mfaFailed);
 
@@ -81,11 +89,12 @@ public class StepUpTokenService {
                 .expiresAt(exp)
                 .id(UUID.randomUUID().toString()) // IDC-013: consumed once by the gates that bind to an object (StepUpVerifier.requireFor)
                 .subject(staffId.toString())
-                .claim("purpose", "step_up")
+                // PLT-012: a break_glass token is accepted only by BreakGlassService (the other gates require "step_up"); single use via its jti
+                .claim("purpose", breakGlass ? BREAK_GLASS : "step_up")
                 // PLT-007: bound to the minting session and tenant; StepUpVerifier compares them with the caller's token
                 .claim("sid", callerJwt.getClaimAsString("sid"))
                 .claim("tenantId", callerJwt.getClaimAsString("tenantId"));
-        if (target != null && !target.isBlank()) claimsB.claim("target", target);
+        if (!breakGlass && target != null && !target.isBlank()) claimsB.claim("target", target);
         TokenType.STEP_UP.stamp(claimsB, Audience.STEP_UP);
         String token = jwtEncoder.encode(JwtEncoderParameters.from(claimsB.build())).getTokenValue();
         log.info("staff {} obtained a step-up token", staffId);

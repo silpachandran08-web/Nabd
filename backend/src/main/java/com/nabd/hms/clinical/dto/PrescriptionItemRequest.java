@@ -28,14 +28,16 @@ public record PrescriptionItemRequest(@NotBlank @Size(max = 200) String drugName
                                        // CLN-024 (optional): days the line stays valid from signing (null = the class default; a
                                        // controlled class ignores it) and refills after the first dispense (null = 0)
                                        @Min(1) @Max(365) Integer validityDays,
-                                       @Min(0) @Max(5) Integer refills) {
+                                       @Min(0) @Max(5) Integer refills,
+                                       // PHL-016 (optional, null = false): the prescriber forbids the pharmacist substituting this line
+                                       Boolean noSubstitution) {
 
     /** Keeps the pre-CLN-024 shape (no validity or refills: the class default) compiling. */
     public PrescriptionItemRequest(String drugName, String dosage, String frequency, String duration, String instructions,
                                     List<RxWarningDecision> overrides, String brandName, String sigPattern, String route,
                                     BigDecimal quantity, String quantityUnit, String drugId) {
         this(drugName, dosage, frequency, duration, instructions, overrides, brandName, sigPattern, route, quantity, quantityUnit, drugId,
-                null, null);
+                null, null, null);
     }
 
     /** Keeps pre-DOC-033 call sites (favourite sets) compiling: no structured fields. */

@@ -80,7 +80,9 @@ class Plt047DsrApiTest extends ApiTestBase {
 
     private ResponseEntity<Map> chat(Clinic c, UUID tenantInPath, String personRef, String phone, String type) {
         return exchange("/internal/v1/tenants/" + tenantInPath + "/privacy/requests", HttpMethod.POST,
-                authedJsonBodyWithHeader(c.edge(), "Idempotency-Key", UUID.randomUUID().toString(), Map.of("personRef", personRef, "phoneHash", hash(phone), "type", type)), Map.class);
+                authedJsonBodyWithHeader(c.edge(), "Idempotency-Key", UUID.randomUUID().toString(), "correction".equals(type)
+                        ? Map.of("personRef", personRef, "phoneHash", hash(phone), "type", type, "details", "Please correct the spelling of my name.") // COM-051: a correction says what to fix
+                        : Map.of("personRef", personRef, "phoneHash", hash(phone), "type", type)), Map.class);
     }
 
     private List<Map<String, Object>> queue(String token, String query) {

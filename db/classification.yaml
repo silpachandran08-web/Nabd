@@ -44,6 +44,8 @@ schemas:
       refuse_reason: phi
       recorded_at: operational
     appointments:
+      slot_type_code: operational
+      booking_group_id: operational
       acted_by_patient_id: pii
       acted_by_relation: pii
       id: operational
@@ -230,11 +232,26 @@ schemas:
       last_hash: operational
       sealed_at: operational
       signature: operational
+    audit_chain_checkpoints:
+      tenant_id: operational
+      last_id: operational
+      last_hash: operational
+      verified_at: operational
+      signature: operational
     audit_chain_heads:
       tenant_id: operational
       last_id: operational
       last_hash: operational
       updated_at: operational
+    audit_exports:  # PLT-040: owner CSV of audit events (ids, action codes, actor names; no patient names)
+      id: operational
+      tenant_id: operational
+      requested_by: operational
+      filters: pii
+      row_count: operational
+      csv: pii
+      created_at: operational
+      expires_at: operational
     audit_log:
       id: operational
       tenant_id: operational
@@ -466,6 +483,7 @@ schemas:
       note: phi
       attached_by: operational
       created_at: operational
+      received_at: operational
     break_glass_alerts:
       id: operational
       tenant_id: operational
@@ -483,6 +501,7 @@ schemas:
       expires_at: operational
       deactivated_at: operational
       deactivated_reason: phi  # uncertain: free-text justification may name a condition
+      escalated_at: operational  # IDC-030
       reason_code: operational
       scope: operational
       patient_id: pii
@@ -496,6 +515,7 @@ schemas:
       review_outcome: operational
       review_note: phi  # free-text review / incident note may name a condition
       review_reminded_at: operational
+      step_up_jti: operational
     charge_catalogue:
       drug_id: operational
       id: operational
@@ -521,6 +541,7 @@ schemas:
       tax_category: financial
       sac_hsn: financial
       tax_inclusive: financial
+      change_seq: operational
     claim_pack_formats:
       id: operational
       tenant_id: operational
@@ -553,6 +574,7 @@ schemas:
       review_due_date: phi
       recorded_by: operational
       recorded_at: operational
+      icd10_code: phi
     clinic_holidays:
       id: operational
       tenant_id: operational
@@ -609,6 +631,56 @@ schemas:
       updated_at: operational
       draft: pii            # ADM-007: a step's in-progress form (doctor names and phones)
       version: operational
+    clinical_inbox_items:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      conversation_ref: operational
+      routed_by_rule: operational
+      priority: operational
+      status: operational
+      sla_due_at: operational
+      sla_breached_at: operational
+      assigned_to: operational
+      answered_by: operational
+      answered_at: operational
+      answered_template_id: operational
+      forwarded_to: operational
+      forwarded_at: operational
+      forwarded_task_id: operational
+      created_at: operational
+      source_ref: operational
+      encounter_id: operational
+    clinical_inbox_rules:
+      tenant_id: operational
+      keywords: operational
+      urgent_keywords: operational
+      post_procedure_days: operational
+      sla_minutes: operational
+      urgent_sla_minutes: operational
+      updated_by: operational
+      updated_at: operational
+    nursing_tasks:
+      sensitivity: phi
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      created_by: operational
+      assignee_staff_id: operational
+      assignee_role: operational
+      title: phi
+      details: phi
+      due_at: operational
+      status: operational
+      acknowledged_by: operational
+      acknowledged_at: operational
+      completed_at: operational
+      completion_note: phi
+      escalated_at: operational
+      declined_by: operational
+      decline_reason: phi
+      created_at: operational
     clinical_documents:
       sensitivity: phi
       id: operational
@@ -625,6 +697,23 @@ schemas:
       issued_at: operational
       created_at: operational
       updated_at: operational
+    referrals:  # CLN-013: reason is the doctor's typed referral reason
+      sensitivity: phi
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      from_queue_entry_id: operational
+      document_id: operational
+      to_department_id: operational
+      to_doctor_id: operational
+      when_kind: operational
+      urgency: operational
+      reason: phi
+      new_queue_entry_id: operational
+      booking_request_id: operational
+      status: operational
+      created_by: operational
+      created_at: operational
     clinical_notes:
       sensitivity: phi
       id: operational
@@ -726,6 +815,7 @@ schemas:
       step_up_id: operational
       started_at: operational
       completed_at: operational
+      branch_ids: operational
     data_export_links:
       id: operational
       tenant_id: operational
@@ -864,6 +954,32 @@ schemas:
       upload_id: operational
       kind: phi
       teeth: phi
+      created_by: operational
+      created_at: operational
+    dental_plan_stages:  # CLN-051: one stage of a dental treatment plan (dates, teeth, lab work)
+      id: operational
+      tenant_id: operational
+      plan_id: operational
+      seq: operational
+      name: phi
+      teeth: phi
+      planned_on: phi
+      actual_on: phi
+      status: phi
+      lab_partner: operational
+      lab_status: phi
+      due_back_on: phi
+      wire_change: phi
+      package_instance_item_id: operational
+      redeemed: operational
+    dental_plans:  # CLN-051: a staged dental treatment plan
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      kind: phi
+      status: phi
+      estimate_id: operational
+      package_instance_id: operational
       created_by: operational
       created_at: operational
     dental_preset_overrides:  # CLN-050: a dentist's own chair-side phrases (no patient data)
@@ -1046,6 +1162,49 @@ schemas:
       gateway_ref: operational
       created_by: operational
       created_at: operational
+    estimates:
+      id: operational
+      tenant_id: operational
+      number: operational
+      version: operational
+      patient_id: pii
+      visit_id: operational
+      status: operational
+      currency: operational
+      subtotal_minor: financial
+      tax_minor: financial
+      total_minor: financial
+      valid_until: operational
+      file_id: operational
+      secure_link_id: operational
+      sent_at: operational
+      approved_at: operational
+      created_by: operational
+      created_at: operational
+      updated_at: operational
+    estimate_items:
+      id: operational
+      tenant_id: operational
+      estimate_id: operational
+      position: operational
+      charge_code: operational
+      description: phi
+      quantity: operational
+      net_minor: financial
+      tax: financial
+      tax_minor: financial
+      total_minor: financial
+      approved: operational
+      booking_request_id: operational
+      invoice_line_id: operational
+    treatment_requests:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      estimate_item_id: operational
+      charge_code: operational
+      status: operational
+      created_at: operational
     patient_advances:
       id: operational
       tenant_id: operational
@@ -1090,6 +1249,13 @@ schemas:
       received_at: operational
       processed_at: operational
       error: operational
+    dues_settings:  # FIN-014: dues automation switches per clinic
+      tenant_id: operational
+      auto_remind_days: operational
+      leakage_digest_enabled: operational
+      last_leakage_digest_day: operational
+      updated_by: operational
+      updated_at: operational
     dues_reminders:
       id: operational
       tenant_id: operational
@@ -1179,6 +1345,8 @@ schemas:
       sac_hsn: financial
       batch_id: operational
       paper_rx_line_id: operational
+      patient_share_minor: financial
+      payer_share_minor: financial
     invoice_line_taxes:
       id: operational
       tenant_id: operational
@@ -1234,6 +1402,51 @@ schemas:
       connected_by: operational
       connected_at: operational
       disabled_at: operational
+    payout_rules:
+      id: operational
+      tenant_id: operational
+      doctor_id: operational
+      scope: operational
+      scope_ref: financial
+      basis: financial
+      percent: financial
+      fixed_minor: financial
+      effective_from: operational
+      effective_to: operational
+      retired_at: operational
+      created_by: operational
+      created_at: operational
+    payout_statements:
+      id: operational
+      tenant_id: operational
+      doctor_id: operational
+      period: operational
+      status: operational
+      gross_minor: financial
+      share_minor: financial
+      adjustments_minor: financial
+      currency: operational
+      approved_by: operational
+      approved_at: operational
+      approval_assertion_id: operational
+      created_at: operational
+    payout_statement_lines:
+      id: operational
+      tenant_id: operational
+      statement_id: operational
+      invoice_line_id: operational
+      credit_note_line_id: operational
+      basis_minor: financial
+      share_minor: financial
+      rule_id: operational
+    payout_statement_adjustments:
+      id: operational
+      tenant_id: operational
+      statement_id: operational
+      amount_minor: financial
+      reason: financial
+      created_by: operational
+      created_at: operational
     credit_notes:
       id: operational
       tenant_id: operational
@@ -1303,6 +1516,68 @@ schemas:
       payer_kind: operational
       payer_ref: pii
       refund_of_payment_id: operational
+    invoice_payer_payments:
+      id: operational
+      tenant_id: operational
+      invoice_id: operational
+      payer_id: operational
+      method: financial
+      amount: financial
+      reference: financial
+      recorded_by: operational
+      recorded_at: operational
+    insurance_payers:
+      id: operational
+      tenant_id: operational
+      name: operational
+      kind: operational
+      jurisdiction: operational
+      identifiers: operational
+      active: operational
+      created_at: operational
+    insurance_plans:
+      id: operational
+      tenant_id: operational
+      payer_id: operational
+      name: operational
+      copay_percent: financial
+      active: operational
+      created_at: operational
+    patient_policies:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      payer_id: operational
+      plan_id: operational
+      member_id_enc: pii
+      policy_number_enc: pii
+      valid_from: pii
+      valid_to: pii
+      relationship: pii
+      card_document_ids: pii
+      status: operational
+      created_by: operational
+      created_at: operational
+    visit_coverages:
+      id: operational
+      tenant_id: operational
+      visit_id: operational
+      mode: financial
+      policy_id: operational
+      eligibility_ref: pii
+      copay_rule: financial
+      updated_by: operational
+      created_at: operational
+      updated_at: operational
+    brand_logins:
+      id: operational
+      brand_id: operational
+      phone_hmac: pii
+      email_lower: pii
+      created_at: operational
+    brand_login_token_uses:
+      jti: operational
+      used_at: operational
     invoice_series:
       id: operational
       tenant_id: operational
@@ -1349,6 +1624,12 @@ schemas:
       buyer_gstin: financial
       change_seq: operational
       updated_at: operational
+      payer_share: financial
+      payer_share_minor: financial
+      patient_share_minor: financial
+      payer_paid: financial
+      payer_shortfall_status: financial
+      payer_id: operational
     lab_accession_sequences:
       id: operational
       tenant_id: operational
@@ -1453,6 +1734,72 @@ schemas:
       validated_by: operational
       validated_at: operational
       released_at: operational
+    lab_critical_alerts:  # PHL-050: one row per critical result; escalation state
+      id: operational
+      tenant_id: operational
+      result_id: operational
+      order_id: operational
+      patient_id: pii
+      ordering_doctor_id: operational
+      raised_by: operational
+      step: operational
+      next_step_at: operational
+      status: phi  # says a result was critical
+      failed_attempts: operational
+      acknowledged_by: operational
+      acknowledged_at: operational
+      action_note: phi  # the doctor's free text
+      created_at: operational
+    lab_critical_alert_steps:  # PHL-050: what each escalation step did
+      alert_id: operational
+      tenant_id: operational
+      step: operational
+      target_kind: operational
+      channel: operational
+      outcome: operational
+      detail: operational
+      at: operational
+    lab_critical_call_logs:  # PHL-050: the lab's phone calls with the read-back
+      id: operational
+      tenant_id: operational
+      alert_id: operational
+      called_name: pii  # the person phoned
+      outcome: operational
+      read_back: operational
+      note: phi  # free text
+      logged_at: operational
+      logged_by: operational
+    lab_escalation_chains:  # PHL-050: a clinic's own chain
+      id: operational
+      tenant_id: operational
+      step: operational
+      delay_minutes: operational
+      target_kind: operational
+      channel: operational
+    lab_reports:  # PHL-049: one row per report version; the PDF itself is a file_objects row
+      id: operational
+      tenant_id: operational
+      order_id: operational
+      patient_id: pii
+      version: operational
+      status: operational
+      sensitive: operational
+      critical: phi  # says a result was critical
+      file_id: operational
+      pdf_sha256: operational
+      verify_code: operational
+      due_at: operational
+      release_mode: operational
+      released_at: operational
+      released_by: operational
+      link_id: operational
+      patient_notice: operational
+      notice_error: operational
+      created_by: operational
+      created_at: operational
+      acknowledged_by: operational
+      acknowledged_at: operational
+      superseded_at: operational
     lab_result_versions:  # PHL-048: every version of a result, append-only
       id: operational
       tenant_id: operational
@@ -1473,6 +1820,70 @@ schemas:
       printer_tested_at: operational
       updated_at: operational
       single_person_validation: operational
+      auto_release_hours: operational  # PHL-049
+    lab_recollection_tasks:  # PHL-046: a rejected sample's recollection task
+      id: operational
+      tenant_id: operational
+      sample_id: operational
+      order_id: operational
+      reason: operational
+      note: phi  # free text
+      status: operational
+      created_by: operational
+      created_at: operational
+      resolved_at: operational
+    lab_sample_events:  # PHL-046: append-only chain of custody
+      id: operational
+      tenant_id: operational
+      sample_id: operational
+      from_status: operational
+      to_status: operational
+      actor_id: operational
+      at: operational
+      note: phi  # free text
+    lab_partner_labs:  # PHL-055: the clinic's partner (reference) labs
+      id: operational
+      tenant_id: operational
+      name: operational
+      accreditation: operational
+      contact: operational
+      linked_tenant_ref: operational
+      tat_minutes: operational
+      cost_list: financial
+      active: operational
+      created_at: operational
+    lab_send_outs:  # PHL-055: a manifest of tests sent to a partner lab
+      id: operational
+      tenant_id: operational
+      partner_lab_id: operational
+      status: operational
+      dispatched_at: operational
+      dispatched_by: operational
+      due_at: operational
+      completed_at: operational
+    lab_send_out_lines:  # PHL-055
+      id: operational
+      tenant_id: operational
+      send_out_id: operational
+      sample_id: operational
+      order_item_id: operational
+      partner_ref: operational
+      cost: financial
+      status: operational
+      result_document_id: operational
+      resulted_at: operational
+    lab_transfer_manifest_lines:  # PHL-046
+      tenant_id: operational
+      manifest_id: operational
+      sample_id: operational
+    lab_transfer_manifests:  # PHL-046: a collection centre's batch
+      id: operational
+      tenant_id: operational
+      from_location: operational
+      to_location: operational
+      sent_at: operational
+      sent_by: operational
+      received_at: operational
     lab_sample_items:
       id: operational
       tenant_id: operational
@@ -1694,6 +2105,33 @@ schemas:
       allocated_minor: financial
       tax_minor: financial
       tax_category: financial
+    package_instalments:
+      id: operational
+      tenant_id: operational
+      plan_id: operational
+      seq: operational
+      due_on: financial
+      amount_minor: financial
+      status: operational
+      attempts: operational
+      payment_id: operational
+      last_attempt_at: operational
+      paid_at: operational
+    package_payment_plans:
+      id: operational
+      tenant_id: operational
+      instance_id: operational
+      kind: operational
+      total_minor: financial
+      currency: operational
+      interval_days: operational
+      agreed_at: operational
+      agreed_channel: operational
+      agreed_by: operational
+      evidence_ref: operational
+      tax_point: operational
+      status: operational
+      created_at: operational
     package_instances:
       id: operational
       tenant_id: operational
@@ -1946,6 +2384,7 @@ schemas:
       prescriber_reg_no: pii
       dispensed_by: operational
       verified_by: operational
+      verified_at: operational
       status: operational
       dispensed_at: operational
     controlled_register_entries:
@@ -1989,8 +2428,28 @@ schemas:
       schedule_class_snapshot: operational
       substituted_from_item_id: operational
       substitution_reason: operational
+      substitution_consent: operational
       fefo_override_reason: operational
       invoice_line_id: operational
+    refill_schedules:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      dispense_line_id: operational
+      due_on: operational
+      self_serve: operational
+      status: operational
+      sent_at: operational
+      created_at: operational
+    refill_requests:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      source_schedule_id: operational
+      status: operational
+      approved_by: operational
+      packed_at: operational
+      created_at: operational
     goods_receipts:
       id: operational
       tenant_id: operational
@@ -2005,6 +2464,10 @@ schemas:
       line_count: operational
       posted_by: operational
       posted_at: operational
+      bill_total: financial
+      bill_variance_pct: financial
+      match_status: operational
+      due_date: financial
     goods_receipt_lines:
       id: operational
       tenant_id: operational
@@ -2021,6 +2484,11 @@ schemas:
       tax_rate: financial
       effective_rate: financial
       line_total: financial
+      po_line_id: operational
+      damaged_qty: operational
+      damaged_batch_id: operational
+      rate_variance: financial
+      rate_variance_pct: financial
     stock_discrepancies:
       id: operational
       tenant_id: operational
@@ -2051,6 +2519,32 @@ schemas:
       preferred_supplier_id: operational
       supplier_pack_size: operational
       lead_time_days: operational
+      change_seq: operational
+    supplier_payments:
+      id: operational
+      tenant_id: operational
+      supplier_id: operational
+      amount: financial
+      method: financial
+      reference: financial
+      paid_at: financial
+      recorded_by: operational
+    supplier_payment_allocations:
+      id: operational
+      tenant_id: operational
+      payment_id: operational
+      receipt_id: operational
+      amount: financial
+    pharmacy_daily_rollups:
+      tenant_id: operational
+      day: operational
+      item_id: operational
+      qty_sold: operational
+      net_sales: financial
+      cogs: financial
+      returns: operational
+      write_offs: financial
+      updated_at: operational
     pharmacy_item_daily_sales:
       tenant_id: operational
       day: operational
@@ -2121,6 +2615,20 @@ schemas:
       line_count: operational
       created_by: operational
       created_at: operational
+      po_number: operational
+      fin_year: operational
+      total_amount: operational
+      note: operational
+      approved_by: operational
+      approved_at: operational
+      sent_by: operational
+      sent_at: operational
+      sent_channel: operational
+      view_token_hash: operational
+      view_expires_at: operational
+      cancelled_by: operational
+      cancelled_at: operational
+      updated_at: operational
     purchase_order_lines:
       id: operational
       tenant_id: operational
@@ -2129,6 +2637,12 @@ schemas:
       item_id: operational
       qty: operational
       suggested_qty: operational
+      rate: operational
+      received_qty: operational
+    purchase_order_counters:
+      tenant_id: operational
+      fin_year: operational
+      last_seq: operational
     pharmacy_schedule_rules:
       market: operational
       schedule_class: operational
@@ -2152,6 +2666,8 @@ schemas:
       pharmacist_in_charge_staff_id: operational
       alert_recipient_staff_id: operational
       printer_tested_at: operational
+      po_approval_threshold: operational
+      payables_tolerance_pct: operational
       expiry_alert_days: operational
       dead_stock_days: operational
       digest_local_time: operational
@@ -2196,6 +2712,8 @@ schemas:
       fills_done: operational
       last_fill_at: operational
       balance_notified_at: operational
+      counselled_by: operational
+      counselled_at: operational
     rx_verifications:
       id: operational
       tenant_id: operational
@@ -2204,6 +2722,28 @@ schemas:
       reason: operational
       scanned_by: operational
       scanned_at: operational
+    rx_network_manifests:
+      rx_id: operational
+      issuer_tenant_id: operational
+      issuer_region: operational
+      issuer_clinic_name: operational
+      prescriber_name: pii
+      prescriber_reg_no: pii
+      signed_at: operational
+      valid_until: operational
+      revoked_at: operational
+      lines: phi
+      published_at: operational
+    rx_dispense_claims:
+      id: operational
+      rx_id: operational
+      issuer_tenant_id: operational
+      claimant_tenant_id: operational
+      claimant_display_name: operational
+      line_ref: operational
+      qty: operational
+      idempotency_key: operational
+      claimed_at: operational
     phi_read_batches:
       tenant_id: operational
       batch_id: operational
@@ -2263,6 +2803,8 @@ schemas:
       generic_name_snapshot: phi
       validity_days: phi
       refills_allowed: phi
+      no_substitution: phi
+      dispense_here: operational
     prescription_signer_backfill:
       prescription_id: operational
       tenant_id: operational
@@ -2299,6 +2841,9 @@ schemas:
       signed_by_registration_no: pii
       change_seq: operational
       updated_at: operational
+      routing_choice: operational
+      routing_recorded_by: operational
+      routing_recorded_at: operational
     notice_templates:
       key: operational
       market: operational
@@ -2418,6 +2963,14 @@ schemas:
       erasure_step_up_id: operational
       erasure_blocked_reason: operational  # a code (LEGAL_HOLD), never the hold's text
       erasure_hold_notified_at: operational
+      erasure_origin: operational  # PLT-049: owner or retention
+      correction_scope: operational  # IDC-022: demographic or clinical
+      routed_to: operational
+      routed_at: operational
+      closure_outcome: operational
+      decision_step_up_id: operational
+      decided_by: operational
+      escalated_at: operational
     erasure_steps:
       id: operational
       tenant_id: operational
@@ -2442,6 +2995,39 @@ schemas:
       placed_at: operational
       released_by: operational
       released_at: operational
+      release_reason: phi  # PLT-049: free text
+      step_up_id: operational
+    retention_policies:
+      id: operational
+      market: operational
+      data_class: operational
+      retention_period: operational
+      trigger_event: operational
+      action: operational
+      legal_basis: operational
+      floor_period: operational
+      version: operational
+      needs_legal_check: operational
+      confirmed_at: operational
+    retention_clocks:
+      tenant_id: operational
+      patient_id: pii
+      data_class: operational
+      last_activity_at: operational
+      due_at: operational
+      status: operational
+      request_id: operational
+      notice_sent_at: operational
+      last_error: operational  # a code, never a message
+    retention_runs:
+      id: operational
+      tenant_id: operational
+      run_at: operational
+      deleted: operational
+      anonymised: operational
+      skipped_hold: operational
+      errors: operational
+      notices: operational
     dsr_request_events:
       id: operational
       tenant_id: operational
@@ -2527,6 +3113,52 @@ schemas:
       effective_from: operational
       created_by: operational
       created_at: operational
+    engagement_checkins:
+      id: operational
+      tenant_id: operational
+      encounter_id: operational
+      patient_id: pii
+      doctor_id: operational
+      request_id: operational
+      send_at: operational
+      response: phi
+      responded_at: operational
+      routed_to: operational
+      created_at: operational
+    engagement_checkin_settings:
+      tenant_id: operational
+      enabled: operational
+      disabled_visit_types: operational
+      updated_by: operational
+      updated_at: operational
+    engagement_settings:
+      tenant_id: operational
+      google_review_url: operational
+      review_delay_min: operational
+      review_cap_months: operational
+      review_gating_enabled: operational
+      gating_ack_by: operational
+      gating_ack_at: operational
+      updated_by: operational
+      updated_at: operational
+    review_requests:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      encounter_id: operational
+      request_id: operational
+      sent_at: operational
+      status: operational
+      created_at: operational
+    recall_call_outcomes:
+      id: operational
+      tenant_id: operational
+      recall_id: operational
+      staff_id: operational
+      outcome: phi
+      snooze_until: operational
+      appointment_id: operational
+      at: operational
     recall_orders:
       id: operational
       tenant_id: operational
@@ -2546,6 +3178,31 @@ schemas:
       created_by: operational
       created_at: operational
       updated_at: operational
+      source_ref: operational
+    recall_rules:
+      id: operational
+      tenant_id: operational
+      name: operational
+      specialty: operational
+      trigger_type: operational
+      trigger_ref: operational
+      interval_days: operational
+      callback_after_days: operational
+      max_messages: operational
+      purpose: operational
+      active: operational
+      created_at: operational
+      updated_at: operational
+    recall_rule_library:
+      id: operational
+      specialty: operational
+      match_names: operational
+      name: operational
+      trigger_type: operational
+      trigger_ref: operational
+      interval_days: operational
+      callback_after_days: operational
+      max_messages: operational
     procedure_consents:
       id: operational
       tenant_id: operational
@@ -2637,12 +3294,19 @@ schemas:
       completed: operational
       median_consult_s: operational
       first_call_delay_s: operational
+      consults: operational
+      consult_minutes: operational
+      scheduled_minutes: operational
       no_shows: operational
       billed: financial
       collected: financial
       last_event_id: operational
       updated_at: operational
     queue_entries:
+      provisional_token: operational
+      offline_device_id: operational
+      offline_op_id: operational
+      offline_created_at: operational
       acted_by_patient_id: pii
       acted_by_relation: pii
       id: operational
@@ -2654,6 +3318,8 @@ schemas:
       token_number: operational
       previous_token: operational
       reassigned_from_doctor_id: operational
+      journey_template_id: operational
+      station_seq: operational
       status: operational
       priority: operational
       priority_reason: phi
@@ -2926,6 +3592,7 @@ schemas:
       revoked_at: operational
       revoked_reason: operational
       family_started_at: operational
+      reports_only: operational
     shedlock:
       name: operational
       lock_until: operational
@@ -2941,6 +3608,7 @@ schemas:
       scope: operational
       mfa_enabled: operational
       bookable_online: operational
+      is_charge_nurse: operational
       mfa_secret_enc: pii
       invite_token_hash: pii
       invite_expires_at: operational
@@ -2972,6 +3640,7 @@ schemas:
       hpr_verified_at: operational
       registration_council: operational
       signature_file_id: operational
+      brand_login_id: operational
     staff_clinician_review:
       tenant_id: operational
       staff_id: operational
@@ -3041,6 +3710,205 @@ schemas:
       created_at: operational
       last_success_at: operational
       failure_count: operational
+    specialty_field_sets:
+      id: operational
+      version: operational
+      profile_code: operational
+      scope: operational
+      json_schema: operational
+      ui_hints: operational
+    procedure_catalogue:
+      id: operational
+      tenant_id: operational
+      profile_code: operational
+      name: operational
+      charge_code: operational
+      kind: operational
+      session_field_set_id: operational
+      pre_care: operational
+      post_care: operational
+      fluence_limits: operational
+      active: operational
+      created_by: operational
+      created_at: operational
+      updated_at: operational
+    procedure_sessions:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      procedure_id: operational
+      procedure_order_id: operational
+      package_instance_item_id: operational
+      settings: phi
+      reaction_grade: phi
+      fitzpatrick: phi
+      warning_reason: phi
+      photo_id: operational
+      next_due_on: phi
+      performed_by: operational
+      performed_at: operational
+    specialty_observations:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      profile_code: operational
+      field_set_id: operational
+      schema_version: operational
+      values: phi
+      recorded_by: operational
+      recorded_at: operational
+    visit_media:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      upload_id: operational
+      kind: phi
+      note: phi
+      poster_object_key: operational
+      reviewed_by: operational
+      reviewed_at: operational
+      review_finding: phi
+      created_by: operational
+      created_at: operational
+    immobilisations:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      site: phi
+      side: phi
+      kind: phi
+      mechanism: phi
+      classification: phi
+      applied_on: phi
+      removal_due_on: phi
+      removed_on: phi
+      recorded_by: operational
+      recorded_at: operational
+    pregnancy_episodes:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      lmp: phi
+      cycle_days: phi
+      edd_lmp: phi
+      edd_scan: phi
+      working_edd: phi
+      edd_source: phi
+      gravida: phi
+      para: phi
+      risk_flags: phi
+      status: phi
+      outcome: phi
+      outcome_on: phi
+      created_by: operational
+      created_at: operational
+    anc_schedule_items:
+      id: operational
+      tenant_id: operational
+      episode_id: operational
+      code: phi
+      schedule_version: operational
+      due_from: phi
+      due_to: phi
+      status: phi
+      completed_on: phi
+      appointment_id: operational
+    audiograms:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      thresholds: phi
+      recorded_by: operational
+      recorded_at: operational
+    specialty_patient_attributes:
+      tenant_id: operational
+      patient_id: pii
+      key: operational
+      value: phi
+      schema_version: operational
+      recorded_by: operational
+      recorded_at: operational
+    specialty_patient_attribute_events:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      key: operational
+      before: phi
+      after: phi
+      schema_version: operational
+      actor_id: operational
+      occurred_at: operational
+    child_vaccine_doses:
+      tenant_id: operational
+      patient_id: pii
+      dose_code: operational
+      schedule_version: operational
+      due_on: phi  # a child's immunisation due date
+      status: phi
+      vaccine_record_id: operational
+      given_on: phi
+      skip_reason: phi  # free text from the doctor
+      skipped_by: operational
+      reminded_at: operational
+      reminder_attempts: operational
+      created_at: operational
+      updated_at: operational
+    vaccine_schedule_definitions:
+      market: operational
+      version: operational
+      dose_code: operational
+      vaccine_name: operational
+      programme: operational
+      min_age_days: operational
+      max_age_days: operational
+      min_interval_days: operational
+      after_dose_code: operational
+      optional: operational
+    vaccine_schedule_versions:
+      market: operational
+      version: operational
+      activated_at: operational
+    growth_reference_lms:
+      standard: operational
+      indicator: operational
+      sex: operational
+      age_days: operational
+      length_cm: operational
+      l: operational
+      m: operational
+      s: operational
+    milestone_content_versions:
+      version: operational
+      activated_at: operational
+    milestone_content_items:
+      version: operational
+      age_band: operational
+      code: operational
+      label: operational
+      min_age_days: operational
+      max_age_days: operational
+    growth_watch:
+      tenant_id: operational
+      patient_id: pii
+      reason: phi  # a child's faltering-growth flag
+      indicator: phi
+      added_at: phi
+      cleared_at: phi
+    milestone_records:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      content_version: operational
+      age_band: phi
+      items: phi  # developmental milestone statuses and concerns
+      recorded_by: operational
+      recorded_at: operational
     specialty_profiles:
       code: operational
       name: operational
@@ -3105,6 +3973,7 @@ schemas:
       branch_code: operational
       branch_label: operational
       branch_address: operational
+      branch_state_code: operational
     vaccine_records:
       id: operational
       tenant_id: operational
@@ -3118,6 +3987,7 @@ schemas:
       lot_number: phi
       expiry_date: operational  # uncertain: vial expiry, not patient data
       notes: phi
+      schedule_dose_code: operational  # CLN-052: a schedule code (e.g. a dose id), not free text
       administered_at: operational
       created_at: operational
     visit_pending_charges:
@@ -3148,6 +4018,8 @@ schemas:
       weight_recorded_at: operational
       blood_sugar: phi
       pain_score: phi
+      head_circumference_cm: phi
+      length_or_height: phi
       change_seq: operational
       updated_at: operational
     waitlist_entries:
@@ -3162,6 +4034,30 @@ schemas:
       booked_appointment_id: operational
       change_seq: operational
       updated_at: operational
+      scope: operational
+      specialty_code: operational
+      preferred_date: operational
+      window_start: operational
+      window_end: operational
+      channel: operational
+      offered_doctor_id: operational
+    offline_sync_batches:
+      id: operational
+      tenant_id: operational
+      device_id: operational
+      batch_hash: operational
+      received_at: operational
+      results: pii
+    waitlist_offers:
+      id: operational
+      tenant_id: operational
+      waitlist_entry_id: operational
+      doctor_id: operational
+      slot_start: operational
+      status: operational
+      expires_at: operational
+      created_at: operational
+      decided_at: operational
     notification_requests:
       id: operational
       tenant_id: operational
@@ -3323,6 +4219,22 @@ schemas:
       eta_display_mode: operational
       updated_by: operational
       updated_at: operational
+    branded_sites:
+      id: operational
+      tenant_id: operational
+      slug: operational
+      custom_domain: operational
+      domain_status: operational
+      logo_url: operational
+      theme: operational
+      intro_text: operational
+      doctors_shown: operational
+      languages: operational
+      allowed_embed_origins: operational
+      status: operational
+      published_at: operational
+      updated_by: operational
+      updated_at: operational
     facility_queue_settings:
       tenant_id: operational
       eta_display_mode: operational
@@ -3384,3 +4296,82 @@ schemas:
       suggested_drug_id: operational
       confidence: operational
       created_at: operational
+    facility_access_policies:
+      tenant_id: operational
+      visibility_mode: operational
+      doctor_own_patients_default: operational
+      break_glass_roles: operational
+      break_glass_minutes: operational
+      exchange_approver_fallback: operational
+      approval_sla_minutes: operational
+      policy_version: operational
+      step_up_ids: operational
+      updated_by: operational
+      updated_at: operational
+    department_visibility_overrides:
+      id: operational
+      tenant_id: operational
+      viewer_department_id: operational
+      source_department_id: operational
+      effect: operational
+    sensitive_category_rules:
+      tenant_id: operational
+      category: operational
+      viewers: operational
+      department_ids: operational
+    care_team_members:
+      id: operational
+      tenant_id: operational
+      encounter_id: operational
+      staff_id: operational
+      role: operational
+      added_by: operational
+      created_at: operational
+    slot_types:
+      id: operational
+      tenant_id: operational
+      code: operational
+      labels: operational
+      colour: operational
+      created_at: operational
+    session_slot_type_rules:
+      id: operational
+      tenant_id: operational
+      working_hours_id: operational
+      slot_type_id: operational
+      from_minute: operational
+      to_minute: operational
+    doctor_directory_profiles:
+      tenant_id: operational
+      staff_id: operational
+      languages: operational
+      gender: pii
+    journey_templates:
+      id: operational
+      tenant_id: operational
+      code: operational
+      name: operational
+      stations: operational
+      version: operational
+      created_by: operational
+      created_at: operational
+    dispense_verifications:
+      id: operational
+      tenant_id: operational
+      worklist_entry_id: operational
+      verified_by: operational
+      verified_at: operational
+      consumed_dispense_id: operational
+      consumed_at: operational
+    dispense_verification_decisions:
+      id: operational
+      tenant_id: operational
+      verification_id: operational
+      worklist_entry_id: operational
+      line_ref: operational
+      item_id: operational
+      alert_code: phi  # uncertain: names the allergen or condition matched
+      decision: operational
+      reason: phi  # uncertain: the pharmacist's free text, may carry clinical content
+      decided_by: operational
+      decided_at: operational

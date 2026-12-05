@@ -10,8 +10,8 @@ import java.util.TreeSet;
 
 /**
  * IDC-027 AC3: the policy decision behind a read, carried from the PEP (ClinicalReadScope) to the phi_read_log row that
- * {@link PhiReadCapture} writes for the same request. Request-scoped, in memory. Only permits are recorded: a denied read
- * serves nothing, so it has no row (gap: denials are not in phi_read_log; the app log keeps them as 404/403 only).
+ * {@link PhiReadCapture} writes for the same request. Request-scoped, in memory. Permits ride on the response row; a denial
+ * has no response, so the PEP records it directly through {@link PhiReadRecorder#recordDeny}.
  */
 public final class PhiReadDecisions {
 

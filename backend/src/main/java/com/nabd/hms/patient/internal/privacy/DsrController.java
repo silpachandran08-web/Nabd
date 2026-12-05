@@ -14,8 +14,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,9 +44,29 @@ class DsrController {
     }
 
     private final DsrService service;
+    private final DsrCorrectionService corrections;
 
-    DsrController(DsrService service) {
+    DsrController(DsrService service, DsrCorrectionService corrections) {
         this.service = service;
+        this.corrections = corrections;
+    }
+
+    /** IDC-022: the desk applies a demographic correction, routes a clinical one, or refuses; the routed clinician amends or refuses (step-up). */
+    @Idempotent
+    @PostMapping("/v1/privacy/requests/{id}/decision")
+    @PreAuthorize("hasAnyAuthority('patients:edit','compliance:approve')")
+    DsrCorrectionService.Result decide(@AuthenticationPrincipal Jwt jwt, HttpServletRequest http, @PathVariable UUID id, @Valid @RequestBody DsrCorrectionService.Decision body,
+                                       @RequestHeader(value = "X-Step-Up-Token", required = false) String stepUpToken) {
+        java.util.List<String> permissions = jwt.getClaimAsStringList("permissions");
+        boolean owner = permissions != null && permissions.contains("compliance:approve");
+        return corrections.decide(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), owner, id, body, stepUpToken);
+    }
+
+    /** The clinician's inbox: correction requests routed to the caller. */
+    @GetMapping("/v1/privacy/requests/mine")
+    @PreAuthorize("hasAuthority('clinical:edit')")
+    DsrService.Page mine(@AuthenticationPrincipal Jwt jwt, @RequestParam(required = false) String cursor) {
+        return service.list("open", "correction", cursor, UUID.fromString(jwt.getSubject()));
     }
 
     @Idempotent
@@ -58,7 +80,7 @@ class DsrController {
     @GetMapping("/v1/privacy/requests")
     @PreAuthorize("hasAuthority('compliance:view')")
     DsrService.Page list(@RequestParam(required = false) String status, @RequestParam(required = false) String type, @RequestParam(required = false) String cursor) {
-        return service.list(status, type, cursor);
+        return service.list(status, type, cursor, null);
     }
 
     @GetMapping("/v1/platform/privacy/requests")

@@ -52,6 +52,20 @@ class RxGateRepository {
         return out;
     }
 
+    /** PHL-034: units of these lines claimed by other pharmacies on the exchange (this clinic issued the Rx); needs the tenant bound. */
+    Map<UUID, BigDecimal> claimedElsewhere(Collection<UUID> lineIds) {
+        Map<UUID, BigDecimal> out = new HashMap<>();
+        jdbc.query("SELECT line_ref, qty FROM exchange_rx_claimed_elsewhere(?)",
+                (RowCallbackHandler) rs -> out.put(UUID.fromString(rs.getString(1)), rs.getBigDecimal(2)),
+                (Object) lineIds.stream().map(UUID::toString).toArray(String[]::new));
+        return out;
+    }
+
+    /** PHL-034: books an in-house fill on the Rx's exchange manifest (no-op when never published), same transaction as the bill. */
+    void recordInHouse(UUID lineId, BigDecimal qty) {
+        jdbc.queryForObject("SELECT exchange_rx_record_inhouse(?, ?)", Object.class, lineId.toString(), qty);
+    }
+
     /** PHL-020: units already billed against each paper prescription line on invoices that are not void. */
     Map<UUID, Long> paperDispensed(UUID tenantId, Collection<UUID> lineIds) {
         Map<UUID, Long> out = new HashMap<>();

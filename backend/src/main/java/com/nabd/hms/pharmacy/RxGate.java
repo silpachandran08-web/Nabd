@@ -88,6 +88,7 @@ public class RxGate {
 
         Map<UUID, RxItemRow> rows = repo.lockItems(tenantId, requested.keySet());
         Map<UUID, BigDecimal> dispensed = repo.dispensed(tenantId, requested.keySet()); // after the lock: sees committed fills
+        repo.claimedElsewhere(requested.keySet()).forEach((id, q) -> dispensed.merge(id, q, BigDecimal::add)); // PHL-034: another pharmacy's fill counts
         UUID owner = patientId;
         for (Line l : lines) {
             if (l.prescriptionItemId() == null) continue;
@@ -151,6 +152,7 @@ public class RxGate {
                                 + requested.get(row.id()) + ".");
             }
         }
+        requested.forEach((id, q) -> repo.recordInHouse(id, BigDecimal.valueOf(q))); // PHL-034: the network sees this fill; rolls back with the bill
         return owner;
     }
 

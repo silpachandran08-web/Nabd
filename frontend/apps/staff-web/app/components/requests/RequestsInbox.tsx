@@ -8,7 +8,7 @@ import StatusPill from "../ui/StatusPill";
 import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { formatClinicDate, formatClinicTime } from "../../lib/clinicTime";
 import { useClinicTimeZone } from "../../lib/useClinicTimeZone";
-import { DECLINE_REASONS, instantToZoned, keyAction, reasonLabel, slaState, zonedToInstant } from "./requestsLogic";
+import { DECLINE_REASONS, instantToZoned, groupNote, keyAction, reasonLabel, slaState, zonedToInstant } from "./requestsLogic";
 import { useBookingRequests, type RequestItem } from "./useBookingRequests";
 import styles from "./requests.module.css";
 
@@ -93,6 +93,7 @@ export default function RequestsInbox({ only = null }: { only?: string[] | null 
                     </div>
                     <div className={styles.meta}>{when(it.start ?? "")} · {it.channel}</div>
                     <div className={styles.why}>{reasonLabel(it.reviewReason)}</div>
+                    {groupNote((it as { groupSize?: number }).groupSize) && <div className={styles.meta}>{groupNote((it as { groupSize?: number }).groupSize)}</div>}
                     {it.suggestedAlternative && <div className={styles.meta}>Next free time: {when(it.suggestedAlternative)}</div>}
                   </div>
                   <div className={`${styles.sla} ${sla.overdue ? styles.overdue : ""}`} aria-label={`Reply time: ${sla.label}`}><Icon name="clock" size={14} /> {sla.label}</div>

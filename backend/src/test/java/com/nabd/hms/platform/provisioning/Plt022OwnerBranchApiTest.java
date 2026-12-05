@@ -350,6 +350,61 @@ class Plt022OwnerBranchApiTest extends ApiTestBase {
         assertThat(count(o.clinic().id(), "charge_catalogue")).isEqualTo(2);
     }
 
+    // Owner cancel: a job stopped on a failed step is undone completely (tenant, copied config), frees its place and code, and is audited;
+    // a job that is moving, finished or another owner's cannot be cancelled.
+    @Test
+    @SuppressWarnings("unchecked")
+    void theOwnerCancelsAStoppedBranch_everyFinishedStepIsUndone_andOnlyAStoppedJobCanBeCancelled() throws Exception {
+        Owned o = owned();
+        configure(o);
+        UUID jobId = UUID.randomUUID();
+        Branch b = new Branch(o.clinic().id(), UUID.randomUUID(), UUID.randomUUID(), "X1", "1 Cancel Street", "Asia/Kolkata", ALL);
+        inTenantTx(o.clinic().id(), () -> {
+            repo.insertBranchJob(jobId, b, o.clinic().slug() + "-x1", "Cancel Branch", "IN", o.owner().email(), "Test Owner", o.brand().name(), UUID.randomUUID());
+            List<String> steps = List.of("create_tenant", "seed_masters", "copy_config", "provision_whatsapp");
+            for (int i = 0; i < steps.size(); i++) repo.insertStep(UUID.randomUUID(), jobId, steps.get(i), i + 1);
+        });
+        stepRunner.run(repo.findJob(jobId).orElseThrow(), "create_tenant");
+        Job job = repo.findJob(jobId).orElseThrow();
+        UUID branch = job.createdTenantId();
+        stepRunner.run(job, "seed_masters");
+        stepRunner.run(job, "copy_config", configBundle.export(o.clinic().id(), ALL));
+        inTenantTx(o.clinic().id(), () -> {
+            for (String st : List.of("create_tenant", "seed_masters", "copy_config")) {
+                jdbc.update("UPDATE master.provisioning_job_steps SET status = 'done' WHERE job_id = ? AND step_name = ?", jobId, st);
+            }
+            jdbc.update("UPDATE master.provisioning_job_steps SET status = 'failed' WHERE job_id = ? AND step_name = 'provision_whatsapp'", jobId);
+        });
+        String path = "/v1/owner/branches/jobs/" + jobId + "/cancel";
+
+        // moving: refused, nothing undone
+        jdbc.update("UPDATE master.provisioning_jobs SET status = 'running' WHERE id = ?", jobId);
+        assertThat(exchange(path, HttpMethod.POST, authed(o.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tenants WHERE id = ?", Long.class, branch)).isOne();
+        jdbc.update("UPDATE master.provisioning_jobs SET status = 'failed' WHERE id = ?", jobId);
+
+        // another owner: 404, nothing undone
+        assertThat(exchange(path, HttpMethod.POST, authed(owned().token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(jobStatus(jobId)).isEqualTo("failed");
+
+        ResponseEntity<Map> r = exchange(path, HttpMethod.POST, authed(o.token()), Map.class);
+        assertThat(r.getStatusCode()).as(String.valueOf(r.getBody())).isEqualTo(HttpStatus.OK);
+        assertThat(r.getBody()).containsEntry("status", "rolled_back");
+        assertThat(jobStatus(jobId)).isEqualTo("rolled_back");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tenants WHERE id = ?", Long.class, branch)).isZero();
+        for (String t : List.of("departments", "charge_catalogue", "clinic_policies", "roles", "whatsapp_templates")) {
+            assertThat(su().queryForObject("SELECT count(*) FROM " + t + " WHERE tenant_id = ?", Long.class, branch)).as(t).isZero();
+        }
+        assertThat(count(o.clinic().id(), "charge_catalogue")).isEqualTo(2); // the source is untouched
+        assertThat(inTenantTx(o.clinic().id(), () -> jdbc.queryForObject(
+                "SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'setup.branch_add_cancelled' AND entity_id = ?", Long.class, o.clinic().id(), jobId))).isOne();
+        // terminal: a second cancel and a retry both answer 409, and the place and the code are free again
+        assertThat(exchange(path, HttpMethod.POST, authed(o.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(exchange("/v1/owner/branches/jobs/" + jobId + "/retry", HttpMethod.POST, authed(o.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(((Number) list(o.token()).get("branchesInUse")).intValue()).isEqualTo(1);
+        assertThat(add(o, "X1", o.clinic().id()).getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+    }
+
     // Owner only, step-up bound to the branch code and used once, Idempotency-Key replay, and never across owners.
     @Test
     @SuppressWarnings("unchecked")

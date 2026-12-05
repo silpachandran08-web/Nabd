@@ -16,6 +16,7 @@ import com.nabd.hms.pharmacy.api.StockCommands;
 import com.nabd.hms.pharmacy.dto.PharmacyCapabilitiesResponse;
 import com.nabd.hms.pharmacy.dto.PharmacyScheduleClassResponse;
 import com.nabd.hms.pharmacy.dto.PharmacyStockAdjustmentRequest;
+import com.nabd.hms.pharmacy.dto.PharmacyStockMovementPage;
 import com.nabd.hms.pharmacy.dto.PharmacyStockMovementResponse;
 import com.nabd.hms.pharmacy.dto.PharmacyItemWriteRequest;
 import com.nabd.hms.pharmacy.dto.PharmacySettingsResponse;
@@ -253,6 +254,24 @@ public class PharmacyService {
         return repo.itemIndex(tenantId);
     }
 
+    /**
+     * PHL-035: the offline counter's snapshot. The cursor is cut first and every read is bounded by it, so a row that changes during the
+     * read lands in the next delta. shortcut: a transaction that took a lower change_seq but commits after the cursor is cut is missed
+     * by a delta; the client takes a full snapshot at least every 24 h (and the POS refuses stale data), which bounds the miss.
+     */
+    @Transactional(readOnly = true)
+    public com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse snapshot(UUID tenantId, long sinceSeq) {
+        long since = Math.max(0, sinceSeq);
+        long seq = Math.max(repo.maxChangeSeq(tenantId), since);
+        boolean full = since == 0;
+        var rules = repo.rulesForMarket(repo.tenantMarket(tenantId)).stream().map(r -> new com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse.Rule(
+                r.code(), r.label(), r.requiresRx(), r.register(), r.dispenseAckRequired(), r.pharmacistWarning())).toList();
+        return new com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse(seq, full, repo.snapshotItems(tenantId, since, seq),
+                repo.snapshotBatches(tenantId, since, seq), repo.snapshotPrices(tenantId, since, seq), rules,
+                new com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse.Deletes(full ? List.of() : repo.snapshotItemDeletes(tenantId, since, seq),
+                        full ? List.of() : repo.snapshotBatchDeletes(tenantId, since, seq)));
+    }
+
     /** The drug master id to link, checked like PUT drug-link (exists, not retired); null when the request sends none. */
     private String linkedDrugId(PharmacyItemWriteRequest req) {
         if (req.drugMasterId() == null || req.drugMasterId().isBlank()) {
@@ -326,13 +345,27 @@ public class PharmacyService {
     }
 
     @Transactional
-    public List<PharmacyStockMovementResponse> movements(UUID tenantId, UUID id) {
+    public PharmacyStockMovementPage movements(UUID tenantId, UUID id, String cursor, int limit) {
         tenantContext.set(tenantId);
         repo.findItem(tenantId, id).orElseThrow(() -> ApiException.notFound(NOT_FOUND));
-        return repo.listMovements(tenantId, id).stream()
+        Long before = null;
+        if (cursor != null && !cursor.isBlank()) {
+            try {
+                before = Long.parseLong(cursor.trim());
+            } catch (NumberFormatException e) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "Cursor is not valid.");
+            }
+        }
+        if (limit < 1 || limit > 100) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "limit must be between 1 and 100.");
+        }
+        int n = limit;
+        var rows = repo.listMovements(tenantId, id, before, n + 1);
+        String next = rows.size() > n ? String.valueOf(rows.get(n - 1).seq()) : null; // keyset on seq
+        return new PharmacyStockMovementPage(rows.stream().limit(n)
                 .map(m -> new PharmacyStockMovementResponse(m.id(), m.kind(), m.delta(), m.qtyBefore(), m.qtyAfter(), m.reason(),
-                        m.actorId(), m.actorName(), m.occurredAt()))
-                .toList();
+                        m.actorId(), m.actorName(), m.occurredAt(), m.batchId(), m.batchNo(), m.sourceType(), m.sourceId()))
+                .toList(), next);
     }
 
     private void recordAdjustment(UUID tenantId, UUID staffId, String ip, UUID itemId, int before, int after, String reasonCode, String reason) {

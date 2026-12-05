@@ -62,12 +62,15 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
             Map.entry("scheduling.appointment.rescheduled.v1", List.of("appointmentId", "doctorId", "startTime", "status", "previousAppointmentId", "previousStartTime", "by?", "reasonCode?")),
             Map.entry("scheduling.appointment.arrived.v1", List.of("appointmentId", "doctorId", "queueEntryId", "status")),
             Map.entry("visit.queue_entry.created.v1", List.of("entryId", "doctorId", "queueDate", "status")),
+            Map.entry("visit.checked_in.v1", List.of("entryId", "doctorId", "queueDate", "tokenNumber", "source")), // ACC-002
             Map.entry("visit.queue_entry.changed.v1", List.of("entryId", "doctorId", "queueDate", "status", "fromStatus?", "priority?")),
             Map.entry("visit.completed.v1", List.of("encounterId", "entryId", "doctorId", "queueDate", "status")),
             Map.entry("scheduling.doctor_delay.changed.v1", List.of("doctorId", "delayId", "delayMinutes", "status")),
             Map.entry("scheduling.doctor_status.changed.v1", List.of("doctorId", "status")),
             Map.entry("clinical.rx.signed.v1", List.of("prescriptionId", "queueEntryId", "signedBy", "status")),
             Map.entry("clinical.allergy.changed.v1", List.of("patientId", "allergyId?", "change", "status")),
+            Map.entry("billing.invoice.issued.v1", List.of("invoiceId", "visitId", "totalMinor", "discountMinor", "currency", "hasOverrides")), // FIN-003
+            Map.entry("billing.credit_note.issued.v1", List.of("invoiceId", "creditId", "totalMinor", "currency")), // FIN-013
             Map.entry("billing.invoice.paid.v1", List.of("invoiceId", "totalMinor", "currency", "status")),
             Map.entry("billing.invoice.settled.v1", List.of("invoiceId", "visitId", "settledAt", "settledBy")), // PLT-035
             Map.entry("billing.payment.recorded.v1", List.of("invoiceId", "paymentId", "method", "amountMinor", "currency", "balanceMinor", "status")),
@@ -207,7 +210,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
             assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CREATED);
             entry[0] = id(r);
         });
-        assertThat(types(evs)).containsExactly("visit.queue_entry.created.v1"); // walk-in: nothing else
+        assertThat(types(evs)).containsExactly("visit.queue_entry.created.v1", "visit.checked_in.v1"); // walk-in: created + checked_in (ACC-002), nothing else
         Map<String, Object> d = data(evs.get(0));
         assertThat(d.keySet()).containsExactlyInAnyOrder("tenantId", "entryId", "doctorId", "queueDate", "status", "version");
         assertThat(d).containsEntry("entryId", entry[0]).containsEntry("doctorId", e.owner().id().toString()).containsEntry("status", "checked_in")
@@ -227,7 +230,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         UUID appt = appointmentNow(t, p, e.owner().id());
         List<Map<String, Object>> evs = eventsOf(t, () -> call(e, HttpMethod.POST, "/v1/queue/check-in", Map.of(
                 "patientId", p, "doctorId", e.owner().id().toString(), "appointmentId", appt.toString())));
-        assertThat(types(evs)).containsExactlyInAnyOrder("visit.queue_entry.created.v1", "scheduling.appointment.arrived.v1");
+        assertThat(types(evs)).containsExactlyInAnyOrder("visit.queue_entry.created.v1", "visit.checked_in.v1", "scheduling.appointment.arrived.v1");
         Map<String, Object> arrived = evs.stream().filter(x -> x.get("type").equals("scheduling.appointment.arrived.v1")).findFirst().orElseThrow();
         assertThat(data(arrived)).containsEntry("appointmentId", appt.toString()).containsEntry("status", "arrived");
     }
@@ -269,7 +272,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         String[] entry = new String[1];
         evs = eventsOf(t, () -> entry[0] = id(call(e, HttpMethod.POST, "/v1/queue/check-in", Map.of("patientId", p, "doctorId", doctor.toString(),
                 "appointmentId", today.toString()))));
-        assertThat(types(evs)).containsExactlyInAnyOrder("visit.queue_entry.created.v1", "scheduling.appointment.arrived.v1");
+        assertThat(types(evs)).containsExactlyInAnyOrder("visit.queue_entry.created.v1", "visit.checked_in.v1", "scheduling.appointment.arrived.v1");
         seen.addAll(types(evs));
 
         for (String[] step : new String[][]{{"checked_in", "waiting"}, {"waiting", "vitals_pending"}, {"vitals_pending", "vitals_done"},
@@ -368,22 +371,43 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         // inbound.received and message.status_changed (COM-001, WhatsAppInboxApiTest)
         Set<String> expected = Arrays.stream(DomainEventType.values()).map(DomainEventType::type).collect(Collectors.toCollection(TreeSet::new));
         expected.remove("organization.tenant.region_pinned.v1");
+        expected.remove("provisioning.job.completed.v1"); // ADM-003: Adm003TrialApiTest
+        expected.remove("provisioning.trial.started.v1"); // ADM-003: Adm003TrialApiTest
+        expected.remove("specialty.vaccine.due.v1"); // CLN-052: Cln052VaccineScheduleApiTest
+        expected.remove("specialty.growth.alert_raised.v1"); // CLN-053: Cln053GrowthApiTest
+        expected.remove("lab.sample.rejected.v1"); // PHL-046: Phl046LabBenchApiTest
+        expected.remove("patient.secure_link.issued.v1"); // IDC-015: Idc015SecureLinkApiTest
+        expected.remove("patient.secure_link.opened.v1"); // IDC-015: Idc015SecureLinkApiTest
+        expected.remove("pharmacy.refill.due.v1"); // PHL-031: Phl031RefillApiTest
         expected.remove("organization.tenant.provisioned.v1"); // PLT-062: Plt062CellProvisioningApiTest
         expected.remove("organization.tenant.status_changed.v1"); // ADM-020: operator-plane lifecycle move, Adm020LifecycleApiTest
+        expected.remove("exchange.break_glass.opened.v1"); // IDC-030: Idc030BreakGlassV2ApiTest
+        expected.remove("exchange.break_glass.reviewed.v1"); // IDC-030: Idc030BreakGlassV2ApiTest
         expected.remove("organization.branch.created.v1"); // PLT-022: Plt022OwnerBranchApiTest
         expected.remove("iam.branch.switched.v1"); // PLT-023: Plt023BranchSwitchApiTest
         expected.remove(DomainEventType.NOTIFICATION_REQUESTED.type());
         expected.remove(DomainEventType.NOTIFICATION_CANCELLED.type());
         expected.remove("comms.inbound.received.v1");
         expected.remove("comms.message.status_changed.v1");
+        expected.remove("comms.thread.mode_changed.v1"); // COM-030: produced by services/comms-gateway ReplyService
+        expected.remove("comms.thread.tagged_clinical.v1");
         expected.remove("organization.import.completed.v1"); // ADM-012: produced by the import worker, Adm012ImportApiTest
         expected.remove("clinical.drug_master.version_activated.v1"); // CLN-019: DrugMasterApiTest
         expected.remove("platform.entitlements.changed.v1"); // PLT-059: operator-plane producer, Plt059EntitlementsApiTest
         expected.remove("organization.privacy_notice.published.v1"); // IDC-003: Idc003PrivacyNoticeApiTest
         expected.remove("billing.refund.approved.v1"); // FIN-013: Fin013RefundApiTest
+        expected.remove("billing.credit_note.issued.v1"); // FIN-013: produced by refund approval, Fin013RefundApiTest
         expected.remove("billing.gateway_refund.processed.v1"); // FIN-021: produced by the gateway webhook, Fin021GatewayRefundApiTest
         expected.remove("comms.sender.throttled.v1"); // COM-021: produced by services/comms-gateway
         expected.remove("comms.sender.activated.v1"); // COM-017: produced by services/comms-gateway
+        expected.remove("patient.consent.captured.v1"); // IDC-005: Idc005ChatConsentApiTest
+        expected.remove("patient.member.added.v1"); // IDC-010: Idc010ChatMemberApiTest
+        expected.remove("billing.package_instalment.paid.v1"); // FIN-026: Fin026PackageInstalmentsApiTest
+        expected.remove("visit.station.completed.v1"); // ACC-020: Acc020JourneyApiTest
+        expected.remove("pharmacy.verification.line_refused.v1"); // PHL-017: Phl017VerificationApiTest
+        expected.remove("scheduling.waitlist.offer_made.v1"); // ACC-027: Acc027WaitlistSelfJoinApiTest
+        expected.remove("scheduling.waitlist.offer_accepted.v1"); // ACC-027: Acc027WaitlistSelfJoinApiTest
+        expected.remove("comms.media.attached.v1"); // COM-033: published by the Comms Gateway (InboundMediaServiceTest)
         expected.remove("comms.usage.reported.v1"); // COM-015: produced by services/comms-gateway
         expected.remove("scheduling.booking.routed.v1"); // ACC-009/010: Acc009BookingRoutingApiTest, Acc010BookingRequestsApiTest
         expected.remove("scheduling.appointment.no_show.v1"); // ACC-025: Acc025NoShowApiTest
@@ -394,10 +418,13 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("billing.discount.approval_requested.v1"); // FIN-018: Fin018DiscountApprovalApiTest
         expected.remove("billing.discount.approval_decided.v1"); // FIN-018: Fin018DiscountApprovalApiTest
         expected.remove("pharmacy.stock_take.posted.v1"); // PHL-010: Phl010StockTakeApiTest
+        expected.remove("nursing.inbox_item.created.v1"); // CLN-016: Cln016ClinicalInboxApiTest
+        expected.remove("nursing.inbox_item.sla_breached.v1"); // CLN-016: Cln016ClinicalInboxApiTest
         expected.remove("pharmacy.worklist.entry_created.v1"); // PHL-012: Phl012WorklistApiTest
         expected.remove("pharmacy.worklist.status_changed.v1"); // PHL-012: Phl012WorklistApiTest
         expected.remove("pharmacy.dispensed.v1"); // PHL-014: Phl014DispenseApiTest
         expected.remove("pharmacy.register.entry_recorded.v1"); // PHL-022: Phl022ControlledRegisterApiTest
+        expected.remove("engagement.checkin.not_well.v1"); // COM-046: Com046CheckinApiTest
         expected.remove("pharmacy.rx.ready_for_pickup.v1"); // PHL-015: Phl015PartialBalanceApiTest
         expected.remove("pharmacy.return.accepted.v1"); // PHL-011: Phl011PharmacyReturnApiTest
         expected.remove("patient.proxy.changed.v1"); // IDC-013: Idc013ProxyChangeApiTest
@@ -407,7 +434,9 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("patient.dsr.received.v1"); // PLT-047: Plt047DsrApiTest
         expected.remove("patient.dsr.export_ready.v1"); // PLT-047: produced by the export worker, Plt047DsrExportApiTest
         expected.remove("patient.erasure.scheduled.v1"); // PLT-048: Plt048ErasureApiTest
+        expected.remove("patient.retention.run_completed.v1"); // PLT-049: Plt049RetentionApiTest
         expected.remove("patient.erasure.completed.v1"); // PLT-048: Plt048ErasureApiTest
+        expected.remove("patient.dsr.completed.v1"); // IDC-022: Idc022CorrectionApiTest
         expected.remove("organization.offboarding.erased.v1"); // ADM-016: produced by the erasure worker, Adm016OffboardingApiTest
         expected.remove("comms.template.status_changed.v1"); // COM-013: Com013TemplateLifecycleApiTest
         expected.remove("scheduling.appointment.confirmed.v1"); // COM-043: Com043ReminderApiTest
@@ -418,9 +447,13 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("organization.messaging_settings.changed.v1"); // COM-024: Com024MessagingSettingsApiTest, DomainEventContractApiTest
         expected.remove("iam.break_glass.reviewed.v1"); // PLT-013: Plt013BreakGlassReviewApiTest
         expected.remove("billing.package.sold.v1"); // COM-044: Com044PackageMessagingApiTest
+        expected.remove("billing.estimate.approved.v1"); // FIN-030: Fin030EstimateApiTest
         expected.remove("pharmacy.stock.alerts_digest_ready.v1"); // PHL-008: Phl008StockAlertsApiTest
         expected.remove("pharmacy.batch.quarantined.v1"); // PHL-009: Phl009QuarantineApiTest
         expected.remove("specialty.photo.added.v1"); // CLN-047: Cln047DermPhotosApiTest
+        expected.remove("specialty.dental_plan.stage_changed.v1"); // CLN-051: Cln051DentalPlansApiTest
+        expected.remove("specialty.observation.recorded.v1"); // CLN-044: Cln044SpecialtyFieldsApiTest
+        expected.remove("specialty.session.completed.v1"); // CLN-048: Cln048ProcedureSessionsApiTest
         expected.remove("pharmacy.otc_sale.completed.v1"); // PHL-019: Phl019CounterSaleApiTest
         expected.remove("clinical.rx_alert.decided.v1"); // CLN-033: Cln033AlertTiersApiTest
         expected.remove("reporting.export.created.v1"); // ADM-047: Adm047ReportsLibraryApiTest
@@ -432,12 +465,38 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("lab.result.entered.v1"); // PHL-047: Phl047LabResultsApiTest
         expected.remove("lab.result.validated.v1"); // PHL-048: Phl048LabValidationApiTest
         expected.remove("lab.result.amended.v1"); // PHL-048: Phl048LabValidationApiTest
+        expected.remove("lab.report.released.v1"); // PHL-049: Phl049LabReportApiTest
+        expected.remove("pharmacy.purchase_order.sent.v1"); // PHL-026: Phl026PurchaseOrderApiTest
+        expected.remove("lab.critical_value.raised.v1"); // PHL-050: Phl050CriticalAlertApiTest
+        expected.remove("lab.critical_value.escalated.v1"); // PHL-050: Phl050CriticalAlertApiTest
+        expected.remove("lab.critical_value.acknowledged.v1"); // PHL-050: Phl050CriticalAlertApiTest
         expected.remove("clinical.record.sensitivity_changed.v1"); // IDC-028: Idc028SensitivityApiTest
         expected.remove("clinical.settings.changed.v1"); // CLN-011: Cln011SharedTemplatesApiTest
+        expected.remove("clinical.referral.created.v1"); // CLN-013: ReferralApiTest
+        expected.remove("organization.access_policy.changed.v1"); // IDC-029: Idc029AccessPolicyApiTest
         expected.remove("billing.einvoice.accepted.v1"); // FIN-011: Fin011EinvoiceApiTest
         expected.remove("billing.insurance.coverage_set.v1"); // FIN-036: Fin036InsuranceApiTest
         expected.remove("patient.branch_link.created.v1"); // PLT-024: Plt024BrandDirectoryApiTest
         expected.remove("reporting.ops_alert.raised.v1"); // ADM-042: Adm042LiveOpsSseApiTest
+        expected.remove("iam.break_glass.activated.v1"); // PLT-012: Plt012BreakGlassStepUpApiTest
+        expected.remove("iam.break_glass.ended.v1"); // PLT-012: Plt012BreakGlassStepUpApiTest
+        expected.remove("pharmacy.grn.posted.v1"); // PHL-027: Phl027PoReceiptApiTest
+        expected.remove("plans.plan.published.v1"); // ADM-034: Adm037OwnerPlanApiTest
+        expected.remove("billing.gateway.connected.v1"); // FIN-019: Fin019GatewayApiTest
+        expected.remove("billing.payment_intent.paid.v1"); // FIN-020: Fin020PaymentIntentApiTest
+        expected.remove("shared.audit_chain.verify_failed.v1"); // PLT-038: Ops067AuditChainSealApiTest
+        expected.remove("nursing.task.created.v1"); // CLN-017: Cln017NursingTaskApiTest
+        expected.remove("nursing.task.escalated.v1"); // CLN-017: Cln017NursingTaskApiTest
+        expected.remove("lab.send_out.dispatched.v1"); // PHL-055: Phl055LabSendOutApiTest
+        expected.remove("engagement.recall.due.v1"); // COM-054: Com054RecallDueApiTest
+        expected.remove("specialty.cast_removal.due.v1"); // CLN-055: Cln055OrthApiTest
+        expected.remove("specialty.pregnancy.started.v1"); // CLN-056: Cln056PregnancyApiTest
+        expected.remove("clinical.prescription.routed.v1"); // CLN-025: Cln025RxRoutingApiTest
+        expected.remove("exchange.rx.dispense_claimed.v1"); // PHL-034: Phl034RxNetworkApiTest
+        expected.remove("billing.payout_statement.approved.v1"); // FIN-033: Fin033PayoutStatementApiTest
+        expected.remove("iam.staff.suspended.v1"); // ADM-018: Adm018StaffAccessApiTest
+        expected.remove("organization.licence.expiring.v1"); // ADM-032: Adm032LicenceLifecycleApiTest
+        expected.remove("organization.licence.lapsed.v1"); // ADM-032: Adm032LicenceLifecycleApiTest
         assertThat(seen).isEqualTo(expected);
 
         String all = inTenantTx(t, () -> jdbc.queryForObject("SELECT string_agg(envelope::text, ' ') FROM outbox_cloudevents WHERE tenant_id = ?", String.class, t));
@@ -477,6 +536,9 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
             }
         }
         referenced.add(DomainEventType.SENDER_THROTTLED.name()); // COM-021: produced by services/comms-gateway, not by backend main code
+        referenced.add(DomainEventType.THREAD_MODE_CHANGED.name()); // COM-030: produced by services/comms-gateway
+        referenced.add(DomainEventType.THREAD_TAGGED_CLINICAL.name());
+        referenced.add(DomainEventType.MEDIA_ATTACHED.name()); // COM-033: produced by services/comms-gateway, not by backend main code
         referenced.add(DomainEventType.SENDER_ACTIVATED.name()); // COM-017: produced by services/comms-gateway, not by backend main code
         Set<String> missing = Arrays.stream(DomainEventType.values()).map(Enum::name).filter(n -> !referenced.contains(n))
                 .collect(Collectors.toCollection(TreeSet::new));

@@ -42,10 +42,11 @@ function Fact({ r }: { r: DayRow }) {
 }
 
 /** CLN-043 (DERM): the visit-type chip, only when the profile asks for it and the visit's type is known. */
-function VisitTypePill({ v, opts }: { v: { visitType?: string | null; isFollowUp?: boolean | null }; opts: MyDayOptions }) {
+function VisitTypePill({ v, opts }: { v: { visitType?: string | null; isFollowUp?: boolean | null; packageSession?: boolean | null }; opts: MyDayOptions }) {
   const t = useTranslations("shell.specialty.myDay");
   const chip = opts.visitTypeChips ? visitChip(v) : null;
-  return chip ? <StatusPill tone={chip === "followUp" ? "info" : "neutral"} label={t(chip === "followUp" ? "chipFollowUp" : "chipNew")} /> : null;
+  const key = { new: "chipNew", followUp: "chipFollowUp", packageSession: "chipPackageSession" } as const;
+  return chip ? <StatusPill tone={chip === "new" ? "neutral" : "info"} label={t(key[chip])} /> : null;
 }
 
 export function SessionStrip({ data, seen, total }: { data: MyDayData; seen: number; total: number }) {

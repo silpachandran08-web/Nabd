@@ -11,6 +11,7 @@ import { FieldError, type FormErrors } from "../../../lib/formErrors";
 import { ALLERGY_CATEGORIES, categoryLabel, type Allergy, type PatientDetail } from "../patientsModel";
 import { useAllergies, useRefreshPatient } from "./usePatientQueries";
 import ConfirmPortal from "./ConfirmPortal";
+import AllergySensitivity from "./AllergySensitivity";
 
 const BLANK = { substance: "", category: "", severity: "", reaction: "" };
 
@@ -125,6 +126,8 @@ export default function AllergySection({ patient, clinicalEdit, fe }: { patient:
                                 {categoryLabel(a.category) ? ` · ${categoryLabel(a.category)}` : ""}
                                 {a.recordedAt ? <span className={styles.muted}> · recorded {new Date(a.recordedAt).toLocaleDateString()}{a.recordedByName ? ` by ${a.recordedByName}` : ""}</span> : null}
                               </span>
+                              <AllergySensitivity allergyId={a.id} labels={a.sensitivity} canMark={clinicalEdit}
+                                onChanged={() => void qc.invalidateQueries({ queryKey: key("patient-allergies", { id: patient.id }) })} />
                               {clinicalEdit && <button className={styles.linkBtn} onClick={() => { setConfirmError(null); setRemoveAllergy(a); }}>Remove</button>}
                             </div>
                           ))

@@ -80,7 +80,8 @@ final class QueueModels {
 
     /** NB-099: a waitlist membership; offeredSlotStart/offerExpiresAt are set only while status='offered'. */
     record WaitlistEntryRow(UUID id, UUID doctorId, UUID patientId, String patientName, Instant joinedAt, String status,
-                             Instant offeredSlotStart, Instant offerExpiresAt, UUID bookedAppointmentId) {
+                             Instant offeredSlotStart, Instant offerExpiresAt, UUID bookedAppointmentId,
+                             String channel, String scope, LocalDate preferredDate, LocalTime windowStart, LocalTime windowEnd) {
     }
 
     /** NB-100: one entry in a doctor's delay history — active while clearedAt is null. */

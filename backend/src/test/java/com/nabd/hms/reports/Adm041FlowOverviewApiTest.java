@@ -197,4 +197,24 @@ class Adm041FlowOverviewApiTest extends ApiTestBase {
         assertThat(tables).isSubsetOf("tenant_daily_metrics", "doctor_daily_metrics");
         assertThat(tables).contains("tenant_daily_metrics", "doctor_daily_metrics");
     }
+
+    /** ADM-041: the report the five time tiles open reads rollups only and states what nobody measured as absent, not 0. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void waitTimesReportShowsTheRollupDaysAndOmitsUnmeasuredFigures() {
+        Day f = visitWithStages();
+        LocalDate d = f.today().minusDays(1);
+        inTenantTx(f.tenant().id(), () -> jdbc.update("INSERT INTO tenant_daily_metrics (tenant_id, day, flow_n, door_to_doctor_p50_s, wait_p50_s) VALUES (?,?,10,1800,1200)",
+                f.tenant().id(), java.sql.Date.valueOf(d)));
+        Map<String, Object> body = exchange("/v1/reports/patient-wait-times?from=" + d + "&to=" + d, HttpMethod.GET, authed(f.token()), Map.class).getBody();
+        assertThat(body.get("group")).isEqualTo("patients");
+        List<Map<String, Object>> kpis = (List<Map<String, Object>>) body.get("kpis");
+        assertThat(kpis).extracting(k -> k.get("key")).containsExactly("wait", "doorToDoctor", "days"); // no consult, booking or ETA data that day
+        assertThat(d(kpis.get(0).get("value"))).isEqualTo(20.0);
+        assertThat(d(kpis.get(1).get("value"))).isEqualTo(30.0);
+        List<Map<String, Object>> rows = (List<Map<String, Object>>) body.get("rows");
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).get("day")).isEqualTo(d.toString());
+        assertThat(rows.get(0).get("consultMin")).isNull();
+    }
 }

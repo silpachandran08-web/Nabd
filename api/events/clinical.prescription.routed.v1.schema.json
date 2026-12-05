@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:clinical.prescription.routed.v1",
+  "title": "clinical.prescription.routed.v1",
+  "description": "CLN-025: a signed prescription was routed to the clinic pharmacy or to the patient's choice. Ids, the choice and line counts only; never the reason text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "prescriptionId",
+    "choice",
+    "hereCount",
+    "outsideCount",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "prescriptionId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "choice": {
+      "type": "string",
+      "enum": [
+        "clinic_pharmacy",
+        "patient_choice"
+      ]
+    },
+    "hereCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outsideCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "prescriptionId": "22222222-2222-4222-8222-222222222222",
+      "choice": "patient_choice",
+      "hereCount": 2,
+      "outsideCount": 2,
+      "version": 1
+    }
+  ]
+}

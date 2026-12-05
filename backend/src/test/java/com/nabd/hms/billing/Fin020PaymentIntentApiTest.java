@@ -84,6 +84,9 @@ class Fin020PaymentIntentApiTest extends S15BillingTestBase {
         assertThat(row.get("gateway")).isEqualTo("fake");
         assertThat(row.get("payer_kind")).isEqualTo("patient");
         assertThat(row.get("payment_intent_id").toString()).isEqualTo(id);
+        // FIN-020: one billing.payment_intent.paid.v1, ids and amount only
+        assertThat(su().queryForList("SELECT payload::text FROM outbox_events WHERE tenant_id = ? AND event_type = 'billing.payment_intent.paid.v1'", String.class, e.tenant().id()))
+                .singleElement().asString().contains("\"intentId\"").contains("\"amountMinor\"").contains("\"payerKind\"");
     }
 
     @Test

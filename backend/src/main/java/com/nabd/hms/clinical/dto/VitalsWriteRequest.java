@@ -26,5 +26,8 @@ public record VitalsWriteRequest(
         // NUR-021: bloodSugar is only bounded to positive / the column width (no clinical range, unit mg/dL is a UI constant,
         // needs clinical sign-off); painScore is the 0-10 numeric rating scale.
         @DecimalMin(value = "0", inclusive = false) @DecimalMax("9999.99") BigDecimal bloodSugar,
-        @Min(0) @Max(10) Integer painScore) {
+        @Min(0) @Max(10) Integer painScore,
+        // CLN-053: paediatric head circumference (plausibility bounds only) and how the child was measured.
+        @DecimalMin("10") @DecimalMax("99.9") BigDecimal headCircumferenceCm,
+        @jakarta.validation.constraints.Pattern(regexp = "length|height") String lengthOrHeight) {
 }

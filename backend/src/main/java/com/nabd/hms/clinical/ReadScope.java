@@ -8,10 +8,20 @@ import java.util.UUID;
  * scopedToDoctorId is the caller's own id for an own_patients_only staff member, null otherwise (whole clinic).
  * fieldGrants: empty = no custom restriction (NB-052), otherwise only the listed field groups are returned.
  * IDC-027: role (roles.preset_code or "custom"), staffScope (staff.scope) and breakGlass are the caller facts the policy engine
- * decides on; the decision itself is made by {@link ClinicalReadScope} through the PEP, never from this record.
+ * decides on; IDC-030 breakGlassGrantId is the live grant (so a denied read is tied to it), breakGlassPatientId is the one patient the caller's live grant names (null without an active grant: fail closed); the decision itself is made by {@link ClinicalReadScope} through the PEP, never from this record.
  */
 public record ReadScope(UUID tenantId, UUID staffId, UUID scopedToDoctorId, List<String> fieldGrants,
-                        String role, String staffScope, boolean breakGlass) {
+                        String role, String staffScope, boolean breakGlass, UUID breakGlassPatientId, UUID breakGlassGrantId) {
+
+    /** No break-glass patient: every caller that is not on an emergency token. */
+    public ReadScope(UUID tenantId, UUID staffId, UUID scopedToDoctorId, List<String> fieldGrants, String role, String staffScope, boolean breakGlass) {
+        this(tenantId, staffId, scopedToDoctorId, fieldGrants, role, staffScope, breakGlass, null, null);
+    }
+
+    /** IDC-030: the policy's break-glass fact is true for this one patient only, and only while the grant is active and unexpired. */
+    public boolean breakGlassFor(UUID patientId) {
+        return breakGlassPatientId != null && breakGlassPatientId.equals(patientId);
+    }
 
     /**
      * IDC-027: a PREFILTER for the three clinic-wide lists (conditions due, encounters, today's vaccine log) so a page is not

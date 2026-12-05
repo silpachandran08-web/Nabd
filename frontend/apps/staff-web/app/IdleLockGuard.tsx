@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { lockedMessage } from "./lib/pinPolicy";
-import { refreshSession, unlockMessage } from "./lib/apiClient";
+import { apiFetch, refreshSession, unlockMessage } from "./lib/apiClient";
 import { signOut as endSession } from "./lib/session";
 import { clampIdleMinutes, idlePhase, IDLE_POLICY_KEY, onLockMessage, persistLock, persistUnlock, readLockedAt } from "./lib/idleLock";
 
@@ -51,7 +51,7 @@ export default function IdleLockGuard({ children }: { children: React.ReactNode 
   // Clinic idle timeout (setup:view only; anyone who cannot read it keeps the 5 min default).
   useEffect(() => {
     if (!hasToken()) return;
-    fetch(`${API_BASE}/setup/policies`, { headers: { Authorization: `Bearer ${localStorage.getItem("nabd_access_token")}` } })
+    apiFetch("/setup/policies") // PLT-001: refresh-on-401
       .then((r) => (r.ok ? r.json() : []))
       .then((rows: { policyKey: string; value: string }[]) => {
         const row = Array.isArray(rows) ? rows.find((x) => x.policyKey === IDLE_POLICY_KEY) : undefined;

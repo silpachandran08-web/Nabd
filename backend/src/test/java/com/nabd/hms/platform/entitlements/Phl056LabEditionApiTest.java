@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -174,12 +175,14 @@ class Phl056LabEditionApiTest extends ApiTestBase {
             "/v1/clinical", "/v1/queue", "/v1/schedule", "/v1/waitlist", "/v1/nursing", "/v1/specialty", "/v1/packages", "/v1/doctors",
             "/v1/recall-orders", "/v1/front-desk", "/v1/display", "/v1/display-devices", "/v1/facility",
             "/v1/queue-settings", "/v1/clinic", "/v1/abha");
+    /** Prefixes the pharmacy rule gained after PHL-032, each on purpose: FIN-036 (144a6a9f) blocks /v1/insurance, as insurance covers visits and a pharmacy has none. */
+    private static final List<String> LATER_PHARMACY_BLOCKED = List.of("/v1/insurance");
     private static final List<String> PHL032_PACKAGES = List.of("com.nabd.hms.queue", "com.nabd.hms.nursing", "com.nabd.hms.specialty", "com.nabd.hms.packages");
     private static final List<String> PHL032_ALLOWED = List.of("/v1/clinical/drug", "/v1/reason-codes");
 
     private static boolean phl032Blocked(String path, Class<?> controller) {
         if (PHL032_ALLOWED.stream().anyMatch(path::startsWith)) return false;
-        return PHL032_BLOCKED.stream().anyMatch(p -> path.equals(p) || path.startsWith(p + "/"))
+        return Stream.concat(PHL032_BLOCKED.stream(), LATER_PHARMACY_BLOCKED.stream()).anyMatch(p -> path.equals(p) || path.startsWith(p + "/"))
                 || PHL032_PACKAGES.stream().anyMatch(controller.getPackageName()::startsWith);
     }
 
@@ -216,7 +219,8 @@ class Phl056LabEditionApiTest extends ApiTestBase {
             if (in(c, "queue", "nursing", "specialty", "packages", "clinical", "engagement", "pharmacy") && !path.startsWith("/v1/reason-codes")
                     && !lab.blocks(path, c)) labOpen.add(path + " (" + c.getSimpleName() + ")");
             // what a lab is sold: lab, billing and reports (billing's pharmacy returns go with the pharmacy)
-            if (in(c, "lab", "billing", "reports") && !path.startsWith("/v1/pharmacy") && lab.blocks(path, c)) labShut.add(path + " (" + c.getSimpleName() + ")");
+            // PHL-043: the lab module's one /v1/clinical path is a consult's order sheet for an outside lab, for clinics without a lab; a lab-only tenant has no visits
+            if (in(c, "lab", "billing", "reports") && !path.startsWith("/v1/pharmacy") && !path.equals("/v1/clinical/visits/x/lab-order-sheet") && lab.blocks(path, c)) labShut.add(path + " (" + c.getSimpleName() + ")");
         });
         assertThat(checked).as("mapped /v1 endpoints").isGreaterThan(300);
         assertThat(pharmacyMoved).as("pharmacy edition: endpoints whose answer changed with PHL-056").isEmpty();

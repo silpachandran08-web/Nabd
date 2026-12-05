@@ -35,11 +35,20 @@ public final class RxVerificationDtos {
     public record Dispense(Instant at, String where) {
     }
 
-    /** status: valid | expired | dispensed | invalid. reason (invalid only): signature, other-tenant, not-found, revoked (CLN-023). An invalid answer
+    /** status: valid | expired | dispensed | invalid. reason (invalid only): signature, other-tenant, not-found, revoked (CLN-023), cross-region (PHL-034). An invalid answer
      * carries no prescription content. remaining: every line with what is still to give (empty once fully dispensed). */
     @Schema(name = "RxVerification")
     public record Response(String status, String reason, UUID prescriptionId, UUID queueEntryId, UUID worklistEntryId, Prescriber prescriber,
-                           Instant signedAt, Instant validUntil, Dispense dispensed, List<Line> remaining) {
+                           Instant signedAt, Instant validUntil, Dispense dispensed, List<Line> remaining, NetworkRx network) {
+        public Response(String status, String reason, UUID prescriptionId, UUID queueEntryId, UUID worklistEntryId, Prescriber prescriber,
+                        Instant signedAt, Instant validUntil, Dispense dispensed, List<Line> remaining) {
+            this(status, reason, prescriptionId, queueEntryId, worklistEntryId, prescriber, signedAt, validUntil, dispensed, remaining, null);
+        }
+    }
+
+    /** PHL-034: set only for an Rx issued by another Nabd clinic (the "Issued by" badge). A cross-region Rx is invalid/cross-region and carries none. */
+    @Schema(name = "RxNetworkIssuer")
+    public record NetworkRx(UUID issuerTenantRef, String issuerClinic) {
     }
 
     /** CLN-023: what any phone sees for a scanned Rx verify link. Doctor, validity and counts only: no patient, no medicine, no diagnosis.

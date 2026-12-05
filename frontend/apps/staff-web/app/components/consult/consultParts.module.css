@@ -1,5 +1,5 @@
 /* Consultation workspace parts. Tokens only; logical properties so RTL works. */
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.srOnly { position: absolute; inset-inline-start: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Clinical safety strip (DOC-021) */
 .safety { display: flex; flex-wrap: wrap; gap: var(--nb-space-8) var(--nb-space-16); align-items: flex-start; padding: var(--nb-space-12) var(--nb-space-16); margin-block-end: var(--nb-space-16); background: var(--nb-surface-1); border: 1px solid var(--nb-border-subtle); border-radius: var(--nb-radius-md); }
