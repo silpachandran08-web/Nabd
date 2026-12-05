@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import styles from "../../(clinic)/setup/setup.module.css";
 import AccessGate from "../ui/AccessGate";
 import Can from "../ui/Can";
+import AggregatorListingCard from "./AggregatorListingCard";
 import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { api, ApiError, reasonText } from "../../lib/api";
 import { usePermissions } from "../../lib/usePermissions";
@@ -129,6 +130,7 @@ function Screen() {
       </fieldset>
 
       <Can permission="setup:edit">
+        <AggregatorListingCard />
         <div className={styles.actions}>
           <label className={styles.checkLabel}><input type="checkbox" checked={form.published} onChange={(e) => set({ published: e.target.checked })} /> {t("publish")}</label>
           <button type="button" className={styles.btnPrimary} disabled={busy || problem !== null} onClick={() => void save()}>{t("save")}</button>

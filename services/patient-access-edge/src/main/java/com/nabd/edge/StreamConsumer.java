@@ -41,12 +41,14 @@ public class StreamConsumer {
     private final AvailabilityProjection projection;
     private final EtaNotifications notifications;
     private final WaitlistIntent waitlist;
+    private final AggregatorIndex aggregator;
     private final ConcurrentHashMap<String, Integer> attempts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Long> lastPending = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> groups = new ConcurrentHashMap<>();
 
     StreamConsumer(StringRedisTemplate valkey, ObjectMapper json, EdgeProperties props, MeterRegistry meters, ConversationEngine engine,
-                   AvailabilityProjection projection, EtaNotifications notifications, WaitlistIntent waitlist) {
+                   AvailabilityProjection projection, EtaNotifications notifications, WaitlistIntent waitlist, AggregatorIndex aggregator) {
+        this.aggregator = aggregator;
         this.valkey = valkey;
         this.json = json;
         this.props = props;
@@ -65,6 +67,11 @@ public class StreamConsumer {
     @Scheduled(fixedDelay = 100)
     void pollScheduling() {
         poll("ev:" + props.region() + ":scheduling", this::onScheduling);
+    }
+
+    @Scheduled(fixedDelay = 100)
+    void pollOrganization() {
+        poll("ev:" + props.region() + ":organization", this::onOrganization);
     }
 
     @Scheduled(fixedDelay = 100)
@@ -155,8 +162,11 @@ public class StreamConsumer {
             notifications.untrack(tenant(ce), ce.path("data").path("appointmentId").asString("")); // ACC-044: no alerts for a cancelled visit
         }
         switch (ce.path("type").asString("")) {
-            case "scheduling.appointment.booked.v1", "scheduling.appointment.cancelled.v1", "scheduling.appointment.rescheduled.v1" ->
-                    projection.invalidateDoctor(tenant(ce), UUID.fromString(ce.path("data").path("doctorId").asString("")));
+            case "scheduling.appointment.booked.v1", "scheduling.appointment.cancelled.v1", "scheduling.appointment.rescheduled.v1" -> {
+                UUID doctor = UUID.fromString(ce.path("data").path("doctorId").asString(""));
+                projection.invalidateDoctor(tenant(ce), doctor);
+                aggregator.markDirty(tenant(ce), doctor); // ACC-049: next slot rebuilt within 60 s
+            }
             case "scheduling.appointment.arrived.v1" -> notifications.markArrived(tenant(ce), ce.path("data").path("appointmentId").asString(""));
             case "scheduling.booking_policy.published.v1" -> projection.invalidateTenant(tenant(ce));
             case "scheduling.waitlist.offer_made.v1" -> {
@@ -165,6 +175,17 @@ public class StreamConsumer {
                         java.time.Instant.parse(d.path("expiresAt").asString("")));
             }
             default -> { }
+        }
+    }
+
+    /** ACC-051: opt-in or opt-out. Core is asked what is true now (the event carries only the flag), so a replayed event cannot list a clinic that opted out. */
+    private void onOrganization(JsonNode ce) {
+        if ("organization.listing.changed.v1".equals(ce.path("type").asString(""))) {
+            if (ce.path("data").path("listed").asBoolean(true)) {
+                aggregator.refresh(tenant(ce));
+            } else {
+                aggregator.delist(tenant(ce)); // no Core call: removal must not wait on an upstream
+            }
         }
     }
 

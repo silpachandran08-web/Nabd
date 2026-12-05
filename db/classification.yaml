@@ -3960,6 +3960,8 @@ schemas:
       whatsapp_number: operational
       setup_completed_at: operational
       specialties: operational
+      aggregator_listed: operational
+      aggregator_listed_changed_at: operational
       consent_contact_name: pii
       consent_contact_email: pii
       consent_contact_phone: pii

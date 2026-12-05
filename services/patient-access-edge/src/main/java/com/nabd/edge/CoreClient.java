@@ -627,4 +627,24 @@ public class CoreClient {
         http.patch(base + "/internal/v1/tenants/" + tenantId + "/households/" + phoneHash + "/notification-preferences",
                 json.writeValueAsString(java.util.Map.of("language", language)), idempotencyKey);
     }
+
+    /** ACC-049: the clinic's public aggregator profile (listed=false when it is not opted in). Class F fields only. */
+    public record AggDoctor(UUID id, String name, String specialty, java.util.List<String> languages, Integer waitMinutes) {
+    }
+
+    public record AggProfile(boolean listed, String clinicName, String timeZone, Double lat, Double lng, java.util.List<AggDoctor> doctors) {
+    }
+
+    public AggProfile aggregatorProfile(UUID tenantId) {
+        JsonNode n = json.readTree(http.get(base + "/internal/v1/tenants/" + tenantId + "/aggregator-profile"));
+        java.util.List<AggDoctor> docs = new java.util.ArrayList<>();
+        for (JsonNode d : n.path("doctors")) {
+            java.util.List<String> langs = new java.util.ArrayList<>();
+            d.path("languages").forEach(l -> langs.add(l.asString("")));
+            docs.add(new AggDoctor(UUID.fromString(d.path("doctorId").asString("")), d.path("name").asString(""), d.path("specialty").asString(null), langs,
+                    d.hasNonNull("waitMinutes") ? d.path("waitMinutes").asInt() : null));
+        }
+        return new AggProfile(n.path("listed").asBoolean(false), n.path("clinicName").asString(""), n.path("timeZone").asString("UTC"),
+                n.hasNonNull("latitude") ? n.path("latitude").asDouble() : null, n.hasNonNull("longitude") ? n.path("longitude").asDouble() : null, docs);
+    }
 }
