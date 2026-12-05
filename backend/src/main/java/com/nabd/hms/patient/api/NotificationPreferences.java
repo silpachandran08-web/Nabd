@@ -22,7 +22,7 @@ public interface NotificationPreferences {
     /** A caregiver gets logistics only: reminders and recalls, never review or feedback requests (those are the patient's own). */
     Set<String> CAREGIVER_CATEGORIES = Set.of(CARE_REMINDERS, RECALLS);
     /** Languages a patient may choose (LC-02 plus the Indian catalogue languages); a template not approved yet falls back to English. */
-    List<String> LANGUAGES = List.of("en", "hi", "ar", "kn", "te");
+    List<String> LANGUAGES = List.of("en", "hi", "ar", "kn", "te", "hi-Latn", "ta", "ml", "bn"); // FEF-042: + Hinglish, Tamil, Malayalam, Bengali
 
     record Caregiver(UUID patientId, Set<String> categories) {
     }

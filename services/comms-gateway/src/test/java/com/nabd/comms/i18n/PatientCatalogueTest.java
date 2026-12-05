@@ -13,9 +13,9 @@ class PatientCatalogueTest {
     private final PatientCatalogue cat = PatientCatalogue.get();
 
     @Test
-    void everyTemplateExistsInEnglishHindiKannadaAndTelugu() {
+    void everyTemplateExistsInEveryPatientLanguage() {
         for (String key : List.of("appt_confirmed", "appt_reminder_24h", "appt_nudge", "package_session_nudge", "package_grace", "queue_paused", "secure_link_ready", "otp_login")) {
-            for (String lang : List.of("en", "hi", "kn", "te")) {
+            for (String lang : List.of("en", "hi", "kn", "te", "hi-Latn", "ta", "ml", "bn")) { // FEF-042
                 assertThat(cat.has(key, lang)).as(key + "/" + lang).isTrue();
             }
         }
@@ -26,12 +26,14 @@ class PatientCatalogueTest {
         assertThat(cat.render("appt_reminder_2h", "en", List.of("Asha", "10:30"))).contains("Hello Asha, your appointment is today at 10:30. We look forward to seeing you.");
         assertThat(cat.render("appt_reminder_2h", "te", List.of("Asha", "10:30"))).get().asString().contains("Asha").contains("10:30").contains("మీ సందర్శన");
         assertThat(cat.render("queue_paused", "kn", List.of())).isPresent();
+        assertThat(cat.render("appt_reminder_2h", "ta", List.of("Asha", "10:30"))).get().asString().contains("Asha").contains("10:30").containsPattern("[\\u0B80-\\u0BFF]"); // FEF-042
+        assertThat(cat.reviewStatus("appt_reminder_2h", "ml")).isEqualTo("unreviewed");
     }
 
     @Test
     void aMissingKeyLanguageOrSlotIsNeverFilledWithEnglishOrALeftoverPlaceholder() {
         assertThat(cat.render("no_such_template", "te", List.of())).isEmpty();
-        assertThat(cat.render("appt_reminder_2h", "ta", List.of("A", "B"))).isEmpty();
+        assertThat(cat.render("appt_reminder_2h", "ar", List.of("A", "B"))).isEmpty();
         assertThat(cat.render("appt_reminder_2h", "hi", List.of("Asha"))).isEmpty();
     }
 
