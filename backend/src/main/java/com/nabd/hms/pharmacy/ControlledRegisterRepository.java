@@ -117,6 +117,22 @@ class ControlledRegisterRepository {
                 ROW, t, registerType, Date.valueOf(from), Date.valueOf(to), afterSeq, limit);
     }
 
+    long count(UUID t, String registerType, LocalDate from, LocalDate to) {
+        return jdbc.queryForObject("SELECT count(*) FROM controlled_register_entries WHERE tenant_id = ? AND register_type = ? AND entry_date BETWEEN ? AND ?",
+                Long.class, t, registerType, Date.valueOf(from), Date.valueOf(to));
+    }
+
+    /** Deletes entries whose retain_until is before today and that no still-retained row refers to; returns the number per register type. The flag is transaction-local. */
+    java.util.Map<String, Integer> purgeExpired(UUID t, LocalDate today) {
+        jdbc.queryForObject("SELECT set_config('app.register_purge', 'on', true)", String.class);
+        java.util.Map<String, Integer> out = new java.util.TreeMap<>();
+        jdbc.query("DELETE FROM controlled_register_entries e WHERE e.tenant_id = ? AND e.retain_until < ? AND NOT EXISTS (SELECT 1 FROM controlled_register_entries k " +
+                        "WHERE k.tenant_id = e.tenant_id AND k.corrects_entry_id = e.id AND k.retain_until >= ?) RETURNING e.register_type",
+                (org.springframework.jdbc.core.RowCallbackHandler) rs -> out.merge(rs.getString(1), 1, Integer::sum), t, Date.valueOf(today), Date.valueOf(today));
+        jdbc.queryForObject("SELECT set_config('app.register_purge', 'off', true)", String.class);
+        return out;
+    }
+
     private static final String SELECT_ROW = "SELECT e.*, c.name AS item_name, b.batch_no, (SELECT k.seq FROM controlled_register_entries k WHERE k.id = e.corrects_entry_id) AS corrects_seq " +
             "FROM controlled_register_entries e JOIN charge_catalogue c ON c.id = e.item_id LEFT JOIN stock_batches b ON b.id = e.batch_id ";
 

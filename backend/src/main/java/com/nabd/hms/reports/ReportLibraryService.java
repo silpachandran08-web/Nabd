@@ -17,7 +17,10 @@ import com.nabd.hms.reports.dto.ReportFrame.Column;
 import com.nabd.hms.reports.dto.ReportFrame.Kpi;
 import com.nabd.hms.reports.dto.ReportFrame.Series;
 import com.nabd.hms.staff.StaffService;
+import com.nabd.hms.common.FieldCipher;
+import com.nabd.hms.shared.files.ObjectStorage;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -51,6 +55,8 @@ public class ReportLibraryService {
 
     static final int PAGE = 50;
     static final int EXPORT_CAP = 10_000;
+    static final java.time.Duration EXPORT_LINK_TTL = java.time.Duration.ofMinutes(15);
+    static final int EXPORT_MAX_DOWNLOADS = 3;
     static final int MAX_RANGE_DAYS = 366;
     private static final int NO_SHOW_LOOKBACK_DAYS = 90;
     private static final int NO_SHOW_THRESHOLD = 2;
@@ -111,9 +117,16 @@ public class ReportLibraryService {
     private final ClinicClock clock;
     private final RegionRules regions;
     private final PackageReports packageReports;
+    private final ObjectStorage storage;
+    private final FieldCipher cipher;
+    private final JdbcTemplate jdbc;
 
     ReportLibraryService(ReportLibraryRepository lib, ReportsRepository repo, StaffService staffService, AuditService audit, EventPublisher events,
-                         ActorDirectory actors, ClinicClock clock, RegionRules regions, PackageReports packageReports) {
+                         ActorDirectory actors, ClinicClock clock, RegionRules regions, PackageReports packageReports, ObjectStorage storage, FieldCipher cipher,
+                         JdbcTemplate jdbc) {
+        this.storage = storage;
+        this.cipher = cipher;
+        this.jdbc = jdbc;
         this.packageReports = packageReports;
         this.lib = lib;
         this.repo = repo;
@@ -593,6 +606,7 @@ public class ReportLibraryService {
             }
         }
         UUID exportId = UUID.randomUUID();
+        Instant now = clock.now();
         ActorDirectory.Actor actor = actors.findActor(tenantId, staffId).orElseThrow(ApiException::notFound);
         Map<String, Object> filters = new LinkedHashMap<>();
         filters.put("reportId", reportId);
@@ -607,6 +621,45 @@ public class ReportLibraryService {
         events.publish(tenantId, DomainEventType.REPORTING_EXPORT_CREATED, exportId,
                 Map.of("exportId", exportId, "reportId", reportId, "actor", staffId, "format", req.format(), "rows", f.rows().size()));
         String name = reportId + "-" + f.from() + "-" + f.to() + "." + req.format();
-        return new ReportExportResponse(exportId, reportId, req.format(), name, type, f.rows().size(), f.masked(), Base64.getEncoder().encodeToString(bytes));
+        // ADM-047: the answer is a link, not the file: stored encrypted, bound to the requester, short-lived (expired ones of this clinic are swept here)
+        sweepExpired(tenantId, now);
+        String key = "tenant/" + tenantId + "/report-exports/" + exportId + "." + req.format() + ".enc";
+        storage.put(ObjectStorage.Bucket.CLEAN, key, cipher.encrypt(bytes, fileAad(tenantId, exportId)));
+        Instant expires = now.plus(EXPORT_LINK_TTL);
+        jdbc.update("INSERT INTO report_exports (id, tenant_id, report_id, format, file_name, content_type, row_count, masked, requested_by, object_key, expires_at, max_downloads) "
+                + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", exportId, tenantId, reportId, req.format(), name, type, f.rows().size(), f.masked(), staffId, key,
+                Timestamp.from(expires), EXPORT_MAX_DOWNLOADS);
+        return new ReportExportResponse(exportId, reportId, req.format(), name, type, f.rows().size(), f.masked(), "ready",
+                "/reports/exports/" + exportId + "/file", expires);
+    }
+
+    /** The file behind the link: only the staff member who asked, before it expires, at most EXPORT_MAX_DOWNLOADS times. Anything else is the same 404. */
+    @Transactional
+    public Download download(UUID tenantId, UUID staffId, String ip, UUID exportId) {
+        Map<String, Object> e = jdbc.queryForList("SELECT * FROM report_exports WHERE id = ? AND tenant_id = ? AND requested_by = ? FOR UPDATE", exportId, tenantId, staffId)
+                .stream().findFirst().orElseThrow(ApiException::notFound);
+        if (!((Timestamp) e.get("expires_at")).toInstant().isAfter(clock.now()) || (Integer) e.get("downloads") >= (Integer) e.get("max_downloads")) {
+            throw new ApiException(HttpStatus.GONE, "export-expired", "Link expired", "This export link has expired. Run the export again.");
+        }
+        byte[] enc = storage.get(ObjectStorage.Bucket.CLEAN, (String) e.get("object_key")).orElseThrow(ApiException::notFound);
+        jdbc.update("UPDATE report_exports SET downloads = downloads + 1 WHERE id = ?", exportId);
+        ActorDirectory.Actor actor = actors.findActor(tenantId, staffId).orElseThrow(ApiException::notFound);
+        audit.record(tenantId, "staff", staffId, actor.name(), actor.role(), ip, "report.export_downloaded", "report", exportId, null,
+                Map.of("reportId", e.get("report_id"), "format", e.get("format"), "download", (Integer) e.get("downloads") + 1));
+        return new Download((String) e.get("file_name"), (String) e.get("content_type"), cipher.decrypt(enc, fileAad(tenantId, exportId)));
+    }
+
+    public record Download(String fileName, String contentType, byte[] file) {
+    }
+
+    private void sweepExpired(UUID tenantId, Instant now) {
+        for (Map<String, Object> d : jdbc.queryForList("SELECT id, object_key FROM report_exports WHERE tenant_id = ? AND expires_at < ? LIMIT 50", tenantId, Timestamp.from(now))) {
+            storage.delete(ObjectStorage.Bucket.CLEAN, (String) d.get("object_key"));
+            jdbc.update("DELETE FROM report_exports WHERE id = ?", d.get("id"));
+        }
+    }
+
+    private static FieldCipher.Aad fileAad(UUID tenantId, UUID exportId) {
+        return FieldCipher.Aad.of(tenantId, "report_exports", "file", exportId);
     }
 }

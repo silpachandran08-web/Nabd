@@ -42,6 +42,7 @@ public class ControlledRegisterService {
     static final Set<String> CORRECTABLE = Set.of("patient_name", "patient_address", "prescriber_name", "prescriber_reg_no", "rx_ref", "qty");
     static final int RETAIN_YEARS = 3;
     private static final int EXPORT_PAGE = 1000;
+    static final int DEFAULT_EXPORT_CAP = 50_000;
     /** Column order of the Schedule H1 register (Drugs Rules, 65(9)), then the entry's own reference columns. */
     static final List<String> COLUMNS = List.of("Sl No", "Date", "Patient name", "Patient address", "Prescriber name", "Prescriber reg no", "Drug",
             "Batch no", "Qty", "Entry kind", "Corrects sl no");
@@ -53,9 +54,12 @@ public class ControlledRegisterService {
     private final EventPublisher events;
     private final AuditService audit;
     private final ActorDirectory actors;
+    private final int exportCap;
 
     ControlledRegisterService(ControlledRegisterRepository repo, FieldCipher cipher, ClinicClock clock, TenantContext tenant, EventPublisher events,
-                              AuditService audit, ActorDirectory actors) {
+                              AuditService audit, ActorDirectory actors,
+                              @org.springframework.beans.factory.annotation.Value("${app.pharmacy.register-export-cap:" + DEFAULT_EXPORT_CAP + "}") int exportCap) {
+        this.exportCap = exportCap;
         this.repo = repo;
         this.cipher = cipher;
         this.clock = clock;
@@ -111,21 +115,23 @@ public class ControlledRegisterService {
         events.publish(t, DomainEventType.PHARMACY_REGISTER_ENTRY_RECORDED, id, Map.of("registerType", type, "entryId", id));
     }
 
-    @Transactional(readOnly = true)
-    public RegisterDtos.Page list(String type, LocalDate from, LocalDate to, String cursor, int limit) {
+    /** PHL-022-D3: the read is audited (who, which register, the range, how many rows; never the patient data), so the transaction is not read-only. */
+    @Transactional
+    public RegisterDtos.Page list(String type, LocalDate from, LocalDate to, String cursor, int limit, UUID actorId, String ip) {
         UUID t = tenant.current();
         checkType(type);
         long after = cursor == null || cursor.isBlank() ? 0 : decodeCursor(cursor);
         List<ControlledRegisterRepository.Row> rows = repo.page(t, type, orDefault(from, to, true), orDefault(from, to, false), after, limit + 1);
         boolean more = rows.size() > limit;
         List<ControlledRegisterRepository.Row> shown = more ? rows.subList(0, limit) : rows;
+        auditAccess(t, actorId, ip, "pharmacy.register_read", type, orDefault(from, to, true), orDefault(from, to, false), shown.size(), null);
         return new RegisterDtos.Page(shown.stream().map(r -> open(t, r)).toList(),
                 more ? Base64.getUrlEncoder().withoutPadding().encodeToString(Long.toString(shown.get(limit - 1).seq()).getBytes(StandardCharsets.UTF_8)) : null);
     }
 
     /** The whole range in statutory order, as a CSV or a text PDF. 3 years of entries is a few tens of thousands of rows, read 1000 at a time. */
-    @Transactional(readOnly = true)
-    public RegisterDtos.Export export(String type, LocalDate from, LocalDate to, String format) {
+    @Transactional
+    public RegisterDtos.Export export(String type, LocalDate from, LocalDate to, String format, UUID actorId, String ip) {
         UUID t = tenant.current();
         checkType(type);
         if (!"pdf".equals(format) && !"csv".equals(format)) {
@@ -133,6 +139,9 @@ public class ControlledRegisterService {
         }
         LocalDate f = orDefault(from, to, true);
         LocalDate u = orDefault(from, to, false);
+        if (repo.count(t, type, f, u) > exportCap) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "EXPORT_TOO_LARGE", "Too many rows", "This range has more than " + exportCap + " entries. Export a shorter range.");
+        }
         List<List<String>> table = new ArrayList<>();
         long after = 0;
         while (true) {
@@ -148,6 +157,7 @@ public class ControlledRegisterService {
             }
             after = rows.get(rows.size() - 1).seq();
         }
+        auditAccess(t, actorId, ip, "pharmacy.register_exported", type, f, u, table.size(), format);
         String base = type + "-register-" + f + "-" + u;
         if ("csv".equals(format)) {
             StringBuilder s = new StringBuilder(String.join(",", COLUMNS)).append("\r\n");
@@ -198,6 +208,35 @@ public class ControlledRegisterService {
         audit.record(t, "staff", actorId, a.name(), a.role(), ip, "pharmacy.register_corrected", "controlled_register_entry", id, null,
                 Map.of("registerType", type, "correctsEntryId", o.id(), "field", req.field()));
         return repo.one(t, type, id).map(r -> open(t, r)).orElseThrow();
+    }
+
+    private void auditAccess(UUID t, UUID actorId, String ip, String action, String type, LocalDate from, LocalDate to, int rows, String format) {
+        ActorDirectory.Actor a = actors.findActor(t, actorId).orElseThrow(() -> ApiException.notFound("Staff not found."));
+        Map<String, Object> after = new java.util.LinkedHashMap<>();
+        after.put("registerType", type);
+        after.put("from", from.toString());
+        after.put("to", to.toString());
+        after.put("rows", rows);
+        if (format != null) after.put("format", format);
+        audit.record(t, "staff", actorId, a.name(), a.role(), ip, action, "controlled_register", null, null, after);
+    }
+
+    /**
+     * PHL-022-D5: the retention job. Entries past retain_until are deleted for good with the purge flag the table's trigger asks for,
+     * but only when no row that refers to them (a correction or void) is still inside its own retention. One audit row per register
+     * type records how many went; nothing of the entries is kept in it. Joins the caller's transaction (TenantScope).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int purgeExpired() {
+        UUID t = tenant.current();
+        LocalDate today = clock.clinicDate(t);
+        int total = 0;
+        for (Map.Entry<String, Integer> e : repo.purgeExpired(t, today).entrySet()) {
+            audit.record(t, "system", null, "register retention job", "System", null, "pharmacy.register_purged", "controlled_register", null, null,
+                    Map.of("registerType", e.getKey(), "entries", e.getValue(), "retainedUntilBefore", today.toString()));
+            total += e.getValue();
+        }
+        return total;
     }
 
     private RegisterDtos.Entry open(UUID t, ControlledRegisterRepository.Row r) {
