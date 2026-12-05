@@ -163,6 +163,7 @@ class BookingRequestService {
             out.put("appointmentId", id);
             if (o.confirmed()) {
                 out.put("status", "CONFIRMED");
+                appointments.recallBooked(tid, patientId, doctorId, id, slotStart);
                 publishBooked(tid, id, doctorId, slotStart, "scheduled", by == null ? null : by.ref());
                 routed(tid, id, doctorId, slotStart, "confirmed", Map.of("channel", channel, "decisionSource", "auto"));
                 record(tid, edge, "booking.auto_confirmed", id, Map.of("patientRef", patientRef, "channel", channel, "policyVersion", policy.version()));
@@ -345,6 +346,7 @@ class BookingRequestService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     void finishConfirm(UUID tid, UUID staffId, Req r, Instant start, String auditAction) {
+        appointments.recallBooked(tid, r.patientId(), r.doctorId(), r.id(), start);
         publishBooked(tid, r.id(), r.doctorId(), start, "scheduled");
         Map<String, Object> extra = new LinkedHashMap<>();
         extra.put("channel", r.channel());

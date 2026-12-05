@@ -106,6 +106,8 @@ public enum DomainEventType {
     MEDIA_ATTACHED("comms.media.attached.v1", "core/messaging"), // COM-033: published by the Comms Gateway, ids only
     APPOINTMENT_CONFIRMED("scheduling.appointment.confirmed.v1", "core/scheduling"),
     RECALL_CREATED("engagement.recall.created.v1", "core/engagement"),
+    /** COM-054: the first recall_due message of a recall order was requested. Ids and the due date only. */
+    RECALL_DUE("engagement.recall.due.v1", "core/engagement"),
     /** COM-046: a patient pressed "Not well" on the day-after check-in. Ids only. */
     ENGAGEMENT_CHECKIN_NOT_WELL("engagement.checkin.not_well.v1", "core/engagement"),
     SPECIALTY_PROFILE_ASSIGNED("specialty.profile.assigned.v1", "core/specialty"),
