@@ -5222,6 +5222,62 @@ paths:
         "403": { description: "Tenant not allowed, or not this patient's request (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: "ALREADY_DECIDED (offer closed, expired or request decided) or SLOT_TAKEN (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /tenants/{tid}/waitlist:
+    servers: [{ url: https://api.nabd.health/internal/v1, description: "internal (Patient Access Edge service token)" }]
+    parameters: [{ name: tid, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      tags: [Queue]
+      summary: "ACC-027. A patient joins the doctor's (or a specialty's) waitlist from the WhatsApp chat; the entry is recorded with channel chat. Give doctorId or specialtyCode, the day, and an optional time window (end exclusive). Idempotency-Key required."
+      x-required-permission: authenticated
+      parameters: [{ name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [patientRef, date], properties: { patientRef: { type: string }, doctorId: { type: string, format: uuid }, specialtyCode: { type: string, maxLength: 64 }, date: { type: string, format: date }, windowStart: { type: string, format: time }, windowEnd: { type: string, format: time } } } } }
+      responses:
+        "201": { description: "{ waitlistEntryId, position }", content: { application/json: { schema: { type: object } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { description: "Not an aud=internal service token / no client certificate (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "403": { description: "Tenant not allowed (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { description: "Unknown patientRef or doctor (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: "ALREADY_ON_WAITLIST (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /tenants/{tid}/waitlist/offers/{entryId}/accept:
+    servers: [{ url: https://api.nabd.health/internal/v1, description: "internal (Patient Access Edge service token)" }]
+    parameters:
+      - { name: tid, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: entryId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Queue]
+      summary: "ACC-027. The patient takes a freed-slot offer: books slotStart (the offered slot) after commit, first accept wins when several patients were offered the same slot (broadcast). A repeated tap returns the same booking. Idempotency-Key required."
+      x-required-permission: authenticated
+      parameters: [{ name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [slotStart], properties: { slotStart: { type: string, format: date-time }, patientRef: { type: string } } } } }
+      responses:
+        "200": { description: "{ appointmentId, status: CONFIRMED }", content: { application/json: { schema: { type: object } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: "Tenant not allowed (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "OFFER_TAKEN: someone else took the slot; the patient stays on the waitlist (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "410": { description: "OFFER_EXPIRED: the 15-minute hold ran out; the next patient is offered (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /tenants/{tid}/waitlist/offers/{entryId}/decline:
+    servers: [{ url: https://api.nabd.health/internal/v1, description: "internal (Patient Access Edge service token)" }]
+    parameters:
+      - { name: tid, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: entryId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Queue]
+      summary: "ACC-027. The patient says no thanks to an offer: the entry goes back to waiting and the same slot is not offered to it again. Idempotency-Key required."
+      x-required-permission: authenticated
+      parameters: [{ name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [slotStart], properties: { slotStart: { type: string, format: date-time }, patientRef: { type: string } } } } }
+      responses:
+        "204": { description: "Declined" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: "Tenant not allowed (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /tenants/{tid}/change-offers/{offerId}/accept:
     servers: [{ url: https://api.nabd.health/internal/v1, description: "internal (Patient Access Edge service token)" }]
     parameters:
@@ -10052,6 +10108,11 @@ components:
         offeredSlotStart: { type: [string, "null"], format: date-time }
         offerExpiresAt: { type: [string, "null"], format: date-time }
         bookedAppointmentId: { type: [string, "null"], format: uuid }
+        channel: { type: string, enum: [desk, chat], description: "ACC-027: where the entry was made (chat = the patient joined on WhatsApp)" }
+        scope: { type: string, enum: [doctor, day], description: "ACC-027: day = any doctor of the specialty on preferredDate" }
+        preferredDate: { type: [string, "null"], format: date }
+        windowStart: { type: [string, "null"], format: time }
+        windowEnd: { type: [string, "null"], format: time, description: "exclusive" }
 
     Appointment:
       type: object

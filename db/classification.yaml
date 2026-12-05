@@ -3862,6 +3862,23 @@ schemas:
       booked_appointment_id: operational
       change_seq: operational
       updated_at: operational
+      scope: operational
+      specialty_code: operational
+      preferred_date: operational
+      window_start: operational
+      window_end: operational
+      channel: operational
+      offered_doctor_id: operational
+    waitlist_offers:
+      id: operational
+      tenant_id: operational
+      waitlist_entry_id: operational
+      doctor_id: operational
+      slot_start: operational
+      status: operational
+      expires_at: operational
+      created_at: operational
+      decided_at: operational
     notification_requests:
       id: operational
       tenant_id: operational

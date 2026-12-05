@@ -71,6 +71,8 @@ The relay passes it on as the CloudEvents `traceparent` extension, so one trace 
 
 | type | producer (business action) | data besides tenantId, version |
 |---|---|---|
+| `scheduling.waitlist.offer_made.v1` | WaitlistService.offerSlot (ACC-027): a freed slot is offered to a waiting entry for 15 minutes; one per offer (several in broadcast mode). Consumer patient-access-edge (sends the offer buttons for chat entries) | offerId, waitlistEntryId, doctorId, slotStart, expiresAt |
+| `scheduling.waitlist.offer_accepted.v1` | WaitlistService.acceptFromChat / accept (ACC-027): the offer was accepted and the appointment booked. Consumer patient-access-edge | offerId, appointmentId |
 | `scheduling.appointment.booked.v1` | AppointmentService.book | appointmentId, doctorId, startTime, status |
 | `scheduling.appointment.cancelled.v1` | AppointmentService.cancel | appointmentId, doctorId, startTime, status, by?, reasonCode?, cancelledAt? (ACC-006: who and a coded reason; `clinic_initiated` when a patient took an offered alternative; FIN-021: cancelledAt for the deposit window) |
 | `scheduling.appointment.rescheduled.v1` | AppointmentService.reschedule (subject = new appointment) | + previousAppointmentId, previousStartTime, by?, reasonCode? |

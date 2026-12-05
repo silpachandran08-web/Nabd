@@ -440,7 +440,13 @@ class BookingFlow {
         LocalDate today = clock.instant().atZone(zone).toLocalDate();
         List<LocalDate> days = content(c).freeDays(UUID.fromString(ctx.get("doctorId")), today, today.plusDays(13)).stream().limit(3).toList();
         if (days.isEmpty()) {
-            return handoff(c, "day.none");
+            Outcome h = handoff(c, "day.none");
+            Map<String, String> keep = new HashMap<>(h.context());
+            keep.put("doctorId", ctx.get("doctorId")); // ACC-027: the waitlist button needs the doctor and the person
+            if (ctx.get("who") != null) {
+                keep.put("who", ctx.get("who"));
+            }
+            return new Outcome(h.next(), keep, h.reply(), List.of(new Button("wl:j", cut(BookingCopy.t(l, "wl.join")))));
         }
         DateTimeFormatter f = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.forLanguageTag(l));
         return new Outcome(State.CHOOSING_DAY, ctx, BookingCopy.t(l, "day.ask"), days.stream().map(d -> new Button("day:" + d, cut(f.format(d)))).toList());
