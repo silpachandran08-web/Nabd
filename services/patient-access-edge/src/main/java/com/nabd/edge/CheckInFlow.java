@@ -133,8 +133,11 @@ public class CheckInFlow implements FlowHandler {
         String wire = channel.replace(":geo", "");
         List<String> lines = new ArrayList<>();
         boolean multi = chosen.size() > 1;
+        List<CoreClient.Member> household = core.household(c.tenantId(), c.contactHash());
+        String me = household.stream().filter(h -> h.years() >= 18).findFirst().map(CoreClient.Member::patientRef).orElse(null); // IDC-011
         for (Candidate x : chosen) {
-            CheckInResult r = core.checkIn(c.tenantId(), x.patientRef(), x.appointmentId(), wire, loc, "ci-" + key + "-" + x.appointmentId());
+            CheckInResult r = core.checkIn(c.tenantId(), x.patientRef(), x.appointmentId(), wire, loc, "ci-" + key + "-" + x.appointmentId(),
+                    me == null || me.equals(x.patientRef()) ? null : me);
             if ("NEEDS_LOCATION".equals(r.status())) { // the clinic turned the geofence on after we asked: ask once
                 Map<String, String> next = new HashMap<>(c.context());
                 next.put("step", "loc");

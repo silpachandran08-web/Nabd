@@ -88,6 +88,10 @@ public enum DomainEventType {
     PHARMACY_REFILL_DUE("pharmacy.refill.due.v1", "core/pharmacy"),
     PHARMACY_RX_READY_FOR_PICKUP("pharmacy.rx.ready_for_pickup.v1", "core/pharmacy"),
     PATIENT_PROXY_CHANGED("patient.proxy.changed.v1", "core/patient"),
+    /** IDC-005: a WhatsApp booker's consent decisions were attached to the new patient. Opaque ref, purposes granted, notice version. */
+    PATIENT_CONSENT_CAPTURED("patient.consent.captured.v1", "core/patient"),
+    /** IDC-010: a caregiver added a family member from chat. Opaque refs and the minor flag only. */
+    PATIENT_MEMBER_ADDED("patient.member.added.v1", "core/patient"),
     PATIENT_GUARDIAN_HANDOVER_DUE("patient.guardian.handover_due.v1", "core/patient"),
     PATIENT_GUARDIAN_HANDOVER_COMPLETED("patient.guardian.handover_completed.v1", "core/patient"),
     ORGANIZATION_EXPORT_READY("organization.export.ready.v1", "core/organization"),

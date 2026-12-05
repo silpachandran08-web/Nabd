@@ -67,9 +67,12 @@ class SelfCheckInService {
     private final AuditService audit;
     private final com.nabd.hms.iam.api.ActorDirectory actors;
     private final ClinicClock clock;
+    private final com.nabd.hms.patient.api.ProxyAccess proxy;
 
     SelfCheckInService(TenantScope tenantScope, SelfCheckInRepository repo, AppointmentRepository appointmentRepo, QueueRepository queueRepo,
-                       CallOrderService callOrder, PatientRefs patientRefs, DeskExceptions desk, AuditService audit, com.nabd.hms.iam.api.ActorDirectory actors, ClinicClock clock) {
+                       CallOrderService callOrder, PatientRefs patientRefs, DeskExceptions desk, AuditService audit, com.nabd.hms.iam.api.ActorDirectory actors, ClinicClock clock,
+                       com.nabd.hms.patient.api.ProxyAccess proxy) {
+        this.proxy = proxy;
         this.tenantScope = tenantScope;
         this.repo = repo;
         this.appointmentRepo = appointmentRepo;
@@ -97,19 +100,20 @@ class SelfCheckInService {
         });
     }
 
-    Result checkIn(UUID tid, ServiceIdentity edge, UUID appointmentId, UUID walkInDoctorId, String patientRef, String channel, Double lat, Double lng, Double accuracyM) {
+    Result checkIn(UUID tid, ServiceIdentity edge, UUID appointmentId, UUID walkInDoctorId, String patientRef, String channel, Double lat, Double lng, Double accuracyM, String actedByRef) {
         if (appointmentId != null && walkInDoctorId != null) throw invalid("Send an appointmentId or a walkIn, not both.");
         if (lat != null && (lat < -90 || lat > 90) || lng != null && (lng < -180 || lng > 180) || (lat == null) != (lng == null)) {
             throw invalid("location needs a valid lat and lng.");
         }
-        Outcome o = tenantScope.run(tid, () -> attempt(tid, appointmentId, walkInDoctorId, patientRef, channel, lat, lng, accuracyM));
+        Outcome o = tenantScope.run(tid, () -> attempt(tid, appointmentId, walkInDoctorId, patientRef, channel, lat, lng, accuracyM, actedByRef));
         if (o.failure() != null) throw o.failure();
         return o.result();
     }
 
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the caller's tenant tx
-    private Outcome attempt(UUID tid, UUID appointmentId, UUID walkInDoctorId, String patientRef, String channel, Double lat, Double lng, Double accuracyM) {
+    private Outcome attempt(UUID tid, UUID appointmentId, UUID walkInDoctorId, String patientRef, String channel, Double lat, Double lng, Double accuracyM, String actedByRef) {
         UUID patientId = patientRefs.patientIdFor(patientRef).orElseThrow(SelfCheckInService::notOwner);
+        var by = actedByRef == null ? null : proxy.resolve(actedByRef, patientId); // IDC-011: 403 not-a-proxy without a live relation
         var settings = repo.settings(tid);
         UUID attemptId = UUID.randomUUID();
         QueueModels.AppointmentRow appt = null;
@@ -156,8 +160,10 @@ class SelfCheckInService {
             }
         }
 
-        CheckInRequest req = appt != null ? new CheckInRequest(appt.id(), appt.patientId(), appt.doctorId(), "online", null, null)
-                : new CheckInRequest(null, patientId, walkInDoctorId, "online", null, null);
+        UUID actor = by == null ? null : by.patientId();
+        String relation = by == null ? null : by.relation();
+        CheckInRequest req = appt != null ? new CheckInRequest(appt.id(), appt.patientId(), appt.doctorId(), "online", null, null, actor, relation)
+                : new CheckInRequest(null, patientId, walkInDoctorId, "online", null, null, actor, relation);
         QueueEntryResponse e = callOrder.checkInAnnotated(tid, null, req); // null staff = the patient via the Edge (QueueService audits it)
         repo.recordAttempt(tid, attemptId, appt == null ? null : appt.id(), channel, distance, "checked_in");
         return new Outcome(new Result(e.id(), e.tokenNumber(), e.position(), e.expectedRange()), null);

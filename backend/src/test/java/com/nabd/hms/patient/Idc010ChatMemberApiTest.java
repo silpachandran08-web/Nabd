@@ -110,6 +110,9 @@ class Idc010ChatMemberApiTest extends ApiTestBase {
     @Test
     void adultWithOwnPhoneIsCreatedWithoutConsentAndListedAwaitingConsent() throws Exception {
         Setup s = setup("+919800001003");
+        inTenantTx(s.t().id(), () -> jdbc.update("INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count, status) "
+                + "VALUES (?, 'proxy_invite', ?, 'en', 'UTILITY', 'Clinic', 'A family member asked for your approval: {{1}}', 1, 'approved')", s.t().id(), "m_" + UUID.randomUUID().toString().replace("-", "")));
+        inTenantTx(s.t().id(), () -> jdbc.update("INSERT INTO consents (tenant_id, patient_id, consent_type) VALUES (?,?,'data_processing')", s.t().id(), s.caregiverId()));
         Map<String, Object> b = new HashMap<>(Map.of("relation", "other", "name", "Ravi Sharma", "dob", years(35), "phone", "+919800001999"));
         ResponseEntity<Map> r = post(s, b);
         assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -118,6 +121,10 @@ class Idc010ChatMemberApiTest extends ApiTestBase {
         assertThat(count(s.t().id(), "SELECT count(*) FROM consents WHERE patient_id = ?", member)).as("no consent is invented for an adult").isZero();
         assertThat(count(s.t().id(), "SELECT count(*) FROM patients WHERE id = ? AND phone = '+919800001999'", member)).isEqualTo(1);
         assertThat(count(s.t().id(), "SELECT count(*) FROM patient_desk_tasks")).isZero();
+        // IDC-009 via IDC-010: the member's own consent link was sent and a pending proxy waits for their approval
+        assertThat(count(s.t().id(), "SELECT count(*) FROM patient_proxies WHERE proxy_patient_id = ? AND subject_patient_id = ? AND status = 'pending'", s.caregiverId(), member)).isEqualTo(1);
+        assertThat(count(s.t().id(), "SELECT count(*) FROM notification_requests WHERE purpose = 'proxy_invite' AND status = 'requested'")).isEqualTo(1);
+        assertThat(count(s.t().id(), "SELECT count(*) FROM outbox_cloudevents WHERE tenant_id = ? AND envelope->>'type' = 'patient.member.added.v1' AND envelope->'data'->>'minor' = 'false'", s.t().id())).isEqualTo(1);
         ResponseEntity<Map> list = exchange("/internal/v1/tenants/" + s.t().id() + "/patients/" + s.caregiverRef() + "/members", HttpMethod.GET, authed(s.token()), Map.class);
         assertThat(list.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat((List<Map<String, Object>>) list.getBody().get("members")).singleElement()
