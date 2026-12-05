@@ -78,6 +78,8 @@ public enum DomainEventType {
     ORGANIZATION_IMPORT_COMPLETED("organization.import.completed.v1", "core/organization"),
     DRUG_MASTER_VERSION_ACTIVATED("clinical.drug_master.version_activated.v1", "core/clinical"),
     PLATFORM_ENTITLEMENTS_CHANGED("platform.entitlements.changed.v1", "core/platform"),
+    /** PLT-060: a planned maintenance window was scheduled for this clinic. Consumer: platform.maintenance.MaintenanceScheduledNotifier (WhatsApp to the owners). */
+    PLATFORM_MAINTENANCE_SCHEDULED("platform.maintenance.scheduled.v1", "core/platform"),
     PLANS_PLAN_PUBLISHED("plans.plan.published.v1", "core/platform"),
     PRIVACY_NOTICE_PUBLISHED("organization.privacy_notice.published.v1", "core/organization"),
     BOOKING_ROUTED("scheduling.booking.routed.v1", "core/scheduling"),

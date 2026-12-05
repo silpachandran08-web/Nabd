@@ -111,6 +111,8 @@ public enum NotificationPurpose {
     DSR_STATUS("dsr_status", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** PHL-026: a purchase order is ready for the supplier (a business contact, no consent class); 2 params: the PO number and the document link. No patient data. */
     PURCHASE_ORDER_SENT("purchase_order_sent", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** PLT-060: planned maintenance, sent to each active owner at least 24 h ahead (staff recipient); 3 params: the clinic-local start date, start time and end time. No patient data. The clinic's template is a Meta approval (external). */
+    MAINTENANCE_NOTICE("maintenance_notice", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** PHL-058: a referring doctor's patient report is ready (a business contact; the patient's consent was taken at registration and is checked before); 1 param: the link. NO patient, NO value, NO test name. The clinic's template is a Meta approval (external). */
     LAB_REFERRER_REPORT("lab_referrer_report", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
 
