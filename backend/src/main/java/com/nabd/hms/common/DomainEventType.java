@@ -163,6 +163,8 @@ public enum DomainEventType {
     /** CLN-053: a child joined the growth-watch list (z below -2 SD, or a drop across two major percentile lines). Ids and the indicator only: never a measurement. */
     SPECIALTY_GROWTH_ALERT_RAISED("specialty.growth.alert_raised.v1", "core/specialty"),
     /** CLN-052: a guardian was sent the (one) reminder for a child's vaccine due or overdue. Ids and a count only: never the vaccine or dose. */
+    /** CLN-046: a chronic-register enrolment is overdue for review by the grace period (the recall engine turns it into a recall). Ids only: never the condition or any reading. */
+    SPECIALTY_REGISTER_REVIEW_OVERDUE("specialty.register.review_overdue.v1", "core/specialty"),
     SPECIALTY_VACCINE_DUE("specialty.vaccine.due.v1", "core/specialty"),
     /** CLN-055: a cast or splint was recorded with a planned removal date (the engagement recall list consumes it). Ids and the date only: never site, side or findings. */
     SPECIALTY_CAST_REMOVAL_DUE("specialty.cast_removal.due.v1", "core/specialty"),

@@ -29,5 +29,8 @@ public record VitalsWriteRequest(
         @Min(0) @Max(10) Integer painScore,
         // CLN-053: paediatric head circumference (plausibility bounds only) and how the child was measured.
         @DecimalMin("10") @DecimalMax("99.9") BigDecimal headCircumferenceCm,
-        @jakarta.validation.constraints.Pattern(regexp = "length|height") String lengthOrHeight) {
+        @jakarta.validation.constraints.Pattern(regexp = "length|height") String lengthOrHeight,
+        // CLN-046: the unit bloodSugar was typed in (default mg_dl; mmol_l is refused for an India tenant) and when it was taken.
+        @jakarta.validation.constraints.Pattern(regexp = "mg_dl|mmol_l") String glucoseUnit,
+        @jakarta.validation.constraints.Pattern(regexp = "fasting|random|post_prandial") String glucoseContext) {
 }
