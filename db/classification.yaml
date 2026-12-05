@@ -3204,6 +3204,19 @@ schemas:
       gating_ack_at: operational
       updated_by: operational
       updated_at: operational
+    feedback_responses:
+      id: operational
+      tenant_id: operational
+      encounter_id: operational
+      patient_id: pii
+      doctor_id: operational
+      score: operational
+      category: operational
+      comment_enc: phi
+      wants_callback: operational
+      complaint_ref: operational
+      channel: operational
+      created_at: operational
     review_requests:
       id: operational
       tenant_id: operational
