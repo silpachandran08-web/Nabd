@@ -60,6 +60,7 @@ class SseFanoutConsumer implements EventConsumer {
         all.put("lab.critical_value.raised.v1", critical);
         all.put("lab.critical_value.escalated.v1", critical);
         all.put("lab.critical_value.acknowledged.v1", critical);
+        all.put("lab.qc.run_rejected.v1", new Route(List.of(RealtimeTopic.LAB_WORKLIST), "runId")); // PHL-054: ids and rule names only
         all.put("reporting.ops_alert.raised.v1", new Route(List.of(RealtimeTopic.OPS), "code")); // ADM-042: code and severity only
         ROUTES = java.util.Map.copyOf(all);
     }

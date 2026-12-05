@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:lab.qc.run_rejected.v1",
+  "title": "lab.qc.run_rejected.v1",
+  "description": "A daily QC run broke a Westgard reject rule (1-3s, 2-2s, R-4s, 4-1s or 10x). Validation of the listed analytes is blocked until a corrective action is recorded and a later run passes. Ids and rule names only, no values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "runId",
+    "testIds",
+    "rule",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "runId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "analyserId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Absent when the run was entered by hand without an analyser."
+    },
+    "testIds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      }
+    },
+    "rule": {
+      "type": "string",
+      "description": "The rules broken, comma separated, for example '2-2s' or '1-3s, R-4s'."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "runId": "44444444-4444-4444-8444-444444444444",
+      "testIds": ["33333333-3333-4333-8333-333333333333"],
+      "rule": "2-2s",
+      "version": 1
+    }
+  ]
+}

@@ -1906,6 +1906,52 @@ schemas:
       cost_list: financial
       active: operational
       created_at: operational
+    lab_qc_lots:  # PHL-054: daily QC (control material, no patient data)
+      id: operational
+      tenant_id: operational
+      material: operational
+      lot_no: operational
+      expiry: operational
+      created_by: operational
+      created_at: operational
+    lab_qc_targets:  # PHL-054: daily QC (control material, no patient data)
+      lot_id: operational
+      tenant_id: operational
+      test_id: operational
+      level: operational
+      mean: operational
+      sd: operational
+    lab_qc_runs:  # PHL-054: daily QC (control material, no patient data)
+      id: operational
+      tenant_id: operational
+      analyser_id: operational
+      lot_id: operational
+      run_at: operational
+      entered_by: operational
+      source: operational
+    lab_qc_results:  # PHL-054: daily QC (control material, no patient data)
+      id: operational
+      tenant_id: operational
+      run_id: operational
+      test_id: operational
+      level: operational
+      value: operational
+      z: operational
+    lab_qc_violations:  # PHL-054: daily QC (control material, no patient data)
+      id: operational
+      tenant_id: operational
+      run_id: operational
+      test_id: operational
+      analyser_id: operational
+      rule: operational
+      status: operational
+      corrective_action: operational
+      corrective_note: operational
+      corrected_by: operational
+      corrected_at: operational
+      resolved_at: operational
+      resolved_by_run: operational
+      created_at: operational
     lab_send_outs:  # PHL-055: a manifest of tests sent to a partner lab
       id: operational
       tenant_id: operational

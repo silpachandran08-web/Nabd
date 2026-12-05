@@ -72,6 +72,6 @@ class LabValidationQcTest {
 
     @Test
     void withoutQcRunsTheGateBlocksNothing() {
-        assertThat(new LabQcGate().status(UUID.randomUUID(), List.of(UUID.randomUUID()))).isEmpty();
+        assertThat(new LabQcGate(mock(LabQcRepository.class)).status(UUID.randomUUID(), List.of(UUID.randomUUID()))).isEmpty();
     }
 }
