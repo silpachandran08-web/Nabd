@@ -3655,8 +3655,24 @@ schemas:
       poster_object_key: operational
       reviewed_by: operational
       reviewed_at: operational
+      review_finding: phi
       created_by: operational
       created_at: operational
+    immobilisations:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      site: phi
+      side: phi
+      kind: phi
+      mechanism: phi
+      classification: phi
+      applied_on: phi
+      removal_due_on: phi
+      removed_on: phi
+      recorded_by: operational
+      recorded_at: operational
     audiograms:
       id: operational
       tenant_id: operational
