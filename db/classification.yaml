@@ -3143,6 +3143,9 @@ schemas:
       completed: operational
       median_consult_s: operational
       first_call_delay_s: operational
+      consults: operational
+      consult_minutes: operational
+      scheduled_minutes: operational
       no_shows: operational
       billed: financial
       collected: financial
