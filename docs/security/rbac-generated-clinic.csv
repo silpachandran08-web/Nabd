@@ -192,6 +192,7 @@ owner,GET /v1/patients/brand-directory/status,patients:create,allow
 owner,GET /v1/patients/by-phone,patients:view,allow
 owner,GET /v1/patients/data-gate,patients:create,allow
 owner,GET /v1/patients/data-quality,patients:edit,allow
+owner,GET /v1/patients/desk-tasks,patients:edit,allow
 owner,GET /v1/patients/duplicate-suggestions,patients:delete,allow
 owner,GET /v1/patients/guardian-reviews-due,patients:view,allow
 owner,GET /v1/patients/merges,patients:delete,allow
@@ -213,6 +214,7 @@ owner,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
 owner,GET /v1/pharmacy/items,pharmacy:view,allow
 owner,GET /v1/pharmacy/items/index,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/items/{id}/batches,pharmacy:view,allow
+owner,GET /v1/pharmacy/items/{id}/equivalents,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 owner,GET /v1/pharmacy/open-balances,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,allow
@@ -551,6 +553,8 @@ owner,POST /v1/packages,packages:create,allow
 owner,POST /v1/packages/instances/items/{itemId}/book,packages:edit,allow
 owner,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,allow
 owner,POST /v1/packages/instances/{id}/extend,packages:approve,allow
+owner,POST /v1/packages/instances/{id}/plan/agree,packages:create,allow
+owner,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,allow
 owner,POST /v1/packages/instances/{id}/refund,packages:edit,allow
 owner,POST /v1/packages/instances/{id}/send-reminder,packages:edit,allow
 owner,POST /v1/packages/refunds/{id}/approve,packages:approve,allow
@@ -560,6 +564,7 @@ owner,POST /v1/packages/{id}/activate,packages:edit,allow
 owner,POST /v1/packages/{id}/deactivate,packages:edit,allow
 owner,POST /v1/patients,patients:create,allow
 owner,POST /v1/patients/brand-links,patients:create,allow
+owner,POST /v1/patients/desk-tasks/{id}/done,patients:edit,allow
 owner,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,allow
 owner,POST /v1/patients/merges/{mergeId}/undo,patients:delete,allow
 owner,POST /v1/patients/{id}/abha/verify,patients:edit,allow
@@ -933,6 +938,7 @@ owner_doctor,GET /v1/patients/brand-directory/status,patients:create,allow
 owner_doctor,GET /v1/patients/by-phone,patients:view,allow
 owner_doctor,GET /v1/patients/data-gate,patients:create,allow
 owner_doctor,GET /v1/patients/data-quality,patients:edit,allow
+owner_doctor,GET /v1/patients/desk-tasks,patients:edit,allow
 owner_doctor,GET /v1/patients/duplicate-suggestions,patients:delete,allow
 owner_doctor,GET /v1/patients/guardian-reviews-due,patients:view,allow
 owner_doctor,GET /v1/patients/merges,patients:delete,allow
@@ -954,6 +960,7 @@ owner_doctor,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/items,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/items/index,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/items/{id}/batches,pharmacy:view,allow
+owner_doctor,GET /v1/pharmacy/items/{id}/equivalents,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/open-balances,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,allow
@@ -1292,6 +1299,8 @@ owner_doctor,POST /v1/packages,packages:create,allow
 owner_doctor,POST /v1/packages/instances/items/{itemId}/book,packages:edit,allow
 owner_doctor,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,allow
 owner_doctor,POST /v1/packages/instances/{id}/extend,packages:approve,allow
+owner_doctor,POST /v1/packages/instances/{id}/plan/agree,packages:create,allow
+owner_doctor,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,allow
 owner_doctor,POST /v1/packages/instances/{id}/refund,packages:edit,allow
 owner_doctor,POST /v1/packages/instances/{id}/send-reminder,packages:edit,allow
 owner_doctor,POST /v1/packages/refunds/{id}/approve,packages:approve,allow
@@ -1301,6 +1310,7 @@ owner_doctor,POST /v1/packages/{id}/activate,packages:edit,allow
 owner_doctor,POST /v1/packages/{id}/deactivate,packages:edit,allow
 owner_doctor,POST /v1/patients,patients:create,allow
 owner_doctor,POST /v1/patients/brand-links,patients:create,allow
+owner_doctor,POST /v1/patients/desk-tasks/{id}/done,patients:edit,allow
 owner_doctor,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,allow
 owner_doctor,POST /v1/patients/merges/{mergeId}/undo,patients:delete,allow
 owner_doctor,POST /v1/patients/{id}/abha/verify,patients:edit,allow
@@ -1674,6 +1684,7 @@ doctor,GET /v1/patients/brand-directory/status,patients:create,allow
 doctor,GET /v1/patients/by-phone,patients:view,allow
 doctor,GET /v1/patients/data-gate,patients:create,allow
 doctor,GET /v1/patients/data-quality,patients:edit,allow
+doctor,GET /v1/patients/desk-tasks,patients:edit,allow
 doctor,GET /v1/patients/duplicate-suggestions,patients:delete,deny-403
 doctor,GET /v1/patients/guardian-reviews-due,patients:view,allow
 doctor,GET /v1/patients/merges,patients:delete,deny-403
@@ -1695,6 +1706,7 @@ doctor,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
 doctor,GET /v1/pharmacy/items,pharmacy:view,allow
 doctor,GET /v1/pharmacy/items/index,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/items/{id}/batches,pharmacy:view,allow
+doctor,GET /v1/pharmacy/items/{id}/equivalents,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 doctor,GET /v1/pharmacy/open-balances,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
@@ -2033,6 +2045,8 @@ doctor,POST /v1/packages,packages:create,allow
 doctor,POST /v1/packages/instances/items/{itemId}/book,packages:edit,allow
 doctor,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,allow
 doctor,POST /v1/packages/instances/{id}/extend,packages:approve,deny-403
+doctor,POST /v1/packages/instances/{id}/plan/agree,packages:create,allow
+doctor,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,allow
 doctor,POST /v1/packages/instances/{id}/refund,packages:edit,allow
 doctor,POST /v1/packages/instances/{id}/send-reminder,packages:edit,allow
 doctor,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-403
@@ -2042,6 +2056,7 @@ doctor,POST /v1/packages/{id}/activate,packages:edit,allow
 doctor,POST /v1/packages/{id}/deactivate,packages:edit,allow
 doctor,POST /v1/patients,patients:create,allow
 doctor,POST /v1/patients/brand-links,patients:create,allow
+doctor,POST /v1/patients/desk-tasks/{id}/done,patients:edit,allow
 doctor,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-403
 doctor,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-403
 doctor,POST /v1/patients/{id}/abha/verify,patients:edit,allow
@@ -2415,6 +2430,7 @@ nurse,GET /v1/patients/brand-directory/status,patients:create,deny-403
 nurse,GET /v1/patients/by-phone,patients:view,allow
 nurse,GET /v1/patients/data-gate,patients:create,deny-403
 nurse,GET /v1/patients/data-quality,patients:edit,allow
+nurse,GET /v1/patients/desk-tasks,patients:edit,allow
 nurse,GET /v1/patients/duplicate-suggestions,patients:delete,deny-403
 nurse,GET /v1/patients/guardian-reviews-due,patients:view,allow
 nurse,GET /v1/patients/merges,patients:delete,deny-403
@@ -2436,6 +2452,7 @@ nurse,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
 nurse,GET /v1/pharmacy/items,pharmacy:view,allow
 nurse,GET /v1/pharmacy/items/index,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/items/{id}/batches,pharmacy:view,allow
+nurse,GET /v1/pharmacy/items/{id}/equivalents,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 nurse,GET /v1/pharmacy/open-balances,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
@@ -2774,6 +2791,8 @@ nurse,POST /v1/packages,packages:create,deny-403
 nurse,POST /v1/packages/instances/items/{itemId}/book,packages:edit,allow
 nurse,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,allow
 nurse,POST /v1/packages/instances/{id}/extend,packages:approve,deny-403
+nurse,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-403
+nurse,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-403
 nurse,POST /v1/packages/instances/{id}/refund,packages:edit,allow
 nurse,POST /v1/packages/instances/{id}/send-reminder,packages:edit,allow
 nurse,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-403
@@ -2783,6 +2802,7 @@ nurse,POST /v1/packages/{id}/activate,packages:edit,allow
 nurse,POST /v1/packages/{id}/deactivate,packages:edit,allow
 nurse,POST /v1/patients,patients:create,deny-403
 nurse,POST /v1/patients/brand-links,patients:create,deny-403
+nurse,POST /v1/patients/desk-tasks/{id}/done,patients:edit,allow
 nurse,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-403
 nurse,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-403
 nurse,POST /v1/patients/{id}/abha/verify,patients:edit,allow
@@ -3156,6 +3176,7 @@ receptionist,GET /v1/patients/brand-directory/status,patients:create,allow
 receptionist,GET /v1/patients/by-phone,patients:view,allow
 receptionist,GET /v1/patients/data-gate,patients:create,allow
 receptionist,GET /v1/patients/data-quality,patients:edit,allow
+receptionist,GET /v1/patients/desk-tasks,patients:edit,allow
 receptionist,GET /v1/patients/duplicate-suggestions,patients:delete,deny-403
 receptionist,GET /v1/patients/guardian-reviews-due,patients:view,allow
 receptionist,GET /v1/patients/merges,patients:delete,deny-403
@@ -3177,6 +3198,7 @@ receptionist,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/items,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/items/index,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/items/{id}/batches,pharmacy:view,allow
+receptionist,GET /v1/pharmacy/items/{id}/equivalents,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/open-balances,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
@@ -3515,6 +3537,8 @@ receptionist,POST /v1/packages,packages:create,allow
 receptionist,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-403
 receptionist,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-403
 receptionist,POST /v1/packages/instances/{id}/extend,packages:approve,deny-403
+receptionist,POST /v1/packages/instances/{id}/plan/agree,packages:create,allow
+receptionist,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,allow
 receptionist,POST /v1/packages/instances/{id}/refund,packages:edit,deny-403
 receptionist,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-403
 receptionist,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-403
@@ -3524,6 +3548,7 @@ receptionist,POST /v1/packages/{id}/activate,packages:edit,deny-403
 receptionist,POST /v1/packages/{id}/deactivate,packages:edit,deny-403
 receptionist,POST /v1/patients,patients:create,allow
 receptionist,POST /v1/patients/brand-links,patients:create,allow
+receptionist,POST /v1/patients/desk-tasks/{id}/done,patients:edit,allow
 receptionist,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-403
 receptionist,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-403
 receptionist,POST /v1/patients/{id}/abha/verify,patients:edit,allow
@@ -3897,6 +3922,7 @@ frontdesk_vitals,GET /v1/patients/brand-directory/status,patients:create,allow
 frontdesk_vitals,GET /v1/patients/by-phone,patients:view,allow
 frontdesk_vitals,GET /v1/patients/data-gate,patients:create,allow
 frontdesk_vitals,GET /v1/patients/data-quality,patients:edit,allow
+frontdesk_vitals,GET /v1/patients/desk-tasks,patients:edit,allow
 frontdesk_vitals,GET /v1/patients/duplicate-suggestions,patients:delete,deny-403
 frontdesk_vitals,GET /v1/patients/guardian-reviews-due,patients:view,allow
 frontdesk_vitals,GET /v1/patients/merges,patients:delete,deny-403
@@ -3918,6 +3944,7 @@ frontdesk_vitals,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/items,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/items/index,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/items/{id}/batches,pharmacy:view,allow
+frontdesk_vitals,GET /v1/pharmacy/items/{id}/equivalents,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/open-balances,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
@@ -4256,6 +4283,8 @@ frontdesk_vitals,POST /v1/packages,packages:create,allow
 frontdesk_vitals,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-403
 frontdesk_vitals,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-403
 frontdesk_vitals,POST /v1/packages/instances/{id}/extend,packages:approve,deny-403
+frontdesk_vitals,POST /v1/packages/instances/{id}/plan/agree,packages:create,allow
+frontdesk_vitals,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,allow
 frontdesk_vitals,POST /v1/packages/instances/{id}/refund,packages:edit,deny-403
 frontdesk_vitals,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-403
 frontdesk_vitals,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-403
@@ -4265,6 +4294,7 @@ frontdesk_vitals,POST /v1/packages/{id}/activate,packages:edit,deny-403
 frontdesk_vitals,POST /v1/packages/{id}/deactivate,packages:edit,deny-403
 frontdesk_vitals,POST /v1/patients,patients:create,allow
 frontdesk_vitals,POST /v1/patients/brand-links,patients:create,allow
+frontdesk_vitals,POST /v1/patients/desk-tasks/{id}/done,patients:edit,allow
 frontdesk_vitals,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-403
 frontdesk_vitals,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-403
 frontdesk_vitals,POST /v1/patients/{id}/abha/verify,patients:edit,allow
@@ -4638,6 +4668,7 @@ lab_technician,GET /v1/patients/brand-directory/status,patients:create,deny-403
 lab_technician,GET /v1/patients/by-phone,patients:view,allow
 lab_technician,GET /v1/patients/data-gate,patients:create,deny-403
 lab_technician,GET /v1/patients/data-quality,patients:edit,deny-403
+lab_technician,GET /v1/patients/desk-tasks,patients:edit,deny-403
 lab_technician,GET /v1/patients/duplicate-suggestions,patients:delete,deny-403
 lab_technician,GET /v1/patients/guardian-reviews-due,patients:view,allow
 lab_technician,GET /v1/patients/merges,patients:delete,deny-403
@@ -4659,6 +4690,7 @@ lab_technician,GET /v1/pharmacy/dispensing-queue,pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/items,pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/items/index,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/items/{id}/batches,pharmacy:view,deny-403
+lab_technician,GET /v1/pharmacy/items/{id}/equivalents,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/open-balances,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
@@ -4997,6 +5029,8 @@ lab_technician,POST /v1/packages,packages:create,deny-403
 lab_technician,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-403
 lab_technician,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-403
 lab_technician,POST /v1/packages/instances/{id}/extend,packages:approve,deny-403
+lab_technician,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-403
+lab_technician,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-403
 lab_technician,POST /v1/packages/instances/{id}/refund,packages:edit,deny-403
 lab_technician,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-403
 lab_technician,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-403
@@ -5006,6 +5040,7 @@ lab_technician,POST /v1/packages/{id}/activate,packages:edit,deny-403
 lab_technician,POST /v1/packages/{id}/deactivate,packages:edit,deny-403
 lab_technician,POST /v1/patients,patients:create,deny-403
 lab_technician,POST /v1/patients/brand-links,patients:create,deny-403
+lab_technician,POST /v1/patients/desk-tasks/{id}/done,patients:edit,deny-403
 lab_technician,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-403
 lab_technician,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-403
 lab_technician,POST /v1/patients/{id}/abha/verify,patients:edit,deny-403

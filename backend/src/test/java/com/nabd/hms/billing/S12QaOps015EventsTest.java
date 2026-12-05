@@ -398,6 +398,9 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("billing.gateway_refund.processed.v1"); // FIN-021: produced by the gateway webhook, Fin021GatewayRefundApiTest
         expected.remove("comms.sender.throttled.v1"); // COM-021: produced by services/comms-gateway
         expected.remove("comms.sender.activated.v1"); // COM-017: produced by services/comms-gateway
+        expected.remove("patient.consent.captured.v1"); // IDC-005: Idc005ChatConsentApiTest
+        expected.remove("patient.member.added.v1"); // IDC-010: Idc010ChatMemberApiTest
+        expected.remove("billing.package_instalment.paid.v1"); // FIN-026: Fin026PackageInstalmentsApiTest
         expected.remove("comms.usage.reported.v1"); // COM-015: produced by services/comms-gateway
         expected.remove("scheduling.booking.routed.v1"); // ACC-009/010: Acc009BookingRoutingApiTest, Acc010BookingRequestsApiTest
         expected.remove("scheduling.appointment.no_show.v1"); // ACC-025: Acc025NoShowApiTest

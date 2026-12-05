@@ -25,7 +25,8 @@
     "noticeVersion": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 40
+      "maxLength": 40,
+      "pattern": "^[A-Za-z0-9._-]{1,40}$"
     },
     "channel": {
       "type": "string",

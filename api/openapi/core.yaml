@@ -17814,6 +17814,102 @@ paths:
       tags:
       - packages
       x-required-permission: packages:approve
+  /v1/packages/instances/{id}/plan/agree:
+    post:
+      operationId: PackageController_agreePlan
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Agree"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - packages
+      x-required-permission: packages:create
+  /v1/packages/instances/{id}/plan/instalments/{seq}/pay:
+    post:
+      operationId: PackageController_payInstalment
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: seq
+        required: true
+        schema:
+          type: integer
+          format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayInstalment"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PaymentPlanResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - packages
+      x-required-permission: packages:create
   /v1/packages/instances/{id}/refund:
     post:
       operationId: PackageController_requestRefund
@@ -18723,6 +18819,73 @@ paths:
               schema:
                 $ref: "#/components/schemas/DataQualityPage"
           description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: patients:edit
+  /v1/patients/desk-tasks:
+    get:
+      operationId: DeskTaskController_open
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DeskTask"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: patients:edit
+  /v1/patients/desk-tasks/{id}/done:
+    post:
+      operationId: DeskTaskController_done
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
         "401":
           content:
             application/problem+json:
@@ -20695,6 +20858,51 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:edit
+  /v1/pharmacy/items/{id}/equivalents:
+    get:
+      operationId: PharmacyDispenseController_equivalents
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: drugMasterId
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PharmacyEquivalent"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:dispense
   /v1/pharmacy/items/{id}/status:
     patch:
       operationId: PharmacyController_setStatus
@@ -35285,6 +35493,18 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AffectedAppointment"
+    Agree:
+      type: object
+      properties:
+        channel:
+          type: string
+          pattern: whatsapp|desk
+        evidenceRef:
+          type: string
+          maxLength: 120
+          minLength: 0
+      required:
+      - channel
     Alert:
       type: object
       properties:
@@ -39347,6 +39567,24 @@ components:
             $ref: "#/components/schemas/Unbilled"
         visits:
           $ref: "#/components/schemas/DeskVisits"
+    DeskTask:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        mrn:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
     DeskVisits:
       type: object
       properties:
@@ -42055,6 +42293,22 @@ components:
         unread:
           type: integer
           format: int32
+    Instalment:
+      type: object
+      properties:
+        amount:
+          type: number
+        dueOn:
+          type: string
+          format: date
+        paidAt:
+          type: string
+          format: date-time
+        seq:
+          type: integer
+          format: int32
+        status:
+          type: string
     InstanceEventResponse:
       type: object
       properties:
@@ -42129,6 +42383,8 @@ components:
           type: string
         patientName:
           type: string
+        paymentPlan:
+          $ref: "#/components/schemas/PaymentPlanResponse"
         soldPrice:
           type: number
         soldTax:
@@ -42252,6 +42508,10 @@ components:
     InternalBookingRequest:
       type: object
       properties:
+        actedByRef:
+          type: string
+          maxLength: 64
+          minLength: 0
         channel:
           type: string
           minLength: 1
@@ -44880,6 +45140,10 @@ components:
         inGracePeriod:
           type: integer
           format: int64
+        instalmentsPaid:
+          type: number
+        instalmentsUnpaid:
+          type: number
         potentialExpiryLoss:
           type: number
         refundsAwaitingApproval:
@@ -47328,6 +47592,18 @@ components:
       - gender
       - name
       - phone
+    PayInstalment:
+      type: object
+      properties:
+        method:
+          type: string
+          pattern: cash|card|upi|other
+        reference:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - method
     Payer:
       type: object
       properties:
@@ -47447,6 +47723,32 @@ components:
           format: date-time
         status:
           type: string
+    PaymentPlanResponse:
+      type: object
+      properties:
+        agreedAt:
+          type: string
+          format: date-time
+        agreedChannel:
+          type: string
+        currency:
+          type: string
+        id:
+          type: string
+        kind:
+          type: string
+        schedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/Instalment"
+        status:
+          type: string
+        subState:
+          type: string
+        taxPoint:
+          type: string
+        total:
+          type: number
     PaymentRequest:
       type: object
       properties:
@@ -47668,6 +47970,8 @@ components:
           type: string
           maxLength: 200
           minLength: 0
+        substitution:
+          $ref: "#/components/schemas/PharmacyDispenseSubstitution"
       required:
       - prescriptionItemId
     PharmacyDispensePage:
@@ -47731,6 +48035,8 @@ components:
           format: uuid
         itemName:
           type: string
+        noSubstitution:
+          type: boolean
         packSize:
           type: integer
           format: int32
@@ -47746,6 +48052,10 @@ components:
           type: number
         sig:
           type: string
+        substitutes:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyEquivalent"
         taxRatePercent:
           type: number
         unitPrice:
@@ -47772,6 +48082,18 @@ components:
           format: uuid
       required:
       - lines
+    PharmacyDispenseSubstitution:
+      type: object
+      properties:
+        consent:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - consent
+      - reason
     PharmacyDispenseViewLine:
       type: object
       properties:
@@ -47790,6 +48112,28 @@ components:
           format: int32
         scheduleClass:
           type: string
+        substitutedFromItemId:
+          type: string
+          format: uuid
+        substitutionConsent:
+          type: boolean
+        substitutionReason:
+          type: string
+    PharmacyEquivalent:
+      type: object
+      properties:
+        chargeCode:
+          type: string
+        itemId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        onHand:
+          type: integer
+          format: int32
+        price:
+          type: number
     PharmacyItemIndexEntry:
       type: object
       properties:
@@ -49261,6 +49605,8 @@ components:
           type: string
         instructions:
           type: string
+        noSubstitution:
+          type: boolean
         overrides:
           type: array
           items:
@@ -49328,6 +49674,8 @@ components:
           type: string
         interactionCheck:
           type: string
+        noSubstitution:
+          type: boolean
         pregnancyWarning:
           type: string
         quantity:
@@ -52129,6 +52477,10 @@ components:
     SelfCheckInRequest:
       type: object
       properties:
+        actedByRef:
+          type: string
+          maxLength: 64
+          minLength: 0
         appointmentId:
           type: string
           format: uuid
@@ -52167,6 +52519,16 @@ components:
     SellPackageRequest:
       type: object
       properties:
+        instalments:
+          type: integer
+          format: int32
+          maximum: 4
+          minimum: 2
+        intervalDays:
+          type: integer
+          format: int32
+          maximum: 90
+          minimum: 1
         nudgeIntervalDays:
           type: integer
           format: int32
@@ -52180,11 +52542,12 @@ components:
           format: uuid
         paymentMethod:
           type: string
-          minLength: 1
+        paymentPlan:
+          type: string
+          pattern: full|instalments
       required:
       - packageId
       - patientId
-      - paymentMethod
     SendRequest:
       type: object
       properties:
