@@ -139,6 +139,10 @@ public enum DomainEventType {
     PACKAGE_SOLD("billing.package.sold.v1", "core/billing"),
     /** FIN-026: one instalment of a package sold on a plan was collected. Ids, sequence and amount in minor units; no patient data. */
     PACKAGE_INSTALMENT_PAID("billing.package_instalment.paid.v1", "core/billing"),
+    /** FIN-029: the remaining sessions of a package instance moved to a family member (once per instance). Ids only. comms-gateway sends the recipient's card; core.reporting reads it. */
+    PACKAGE_INSTANCE_TRANSFERRED("billing.package_instance.transferred.v1", "core/billing"),
+    /** FIN-029: a package instance was replaced by an upgrade or downgrade; the old one is closed as 'replaced'. Ids only. */
+    PACKAGE_INSTANCE_REPLACED("billing.package_instance.replaced.v1", "core/billing"),
     /** FIN-030: the patient approved some or all items of a treatment estimate; one open treatment request per approved item. Ids and counts only. */
     ESTIMATE_APPROVED("billing.estimate.approved.v1", "core/billing"),
     /** PHL-008: the clinic's daily stock-alert digest was handed to its one named recipient. Ids and counts only. */

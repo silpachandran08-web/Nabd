@@ -53,6 +53,9 @@ class DomainEventHandlers {
                     if (t == DomainEventType.PACKAGE_SOLD || t == DomainEventType.MESSAGE_STATUS_CHANGED) {
                         continue; // COM-044: packages.PackageSoldConsumer (card request) / PackageMessageStatusConsumer (delivery status on the ledger)
                     }
+                    if (t == DomainEventType.PACKAGE_INSTANCE_TRANSFERRED) {
+                        continue; // FIN-029: packages.PackageTransferredConsumer sends the recipient's card
+                    }
                     if (t == DomainEventType.PHARMACY_STOCK_BATCH_CHANGED) {
                         continue; // PHL-025: pharmacy.DailySalesProjector keeps the daily sales rollup of the reorder suggestions
                     }

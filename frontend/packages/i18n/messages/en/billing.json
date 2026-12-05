@@ -617,5 +617,33 @@
     "saveFailed": "Couldn't save.",
     "daysInvalid": "Enter a whole number from 1 to 90, or leave it empty.",
     "settingsLoadFailed": "Couldn't load the automation settings."
+  },
+  "packageMove": {
+    "transferTitle": "Transfer remaining sessions",
+    "transferred": "The remaining sessions now belong to the family member.",
+    "loadFailed": "Couldn't load the family members.",
+    "loading": "Loading...",
+    "noFamily": "No linked family members to transfer to.",
+    "recipient": "Family member",
+    "choose": "Choose...",
+    "sendCode": "Send code to the holder",
+    "codeSent": "A code was sent to {phone}. Ask the holder for it.",
+    "code": "6-digit code",
+    "confirm": "Confirm transfer",
+    "limit": "This package has already been transferred once.",
+    "notFamily": "That patient is not linked as family.",
+    "otpInvalid": "That code is wrong. Try again.",
+    "otpExpired": "The code expired. Send a new one.",
+    "failed": "That did not work. Try again.",
+    "changeTitle": "Change package",
+    "target": "New package",
+    "noTargets": "No other package is on sale.",
+    "credit": "Credit for unused sessions",
+    "newPrice": "New package price",
+    "payable": "Patient pays",
+    "refund": "Refund to the patient",
+    "changeNow": "Change package",
+    "changedDue": "Package changed. Balance due: {amount}.",
+    "changedRefund": "Package changed. A refund of {amount} is awaiting approval."
   }
 }

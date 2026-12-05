@@ -73,9 +73,16 @@ public class PackageMessagingService {
     /** billing.package.sold.v1 consumer: the card message with a fresh secure link. Idempotent (one card event per instance). */
     @Transactional
     public void sendCard(UUID instanceId) {
+        sendCard(instanceId, null);
+    }
+
+    /** FIN-029: after a transfer the recipient gets the card for the same instance: bound to them, with its own dedupe key (one per recipient). */
+    @Transactional
+    public void sendCard(UUID instanceId, UUID transferredTo) {
         UUID tenantId = tenantContext.current();
         Optional<InstanceRow> found = packages.findInstance(tenantId, instanceId);
-        if (found.isEmpty() || !"active".equals(found.get().status()) || repo.hasEvent(tenantId, instanceId, "card_requested")) {
+        if (found.isEmpty() || !"active".equals(found.get().status())
+                || (transferredTo == null ? repo.hasEvent(tenantId, instanceId, "card_requested") : !transferredTo.equals(found.get().patientId()))) {
             return;
         }
         InstanceRow row = found.get();
@@ -90,7 +97,7 @@ public class PackageMessagingService {
             return;
         }
         NotificationOutcome out = notifications.request(new NotificationRequest(NotificationPurpose.PACKAGE_CARD, SUBJECT, instanceId, row.patientId(), null,
-                null, List.of(link.get().firstName(), link.get().url()), null, null, null, "pkg-card:" + instanceId));
+                null, List.of(link.get().firstName(), link.get().url()), null, null, null, transferredTo == null ? "pkg-card:" + instanceId : "pkg-card:" + instanceId + ":" + transferredTo));
         record(tenantId, row, "card_requested", "Package card", null, out, NotificationPurpose.PACKAGE_CARD);
     }
 

@@ -82,7 +82,7 @@ modules:
     owns: [legal_entities, owners, tax_registrations]
     reads: []
   packages:
-    owns: [package_eligible_doctors, package_instance_events, package_instalments, package_instance_items, package_instances, package_items, package_payment_plans, package_redemptions, package_refunds, package_settings, packages]
+    owns: [package_eligible_doctors, package_instance_events, package_instalments, package_instance_items, package_instances, package_items, package_payment_plans, package_redemptions, package_refunds, package_settings, package_transfers, packages]
     reads: []
   patient:
     owns: [retention_clocks, retention_policies, retention_runs, chat_added_members, chat_consents, consents, internal_patient_refs, notice_templates, patient_branch_links, patient_desk_tasks, patient_duplicate_dismissals, patient_merges, patient_notification_preferences, patient_proxies, patient_registry_summary, patients, phone_reverifications, privacy_notices, profile_claims, proxy_invites, registry_dirty, secure_link_opens, secure_links, dsr_market_periods, dsr_request_events, dsr_requests, erasure_steps, erasure_retention_rules, legal_holds]

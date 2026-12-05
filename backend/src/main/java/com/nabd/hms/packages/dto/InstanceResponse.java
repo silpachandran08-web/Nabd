@@ -9,6 +9,7 @@ public record InstanceResponse(
         String invoiceId, String invoiceNumber, BigDecimal soldPrice, BigDecimal soldTax,
         LocalDate validityStart, LocalDate validityEnd, int graceDays, String status,
         List<InstanceItemResponse> items, List<InstanceEventResponse> events,
-        /* FIN-026: null when sold in full */ PaymentPlanResponse paymentPlan
+        /* FIN-026: null when sold in full */ PaymentPlanResponse paymentPlan,
+        /* FIN-029: set when status is replaced: the instance that took over */ String replacedByInstanceId
 ) {
 }
