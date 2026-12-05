@@ -97,4 +97,38 @@ class Ops067AuditAsyncSealerApiTest extends ApiTestBase {
         assertThat(chained(a, "ops067.iso")).isEqualTo(1);
         assertThat(chained(b, "ops067.iso")).isZero();
     }
+
+    @Test
+    void sealerRefusesToStartWhenTheFunctionOwnerDoesNotBypassRls() {
+        String owner = su().queryForObject("SELECT r.rolname FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner WHERE p.proname = 'audit_seal_pending'", String.class);
+        su().execute("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ops067_plain') THEN CREATE ROLE ops067_plain NOLOGIN; END IF; END $$");
+        su().execute("ALTER FUNCTION audit_seal_pending(int) OWNER TO ops067_plain");
+        try {
+            assertThatThrownBy(() -> new AuditAsyncSealer(jdbc, meters)).isInstanceOf(IllegalStateException.class).hasMessageContaining("BYPASSRLS");
+        } finally {
+            su().execute("ALTER FUNCTION audit_seal_pending(int) OWNER TO \"" + owner + "\"");
+        }
+        new AuditAsyncSealer(jdbc, new io.micrometer.core.instrument.simple.SimpleMeterRegistry()); // owner restored: starts
+    }
+
+    @Test
+    void oneUnsealableRowDoesNotStallTheBatch_itStaysParkedWithOnlyItsSqlState() {
+        UUID good = seedTenant().id();
+        UUID bad = seedTenant().id();
+        record(bad, "ops067.poison", true);
+        record(good, "ops067.fine", true);
+        su().update("UPDATE audit_log_pending SET actor_type = 'bogus-actor-type-that-fails-the-check' WHERE tenant_id = ?", bad);
+        su().execute("ALTER TABLE audit_log DROP CONSTRAINT IF EXISTS ops067_poison_chk");
+        su().execute("ALTER TABLE audit_log ADD CONSTRAINT ops067_poison_chk CHECK (actor_type NOT LIKE 'bogus%') NOT VALID");
+        try {
+            new AuditAsyncSealer(jdbc, meters).sealPending();
+        } finally {
+            su().execute("ALTER TABLE audit_log DROP CONSTRAINT ops067_poison_chk");
+        }
+        assertThat(chained(good, "ops067.fine")).as("healthy tenant sealed despite the poison row").isEqualTo(1);
+        assertThat(parked(bad)).as("poison row stays parked, not lost").isEqualTo(1);
+        assertThat(su().queryForObject("SELECT failed_sqlstate FROM audit_log_pending WHERE tenant_id = ?", String.class, bad)).isEqualTo("23514");
+        assertThat(su().queryForObject("SELECT pending FROM audit_pending_status()", Long.class)).as("still counted, so the backlog alert fires").isGreaterThanOrEqualTo(1);
+        su().update("DELETE FROM audit_log_pending WHERE tenant_id = ?", bad);
+    }
 }

@@ -33,6 +33,13 @@ public class AuditAsyncSealer {
 
     AuditAsyncSealer(JdbcTemplate jdbc, MeterRegistry meters) {
         this.jdbc = jdbc;
+        // The sealer functions are SECURITY DEFINER and only work if their owner bypasses RLS (V210 adoption is a silent no-op on hosts
+        // without nabd_definer): otherwise parked rows fail the audit_log tenant check and audit_pending_status() reports 0, so no alert fires.
+        Integer unsafe = jdbc.queryForObject("SELECT count(*) FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner "
+                + "WHERE p.proname IN ('audit_seal_pending', 'audit_pending_status') AND NOT (r.rolbypassrls OR r.rolsuper)", Integer.class);
+        if (unsafe != null && unsafe > 0) {
+            throw new IllegalStateException("app.audit.async-sealer.enabled needs audit_seal_pending/audit_pending_status owned by a BYPASSRLS role (nabd_definer); refusing to start");
+        }
         this.sealed = Counter.builder("audit.pending.sealed").description("audit rows chained by the async sealer").register(meters);
         Gauge.builder("audit.pending.rows", pending, AtomicLong::get).description("audit rows waiting to be chained").register(meters);
         Gauge.builder("audit.pending.oldest.seconds", oldestSeconds, AtomicLong::get).baseUnit("seconds")
@@ -45,8 +52,15 @@ public class AuditAsyncSealer {
         try {
             sealPending();
         } catch (RuntimeException e) {
-            log.warn("audit async sealer failed: {}", e.toString()); // rows stay parked and the next poll retries; the gauges page via the alert
+            log.warn("audit async sealer failed: {} sqlState={}", e.getClass().getSimpleName(), sqlState(e)); // never e.getMessage(): the server DETAIL carries the row (PHI) // rows stay parked and the next poll retries; the gauges page via the alert
         }
+    }
+
+    private static String sqlState(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof java.sql.SQLException se) return se.getSQLState();
+        }
+        return "n/a";
     }
 
     /** Seals until nothing is parked (or a batch comes back short), then refreshes the gauges. @return rows sealed. */
