@@ -393,6 +393,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.PATIENT_MEMBER_ADDED.type()); // IDC-010: Idc010ChatMemberApiTest
         expected.remove(DomainEventType.PACKAGE_INSTALMENT_PAID.type()); // FIN-026: Fin026PackageInstalmentsApiTest
         expected.remove(DomainEventType.VISIT_STATION_COMPLETED.type()); // ACC-020: Acc020JourneyApiTest
+        expected.remove(DomainEventType.VISIT_CHECKIN_ATTEMPT_FAILED.type()); // ACC-033: Acc033SelfCheckInApiTest
         expected.remove(DomainEventType.PHARMACY_VERIFICATION_LINE_REFUSED.type()); // PHL-017: Phl017VerificationApiTest
         expected.remove(DomainEventType.WAITLIST_OFFER_MADE.type()); // ACC-027: Acc027WaitlistSelfJoinApiTest
         expected.remove(DomainEventType.WAITLIST_OFFER_ACCEPTED.type()); // ACC-027: Acc027WaitlistSelfJoinApiTest

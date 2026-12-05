@@ -17,6 +17,8 @@ public enum DomainEventType {
     APPOINTMENT_ARRIVED("scheduling.appointment.arrived.v1", "core/scheduling"),
     QUEUE_ENTRY_CREATED("visit.queue_entry.created.v1", "core/visit"),
     VISIT_CHECKED_IN("visit.checked_in.v1", "core/visit"),
+    /** ACC-033: a patient's self check-in was refused (outside the geofence, no appointment today) and a desk exception opened. Ids and the reason code only. Consumer: core.visit (exceptions). */
+    VISIT_CHECKIN_ATTEMPT_FAILED("visit.checkin_attempt.failed.v1", "core/visit"),
     QUEUE_ENTRY_CHANGED("visit.queue_entry.changed.v1", "core/visit"),
     VISIT_COMPLETED("visit.completed.v1", "core/visit"),
     /** ACC-020: a station of a multi-station visit was completed and the next leg opened. Ids and the station position only. */

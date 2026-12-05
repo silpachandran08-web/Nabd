@@ -68,11 +68,13 @@ class SelfCheckInService {
     private final com.nabd.hms.iam.api.ActorDirectory actors;
     private final ClinicClock clock;
     private final com.nabd.hms.patient.api.ProxyAccess proxy;
+    private final com.nabd.hms.common.EventPublisher events;
 
     SelfCheckInService(TenantScope tenantScope, SelfCheckInRepository repo, AppointmentRepository appointmentRepo, QueueRepository queueRepo,
                        CallOrderService callOrder, PatientRefs patientRefs, DeskExceptions desk, AuditService audit, com.nabd.hms.iam.api.ActorDirectory actors, ClinicClock clock,
-                       com.nabd.hms.patient.api.ProxyAccess proxy) {
+                       com.nabd.hms.patient.api.ProxyAccess proxy, com.nabd.hms.common.EventPublisher events) {
         this.proxy = proxy;
+        this.events = events;
         this.tenantScope = tenantScope;
         this.repo = repo;
         this.appointmentRepo = appointmentRepo;
@@ -178,6 +180,7 @@ class SelfCheckInService {
         params.put("channel", channel);
         if (distance != null) params.put("distanceM", distance);
         if (appointmentId != null) params.put("appointmentId", appointmentId);
+        events.publish(tid, com.nabd.hms.common.DomainEventType.VISIT_CHECKIN_ATTEMPT_FAILED, attemptId, Map.of("attemptId", attemptId, "reason", reason));
         desk.open(tid, DeskExceptions.CHECKIN_FAILED, "warn", refIsAppointment ? "appointment" : "checkin_attempt", UUID.fromString(refId), params);
         return new Outcome(null, failure);
     }
