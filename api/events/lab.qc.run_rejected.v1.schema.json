@@ -40,6 +40,8 @@
     },
     "rule": {
       "type": "string",
+      "maxLength": 40,
+      "pattern": "^(1-3s|2-2s|R-4s|4-1s|10x)(, (1-3s|2-2s|R-4s|4-1s|10x))*$",
       "description": "The rules broken, comma separated, for example '2-2s' or '1-3s, R-4s'."
     },
     "version": {
