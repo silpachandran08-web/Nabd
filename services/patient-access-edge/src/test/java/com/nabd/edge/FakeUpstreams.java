@@ -85,6 +85,12 @@ final class FakeUpstreams {
                         return;
                     }
                 }
+                if (path0.endsWith("/reason-codes")) { // ACC-007: the platform cancel list; a test hook may answer differently
+                    reply(ex, 200, "{\"items\":[{\"code\":\"schedule_clash\",\"label\":\"Schedule clash\",\"requiresNote\":false},{\"code\":\"illness\",\"label\":\"Illness\",\"requiresNote\":false},"
+                            + "{\"code\":\"cost\",\"label\":\"Cost\",\"requiresNote\":false},{\"code\":\"transport\",\"label\":\"Transport\",\"requiresNote\":false},"
+                            + "{\"code\":\"clinic_initiated\",\"label\":\"Clinic rescheduled\",\"requiresNote\":false},{\"code\":\"other\",\"label\":\"Other reason\",\"requiresNote\":true}]}");
+                    return;
+                }
                 if (path0.endsWith("/privacy-notice/current")) {
                     reply(ex, 200, "{\"version\":\"" + noticeVersion + "\",\"language\":\"x\",\"path\":\"/v1/public/notices/clinic/" + noticeVersion + "?lang=x\"}");
                     return;

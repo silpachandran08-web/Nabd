@@ -105,6 +105,9 @@ public class CoreClient {
         }
     }
 
+    /** ACC-033: prefix of a walk-in's "appointment id": the rest is the chosen doctor's id. */
+    static final String WALKIN = "walkin:";
+
     /** ACC-033: a household member with an appointment today. */
     public record Candidate(String patientRef, String firstName, String appointmentId, boolean checkedIn) {
     }
@@ -139,7 +142,11 @@ public class CoreClient {
         if (actedByRef != null) {
             m.put("actedByRef", actedByRef);
         }
-        m.put("appointmentId", appointmentId);
+        if (appointmentId.startsWith(WALKIN)) { // ACC-033: a walk-in names the doctor instead of an appointment
+            m.put("walkIn", java.util.Map.of("doctorId", appointmentId.substring(WALKIN.length())));
+        } else {
+            m.put("appointmentId", appointmentId);
+        }
         m.put("channel", channel);
         if (location != null) {
             m.put("location", java.util.Map.of("lat", location[0], "lng", location[1], "accuracyM", location[2]));
@@ -152,7 +159,7 @@ public class CoreClient {
             return switch (code) {
                 case "ALREADY_CHECKED_IN" -> new CheckInResult("ALREADY", json.readTree(e.body).path("token").asInt(0), null);
                 case "OUTSIDE_GEOFENCE" -> new CheckInResult("OUTSIDE", null, null);
-                case "APPOINTMENT_NOT_TODAY" -> new CheckInResult("NOT_TODAY", null, null);
+                case "APPOINTMENT_NOT_TODAY", "WALKIN_NOT_ALLOWED" -> new CheckInResult("NOT_TODAY", null, null);
                 case "LOCATION_REQUIRED" -> new CheckInResult("NEEDS_LOCATION", null, null);
                 default -> throw e; // an outage or an unexpected refusal: the step fails and the event is retried
             };
@@ -476,6 +483,19 @@ public class CoreClient {
                 default -> throw e;
             };
         }
+    }
+
+    /** ACC-007: one entry of the clinic's coded reason list, labelled in the asked language (English when it has none). */
+    public record ReasonCode(String code, String label, boolean requiresNote) {
+    }
+
+    public java.util.List<ReasonCode> reasonCodes(UUID tenantId, String kind, String locale) {
+        java.util.List<ReasonCode> out = new java.util.ArrayList<>();
+        String q = "?kind=" + kind + (locale == null || !locale.matches("[a-zA-Z-]{2,8}") ? "" : "&locale=" + locale);
+        for (JsonNode n : json.readTree(http.get(base + "/internal/v1/tenants/" + tenantId + "/reason-codes" + q)).path("items")) {
+            out.add(new ReasonCode(n.path("code").asString(""), n.path("label").asString(""), n.path("requiresNote").asBoolean(false)));
+        }
+        return out;
     }
 
     public enum ActStatus { OK, NOT_OWNER, INSIDE_WINDOW, GONE, CONFLICT }

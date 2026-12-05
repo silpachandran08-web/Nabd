@@ -32,11 +32,8 @@ import java.util.UUID;
 @Component
 public class ReminderIntent implements Intent {
 
-    /** COM-043: the patient's one-tap reasons, codes from ACC-007's cancel list (reason_code_catalogue), sent as a list message.
-     * shortcut: English labels fixed here; the catalogue's localised labels come with the template languages (COM-020). */
-    static final List<Button> REASONS = List.of(new Button("why:schedule_clash", "Schedule clash"), new Button("why:illness", "Illness"),
-            new Button("why:cost", "Cost"), new Button("why:transport", "Transport"), new Button("why:clinic_initiated", "Clinic rescheduled"),
-            new Button("why:other", "Other reason"));
+    /** ACC-007: the reasons come from Core's coded cancel list for this clinic (platform codes plus the clinic's own, in the patient's language); WhatsApp lists hold 10 rows. */
+    private static final int MAX_REASONS = 10;
     /** ACC-007: 'other' needs a note; a button tap carries no text, so the note says where it came from. */
     static final String OTHER_NOTE = "Cancelled from the WhatsApp reminder";
     private static final String TRAVEL_Q = "How long does it take you to get to the clinic? Tap 10, 20 or 30 minutes, or reply 45 or 60.";
@@ -121,17 +118,26 @@ public class ReminderIntent implements Intent {
         if (insideWindow(o.detail)) {
             return window(c, id, o.ref, o.detail.windowHours());
         }
-        return new Outcome(c.state(), ctx(c, id, o.ref), "Why are you cancelling? One tap is enough.", REASONS);
+        List<Button> reasons = reasons(c).stream().limit(MAX_REASONS).map(r -> new Button("why:" + r.code(), r.label().length() <= 24 ? r.label() : r.label().substring(0, 24))).toList();
+        if (reasons.isEmpty()) {
+            return say(c, id, o.ref, "That appointment can no longer be cancelled here. Please call the clinic.");
+        }
+        return new Outcome(c.state(), ctx(c, id, o.ref), "Why are you cancelling? One tap is enough.", reasons);
+    }
+
+    private List<CoreClient.ReasonCode> reasons(Conversation c) {
+        return core.reasonCodes(c.tenantId(), "cancel", c.context().get("lang"));
     }
 
     private Outcome cancel(Conversation c, String reason, Message m) {
         UUID id = contextAppointment(c);
         String ref = c.context().get("patientRef");
-        if (id == null || ref == null || REASONS.stream().noneMatch(b -> b.action().equals("why:" + reason))) {
+        CoreClient.ReasonCode chosen = id == null || ref == null ? null : reasons(c).stream().filter(r -> r.code().equals(reason)).findFirst().orElse(null);
+        if (chosen == null) {
             return say(c, id, ref, "Please start again from your reminder message.");
         }
         ActResult r = core.act(c.tenantId(), id, "cancel", ref,
-                "other".equals(reason) ? Map.of("reasonCode", reason, "note", OTHER_NOTE) : Map.of("reasonCode", reason), m.messageId());
+                chosen.requiresNote() ? Map.of("reasonCode", reason, "note", OTHER_NOTE) : Map.of("reasonCode", reason), m.messageId());
         return switch (r.outcome()) {
             case OK -> say(c, id, ref, "Your appointment is cancelled. We have released the slot. You can book again any time.");
             case INSIDE_WINDOW -> window(c, id, ref, r.windowHours());
