@@ -47,7 +47,7 @@ public class RecallRuleService {
         String type = type(req.trigger());
         Integer interval = req.intervalDays();
         UUID id = repo.insert(tenantId, name(req.name()), type, ref(type, req.trigger()), interval(type, interval),
-                req.callbackAfterDays() == null ? 7 : req.callbackAfterDays(), req.maxMessages() == null ? 2 : req.maxMessages(),
+                callback(req.callbackAfterDays() == null ? 7 : req.callbackAfterDays()), maxMsgs(req.maxMessages() == null ? 2 : req.maxMessages()),
                 purpose(req.purpose()), req.active() == null || req.active());
         RecallRuleResponse out = repo.find(tenantId, id).orElseThrow();
         record(tenantId, staffId, "recall_rule.created", id, null, out);
@@ -62,8 +62,8 @@ public class RecallRuleService {
         String type = type(t);
         Integer interval = req.intervalDays() != null ? req.intervalDays() : cur.intervalDays();
         repo.update(tenantId, id, req.name() != null ? name(req.name()) : cur.name(), type, ref(type, t), interval(type, interval),
-                req.callbackAfterDays() != null ? req.callbackAfterDays() : cur.callbackAfterDays(),
-                req.maxMessages() != null ? req.maxMessages() : cur.maxMessages(), req.active() != null ? req.active() : cur.active());
+                callback(req.callbackAfterDays() != null ? req.callbackAfterDays() : cur.callbackAfterDays()),
+                maxMsgs(req.maxMessages() != null ? req.maxMessages() : cur.maxMessages()), req.active() != null ? req.active() : cur.active());
         RecallRuleResponse out = repo.find(tenantId, id).orElseThrow();
         record(tenantId, staffId, "recall_rule.updated", id, cur, out);
         return out;
@@ -93,6 +93,16 @@ public class RecallRuleService {
         }
         if (days < 1 || days > RecallService.MAX_INTERVAL_DAYS) throw invalid("intervalDays must be between 1 and " + RecallService.MAX_INTERVAL_DAYS + ".");
         return days;
+    }
+
+    private static Integer callback(Integer d) {
+        if (d < 1 || d > 90) throw invalid("callbackAfterDays must be between 1 and 90.");
+        return d;
+    }
+
+    private static Integer maxMsgs(Integer m) {
+        if (m < 1 || m > 10) throw invalid("maxMessages must be between 1 and 10.");
+        return m;
     }
 
     private static String name(String n) {
