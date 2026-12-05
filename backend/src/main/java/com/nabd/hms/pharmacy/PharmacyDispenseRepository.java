@@ -22,14 +22,14 @@ class PharmacyDispenseRepository {
 
     /** The prescriber is the worklist entry's doctor (the entry holds ids only). */
     private static final String HEADER = "SELECT d.id, d.invoice_id, d.status, d.source, d.prescription_id, d.worklist_entry_id, d.patient_id, " +
-            "d.prescriber_name, w.doctor_id, d.dispensed_by, d.verified_by, d.dispensed_at FROM dispenses d " +
+            "d.prescriber_name, w.doctor_id, d.dispensed_by, d.verified_by, d.verified_at, d.dispensed_at FROM dispenses d " +
             "LEFT JOIN pharmacy_worklist_entries w ON w.id = d.worklist_entry_id AND w.tenant_id = d.tenant_id WHERE d.tenant_id = ? ";
 
     private static final RowMapper<DispenseDtos.View> HEADER_ROW = (rs, i) -> new DispenseDtos.View(rs.getObject("id", UUID.class),
             rs.getObject("invoice_id", UUID.class), rs.getString("status"), rs.getString("source"), rs.getObject("prescription_id", UUID.class),
             rs.getObject("worklist_entry_id", UUID.class), rs.getObject("patient_id", UUID.class), rs.getString("prescriber_name"),
             rs.getObject("doctor_id", UUID.class), rs.getObject("dispensed_by", UUID.class), rs.getObject("verified_by", UUID.class),
-            rs.getTimestamp("dispensed_at").toInstant(), List.of());
+            rs.getTimestamp("verified_at") == null ? null : rs.getTimestamp("verified_at").toInstant(), rs.getTimestamp("dispensed_at").toInstant(), List.of());
 
     private final JdbcTemplate jdbc;
 
@@ -43,15 +43,10 @@ class PharmacyDispenseRepository {
                 .stream().findFirst();
     }
 
-    /** Who scanned the prescription's QR as valid last (PHL-013), or null when nobody did. */
-    UUID verifiedBy(UUID t, UUID prescriptionId) {
-        return jdbc.query("SELECT scanned_by FROM rx_verifications WHERE tenant_id = ? AND prescription_id = ? AND result = 'valid' " +
-                "ORDER BY scanned_at DESC LIMIT 1", (rs, i) -> rs.getObject(1, UUID.class), t, prescriptionId).stream().findFirst().orElse(null);
-    }
-
-    void complete(UUID t, UUID id, UUID prescriptionId, UUID entryId, UUID patientId, String prescriberName, String prescriberRegNo, UUID verifiedBy, String status) {
-        jdbc.update("UPDATE dispenses SET prescription_id = ?, worklist_entry_id = ?, patient_id = ?, prescriber_name = ?, prescriber_reg_no = ?, verified_by = ?, " +
-                "status = ? WHERE tenant_id = ? AND id = ?", prescriptionId, entryId, patientId, prescriberName, prescriberRegNo, verifiedBy, status, t, id);
+    void complete(UUID t, UUID id, UUID prescriptionId, UUID entryId, UUID patientId, String prescriberName, String prescriberRegNo, UUID verifiedBy, java.time.Instant verifiedAt, String status) {
+        jdbc.update("UPDATE dispenses SET prescription_id = ?, worklist_entry_id = ?, patient_id = ?, prescriber_name = ?, prescriber_reg_no = ?, verified_by = ?, verified_at = ?, " +
+                "status = ? WHERE tenant_id = ? AND id = ?", prescriptionId, entryId, patientId, prescriberName, prescriberRegNo, verifiedBy,
+                verifiedAt == null ? null : java.sql.Timestamp.from(verifiedAt), status, t, id);
     }
 
     /** One row per batch the stock took the invoice's units from (the movements are the truth), linked to its prescription and invoice line. */
@@ -61,6 +56,37 @@ class PharmacyDispenseRepository {
                 "m.fefo_override_reason, li.id FROM pharmacy_stock_movements m JOIN invoice_line_items li ON li.tenant_id = m.tenant_id " +
                 "AND li.invoice_id = m.invoice_id AND li.charge_catalogue_id = m.item_id WHERE m.tenant_id = ? AND m.invoice_id = ? " +
                 "AND m.kind = 'dispense' AND m.batch_id IS NOT NULL", dispenseId, t, invoiceId);
+    }
+
+    /** PHL-016: prescription lines the prescriber marked no_substitution (a signed line can no longer change). */
+    java.util.Set<UUID> noSubstitution(UUID t, UUID[] prescriptionItemIds) {
+        return new java.util.HashSet<>(jdbc.query("SELECT id FROM prescription_items WHERE tenant_id = ? AND id = ANY (?) AND no_substitution",
+                (rs, i) -> rs.getObject(1, UUID.class), t, prescriptionItemIds));
+    }
+
+    /** PHL-016: stocked, active, in-house, non-controlled items with the same ingredients (id, amount, unit), strength and form as the drug master
+     *  product {@code drugId}; none when that product itself is of a controlled class or lacks a strength or form. */
+    List<DispenseDtos.Equivalent> equivalents(UUID t, String market, String drugId, UUID exceptItemId) {
+        return jdbc.query("WITH sig AS (SELECT di.drug_id, array_agg(di.ingredient_id || '|' || COALESCE(trim_scale(di.amount)::text, '') || '|' || " +
+                "COALESCE(di.unit, '') ORDER BY di.ingredient_id) AS s FROM drug_ingredients di GROUP BY di.drug_id) " +
+                "SELECT c.id, c.code, c.name, c.stock_qty, c.base_amount FROM drug_master b JOIN sig bs ON bs.drug_id = b.id " +
+                "JOIN drug_master d ON d.region = b.region AND d.status = 'active' AND d.strength = b.strength AND d.form = b.form " +
+                "JOIN sig ds ON ds.drug_id = d.id AND ds.s = bs.s " +
+                "JOIN charge_catalogue c ON c.drug_id = d.id AND c.tenant_id = ? " +
+                "LEFT JOIN pharmacy_item_profiles p ON p.item_id = c.id AND p.tenant_id = c.tenant_id " +
+                "LEFT JOIN pharmacy_schedule_rules r ON r.market = ? AND r.schedule_class = p.schedule_class " +
+                "WHERE b.id = ? AND b.region = ? AND b.strength IS NOT NULL AND b.form IS NOT NULL " +
+                "AND c.active AND c.stock_qty > 0 AND COALESCE(p.in_house, true) AND r.register_type IS NULL AND (?::uuid IS NULL OR c.id <> ?::uuid) " +
+                "AND NOT EXISTS (SELECT 1 FROM unnest(b.schedule) f JOIN pharmacy_schedule_rules cr ON cr.market = ? AND cr.drug_master_flag = f " +
+                "AND cr.register_type IS NOT NULL) ORDER BY c.name, c.code",
+                (rs, i) -> new DispenseDtos.Equivalent(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getInt(4), rs.getBigDecimal(5)),
+                t, market, drugId, market, exceptItemId, exceptItemId, market);
+    }
+
+    /** PHL-016: stamps the dispense lines of the substituted item (all its batch legs) with what it replaced, why and the patient's consent. */
+    void markSubstitution(UUID t, UUID dispenseId, UUID prescriptionItemId, UUID itemId, UUID fromItemId, String reason) {
+        jdbc.update("UPDATE dispense_lines SET substituted_from_item_id = ?, substitution_reason = ?, substitution_consent = true " +
+                "WHERE tenant_id = ? AND dispense_id = ? AND prescription_item_id = ? AND item_id = ?", fromItemId, reason, t, dispenseId, prescriptionItemId, itemId);
     }
 
     Map<UUID, String> batchNos(UUID t, UUID[] batchIds) {
@@ -87,7 +113,7 @@ class PharmacyDispenseRepository {
         }
         Map<UUID, List<DispenseDtos.ViewLine>> lines = new LinkedHashMap<>();
         jdbc.query(con -> {
-            var ps = con.prepareStatement("SELECT dl.dispense_id, dl.item_id, c.name, dl.batch_id, b.batch_no, dl.qty, dl.schedule_class_snapshot " +
+            var ps = con.prepareStatement("SELECT dl.dispense_id, dl.item_id, c.name, dl.batch_id, b.batch_no, dl.qty, dl.schedule_class_snapshot, dl.substituted_from_item_id, dl.substitution_reason, dl.substitution_consent " +
                     "FROM dispense_lines dl JOIN charge_catalogue c ON c.id = dl.item_id AND c.tenant_id = dl.tenant_id " +
                     "JOIN stock_batches b ON b.id = dl.batch_id AND b.tenant_id = dl.tenant_id WHERE dl.tenant_id = ? AND dl.dispense_id = ANY (?) " +
                     "ORDER BY dl.id");
@@ -95,8 +121,8 @@ class PharmacyDispenseRepository {
             ps.setArray(2, con.createArrayOf("uuid", heads.stream().map(DispenseDtos.View::id).toArray(UUID[]::new)));
             return ps;
         }, (RowCallbackHandler) rs -> lines.computeIfAbsent(rs.getObject(1, UUID.class), k -> new ArrayList<>()).add(new DispenseDtos.ViewLine(
-                rs.getObject(2, UUID.class), rs.getString(3), rs.getObject(4, UUID.class), rs.getString(5), rs.getInt(6), rs.getString(7))));
+                rs.getObject(2, UUID.class), rs.getString(3), rs.getObject(4, UUID.class), rs.getString(5), rs.getInt(6), rs.getString(7), rs.getObject(8, UUID.class), rs.getString(9), rs.getObject(10, Boolean.class))));
         return heads.stream().map(h -> new DispenseDtos.View(h.id(), h.invoiceId(), h.status(), h.source(), h.prescriptionId(), h.worklistEntryId(),
-                h.patientId(), h.prescriberName(), h.prescriberId(), h.dispensedBy(), h.verifiedBy(), h.dispensedAt(), lines.getOrDefault(h.id(), List.of()))).toList();
+                h.patientId(), h.prescriberName(), h.prescriberId(), h.dispensedBy(), h.verifiedBy(), h.verifiedAt(), h.dispensedAt(), lines.getOrDefault(h.id(), List.of()))).toList();
     }
 }

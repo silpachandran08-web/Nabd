@@ -283,7 +283,7 @@ public class AllergyService {
         return new AllergyResponse(a.id(), a.patientId(), a.substance(), a.severity(), a.reaction(), a.active(),
                 a.recordedBy(), a.recordedAt(), a.category(), a.source(), recordedByName, a.updatedAt(),
                 a.deactivationReason(), a.deactivatedAt(), deactivatedByName, a.unconfirmed(),
-                a.allergenIngredientId(), a.allergenClassId());
+                a.allergenIngredientId(), a.allergenClassId(), a.sensitivity());
     }
 
     private ApiException reasonRequired() {

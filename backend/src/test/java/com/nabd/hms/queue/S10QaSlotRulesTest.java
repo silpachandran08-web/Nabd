@@ -342,8 +342,6 @@ class S10QaSlotRulesTest extends ApiTestBase {
     }
 
     @Test
-    // known defect (ACC-004): appointment.booked is not yet published to the outbox
-    @Tag("known-defect-ACC-004")
     void event_appointmentBookedPublishedToOutbox() {
         Clinic c = clinic("Asia/Kolkata");
         String id = (String) book(c, c.at("10:00")).getBody().get("id");

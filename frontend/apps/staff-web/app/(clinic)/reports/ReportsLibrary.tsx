@@ -17,6 +17,7 @@ import { getIdentity } from "../../lib/session";
 import { GROUPS, daySpan, decodeBase64, defaultRange, framePath, presetRange, rangeProblem, reportHref, tabsOf, visibleReports, words, type Preset } from "./libraryModel";
 import ReportTabs from "./ReportTabs";
 import ScheduleDeliver from "./ScheduleDeliver";
+import TaxExportsCard from "./TaxExportsCard";
 import s from "./library.module.css";
 
 // ADM-047: the reports library. Library list left, report right: range filters, KPI tiles (tap opens the rows behind them), the rule,
@@ -251,6 +252,7 @@ export default function ReportsLibrary() {
               </div>
             </section>
           )}
+          <TaxExportsCard /> {/* FIN-011 */}
         </div>
       </div>
     </main>

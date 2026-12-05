@@ -11,6 +11,7 @@ import { can } from "../../lib/permissions";
 import { clinicToday, formatClinicDate } from "../../lib/clinicTime";
 import { useClinicTimeZone } from "../../lib/useClinicTimeZone";
 import { AppointmentsCard, ChronicDueCard, NeedsMeCard, NowNext, QueueList, SessionStrip } from "./MyDayParts";
+import NurseTaskDeclines from "./NurseTaskDeclines";
 import SpecialtyWidgets from "./widgets/SpecialtyWidgets";
 import { myDayOptions } from "../../(clinic)/specialty/specialtyModel";
 import { useSpecialtyMe } from "../../(clinic)/specialty/useSpecialtyMe";
@@ -69,6 +70,7 @@ export default function MyDay({ requestsSlot }: { requestsSlot?: ReactNode }) {
                 )}
               </div>
               <div className={styles.col}>
+                <NurseTaskDeclines />
                 <NeedsMeCard />
                 {data.due && <ChronicDueCard part={data.due} />}
                 <AppointmentsCard part={data.appointments} names={data.patientNames} opts={opts} />

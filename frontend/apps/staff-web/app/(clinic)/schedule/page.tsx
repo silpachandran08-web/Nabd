@@ -19,11 +19,11 @@ import { getter, key, prefix } from "../../lib/query";
 import { useHasMounted } from "../../lib/useHasMounted";
 import type { Full } from "../../lib/gen";
 import DeskShortcuts from "../../components/arrivals/shortcuts/DeskShortcuts";
-import { confirmationChip } from "./confirmationChip";
+import { confirmationChip, reminderTick, sessionTokenLabel } from "./confirmationChip";
 import type { Booking as GBooking, Cell as GCell, Counts as GCounts, Day as GWeekDay, Doctor as GDoctor, ScheduleDayResponse, ScheduleWeekResponse, Session as GSession, SessionCount as GSessionCount } from "@nabd/api-client/generated";
 
 // GET /v1/schedule/day and /week (ScheduleBoardController): the generated types, with the fields the server always sends marked present.
-type Booking = Full<GBooking, "appointmentId" | "queueEntryId" | "token"> & { visitType: "appointment" | "follow_up" | "walk_in" | "transfer" };
+type Booking = Full<GBooking, "appointmentId" | "queueEntryId" | "token"> & { visitType: "appointment" | "follow_up" | "walk_in" | "transfer"; reminderStatus?: string | null; bookingKind?: string | null; sessionToken?: number | null };
 type Cell = Omit<Full<GCell, "slotStart">, "bookings"> & { bookings: Booking[] };
 type Session = Omit<Full<GSession>, "rows"> & { rows: { time: string; cells: Cell[] }[] };
 type Doctor = Full<GDoctor, "department" | "leaveReason">;
@@ -300,6 +300,8 @@ export default function SchedulePage() {
           rows={[
             ["Visit type", VISIT_LABELS[dialog.booking.visitType]],
             ["Token", dialog.booking.token != null ? `T-${dialog.booking.token}` : "Not checked in yet"],
+            ...(sessionTokenLabel(dialog.booking.bookingKind, dialog.booking.sessionToken) ? [["Place", sessionTokenLabel(dialog.booking.bookingKind, dialog.booking.sessionToken)!] as [string, string]] : []),
+            ...(reminderTick(dialog.booking.reminderStatus, dialog.booking.status) ? [["Reminder", reminderTick(dialog.booking.reminderStatus, dialog.booking.status)!.label] as [string, string]] : []),
             ["Status", statusLabel(dialog.booking.status)],
             ...(dialog.booking.actedByRelation ? [["Booked by", bookedBy(dialog.booking.actedByRelation).replace("Booked by ", "")] as [string, string]] : []),
             ...(confirmationChip(dialog.booking.confirmationState, dialog.booking.status) ? [["Confirmation", confirmationChip(dialog.booking.confirmationState, dialog.booking.status)!.label] as [string, string]] : []),
@@ -369,8 +371,9 @@ function RowCells({ time, cells, doctors, visitFilter, canBook, onBooking, onCel
                     style={cell.bookings.length > 1 ? { minHeight: 36, marginBottom: 4 } : undefined}
                     onClick={() => onBooking(b, doctor)}>
                     <span className={styles.slotName}>{b.status === "scheduled" ? "◷" : b.status === "no_show" ? "✕" : "✓"} {b.patientName}</span>
-                    <span className={styles.slotSub}>{VISIT_LABELS[b.visitType]} · {b.token != null ? `T-${b.token}` : b.time}{b.actedByRelation ? ` · ${bookedBy(b.actedByRelation)}` : ""}</span>
+                    <span className={styles.slotSub}>{VISIT_LABELS[b.visitType]} · {b.token != null ? `T-${b.token}` : sessionTokenLabel(b.bookingKind, b.sessionToken) ?? b.time}{b.actedByRelation ? ` · ${bookedBy(b.actedByRelation)}` : ""}</span>
                     {(() => { const chip = confirmationChip(b.confirmationState, b.status); return chip && <span className={`${styles.confirmChip} ${styles[`confirm_${chip.tone}`]}`}>{chip.label}</span>; })()}
+                    {(() => { const tk = reminderTick(b.reminderStatus, b.status); return tk && <span className={`${styles.reminderTick} ${styles[`tick_${tk.tone}`]}`} role="img" aria-label={`Reminder: ${tk.label}`} title={`Reminder: ${tk.label}`}>{tk.glyph}</span>; })()}
                   </button>
                 ))}
                 {cell.bookings.length > 2 && <div className={styles.more}>+{cell.bookings.length - 2} more</div>}

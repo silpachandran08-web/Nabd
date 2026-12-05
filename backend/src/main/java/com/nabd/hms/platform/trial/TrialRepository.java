@@ -12,7 +12,7 @@ import java.util.UUID;
 @Repository
 class TrialRepository {
 
-    record Signup(UUID id, String region, String status, String otpHash, int otpAttempts, Instant createdAt, UUID jobId) {
+    record Signup(UUID id, String region, String status, String otpHash, int otpAttempts, Instant createdAt, UUID jobId, String clinicName, String specialty) {
     }
 
     private final JdbcTemplate jdbc;
@@ -43,9 +43,9 @@ class TrialRepository {
     }
 
     Optional<Signup> find(UUID id) {
-        return jdbc.query("SELECT id, region, status, otp_hash, otp_attempts, created_at, job_id FROM master.trial_signups WHERE id = ? FOR UPDATE",
+        return jdbc.query("SELECT id, region, status, otp_hash, otp_attempts, created_at, job_id, clinic_name, specialty FROM master.trial_signups WHERE id = ? FOR UPDATE",
                 (rs, i) -> new Signup(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5),
-                        rs.getTimestamp(6).toInstant(), rs.getString(7) == null ? null : UUID.fromString(rs.getString(7))), id).stream().findFirst();
+                        rs.getTimestamp(6).toInstant(), rs.getString(7) == null ? null : UUID.fromString(rs.getString(7)), rs.getString(8), rs.getString(9)), id).stream().findFirst();
     }
 
     void failedAttempt(UUID id) {
@@ -54,6 +54,14 @@ class TrialRepository {
 
     void markVerified(UUID id) {
         jdbc.update("UPDATE master.trial_signups SET status = 'verified', otp_hash = NULL WHERE id = ?", id);
+    }
+
+    void markProvisioning(UUID id, UUID jobId) {
+        jdbc.update("UPDATE master.trial_signups SET status = 'provisioning', job_id = ? WHERE id = ?", jobId, id);
+    }
+
+    void markReady(UUID id) {
+        jdbc.update("UPDATE master.trial_signups SET status = 'ready' WHERE id = ? AND status = 'provisioning'", id);
     }
 
     void markExpired(UUID id) {

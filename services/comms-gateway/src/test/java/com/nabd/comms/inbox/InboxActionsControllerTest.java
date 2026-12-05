@@ -21,7 +21,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class InboxActionsControllerTest {
 
     final ReplyService service = Mockito.mock(ReplyService.class);
-    final MockMvc mvc = MockMvcBuilders.standaloneSetup(new InboxActionsController(service, "test-token")).setControllerAdvice(new InboxErrors()).build();
+    final InboxService inbox = Mockito.mock(InboxService.class);
+    final MockMvc mvc = MockMvcBuilders.standaloneSetup(new InboxActionsController(service, inbox, "test-token")).setControllerAdvice(new InboxErrors()).build();
     final UUID tenant = UUID.randomUUID(), staff = UUID.randomUUID(), thread = UUID.randomUUID();
     final String base = "/internal/v1/inbox/threads/";
 
@@ -33,6 +34,16 @@ class InboxActionsControllerTest {
         mvc.perform(post(base + thread + "/replies").header("X-Internal-Token", "test-token").header("X-Tenant-Id", tenant).contentType("application/json").content(body))
                 .andExpect(status().is4xxClientError());
         mvc.perform(get("/internal/v1/inbox/canned-replies").header("X-Tenant-Id", tenant)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void clinicalRulesAreSavedForTheTenantAndTheTokenIsRequired() throws Exception {
+        String body = "{\"keywords\":[\"rash\"],\"urgentKeywords\":[\"bleeding\"]}";
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/internal/v1/inbox/clinical-rules").header("X-Tenant-Id", tenant)
+                .contentType("application/json").content(body)).andExpect(status().isUnauthorized());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/internal/v1/inbox/clinical-rules").header("X-Internal-Token", "test-token")
+                .header("X-Tenant-Id", tenant).contentType("application/json").content(body)).andExpect(status().isOk());
+        verify(inbox).saveClinicalRules(tenant, java.util.List.of("rash"), java.util.List.of("bleeding"));
     }
 
     @Test

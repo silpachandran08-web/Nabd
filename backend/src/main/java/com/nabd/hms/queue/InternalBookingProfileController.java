@@ -33,8 +33,11 @@ class InternalBookingProfileController {
     private final ScheduleRepository schedule;
     private final ActorDirectory actors;
     private final ClinicClock clock;
+    private final com.nabd.hms.iam.api.StaffLicenceSync staffSync;
 
-    InternalBookingProfileController(TenantScope tenantScope, JdbcTemplate jdbc, ScheduleRepository schedule, ActorDirectory actors, ClinicClock clock) {
+    InternalBookingProfileController(TenantScope tenantScope, JdbcTemplate jdbc, ScheduleRepository schedule, ActorDirectory actors, ClinicClock clock,
+                                     com.nabd.hms.iam.api.StaffLicenceSync staffSync) {
+        this.staffSync = staffSync;
         this.tenantScope = tenantScope;
         this.jdbc = jdbc;
         this.schedule = schedule;
@@ -46,7 +49,8 @@ class InternalBookingProfileController {
     Profile profile(@PathVariable UUID tid) {
         if (!InternalCaller.current().mayAct(tid)) throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Forbidden", "This service identity may not act for that clinic.");
         return tenantScope.run(tid, () -> {
-            var names = actors.findActors(tid, schedule.doctorsWithHours(tid));
+            var hidden = staffSync.hiddenFromOnlineBooking(); // ADM-032: a lapsed licence is not offered on WhatsApp or the aggregator either
+            var names = actors.findActors(tid, schedule.doctorsWithHours(tid).stream().filter(d -> !hidden.contains(d)).toList());
             return new Profile(jdbc.queryForObject("SELECT name FROM tenants WHERE id = ?", String.class, tid), clock.zone(tid).getId(),
                     names.values().stream().sorted(java.util.Comparator.comparing(ActorDirectory.Actor::name)).map(a -> new Doctor(a.id(), a.name(), tid)).toList());
         });

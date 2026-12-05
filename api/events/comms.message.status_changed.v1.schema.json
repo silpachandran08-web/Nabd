@@ -28,9 +28,10 @@
       "type": "string",
       "enum": [
         "whatsapp",
-        "sms"
+        "sms",
+        "email"
       ],
-      "description": "sms: a delivery report from the Indian SMS BSP (COM-026), status delivered or failed."
+      "description": "sms: a delivery report from the Indian SMS BSP (COM-026), status delivered or failed. email: a delivery, hard bounce or complaint report (COM-029); a bounce or complaint is status failed."
     },
     "status": {
       "type": "string",

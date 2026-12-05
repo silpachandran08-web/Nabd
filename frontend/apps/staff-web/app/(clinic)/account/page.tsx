@@ -7,6 +7,9 @@ import { api, reasonText } from "../../lib/api";
 import ThemeSwitch from "../../shell/ThemeSwitch";
 import PushToggle from "../../components/pwa/PushToggle";
 import DeviceNameCard from "./DeviceNameCard";
+import { can } from "../../lib/permissions";
+import { requestStepUpToken } from "../../lib/stepUp";
+import { usePatientSearch, type PatientHit } from "../../lib/usePatientSearch";
 
 // E05: self-service security — MFA enrollment (NB-042), session list/revoke (NB-043), and
 // self-activated emergency access (NB-048). All work against a normal logged-in access token.
@@ -25,9 +28,15 @@ export default function AccountPage() {
   const [mfaBusy, setMfaBusy] = useState(false);
 
   const [bgReason, setBgReason] = useState("");
+  const [bgReasonCode, setBgReasonCode] = useState("unconscious_patient"); // the server's four reason codes (PLT-012)
+  const [bgCode, setBgCode] = useState(""); // authenticator code: the emergency confirmation is a fresh MFA step-up
   const [bgBusy, setBgBusy] = useState(false);
   const [bgError, setBgError] = useState<string | null>(null);
   const [bgActive, setBgActive] = useState(false);
+  // IDC-030: the grant is for ONE patient, chosen from a search (never a typed id)
+  const [bgQuery, setBgQuery] = useState("");
+  const [bgPatient, setBgPatient] = useState<PatientHit | null>(null);
+  const bgSearch = usePatientSearch(bgQuery, 6);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -89,15 +98,24 @@ export default function AccountPage() {
   async function activateBreakGlass(e: React.FormEvent) {
     e.preventDefault();
     setBgError(null);
+    if (!bgPatient) {
+      setBgError("Choose the patient this emergency access is for.");
+      return;
+    }
     if (bgReason.trim().length < 10) {
       setBgError("Please describe the emergency (at least 10 characters).");
       return;
     }
     setBgBusy(true);
     try {
-      storeTokens(await api.post<Parameters<typeof storeTokens>[0]>("/auth/break-glass/activate", { reasonCode: "other", reasonText: bgReason.trim() }));
+      const su = await requestStepUpToken(bgCode, "break_glass");
+      if ("error" in su) { setBgError(su.error); return; }
+      storeTokens(await api.post<Parameters<typeof storeTokens>[0]>("/auth/break-glass/activate", { reasonCode: bgReasonCode, reasonText: bgReason.trim(), patientId: bgPatient.id },
+        { headers: { "X-Step-Up-Token": su.token } }));
       setBgActive(true);
       setBgReason("");
+      setBgCode("");
+      setBgQuery("");
     } catch (e) {
       setBgError(reasonText(e, "Couldn't activate emergency access."));
     } finally {
@@ -167,24 +185,55 @@ export default function AccountPage() {
         )}
       </div>
 
+      {can("clinical:breakGlass") && <>
       <h2 className={styles.sectionTitle}>Emergency access</h2>
       <div className={styles.card}>
         {bgActive ? (
-          <p className={styles.muted}>Emergency access activated. It expires automatically in 30 minutes and the owner has been notified.</p>
+          <p className={styles.muted} role="status">Emergency access activated for {bgPatient?.name ?? "the chosen patient"} only. It expires automatically in 30 minutes, every read is logged and the owner has been notified.</p>
         ) : (
           <form onSubmit={activateBreakGlass}>
             <p className={styles.muted} style={{ marginBottom: "8px" }}>
-              Temporarily elevates your access for 30 minutes. Requires a reason and is always audited.
+              Opens one patient&apos;s restricted records for 30 minutes. Requires a reason and is always audited and reviewed afterwards.
             </p>
             {bgError && <div className={styles.formError} role="alert">{bgError}</div>}
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="bgPatient">Patient</label>
+              {bgPatient ? (
+                <div>{bgPatient.name} · {bgPatient.mrn} <button type="button" className={styles.btnDanger} onClick={() => setBgPatient(null)}>Change</button></div>
+              ) : (
+                <>
+                  <input id="bgPatient" className={styles.input} value={bgQuery} onChange={(e) => setBgQuery(e.target.value)} placeholder="Name, MRN or phone" autoComplete="off" />
+                  {bgSearch.failed && <div className={styles.formError} role="alert">Couldn&apos;t search patients. Try again.</div>}
+                  {bgSearch.empty && <div className={styles.muted}>No patient found.</div>}
+                  {bgSearch.results.map((p) => (
+                    <button key={p.id} type="button" className={styles.btnDanger} onClick={() => setBgPatient(p)}>{p.name} · {p.mrn}</button>
+                  ))}
+                </>
+              )}
+            </div>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="bgReasonCode">Reason type</label>
+              <select id="bgReasonCode" className={styles.input} value={bgReasonCode} onChange={(e) => setBgReasonCode(e.target.value)}>
+                <option value="unconscious_patient">Unconscious patient</option>
+                <option value="life_threatening">Life-threatening condition</option>
+                <option value="no_treating_clinician_available">No treating clinician available</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
             <div className={styles.field}>
               <label className={styles.label} htmlFor="bgReason">Reason</label>
               <textarea id="bgReason" className={styles.textarea} value={bgReason} onChange={(e) => setBgReason(e.target.value)} required />
             </div>
-            <button className={styles.btnDanger} type="submit" disabled={bgBusy}>{bgBusy ? "Activating…" : "Activate emergency access"}</button>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="bgCode">Authenticator code</label>
+              <input id="bgCode" className={styles.input} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code"
+                value={bgCode} onChange={(e) => setBgCode(e.target.value.replace(/\D/g, ""))} required />
+            </div>
+            <button className={styles.btnDanger} type="submit" disabled={bgBusy || bgCode.length !== 6}>{bgBusy ? "Activating…" : "Activate emergency access"}</button>
           </form>
         )}
       </div>
+      </>}
     </main>
   );
 }

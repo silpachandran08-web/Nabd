@@ -205,6 +205,27 @@ class DrugTypeaheadCodingApiTest extends ApiTestBase {
     }
 
     @Test
+    void stockDotReadsLiveUnexpiredBatches_andIsAbsentForExternalMode() {
+        Doc d = doctor("c26a");
+        exchange("/v1/pharmacy/settings", HttpMethod.PATCH, authedJsonBody(d.token(), Map.of("mode", "hybrid", "reason", "Test setup")), Map.class);
+        exchange("/v1/pharmacy/items", HttpMethod.POST, authedJsonBody(d.token(), Map.of("name", "Mox stock item", "isRx", true, "price", 5, "stockQty", 4)), Map.class);
+        su().update("UPDATE charge_catalogue SET drug_id = 'in-t13-mox' WHERE tenant_id = ? AND name = 'Mox stock item'", d.tenant().id());
+        assertThat(inStock(search(d, "amo"))).isEqualTo(true);
+        // Only an expired batch has stock left: the dot goes grey at once (no cache), even though stock_qty is still 4.
+        su().update("UPDATE stock_batches SET expiry_date = current_date - 1 WHERE tenant_id = ?", d.tenant().id());
+        assertThat(inStock(search(d, "amo"))).isEqualTo(false);
+        // External mode: no indicator at all.
+        su().update("UPDATE stock_batches SET expiry_date = current_date + 90 WHERE tenant_id = ?", d.tenant().id());
+        assertThat(inStock(search(d, "amo"))).isEqualTo(true);
+        su().update("UPDATE pharmacy_settings SET mode = 'external' WHERE tenant_id = ?", d.tenant().id());
+        assertThat(inStock(search(d, "amo"))).isNull();
+    }
+
+    private static Object inStock(List<Map> hits) {
+        return hits.stream().filter(m -> "in-t13-mox".equals(m.get("drugId"))).findFirst().orElseThrow().get("inStock");
+    }
+
+    @Test
     void saudiClinicSeesBrandFirstAndNeverTheIndianProducts() {
         Doc d = saDoctor("c20sa");
         List<Map> hits = search(d, "amo");

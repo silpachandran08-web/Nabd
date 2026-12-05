@@ -102,6 +102,18 @@
     "save": "Save",
     "saving": "Saving..."
   },
+  "breakGlassRemoved": {
+    "title": "Removed emergency access",
+    "intro": "These people lost emergency access after a review found it was not justified. Restoring it takes effect at their next sign-in.",
+    "loading": "Loading removed emergency access",
+    "loadError": "Could not load removed emergency access.",
+    "empty": "No one has had emergency access removed.",
+    "removedOn": "Removed {date}",
+    "restore": "Restore access",
+    "restoring": "Restoring...",
+    "restoreError": "Could not restore emergency access. Try again.",
+    "restored": "Emergency access restored."
+  },
   "breakGlassReview": {
     "title": "Emergency access reviews",
     "intro": "Every use of emergency (break-glass) access, once it has ended. Check what was opened and record whether it was justified.",
@@ -138,10 +150,15 @@
     "save": "Save review",
     "noteRequired": "Write an incident note when the access was not justified.",
     "alreadyReviewed": "This emergency access was already reviewed.",
+    "escalated": "Escalate",
+    "escalatedHint": "Required. Say what the next reviewer must look at.",
+    "escalatedNoteRequired": "Write a hand-over note when escalating.",
+    "selfReview": "You cannot review your own emergency access.",
     "saveError": "Couldn't save the review. Try again.",
     "outcomeLabel": {
       "justified": "Justified",
-      "not_justified": "Not justified"
+      "not_justified": "Not justified",
+      "escalated": "Escalated"
     },
     "reasons": {
       "unconscious_patient": "Unconscious patient",
@@ -400,6 +417,238 @@
         "forbidden": "You don't have permission to approve an erasure.",
         "generic": "Couldn't approve. Nothing was changed."
       }
+    },
+    "correction": {
+      "resolve": "Resolve correction",
+      "title": "Correction for {name}",
+      "loading": "Loading the record",
+      "loadError": "Couldn't load the record. Try again.",
+      "noAccess": "You can't change patient records.",
+      "intro": "Compare the record with the corrected details. Check the patient's ID before you apply. A clinical correction is sent to the doctor who wrote the note.",
+      "mode": {
+        "apply": "Apply the correction",
+        "refuse": "Refuse"
+      },
+      "field": {
+        "name": "Name",
+        "dob": "Date of birth",
+        "gender": "Gender",
+        "address": "Address"
+      },
+      "was": "Was: {value}",
+      "idChecked": "I checked the patient's ID",
+      "reasonLabel": "Reason the patient will be given",
+      "saving": "Saving...",
+      "submit": {
+        "apply": "Apply",
+        "refuse": "Refuse request"
+      },
+      "problem": {
+        "closed": "This request was already closed.",
+        "invalidState": "This request is with a clinician.",
+        "stepUp": "Confirm with your code and try again.",
+        "forbidden": "You can't decide this request.",
+        "validation": "Check the details and try again.",
+        "generic": "Couldn't save. Try again."
+      }
     }
+  },
+  "retention": {
+    "title": "Data retention and legal holds",
+    "intro": "How long your market keeps each kind of data. Periods are set and confirmed by your data protection officer, not in this app. A legal hold stops any deletion for what it covers.",
+    "loading": "Loading retention rules",
+    "loadError": "Couldn't load retention rules. Try again.",
+    "forbidden": "You don't have access to retention rules.",
+    "empty": "No retention rules",
+    "emptyHint": "Rules for your market appear here once they are set up.",
+    "waiting": "{count, plural, one {# rule still needs} other {# rules still need}} your data protection officer's check. Nothing is deleted under a rule that is not confirmed.",
+    "class": {
+      "clinical_opd": "Outpatient records",
+      "clinical_inpatient": "Inpatient and medico-legal records",
+      "invoices": "Invoices",
+      "messages": "Messages",
+      "marketing_leads": "Marketing leads",
+      "audit_log": "Audit log",
+      "app_log": "Application logs",
+      "security_log": "Security logs"
+    },
+    "state": {
+      "notSet": "Not set",
+      "needsCheck": "Needs legal check",
+      "pendingConfirm": "Awaiting confirmation",
+      "active": "In force"
+    },
+    "period": "Kept for {period}",
+    "noPeriod": "No period set yet",
+    "floor": "never less than {period}",
+    "holdsTitle": "Open legal holds",
+    "noHolds": "No open legal holds.",
+    "scope": {
+      "patient": "One patient",
+      "case": "One case",
+      "tenant": "Whole clinic"
+    },
+    "runsTitle": "Recent nightly runs",
+    "noRuns": "No run yet.",
+    "run": "{anonymised} anonymised, {held} held back by a legal hold, {notices} notified, {errors} errors"
+  },
+  "accessPolicy": {
+    "title": "Privacy & access",
+    "lead": "Choose who can see patient records across departments. Every change needs a fresh authenticator code, is recorded, and applies from the next request.",
+    "loading": "Loading privacy settings",
+    "loadFailed": "Could not load the privacy settings.",
+    "saveFailed": "Could not save the change.",
+    "saved": "Saved. It applies from the next request.",
+    "saving": "Saving",
+    "save": "Save",
+    "code": "Authenticator code",
+    "ownPatients": "Doctors always see the patients they treat",
+    "invalid": {
+      "minutes": "Emergency access window must be 5 to 120 minutes.",
+      "sla": "Approval time must be 15 to 10080 minutes.",
+      "fallback": "Name a fallback approver."
+    },
+    "mode": {
+      "title": "Who sees records",
+      "legend": "Visibility mode",
+      "ALL_DEPARTMENTS": "Everyone sees all departments",
+      "SAME_DEPT_PLUS_REFERRED": "Own department plus patients referred to it",
+      "CARE_TEAM_ONLY": "Care team only"
+    },
+    "emergency": {
+      "title": "Emergency access and sharing",
+      "roles": "Emergency access roles (comma separated)",
+      "minutes": "Emergency access window (minutes)"
+    },
+    "sharing": {
+      "approver": "Fallback approver role for sharing requests",
+      "sla": "Approval time limit (minutes)"
+    },
+    "matrix": {
+      "title": "Department matrix",
+      "lead": "For each pair, let one department see another's patients, hide them, or follow the visibility mode.",
+      "empty": "Add at least two departments to set rules between them.",
+      "viewer": "Viewer department",
+      "default": "Default",
+      "allow": "Allow",
+      "deny": "Deny",
+      "locked": "Sensitive categories are locked by a platform rule: no setting here can make them visible to everyone."
+    },
+    "sensitive": {
+      "title": "Sensitive categories",
+      "lead": "You can narrow who sees these, never widen it.",
+      "lock": "Platform rule",
+      "platform": "(platform rule)",
+      "category": {
+        "mental_health": "Mental health",
+        "hiv_sti": "HIV and STI",
+        "reproductive": "Reproductive health",
+        "substance_use": "Substance use",
+        "genetic": "Genetic",
+        "sexual_violence": "Sexual violence"
+      },
+      "viewers": {
+        "care_team": "Care team",
+        "author_only": "Author only"
+      }
+    },
+    "simulator": {
+      "title": "Who can see this",
+      "lead": "Pick a staff member and a patient to see what the rules decide.",
+      "loading": "Loading staff",
+      "loadFailed": "Could not load. Try again.",
+      "staff": "Staff member",
+      "pickStaff": "Choose staff",
+      "patient": "Patient",
+      "change": "Change",
+      "searchPatient": "Search by name or phone",
+      "noPatient": "No patient found.",
+      "check": "Check",
+      "checking": "Checking",
+      "failed": "The check could not run.",
+      "permit": "Permit",
+      "deny": "Deny",
+      "policy": "Deciding policy"
+    }
+  },
+  "auditTrail": {
+    "title": "Who changed and who viewed records",
+    "intro": "Pick a patient or a staff member and see every change and every view, newest first. Opening this screen is itself recorded.",
+    "who": "Whose activity",
+    "subject": {
+      "patient": "One patient",
+      "staff": "One staff member",
+      "all": "Everyone"
+    },
+    "kind": "Show",
+    "kindAll": "Changes and views",
+    "kindWrite": "Changes only",
+    "kindRead": "Views only",
+    "action": "Action contains",
+    "from": "From",
+    "to": "To",
+    "last30": "Last 30 days",
+    "last12": "Last 12 months",
+    "search": "Search",
+    "export": "Export CSV",
+    "exporting": "Exporting...",
+    "rangeTooLarge": "Choose a period of 13 months or less.",
+    "badPeriod": "Choose a valid period.",
+    "pickSomeone": "Choose who to look up first.",
+    "loading": "Loading activity",
+    "loadError": "Could not load the activity. Try again.",
+    "empty": "No activity found",
+    "emptyHint": "Try a longer period or another filter.",
+    "viewed": "Viewed",
+    "changed": "Changed",
+    "details": "Details",
+    "loadMore": "Load more",
+    "detailTitle": "Activity detail",
+    "detail": {
+      "time": "Time",
+      "who": "Who",
+      "what": "What",
+      "actionLabel": "Action",
+      "resource": "Record type",
+      "patient": "Patient",
+      "purpose": "Purpose",
+      "ip": "IP address"
+    },
+    "tooManyRows": "More than 10,000 rows. Narrow the period or filters.",
+    "exportLimit": "Too many exports this hour. Try again later.",
+    "exportError": "Export failed. Try again.",
+    "findPatient": "Find a patient (name or phone)",
+    "change": "Change",
+    "searchFailed": "Search failed. Try again.",
+    "pickStaff": "Staff member",
+    "choose": "Choose..."
+  },
+  "reviewSettings": {
+    "title": "Google reviews",
+    "lead": "After a visit, every patient gets the same thank-you with your Google review link. There is no rating step and nobody is filtered out.",
+    "loading": "Loading review settings",
+    "loadFailed": "Could not load the review settings.",
+    "saveFailed": "Could not save the review settings.",
+    "saved": "Review settings saved.",
+    "link": "Google review link",
+    "linkHint": "The https link Google gives you for your place. Leave empty to send no review requests.",
+    "notSet": "Not set",
+    "delay": "Send after (minutes)",
+    "cap": "At most one request per patient in (months)",
+    "everyone": "Everyone equally (recommended)",
+    "gatingLabel": "Only ask some patients (not recommended)",
+    "gatingOff": "Off: every patient is asked.",
+    "gatingOn": "On (risk acknowledged)",
+    "riskTitle": "Read before turning this on",
+    "riskText": "Asking only some patients for a review, for example only those who seem happy, can break Google's review rules and may get reviews removed or the listing penalised. Draft wording: needs the clinic's legal and product sign-off.",
+    "riskConfirm": "I have read this and accept the risk",
+    "invalid": {
+      "link": "Use an https link from Google (for example g.page or a Google Maps review link).",
+      "delay": "The delay is 0 to 10080 minutes.",
+      "cap": "The cap is 1 to 24 months.",
+      "risk": "Confirm the risk before turning this on."
+    },
+    "save": "Save",
+    "saving": "Saving..."
   }
 }

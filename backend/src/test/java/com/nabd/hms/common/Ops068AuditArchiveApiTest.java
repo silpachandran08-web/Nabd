@@ -38,13 +38,14 @@ class Ops068AuditArchiveApiTest extends ApiTestBase {
     @TempDir static Path archiveDir;
     @Autowired TenantScope tenantScope;
     @Autowired MeterRegistry meters;
+    @Autowired EventPublisher eventPublisher;
 
     private static JdbcTemplate su() {
         return new JdbcTemplate(superuserDataSource());
     }
 
     private AuditChainSealer sealer() {
-        return new AuditChainSealer(jdbc, tenantScope, meters, KEY, Clock.systemUTC());
+        return new AuditChainSealer(jdbc, tenantScope, meters, KEY, Clock.systemUTC(), eventPublisher);
     }
 
     private AuditArchiveService service() {

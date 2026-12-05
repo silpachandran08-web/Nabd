@@ -66,7 +66,7 @@ export default function LabResults({ initialRef = "" }: { initialRef?: string })
   }
 
   const flagPill = (f: Flag | null | undefined) => f
-    ? <span className={`${lab.flag} ${lab[`flag${f}`]}`} title={t(`flag.${f}`)}><span aria-hidden="true">{t(`flagShort.${f}`)}</span><span className="sr-only">{t(`flag.${f}`)}</span></span>
+    ? <span className={`${lab.flag} ${lab[`flag${f}`]}`} title={t(`flag.${f}`)}><span aria-hidden="true">{t(`flagShort.${f}`)}</span><span className="srOnly">{t(`flag.${f}`)}</span></span>
     : <span className={lab.sub}>{t("noRange")}</span>;
 
   return (

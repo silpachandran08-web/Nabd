@@ -17,6 +17,7 @@ import ConflictDialog from "../ConflictDialog";
 import DentalDrawer from "../DentalDrawer";
 import SafetyStrip from "../SafetyStrip";
 import QuickActionBar from "../specialty/QuickActionBar";
+import SpecialtyFieldForm from "../specialty/SpecialtyFieldForm";
 import { signBlockCode } from "../signAuthority";
 import { AmendForm, AmendHistory, SignedBanner } from "../amend/AmendPanel";
 import { useAmendments } from "../amend/useAmendments";
@@ -38,6 +39,8 @@ import RxPanel from "../rx/RxPanel";
 import { useRxPad, type RxConflict } from "../rx/useRxPad";
 import { useRxSigning } from "../rx/useRxSigning";
 import TimelinePanel from "../timeline/TimelinePanel";
+import ReferDialog from "../referral/ReferDialog";
+import ReferralBanner from "../referral/ReferralBanner";
 import TransferDialog from "../transfer/TransferDialog";
 import { useTransfer } from "../transfer/useTransfer";
 import StepRail from "../workflow/StepRail";
@@ -63,6 +66,7 @@ export type WorkspaceProps = {
 export default function VisitWorkspace(w: WorkspaceProps) {
   const tx = useTranslations("consult.visitWorkspace");
   const tb = useTranslations("consult.saveBadge");
+  const tr = useTranslations("consult.referral");
   const { authedFetch, selfId } = w;
   const [entry, setEntry] = useState<Row>(w.row);
   const [patient, setPatient] = useState<PatientDetail | null>(w.row.patient);
@@ -72,6 +76,7 @@ export default function VisitWorkspace(w: WorkspaceProps) {
   const [recall, setRecall] = useState<Recall | null | undefined>(undefined); // COM-052: same undefined = not known rule
   const [notice, setNotice] = useState<string | null>(null);
   const [rxDismissed, setRxDismissed] = useState<RxConflict | null>(null); // "Decide later" hides that Rx conflict until "Review differences"
+  const [showRefer, setShowRefer] = useState(false); // CLN-013
   const [shellError, setShellError] = useState<string | null>(null);
   const [wf, dispatch] = useReducer(workflowReducer, w.initialStep, initialWorkflow);
   // CLN-045: quick consult is a layout over the same note, diagnosis and Rx state, offered only when the doctor's profile enables it.
@@ -199,6 +204,8 @@ export default function VisitWorkspace(w: WorkspaceProps) {
           {full && <PanelBoundary panel="timeline">
             <TimelinePanel entry={entry} ctx={ctx} lastSavedAt={n.lastSavedAt} dirty={n.dirty} saveState={n.saveState} online={n.online} signedAt={n.signedAt} noteSigned={locked} amendments={amend.amendments} />
           </PanelBoundary>}
+          <ReferralBanner entryId={entry.id} />
+          {can("clinical:edit") && <button type="button" className={p.btn} onClick={() => setShowRefer(true)}>{tr("refer")}</button>}
           {locked && <SignedBanner canAmend={mayAmendNote} open={wf.showAmend} onToggle={() => dispatch({ type: "amend", open: !wf.showAmend })} />}
           {wf.showAmend && mayAmendNote && <AmendForm a={amend} />}
           <AmendHistory a={amend} />
@@ -233,6 +240,7 @@ export default function VisitWorkspace(w: WorkspaceProps) {
                 onAck={(value) => dispatch({ type: "closeAck", value })} onGoToRx={() => dispatch({ type: "goto", step: "plan" })} />
             </PanelBoundary>
           )}
+          <PanelBoundary panel="specialty-fields"><SpecialtyFieldForm entryId={entry.id} patientId={unavailable ? null : entry.patientId} locked={locked} /></PanelBoundary>
         </div>
 
         <ToolsAside entry={entry} patient={patient} authedFetch={authedFetch} rxItems={pad.rxItems} rxStatus={pad.rxStatus}
@@ -250,6 +258,7 @@ export default function VisitWorkspace(w: WorkspaceProps) {
       {n.conflict && n.conflictOpen && <ConflictDialog mine={n.conflict.mine} server={n.conflict.server} onResolve={n.resolveConflict} onClose={() => n.setConflictOpen(false)} />}
       {pad.rxConflict && pad.rxConflict !== rxDismissed && <RxConflictDialog mine={pad.rxConflict.mine} server={pad.rxConflict.server} onResolve={pad.resolveRxConflict} onClose={() => setRxDismissed(pad.rxConflict)} />}
       <TransferDialog t={transfer} />
+      {showRefer && <ReferDialog entry={entry} onClose={() => setShowRefer(false)} onDone={(m) => { setShowRefer(false); setNotice(m); }} />}
       {wf.showAllergies && patient && (
         <AllergyRegister authedFetch={authedFetch} patientId={patient.id} patientName={patient.name} canEdit={can("clinical:edit")} draftKey={entry.id}
           onClose={() => dispatch({ type: "allergies", open: false })}

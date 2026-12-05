@@ -99,26 +99,26 @@ export default function AdminOrdersTab({ administrationOrders, staff, canCreateO
           <form className={styles.modal} onClick={(e) => e.stopPropagation()} onSubmit={submitAdminOrder}>
             <h2 className={styles.modalTitle}>New administration order</h2>
             <div className={styles.field}>
-              <label className={styles.label}>Queue entry ID</label>
-              <input className={styles.input} value={adminForm.queueEntryId} onChange={(e) => setAdminForm((p) => ({ ...p, queueEntryId: e.target.value }))} required />
+              <label htmlFor="adminorderstab-f1" className={styles.label}>Queue entry ID</label>
+              <input id="adminorderstab-f1" className={styles.input} value={adminForm.queueEntryId} onChange={(e) => setAdminForm((p) => ({ ...p, queueEntryId: e.target.value }))} required />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Drug</label>
-              <input className={styles.input} value={adminForm.drugName} onChange={(e) => setAdminForm((p) => ({ ...p, drugName: e.target.value }))} required />
+              <label htmlFor="adminorderstab-f2" className={styles.label}>Drug</label>
+              <input id="adminorderstab-f2" className={styles.input} value={adminForm.drugName} onChange={(e) => setAdminForm((p) => ({ ...p, drugName: e.target.value }))} required />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Dose</label>
-              <input className={styles.input} value={adminForm.dose} onChange={(e) => setAdminForm((p) => ({ ...p, dose: e.target.value }))} required />
+              <label htmlFor="adminorderstab-f3" className={styles.label}>Dose</label>
+              <input id="adminorderstab-f3" className={styles.input} value={adminForm.dose} onChange={(e) => setAdminForm((p) => ({ ...p, dose: e.target.value }))} required />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Route</label>
-              <select className={styles.select} value={adminForm.route} onChange={(e) => setAdminForm((p) => ({ ...p, route: e.target.value }))}>
+              <label htmlFor="adminorderstab-f4" className={styles.label}>Route</label>
+              <select id="adminorderstab-f4" className={styles.select} value={adminForm.route} onChange={(e) => setAdminForm((p) => ({ ...p, route: e.target.value }))}>
                 {["IM", "IV", "SC", "infusion", "oral", "topical"].map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Site (optional)</label>
-              <input className={styles.input} value={adminForm.site} onChange={(e) => setAdminForm((p) => ({ ...p, site: e.target.value }))} placeholder="left deltoid" />
+              <label htmlFor="adminorderstab-f5" className={styles.label}>Site (optional)</label>
+              <input id="adminorderstab-f5" className={styles.input} value={adminForm.site} onChange={(e) => setAdminForm((p) => ({ ...p, site: e.target.value }))} placeholder="left deltoid" />
             </div>
             {adminFormError && <div className={styles.formError} role="alert">{adminFormError}</div>}
             <div className={styles.modalActions}>
@@ -135,8 +135,8 @@ export default function AdminOrdersTab({ administrationOrders, staff, canCreateO
             <h2 className={styles.modalTitle}>Confirm the five rights, then witness</h2>
             <p className={`${styles.muted} ${styles.modalNote}`}>Right patient, right drug, right dose, right route, right time — confirmed before administering.</p>
             <div className={styles.field}>
-              <label className={styles.label}>Witnessed by</label>
-              <select className={styles.select} value={witnessModal.witnessId} onChange={(e) => setWitnessModal({ ...witnessModal, witnessId: e.target.value })}>
+              <label htmlFor="adminorderstab-f6" className={styles.label}>Witnessed by</label>
+              <select id="adminorderstab-f6" className={styles.select} value={witnessModal.witnessId} onChange={(e) => setWitnessModal({ ...witnessModal, witnessId: e.target.value })}>
                 <option value="">Select a witness…</option>
                 {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
@@ -154,8 +154,8 @@ export default function AdminOrdersTab({ administrationOrders, staff, canCreateO
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             <h2 className={styles.modalTitle}>Refuse administration</h2>
             <div className={styles.field}>
-              <label className={styles.label}>Reason</label>
-              <textarea className={styles.textarea} value={refuseModal.reason} onChange={(e) => setRefuseModal({ ...refuseModal, reason: e.target.value })} />
+              <label htmlFor="adminorderstab-f7" className={styles.label}>Reason</label>
+              <textarea id="adminorderstab-f7" className={styles.textarea} value={refuseModal.reason} onChange={(e) => setRefuseModal({ ...refuseModal, reason: e.target.value })} />
             </div>
             <div className={styles.modalActions}>
               <button type="button" className={styles.cancelBtn} onClick={() => setRefuseModal(null)}>Cancel</button>

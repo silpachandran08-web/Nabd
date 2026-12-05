@@ -6,6 +6,7 @@
 // diagnosis rows and the prescription are the ones the full editor uses, so "Full note" shows exactly the same data.
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { can } from "../../../lib/permissions";
 import { getter, key } from "../../../lib/query";
@@ -19,6 +20,8 @@ import type { Row } from "../shared";
 import type { NoteDraft } from "../visit/types";
 import VitalsCard from "../VitalsCard";
 import { hasPhrase, phraseChips, togglePhrase } from "./quickModel";
+import { PHONE_TABS, type PhoneTab } from "./phoneModel";
+import { usePhone } from "./usePhone";
 import styles from "../consult.module.css";
 import p from "../consultParts.module.css";
 
@@ -37,6 +40,11 @@ export default function QuickConsult({ entry, ctx, onRetryCtx, note, disabled, o
   const mayWrite = can("clinical:edit") && !disabled;
   const q = useQuery({ queryKey: key("note-templates"), queryFn: getter<NoteTemplate[]>("/clinical/note-templates"), staleTime: 60_000, enabled: can("clinical:edit") });
 
+  // CLN-009: on a phone the three jobs sit on three tabs (everything stays mounted, so nothing is lost on a switch); wider screens show all.
+  const phone = usePhone();
+  const [tab, setTab] = useState<PhoneTab>("note");
+  const show = (w: PhoneTab) => !phone || tab === w;
+
   const chips = q.data ? phraseChips(sortTemplates(q.data)) : [];
 
   return (
@@ -46,6 +54,16 @@ export default function QuickConsult({ entry, ctx, onRetryCtx, note, disabled, o
         <button type="button" className={`${p.btn} ${p.chipTouch}`} onClick={onFull} data-testid="quick-full-note">{t("fullNote")}</button>
       </div>
 
+      {phone && (
+        <div className={styles.phoneTabs} role="tablist" aria-label={t("title")} data-testid="quick-phone-tabs">
+          {PHONE_TABS.map((w) => (
+            <button key={w} type="button" role="tab" id={`quick-tab-${w}`} aria-selected={tab === w} aria-controls={`quick-panel-${w}`} className={styles.phoneTab}
+              onClick={() => setTab(w)} data-testid={`quick-tab-${w}`}>{t(`tab.${w}`)}</button>
+          ))}
+        </div>
+      )}
+
+      <div id="quick-panel-note" role={phone ? "tabpanel" : undefined} aria-labelledby={phone ? "quick-tab-note" : undefined} hidden={!show("note")}>
       <section className={p.card} aria-label={g("soap.presentingComplaint")}>
         <h3 className={p.cardTitle}>{g("soap.presentingComplaint")}</h3>
         {entry.presentingComplaint?.trim() ? <p className={p.complaint}>{entry.presentingComplaint}</p> : <p className={p.muted}>{t("noReason")}</p>}
@@ -84,7 +102,10 @@ export default function QuickConsult({ entry, ctx, onRetryCtx, note, disabled, o
         <DiagnosisCombobox key={visit.entryId} visit={visit} value={note.diagnosis} disabled={disabled} inputClassName={styles.input} favouriteChips onChange={(v) => onChange("diagnosis", v)} />
       </section>
 
-      {rx}
+      </div>
+
+      <div id="quick-panel-rx" role={phone ? "tabpanel" : undefined} aria-labelledby={phone ? "quick-tab-rx" : undefined} hidden={!show("rx")}>{rx}</div>
+      <div id="quick-panel-done" role={phone ? "tabpanel" : undefined} aria-labelledby={phone ? "quick-tab-done" : undefined} hidden={!show("done")}>
       {followUp}
 
       {blockers.length > 0 && (
@@ -92,6 +113,7 @@ export default function QuickConsult({ entry, ctx, onRetryCtx, note, disabled, o
           {t("doneNeeds", { items: blockers.map((b) => t(`blocker.${b}`)).join("; ") })}
         </p>
       )}
+      </div>
     </>
   );
 }

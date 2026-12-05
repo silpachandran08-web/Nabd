@@ -14,6 +14,9 @@ public interface ActorDirectory {
 
     record Actor(UUID id, String name, String role, boolean clinician) {}
 
+    /** COM-030: active staff whose role grants edit on this module (the people a thread can be assigned to), ordered by name. */
+    List<Actor> listActiveWithEdit(UUID tenantId, String module);
+
     /** ADM-004: an active owner and the mobile number a utility message goes to (null when none is on file). */
     record OwnerContact(UUID id, String mobilePhone) {}
 

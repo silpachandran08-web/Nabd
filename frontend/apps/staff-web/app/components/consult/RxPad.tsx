@@ -6,6 +6,7 @@ import DrugCombobox from "./DrugCombobox";
 import StatusPill from "../ui/StatusPill";
 import { formatQty, formatSig, parseSig, ROUTES, SIG_STEPS, suggestQuantity, type SigSlots } from "@nabd/domain";
 import type { PrescriptionItem } from "./shared";
+import { stepDuration, stepSig } from "./quick/phoneModel";
 import s from "./RxPad.module.css";
 
 type AuthedFetch = (path: string, init?: RequestInit) => Promise<Response | null>;
@@ -105,6 +106,13 @@ export default function RxPad({
     }
   }
 
+  // CLN-009: one-thumb steppers (the picker's own steps; duration by the day) for the phone; they write exactly what the selects write.
+  function stepDose(i: number, dir: 1 | -1) {
+    const np = formatSig(stepSig(item, partial, i, dir));
+    const mirror = !item.frequency?.trim() || item.frequency === item.sigPattern;
+    change({ sigPattern: np, ...(mirror ? { frequency: np } : {}) });
+  }
+
   function onQty(text: string) {
     if (!/^\d{0,6}(\.\d{0,2})?$/.test(text)) return;
     setQtyText(text);
@@ -155,6 +163,12 @@ export default function RxPad({
                   <option value="">-</option>
                   {SIG_STEPS.map((v) => <option key={v} value={v}>{v}</option>)}
                 </select>
+                {!locked && (
+                  <div className={s.stepper} data-testid={`rx-step-${index}-${slot}`}>
+                    <button type="button" className={s.stepBtn} aria-label={tx("doseLess", { name })} onClick={() => stepDose(i, -1)}>−</button>
+                    <button type="button" className={s.stepBtn} aria-label={tx("doseMore", { name })} onClick={() => stepDose(i, 1)}>+</button>
+                  </div>
+                )}
               </div>
             ); })}
           </div>
@@ -184,6 +198,12 @@ export default function RxPad({
           <label className={s.label} htmlFor={id("dur")}>{g("rx.duration")}</label>
           <input id={id("dur")} className={s.field} placeholder={tx("eG5Days")} value={item.duration} disabled={locked}
             onChange={(e) => change({ duration: e.target.value })} />
+          {!locked && (
+            <div className={s.stepper} data-testid={`rx-step-${index}-duration`}>
+              <button type="button" className={s.stepBtn} aria-label={tx("durationLess")} onClick={() => change({ duration: stepDuration(item.duration, -1, tx("days")) })}>−</button>
+              <button type="button" className={s.stepBtn} aria-label={tx("durationMore")} onClick={() => change({ duration: stepDuration(item.duration, 1, tx("days")) })}>+</button>
+            </div>
+          )}
         </div>
         <div className={`${s.cell} ${s.c6}`}>
           <span className={s.label} id={id("qty-l")}>{tx("quantityToDispense")}</span>

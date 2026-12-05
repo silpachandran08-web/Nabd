@@ -30,5 +30,12 @@ public class BreakGlassReminderJob {
                 log.warn("break-glass review reminder for grant {} failed: {}", d.grantId(), e.toString());
             }
         }
+        for (BreakGlassRepository.Due d : service.dueEscalations()) { // IDC-030: 72 h with no review
+            try {
+                tenantScope.run(d.tenantId(), () -> service.escalate(d.tenantId(), d.grantId()));
+            } catch (RuntimeException e) {
+                log.warn("break-glass review escalation for grant {} failed: {}", d.grantId(), e.toString());
+            }
+        }
     }
 }

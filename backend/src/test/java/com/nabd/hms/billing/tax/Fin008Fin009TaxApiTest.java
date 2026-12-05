@@ -121,7 +121,7 @@ class Fin008Fin009TaxApiTest extends ApiTestBase {
         Env e = env();
         head(e, "LASER", 1000, 18, "taxable", "999799", false, false);
         ResponseEntity<Map> r = checkout(e, Map.of("lineItems", List.of(line("LASER", 1)), "discounts", List.of(disc(100))));
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(d(r.getBody().get("tax"))).isEqualTo(162.0);
         assertThat(d(r.getBody().get("total"))).isEqualTo(1062.0);
         assertThat(d(r.getBody().get("roundOff"))).isZero();

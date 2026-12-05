@@ -24,3 +24,6 @@
 .frame { inline-size: 100%; block-size: 70dvh; border: 1px solid var(--nb-border-default); border-radius: var(--nb-radius-md); background: #fff; }
 .img { max-inline-size: 100%; block-size: auto; border-radius: var(--nb-radius-md); }
 .skel { block-size: 6rem; border-radius: var(--nb-radius-md); background: var(--nb-border-default); opacity: 0.4; }
+
+/* PHL-049: a SHA-256 fingerprint has no break points */
+.wrapAny { overflow-wrap: anywhere; }

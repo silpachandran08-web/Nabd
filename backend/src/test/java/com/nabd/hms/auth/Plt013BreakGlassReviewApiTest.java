@@ -85,7 +85,7 @@ class Plt013BreakGlassReviewApiTest extends ApiTestBase {
     }
 
     private ResponseEntity<Map> review(String token, UUID grantId, Map<String, Object> body) {
-        return exchange("/v1/break-glass/grants/" + grantId + "/review", HttpMethod.POST, authedJsonBody(token, body), Map.class);
+        return exchange("/v1/break-glass/grants/" + grantId + "/review", HttpMethod.POST, authedJsonBodyWithHeader(token, "X-Step-Up-Token", stepUpToken(token, "step_up"), body), Map.class);
     }
 
     @SuppressWarnings("unchecked")

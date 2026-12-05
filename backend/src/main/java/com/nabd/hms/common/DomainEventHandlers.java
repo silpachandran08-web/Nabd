@@ -41,6 +41,12 @@ class DomainEventHandlers {
                     if (t == DomainEventType.INVOICE_SETTLED) {
                         continue; // PLT-035: queue.InvoiceSettledConsumer completes the visit
                     }
+                    if (t == DomainEventType.LICENCE_EXPIRING || t == DomainEventType.LICENCE_LAPSED) {
+                        continue; // ADM-032: organization.licence.LicenceEvents
+                    }
+                    if (t == DomainEventType.BREAK_GLASS_ACTIVATED) {
+                        continue; // PLT-012: auth.BreakGlassOwnerNotifier.InApp alerts every Owner
+                    }
                     if (t == DomainEventType.PACKAGE_SOLD || t == DomainEventType.MESSAGE_STATUS_CHANGED) {
                         continue; // COM-044: packages.PackageSoldConsumer (card request) / PackageMessageStatusConsumer (delivery status on the ledger)
                     }
