@@ -118,6 +118,10 @@ public enum DomainEventType {
     BREAK_GLASS_ACTIVATED("iam.break_glass.activated.v1", "core/iam"),
     /** PLT-012: a grant was ended early by its holder or by someone with staff:edit (a grant that simply expires is not an event). */
     BREAK_GLASS_ENDED("iam.break_glass.ended.v1", "core/iam"),
+    /** IDC-030: a break-glass grant was opened for ONE patient. Opaque refs and the expiry only; no reason, no clinical detail. */
+    EXCHANGE_BREAK_GLASS_OPENED("exchange.break_glass.opened.v1", "core/exchange"),
+    /** IDC-030: the reviewer recorded the outcome of a break-glass grant. Ids and the outcome only; never the note. */
+    EXCHANGE_BREAK_GLASS_REVIEWED("exchange.break_glass.reviewed.v1", "core/exchange"),
     /** COM-044: a package was sold and paid at the desk; core.billing (packages) requests the package card message. Ids only. */
     PACKAGE_SOLD("billing.package.sold.v1", "core/billing"),
     /** FIN-026: one instalment of a package sold on a plan was collected. Ids, sequence and amount in minor units; no patient data. */

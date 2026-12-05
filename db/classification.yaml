@@ -500,6 +500,7 @@ schemas:
       expires_at: operational
       deactivated_at: operational
       deactivated_reason: phi  # uncertain: free-text justification may name a condition
+      escalated_at: operational  # IDC-030
       reason_code: operational
       scope: operational
       patient_id: pii

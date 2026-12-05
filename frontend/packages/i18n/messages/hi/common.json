@@ -150,10 +150,15 @@
     "save": "समीक्षा सहेजें",
     "noteRequired": "पहुँच अनुचित होने पर घटना नोट लिखें।",
     "alreadyReviewed": "इस आपातकालीन पहुँच की समीक्षा पहले ही हो चुकी है।",
+    "escalated": "आगे बढ़ाएँ",
+    "escalatedHint": "ज़रूरी। बताएँ कि अगले समीक्षक को क्या देखना है।",
+    "escalatedNoteRequired": "आगे बढ़ाते समय एक हस्तांतरण नोट लिखें।",
+    "selfReview": "आप अपनी ही आपातकालीन पहुँच की समीक्षा नहीं कर सकते।",
     "saveError": "समीक्षा सहेजी नहीं जा सकी। फिर से कोशिश करें।",
     "outcomeLabel": {
       "justified": "उचित",
-      "not_justified": "अनुचित"
+      "not_justified": "अनुचित",
+      "escalated": "आगे बढ़ाया गया"
     },
     "reasons": {
       "unconscious_patient": "बेहोश मरीज़",

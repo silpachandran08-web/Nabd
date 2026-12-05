@@ -46,6 +46,10 @@ class BreakGlassRepository {
                 UUID.class, tenantId, staffId, reasonCode, reasonText, patientId, Timestamp.from(expiresAt), sessionId, deviceLabel, stepUpJti);
     }
 
+    boolean patientExists(UUID tenantId, UUID patientId) {
+        return !jdbc.queryForList("SELECT 1 FROM patients WHERE tenant_id = ? AND id = ?", Integer.class, tenantId, patientId).isEmpty();
+    }
+
     /** PLT-012: this step-up token already opened a grant. */
     boolean stepUpUsed(UUID jti) {
         return !jdbc.queryForList("SELECT 1 FROM break_glass_grants WHERE step_up_jti = ?", Integer.class, jti).isEmpty();
@@ -198,6 +202,20 @@ class BreakGlassRepository {
     List<Due> dueReminders(Instant now) {
         return jdbc.query("SELECT tenant_id, id FROM due_break_glass_reminders(?)",
                 (rs, i) -> new Due(rs.getObject("tenant_id", UUID.class), rs.getObject("id", UUID.class)), Timestamp.from(now));
+    }
+
+    /** IDC-030: grants unreviewed 72 h after they ended (all clinics, ids only). */
+    List<Due> dueEscalations(Instant now) {
+        return jdbc.query("SELECT tenant_id, id FROM due_break_glass_escalations(?)",
+                (rs, i) -> new Due(rs.getObject("tenant_id", UUID.class), rs.getObject("id", UUID.class)), Timestamp.from(now));
+    }
+
+    /** IDC-030: stamps the one escalation; empty when it was already sent or the grant got reviewed meanwhile. */
+    Optional<Reminder> stampEscalation(UUID tenantId, UUID id) {
+        return jdbc.query("UPDATE break_glass_grants SET escalated_at = now() " +
+                        "WHERE tenant_id = ? AND id = ? AND escalated_at IS NULL AND reviewed_at IS NULL RETURNING staff_id, activated_at",
+                (rs, i) -> new Reminder(rs.getObject("staff_id", UUID.class), rs.getTimestamp("activated_at").toInstant()),
+                tenantId, id).stream().findFirst();
     }
 
     /** Stamps the one reminder; empty when it was already sent or the grant got reviewed meanwhile. */

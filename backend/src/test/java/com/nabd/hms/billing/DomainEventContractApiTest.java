@@ -329,6 +329,8 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.PHARMACY_STOCK_ALERTS_DIGEST_READY.type()); // PHL-008: Phl008StockAlertsApiTest
         expected.remove(DomainEventType.PHARMACY_BATCH_QUARANTINED.type()); // PHL-009: Phl009QuarantineApiTest
         expected.remove(DomainEventType.BREAK_GLASS_REVIEWED.type()); // PLT-013: Plt013BreakGlassReviewApiTest
+        expected.remove(DomainEventType.EXCHANGE_BREAK_GLASS_OPENED.type()); // IDC-030: Idc030BreakGlassV2ApiTest
+        expected.remove(DomainEventType.EXCHANGE_BREAK_GLASS_REVIEWED.type()); // IDC-030: Idc030BreakGlassV2ApiTest
         expected.remove(DomainEventType.PACKAGE_SOLD.type()); // COM-044: Com044PackageMessagingApiTest
         expected.remove(DomainEventType.ESTIMATE_APPROVED.type()); // FIN-030: Fin030EstimateApiTest
         expected.remove(DomainEventType.SPECIALTY_PHOTO_ADDED.type()); // CLN-047: Cln047DermPhotosApiTest

@@ -34,7 +34,7 @@ class Plt012BreakGlassStepUpApiTest extends ApiTestBase {
 
     private ResponseEntity<Map> activate(String access, String stepUp) {
         return exchange("/v1/auth/break-glass/activate", HttpMethod.POST,
-                authedJsonBodyWithHeader(access, "X-Step-Up-Token", stepUp, Map.of("reasonCode", "unconscious_patient", "reasonText", REASON)), Map.class);
+                authedJsonBodyWithHeader(access, "X-Step-Up-Token", stepUp, Map.of("reasonCode", "unconscious_patient", "reasonText", REASON, "patientId", seedBreakGlassPatient(access).toString())), Map.class);
     }
 
     @Test
