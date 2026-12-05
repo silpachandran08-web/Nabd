@@ -43,18 +43,20 @@ public class TenantFeed {
     private final MeterRegistry meters;
     private final TenantDirectory directory;
     private final com.nabd.control.provisioning.ProvisioningSaga saga;
+    private final com.nabd.control.onboarding.OnboardingCases onboarding;
     private final ConcurrentHashMap<String, Integer> attempts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Long> lastPending = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> groups = new ConcurrentHashMap<>();
 
     TenantFeed(StringRedisTemplate valkey, ObjectMapper json, ControlPlaneProperties props, MeterRegistry meters, TenantDirectory directory,
-               com.nabd.control.provisioning.ProvisioningSaga saga) {
+               com.nabd.control.provisioning.ProvisioningSaga saga, com.nabd.control.onboarding.OnboardingCases onboarding) {
         this.valkey = valkey;
         this.json = json;
         this.props = props;
         this.meters = meters;
         this.directory = directory;
         this.saga = saga;
+        this.onboarding = onboarding;
     }
 
     @Scheduled(fixedDelay = 1000)
@@ -139,6 +141,8 @@ public class TenantFeed {
                 saga.cellConfirmed(tenant(ce), d.path("cell").asString(""), steps);
             }
             case "comms.usage.reported.v1" -> directory.usage(tenant(ce), d);
+            case "comms.sender.activated.v1" -> onboarding.senderActivated(tenant(ce), // COM-018: the clinic's own sender is live
+                    java.time.Instant.parse(d.path("at").asString(""))); // throws on a malformed event: retried, then dead-lettered
             default -> { }
         }
     }

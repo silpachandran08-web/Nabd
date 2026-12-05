@@ -28,6 +28,18 @@ schemas:
       cost_minor: financial
       currency: operational
       updated_at: operational
+    whatsapp_onboarding_cases:
+      id: operational
+      tenant_id: operational
+      region_code: operational
+      step: operational
+      owner_operator_id: operational
+      sla_due_on: operational
+      started_at: operational
+      activated_at: operational
+      amber_flagged_at: operational
+      notes: operational
+      updated_at: operational
   master:
     slug_reservations:
       slug: operational
