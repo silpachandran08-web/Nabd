@@ -6,6 +6,7 @@
 #   PHL-010: pharmacy adjust_approve (not a sheet column) is derived from pharmacy approve (GrantsFlattener), so it is listed wherever that is;
 #   PHL-012: pharmacy dispense (not a sheet column) is derived from pharmacy edit (GrantsFlattener) in the same way.
 #   PHL-022: pharmacy register (the controlled-drug registers: read, export, correct) is derived from pharmacy edit as well.
+#   PHL-017: pharmacy verify (the pharmacist's check before dispensing) is derived from pharmacy edit as well.
 #   PHL-025: pharmacy purchase (suppliers, reorder suggestions, draft purchase orders) is derived from pharmacy edit as well.
 #   PHL-041: the lab module (not a sheet row; 'extension' in the golden file) and the lab_technician preset. Its named actions are derived from the
 #   lab flags (GrantsFlattener): order from create, collect|result from edit, validate|release from approve, catalogue|qc from delete.
@@ -19,7 +20,7 @@ clinic,owner,queue,view|create|edit|delete|approve|export
 clinic,owner,clinical,view|delete|export|breakGlass
 clinic,owner,billing,view|create|edit|delete|approve|refundDiscount|export
 clinic,owner,packages,view|create|edit|delete|approve|refundDiscount|export
-clinic,owner,pharmacy,view|create|edit|delete|approve|refundDiscount|export|adjust_approve|dispense|register|purchase
+clinic,owner,pharmacy,view|create|edit|delete|approve|refundDiscount|export|adjust_approve|dispense|register|purchase|verify
 clinic,owner,reports,view|approve|export
 clinic,owner,staff,view|create|edit|delete|approve|export
 clinic,owner,setup,view|edit|export
@@ -35,7 +36,7 @@ clinic,owner_doctor,queue,view|create|edit|delete|approve|export
 clinic,owner_doctor,clinical,view|create|edit|delete|approve|export|breakGlass
 clinic,owner_doctor,billing,view|create|edit|delete|approve|refundDiscount|export
 clinic,owner_doctor,packages,view|create|edit|delete|approve|refundDiscount|export
-clinic,owner_doctor,pharmacy,view|create|edit|delete|approve|refundDiscount|export|adjust_approve|dispense|register|purchase
+clinic,owner_doctor,pharmacy,view|create|edit|delete|approve|refundDiscount|export|adjust_approve|dispense|register|purchase|verify
 clinic,owner_doctor,reports,view|approve|export
 clinic,owner_doctor,staff,view|create|edit|delete|approve|export
 clinic,owner_doctor,setup,view|edit|export

@@ -2336,6 +2336,7 @@ schemas:
       prescriber_reg_no: pii
       dispensed_by: operational
       verified_by: operational
+      verified_at: operational
       status: operational
       dispensed_at: operational
     controlled_register_entries:
@@ -4159,3 +4160,23 @@ schemas:
       version: operational
       created_by: operational
       created_at: operational
+    dispense_verifications:
+      id: operational
+      tenant_id: operational
+      worklist_entry_id: operational
+      verified_by: operational
+      verified_at: operational
+      consumed_dispense_id: operational
+      consumed_at: operational
+    dispense_verification_decisions:
+      id: operational
+      tenant_id: operational
+      verification_id: operational
+      worklist_entry_id: operational
+      line_ref: operational
+      item_id: operational
+      alert_code: phi  # uncertain: names the allergen or condition matched
+      decision: operational
+      reason: phi  # uncertain: the pharmacist's free text, may carry clinical content
+      decided_by: operational
+      decided_at: operational

@@ -86,6 +86,7 @@ public enum DomainEventType {
     PHARMACY_WORKLIST_STATUS_CHANGED("pharmacy.worklist.status_changed.v1", "core/pharmacy"),
     PHARMACY_RETURN_ACCEPTED("pharmacy.return.accepted.v1", "core/pharmacy"),
     PHARMACY_DISPENSED("pharmacy.dispensed.v1", "core/pharmacy"),
+    PHARMACY_VERIFICATION_LINE_REFUSED("pharmacy.verification.line_refused.v1", "core/pharmacy"), // PHL-017
     PHARMACY_REGISTER_ENTRY_RECORDED("pharmacy.register.entry_recorded.v1", "core/pharmacy"),
     PHARMACY_REFILL_DUE("pharmacy.refill.due.v1", "core/pharmacy"),
     PHARMACY_RX_READY_FOR_PICKUP("pharmacy.rx.ready_for_pickup.v1", "core/pharmacy"),

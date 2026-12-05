@@ -54,10 +54,12 @@ public class PharmacyDispenseService {
     private final PractitionerRecords practitioners;
     private final DispenseHints hints;
     private final RefillService refills;
+    private final PharmacyVerificationService verification;
 
     PharmacyDispenseService(PharmacyWorklistRepository entries, PharmacyWorklistService worklist, PharmacyDispenseRepository repo, PharmacyRepository items,
                             RxGateRepository rxLines, SignedRxLines rx, StockCommands stock, DispenseInvoicing invoicing, TenantContext tenant,
-                            EventPublisher events, AuditService audit, ActorDirectory actors, PractitionerRecords practitioners, DispenseHints hints, RefillService refills) {
+                            EventPublisher events, AuditService audit, ActorDirectory actors, PractitionerRecords practitioners, DispenseHints hints, RefillService refills,
+                            PharmacyVerificationService verification) {
         this.entries = entries;
         this.worklist = worklist;
         this.repo = repo;
@@ -73,6 +75,7 @@ public class PharmacyDispenseService {
         this.practitioners = practitioners;
         this.hints = hints;
         this.refills = refills;
+        this.verification = verification;
     }
 
     /** The pre-filled bill: every signed line of the prescription with its mapped item (null = "choose item"), the quantity to dispense and the FEFO batches. */
@@ -162,6 +165,7 @@ public class PharmacyDispenseService {
         Map<UUID, String> durations = new HashMap<>();
         rx.forVisit(entry.queueEntryId()).forEach(l -> durations.put(l.prescriptionItemId(), l.duration()));
         Map<UUID, DispenseHints.Hint> hintMap = new HashMap<>();
+        List<PharmacyVerificationService.Dispensed> dispensing = new ArrayList<>();
         for (DispenseDtos.LineRequest l : req.lines()) {
             if (!rxItems.contains(l.prescriptionItemId()) || !seenLines.add(l.prescriptionItemId())) {
                 throw invalid("Each line must be a different line of this prescription.");
@@ -204,10 +208,13 @@ public class PharmacyDispenseService {
             hintMap.put(l.itemId(), new DispenseHints.Hint(RxQuantity.days(durations.get(l.prescriptionItemId())), picks,
                     picks == null ? null : l.fefoOverrideReason().trim(), staffId));
             bill.add(new DispenseInvoicing.Line(code, l.qty(), l.prescriptionItemId(), l.scheduleAckReason()));
+            dispensing.add(new PharmacyVerificationService.Dispensed(l.prescriptionItemId(), l.itemId()));
         }
         if (bill.isEmpty()) {
             throw invalid("Nothing to dispense: every line is marked not dispensed.");
         }
+        // PHL-017: the hard gate. No verification of exactly these lines and items, no dispense; nothing below this runs without it.
+        PharmacyVerificationRepository.Header verified = verification.requireVerified(entry, signed, rxLinesOfVisit, dispensing);
         List<DispenseInvoicing.Payment> pay = req.payments() == null ? List.of() : req.payments().stream()
                 .map(p -> new DispenseInvoicing.Payment(p.method(), p.amount(), p.reference())).toList();
         DispenseInvoicing.Issued issued;
@@ -228,7 +235,8 @@ public class PharmacyDispenseService {
         String entryStatus = entries.find(t, entry.id()).map(PharmacyWorklistRepository.EntryRow::status).orElse("partially_dispensed");
         String status = "dispensed".equals(entryStatus) ? "dispensed" : "partially_dispensed";
         String regNo = practitioners.find(List.of(signed.doctorId())).stream().findFirst().map(PractitionerRecords.Practitioner::registrationNo).orElse(null);
-        repo.complete(t, id, entry.prescriptionId(), entry.id(), signed.patientId(), entry.doctorName(), regNo, repo.verifiedBy(t, entry.prescriptionId()), status);
+        repo.complete(t, id, entry.prescriptionId(), entry.id(), signed.patientId(), entry.doctorName(), regNo, verified.verifiedBy(), verified.verifiedAt(), status);
+        verification.consume(verified.id(), id);
         DispenseDtos.View view = repo.find(t, id).orElseThrow();
         ActorDirectory.Actor actor = actors.findActor(t, staffId).orElseThrow(() -> ApiException.notFound(NOT_FOUND));
         audit.record(t, "staff", staffId, actor.name(), actor.role(), ip, "pharmacy.dispensed", "dispense", id, null,

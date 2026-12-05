@@ -459,7 +459,54 @@ public abstract class ApiTestBase {
     }
 
     protected <T> ResponseEntity<T> exchange(String path, HttpMethod method, HttpEntity<?> entity, Class<T> responseType) {
+        if (autoVerifyDispense && method == HttpMethod.POST && "/v1/pharmacy/dispenses".equals(path) && entity.getBody() instanceof String json) {
+            verifyBeforeDispense(entity.getHeaders(), json);
+        }
         return http.exchange(url(path), method, entity, responseType);
+    }
+
+    /** PHL-017: POST /v1/pharmacy/dispenses is gated by the pharmacist's verification. Tests of other pharmacy stories do not care, so by default
+     *  their dispense calls are preceded by a best-effort verification of the same lines (override with a reason where an alert needs one).
+     *  The PHL-017 tests set this false and verify (or not) themselves. */
+    protected boolean autoVerifyDispense = true;
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void verifyBeforeDispense(HttpHeaders sent, String json) {
+        try {
+            Map body = objectMapper.readValue(json, Map.class);
+            Object entry = body.get("worklistEntryId");
+            if (entry == null || !(body.get("lines") instanceof java.util.List<?> lines)) {
+                return;
+            }
+            java.util.List<Map<String, Object>> checked = new java.util.ArrayList<>();
+            for (Object o : lines) {
+                Map l = (Map) o;
+                if (l.get("itemId") != null && l.get("notDispensedReason") == null) {
+                    checked.add(Map.of("lineRef", l.get("prescriptionItemId"), "itemId", l.get("itemId")));
+                }
+            }
+            HttpHeaders h = new HttpHeaders();
+            h.setContentType(MediaType.APPLICATION_JSON);
+            h.set("Authorization", sent.getFirst("Authorization"));
+            Map alerts = http.exchange(url("/v1/pharmacy/worklist/" + entry + "/verification/check"), HttpMethod.POST,
+                    new HttpEntity<>(writeJson(Map.of("lines", checked)), h), Map.class).getBody();
+            java.util.Set<Object> needing = new java.util.HashSet<>();
+            if (alerts != null) {
+                for (Object a : (java.util.List) alerts.get("alerts")) {
+                    if (Boolean.TRUE.equals(((Map) a).get("requiresDecision"))) needing.add(((Map) a).get("lineRef"));
+                }
+            }
+            java.util.List<Map<String, Object>> decisions = new java.util.ArrayList<>();
+            for (Map<String, Object> c : checked) {
+                decisions.add(needing.contains(c.get("lineRef")) ? Map.of("lineRef", c.get("lineRef"), "itemId", c.get("itemId"), "decision", "override", "reason", "test override")
+                        : Map.of("lineRef", c.get("lineRef"), "itemId", c.get("itemId"), "decision", "ok"));
+            }
+            h.set("Idempotency-Key", UUID.randomUUID().toString());
+            http.exchange(url("/v1/pharmacy/worklist/" + entry + "/verification"), HttpMethod.POST,
+                    new HttpEntity<>(writeJson(Map.of("lineDecisions", decisions)), h), Map.class);
+        } catch (RuntimeException e) {
+            // best effort: the dispense that follows shows the real error
+        }
     }
 
     /** Same RFC 6238 algorithm as TotpService.generate() — kept independent rather than reaching into a package-private method. */
