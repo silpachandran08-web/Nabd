@@ -121,6 +121,10 @@ public enum DomainEventType {
     /** COM-025: a patient's notification preferences changed (desk PUT or the WhatsApp Settings menu). Ids and version only. */
     PATIENT_NOTIFICATION_PREFERENCES_CHANGED("patient.notification_preferences.changed.v1", "core/patient"),
     RX_REVOKED("clinical.prescription.revoked.v1", "core/clinical"),
+    /** CLN-025: the prescriber routed a signed Rx to the clinic pharmacy or to the patient's choice. Ids, the choice and line counts only. */
+    PRESCRIPTION_ROUTED("clinical.prescription.routed.v1", "core/clinical"),
+    /** PHL-034: a pharmacy of another clinic dispensed the issuer's network Rx. Written for the ISSUER tenant by exchange_rx_claim: ids and the pharmacy's display name, never a patient. */
+    RX_DISPENSE_CLAIMED("exchange.rx.dispense_claimed.v1", "core/exchange"),
     MESSAGING_SETTINGS_CHANGED("organization.messaging_settings.changed.v1", "core/organization"),
     BREAK_GLASS_REVIEWED("iam.break_glass.reviewed.v1", "core/iam"),
     /** PLT-012: an emergency (break-glass) access grant started. Ids, reason code and times; never the free-text reason. */

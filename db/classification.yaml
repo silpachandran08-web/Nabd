@@ -2712,6 +2712,8 @@ schemas:
       fills_done: operational
       last_fill_at: operational
       balance_notified_at: operational
+      counselled_by: operational
+      counselled_at: operational
     rx_verifications:
       id: operational
       tenant_id: operational
@@ -2720,6 +2722,28 @@ schemas:
       reason: operational
       scanned_by: operational
       scanned_at: operational
+    rx_network_manifests:
+      rx_id: operational
+      issuer_tenant_id: operational
+      issuer_region: operational
+      issuer_clinic_name: operational
+      prescriber_name: pii
+      prescriber_reg_no: pii
+      signed_at: operational
+      valid_until: operational
+      revoked_at: operational
+      lines: phi
+      published_at: operational
+    rx_dispense_claims:
+      id: operational
+      rx_id: operational
+      issuer_tenant_id: operational
+      claimant_tenant_id: operational
+      claimant_display_name: operational
+      line_ref: operational
+      qty: operational
+      idempotency_key: operational
+      claimed_at: operational
     phi_read_batches:
       tenant_id: operational
       batch_id: operational
@@ -2780,6 +2804,7 @@ schemas:
       validity_days: phi
       refills_allowed: phi
       no_substitution: phi
+      dispense_here: operational
     prescription_signer_backfill:
       prescription_id: operational
       tenant_id: operational
@@ -2816,6 +2841,9 @@ schemas:
       signed_by_registration_no: pii
       change_seq: operational
       updated_at: operational
+      routing_choice: operational
+      routing_recorded_by: operational
+      routing_recorded_at: operational
     notice_templates:
       key: operational
       market: operational

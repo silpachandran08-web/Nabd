@@ -62,11 +62,12 @@ public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
     private final EventPublisher events;
     private final SecureDocumentLinks links;
     private final ObjectMapper json;
+    private final com.nabd.hms.exchange.api.RxNetwork network;
     private final String verifyBase;
 
     RxDocumentService(PrescriptionPrintRepository repo, RxValidity validity, RxSigningKeys keys, FileStore files, DrugCoding coding,
                       ClinicClock clinicClock, ClinicalAuthority authority, AuditService audit, ActorDirectory actors, EventPublisher events,
-                      SecureDocumentLinks links, ObjectMapper json, @Value("${app.patient-web-base-url:http://localhost:3810}") String patientWebBase) {
+                      SecureDocumentLinks links, ObjectMapper json, com.nabd.hms.exchange.api.RxNetwork network, @Value("${app.patient-web-base-url:http://localhost:3810}") String patientWebBase) {
         this.repo = repo;
         this.validity = validity;
         this.keys = keys;
@@ -79,6 +80,7 @@ public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
         this.events = events;
         this.links = links;
         this.json = json;
+        this.network = network;
         this.verifyBase = patientWebBase.replaceAll("/+$", "") + "/rx/";
     }
 
@@ -152,6 +154,7 @@ public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
         repo.revoke(tenantId, h.prescriptionId(), reason.strip(), staffId, at);
         record(tenantId, staffId, ip, "prescription.revoked", h.prescriptionId(), Map.of("status", "signed"),
                 Map.of("status", "revoked", "reason", reason.strip(), "queueEntryId", queueEntryId.toString()));
+        network.revoke(h.prescriptionId()); // PHL-034: another clinic's pharmacy must refuse it too
         // ids only: the free-text reason stays in the audit row (it may name a clinical detail)
         events.publish(tenantId, DomainEventType.RX_REVOKED, h.prescriptionId(), Map.of("prescriptionId", h.prescriptionId(),
                 "queueEntryId", queueEntryId, "revokedBy", staffId, "status", "revoked"));
@@ -182,7 +185,7 @@ public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
                     // CLN-024: the line's own validity from signing, and its refills when it has any
                     i.validityDays() == null ? null : "Valid until " + DAY.format(h.signedAt().plus(java.time.Duration.ofDays(i.validityDays())).atZone(zone)),
                     i.refillsAllowed() == 0 ? null : "Refills: " + i.refillsAllowed());
-            meds.add(RxPdf.medicine(i.drugName(), i.brandName(), details, i.instructions(), genericFirst));
+            meds.add(RxPdf.medicine(i.drugName(), i.brandName(), details, i.instructions(), genericFirst).in(i.dispenseHere()));
         }
         String reg = h.signerRegistrationNo() == null || h.signerRegistrationNo().isBlank() ? null : h.signerRegistrationNo();
         return new RxPdf.Sheet(h.clinicName(), h.clinicPhone(), who == null ? "Prescriber" : who.name(), reg, who == null ? null : who.council(), signature,

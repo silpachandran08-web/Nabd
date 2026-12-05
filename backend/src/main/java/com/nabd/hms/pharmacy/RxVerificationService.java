@@ -2,7 +2,9 @@ package com.nabd.hms.pharmacy;
 
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.TenantContext;
+import com.nabd.hms.exchange.api.RxNetwork;
 import com.nabd.hms.pharmacy.dto.RxVerificationDtos.Dispense;
+import com.nabd.hms.pharmacy.dto.RxVerificationDtos.NetworkRx;
 import com.nabd.hms.pharmacy.dto.RxVerificationDtos.Line;
 import com.nabd.hms.pharmacy.dto.RxVerificationDtos.Prescriber;
 import com.nabd.hms.pharmacy.dto.RxVerificationDtos.PublicDoctor;
@@ -34,8 +36,10 @@ public class RxVerificationService {
     private final RxSigningKeys keys;
     private final TenantContext tenant;
     private final Clock clock;
+    private final RxNetwork exchange;
 
-    RxVerificationService(RxVerificationRepository repo, PharmacyWorklistService worklist, RxSigningKeys keys, TenantContext tenant, Clock clock) {
+    RxVerificationService(RxVerificationRepository repo, PharmacyWorklistService worklist, RxSigningKeys keys, TenantContext tenant, Clock clock, RxNetwork exchange) {
+        this.exchange = exchange;
         this.repo = repo;
         this.worklist = worklist;
         this.keys = keys;
@@ -56,7 +60,7 @@ public class RxVerificationService {
             return invalid(t, null, "signature", staffId);
         }
         if (!t.equals(c.tenantId())) {
-            return invalid(t, null, "other-tenant", staffId); // PHL-034 (network verification) is out of scope: never reveal content across clinics
+            return network(t, c, staffId); // PHL-034: only what the issuer published to the exchange, never a query into its tables
         }
         RxVerificationRepository.Rx rx = repo.find(t, c.prescriptionId()).filter(r -> "signed".equals(r.status())).orElse(null);
         if (rx == null) {
@@ -106,6 +110,27 @@ public class RxVerificationService {
     private static boolean fullyDispensed(List<Line> lines) {
         List<Line> countable = lines.stream().filter(l -> l.qtyPrescribed() != null).toList();
         return !countable.isEmpty() && countable.stream().allMatch(l -> l.remaining().signum() == 0);
+    }
+
+    /** PHL-034: an Rx of another Nabd clinic, answered from the exchange manifest (no patient, nothing across regions). Not published = unknown here. */
+    private Response network(UUID t, RxQr.Claims c, UUID staffId) {
+        RxNetwork.Manifest m = exchange.lookup(c.prescriptionId()).filter(x -> x.issuerTenantId().equals(c.tenantId())).orElse(null);
+        if (m == null) {
+            return invalid(t, null, "other-tenant", staffId);
+        }
+        if (m.crossRegion()) {
+            return invalid(t, null, "cross-region", staffId); // the pharmacist treats it as a paper Rx
+        }
+        if (m.revokedAt() != null) {
+            return invalid(t, null, "revoked", staffId);
+        }
+        List<Line> lines = m.lines().stream().map(l -> new Line(UUID.fromString(l.lineRef()), l.drug(), l.qty(), l.qty().subtract(l.remaining()), l.remaining(), 0, 0, null)).toList();
+        boolean done = lines.stream().allMatch(l -> l.remaining().signum() == 0);
+        String status = done ? "dispensed" : m.validUntil() != null && !clock.instant().isBefore(m.validUntil()) ? "expired" : "valid";
+        Dispense dispense = done && m.lastClaimAt() != null ? new Dispense(m.lastClaimAt(), m.lastClaimant()) : null;
+        repo.record(t, c.prescriptionId(), status, "network", staffId);
+        return new Response(status, null, c.prescriptionId(), null, null, new Prescriber(m.prescriberName(), m.prescriberRegNo()), m.signedAt(), m.validUntil(),
+                dispense, lines.stream().filter(l -> l.remaining().signum() > 0).toList(), new NetworkRx(m.issuerTenantId(), m.issuerClinic()));
     }
 
     private Response invalid(UUID t, UUID prescriptionId, String reason, UUID staffId) {

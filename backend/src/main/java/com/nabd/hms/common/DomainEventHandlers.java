@@ -35,6 +35,9 @@ class DomainEventHandlers {
                     if (t == DomainEventType.RX_SIGNED) {
                         continue; // PHL-012: pharmacy.RxSignedWorklistConsumer creates the worklist entry
                     }
+                    if (t == DomainEventType.RX_DISPENSE_CLAIMED) {
+                        continue; // PHL-034: clinical.RxNetworkClaimConsumer audits the claim on the issuer's side
+                    }
                     if (t == DomainEventType.QUEUE_ENTRY_CHANGED) {
                         continue; // FEF-048: queue.PatientReadyPushConsumer sends the doctor's "patient ready" push
                     }
