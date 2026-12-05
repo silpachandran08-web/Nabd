@@ -220,6 +220,80 @@ paths:
       tags:
       - shared
       x-required-permission: public
+  /internal/v1/cds/alert-analytics:
+    get:
+      operationId: CsoAlertAnalyticsController_analytics
+      parameters:
+      - in: query
+        name: week
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CsoAlertAnalytics"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - reports
+      x-required-permission: kb_import:edit
+  /internal/v1/cds/alert-tiers/simulate:
+    post:
+      operationId: CsoAlertAnalyticsController_simulate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertTierSimulateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AlertTierSimulation"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - reports
+      x-required-permission: kb_import:edit
   /internal/v1/clinical/alert-tiers/{region}/versions:
     post:
       operationId: AlertTierController_activate
@@ -2245,6 +2319,49 @@ paths:
           description: Error (RFC 7807)
       tags:
       - platform
+      x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/my-appointments/{phoneHash}:
+    get:
+      operationId: InternalMyAppointmentsController_list
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: phoneHash
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: scope
+        required: false
+        schema:
+          type: string
+          default: upcoming
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/InternalMyAppointmentList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
       x-required-permission: authenticated
   /internal/v1/tenants/{tid}/patients:
     post:
@@ -15692,6 +15809,407 @@ paths:
       tags:
       - lab
       x-required-permission: lab:catalogue
+  /v1/lab/qc/charts:
+    get:
+      operationId: LabQcController_chart
+      parameters:
+      - in: query
+        name: testId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: lotId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Chart"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:qc
+  /v1/lab/qc/lots:
+    get:
+      operationId: LabQcController_lots
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LotView"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:qc
+    post:
+      operationId: LabQcController_createLot
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LotRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Created"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:qc
+  /v1/lab/qc/runs:
+    post:
+      operationId: LabQcController_record
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RunRecorded"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:qc
+  /v1/lab/qc/runs/{id}/corrective-actions:
+    post:
+      operationId: LabQcController_correct
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CorrectiveBody"
+        required: true
+      responses:
+        "201":
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:qc
+  /v1/lab/qc/summary:
+    get:
+      operationId: LabQcController_summary
+      parameters:
+      - in: query
+        name: month
+        required: true
+        schema:
+          type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SummaryLine"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:qc
+  /v1/lab/qc/summary/pdf:
+    get:
+      operationId: LabQcController_summaryPdf
+      parameters:
+      - in: query
+        name: month
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:qc
+  /v1/lab/qc/violations:
+    get:
+      operationId: LabQcController_violations
+      parameters:
+      - in: query
+        name: open
+        required: false
+        schema:
+          type: boolean
+          default: true
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:qc
   /v1/lab/recollection-tasks:
     get:
       operationId: LabBenchController_tasks
@@ -22640,6 +23158,125 @@ paths:
       tags:
       - patient
       x-required-permission: patients:edit
+  /v1/payouts/referral-fee-rules:
+    get:
+      operationId: ReferralSourceController_feeRules
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReferralFeeRuleList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: payouts:view
+  /v1/payouts/referral-fee-rules/{referrerId}:
+    put:
+      operationId: ReferralSourceController_setFeeRule
+      parameters:
+      - in: path
+        name: referrerId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferralFeeRuleRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReferralFeeRule"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: payouts:manage
+  /v1/payouts/referrals/report:
+    get:
+      operationId: ReferralSourceController_report
+      parameters:
+      - in: query
+        name: from
+        required: true
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReferralReport"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: reports:view
   /v1/payouts/rules/{doctorId}:
     get:
       operationId: PayoutController_rules
@@ -26547,6 +27184,43 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:purchase
+  /v1/pharmacy/sync/bills:
+    post:
+      operationId: OfflineBillController_sync
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfflineBillSyncRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OfflineBillSyncResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: hasAuthority('pharmacy:dispense') and hasAuthority('billing:create')
   /v1/pharmacy/sync/snapshot:
     get:
       operationId: PharmacyController_snapshot
@@ -27852,6 +28526,119 @@ paths:
       tags:
       - platform
       x-required-permission: billing_revenue:edit
+  /v1/platform/compliance-flags:
+    get:
+      operationId: ComplianceFlagController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties:
+                    type: object
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: compliance_flags:edit
+  /v1/platform/compliance-flags/{regionCode}/{flagCode}:
+    put:
+      operationId: ComplianceFlagController_set
+      parameters:
+      - in: path
+        name: regionCode
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: flagCode
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FlagRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: compliance_flags:edit
   /v1/platform/deletion-certificates/{id}:
     get:
       operationId: OffboardingController_forOperator
@@ -31291,6 +32078,52 @@ paths:
       tags:
       - queue
       x-required-permission: queue:edit
+  /v1/queue/{id}/referral-source:
+    put:
+      operationId: QueueReferralController_set
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferralSourceRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: queue:create
   /v1/queue/{id}/reorder:
     post:
       operationId: QueueController_reorder
@@ -31651,6 +32484,73 @@ paths:
       tags:
       - engagement
       x-required-permission: queue:edit
+  /v1/referral-sources:
+    get:
+      operationId: ReferralSourceController_sources
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReferralSourceList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: queue:view
+    post:
+      operationId: ReferralSourceController_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferralSourceRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReferralSource"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: queue:create
   /v1/regions:
     get:
       operationId: RegionController_list_1
@@ -31757,6 +32657,56 @@ paths:
           description: Error (RFC 7807)
       tags:
       - queue
+      x-required-permission: reports:view
+  /v1/reports/clinical-alerts:
+    get:
+      operationId: ClinicalAlertReportController_get
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: groupBy
+        required: false
+        schema:
+          type: string
+          default: rule
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ClinicalAlertsResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - reports
       x-required-permission: reports:view
   /v1/reports/daily-money:
     get:
@@ -41872,6 +42822,25 @@ components:
         windowMinutes:
           type: integer
           format: int32
+    AlertTierChange:
+      type: object
+      properties:
+        kind:
+          type: string
+          maxLength: 20
+          minLength: 0
+        severity:
+          type: string
+          maxLength: 20
+          minLength: 0
+        tier:
+          type: string
+          maxLength: 20
+          minLength: 0
+      required:
+      - kind
+      - severity
+      - tier
     AlertTierRow:
       type: object
       properties:
@@ -41891,12 +42860,46 @@ components:
       - kind
       - severity
       - tier
+    AlertTierSimulateRequest:
+      type: object
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/AlertTierChange"
+          maxItems: 50
+          minItems: 0
+      required:
+      - changes
+    AlertTierSimulation:
+      type: object
+      properties:
+        currentInterruptivePer20Rx:
+          type: number
+          format: double
+        currentOverrideRate:
+          type: number
+          format: double
+        from:
+          type: string
+        interruptivePer20Rx:
+          type: number
+          format: double
+        overrideRate:
+          type: number
+          format: double
+        to:
+          type: string
     AlertTierVersionRequest:
       type: object
       properties:
         csoAckRef:
           type: string
           maxLength: 200
+          minLength: 0
+        reason:
+          type: string
+          maxLength: 500
           minLength: 0
         tiers:
           type: array
@@ -44433,6 +45436,35 @@ components:
           type: string
         status:
           type: string
+    ClinicalAlertRow:
+      type: object
+      properties:
+        key:
+          type: string
+        overrideRate:
+          type: number
+          format: double
+        reasons:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+        removedRate:
+          type: number
+          format: double
+        shown:
+          type: integer
+          format: int64
+    ClinicalAlertsResponse:
+      type: object
+      properties:
+        interruptivePer20Rx:
+          type: number
+          format: double
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClinicalAlertRow"
     ClinicianReviewEntry:
       type: object
       properties:
@@ -44800,6 +45832,19 @@ components:
         queueEntryId:
           type: string
           format: uuid
+    CorrectiveBody:
+      type: object
+      properties:
+        action:
+          type: string
+          maxLength: 120
+          minLength: 0
+        note:
+          type: string
+          maxLength: 1000
+          minLength: 0
+      required:
+      - action
     CounterRulesResponse:
       type: object
       properties:
@@ -44975,6 +46020,49 @@ components:
           type: number
         total:
           type: number
+    CsoAlertAnalytics:
+      type: object
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/CsoAlertRule"
+        weekEnd:
+          type: string
+        weekStart:
+          type: string
+    CsoAlertRule:
+      type: object
+      properties:
+        kind:
+          type: string
+        overrideRate:
+          type: number
+          format: double
+        reasons:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+        relaxable:
+          type: boolean
+        removedRate:
+          type: number
+          format: double
+        ruleId:
+          type: string
+        severity:
+          type: string
+        shown:
+          type: integer
+          format: int64
+        tenants:
+          type: integer
+          format: int64
+        tier:
+          type: string
+        tuningCandidate:
+          type: boolean
     Current:
       type: object
       properties:
@@ -47658,6 +48746,20 @@ components:
         v:
           type: integer
           format: int64
+    Evaluation:
+      type: object
+      properties:
+        rule:
+          type: string
+        rules:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        testId:
+          type: string
+          format: uuid
     ExpiredWithValue:
       type: object
       properties:
@@ -48179,6 +49281,17 @@ components:
         uploadId:
           type: string
           format: uuid
+    FlagRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - reason
     FleetPage:
       type: object
       properties:
@@ -49517,6 +50630,8 @@ components:
     InternalAggregatorProfile:
       type: object
       properties:
+        bookingSlug:
+          type: string
         clinicName:
           type: string
         doctors:
@@ -49804,6 +50919,33 @@ components:
         totalSessions:
           type: integer
           format: int32
+    InternalMyAppointment:
+      type: object
+      properties:
+        appointmentId:
+          type: string
+          format: uuid
+        doctorId:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        patientRef:
+          type: string
+        startTime:
+          type: string
+          format: date-time
+        status:
+          type: string
+    InternalMyAppointmentList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InternalMyAppointment"
+        nextCursor:
+          type: string
     InternalProfileDoctor:
       type: object
       properties:
@@ -49916,6 +51058,9 @@ components:
           format: date-time
         patientRef:
           type: string
+        position:
+          type: integer
+          format: int32
         status:
           type: string
         text:
@@ -52881,6 +54026,47 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Match"
+    LotRequest:
+      type: object
+      properties:
+        expiry:
+          type: string
+          format: date
+        lotNo:
+          type: string
+          maxLength: 60
+          minLength: 0
+        material:
+          type: string
+          maxLength: 120
+          minLength: 0
+        targets:
+          type: array
+          items:
+            $ref: "#/components/schemas/TargetBody"
+          maxItems: 100
+          minItems: 0
+      required:
+      - lotNo
+      - material
+      - targets
+    LotView:
+      type: object
+      properties:
+        expiry:
+          type: string
+          format: date
+        id:
+          type: string
+          format: uuid
+        lotNo:
+          type: string
+        material:
+          type: string
+        targets:
+          type: array
+          items:
+            $ref: "#/components/schemas/Target"
     Match:
       type: object
       properties:
@@ -53780,6 +54966,110 @@ components:
           type: string
         waiverReason:
           type: string
+    OfflineBill:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/OfflineBillLine"
+          maxItems: 100
+          minItems: 0
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/OfflineBillPayment"
+          maxItems: 4
+          minItems: 0
+        provisionalNo:
+          type: string
+          minLength: 1
+          pattern: "PH-OFF-[A-Za-z0-9]{1,20}-[0-9]{1,10}"
+      required:
+      - clientId
+      - createdAt
+      - lines
+      - provisionalNo
+    OfflineBillLine:
+      type: object
+      properties:
+        chargeCode:
+          type: string
+          maxLength: 60
+          minLength: 0
+        prescriptionItemId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+        scheduleAckReason:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - chargeCode
+    OfflineBillPayment:
+      type: object
+      properties:
+        amount:
+          type: number
+          exclusiveMinimum: false
+          minimum: 0.01
+        method:
+          type: string
+          pattern: cash|card|upi|other
+        reference:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - amount
+      - method
+    OfflineBillResult:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        error:
+          type: string
+        invoiceId:
+          type: string
+          format: uuid
+        invoiceNumber:
+          type: string
+        status:
+          type: string
+    OfflineBillSyncRequest:
+      type: object
+      properties:
+        bills:
+          type: array
+          items:
+            $ref: "#/components/schemas/OfflineBill"
+          minItems: 1
+        deviceId:
+          type: string
+          minLength: 1
+          pattern: "[A-Za-z0-9]{1,20}"
+      required:
+      - bills
+      - deviceId
+    OfflineBillSyncResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/OfflineBillResult"
     OfflineSyncRequest:
       type: object
       properties:
@@ -55444,6 +56734,23 @@ components:
           minLength: 1
       required:
       - month
+    PayoutReferralFee:
+      type: object
+      properties:
+        feeMinor:
+          type: integer
+          format: int64
+        referrerId:
+          type: string
+          format: uuid
+        referrerName:
+          type: string
+        revenueMinor:
+          type: integer
+          format: int64
+        visits:
+          type: integer
+          format: int64
     PayoutRule:
       type: object
       properties:
@@ -55513,6 +56820,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PayoutStatementLine"
+        referralFees:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutReferralFee"
         statement:
           $ref: "#/components/schemas/PayoutStatementSummary"
       required:
@@ -59100,6 +60411,34 @@ components:
         sessionsSold:
           type: integer
           format: int64
+    ReferralFeeRule:
+      type: object
+      properties:
+        fixedMinor:
+          type: integer
+          format: int64
+        percent:
+          type: number
+        referrerId:
+          type: string
+          format: uuid
+    ReferralFeeRuleList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReferralFeeRule"
+      required:
+      - items
+    ReferralFeeRuleRequest:
+      type: object
+      properties:
+        fixedMinor:
+          type: integer
+          format: int64
+        percent:
+          type: number
     ReferralIn:
       type: object
       properties:
@@ -59115,6 +60454,36 @@ components:
           format: uuid
         urgency:
           type: string
+    ReferralReport:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReferralReportItem"
+      required:
+      - items
+    ReferralReportItem:
+      type: object
+      properties:
+        feeMinor:
+          type: integer
+          format: int64
+        referrerId:
+          type: string
+          format: uuid
+        referrerName:
+          type: string
+        revenueMinor:
+          type: integer
+          format: int64
+        source:
+          type: string
+        visits:
+          type: integer
+          format: int64
+      required:
+      - source
     ReferralRequest:
       type: object
       properties:
@@ -59159,6 +60528,39 @@ components:
         tokenNumber:
           type: integer
           format: int32
+    ReferralSource:
+      type: object
+      properties:
+        active:
+          type: boolean
+        externalDoctorRef:
+          type: string
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        name:
+          type: string
+      required:
+      - id
+      - kind
+      - name
+    ReferralSourceList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReferralSource"
+      required:
+      - items
+    ReferralSourceRequest:
+      type: object
+      properties:
+        referralSourceId:
+          type: string
+          format: uuid
     RefreshRequest:
       type: object
       properties:
@@ -59840,6 +61242,17 @@ components:
         realToken:
           type: integer
           format: int32
+    ResultBody:
+      type: object
+      properties:
+        level:
+          type: integer
+          format: int32
+        testId:
+          type: string
+          format: uuid
+        value:
+          type: number
     RetentionOverview:
       type: object
       properties:
@@ -60156,6 +61569,34 @@ components:
           minItems: 0
       required:
       - rules
+    RunRecorded:
+      type: object
+      properties:
+        evaluations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Evaluation"
+        runId:
+          type: string
+          format: uuid
+    RunRequest:
+      type: object
+      properties:
+        analyserId:
+          type: string
+          format: uuid
+        lotId:
+          type: string
+          format: uuid
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResultBody"
+          maxItems: 60
+          minItems: 0
+      required:
+      - lotId
+      - results
     RxAlertDecisionRequest:
       type: object
       properties:
@@ -63136,6 +64577,29 @@ components:
         zeroRatedMinor:
           type: integer
           format: int64
+    SummaryLine:
+      type: object
+      properties:
+        biasPct:
+          type: number
+        cvPct:
+          type: number
+        level:
+          type: integer
+          format: int32
+        lot:
+          type: string
+        mean:
+          type: number
+        "n":
+          type: integer
+          format: int64
+        sd:
+          type: number
+        targetMean:
+          type: number
+        test:
+          type: string
     SummaryPrefillResponse:
       type: object
       properties:
@@ -63242,6 +64706,34 @@ components:
         windowStartedAt:
           type: string
           format: date-time
+    Target:
+      type: object
+      properties:
+        level:
+          type: integer
+          format: int32
+        mean:
+          type: number
+        sd:
+          type: number
+        testId:
+          type: string
+          format: uuid
+        testName:
+          type: string
+    TargetBody:
+      type: object
+      properties:
+        level:
+          type: integer
+          format: int32
+        mean:
+          type: number
+        sd:
+          type: number
+        testId:
+          type: string
+          format: uuid
     Tax:
       type: object
       properties:
@@ -64319,6 +65811,40 @@ components:
           type: string
         waived:
           type: boolean
+    Violation:
+      type: object
+      properties:
+        analyserId:
+          type: string
+          format: uuid
+        correctedAt:
+          type: string
+          format: date-time
+        correctiveAction:
+          type: string
+        correctiveNote:
+          type: string
+        id:
+          type: string
+          format: uuid
+        resolvedAt:
+          type: string
+          format: date-time
+        rule:
+          type: string
+        runAt:
+          type: string
+          format: date-time
+        runId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        testId:
+          type: string
+          format: uuid
+        testName:
+          type: string
     VisitAttachmentItem:
       type: object
       properties:

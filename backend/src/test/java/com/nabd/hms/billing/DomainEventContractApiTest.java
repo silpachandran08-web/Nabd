@@ -410,6 +410,13 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("billing.package_instance.transferred.v1"); // FIN-029: Fin029PackageTransferChangeApiTest
         expected.remove("patient.registry_summary.updated.v1"); // OPS-007: S10QaOps007RegistryTest
         expected.remove("organization.listing.changed.v1"); // ACC-051: Acc051AggregatorListingApiTest
+        expected.remove("pharmacy.offline_bill.synced.v1"); // PHL-036: Phl036OfflineBillSyncApiTest
+        expected.remove("lab.qc.run_rejected.v1"); // PHL-054: Phl054LabQcApiTest
+        expected.remove("platform.maintenance.scheduled.v1"); // PLT-060: Plt060MaintenanceApiTest
+        expected.remove("clinical.rx_purchase.reported.v1"); // CLN-027: Cln027RxPurchaseReportApiTest
+        expected.remove("visit.checkin_attempt.failed.v1"); // ACC-033: Acc033SelfCheckInApiTest
+        expected.remove("specialty.register.review_overdue.v1"); // CLN-046: Cln046RegistersApiTest
+        expected.remove("engagement.feedback.received.v1"); // COM-057: Com057FeedbackApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content
