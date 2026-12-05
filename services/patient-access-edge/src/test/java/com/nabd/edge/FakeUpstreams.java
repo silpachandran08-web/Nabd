@@ -60,6 +60,9 @@ final class FakeUpstreams {
     final Map<String, String> sites = new ConcurrentHashMap<>();
     final List<String> sms = new CopyOnWriteArrayList<>();
 
+    /** ACC-049: tenant -> Core's /internal/v1/tenants/{tid}/aggregator-profile JSON (absent = not listed). */
+    final Map<String, String> aggProfiles = new ConcurrentHashMap<>();
+
     volatile Hook coreFirst;
     volatile Hook commsHook;
 
@@ -105,6 +108,10 @@ final class FakeUpstreams {
                 corePaths.add(path0);
                 String[] seg = path0.split("/");
                 String tenant = seg.length > 4 ? seg[4] : "";
+                if (path0.endsWith("/aggregator-profile")) {
+                    reply(ex, 200, aggProfiles.getOrDefault(tenant, "{\"listed\":false,\"doctors\":[]}"));
+                    return;
+                }
                 if (path0.endsWith("/booking-profile")) {
                     reply(ex, 200, profiles.getOrDefault(tenant, profiles.getOrDefault("*",
                             "{\"clinicName\":\"Test Clinic\",\"timeZone\":\"Asia/Kolkata\",\"doctors\":[]}")));

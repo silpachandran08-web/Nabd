@@ -234,7 +234,9 @@ public enum DomainEventType {
     /** CLN-011: clinic or doctor clinical defaults changed (field names only, no clinical content). */
     CLINICAL_SETTINGS_CHANGED("clinical.settings.changed.v1", "core/clinical"),
     /** IDC-029: the facility access policy (visibility mode, department cells, sensitive-category rules) changed. Version and actor id only. */
-    ACCESS_POLICY_CHANGED("organization.access_policy.changed.v1", "core/organization");
+    ACCESS_POLICY_CHANGED("organization.access_policy.changed.v1", "core/organization"),
+    /** ACC-051: the owner switched the clinic's aggregator listing on or off. Tenant id and the new state only; the Edge indexes or delists. */
+    LISTING_CHANGED("organization.listing.changed.v1", "core/queue");
 
     private final String type;
     private final String source;

@@ -474,6 +474,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("clinical.settings.changed.v1"); // CLN-011: Cln011SharedTemplatesApiTest
         expected.remove("clinical.referral.created.v1"); // CLN-013: ReferralApiTest
         expected.remove("organization.access_policy.changed.v1"); // IDC-029: Idc029AccessPolicyApiTest
+        expected.remove("organization.listing.changed.v1"); // ACC-051: Acc051AggregatorListingApiTest
         expected.remove("billing.einvoice.accepted.v1"); // FIN-011: Fin011EinvoiceApiTest
         expected.remove("billing.insurance.coverage_set.v1"); // FIN-036: Fin036InsuranceApiTest
         expected.remove("patient.branch_link.created.v1"); // PLT-024: Plt024BrandDirectoryApiTest

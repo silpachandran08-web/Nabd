@@ -50,6 +50,20 @@
       "origins": "Each website must be a full https address with no path or wildcard (at most 20).",
       "languages": "Choose at least one language.",
       "noDoctors": "Choose at least one doctor before publishing."
+    },
+    "listing": {
+      "title": "Find-a-doctor listing",
+      "help": "List this clinic's doctors in the Nabd doctor search so patients can find them. Only public details are shown: clinic name, doctor name, specialty, languages, next free slot and a rough wait. Turning it off removes the clinic from search within minutes. Only the clinic owner can change this.",
+      "on": "Listed in doctor search",
+      "off": "Not listed",
+      "effective": "Takes effect everywhere within 5 minutes.",
+      "changedAt": "Last changed {when}",
+      "turnOn": "List this clinic",
+      "turnOff": "Remove this clinic from search",
+      "loading": "Loading the listing",
+      "loadError": "The listing could not be loaded.",
+      "saveError": "The listing could not be changed.",
+      "ownerOnly": "Only the clinic owner can change the listing."
     }
   }
 }

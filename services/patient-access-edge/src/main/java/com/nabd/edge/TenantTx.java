@@ -30,4 +30,12 @@ public class TenantTx {
             return work.apply(jdbc, status);
         });
     }
+
+    /** ACC-049: a read across opted-in clinics. Only the public_search policy of the aggregator tables opens, and only inside this transaction. */
+    public <T> T search(java.util.function.Function<JdbcTemplate, T> work) {
+        return tx.execute(status -> {
+            jdbc.queryForObject("select set_config('app.aggregator_search', 'on', true)", String.class);
+            return work.apply(jdbc);
+        });
+    }
 }

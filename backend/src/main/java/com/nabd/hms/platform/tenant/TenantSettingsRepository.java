@@ -42,4 +42,9 @@ class TenantSettingsRepository implements TenantSettingsPort {
     public void openDataGate(UUID tenantId) {
         jdbc.update("UPDATE tenants SET data_gate = 'live', updated_at = now() WHERE id = ? AND data_gate = 'demo_only'", tenantId);
     }
+
+    @Override
+    public void setAggregatorListed(UUID tenantId, boolean listed) {
+        jdbc.update("UPDATE tenants SET aggregator_listed = ?, aggregator_listed_changed_at = now(), updated_at = now() WHERE id = ?", listed, tenantId);
+    }
 }
