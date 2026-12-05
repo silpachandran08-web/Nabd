@@ -177,8 +177,8 @@ public class PayoutService {
             }
             if (existing != null) repo.deleteDraft(tenantId, existing.id());
             if (lines.isEmpty()) continue;
-            long gross = lines.stream().mapToLong(NewLine::basisMinor).sum();
-            long share = lines.stream().mapToLong(NewLine::shareMinor).sum();
+            long gross = lines.stream().mapToLong(NewLine::basisMinor).reduce(0L, Math::addExact);
+            long share = lines.stream().mapToLong(NewLine::shareMinor).reduce(0L, Math::addExact);
             UUID id = repo.insertDraft(tenantId, doctor, month, gross, share, currency);
             repo.insertLines(tenantId, id, lines);
             out.add(summary(tenantId, repo.statement(tenantId, id).orElseThrow()));
@@ -187,6 +187,14 @@ public class PayoutService {
     }
 
     private void line(UUID tenantId, List<RuleRow> rules, String basis, Source s, int sign, List<NewLine> out) {
+        try {
+            lineUnchecked(tenantId, rules, basis, s, sign, out);
+        } catch (ArithmeticException e) { // a rule amount too large for a long: a clear 400, not a 500
+            throw bad("A payout rule produces an amount that is too large.");
+        }
+    }
+
+    private void lineUnchecked(UUID tenantId, List<RuleRow> rules, String basis, Source s, int sign, List<NewLine> out) {
         LocalDate on = clock.clinicDate(tenantId, s.at());
         RuleRow rule = rules.stream().filter(r -> r.basis().equals(basis) && !on.isBefore(r.from()) && (r.to() == null || !on.isAfter(r.to()))
                         && ("all".equals(r.scope()) || ("head".equals(r.scope()) && r.ref().equals(s.chargeCode()))
@@ -249,9 +257,14 @@ public class PayoutService {
             throw new ApiException(HttpStatus.CONFLICT, "already-approved", "Already approved", "This statement is already approved.", Map.of("code", "ALREADY_APPROVED"));
         }
         long total = 0;
+        try { // reject before any insert: an overflowing sum must not wrap
+            for (Payouts.Adjustment a : adj) total = Math.addExact(total, a.amountMinor());
+            Math.addExact(total, s.shareMinor());
+        } catch (ArithmeticException e) { throw bad("Adjustments are too large."); }
+        total = 0;
         for (Payouts.Adjustment a : adj) {
             repo.insertAdjustment(tenantId, id, a.amountMinor(), a.reason().strip(), staffId);
-            total += a.amountMinor();
+            total = Math.addExact(total, a.amountMinor());
         }
         try {
             repo.approve(tenantId, id, total, staffId, su.assertionId());

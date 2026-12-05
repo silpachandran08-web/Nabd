@@ -135,7 +135,8 @@ public class PayablesService {
         }
         BigDecimal pct = r.subtotal().signum() == 0 ? (total.signum() == 0 ? ZERO : new BigDecimal("100.00"))
                 : total.subtract(r.subtotal()).multiply(BigDecimal.valueOf(100)).divide(r.subtotal(), 2, RoundingMode.HALF_UP);
-        String status = pct.abs().compareTo(repo.tolerancePct(t)) <= 0 ? "matched" : "mismatch";
+        BigDecimal exactPct = r.subtotal().signum() == 0 ? pct : total.subtract(r.subtotal()).multiply(BigDecimal.valueOf(100)).divide(r.subtotal(), 8, RoundingMode.HALF_UP);
+        String status = exactPct.abs().compareTo(repo.tolerancePct(t)) <= 0 ? "matched" : "mismatch"; // compare unrounded: 1.0001% is over a 1% tolerance
         LocalDate due = req.dueDate() != null ? req.dueDate() : r.billDate().plusDays(repo.paymentTerms(t, r.supplierId()).orElse(30));
         repo.setBill(t, receiptId, total, pct, status, due);
         record(t, staffId, ip, "pharmacy.supplier_bill_recorded", "goods_receipt", receiptId, Map.of("billTotal", total, "matchStatus", status, "variancePct", pct));

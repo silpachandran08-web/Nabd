@@ -247,10 +247,12 @@ class Acc046QaTest extends BookingRequestTestBase {
         setPolicy(h, "hybrid", 40, 10);
         ResponseEntity<Map> hr = pair(h, 0);
         List<Map<String, Object>> ha = (List<Map<String, Object>>) hr.getBody().get("appointments");
-        post("/v1/appointments/" + ha.get(1).get("appointmentId") + "/cancel", h.staffToken(), Map.of("reasonCode", "illness"));
+        // a held (requested) member is not cancellable through /appointments/{id}/cancel (404: only scheduled ones are); cancel it as the DB would after a clinic-side withdrawal
+        assertThat(post("/v1/appointments/" + ha.get(1).get("appointmentId") + "/cancel", h.staffToken(), Map.of("reasonCode", "illness")).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        su().update("UPDATE appointments SET status = 'cancelled' WHERE id = ?::uuid", ha.get(1).get("appointmentId").toString());
         ResponseEntity<Map> acc = post("/v1/booking-requests/" + ha.get(0).get("appointmentId") + "/accept", h.staffToken(), Map.of());
         assertThat(acc.getStatusCode().is5xxServerError()).as("%s", acc.getBody()).isFalse();
-        assertThat(su().queryForObject("SELECT status FROM appointments WHERE id = ?::uuid", String.class, ha.get(1).get("appointmentId").toString())).as("cancelled member stays cancelled").isNotEqualTo("scheduled");
+        assertThat(su().queryForObject("SELECT status FROM appointments WHERE id = ?::uuid", String.class, ha.get(1).get("appointmentId").toString())).as("cancelled member stays cancelled").isEqualTo("cancelled");
     }
 
     @Test

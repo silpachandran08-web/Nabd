@@ -28918,7 +28918,7 @@ paths:
           description: Error (RFC 7807)
       tags:
       - patient
-      x-required-permission: patients:edit | compliance:approve
+      x-required-permission: "compliance:approve | patients:edit" | compliance:approve
   /v1/privacy/requests/{id}/erasure-preview:
     get:
       operationId: ErasureController_preview

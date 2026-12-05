@@ -117,7 +117,8 @@ public class DsrCorrectionService {
         if (ch == null || ch.isEmpty() || !Set.of("name", "dob", "gender", "address").containsAll(ch.keySet())) {
             throw bad("changes must name at least one of name, dob, gender or address.");
         }
-        Map<String, Object> before = jdbc.queryForMap("SELECT name, dob::text AS dob, gender, address FROM patients WHERE tenant_id = ? AND id = ? AND status = 'active'", tenant, patient);
+        Map<String, Object> before = jdbc.queryForList("SELECT name, dob::text AS dob, gender, address FROM patients WHERE tenant_id = ? AND id = ? AND status = 'active'", tenant, patient).stream().findFirst()
+                .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "invalid-state", "Patient not active", "The patient record is no longer active, so it cannot be corrected.", Map.of("code", "PATIENT_NOT_ACTIVE")));
         Map<String, Object> from = new LinkedHashMap<>(), to = new LinkedHashMap<>();
         StringBuilder set = new StringBuilder();
         java.util.ArrayList<Object> args = new java.util.ArrayList<>();
@@ -156,7 +157,7 @@ public class DsrCorrectionService {
 
     private Result route(UUID tenant, ActorDirectory.Actor actor, UUID staffId, String ip, UUID id, Decision d) {
         ActorDirectory.Actor doctor = d.doctorId() == null ? null : actors.findActor(tenant, d.doctorId()).orElse(null);
-        if (doctor == null || !doctor.clinician()) {
+        if (doctor == null || !doctor.clinician() || !actors.listClinicians(tenant).stream().anyMatch(a -> a.id().equals(doctor.id()))) { // listClinicians = active only
             throw bad("doctorId must be an active clinician of this clinic.");
         }
         jdbc.update("UPDATE dsr_requests SET status = 'in_progress', correction_scope = 'clinical', routed_to = ?, routed_at = ? WHERE tenant_id = ? AND id = ?",

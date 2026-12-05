@@ -428,6 +428,9 @@ class BookingRequestService {
                 return Map.of("appointmentId", r.id(), "status", "REQUESTED");
             }
             if (!offer.slots().contains(slotStart)) throw invalid("slotStart must be one of the offered times.");
+            if (staffSync.hiddenFromOnlineBooking().contains(r.doctorId())) { // ADM-032: licence lapsed after the offer
+                throw new ApiException(HttpStatus.CONFLICT, "doctor-not-bookable", "Doctor not available online", "This doctor cannot be booked online at the moment. Please call the clinic.");
+            }
             int minutes = slotValidator.validate(tid, r.doctorId(), slotStart, now);
             Instant end = slotStart.plus(minutes, ChronoUnit.MINUTES);
             if (repo.overlaps(tid, r.doctorId(), slotStart, end, r.id())) throw slotTaken(tid, r);

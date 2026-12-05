@@ -196,7 +196,7 @@ class Phl028QaTest extends ApiTestBase {
         Clinic c = clinic();
         UUID s = supplier(c);
         UUID r1 = receipt(c, s, "0.10", 1), r2 = receipt(c, s, "0.20", 1);
-        assertThat(n(payables(c, "").get(0).get("due")).toPlainString()).isEqualTo("0.30");
+        assertThat(n(payables(c, "").get(0).get("due"))).isEqualByComparingTo("0.30"); // JSON number: scale is not carried
         ResponseEntity<Map> p = pay(c, payBody(s, new BigDecimal("0.30"), List.of(alloc(r1, "0.10"), alloc(r2, "0.20"))));
         assertThat(p.getStatusCode()).as("%s", p.getBody()).isEqualTo(HttpStatus.CREATED);
         assertThat(n(p.getBody().get("unallocated"))).isEqualByComparingTo("0");
@@ -204,7 +204,7 @@ class Phl028QaTest extends ApiTestBase {
         // 33.33 against 33.34
         ResponseEntity<Map> r = bill(c, receipt(c, s, "33.33", 1), new BigDecimal("33.34"));
         assertThat(n(r.getBody().get("variancePct"))).isEqualByComparingTo("0.03");
-        assertThat(n(r.getBody().get("outstanding")).toPlainString()).isEqualTo("33.34");
+        assertThat(n(r.getBody().get("outstanding"))).isEqualByComparingTo("33.34");
         // limit of numeric(12,2)
         UUID big = receipt(c, s, "999999999999.99", 1);
         assertThat(pay(c, payBody(s, new BigDecimal("999999999999.99"), List.of(alloc(big, "999999999999.99")))).getStatusCode()).isEqualTo(HttpStatus.CREATED);
