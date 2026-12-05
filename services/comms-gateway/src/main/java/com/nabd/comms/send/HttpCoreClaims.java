@@ -41,6 +41,7 @@ public class HttpCoreClaims implements NotificationIntake.Core {
         JsonNode rec = r.path("recipient");
         return Optional.of(new NotificationIntake.Claim(r.path("remote").asBoolean(false), r.path("templateKey").asString(null), r.path("language").asString("en"), params,
                 rec.path("phoneE164").asString(null), rec.hasNonNull("patientId") ? UUID.fromString(rec.path("patientId").asString()) : null,
-                r.hasNonNull("notBefore") ? Instant.parse(r.path("notBefore").asString()) : null, r.hasNonNull("notAfter") ? Instant.parse(r.path("notAfter").asString()) : null));
+                r.hasNonNull("notBefore") ? Instant.parse(r.path("notBefore").asString()) : null, r.hasNonNull("notAfter") ? Instant.parse(r.path("notAfter").asString()) : null,
+                r.path("subjectIsMinor").asBoolean(false)));
     }
 }
