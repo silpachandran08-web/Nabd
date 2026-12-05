@@ -194,7 +194,8 @@ class W14QaBGynApiTest extends ApiTestBase {
         ResponseEntity<Map> r = exchange("/v1/clinical/patients/" + c.patientId() + "/pregnancy-status", HttpMethod.PUT,
                 authedJsonBody(c.ownerToken(), Map.of("status", "not_pregnant")), Map.class);
         System.out.println("W14QAB G09 manual not_pregnant during active episode -> " + r.getStatusCode() + " status now " + status(c).get("status"));
-        // observation only: product/clinical decision recorded in DECISIONS_PENDING (W14 QA-B G09)
+        assertThat(r.getStatusCode()).as("lowering the status during an active episode is refused").isEqualTo(HttpStatus.CONFLICT);
+        assertThat(status(c).get("status")).isEqualTo("pregnant");
     }
 
     // ---- G08 validation, idempotency, concurrency ----
