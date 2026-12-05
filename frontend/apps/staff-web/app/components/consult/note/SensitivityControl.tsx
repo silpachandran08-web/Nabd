@@ -45,7 +45,7 @@ export default function SensitivityControl({ entryId, canMark, refreshKey }: {
 
   const noteId = load.noteId;
   async function submit() {
-    const req = markRequest(selected, reason);
+    const req = markRequest(selected, reason, load.labels);
     if (!req.ok) return setError(t(req.error));
     setSaving(true);
     setError(null);
@@ -86,6 +86,7 @@ export default function SensitivityControl({ entryId, canMark, refreshKey }: {
               </label>
             ))}
           </fieldset>
+          {load.labels.length > 0 && <span className={styles.saveStatus}>{t("unmarkHint")}</span>}
           <div className={`${styles.noteField} ${styles.mtS}`}>
             <label className={styles.noteLabel} htmlFor="sensitivityReason">{t("reason")}</label>
             <input id="sensitivityReason" className={styles.input} value={reason} maxLength={500} aria-describedby="sensitivityReasonHint" onChange={(e) => setReason(e.target.value)} />

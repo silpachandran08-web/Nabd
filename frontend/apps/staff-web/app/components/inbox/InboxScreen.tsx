@@ -27,7 +27,7 @@ type Assignee = { id: string; name: string };
 /** Reception's WhatsApp inbox (prototype reception.messages): who is waiting and for how long, the 24-hour window, templates once it closes. Keys: J/K move, R reply, T templates. */
 export default function InboxScreen() {
   const { permissions } = usePermissions();
-  const canReply = permissions.includes("inbox:reply");
+  const canReply = permissions.includes("inbox:edit");
   const meId = useMemo(() => { try { return decodeAccessToken(localStorage.getItem("nabd_access_token") ?? "")?.sub ?? null; } catch { return null; } }, []);
   const region = useMemo(() => getIdentity()?.tenantRegion ?? null, []);
   const phone = usePhone();

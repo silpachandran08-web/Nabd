@@ -36,7 +36,7 @@ test("every permission the nav needs exists on the server", () => {
 
 test("platform role, all modules entitled: nav in the prototype order, landing on the role home", () => {
   const nav = ids(platformNavFor(SUPER, ALL));
-  assert.deepEqual(nav, ["tenants", "onboard", "regions", "health", "support", "supportAccess", "revenue", "senders", "pricing", "audit", "command"]);
+  assert.deepEqual(nav, ["tenants", "onboard", "regions", "health", "support", "supportAccess", "revenue", "senders", "pricing", "alertTiers", "audit", "command"]);
   assert.deepEqual(nav.filter((id) => PLATFORM_PROTOTYPE_ORDER.includes(id)), PLATFORM_PROTOTYPE_ORDER);
   assert.equal(platformHomeFor(SUPER, ALL), "/platform/fleet");
   assert.equal(platformHomeFor(SUPER), "/platform/fleet");

@@ -1,9 +1,12 @@
 package com.nabd.hms.lab;
 
+import com.nabd.hms.common.RequestMeta;
 import com.nabd.hms.common.CurrentStaff;
+import com.nabd.hms.lab.LabCollectionDtos.CollectionPlan;
 import com.nabd.hms.lab.LabCollectionDtos.CollectionRequest;
 import com.nabd.hms.lab.LabCollectionDtos.CollectionResponse;
 import com.nabd.hms.shared.Idempotent;
+import com.nabd.hms.shared.phiread.PhiRead;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -37,9 +40,18 @@ public class LabCollectionController {
     @PostMapping("/v1/lab/orders/{id}/collections")
     @PreAuthorize("hasAuthority('lab:collect')")
     public ResponseEntity<CollectionResponse> collect(@AuthenticationPrincipal Jwt jwt, @CurrentStaff UUID staffId,
-                                                      @PathVariable UUID id, @Valid @RequestBody CollectionRequest req) {
-        CollectionResponse resp = service.collect(id, staffId, req);
+                                                      @PathVariable UUID id, @Valid @RequestBody CollectionRequest req,
+                                                      jakarta.servlet.http.HttpServletRequest http) {
+        CollectionResponse resp = service.collect(id, staffId, RequestMeta.clientIp(http), req);
         return ResponseEntity.status(HttpStatus.CREATED).body(resp);
+    }
+
+    /** The proposed containers in order of draw for an order. 404 order, 409 already-collected or cancelled. */
+    @PhiRead("lab_collection_plan")
+    @GetMapping("/v1/lab/orders/{id}/collection-plan")
+    @PreAuthorize("hasAuthority('lab:collect')")
+    public CollectionPlan plan(@PathVariable UUID id) {
+        return service.plan(id);
     }
 
     /** Get a sample label as PDF. 404 sample not found. */

@@ -29,7 +29,7 @@ import java.util.UUID;
  * (action patient.pregnancy_status.recorded; the audit payload holds the status and dates only, no free text).
  */
 @Service
-public class PregnancyStatusService {
+public class PregnancyStatusService implements com.nabd.hms.clinical.api.PregnancyStatusSync {
 
     public static final String NOT_DOCUMENTED = "not_documented";
     private static final TypeReference<Map<String, Object>> JSON_MAP = new TypeReference<>() {
@@ -42,15 +42,23 @@ public class PregnancyStatusService {
     private final ObjectMapper objectMapper;
 
     private final ActorDirectory actors;
+    private final com.nabd.hms.clinical.api.PregnancyEpisodes episodes;
 
     PregnancyStatusService(PregnancyStatusRepository repo, AllergyRepository allergyRepo, TenantContext tenantContext,
-                           AuditService auditService, ObjectMapper objectMapper, ActorDirectory actors) {
+                           AuditService auditService, ObjectMapper objectMapper, ActorDirectory actors, com.nabd.hms.clinical.api.PregnancyEpisodes episodes) {
+        this.episodes = episodes;
         this.actors = actors;
         this.repo = repo;
         this.allergyRepo = allergyRepo;
         this.tenantContext = tenantContext;
         this.auditService = auditService;
         this.objectMapper = objectMapper;
+    }
+
+    @Override
+    @Transactional
+    public void set(UUID tenantId, UUID patientId, UUID staffId, String ip, String status, java.time.LocalDate expectedDeliveryDate) {
+        record(tenantId, patientId, staffId, ip, new PregnancyStatusWriteRequest(status, expectedDeliveryDate));
     }
 
     @Transactional
@@ -74,6 +82,10 @@ public class PregnancyStatusService {
         }
         // Same advisory lock as prescription save/sign: a status change cannot slip between a sign-time warning check and the sign.
         allergyRepo.lockRegister(tenantId, patientId);
+        if (!"pregnant".equals(req.status()) && episodes.hasActive(tenantId, patientId)) { // lowering it would silence the severe pregnancy Rx warning
+            throw new ApiException(HttpStatus.CONFLICT, "EPISODE_ACTIVE", "Pregnancy episode active",
+                    "The patient has an active pregnancy episode. Close the episode (with its outcome) before changing the status.");
+        }
         StatusRow before = repo.find(tenantId, patientId).orElse(null);
         if (before != null && before.status().equals(req.status())
                 && java.util.Objects.equals(before.expectedDeliveryDate(), req.expectedDeliveryDate())) {

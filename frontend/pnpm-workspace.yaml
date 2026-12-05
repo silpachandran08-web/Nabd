@@ -5,3 +5,6 @@ packages:
 overrides:
   # eslint-plugin-boundaries 7.2.0 pins handlebars 4.7.9 (GHSA-8r5x-fm3f-whwj, critical); 4.7.10 is the patch release.
   handlebars: 4.7.10
+  # CI supply-chain gate: postcss <= 8.5.17 (GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849) and cross-spawn < 7.1.0 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh).
+  postcss: ">=8.5.18"
+  cross-spawn: "^7.1.0"

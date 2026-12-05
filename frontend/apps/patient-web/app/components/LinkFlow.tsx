@@ -9,9 +9,10 @@ import ConsentView from "./ConsentView";
 import BookingView from "./BookingView";
 import PackageCardView from "./PackageCardView";
 import DataExportView from "./DataExportView";
+import FileLinkView from "./FileLinkView";
+import { PATIENT_LOCALE_LABELS } from "../lib/patientLocales";
 import styles from "./linkflow.module.css";
 
-const LOCALE_LABELS: Record<string, string> = { en: "English", hi: "हिन्दी", kn: "ಕನ್ನಡ", te: "తెలుగు" };
 
 type Phase = { name: "loading" } | { name: "expired" } | { name: "error"; resume?: { info: LinkInfo; token: string } } | { name: "otp"; info: LinkInfo } | { name: "content"; info: LinkInfo; token: string; resolved: Resolved };
 
@@ -82,6 +83,7 @@ function Content({ linkId, locale, t, messages, phase, api, onExpired, onReload 
   if (resolved.kind === "document") return <DocumentView linkId={linkId} token={token} resolved={resolved} api={api} t={t} onExpired={onExpired} />;
   if (resolved.kind === "package") return <PackageCardView card={resolved.card} t={t} locale={locale} />;
   if (resolved.kind === "dataExport") return <DataExportView file={resolved.file} t={t} />;
+  if (resolved.kind === "file") return <FileLinkView url={resolved.url} t={t} />;
   if (resolved.kind === "unsupported") return <section className={styles.card}><h1 className={styles.h1}>{t("docTitle")}</h1><p className={styles.muted}>{t("docNotHere")}</p></section>;
   if (resolved.kind === "consent") return <ConsentView summary={resolved.consent} token={token} api={api} t={t} messages={messages} locale={locale} onExpired={onExpired} onReload={onReload} />;
   return <BookingView booking={resolved.booking} t={t} locale={locale} />;
@@ -96,7 +98,7 @@ function LanguagePicker({ locale, t }: { locale: string; t: T }) {
         url.searchParams.set("lang", e.target.value);
         window.location.assign(url.toString()); // the proxy renders the new language server-side
       }}>
-        {Object.entries(LOCALE_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+        {Object.entries(PATIENT_LOCALE_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
       </select>
     </div>
   );

@@ -10,7 +10,7 @@ final class ConditionModels {
     }
 
     record ConditionRow(UUID id, UUID patientId, String condition, String status, LocalDate reviewDueDate,
-                         UUID recordedBy, Instant recordedAt) {
+                         UUID recordedBy, Instant recordedAt, String icd10Code) {
     }
 
     /** One row of the clinic-wide "chronic review due" list — condition plus which patient it's for. */

@@ -51,10 +51,32 @@ public enum NotificationPurpose {
     PACKAGE_GRACE("package_grace", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PHL-043: the doctor ordered tests that need fasting; 2 params: first name, hours to fast (no test name). */
     LAB_FASTING("lab_fasting", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-046: a sample was rejected and the patient is asked to come back; 1 param: first name (no test name, no reason). The clinic's template is a Meta approval (external). */
+    LAB_RECOLLECT("lab_recollect", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PHL-015: the rest of a part-filled pharmacy order is ready; 1 param: first name (no drug name, no quantity). */
     RX_BALANCE_READY("rx_balance_ready", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-031: the supply is running low and the class allows a self-serve refill; 1 param: first name (no drug name, no quantity). */
+    REFILL_REMINDER("refill_reminder", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-031: the same for a restricted class (H1, X, controlled): "visit with your prescription", never self-serve. */
+    REFILL_VISIT_REMINDER("refill_visit_reminder", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-031: the pharmacist packed a requested refill; 1 param: first name (no drug name). */
+    REFILL_READY("refill_ready", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** FIN-021: a booking deposit went back to the original payment source after a timely cancel; 1 param: first name (no amount, no visit reason). */
     DEPOSIT_REFUNDED("deposit_refunded", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** FIN-030: a priced treatment estimate to approve; 3 params: first name, estimate number, the OTP-protected PDF link (no treatment names, no amounts). */
+    ESTIMATE_READY("estimate_ready", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** PHL-050: an urgent lab result needs the doctor's (or owner's) attention; staff recipient, 1 param: the link to the alert. NO value, NO patient, NO test name. The clinic's template is a Meta approval (external). */
+    LAB_CRITICAL_ATTENTION("lab_critical_attention", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** FIN-014: the owner's daily leakage digest (staff recipient); 4 params: day, item count, total amount, link. Counts and amounts only, no patient or line item. REMINDER, so quiet hours apply. */
+    LEAKAGE_DIGEST("leakage_digest", ConsentClass.NONE, Priority.REMINDER, ChannelPolicy.WHATSAPP_ONLY),
+    /** FIN-001: the nightly paid-vs-payments check found invoices that disagree (owner, staff recipient); 1 param: the number of invoices. No patient data. */
+    PAYMENT_MISMATCH_ALERT("payment_mismatch_alert", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** COM-046: the day-after check-in (10:00 clinic time); 1 param: the doctor's display name. No diagnosis, no advice. Three quick replies read by engagement. */
+    CHECKIN_FEEDBACK("checkin_feedback", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_ONLY),
+    /** CLN-052: a child's vaccination is due; to the guardian; 1 param: the due date (never the child's name, the vaccine or the dose; under-18, no marketing). */
+    VACCINE_DUE("vaccine_due", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** CLN-052 (PED-02): the same with a booked visit within 3 days: ONE message; 2 params: the due date, the visit date. */
+    VACCINE_DUE_WITH_VISIT("vaccine_due_with_visit", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
     OTP("otp", ConsentClass.NONE, Priority.OTP, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PLT-012: owner alert (staff recipient, no patient consent). */
     EMERGENCY_ACCESS_USED("emergency_access_used", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
@@ -84,7 +106,13 @@ public enum NotificationPurpose {
     /** PLT-048: the erasure is paused by a legal hold; no params (the reason stays with the clinic and the DPO). */
     ERASURE_ON_HOLD("erasure_on_hold", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** PLT-048: the erasure is done; 2 params: what was erased and what is kept with how long (data classes only, no patient data). */
-    ERASURE_COMPLETED("erasure_completed", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
+    ERASURE_COMPLETED("erasure_completed", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** COM-051: a privacy request raised in WhatsApp was closed (the person who asked; utility, no consent needed); 2 params: the case reference and the outcome word (done or declined). No patient data. The clinic's template is a Meta approval (external). */
+    DSR_STATUS("dsr_status", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** PHL-026: a purchase order is ready for the supplier (a business contact, no consent class); 2 params: the PO number and the document link. No patient data. */
+    PURCHASE_ORDER_SENT("purchase_order_sent", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** PHL-058: a referring doctor's patient report is ready (a business contact; the patient's consent was taken at registration and is checked before); 1 param: the link. NO patient, NO value, NO test name. The clinic's template is a Meta approval (external). */
+    LAB_REFERRER_REPORT("lab_referrer_report", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
 
     private final String code;
     private final ConsentClass consentClass;

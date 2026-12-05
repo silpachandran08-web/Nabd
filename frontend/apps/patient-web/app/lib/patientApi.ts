@@ -14,9 +14,11 @@
 //   POST {base}/public/links/{token}/otp                -> 202 (no body)      (410 link-expired, 423 link-locked, 429)
 //   POST {base}/public/links/{token}/open {otp}         -> 200 {fileUrl, mime, title, packageCard, dataExport}   (401 otp-invalid, 410, 423)
 //   GET  {base}/public/rx/keys                          -> JWKS               (CLN-023, public)
+//   GET  {base}/public/lab/verify/{code}                -> LabVerification    (PHL-049, public; 404 unknown)
 //
 // The access token lives in component state only: never in a URL, storage or cookie.
 
+import type { LabVerification } from "./labVerify";
 import type { Jwks, RxVerification } from "./rxVerify";
 
 export const API_BASE = (process.env.NEXT_PUBLIC_PATIENT_API_BASE_URL ?? "http://localhost:8080/v1").replace(/\/$/, "");
@@ -50,9 +52,11 @@ export type Resolved =
   | { kind: "document"; contentType: string; fileName?: string | null }
   | { kind: "package"; card: PackageCard }
   | { kind: "dataExport"; file: DataExportFile }
-  // shortcut: a Core file link (report, document) is not shown: this origin may not fetch Core's signed file URL (no CORS on the blob
-  // path, CSP allows blob: frames only). Render it in DocumentView once security has decided how patient-web loads that URL.
+  // shortcut: a Core file link is opened in a new tab, not previewed in the page (see the "file" kind); an inline preview needs security's decision on how patient-web loads the signed URL.
   | { kind: "unsupported" }
+  // IDC-015: a Core file link (Rx, invoice, report, document). The 60-second signed URL is opened by navigation (a new tab), never fetched or framed here,
+  // so this origin needs no CORS or frame-src grant for the file store.
+  | { kind: "file"; url: string; mime: string }
   | { kind: "consent"; consent: ConsentSummary }
   | { kind: "booking"; booking: Booking };
 
@@ -113,8 +117,9 @@ export const patientApi = (f: Fetch = (...a) => fetch(...a)) => ({
   // IDC-015 / COM-044: Core's secure-link calls (see the header). Limits, lock and expiry are Core's; nothing is kept here.
   coreLinkOtp: async (token: string): Promise<void> => { await call(f, `/public/links/${enc(token)}/otp`, { method: "POST" }); },
   coreLinkOpen: async (token: string, otp: string): Promise<Resolved> => {
-    const r = (await (await call(f, `/public/links/${enc(token)}/open`, { method: "POST", body: JSON.stringify({ otp }) })).json()) as { packageCard?: PackageCard | null; dataExport?: DataExportFile | null };
-    return r.packageCard ? { kind: "package", card: r.packageCard } : r.dataExport ? { kind: "dataExport", file: r.dataExport } : { kind: "unsupported" };
+    const r = (await (await call(f, `/public/links/${enc(token)}/open`, { method: "POST", body: JSON.stringify({ otp }) })).json()) as { fileUrl?: string | null; mime?: string | null; packageCard?: PackageCard | null; dataExport?: DataExportFile | null };
+    return r.packageCard ? { kind: "package", card: r.packageCard } : r.dataExport ? { kind: "dataExport", file: r.dataExport }
+      : r.fileUrl ? { kind: "file", url: r.fileUrl, mime: r.mime ?? "application/octet-stream" } : { kind: "unsupported" };
   },
   proxyInvite: async (token: string): Promise<ProxyInvite> => (await call(f, `/proxy-invites/${enc(token)}`)).json(),
   proxyOtp: async (token: string): Promise<void> => { await call(f, `/proxy-invites/${enc(token)}/otp`, { method: "POST" }); },
@@ -127,6 +132,8 @@ export const patientApi = (f: Fetch = (...a) => fetch(...a)) => ({
   // CLN-023: public Rx verification (no sign-in; the token is the signed QR payload) and the keys an offline check uses
   rxVerify: async (token: string): Promise<RxVerification> => (await call(f, `/public/rx/verify/${enc(token)}`)).json(),
   rxKeys: async (): Promise<Jwks> => (await call(f, "/public/rx/keys")).json(),
+  // PHL-049: public lab report verify (the QR on the report PDF)
+  labVerify: async (code: string): Promise<LabVerification> => (await call(f, `/public/lab/verify/${enc(code)}`)).json(),
   exportLink: async (token: string): Promise<ExportLink> => (await call(f, `/public/exports/${enc(token)}`)).json(),
   exportOtp: async (token: string): Promise<void> => { await call(f, `/public/exports/${enc(token)}/otp`, { method: "POST" }); },
   exportDownload: async (token: string, otp: string): Promise<Blob> =>

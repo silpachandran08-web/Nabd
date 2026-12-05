@@ -222,7 +222,7 @@ class CellProvisioningCommands {
         return claimed(key, "lifecycle", tenantId, req, () -> {
             Set<String> approvers = new LinkedHashSet<>();
             if (req.approvedBy() != null) {
-                req.approvedBy().stream().filter(a -> a != null && !a.isBlank()).forEach(approvers::add);
+                req.approvedBy().stream().filter(a -> a != null && !a.isBlank()).map(a -> a.trim().toLowerCase(java.util.Locale.ROOT)).forEach(approvers::add);
             }
             if (NEEDS_TWO_APPROVERS.contains(req.to()) && approvers.size() < 2) {
                 throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "APPROVAL_REQUIRED", "Second approval required",
@@ -307,7 +307,7 @@ class CellProvisioningCommands {
         String edition = req.edition() == null ? "clinic" : req.edition();
         return new Job(req.tenantId(), null, req.slug().toLowerCase(), req.name(), region, o.email().toLowerCase(), o.name(),
                 PhoneNumbers.require(o.mobile(), region, "ownerContact.mobile"), brandName, "running", "self_serve", req.tenantId(), ownerId, brandId,
-                ownerNew, brandNew, null, null, branch, edition);
+                ownerNew, brandNew, null, null, branch, edition, "operator", null, null);
     }
 
     private String regionCell(String region) {

@@ -310,3 +310,13 @@ test("probe: 100 deltas reach the stream client with p95 < 2 s (mock Core; the r
   assert.match(out, /samples=100 /);
   assert.match(out, /PASS probe/);
 });
+
+test("ACC-017/021: the type names the server really sends refresh the queue and its ETA ranges", () => {
+  assert.deepEqual(resourcesFor("visit.queue_entry.changed.v1"), ["queue", "wait-estimate"]);
+  assert.deepEqual(resourcesFor("visit.eta.updated.v1"), ["queue", "wait-estimate"]);
+  assert.ok(resourcesFor("scheduling.doctor_status.changed.v1").includes("doctor-status"));
+  assert.ok(resourcesFor("scheduling.doctor_delay.changed.v1").includes("doctor-delay"));
+  const c = cache(); const apply = createApplier(c, prefix);
+  apply(delta({ type: "visit.eta.updated.v1", id: "d1", v: 1, topic: "queue", fields: { doctorId: "d1", changes: [] } }));
+  assert.deepEqual(c.calls.inv, ["queue", "wait-estimate"], "an ETA delta carries no row field to patch: the board refetches its ranges");
+});

@@ -27,6 +27,7 @@
     "colTax": "{tax}",
     "colTaxPct": "{tax} %",
     "colLineTotal": "Line total",
+    "fromEstimate": "From estimate {number}",
     "rxLineFor": "Prescription line for {name}",
     "chooseRxLine": "Choose prescription line…",
     "noRxLine": "No signed prescription line left",
@@ -71,7 +72,10 @@
     "complete": "Complete checkout",
     "recording": "Recording…",
     "reasonsFailed": "Couldn't load the price-change reasons, so discounts and overrides can't be applied. Reload to try again.",
-    "noInvoice": "No invoice has been generated for this visit yet."
+    "noInvoice": "No invoice has been generated for this visit yet.",
+    "quoteFailed": "Couldn't work out the tax for this bill. Try again.",
+    "quoteLoading": "Working out the total…",
+    "billOfSupplyNote": "No tax is charged: this clinic issues a Bill of Supply because it is not registered for GST."
   },
   "otc": {
     "surface": "Counter sale",
@@ -195,9 +199,17 @@
     "noPhone": "There is no phone number for this patient.",
     "sendFailed": "Couldn't send the link. Try again.",
     "printReceipt": "Print receipt",
+    "changeBatch": "Change batch",
+    "useFefo": "Use the first-expiry batch",
+    "batchReason": "Reason for this batch",
+    "midCourse": "expires mid-course",
+    "expired": "Expired",
+    "batchNeedsReason": "Give a reason for the batch you chose.",
+    "batchShort": "This batch has only {n} left; the line quantity must fit in it.",
     "printInvoice": "Print invoice",
     "sending": "Sending…",
-    "sendWhatsapp": "Send on WhatsApp"
+    "sendWhatsapp": "Send on WhatsApp",
+    "refund": "Refund"
   },
   "tier": {
     "group": "Price tier for {name}",
@@ -304,7 +316,19 @@
     "cameraHint": "Hold the barcode in front of the camera.",
     "noPharmacist": "No registered pharmacist on duty. This sale is not blocked, but it is recorded as made without one.",
     "ackWait": "Confirm every flagged item and give a reason before taking payment.",
-    "ackDone": "Confirmed: {reason}"
+    "ackDone": "Confirmed: {reason}",
+    "pillSyncing": "Syncing…",
+    "pillSynced": "Synced",
+    "pillStale": "Prices may be stale",
+    "pillOffline": "Offline · {n} bills queued",
+    "offlineBanner": "Offline: selling from the local copy synced at {time}. Search, cart and batch picks work; Rx and scheduled items, payment and receipts need the connection.",
+    "offlineNoPay": "Payment and receipts need the connection. This cart stays here until it returns.",
+    "offlineStock": "Not enough unexpired stock in the local copy for a line.",
+    "subtotalEstimate": "Subtotal (estimate, list price)",
+    "needsInternet": "{name} needs the connection (prescription, scheduled or unpriced item).",
+    "needsInternetShort": "Needs connection",
+    "staleHeld": "Prices may be stale: the local copy was last synced at {time}, more than 24 hours ago. Selling is held until the connection returns.",
+    "retryConnection": "Try the connection again"
   },
   "paperRx": {
     "dialog": "Paper prescription for {item}",
@@ -360,6 +384,10 @@
     "colRemaining": "Left",
     "colPrice": "Amount",
     "chooseItem": "Choose item",
+    "substituteWith": "Substitute with {name}",
+    "substitutes": "Equivalent generics in stock",
+    "substitutionConsent": "The patient agrees to this substitution",
+    "substitutionReason": "Reason for substituting",
     "change": "Change",
     "searchItem": "Search the item",
     "notDispensed": "Not dispensed",
@@ -388,5 +416,18 @@
     "sending": "Sending…",
     "sent": "Messages asked for: {accepted}. Skipped: {skipped} (already told, or opted out).",
     "failed": "Couldn't send the messages. Try again."
+  },
+  "payLink": {
+    "title": "Pay by UPI or link",
+    "qr": "UPI QR",
+    "sendLink": "Send link on WhatsApp",
+    "creating": "Creating...",
+    "failed": "Could not create the payment request. Record the payment by hand instead.",
+    "waitingQr": "Waiting for the patient to pay {amount}. This turns paid by itself.",
+    "waitingLink": "Payment link sent for {amount}. This turns paid by itself.",
+    "openUpi": "Open in a UPI app",
+    "paid": "Paid. The invoice is updated.",
+    "declined": "The payment did not go through. Create a new request.",
+    "expired": "This request expired. Create a new one."
   }
 }

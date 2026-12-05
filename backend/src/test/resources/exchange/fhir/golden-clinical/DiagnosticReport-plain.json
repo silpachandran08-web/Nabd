@@ -1,0 +1,139 @@
+{
+  "resourceType" : "Bundle",
+  "type" : "collection",
+  "entry" : [ {
+    "fullUrl" : "https://nabd.example/fhir/Patient/fb7b333e-3b44-3597-b09b-e064809d5c48",
+    "resource" : {
+      "resourceType" : "Patient",
+      "id" : "fb7b333e-3b44-3597-b09b-e064809d5c48",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient" ]
+      },
+      "identifier" : [ {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "urn:nabd:tenant:ae556451-d55a-3f2e-843e-b9f2198dda38:mrn",
+        "value" : "MRN-TEST-01"
+      }, {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "https://healthid.ndhm.gov.in",
+        "value" : "91-0000-0000-0001"
+      } ],
+      "name" : [ {
+        "text" : "Test Patient 01"
+      } ],
+      "gender" : "female",
+      "birthDate" : "1951-02-02"
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Observation/45998176-c05f-3971-bfd8-c0823e0ea3a1",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "45998176-c05f-3971-bfd8-c0823e0ea3a1",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation" ]
+      },
+      "status" : "final",
+      "category" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        } ]
+      } ],
+      "code" : {
+        "text" : "Test panel A"
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "effectiveDateTime" : "2026-03-01T05:00:00Z",
+      "valueQuantity" : {
+        "value" : 7.2,
+        "unit" : "mmol/L"
+      },
+      "interpretation" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+          "code" : "H",
+          "display" : "High"
+        } ]
+      } ],
+      "note" : [ {
+        "text" : "Test comment"
+      } ]
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Observation/b5300900-002a-3559-9a52-f047f0810f04",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "b5300900-002a-3559-9a52-f047f0810f04",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation" ]
+      },
+      "status" : "amended",
+      "category" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        } ]
+      } ],
+      "code" : {
+        "text" : "Test panel B"
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "effectiveDateTime" : "2026-03-01T05:00:00Z",
+      "valueString" : "Test reactive",
+      "interpretation" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+          "code" : "AA",
+          "display" : "Critical abnormal"
+        } ]
+      } ]
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/DiagnosticReport/b59f25e0-0781-3aca-924d-9665207d7e61",
+    "resource" : {
+      "resourceType" : "DiagnosticReport",
+      "id" : "b59f25e0-0781-3aca-924d-9665207d7e61",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportLab" ]
+      },
+      "status" : "final",
+      "category" : [ {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/v2-0074",
+          "code" : "LAB",
+          "display" : "Laboratory"
+        } ]
+      } ],
+      "code" : {
+        "text" : "Test lab report"
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "issued" : "2026-03-01T05:00:00Z",
+      "result" : [ {
+        "reference" : "Observation/45998176-c05f-3971-bfd8-c0823e0ea3a1"
+      }, {
+        "reference" : "Observation/b5300900-002a-3559-9a52-f047f0810f04"
+      } ]
+    }
+  } ]
+}

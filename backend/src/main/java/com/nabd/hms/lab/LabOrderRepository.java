@@ -52,6 +52,11 @@ class LabOrderRepository {
                 tenantId, patientId, encounterId, queueEntryId, doctorId, source, priority, destinationKind, clinicalNote, fastingHours, referringDoctorId);
     }
 
+    /** PHL-058: the patient agreed at registration that the referring doctor receives the report. */
+    void setShareWithReferrer(UUID tenantId, UUID orderId, boolean share) {
+        jdbc.update("UPDATE lab_orders SET share_with_referrer = ? WHERE tenant_id = ? AND id = ?", share, tenantId, orderId);
+    }
+
     /** PHL-057: the walk-in's invoice, set once when the order is made. */
     void setInvoice(UUID tenantId, UUID orderId, UUID invoiceId) {
         jdbc.update("UPDATE lab_orders SET invoice_id = ? WHERE tenant_id = ? AND id = ?", invoiceId, tenantId, orderId);

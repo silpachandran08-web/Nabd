@@ -45,6 +45,7 @@ function HeaderActions() {
   return (
     <div className={styles.headerActions}>
       {can("queue:view") && <button className={`${styles.wizardBtn} ${styles.headerBtn}`} onClick={() => router.push("/setup/workflows")}>Booking rules</button>}
+      {can("setup:edit") && <button className={`${styles.wizardBtn} ${styles.headerBtn}`} onClick={() => router.push("/setup/access")}>Privacy &amp; access</button>}
       <button className={`${styles.wizardBtn} ${styles.headerBtn}`} onClick={() => router.push("/setup/wizard")}>Open setup wizard</button>
     </div>
   );

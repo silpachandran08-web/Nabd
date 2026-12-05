@@ -31,11 +31,11 @@ class ConditionRepository {
         return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM patients WHERE tenant_id = ? AND id = ?)", Boolean.class, tenantId, patientId));
     }
 
-    UUID insert(UUID tenantId, UUID patientId, String condition, LocalDate reviewDueDate, UUID recordedBy) {
+    UUID insert(UUID tenantId, UUID patientId, String condition, LocalDate reviewDueDate, UUID recordedBy, String icd10Code) {
         UUID id = UUID.randomUUID();
-        jdbc.update("INSERT INTO chronic_conditions (id, tenant_id, patient_id, condition, review_due_date, recorded_by) " +
-                        "VALUES (?,?,?,?,?,?)",
-                id, tenantId, patientId, condition, reviewDueDate == null ? null : Date.valueOf(reviewDueDate), recordedBy);
+        jdbc.update("INSERT INTO chronic_conditions (id, tenant_id, patient_id, condition, review_due_date, recorded_by, icd10_code) " +
+                        "VALUES (?,?,?,?,?,?,?)",
+                id, tenantId, patientId, condition, reviewDueDate == null ? null : Date.valueOf(reviewDueDate), recordedBy, icd10Code);
         return id;
     }
 
@@ -63,6 +63,7 @@ class ConditionRepository {
                 rs.getString("status"),
                 rs.getDate("review_due_date") == null ? null : rs.getDate("review_due_date").toLocalDate(),
                 UUID.fromString(rs.getString("recorded_by")),
-                rs.getTimestamp("recorded_at").toInstant());
+                rs.getTimestamp("recorded_at").toInstant(),
+                rs.getString("icd10_code"));
     }
 }

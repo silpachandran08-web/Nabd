@@ -88,12 +88,14 @@ export function ageText(dob: string | null | undefined, today: string, monthsUnd
   return monthsUnder2 && months < 24 ? `${months} mo` : `${Math.floor(months / 12)}y`;
 }
 
-export type VisitChip = "new" | "followUp";
+export type VisitChip = "new" | "followUp" | "packageSession";
 /** Visit-type chip from what the server already sends: the queue's visitType (follow_up | appointment | walk_in | transfer) or
  * an appointment's isFollowUp. Not a follow-up = a new visit (the split ServiceTimeRepository uses); transfers get none.
- * Package session and patch-test reading have no data source yet (nothing links a visit to a package session or a patch
- * test), so those chips never show rather than being guessed. */
-export function visitChip(v: { visitType?: string | null; isFollowUp?: boolean | null }): VisitChip | null {
+ * CLN-043: an appointment the server marks packageSession (booked through a package, package_redemptions.appointment_id) shows the
+ * package-session chip. Patch-test reading still has no data source (nothing records a patch test), so that chip never shows rather
+ * than being guessed. */
+export function visitChip(v: { visitType?: string | null; isFollowUp?: boolean | null; packageSession?: boolean | null }): VisitChip | null {
+  if (v.packageSession === true) return "packageSession";
   if (v.visitType === "follow_up" || v.isFollowUp === true) return "followUp";
   if (v.visitType === "walk_in" || v.visitType === "appointment" || v.isFollowUp === false) return "new";
   return null;

@@ -33,7 +33,9 @@ class InternalCheckInController {
 
     @Schema(name = "SelfCheckInRequest")
     record Request(UUID appointmentId, @Valid WalkIn walkIn, @NotBlank String patientRef,
-                   @Pattern(regexp = "qr|whatsapp|geofence") String channel, Location location) {
+                   @Pattern(regexp = "qr|whatsapp|geofence") String channel, Location location,
+                   /* IDC-011: the caregiver or guardian who checked the patient in; 403 not-a-proxy without a live relation */
+                   @jakarta.validation.constraints.Size(max = 64) String actedByRef) {
     }
 
     private final SelfCheckInService service;
@@ -50,7 +52,7 @@ class InternalCheckInController {
         var l = req.location();
         return ResponseEntity.status(HttpStatus.CREATED).body(service.checkIn(tid, InternalCaller.current(), req.appointmentId(),
                 req.walkIn() == null ? null : req.walkIn().doctorId(), req.patientRef(), req.channel(),
-                l == null ? null : l.lat(), l == null ? null : l.lng(), l == null ? null : l.accuracyM()));
+                l == null ? null : l.lat(), l == null ? null : l.lng(), l == null ? null : l.accuracyM(), req.actedByRef()));
     }
 
     /** The facility code, the geofence policy and the household members who have an appointment today. */

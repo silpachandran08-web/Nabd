@@ -211,20 +211,20 @@ export default function ProceduresTab({ proceduresPendingRows, procedureOrders, 
           <form className={styles.modal} onClick={(e) => e.stopPropagation()} onSubmit={submitProcOrder}>
             <h2 className={styles.modalTitle}>New procedure order</h2>
             <div className={styles.field}>
-              <label className={styles.label}>Queue entry ID</label>
-              <input className={styles.input} value={procForm.queueEntryId} onChange={(e) => setProcForm((p) => ({ ...p, queueEntryId: e.target.value }))} required />
+              <label htmlFor="procedurestab-f1" className={styles.label}>Queue entry ID</label>
+              <input id="procedurestab-f1" className={styles.input} value={procForm.queueEntryId} onChange={(e) => setProcForm((p) => ({ ...p, queueEntryId: e.target.value }))} required />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Charge code</label>
-              <input className={styles.input} value={procForm.chargeCode} onChange={(e) => setProcForm((p) => ({ ...p, chargeCode: e.target.value }))} required placeholder="from Clinic Setup → Charges" />
+              <label htmlFor="procedurestab-f2" className={styles.label}>Charge code</label>
+              <input id="procedurestab-f2" className={styles.input} value={procForm.chargeCode} onChange={(e) => setProcForm((p) => ({ ...p, chargeCode: e.target.value }))} required placeholder="from Clinic Setup → Charges" />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Prep notes</label>
-              <textarea className={styles.textarea} value={procForm.prepNotes} onChange={(e) => setProcForm((p) => ({ ...p, prepNotes: e.target.value }))} placeholder="Chair 1 ready" />
+              <label htmlFor="procedurestab-f3" className={styles.label}>Prep notes</label>
+              <textarea id="procedurestab-f3" className={styles.textarea} value={procForm.prepNotes} onChange={(e) => setProcForm((p) => ({ ...p, prepNotes: e.target.value }))} placeholder="Chair 1 ready" />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Consent note</label>
-              <input className={styles.input} value={procForm.consentNote} onChange={(e) => setProcForm((p) => ({ ...p, consentNote: e.target.value }))} placeholder="Consent form name and version (optional)" />
+              <label htmlFor="procedurestab-f4" className={styles.label}>Consent note</label>
+              <input id="procedurestab-f4" className={styles.input} value={procForm.consentNote} onChange={(e) => setProcForm((p) => ({ ...p, consentNote: e.target.value }))} placeholder="Consent form name and version (optional)" />
             </div>
             {procFormError && <div className={styles.formError} role="alert">{procFormError}</div>}
             <div className={styles.modalActions}>

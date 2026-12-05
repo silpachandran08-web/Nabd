@@ -205,21 +205,22 @@ class PackageRepository {
     private static final String INSTANCE_SELECT =
             "SELECT i.id, i.package_id, i.patient_id, p.name AS patient_name, i.invoice_id, inv.invoice_number, " +
                     "i.package_name, i.sold_price, i.sold_tax, i.validity_starts, i.validity_days, " +
-                    "i.validity_start, i.validity_end, i.grace_days, i.status, i.last_alert_tier, i.tax_inclusive " +
+                    "i.validity_start, i.validity_end, i.grace_days, i.status, i.last_alert_tier, i.tax_inclusive, i.replaced_by_instance_id " +
                     "FROM package_instances i JOIN patients p ON p.id = i.patient_id " +
-                    "JOIN invoices inv ON inv.id = i.invoice_id ";
+                    "LEFT JOIN invoices inv ON inv.id = i.invoice_id ";
 
     private InstanceRow mapInstance(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
         java.sql.Date start = rs.getDate("validity_start");
         java.sql.Date end = rs.getDate("validity_end");
         return new InstanceRow(UUID.fromString(rs.getString("id")), UUID.fromString(rs.getString("package_id")),
                 UUID.fromString(rs.getString("patient_id")), rs.getString("patient_name"),
-                UUID.fromString(rs.getString("invoice_id")), rs.getString("invoice_number"),
+                rs.getObject("invoice_id", UUID.class), rs.getString("invoice_number"),
                 rs.getString("package_name"), rs.getBigDecimal("sold_price"), rs.getBigDecimal("sold_tax"),
                 rs.getString("validity_starts"), rs.getInt("validity_days"),
                 start == null ? null : start.toLocalDate(), end == null ? null : end.toLocalDate(),
                 rs.getInt("grace_days"), rs.getString("status"),
-                rs.getObject("last_alert_tier") == null ? null : rs.getInt("last_alert_tier"), rs.getBoolean("tax_inclusive"));
+                rs.getObject("last_alert_tier") == null ? null : rs.getInt("last_alert_tier"), rs.getBoolean("tax_inclusive"),
+                rs.getObject("replaced_by_instance_id", UUID.class));
     }
 
     List<InstanceItemRow> listInstanceItems(UUID tenantId, UUID instanceId) {
@@ -301,6 +302,22 @@ class PackageRepository {
 
     void updateInstanceStatus(UUID tenantId, UUID id, String status) {
         jdbc.update("UPDATE package_instances SET status = ? WHERE tenant_id = ? AND id = ?", status, tenantId, id);
+    }
+
+    /** FIN-029: the instance moves to the recipient (the first holder stays on record); one transfer per instance. */
+    int reassign(UUID tenantId, UUID id, UUID toPatientId) {
+        return jdbc.update("UPDATE package_instances SET original_patient_id = COALESCE(original_patient_id, patient_id), patient_id = ?, " +
+                "transfer_count = transfer_count + 1 WHERE tenant_id = ? AND id = ? AND transfer_count = 0", toPatientId, tenantId, id);
+    }
+
+    int transferCount(UUID tenantId, UUID id) {
+        return jdbc.queryForObject("SELECT transfer_count FROM package_instances WHERE tenant_id = ? AND id = ?", Integer.class, tenantId, id);
+    }
+
+    /** FIN-029: the old instance closes as replaced, linked to its successor. */
+    void markReplaced(UUID tenantId, UUID id, UUID newInstanceId) {
+        jdbc.update("UPDATE package_instances SET status = 'replaced', replaced_by_instance_id = ? WHERE tenant_id = ? AND id = ?",
+                newInstanceId, tenantId, id);
     }
 
     void extendValidity(UUID tenantId, UUID id, LocalDate newEnd) {

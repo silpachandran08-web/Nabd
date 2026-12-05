@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FEF-041: the patient language catalogue (en, hi, kn, te) as one versioned artefact.
+"""FEF-041: the patient language catalogue (en, hi, kn, te, hi-Latn, ta, ml, bn) as one versioned artefact.
 
 Sources: frontend/packages/i18n/messages/<lang>/patient.json (patient-web), the WhatsApp template catalogue rows in
 db/migrations/*.sql (template_catalogue) and frontend/packages/i18n/catalogue/review.json (clinical keys and native-clinician reviews).
@@ -7,7 +7,7 @@ Output: patient-catalogue.json, written to the i18n package and copied into comm
 same text and records the same version per send.
 
   patient_catalogue.py build            write both copies
-  patient_catalogue.py check            completeness (100% of keys in en/hi/kn/te), review metadata, copies up to date
+  patient_catalogue.py check            completeness (100% of keys in every locale), review metadata, copies up to date
   patient_catalogue.py check --release  also fail while any clinical key is not reviewed in hi, kn and te
 
 A string is 'reviewed' only when review.json holds an entry with a reviewer id, a date and the sha256 of the exact text reviewed;
@@ -24,9 +24,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 I18N = ROOT / "frontend/packages/i18n"
 REVIEW = I18N / "catalogue/review.json"
 COPIES = [I18N / "catalogue/patient-catalogue.json", ROOT / "services/comms-gateway/src/main/resources/i18n/patient-catalogue.json"]
-LOCALES = ["en", "hi", "kn", "te"]
+LOCALES = ["en", "hi", "kn", "te", "hi-Latn", "ta", "ml", "bn"]  # FEF-042: Hinglish (Latin script), Tamil, Malayalam, Bengali
 REVIEWED_LOCALES = LOCALES[1:]
-ROW = re.compile(r"\('([a-z0-9_]+)','(en|hi|kn|te|ar)','(UTILITY|AUTHENTICATION)','((?:[^']|'')*)'")
+ROW = re.compile(r"\('([a-z0-9_]+)','(en|hi|kn|te|ar|hi-Latn|ta|ml|bn)','(UTILITY|AUTHENTICATION)','((?:[^']|'')*)'")
 PLACEHOLDER = re.compile(r"\{[A-Za-z0-9_]+\}")
 SLOT = re.compile(r"\{\{\d+}}")
 

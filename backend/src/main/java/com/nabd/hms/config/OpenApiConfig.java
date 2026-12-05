@@ -46,7 +46,7 @@ public class OpenApiConfig {
             "/internal/v1/consents:sms-keyword", // COM-028: same service token
             "/internal/v1/patients/*/recipients", // IDC-014: same service token
             "/v1/plans/catalogue", // ADM-034: public plan comparison
-            "/v1/public/notices/*/*", "/v1/proxy-invites/*", "/v1/proxy-invites/*/otp", "/v1/proxy-invites/*/accept", "/v1/me/profile-claims/*", "/v1/me/profile-claims/*/otp", "/v1/public/exports/*", "/v1/public/exports/*/otp", "/v1/public/exports/*/download", "/v1/public/report-links/*", "/v1/public/report-links/*/otp", "/v1/public/report-links/*/download", "/v1/public/deletion-certificates/keys", "/v1/public/deletion-certificates/*/*", "/v1/public/deletion-certificates/*/*/pdf", "/v1/public/links/*/otp", "/v1/public/links/*/open", "/v1/public/trials", "/v1/public/trials/*/verify", "/v1/public/trials/*/status", "/v1/public/rx/verify/*", "/v1/public/rx/keys", "/abdm/v3/callbacks/**", "/abdm/v3/hip/patient/share", "/v1/display/pair", "/v1/display/stream", "/files-blob/object"); // PLT-029 signed object URLs (FilesBlobSecurityConfig); ACC-023 lobby TV (own device token), ADM-003 trials, IDC-003 public page, IDC-016 gateway-signed callbacks (PublicEndpointsSecurityConfig)
+            "/v1/public/notices/*", "/v1/public/notices/*/*", "/v1/proxy-invites/*", "/v1/proxy-invites/*/otp", "/v1/proxy-invites/*/accept", "/v1/me/profile-claims/*", "/v1/me/profile-claims/*/otp", "/v1/public/exports/*", "/v1/public/exports/*/otp", "/v1/public/exports/*/download", "/v1/public/report-links/*", "/v1/public/report-links/*/otp", "/v1/public/report-links/*/download", "/v1/public/deletion-certificates/keys", "/v1/public/deletion-certificates/*/*", "/v1/public/deletion-certificates/*/*/pdf", "/v1/public/links/*/otp", "/v1/public/links/*/open", "/v1/public/trials", "/v1/public/trials/*/verify", "/v1/public/trials/*/status", "/v1/public/rx/verify/*", "/v1/public/rx/keys", "/v1/public/lab/verify/*", "/v1/public/lab/referrer-reports/*/pdf", "/v1/public/purchase-orders/*/pdf", "/abdm/v3/callbacks/**", "/abdm/v3/hip/patient/share", "/v1/display/pair", "/v1/display/stream", "/files-blob/object"); // PLT-029 signed object URLs (FilesBlobSecurityConfig); ACC-023 lobby TV (own device token), ADM-003 trials, IDC-003 public page, IDC-016 gateway-signed callbacks (PublicEndpointsSecurityConfig)
 
     private static final Pattern AUTHORITY = Pattern.compile("'([^']+)'");
     /** OPS-035: only a plain OR-chain of hasAuthority/hasAnyAuthority becomes "a | b"; any other SpEL is written verbatim. */
@@ -107,8 +107,34 @@ public class OpenApiConfig {
                 if (!"authenticated".equals(permission))
                     operation.getResponses().addApiResponse("403", new ApiResponse().description("Permission missing").content(problem));
             }
+            addLegacyListPaging(operation, handler);
             return operation;
         };
+    }
+
+    /** PLT-027: documents what ListResponseCap does to a bare-array GET (limit/offset in, truncation headers out). */
+    private static void addLegacyListPaging(io.swagger.v3.oas.models.Operation operation, org.springframework.web.method.HandlerMethod handler) {
+        var m = handler.getMethod();
+        if (!AnnotatedElementUtils.hasAnnotation(m, org.springframework.web.bind.annotation.GetMapping.class)) return;
+        java.lang.reflect.Type rt = m.getGenericReturnType();
+        if (rt instanceof java.lang.reflect.ParameterizedType pt && org.springframework.http.ResponseEntity.class.equals(pt.getRawType())) rt = pt.getActualTypeArguments()[0];
+        Class<?> raw = rt instanceof java.lang.reflect.ParameterizedType pt2 ? (Class<?>) pt2.getRawType() : rt instanceof Class<?> c ? c : null;
+        if (raw == null || !List.class.isAssignableFrom(raw)) return;
+        String path = String.join(",", AnnotatedElementUtils.findMergedAnnotation(m, org.springframework.web.bind.annotation.GetMapping.class).value());
+        if (path.contains("export") || path.contains("payroll")) return;
+        List<String> have = operation.getParameters() == null ? List.of() : operation.getParameters().stream().map(io.swagger.v3.oas.models.parameters.Parameter::getName).toList();
+        if (have.contains("limit") || have.contains("offset") || have.contains("cursor") || have.contains("page") || have.contains("size")) return;
+        operation.addParametersItem(new io.swagger.v3.oas.models.parameters.QueryParameter().name("limit").required(false)
+                .description("PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated says when cut).")
+                .schema(new Schema<>().type("integer").minimum(java.math.BigDecimal.ONE).maximum(java.math.BigDecimal.valueOf(100))));
+        operation.addParametersItem(new io.swagger.v3.oas.models.parameters.QueryParameter().name("offset").required(false)
+                .description("PLT-027: rows to skip, >= 0").schema(new Schema<>().type("integer").minimum(java.math.BigDecimal.ZERO).example(0)));
+        if (operation.getResponses() != null && operation.getResponses().get("200") != null) {
+            operation.getResponses().get("200").addHeaderObject("X-Total-Count", new io.swagger.v3.oas.models.headers.Header()
+                    .description("Rows before limit/offset; sent only when the list was cut").schema(new Schema<>().type("integer")));
+            operation.getResponses().get("200").addHeaderObject("X-Result-Truncated", new io.swagger.v3.oas.models.headers.Header()
+                    .description("true when the list was cut by limit/offset/the 500-row default").schema(new Schema<>().type("string")));
+        }
     }
 
     static boolean isPublic(Class<?> type, java.lang.reflect.Method method) {

@@ -26,7 +26,7 @@ final class PackageModels {
     record InstanceRow(UUID id, UUID packageId, UUID patientId, String patientName, UUID invoiceId,
                         String invoiceNumber, String packageName, BigDecimal soldPrice, BigDecimal soldTax,
                         String validityStarts, int validityDays, LocalDate validityStart, LocalDate validityEnd,
-                        int graceDays, String status, Integer lastAlertTier, boolean taxInclusive) {
+                        int graceDays, String status, Integer lastAlertTier, boolean taxInclusive, UUID replacedByInstanceId) {
     }
 
     /** FIN-025: invoiceLineId, allocatedMinor (taxable value), taxMinor and taxCategory are what the component's invoice line carries;

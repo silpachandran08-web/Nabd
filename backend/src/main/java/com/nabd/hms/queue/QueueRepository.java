@@ -117,6 +117,24 @@ class QueueRepository {
         return id;
     }
 
+    /** ACC-034: the offline desk's device and provisional token (unique per device) on the entry its check-in replay made. */
+    void stampOffline(UUID tenantId, UUID id, String deviceId, String provisionalToken, String opId, Instant clientTime) {
+        jdbc.update("UPDATE queue_entries SET offline_device_id = ?, provisional_token = ?, offline_op_id = ?, offline_created_at = ? WHERE tenant_id = ? AND id = ?",
+                deviceId, provisionalToken, opId, clientTime == null ? null : Timestamp.from(clientTime), tenantId, id);
+    }
+
+    /** ACC-034: the entry a device made for this exact op (device, provisional token, op id) -- a replay of it is a duplicate. */
+    java.util.Optional<java.util.Map<String, Object>> findOfflineEntry(UUID tenantId, String deviceId, String provisionalToken, String opId) {
+        return jdbc.queryForList("SELECT id, token_number FROM queue_entries WHERE tenant_id = ? AND offline_device_id = ? AND provisional_token = ? AND offline_op_id = ?",
+                tenantId, deviceId, provisionalToken, opId).stream().findFirst();
+    }
+
+    /** ACC-034: the newest entry a device made for a provisional token (the counter restarts daily, so a status op means the latest). */
+    java.util.Optional<java.util.Map<String, Object>> findLatestOfflineEntry(UUID tenantId, String deviceId, String provisionalToken) {
+        return jdbc.queryForList("SELECT id, token_number FROM queue_entries WHERE tenant_id = ? AND offline_device_id = ? AND provisional_token = ? " +
+                "ORDER BY created_at DESC, id LIMIT 1", tenantId, deviceId, provisionalToken).stream().findFirst();
+    }
+
     /** IDC-011: who checked the patient in on their behalf. */
     void stampActedBy(UUID tenantId, UUID id, UUID actorPatientId, String relation) {
         jdbc.update("UPDATE queue_entries SET acted_by_patient_id = ?, acted_by_relation = ? WHERE tenant_id = ? AND id = ?", actorPatientId, relation, tenantId, id);
@@ -125,6 +143,20 @@ class QueueRepository {
     boolean patientExists(UUID tenantId, UUID patientId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT EXISTS(SELECT 1 FROM patients WHERE tenant_id = ? AND id = ?)", Boolean.class, tenantId, patientId));
+    }
+
+    /** OPS-020: patient-exists, doctor-exists and the doctor's check-in department in one statement (was two). */
+    record CheckInLookup(boolean patientExists, boolean doctorExists, UUID departmentId) {
+    }
+
+    CheckInLookup checkInLookup(UUID tenantId, UUID patientId, UUID doctorId) {
+        return jdbc.queryForObject(
+                "SELECT EXISTS(SELECT 1 FROM patients WHERE tenant_id = ? AND id = ?), " +
+                        "EXISTS(SELECT 1 FROM staff WHERE tenant_id = ? AND id = ?), " +
+                        "(SELECT COALESCE(s.department_id, (SELECT id FROM departments WHERE tenant_id = ? AND is_default)) " +
+                        "FROM staff s WHERE s.tenant_id = ? AND s.id = ?)",
+                (rs, i) -> new CheckInLookup(rs.getBoolean(1), rs.getBoolean(2), rs.getObject(3, UUID.class)),
+                tenantId, patientId, tenantId, doctorId, tenantId, tenantId, doctorId);
     }
 
     /** The live check-in of an appointment: {tokenNumber, queueEntryId, checkedInAt}; empty if none. */
@@ -156,6 +188,15 @@ class QueueRepository {
                 "SELECT COALESCE(s.department_id, (SELECT id FROM departments WHERE tenant_id = ? AND is_default)) " +
                         "FROM staff s WHERE s.tenant_id = ? AND s.id = ?",
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, tenantId, doctorId);
+    }
+
+    /** CLN-013: active clinicians of a department whose session today is in or paused (not out), shortest open queue first. */
+    List<UUID> onDutyDoctors(UUID tenantId, UUID departmentId, LocalDate date) {
+        return jdbc.query("SELECT s.id FROM staff s WHERE s.tenant_id = ? AND s.department_id = ? AND s.status = 'active' AND s.is_clinician " +
+                        "AND EXISTS (SELECT 1 FROM doctor_sessions d WHERE d.tenant_id = s.tenant_id AND d.doctor_id = s.id AND d.clinic_date = ? AND d.state <> 'out') " +
+                        "ORDER BY (SELECT count(*) FROM queue_entries q WHERE q.tenant_id = s.tenant_id AND q.doctor_id = s.id AND q.queue_date = ? " +
+                        "AND q.status NOT IN ('completed','no_show','transferred_out')), s.name, s.id",
+                (rs, i) -> UUID.fromString(rs.getString(1)), tenantId, departmentId, Date.valueOf(date), Date.valueOf(date));
     }
 
     /** The owner-designed transfer graph, read narrowly here rather than injecting DepartmentRepository. */

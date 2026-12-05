@@ -15,6 +15,7 @@ import { useNursingData } from "./useNursingData";
 import VitalsTab from "./VitalsTab";
 import PriorityTab from "./PriorityTab";
 import AdminOrdersTab from "./AdminOrdersTab";
+import NursingTasksPanel from "./NursingTasksPanel";
 import ProceduresTab from "./ProceduresTab";
 import ActivityTab from "./ActivityTab";
 import VitalsCaptureDialog from "./VitalsCaptureDialog";
@@ -186,6 +187,7 @@ export default function NursingWorklist() {
         </div>
       )}
 
+      {allow("nursing:view") && <NursingTasksPanel />}
       {showSkeleton && <Skeleton rows={6} label="Loading nursing worklist" />}
       {showLoadError && <div className={styles.card}><ErrorState message={error} onRetry={retryLoad} /></div>}
 

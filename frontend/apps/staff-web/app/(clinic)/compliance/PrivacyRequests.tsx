@@ -6,10 +6,12 @@ import styles from "./compliance.module.css";
 import StatusPill from "../../components/ui/StatusPill";
 import { EmptyState, ErrorState, Skeleton } from "../../components/ui/StateViews";
 import { api, ApiError } from "../../lib/api";
+import { can } from "../../lib/permissions";
 import { formatClinicDate } from "../../lib/clinicTime";
 import { useClinicTimeZone } from "../../lib/useClinicTimeZone";
+import CorrectionResolve from "./CorrectionResolve";
 import ErasureReview from "./ErasureReview";
-import { countdown, FILTERS, loadProblem, queueQuery, type DsrItem, type Filter } from "./privacyRules";
+import { canResolveCorrection, countdown, FILTERS, loadProblem, queueQuery, readyReplies, type DsrItem, type Filter } from "./privacyRules";
 
 // PLT-047 (prototype 'owner.privacy'). Matches GET /v1/privacy/requests (compliance:view; the page is already gated on it).
 // Patients' requests for a copy of their data, correction or erasure, soonest due date first, with a countdown chip.
@@ -22,6 +24,7 @@ export default function PrivacyRequests() {
   const [next, setNext] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [review, setReview] = useState<DsrItem | null>(null);
+  const [resolve, setResolve] = useState<DsrItem | null>(null);
   const [now, setNow] = useState(0); // "days left" is judged as of the last load (render must stay pure)
 
   const load = useCallback(async (cursor?: string) => {
@@ -64,11 +67,21 @@ export default function PrivacyRequests() {
                     <strong>{r.patientName}</strong>{r.mrn ? ` (${r.mrn})` : ""}{" "}
                     <StatusPill tone={c.tone} label={c.key === "closed" ? t(`status.${r.status}`) : t(`chip.${c.key}`, { days: c.days })} />
                   </div>
-                  <div className={styles.muted}>{t(`type.${r.type}`)} · {t(`channel.${r.channel}`)}{r.requesterType === "caregiver" ? ` · ${t("byGuardian")}` : ""}</div>
+                  <div className={styles.muted}>{t(`type.${r.type}`)} · {t(`channel.${r.channel}`)}{r.requesterType === "caregiver" ? ` · ${t("byGuardian")}` : ""}{r.caseRef ? ` · ${r.caseRef}` : ""}</div>
+                  {r.details && <div className={styles.muted} data-testid="privacy-details">{t("patientWrote")}: {r.details}</div>}
                   <div className={styles.muted}>{t("received", { date: formatClinicDate(r.receivedAt, undefined, tz) })} · {t("due", { date: formatClinicDate(r.dueAt, undefined, tz) })}</div>
                   {c.key !== "closed" && <div className={styles.muted}>{t(`status.${r.status}`)}{r.reminded ? ` · ${t("reminded")}` : ""}</div>}
+                  {c.key !== "closed" && r.channel === "whatsapp" && (
+                    <details className={styles.muted} data-testid="privacy-replies">
+                      <summary>{t("replies.title")}</summary>
+                      <ul>{readyReplies(r.type).map((k) => <li key={k}>{t(`replies.${r.type}.${k}`, { ref: r.caseRef ?? "" })}</li>)}</ul>
+                    </details>
+                  )}
                   {r.type === "erasure" && c.key !== "closed" && (
                     <div className={styles.actions}><button type="button" className={styles.secondary} onClick={() => setReview(r)}>{t("erasure.review")}</button></div>
+                  )}
+                  {can("patients:edit") && canResolveCorrection(r) && (
+                    <div className={styles.actions}><button type="button" className={styles.secondary} onClick={() => setResolve(r)}>{t("correction.resolve")}</button></div>
                   )}
                 </article>
               );
@@ -76,6 +89,7 @@ export default function PrivacyRequests() {
             {next && <button type="button" className={styles.secondary} onClick={() => load(next)}>{t("loadMore")}</button>}
           </>
         )}
+      {resolve && <CorrectionResolve item={resolve} onClose={() => setResolve(null)} onChanged={() => void load()} />}
       {review && <ErasureReview item={review} onClose={() => setReview(null)} onChanged={() => void load()} />}
     </section>
   );

@@ -101,6 +101,7 @@ public class LabWalkInService {
         }
 
         UUID orderId = orders.insertOrder(tenantId, patientId, null, null, null, "walk_in", "routine", "inhouse", null, null, referrerId);
+        if (referrerId != null && Boolean.TRUE.equals(req.shareWithReferrer())) orders.setShareWithReferrer(tenantId, orderId, true);
         List<ItemRow> rows = orderService.itemRows(orderId, ex, Map.of());
         orders.insertItems(tenantId, orderId, rows);
 
@@ -121,6 +122,7 @@ public class LabWalkInService {
         after.put("invoiceId", inv.invoiceId());
         after.put("newPatient", patientCreated);
         after.put("referrer", referrerId != null);
+        after.put("shareWithReferrer", referrerId != null && Boolean.TRUE.equals(req.shareWithReferrer()));
         after.put("paymentMethods", pay.stream().map(DirectInvoicing.Payment::method).distinct().toList());
         record(tenantId, staffId, ip, "lab.walk_in_registered", "lab_order", orderId, after);
         if (referrerCreated) record(tenantId, staffId, ip, "lab.referrer_created", "lab_referring_doctor", referrerId, Map.of("source", "walk_in"));

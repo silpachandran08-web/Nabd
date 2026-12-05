@@ -101,3 +101,26 @@ script; without the jar it prints `SKIPPED` and passes. To switch it on: put a p
 `validator_cli.jar` on the runner (the way `scripts/ci/install-trivy.sh` installs Trivy) and set the repository variable
 `FHIR_VALIDATOR_JAR` to its path. Until that run shows zero errors, the acceptance criterion "validates against the
 NRCeS profiles with zero errors" is open.
+
+## IDC-056: clinical artefacts per ABDM hiType
+
+`FhirMapper.clinical(hiType, records)` (public surface: `exchange.api.ClinicalFhir`) maps already-loaded rows. It is a
+system read: the caller owns consent, purpose and the disclosure record. Patient is always first.
+
+| hiType | Resources |
+|---|---|
+| OPConsultation | AllergyIntolerance, Condition |
+| Prescription | AllergyIntolerance |
+| DiagnosticReport | Observation (lab), DiagnosticReportLab |
+| DischargeSummary | Condition, DocumentReference (discharge docs) |
+| ImmunizationRecord | Immunization |
+| HealthDocumentRecord | DocumentReference (other docs) |
+| WellnessRecord | Observation (vitals: body measurement, vital signs, BP panel) |
+
+- Labels (`psychiatric`, `hiv_sti`, `sexual_reproductive`, `ethnic`, `genetic`, `substance_abuse`) become `meta.security`
+  PSY, HIV, SEX, ETH, GDIS, SDV. An unknown label throws; it is never dropped. A report carries the union of its results' labels.
+- Only released/amended lab results and released reports and issued documents are exported. Document text is Aadhaar-masked before base64.
+- Known gaps: DiagnosticReportLab lacks resultsInterpreter, conclusion, presentedForm; Immunization lacks performer, protocolApplied;
+  vitals and immunisations have no sensitivity column; no imaging source; no discharge_summary doc type; codes are text-only where master data has none.
+- Goldens: `backend/src/test/resources/exchange/fhir/golden-clinical/` (plain and HIV variant per hiType); `Idc056ClinicalFhirTest`
+  checks mandatory elements against the cached IG. The real HL7 validator has not run, so profile validation stays open.
