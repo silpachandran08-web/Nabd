@@ -6811,6 +6811,78 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { description: Forbidden }
         "404": { $ref: "#/components/responses/NotFound" }
+  /pharmacy/payables:
+    get:
+      tags: [Pharmacy]
+      summary: >
+        PHL-028. What the pharmacy owes each supplier at asOf (default today): due = bills - payments - debit notes, and the open amount in
+        0-30 / 31-60 / 61-90 / over 90 days from the bill date (payments on account and PHL-009 debit notes offset the oldest bills first).
+        A bill is the goods receipt, for the supplier's invoice total when recorded, else the receipt subtotal. Suppliers whose due is 0 are left out.
+        Hybrid or In-house mode only (403 pharmacy-mode-external).
+      x-required-permission: pharmacy:payables
+      parameters: [{ name: asOf, in: query, required: false, schema: { type: string, format: date } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/PharmacySupplierPayable" } } } } }
+        "403": { description: Forbidden }
+  /pharmacy/payables/{supplierId}/bills:
+    get:
+      tags: [Pharmacy]
+      summary: PHL-028. The supplier's bills, newest first, with the invoice-against-receipt match and what is left to pay (openOnly keeps those with something left).
+      x-required-permission: pharmacy:payables
+      parameters:
+        - { name: supplierId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: openOnly, in: query, required: false, schema: { type: boolean, default: false } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/PharmacySupplierBill" } } } } }
+        "403": { description: Forbidden }
+  /pharmacy/payables/export:
+    get:
+      tags: [Pharmacy]
+      summary: >
+        PHL-028. CSV of a month's supplier bills, payments and debit notes (month = yyyy-MM, default this month; clinic days) for the owner's accountant.
+        Cells starting with = + - @ are neutralised. Audited as pharmacy.payables_exported.
+      x-required-permission: pharmacy:payables
+      parameters: [{ name: month, in: query, required: false, schema: { type: string, example: "2026-12" } }]
+      responses:
+        "200": { description: CSV, content: { text/csv: { schema: { type: string } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Forbidden }
+  /pharmacy/receipts/{receiptId}/supplier-bill:
+    put:
+      tags: [Pharmacy]
+      summary: >
+        PHL-028. Record the supplier's invoice total on a goods receipt and match it against the receipt subtotal: matched when the difference is within the
+        clinic's tolerance (1% by default), else mismatch with the signed variancePct (10,350 against 10,000 is mismatch +3.5%). Sets the due date
+        (the supplier's payment terms from the bill date unless given). A total below what is already paid is 422 over-allocation. Audited as pharmacy.supplier_bill_recorded.
+      x-required-permission: pharmacy:payables
+      parameters: [{ name: receiptId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PharmacySupplierBillRequest" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PharmacySupplierBill" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Forbidden }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { description: over-allocation, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /pharmacy/supplier-payments:
+    post:
+      tags: [Pharmacy]
+      summary: >
+        PHL-028. Record a payment to a supplier (cash, bank, upi or cheque) and allocate it to bills. An allocation above its bill's left-to-pay, or allocations
+        above the payment, is 422 over-allocation and nothing is saved; money not allocated is paid on account. A bill of another supplier is 400.
+        Audited as pharmacy.supplier_payment_recorded.
+      x-required-permission: pharmacy:payables
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PharmacySupplierPaymentRequest" } } }
+      responses:
+        "201": { description: Recorded, content: { application/json: { schema: { $ref: "#/components/schemas/PharmacySupplierPayment" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Forbidden }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { description: over-allocation, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /reports/pharmacy/valuation:
     get:
       tags: [Reports]
@@ -9547,6 +9619,67 @@ components:
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/PharmacyStockMovement" } }
         nextCursor: { type: [string, "null"] }
+    PharmacyPayableBuckets:
+      type: object
+      properties:
+        days0to30: { type: number }
+        days31to60: { type: number }
+        days61to90: { type: number }
+        days90plus: { type: number }
+    PharmacySupplierPayable:
+      type: object
+      properties:
+        supplierId: { type: string, format: uuid }
+        supplierName: { type: string }
+        due: { type: number }
+        buckets: { $ref: "#/components/schemas/PharmacyPayableBuckets" }
+        billCount: { type: integer }
+        mismatchCount: { type: integer }
+    PharmacySupplierBill:
+      type: object
+      properties:
+        receiptId: { type: string, format: uuid }
+        billNumber: { type: string }
+        billDate: { type: string, format: date }
+        dueDate: { type: [string, "null"], format: date }
+        subtotal: { type: number }
+        billTotal: { type: [number, "null"] }
+        amount: { type: number }
+        matchStatus: { type: string, enum: [matched, mismatch, pending] }
+        variancePct: { type: [number, "null"] }
+        allocated: { type: number }
+        outstanding: { type: number }
+    PharmacySupplierBillRequest:
+      type: object
+      required: [billTotal]
+      properties:
+        billTotal: { type: number, minimum: 0 }
+        dueDate: { type: [string, "null"], format: date }
+    PharmacySupplierPaymentAllocation:
+      type: object
+      required: [receiptId, amount]
+      properties:
+        receiptId: { type: string, format: uuid }
+        amount: { type: number, minimum: 0.01 }
+    PharmacySupplierPaymentRequest:
+      type: object
+      required: [supplierId, amount, method]
+      properties:
+        supplierId: { type: string, format: uuid }
+        amount: { type: number, minimum: 0.01 }
+        method: { type: string, enum: [cash, bank, upi, cheque] }
+        reference: { type: [string, "null"], maxLength: 100 }
+        allocations: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/PharmacySupplierPaymentAllocation" } }
+    PharmacySupplierPayment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        supplierId: { type: string, format: uuid }
+        amount: { type: number }
+        method: { type: string }
+        reference: { type: [string, "null"] }
+        paidAt: { type: string, format: date-time }
+        unallocated: { type: number }
     PharmacyValuationRow:
       type: object
       properties:

@@ -196,6 +196,10 @@
       "label": "Pharmacy insights",
       "short": "Insights"
     },
+    "ph-payables": {
+      "label": "Supplier payables",
+      "short": "Payables"
+    },
     "ph-reports": {
       "label": "Pharmacy reports",
       "short": "Reports"

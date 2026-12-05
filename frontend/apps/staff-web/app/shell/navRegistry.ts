@@ -140,6 +140,8 @@ const PHARMACIST: NavItem[] = [
   { id: "ph-registers", href: "/pharmacy/registers", label: "Controlled registers", short: "Registers", icon: "scroll", perms: ["pharmacy:register"], modules: PHARMACY_MODULES, owner: MON, keywords: ["h1", "register", "inspector"] },
   // PHL-008: stock alerts and the expiry report (pharmacist.insights); the badge counts the open alerts.
   { id: "ph-insights", href: "/pharmacy/insights", label: "Pharmacy insights", short: "Insights", icon: "chart", perms: ["pharmacy:view"], modules: PHARMACY_MODULES, owner: MON, badge: "stock-alerts", keywords: ["expiry", "near expiry", "low stock", "dead stock", "reorder"] },
+  // PHL-028: what is owed to each supplier (pharmacy:payables, derived from pharmacy approve, i.e. the owner).
+  { id: "ph-payables", href: "/pharmacy/payables", label: "Supplier payables", short: "Payables", icon: "card", perms: ["pharmacy:payables"], modules: PHARMACY_MODULES, owner: MON, keywords: ["supplier", "owed", "ageing", "payment", "bill", "debit note"] },
   { id: "ph-reports", href: "/pharmacy/reports", label: "Pharmacy reports", short: "Reports", icon: "chart", perms: ["pharmacy:report"], modules: PHARMACY_MODULES, owner: MON, keywords: ["valuation", "margin", "attach rate", "stock movement"] },
 ];
 // PHL-041: lab:view is the lab module's read grant (roles.grants module "lab"); the catalogue is built, the other lab screens are skeletons.
