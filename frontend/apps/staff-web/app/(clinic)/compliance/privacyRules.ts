@@ -70,3 +70,33 @@ export function erasureProblem(status: number, code?: string | null): "legalHold
   if (code === "STEP_UP_REQUIRED") return "stepUp";
   return status === 403 ? "forbidden" : "generic";
 }
+
+// IDC-022: resolving a correction request. Matches POST /v1/privacy/requests/{id}/decision.
+export type CorrectionFields = { name: string; dob: string; gender: string; address: string };
+const CORRECTABLE = ["name", "dob", "gender", "address"] as const;
+
+/** The diff the desk is about to apply: only the fields whose edited value differs from the record (blank address clears it). */
+export function correctionChanges(current: CorrectionFields, edited: CorrectionFields): Partial<CorrectionFields> {
+  const out: Partial<CorrectionFields> = {};
+  for (const k of CORRECTABLE) if (edited[k].trim() !== (current[k] ?? "").trim() && (k !== "name" || edited[k].trim() !== "")) out[k] = edited[k].trim();
+  return out;
+}
+
+/** Apply needs at least one change and the ID check; refuse needs a reason. */
+export function canSubmitCorrection(action: "apply" | "refuse", changes: Partial<CorrectionFields>, idChecked: boolean, reason: string): boolean {
+  return action === "apply" ? Object.keys(changes).length > 0 && idChecked : reason.trim().length > 0;
+}
+
+/** Only an open correction that is not with a clinician can be decided from the owner's queue. */
+export function canResolveCorrection(item: Pick<DsrItem, "type" | "status">): boolean {
+  return item.type === "correction" && ["received", "verifying", "extended"].includes(item.status);
+}
+
+/** i18n key (common.privacyRequests.correction.problem.*) for a failed decision. */
+export function correctionProblem(status: number, code?: string | null): "closed" | "invalidState" | "stepUp" | "forbidden" | "validation" | "generic" {
+  if (code === "ALREADY_CLOSED") return "closed";
+  if (code === "INVALID_STATE") return "invalidState";
+  if (code === "STEP_UP_REQUIRED") return "stepUp";
+  if (status === 400) return "validation";
+  return status === 403 ? "forbidden" : "generic";
+}

@@ -6,10 +6,12 @@ import styles from "./compliance.module.css";
 import StatusPill from "../../components/ui/StatusPill";
 import { EmptyState, ErrorState, Skeleton } from "../../components/ui/StateViews";
 import { api, ApiError } from "../../lib/api";
+import { can } from "../../lib/permissions";
 import { formatClinicDate } from "../../lib/clinicTime";
 import { useClinicTimeZone } from "../../lib/useClinicTimeZone";
+import CorrectionResolve from "./CorrectionResolve";
 import ErasureReview from "./ErasureReview";
-import { countdown, FILTERS, loadProblem, queueQuery, type DsrItem, type Filter } from "./privacyRules";
+import { canResolveCorrection, countdown, FILTERS, loadProblem, queueQuery, type DsrItem, type Filter } from "./privacyRules";
 
 // PLT-047 (prototype 'owner.privacy'). Matches GET /v1/privacy/requests (compliance:view; the page is already gated on it).
 // Patients' requests for a copy of their data, correction or erasure, soonest due date first, with a countdown chip.
@@ -22,6 +24,7 @@ export default function PrivacyRequests() {
   const [next, setNext] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [review, setReview] = useState<DsrItem | null>(null);
+  const [resolve, setResolve] = useState<DsrItem | null>(null);
   const [now, setNow] = useState(0); // "days left" is judged as of the last load (render must stay pure)
 
   const load = useCallback(async (cursor?: string) => {
@@ -70,12 +73,16 @@ export default function PrivacyRequests() {
                   {r.type === "erasure" && c.key !== "closed" && (
                     <div className={styles.actions}><button type="button" className={styles.secondary} onClick={() => setReview(r)}>{t("erasure.review")}</button></div>
                   )}
+                  {can("patients:edit") && canResolveCorrection(r) && (
+                    <div className={styles.actions}><button type="button" className={styles.secondary} onClick={() => setResolve(r)}>{t("correction.resolve")}</button></div>
+                  )}
                 </article>
               );
             })}
             {next && <button type="button" className={styles.secondary} onClick={() => load(next)}>{t("loadMore")}</button>}
           </>
         )}
+      {resolve && <CorrectionResolve item={resolve} onClose={() => setResolve(null)} onChanged={() => void load()} />}
       {review && <ErasureReview item={review} onClose={() => setReview(null)} onChanged={() => void load()} />}
     </section>
   );

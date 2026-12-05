@@ -299,6 +299,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.PLANS_PLAN_PUBLISHED.type()); // ADM-034: Adm037OwnerPlanApiTest
         expected.remove("patient.dsr.received.v1"); // PLT-047: Plt047DsrApiTest
         expected.remove("patient.dsr.export_ready.v1"); // PLT-047: produced by the export worker, Plt047DsrExportApiTest
+        expected.remove("patient.dsr.completed.v1"); // IDC-022: Idc022CorrectionApiTest
         expected.remove("patient.erasure.scheduled.v1"); // PLT-048: Plt048ErasureApiTest
         expected.remove("patient.retention.run_completed.v1"); // PLT-049: Plt049RetentionApiTest
         expected.remove("patient.erasure.completed.v1"); // PLT-048: Plt048ErasureApiTest

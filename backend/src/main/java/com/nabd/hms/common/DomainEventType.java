@@ -205,6 +205,8 @@ public enum DomainEventType {
     PATIENT_DSR_RECEIVED("patient.dsr.received.v1", "core/patient"),
     /** PLT-047: a patient data export package was built and secured (72h OTP link issued). Package id, link, expiry only. */
     PATIENT_DSR_EXPORT_READY("patient.dsr.export_ready.v1", "core/patient"),
+    /** IDC-022: a correction request was closed (applied, amended or refused). Ids and the outcome only. */
+    PATIENT_DSR_COMPLETED("patient.dsr.completed.v1", "core/patient"),
     /** PLT-048: the owner approved an erasure request; it runs at executeAt (at least 48 hours later). Ids and the time only. */
     PATIENT_ERASURE_SCHEDULED("patient.erasure.scheduled.v1", "core/patient"),
     PATIENT_RETENTION_RUN_COMPLETED("patient.retention.run_completed.v1", "core/patient"),
