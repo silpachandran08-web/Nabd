@@ -63,6 +63,37 @@ class PharmacyDispenseRepository {
                 "AND m.kind = 'dispense' AND m.batch_id IS NOT NULL", dispenseId, t, invoiceId);
     }
 
+    /** PHL-016: prescription lines the prescriber marked no_substitution (a signed line can no longer change). */
+    java.util.Set<UUID> noSubstitution(UUID t, UUID[] prescriptionItemIds) {
+        return new java.util.HashSet<>(jdbc.query("SELECT id FROM prescription_items WHERE tenant_id = ? AND id = ANY (?) AND no_substitution",
+                (rs, i) -> rs.getObject(1, UUID.class), t, prescriptionItemIds));
+    }
+
+    /** PHL-016: stocked, active, in-house, non-controlled items with the same ingredients (id, amount, unit), strength and form as the drug master
+     *  product {@code drugId}; none when that product itself is of a controlled class or lacks a strength or form. */
+    List<DispenseDtos.Equivalent> equivalents(UUID t, String market, String drugId, UUID exceptItemId) {
+        return jdbc.query("WITH sig AS (SELECT di.drug_id, array_agg(di.ingredient_id || '|' || COALESCE(trim_scale(di.amount)::text, '') || '|' || " +
+                "COALESCE(di.unit, '') ORDER BY di.ingredient_id) AS s FROM drug_ingredients di GROUP BY di.drug_id) " +
+                "SELECT c.id, c.code, c.name, c.stock_qty, c.base_amount FROM drug_master b JOIN sig bs ON bs.drug_id = b.id " +
+                "JOIN drug_master d ON d.region = b.region AND d.status = 'active' AND d.strength = b.strength AND d.form = b.form " +
+                "JOIN sig ds ON ds.drug_id = d.id AND ds.s = bs.s " +
+                "JOIN charge_catalogue c ON c.drug_id = d.id AND c.tenant_id = ? " +
+                "LEFT JOIN pharmacy_item_profiles p ON p.item_id = c.id AND p.tenant_id = c.tenant_id " +
+                "LEFT JOIN pharmacy_schedule_rules r ON r.market = ? AND r.schedule_class = p.schedule_class " +
+                "WHERE b.id = ? AND b.region = ? AND b.strength IS NOT NULL AND b.form IS NOT NULL " +
+                "AND c.active AND c.stock_qty > 0 AND COALESCE(p.in_house, true) AND r.register_type IS NULL AND (?::uuid IS NULL OR c.id <> ?::uuid) " +
+                "AND NOT EXISTS (SELECT 1 FROM unnest(b.schedule) f JOIN pharmacy_schedule_rules cr ON cr.market = ? AND cr.drug_master_flag = f " +
+                "AND cr.register_type IS NOT NULL) ORDER BY c.name, c.code",
+                (rs, i) -> new DispenseDtos.Equivalent(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getInt(4), rs.getBigDecimal(5)),
+                t, market, drugId, market, exceptItemId, exceptItemId, market);
+    }
+
+    /** PHL-016: stamps the dispense lines of the substituted item (all its batch legs) with what it replaced, why and the patient's consent. */
+    void markSubstitution(UUID t, UUID dispenseId, UUID prescriptionItemId, UUID itemId, UUID fromItemId, String reason) {
+        jdbc.update("UPDATE dispense_lines SET substituted_from_item_id = ?, substitution_reason = ?, substitution_consent = true " +
+                "WHERE tenant_id = ? AND dispense_id = ? AND prescription_item_id = ? AND item_id = ?", fromItemId, reason, t, dispenseId, prescriptionItemId, itemId);
+    }
+
     Map<UUID, String> batchNos(UUID t, UUID[] batchIds) {
         Map<UUID, String> out = new HashMap<>();
         jdbc.query("SELECT id, batch_no FROM stock_batches WHERE tenant_id = ? AND id = ANY (?)",
@@ -87,7 +118,7 @@ class PharmacyDispenseRepository {
         }
         Map<UUID, List<DispenseDtos.ViewLine>> lines = new LinkedHashMap<>();
         jdbc.query(con -> {
-            var ps = con.prepareStatement("SELECT dl.dispense_id, dl.item_id, c.name, dl.batch_id, b.batch_no, dl.qty, dl.schedule_class_snapshot " +
+            var ps = con.prepareStatement("SELECT dl.dispense_id, dl.item_id, c.name, dl.batch_id, b.batch_no, dl.qty, dl.schedule_class_snapshot, dl.substituted_from_item_id, dl.substitution_reason, dl.substitution_consent " +
                     "FROM dispense_lines dl JOIN charge_catalogue c ON c.id = dl.item_id AND c.tenant_id = dl.tenant_id " +
                     "JOIN stock_batches b ON b.id = dl.batch_id AND b.tenant_id = dl.tenant_id WHERE dl.tenant_id = ? AND dl.dispense_id = ANY (?) " +
                     "ORDER BY dl.id");
@@ -95,7 +126,7 @@ class PharmacyDispenseRepository {
             ps.setArray(2, con.createArrayOf("uuid", heads.stream().map(DispenseDtos.View::id).toArray(UUID[]::new)));
             return ps;
         }, (RowCallbackHandler) rs -> lines.computeIfAbsent(rs.getObject(1, UUID.class), k -> new ArrayList<>()).add(new DispenseDtos.ViewLine(
-                rs.getObject(2, UUID.class), rs.getString(3), rs.getObject(4, UUID.class), rs.getString(5), rs.getInt(6), rs.getString(7))));
+                rs.getObject(2, UUID.class), rs.getString(3), rs.getObject(4, UUID.class), rs.getString(5), rs.getInt(6), rs.getString(7), rs.getObject(8, UUID.class), rs.getString(9), rs.getObject(10, Boolean.class))));
         return heads.stream().map(h -> new DispenseDtos.View(h.id(), h.invoiceId(), h.status(), h.source(), h.prescriptionId(), h.worklistEntryId(),
                 h.patientId(), h.prescriberName(), h.prescriberId(), h.dispensedBy(), h.verifiedBy(), h.dispensedAt(), lines.getOrDefault(h.id(), List.of()))).toList();
     }

@@ -2350,6 +2350,7 @@ schemas:
       schedule_class_snapshot: operational
       substituted_from_item_id: operational
       substitution_reason: operational
+      substitution_consent: operational
       fefo_override_reason: operational
       invoice_line_id: operational
     refill_schedules:
@@ -2669,6 +2670,7 @@ schemas:
       generic_name_snapshot: phi
       validity_days: phi
       refills_allowed: phi
+      no_substitution: phi
     prescription_signer_backfill:
       prescription_id: operational
       tenant_id: operational
