@@ -491,6 +491,8 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("engagement.recall.due.v1"); // COM-054: Com054RecallDueApiTest
         expected.remove("specialty.cast_removal.due.v1"); // CLN-055: Cln055OrthApiTest
         expected.remove("specialty.pregnancy.started.v1"); // CLN-056: Cln056PregnancyApiTest
+        expected.remove("clinical.prescription.routed.v1"); // CLN-025: Cln025RxRoutingApiTest
+        expected.remove("exchange.rx.dispense_claimed.v1"); // PHL-034: Phl034RxNetworkApiTest
         expected.remove("billing.payout_statement.approved.v1"); // FIN-033: Fin033PayoutStatementApiTest
         expected.remove("iam.staff.suspended.v1"); // ADM-018: Adm018StaffAccessApiTest
         expected.remove("organization.licence.expiring.v1"); // ADM-032: Adm032LicenceLifecycleApiTest

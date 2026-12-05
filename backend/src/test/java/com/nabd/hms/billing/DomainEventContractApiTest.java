@@ -399,6 +399,8 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.RECALL_DUE.type()); // COM-054: Com054RecallDueApiTest
         expected.remove(DomainEventType.SPECIALTY_CAST_REMOVAL_DUE.type()); // CLN-055: Cln055OrthApiTest
         expected.remove(DomainEventType.SPECIALTY_PREGNANCY_STARTED.type()); // CLN-056: Cln056PregnancyApiTest
+        expected.remove("clinical.prescription.routed.v1"); // CLN-025: Cln025RxRoutingApiTest
+        expected.remove("exchange.rx.dispense_claimed.v1"); // PHL-034: Phl034RxNetworkApiTest
         expected.remove(DomainEventType.PAYOUT_STATEMENT_APPROVED.type()); // FIN-033: Fin033PayoutStatementApiTest
         assertThat(seen).isEqualTo(expected);
 
