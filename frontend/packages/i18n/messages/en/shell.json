@@ -579,6 +579,7 @@
       "seeAll": "See all follow-ups",
       "chipNew": "New visit",
       "chipFollowUp": "Follow-up",
+      "chipPackageSession": "Package session",
       "pendingPlans": "Pending treatment plans",
       "pendingPlansHint": "Active staged plans with stages still to do, clinic-wide.",
       "pendingPlansEmpty": "No active treatment plans.",
@@ -1461,6 +1462,49 @@
       "unknownStaff": "Staff member",
       "unknownPatient": "a patient",
       "unknownBranch": "another branch"
+    }
+  },
+  "recallRules": {
+    "title": "Recall rules",
+    "hint": "What makes a patient due back. A recall is a care message, never promotional. Switching a rule off stops new recalls; recalls already made stay as they are.",
+    "loading": "Loading recall rules",
+    "loadFailed": "Could not load the recall rules.",
+    "saveFailed": "Could not save the recall rule.",
+    "saved": "Saved.",
+    "none": "No recall rules yet.",
+    "fromSource": "From the register or calendar",
+    "active": "Active",
+    "inactive": "Off",
+    "edit": "Edit",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "add": "Add a rule",
+    "cancel": "Cancel",
+    "save": "Save rule",
+    "col": {
+      "name": "Rule name",
+      "trigger": "Trigger",
+      "interval": "Recall after (days)",
+      "callback": "Call back after (days)",
+      "max": "Most messages",
+      "status": "Status"
+    },
+    "trigger": {
+      "charge": "Treatment billed",
+      "chronic_condition": "Chronic condition",
+      "vaccine": "Vaccine dose"
+    },
+    "ref": {
+      "charge": "Charge code or name",
+      "chronic_condition": "Condition (empty = any)",
+      "vaccine": "Dose code (empty = any)"
+    },
+    "problem": {
+      "name": "Enter a rule name (80 characters at most).",
+      "ref": "A treatment rule needs a charge code (64 characters at most).",
+      "interval": "Enter whole days from 1 to 730 (required for a treatment rule).",
+      "callback": "Call back after 1 to 90 days.",
+      "max": "Most messages: 1 to 10."
     }
   }
 }

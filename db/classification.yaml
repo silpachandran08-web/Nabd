@@ -3052,6 +3052,31 @@ schemas:
       created_by: operational
       created_at: operational
       updated_at: operational
+      source_ref: operational
+    recall_rules:
+      id: operational
+      tenant_id: operational
+      name: operational
+      specialty: operational
+      trigger_type: operational
+      trigger_ref: operational
+      interval_days: operational
+      callback_after_days: operational
+      max_messages: operational
+      purpose: operational
+      active: operational
+      created_at: operational
+      updated_at: operational
+    recall_rule_library:
+      id: operational
+      specialty: operational
+      match_names: operational
+      name: operational
+      trigger_type: operational
+      trigger_ref: operational
+      interval_days: operational
+      callback_after_days: operational
+      max_messages: operational
     procedure_consents:
       id: operational
       tenant_id: operational

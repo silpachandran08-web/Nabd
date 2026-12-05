@@ -18,6 +18,13 @@ import static com.nabd.hms.queue.QueueModels.CallbackEntryRow;
 @Repository
 class AppointmentRepository {
 
+    /** CLN-043: the appointments among {@code ids} that are a booked or redeemed package session (package_redemptions.appointment_id); one query for a page. */
+    java.util.Set<UUID> packageSessionIds(UUID tenantId, List<UUID> ids) {
+        if (ids.isEmpty()) return java.util.Set.of();
+        return new java.util.HashSet<>(jdbc.queryForList("SELECT appointment_id FROM package_redemptions WHERE tenant_id = ? AND status IN ('booked', 'redeemed') "
+                + "AND appointment_id = ANY (?::uuid[])", UUID.class, tenantId, ids.stream().map(UUID::toString).toArray(String[]::new)));
+    }
+
     private static final String COLUMNS =
             "id, tenant_id, patient_id, doctor_id, start_time, end_time, status, created_at, is_follow_up, cancel_reason, decision_source, channel, booking_kind, session_token, cancel_reason_code, no_show_at, no_show_marked_by, late_arrival_queue_entry_id, patient_confirmed_at, confirmation_state ";
 
