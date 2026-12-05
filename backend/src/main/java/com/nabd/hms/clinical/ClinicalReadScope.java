@@ -7,6 +7,7 @@ import com.nabd.hms.exchange.api.AccessPolicies;
 import com.nabd.hms.exchange.api.ClinicalReadPolicy;
 import com.nabd.hms.patient.api.ConsentGateSql;
 import com.nabd.hms.shared.phiread.PhiReadDecisions;
+import com.nabd.hms.shared.phiread.PhiReadRecorder;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import com.nabd.hms.staff.StaffService;
@@ -53,8 +54,10 @@ public class ClinicalReadScope implements VisitReadGate {
     private final ClinicalReadPolicy pdp;
     private final AccessPolicies access;
     private final Timer pepTimer;
+    private final PhiReadRecorder recorder;
 
-    ClinicalReadScope(JdbcTemplate jdbc, StaffService staffService, TenantContext tenantContext, ClinicalReadPolicy pdp, AccessPolicies access, MeterRegistry meters) {
+    ClinicalReadScope(PhiReadRecorder recorder, JdbcTemplate jdbc, StaffService staffService, TenantContext tenantContext, ClinicalReadPolicy pdp, AccessPolicies access, MeterRegistry meters) {
+        this.recorder = recorder;
         this.jdbc = jdbc;
         this.staffService = staffService;
         this.tenantContext = tenantContext;
@@ -139,6 +142,8 @@ public class ClinicalReadScope implements VisitReadGate {
                 verdict.put(e.getKey(), d.permit());
                 if (d.permit()) {
                     PhiReadDecisions.note(d.bundleVersion(), d.policyIds());
+                } else {
+                    logDeny(scope, ClinicalReadPolicy.Action.READ_PATIENT, e.getKey(), e.getValue().patientExists(), d);
                 }
             }
         } finally {
@@ -199,7 +204,8 @@ public class ClinicalReadScope implements VisitReadGate {
         Timer.Sample t = Timer.start();
         try {
             probe(scope);
-            ClinicalReadPolicy.Decision d = pdp.decide(action, facts(scope, List.of(patientId), encounterId).get(patientId));
+            ClinicalReadPolicy.Facts f = facts(scope, List.of(patientId), encounterId).get(patientId);
+            ClinicalReadPolicy.Decision d = pdp.decide(action, f);
             if (d.permit()) {
                 PhiReadDecisions.note(d.bundleVersion(), d.policyIds());
                 return;
@@ -207,6 +213,7 @@ public class ClinicalReadScope implements VisitReadGate {
             if (d.error()) {
                 throw policyUnavailable();
             }
+            logDeny(scope, action, patientId, f.patientExists(), d);
             if (d.determinedBy("floor-staff-unverified")) {
                 throw verificationRequired();
             }
@@ -218,6 +225,15 @@ public class ClinicalReadScope implements VisitReadGate {
         } finally {
             t.stop(pepTimer);
         }
+    }
+
+    /** IDC-027 AC3: a denial is a decision too; one row per denied read (a patient that does not exist has nothing to log against). */
+    private void logDeny(ReadScope scope, ClinicalReadPolicy.Action action, UUID patientId, boolean patientExists, ClinicalReadPolicy.Decision d) {
+        if (!patientExists) {
+            return;
+        }
+        recorder.recordDeny(scope.tenantId(), scope.staffId(), scope.breakGlass(), patientId, "clinical_" + action.name().toLowerCase() + "_denied",
+                d.bundleVersion(), d.policyIds());
     }
 
     /** The facts of every patient asked for; one that does not exist in the caller's tenant comes back with patientExists=false. */

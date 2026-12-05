@@ -78,6 +78,46 @@ class Idc027PolicyEnforcementApiTest extends ApiTestBase {
     }
 
     @Test
+    void deniedReadIsLoggedWithDenyDecisionAndDeterminingFloorPolicy() throws Exception {
+        SeededTenant t = seedTenant();
+        SeededStaff doc = seedStaff(t, seedFullAccessRole(t.id()), "p27x@a.com", "+919820000011", false);
+        UUID recRole = seedRole(t.id(), "Reception", false, fullGrant("clinical"), fullGrant("patients"), fullGrant("queue"));
+        su.update("UPDATE roles SET preset_code = 'receptionist' WHERE id = ?", recRole);
+        SeededStaff rec = seedStaff(t, recRole, "p27xr@a.com", "+919820000012", false);
+        String docToken = loginAndGetAccessToken(doc);
+        String recToken = loginAndGetAccessToken(rec);
+        String p = patient(docToken, "Deny Pat", "+919990027011");
+        String q = checkIn(docToken, p, doc.id());
+        exchange("/v1/clinical/notes/" + q, HttpMethod.PATCH, authedJsonBody(docToken, Map.of("subjective", "Fever")), Map.class);
+        String rid = UUID.randomUUID().toString();
+
+        assertThat(get(recToken, "/v1/clinical/notes/" + q, rid).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(recorder.awaitIdle(10_000)).isTrue();
+
+        Map<String, Object> row = su.queryForMap("SELECT decision, policy_version, policy_ids, actor_id, patient_id::text AS pid FROM phi_read_log WHERE request_id = ?", rid);
+        assertThat(row.get("decision")).isEqualTo("deny");
+        assertThat(row.get("policy_version")).isEqualTo(pdp.bundleVersion());
+        assertThat(java.util.Arrays.asList((String[]) ((java.sql.Array) row.get("policy_ids")).getArray())).contains("floor-role-no-clinical-notes");
+        assertThat(row.get("actor_id")).isEqualTo(rec.id());
+        assertThat(row.get("pid")).isEqualTo(p);
+    }
+
+    @Test
+    void anotherTenantsPatientDenialLeavesNoRow() throws Exception {
+        SeededTenant a = seedTenant();
+        SeededTenant b = seedTenant();
+        SeededStaff docA = seedStaff(a, seedFullAccessRole(a.id()), "p27na@a.com", "+919820000013", false);
+        SeededStaff docB = seedStaff(b, seedFullAccessRole(b.id()), "p27nb@b.com", "+919820000014", false);
+        String p = patient(loginAndGetAccessToken(docA), "Other Tenant Pat", "+919990027012");
+        String rid = UUID.randomUUID().toString();
+
+        assertThat(get(loginAndGetAccessToken(docB), "/v1/clinical/patients/" + p + "/timeline", rid).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(recorder.awaitIdle(10_000)).isTrue();
+
+        assertThat(su.queryForObject("SELECT count(*) FROM phi_read_log WHERE request_id = ?", Integer.class, rid)).isZero();
+    }
+
+    @Test
     void deployedBundleVersionIsPublishedInActuatorInfo() {
         Info.Builder b = new Info.Builder();
         infoContributors.forEach(c -> c.contribute(b));

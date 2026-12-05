@@ -1244,6 +1244,8 @@
     "reason": "Why it is sensitive",
     "reasonHint": "5 to 500 characters. Labels set by the department or a diagnosis code stay.",
     "pickCategory": "Pick at least one category.",
+    "unmarkHint": "Clear every category to remove the label you added. Labels set by the department or a diagnosis code stay.",
+    "notAuthorRecord": "Only the record's author or the patient's care team can change its label.",
     "reasonLength": "Give a reason of 5 to 500 characters.",
     "notAuthor": "Only the note's author or the patient's care team can mark it sensitive.",
     "saveFailed": "Couldn't save the label. Try again.",

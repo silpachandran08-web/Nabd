@@ -26,7 +26,7 @@ class LocalRulesRxSafetyServiceTest {
 
     static AllergyRow coded(String substance, String severity, String ingredientId, String classId) {
         return new AllergyRow(UUID.randomUUID(), UUID.randomUUID(), substance, severity, null, true, null, Instant.EPOCH,
-                "drug", null, null, null, null, null, false, ingredientId, classId);
+                "drug", null, null, null, null, null, false, ingredientId, classId, List.of());
     }
 
     List<RxSafetyService.Finding> check(String drug, String brand, DrugCoding.Codes codes, List<AllergyRow> allergies,

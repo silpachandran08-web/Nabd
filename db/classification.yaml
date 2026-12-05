@@ -570,6 +570,7 @@ schemas:
       review_due_date: phi
       recorded_by: operational
       recorded_at: operational
+      icd10_code: phi
     clinic_holidays:
       id: operational
       tenant_id: operational

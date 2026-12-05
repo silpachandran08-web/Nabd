@@ -13,10 +13,13 @@ export function toggleCategory(selected: SensitivityCategory[], c: SensitivityCa
   return selected.includes(c) ? selected.filter((x) => x !== c) : SENSITIVITY_CATEGORIES.filter((x) => x === c || selected.includes(x));
 }
 
-/** The request body, or the catalogue key of what is missing: at least one category and a 5-500 character reason. */
-export function markRequest(selected: SensitivityCategory[], reason: string):
+/**
+ * The request body, or the catalogue key of what is missing: a 5-500 character reason, and at least one category unless the record
+ * already carries labels (clearing them all is the unmark; the server keeps the floor labels either way).
+ */
+export function markRequest(selected: SensitivityCategory[], reason: string, current: SensitivityCategory[] = []):
   { ok: true; body: { categories: SensitivityCategory[]; reason: string } } | { ok: false; error: "pickCategory" | "reasonLength" } {
-  if (selected.length === 0) return { ok: false, error: "pickCategory" };
+  if (selected.length === 0 && current.length === 0) return { ok: false, error: "pickCategory" };
   const r = reason.trim();
   if (r.length < 5 || r.length > 500) return { ok: false, error: "reasonLength" };
   return { ok: true, body: { categories: knownLabels(selected), reason: r } };
