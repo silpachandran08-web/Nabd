@@ -198,6 +198,7 @@ public class RegistrationFlow {
             ctx.put("lang", c.context().getOrDefault("lang", ConsentCopy.DEFAULT));
             ctx.put("patientRef", r.patientRef());
             ctx.put("firstName", c.context().get("firstName"));
+            ctx.put("who", r.patientRef()); // the booking carries on for the person just registered
             return new Outcome(State.CHOOSING_DOCTOR, ctx, "You are registered, " + c.context().get("firstName") + ". Let us book your visit.");
         }
     }

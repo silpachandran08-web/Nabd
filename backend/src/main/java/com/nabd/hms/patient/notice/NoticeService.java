@@ -182,4 +182,23 @@ class NoticeService implements PrivacyNotices {
     Optional<NoticeRepository.Notice> find(String version, String language) {
         return repo.find(version, language);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Stats stats() {
+        return repo.stats();
+    }
+
+    /** IDC-025: the clinic's own notice page: the current version in the language (English when the clinic has none in it), its history and the grievance contact. */
+    record PublicPage(String clinicName, NoticeRepository.Notice current, List<NoticeRepository.Notice> history, NoticeRepository.Clinic contact) {
+    }
+
+    @Transactional(readOnly = true)
+    Optional<PublicPage> publicPage(String language) {
+        String lang = repo.current(language).isPresent() ? language : "en";
+        return repo.current(lang).map(n -> {
+            NoticeRepository.Clinic c = repo.clinic(tenantContext.current());
+            return new PublicPage(c.name(), n, repo.history(lang), c);
+        });
+    }
 }

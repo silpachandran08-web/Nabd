@@ -131,12 +131,13 @@ class DataExportController {
     }
 
     @PostMapping("/v1/public/exports/{token}/download")
-    ResponseEntity<byte[]> download(@PathVariable String token, @Valid @RequestBody DownloadBody b, HttpServletRequest http) {
+    ResponseEntity<org.springframework.core.io.InputStreamResource> download(@PathVariable String token, @Valid @RequestBody DownloadBody b, HttpServletRequest http) {
         String hash = OpaqueTokens.sha256Hex(token);
         DataExportService.Download d = tenantScope.run(tenantOf(hash), () -> service.download(hash, b.otp(), RequestMeta.clientIp(http)));
         return switch (d.outcome()) {
             case OK -> ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.parseMediaType("application/zip"))
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"nabd-export.zip\"").body(d.archive());
+                    .contentLength(d.bytes()).header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"nabd-export.zip\"")
+                    .body(new org.springframework.core.io.InputStreamResource(d.archive()));
             case EXPIRED -> throw DataExportService.gone();
             case OTP_INVALID -> throw new ApiException(HttpStatus.UNAUTHORIZED, "otp-invalid", "Code not accepted", "That code is wrong or has expired. Ask for a new one.", Map.of("code", "otp-invalid"));
         };

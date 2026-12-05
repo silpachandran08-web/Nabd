@@ -128,8 +128,17 @@ public class CoreClient {
 
     /** location = {lat, lng, accuracyM} or null; it goes to Core for one distance check and is not kept here. */
     public CheckInResult checkIn(UUID tenantId, String patientRef, String appointmentId, String channel, double[] location, String idempotencyKey) {
+        return checkIn(tenantId, patientRef, appointmentId, channel, location, idempotencyKey, null);
+    }
+
+    /** IDC-011: actedByRef = the caregiver who tapped, when it is not the patient; Core checks the proxy and stamps who acted. */
+    public CheckInResult checkIn(UUID tenantId, String patientRef, String appointmentId, String channel, double[] location, String idempotencyKey,
+                                 String actedByRef) {
         java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
         m.put("patientRef", patientRef);
+        if (actedByRef != null) {
+            m.put("actedByRef", actedByRef);
+        }
         m.put("appointmentId", appointmentId);
         m.put("channel", channel);
         if (location != null) {
@@ -255,14 +264,38 @@ public class CoreClient {
     /** COM-044: {@code packageInstanceId} books the next session of that package (Core checks it is the patient's and the doctor is eligible). */
     public Booking book(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, java.util.List<String> triageFlags,
                         UUID packageInstanceId) {
+        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, triageFlags, packageInstanceId, "whatsapp");
+    }
+
+    /** ACC-047: the same route for the branded page ("web") and the embedded widget ("widget"); the ACC-009 policy decides confirmed or requested. */
+    public Booking book(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, String channel) {
+        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, java.util.List.of(), null, channel);
+    }
+
+    /** IDC-011: booking for a household member; actedByRef (nullable) is the caregiver who is acting, checked and stamped by Core. */
+    public Booking bookFor(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, java.util.List<String> triageFlags,
+                           UUID packageInstanceId, String actedByRef) {
+        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, triageFlags, packageInstanceId, "whatsapp", actedByRef);
+    }
+
+    private Booking book(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, java.util.List<String> triageFlags,
+                         UUID packageInstanceId, String channel) {
+        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, triageFlags, packageInstanceId, channel, null);
+    }
+
+    private Booking book(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, java.util.List<String> triageFlags,
+                         UUID packageInstanceId, String channel, String actedByRef) {
         java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        if (actedByRef != null) {
+            m.put("actedByRef", actedByRef);
+        }
         if (packageInstanceId != null) {
             m.put("packageInstanceId", packageInstanceId.toString());
         }
         m.put("patientRef", patientRef);
         m.put("doctorId", doctorId.toString());
         m.put("slotStart", slot.toString());
-        m.put("channel", "whatsapp");
+        m.put("channel", channel);
         if (!triageFlags.isEmpty()) {
             m.put("triageFlags", triageFlags);
         }
@@ -279,6 +312,38 @@ public class CoreClient {
             }
             throw e;
         }
+    }
+
+    /** ACC-047: a clinic's published booking page. tenantId and allowedOrigins stay inside the Edge (the public view omits them). */
+    public record Site(UUID tenantId, String clinicName, String timeZone, String logoUrl, java.util.Map<String, String> theme, String introText,
+                       java.util.List<String> languages, java.util.List<String> allowedOrigins, java.util.List<Doctor> doctors) {
+    }
+
+    /** Null when no published page has that slug (Core answers 404 for unknown, unpublished and not-yours alike). */
+    public Site site(String slug) {
+        String body;
+        try {
+            body = http.get(base + "/internal/v1/sites/" + java.net.URLEncoder.encode(slug, java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status == 404) {
+                return null;
+            }
+            throw e;
+        }
+        JsonNode n = json.readTree(body);
+        UUID tid = UUID.fromString(n.path("tenantId").asString(""));
+        var docs = new java.util.ArrayList<Doctor>();
+        for (JsonNode d : n.path("doctors")) {
+            docs.add(new Doctor(UUID.fromString(d.path("doctorId").asString("")), d.path("name").asString(""), tid));
+        }
+        var theme = new java.util.LinkedHashMap<String, String>();
+        n.path("theme").properties().forEach(e -> theme.put(e.getKey(), e.getValue().asString("")));
+        var langs = new java.util.ArrayList<String>();
+        n.path("languages").forEach(l -> langs.add(l.asString("")));
+        var origins = new java.util.ArrayList<String>();
+        n.path("allowedEmbedOrigins").forEach(o -> origins.add(o.asString("")));
+        return new Site(tid, n.path("clinicName").asString(""), n.path("timeZone").asString("UTC"), n.path("logoUrl").asString(""), theme,
+                n.path("introText").asString(""), langs, origins, docs);
     }
 
     public static final class NotAMinor extends RuntimeException {
@@ -344,6 +409,29 @@ public class CoreClient {
         }
     }
 
+    public enum EstimateStatus { APPROVED, EXPIRED, ALREADY_APPROVED, NOT_FOUND, NOT_OPEN, UNKNOWN_ITEM }
+
+    /** FIN-030: approved is the number of items approved; the key makes a re-delivered WhatsApp message a replay at Core. */
+    public record EstimateResult(EstimateStatus status, int approved) {
+    }
+
+    /** FIN-030: the patient approves items (positions) of an estimate; empty positions = all. The phone hash proves who is asking. */
+    public EstimateResult approveEstimate(UUID tenantId, String phoneHash, String number, java.util.List<Integer> positions, String idempotencyKey) {
+        try {
+            JsonNode n = json.readTree(http.post(base + "/internal/v1/tenants/" + tenantId + "/estimates/" + number + "/approve",
+                    json.writeValueAsString(java.util.Map.of("phoneHash", phoneHash, "positions", positions)), idempotencyKey));
+            return new EstimateResult(EstimateStatus.APPROVED, n.path("bookingRequestIds").size());
+        } catch (Http.UpstreamStatusException e) {
+            return switch (e.status) {
+                case 404 -> new EstimateResult(EstimateStatus.NOT_FOUND, 0);
+                case 410 -> new EstimateResult(EstimateStatus.EXPIRED, 0);
+                case 409 -> new EstimateResult(e.body.contains("ALREADY_APPROVED") ? EstimateStatus.ALREADY_APPROVED : EstimateStatus.NOT_OPEN, 0);
+                case 422 -> new EstimateResult(EstimateStatus.UNKNOWN_ITEM, 0);
+                default -> throw e;
+            };
+        }
+    }
+
     public enum ActStatus { OK, NOT_OWNER, INSIDE_WINDOW, GONE, CONFLICT }
 
     public record ActResult(ActStatus outcome, long windowHours, UUID appointmentId) {
@@ -392,6 +480,28 @@ public class CoreClient {
     public AddedMember addMember(UUID tenantId, String caregiverRef, java.util.Map<String, Object> body) {
         JsonNode n = json.readTree(http.post(base + "/internal/v1/tenants/" + tenantId + "/patients/" + caregiverRef + "/members", json.writeValueAsString(body)));
         return new AddedMember(n.path("memberRef").asString(""), n.path("proxyStatus").asString(""));
+    }
+
+    /** IDC-013: a person who may act for the patient (the patient's own view). */
+    public record Proxy(String id, String caregiverFirstName, String relation, String scope, String status) {
+    }
+
+    /** IDC-013: who may act for this patient. */
+    public java.util.List<Proxy> proxies(UUID tenantId, String subjectRef) {
+        JsonNode n = json.readTree(http.get(base + "/internal/v1/tenants/" + tenantId + "/family/proxies?subjectRef="
+                + java.net.URLEncoder.encode(subjectRef, java.nio.charset.StandardCharsets.UTF_8)));
+        java.util.List<Proxy> out = new java.util.ArrayList<>();
+        for (JsonNode p : n.path("proxies")) {
+            out.add(new Proxy(p.path("id").asString(""), p.path("caregiverFirstName").asString(""), p.path("relation").asString(""),
+                    p.path("scope").asString(""), p.path("status").asString("")));
+        }
+        return out;
+    }
+
+    /** IDC-013: the patient removes a caregiver's access; Core answers 404 when it is not theirs. Same key = same answer. */
+    public void revokeProxy(UUID tenantId, String subjectRef, String proxyId, String idempotencyKey) {
+        http.patch(base + "/internal/v1/tenants/" + tenantId + "/family/proxies/" + proxyId,
+                json.writeValueAsString(java.util.Map.of("subjectRef", subjectRef, "revoke", true)), idempotencyKey);
     }
 
     /** COM-041: Core's view of the phone (verified | needs_reverify | locked); the desk recording a number change sets it there. */

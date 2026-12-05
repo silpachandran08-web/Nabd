@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "../setup.module.css";
+import InvoiceSeriesPanel from "../../../components/setup/InvoiceSeriesPanel";
 import PricingPanel from "../../../components/setup/PricingPanel";
 import { useSetupState } from "../setupStore";
 import { SetupTabBody, useSetupTab, type Charge, type Policy } from "../setupTab";
@@ -79,6 +80,7 @@ export default function ChargesTab() {
         </div>
       </div>
       <PricingPanel charges={charges} policies={policies} />
+      <InvoiceSeriesPanel />
     </SetupTabBody>
   );
 }

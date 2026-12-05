@@ -57,7 +57,8 @@ class ReportLibraryRepository {
     List<Map<String, Object>> doctorRollups(UUID tenantId, LocalDate from, LocalDate to, UUID onlyDoctor) {
         return rows("""
                 SELECT d.doctor_id AS id, s.name AS doctor, SUM(d.visits) AS visits, SUM(d.completed) AS completed, SUM(d.no_shows) AS no_shows,
-                       SUM(d.billed) AS billed, SUM(d.collected) AS collected, max(d.updated_at) AS updated_at
+                       SUM(d.billed) AS billed, SUM(d.collected) AS collected, SUM(d.consults) AS consults,
+                       SUM(d.consult_minutes) AS consult_minutes, SUM(d.scheduled_minutes) AS scheduled_minutes, max(d.updated_at) AS updated_at
                 FROM doctor_daily_metrics d JOIN staff s ON s.id = d.doctor_id
                 WHERE d.tenant_id = ? AND d.day >= ? AND d.day <= ? AND (?::uuid IS NULL OR d.doctor_id = ?::uuid)
                 GROUP BY d.doctor_id, s.name ORDER BY SUM(d.collected) DESC, s.name

@@ -111,6 +111,9 @@ class Fin013RefundApiTest extends S10QaBillingSupport {
         Map<String, Object> ev = inTenantTx(f.env().tenant().id(), () -> jdbc.queryForMap(
                 "SELECT envelope->'data' AS d FROM outbox_cloudevents WHERE envelope->>'type' = 'billing.refund.approved.v1' AND envelope->'data'->>'invoiceId' = ?", id(inv)));
         assertThat(ev.get("d").toString()).contains("118000").contains("cash").doesNotContain("note");
+        Map<String, Object> cnEv = inTenantTx(f.env().tenant().id(), () -> jdbc.queryForMap(
+                "SELECT envelope->'data' AS d FROM outbox_cloudevents WHERE envelope->>'type' = 'billing.credit_note.issued.v1' AND envelope->'data'->>'invoiceId' = ?", id(inv)));
+        assertThat(cnEv.get("d").toString()).contains("118000").contains("creditId").contains("INR");
         // a fully refunded invoice takes no more refunds or payments
         assertThat(request(f.maker(), inv, wholeLine(inv, 0, 1)).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(pay(f.env().token(), id(inv), "cash", 1).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
@@ -248,6 +251,21 @@ class Fin013RefundApiTest extends S10QaBillingSupport {
         ResponseEntity<Map> again = request(f.maker(), inv, wholeLine(inv, 1, 525));
         assertThat(again.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(code(again)).isEqualTo("EXCEEDS_REFUNDABLE");
+    }
+
+    // FIN-013 UI: refundTo may be left out; the credit note total goes back to the invoice's payments in the order taken
+    @Test
+    void refundToLeftOutGoesBackToThePaymentsAsPaid() {
+        Fx f = fx();
+        Map<?, ?> inv = paid(f, "G18", "G5");
+        Map<String, Object> b = wholeLine(inv, 1, 525);
+        b.remove("refundTo");
+        ResponseEntity<Map> req = request(f.maker(), inv, b);
+        assertThat(req.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        List<?> to = (List<?>) req.getBody().get("refundTo");
+        assertThat(to).hasSize(1);
+        assertThat(((Map<?, ?>) to.get(0)).get("paymentId")).isEqualTo(paymentId(inv));
+        assertThat(num(((Map<?, ?>) to.get(0)).get("amount"))).isEqualTo(525.0);
     }
 
     @Test

@@ -57,7 +57,7 @@ class BreakGlassAuthzTest extends ApiTestBase {
     private String stepUp(String accessToken, String purpose, String sid) {
         Map<String, Object> c = claims(accessToken);
         Instant now = Instant.now();
-        JwtClaimsSet.Builder b = JwtClaimsSet.builder().issuer("https://api.nabd.health").issuedAt(now).expiresAt(now.plusSeconds(300))
+        JwtClaimsSet.Builder b = JwtClaimsSet.builder().issuer("https://api.nabd.health").issuedAt(now).expiresAt(now.plusSeconds(300)).id(UUID.randomUUID().toString())
                 .subject((String) c.get("sub")).claim("purpose", purpose);
         if (sid != null) {
             b.claim("sid", sid);

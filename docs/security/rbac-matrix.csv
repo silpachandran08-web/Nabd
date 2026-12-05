@@ -29,6 +29,7 @@ clinic,owner,specialty_dental,view|create|edit|delete|approve|refundDiscount|exp
 clinic,owner,departments,view|create|edit|delete|approve|refundDiscount|export
 clinic,owner,lab,view|create|edit|delete|approve|refundDiscount|export|order|collect|result|validate|release|catalogue|qc|register
 clinic,owner,insurance,view|create|edit|delete|approve|refundDiscount|export
+clinic,owner,inbox,view|create|edit|delete|approve|refundDiscount|export
 clinic,owner_doctor,patients,view|create|edit|delete|approve|export
 clinic,owner_doctor,queue,view|create|edit|delete|approve|export
 clinic,owner_doctor,clinical,view|create|edit|delete|approve|export|breakGlass
@@ -44,6 +45,7 @@ clinic,owner_doctor,specialty_dental,view|create|edit|delete|approve|refundDisco
 clinic,owner_doctor,departments,view|create|edit|delete|approve|refundDiscount|export
 clinic,owner_doctor,lab,view|create|edit|delete|approve|refundDiscount|export|order|collect|result|validate|release|catalogue|qc|register
 clinic,owner_doctor,insurance,view|create|edit|delete|approve|refundDiscount|export
+clinic,owner_doctor,inbox,view|create|edit|delete|approve|refundDiscount|export
 clinic,doctor,patients,view|create|edit
 clinic,doctor,queue,view|edit
 clinic,doctor,clinical,view|create|edit|delete
@@ -59,6 +61,7 @@ clinic,doctor,specialty_dental,view|create|edit
 clinic,doctor,departments,view
 clinic,doctor,lab,view|create|order
 clinic,doctor,insurance,
+clinic,doctor,inbox,
 clinic,nurse,patients,view|edit
 clinic,nurse,queue,view|edit
 clinic,nurse,clinical,view|create|edit
@@ -74,6 +77,7 @@ clinic,nurse,specialty_dental,view
 clinic,nurse,departments,view
 clinic,nurse,lab,
 clinic,nurse,insurance,
+clinic,nurse,inbox,
 clinic,receptionist,patients,view|create|edit
 clinic,receptionist,queue,view|create|edit
 clinic,receptionist,clinical,
@@ -89,6 +93,7 @@ clinic,receptionist,specialty_dental,
 clinic,receptionist,departments,view
 clinic,receptionist,lab,
 clinic,receptionist,insurance,view|edit
+clinic,receptionist,inbox,view|edit
 clinic,frontdesk_vitals,patients,view|create|edit
 clinic,frontdesk_vitals,queue,view|create|edit
 clinic,frontdesk_vitals,clinical,view|create
@@ -104,6 +109,7 @@ clinic,frontdesk_vitals,specialty_dental,
 clinic,frontdesk_vitals,departments,view
 clinic,frontdesk_vitals,lab,
 clinic,frontdesk_vitals,insurance,view|edit
+clinic,frontdesk_vitals,inbox,view|edit
 clinic,lab_technician,patients,view
 clinic,lab_technician,queue,
 clinic,lab_technician,clinical,
@@ -119,6 +125,7 @@ clinic,lab_technician,specialty_dental,
 clinic,lab_technician,departments,view
 clinic,lab_technician,lab,view|edit|collect|result|register
 clinic,lab_technician,insurance,
+clinic,lab_technician,inbox,
 operator,super_admin,command_centre,view
 operator,super_admin,clinics_fleet,view
 operator,super_admin,tenant_detail,view|edit

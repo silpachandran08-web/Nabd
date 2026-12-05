@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import styles from "../../(clinic)/setup/setup.module.css";
 import lab from "./lab.module.css";
 import Dialog from "../ui/Dialog";
+import LabCriticalCall from "./LabCriticalCall";
 import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { api, ApiError, errorText } from "../../lib/api";
 import { getPermissions } from "../../lib/session";
@@ -52,6 +53,7 @@ export default function LabValidate() {
   return (
     <main>
       <h1>Validation</h1>
+      <LabCriticalCall />
       <div className={lab.tabs} role="tablist" aria-label="Results">
         {(["pending", "released"] as const).map((v) => (
           <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? lab.tabOn : lab.tab} onClick={() => { setView(v); setPicked({}); setNotice(null); }}>
@@ -87,9 +89,9 @@ export default function LabValidate() {
               <div className={styles.tableWrap}>
                 <table className={styles.table}>
                   <thead><tr>
-                    {view === "pending" && <th scope="col"><span className="sr-only">Select</span></th>}
+                    {view === "pending" && <th scope="col"><span className="srOnly">Select</span></th>}
                     <th scope="col">Test</th><th scope="col">Result</th><th scope="col">Flag</th><th scope="col">{view === "pending" ? "QC" : "Status"}</th>
-                    {view === "released" && <th scope="col"><span className="sr-only">Actions</span></th>}
+                    {view === "released" && <th scope="col"><span className="srOnly">Actions</span></th>}
                   </tr></thead>
                   <tbody>
                     {s.results.map((r) => {

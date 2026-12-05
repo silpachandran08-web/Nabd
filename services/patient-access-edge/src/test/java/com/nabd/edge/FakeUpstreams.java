@@ -56,6 +56,10 @@ final class FakeUpstreams {
     final List<String> reverifyReports = new CopyOnWriteArrayList<>();
     final Map<String, String> dobOnFile = new ConcurrentHashMap<>();
 
+    /** ACC-047: slug -> Core's /internal/v1/sites/{slug} JSON (absent = 404); sms: the OTP texts Comms was asked to send ("tenant|body"). */
+    final Map<String, String> sites = new ConcurrentHashMap<>();
+    final List<String> sms = new CopyOnWriteArrayList<>();
+
     volatile Hook coreFirst;
     volatile Hook commsHook;
 
@@ -193,7 +197,15 @@ final class FakeUpstreams {
                 String slots = slotsByDoctor.getOrDefault(doctor, "[]");
                 reply(ex, 200, "{\"doctors\":[{\"doctorId\":\"" + doctor + "\",\"sessions\":[{\"id\":\"s1\",\"mode\":\"slots\",\"slots\":" + slots + "}]}],\"v\":1}");
             });
+            core.createContext("/internal/v1/sites/", ex -> {
+                String site = sites.get(ex.getRequestURI().getPath().substring("/internal/v1/sites/".length()));
+                reply(ex, site == null ? 404 : 200, site == null ? "{}" : site);
+            });
             comms = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            comms.createContext("/internal/v1/sms/messages", ex -> {
+                sms.add(ex.getRequestHeaders().getFirst("X-Tenant-Id") + "|" + new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                reply(ex, 202, "{}");
+            });
             comms.createContext("/internal/v1/tenants/", ex -> {
                 if (commsHook != null && commsHook.handle(ex)) {
                     return;

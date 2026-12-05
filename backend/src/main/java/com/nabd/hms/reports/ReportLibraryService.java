@@ -84,7 +84,7 @@ public class ReportLibraryService {
         reg("staff-activity", "team", "Staff performance",
                 "Payments collected, visits handled, discounted invoices and prescription overrides per staff member in the range.", null);
         reg("doctor-productivity", "team", "Doctor productivity",
-                "Visits, completions, no-shows, billed and collected per doctor from the daily rollups. Billed for a past day catches up on the next event of that day.", null);
+                "Visits, completions, no-shows, average consult minutes, utilisation (consult minutes / scheduled minutes), billed, collected and collected per consult hour per doctor from the daily rollups. Billed for a past day catches up on the next event of that day.", null);
         reg("doctor-on-time", "team", "Doctor punctuality",
                 "Doctor-announced delays in the range and their average length. Session start times are not recorded yet, so lateness against a 5-minute rule cannot be measured.", null);
     }
@@ -344,15 +344,26 @@ public class ReportLibraryService {
 
     private ReportFrame doctorProductivity(Ctx c) {
         List<Map<String, Object>> all = lib.doctorRollups(c.tenant(), c.from(), c.to(), c.teamView() ? null : c.staff());
+        all.forEach(ReportLibraryService::derivePerformance);
         int off = offset(c.cursor());
         List<Map<String, Object>> rows = all.stream().skip(off).limit(c.limit()).map(r -> row("doctor", r.get("doctor"), "visits", r.get("visits"),
-                "completed", r.get("completed"), "noShows", r.get("no_shows"), "billed", r.get("billed"), "collected", r.get("collected"))).toList();
+                "completed", r.get("completed"), "noShows", r.get("no_shows"), "avgConsultMin", r.get("avgConsultMin"), "utilisationPct", r.get("utilisationPct"),
+                "billed", r.get("billed"), "collected", r.get("collected"), "revenuePerHour", r.get("revenuePerHour"))).toList();
         return frame(c, List.of(new Kpi("doctors", "Doctors with activity", (long) all.size(), "count"), new Kpi("visits", "Visits", sum(all, "visits").longValue(), "count"),
                         new Kpi("completed", "Completed", sum(all, "completed").longValue(), "count"), new Kpi("collected", "Collected", sum(all, "collected"), "money")),
-                barChart("Collected per doctor", all, r -> (String) r.get("doctor"), r -> num(r.get("collected"))),
+                barChart("Revenue per consult hour", all.stream().filter(r -> r.get("revenuePerHour") != null).toList(), r -> (String) r.get("doctor"), r -> num(r.get("revenuePerHour"))),
                 cols("doctor", "Doctor", "text", "visits", "Visits", "number", "completed", "Completed", "number", "noShows", "No-shows", "number",
-                        "billed", "Billed", "money", "collected", "Collected", "money"),
+                        "avgConsultMin", "Avg consult (min)", "number", "utilisationPct", "Utilisation (%)", "number",
+                        "billed", "Billed", "money", "collected", "Collected", "money", "revenuePerHour", "Revenue per consult hour", "money"),
                 rows, all.size() > off + c.limit() ? String.valueOf(off + c.limit()) : null, teamNote(c), asOf(c, all), false);
+    }
+
+    /** ADM-052: utilisation = consult minutes / scheduled session minutes; revenue = collected per consult hour. Null when the divisor is zero (no data, not 0). */
+    private static void derivePerformance(Map<String, Object> r) {
+        BigDecimal consults = num(r.get("consults")), mins = num(r.get("consult_minutes")), sched = num(r.get("scheduled_minutes"));
+        r.put("avgConsultMin", consults.signum() > 0 ? mins.divide(consults, 1, RoundingMode.HALF_UP) : null);
+        r.put("utilisationPct", sched.signum() > 0 ? mins.multiply(BigDecimal.valueOf(100)).divide(sched, 1, RoundingMode.HALF_UP) : null);
+        r.put("revenuePerHour", mins.signum() > 0 ? num(r.get("collected")).multiply(BigDecimal.valueOf(60)).divide(mins, 2, RoundingMode.HALF_UP) : null);
     }
 
     private ReportFrame doctorOnTime(Ctx c) {

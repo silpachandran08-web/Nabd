@@ -27,6 +27,7 @@
     "colTax": "{tax}",
     "colTaxPct": "{tax} %",
     "colLineTotal": "Line total",
+    "fromEstimate": "From estimate {number}",
     "rxLineFor": "Prescription line for {name}",
     "chooseRxLine": "Choose prescription line…",
     "noRxLine": "No signed prescription line left",
@@ -71,7 +72,10 @@
     "complete": "Complete checkout",
     "recording": "Recording…",
     "reasonsFailed": "Couldn't load the price-change reasons, so discounts and overrides can't be applied. Reload to try again.",
-    "noInvoice": "No invoice has been generated for this visit yet."
+    "noInvoice": "No invoice has been generated for this visit yet.",
+    "quoteFailed": "Couldn't work out the tax for this bill. Try again.",
+    "quoteLoading": "Working out the total…",
+    "billOfSupplyNote": "No tax is charged: this clinic issues a Bill of Supply because it is not registered for GST."
   },
   "otc": {
     "surface": "Counter sale",
@@ -195,9 +199,17 @@
     "noPhone": "There is no phone number for this patient.",
     "sendFailed": "Couldn't send the link. Try again.",
     "printReceipt": "Print receipt",
+    "changeBatch": "Change batch",
+    "useFefo": "Use the first-expiry batch",
+    "batchReason": "Reason for this batch",
+    "midCourse": "expires mid-course",
+    "expired": "Expired",
+    "batchNeedsReason": "Give a reason for the batch you chose.",
+    "batchShort": "This batch has only {n} left; the line quantity must fit in it.",
     "printInvoice": "Print invoice",
     "sending": "Sending…",
-    "sendWhatsapp": "Send on WhatsApp"
+    "sendWhatsapp": "Send on WhatsApp",
+    "refund": "Refund"
   },
   "tier": {
     "group": "Price tier for {name}",
@@ -360,6 +372,10 @@
     "colRemaining": "Left",
     "colPrice": "Amount",
     "chooseItem": "Choose item",
+    "substituteWith": "Substitute with {name}",
+    "substitutes": "Equivalent generics in stock",
+    "substitutionConsent": "The patient agrees to this substitution",
+    "substitutionReason": "Reason for substituting",
     "change": "Change",
     "searchItem": "Search the item",
     "notDispensed": "Not dispensed",
@@ -388,5 +404,18 @@
     "sending": "Sending…",
     "sent": "Messages asked for: {accepted}. Skipped: {skipped} (already told, or opted out).",
     "failed": "Couldn't send the messages. Try again."
+  },
+  "payLink": {
+    "title": "Pay by UPI or link",
+    "qr": "UPI QR",
+    "sendLink": "Send link on WhatsApp",
+    "creating": "Creating...",
+    "failed": "Could not create the payment request. Record the payment by hand instead.",
+    "waitingQr": "Waiting for the patient to pay {amount}. This turns paid by itself.",
+    "waitingLink": "Payment link sent for {amount}. This turns paid by itself.",
+    "openUpi": "Open in a UPI app",
+    "paid": "Paid. The invoice is updated.",
+    "declined": "The payment did not go through. Create a new request.",
+    "expired": "This request expired. Create a new one."
   }
 }

@@ -126,5 +126,16 @@
  "dxTitle": "Your data",
  "dxHint": "This file holds the copy of your data that you asked the clinic for: your record, a readable summary and the list of who opened your record.",
  "dxDownload": "Download my data",
- "dxPrivate": "Keep this file private. It is your medical information. The link works for 72 hours."
+ "dxPrivate": "Keep this file private. It is your medical information. The link works for 72 hours.",
+ "lvTitle": "Lab report check",
+ "lvGenuine": "A genuine report issued by {clinic}",
+ "lvVersion": "Version",
+ "lvSuperseded": "A newer version of this report exists (version {n}). Do not rely on this one.",
+ "lvCurrent": "This is the current version.",
+ "lvIssued": "Issued",
+ "lvClinic": "Clinic",
+ "lvHash": "File fingerprint (SHA-256)",
+ "lvPrivacy": "This page only confirms that the report is genuine. No patient details, tests or results are shown.",
+ "lvUnknownTitle": "This report could not be verified",
+ "lvUnknownHint": "The QR code is damaged, altered or not from Nabd. Do not rely on this report."
 }

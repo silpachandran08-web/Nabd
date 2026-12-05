@@ -174,7 +174,7 @@
     "runningLate": "Running late by",
     "presetMin": "{m} min",
     "other": "Other (minutes)",
-    "invalid": "Enter a whole number of minutes, 1 or more.",
+    "invalid": "Enter a whole number of minutes, 1 to 240.",
     "reason": "Reason (optional)",
     "reasonPlaceholder": "Emergency case running long",
     "previewLabel": "Delay preview",
@@ -227,6 +227,7 @@
     "empty": "No one is ready for checkout"
   },
   "checkin": {
+    "notToday": "This appointment is not for today, so it cannot be checked in. Move the booking to today, or check the patient in as a walk-in.",
     "title": "Check in {name}",
     "booked": "Today's {time} appointment with {doctor}.",
     "walkInNote": "No booking today — this checks them in as a walk-in.",

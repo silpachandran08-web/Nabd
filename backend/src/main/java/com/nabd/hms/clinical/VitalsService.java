@@ -9,6 +9,7 @@ import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.queue.QueueService;
+import com.nabd.hms.specialty.api.GrowthAlertLink;
 import com.nabd.hms.queue.dto.QueueStatusUpdateRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -43,9 +44,11 @@ public class VitalsService {
     private final AuditService auditService;
 
     private final ActorDirectory actors;
+    private final GrowthAlertLink growth;
 
     VitalsService(VitalsRepository repo, QueueService queueService, TenantContext tenantContext, ClinicClock clock,
-                  AuditService auditService, ActorDirectory actors) {
+                  AuditService auditService, ActorDirectory actors, GrowthAlertLink growth) {
+        this.growth = growth;
         this.actors = actors;
         this.clock = clock;
         this.auditService = auditService;
@@ -104,7 +107,7 @@ public class VitalsService {
         // An empty save must never move the visit on to the doctor with no vitals, and BP is a pair.
         if (req.heightCm() == null && req.weightKg() == null && req.bpSystolic() == null && req.bpDiastolic() == null
                 && req.pulseBpm() == null && req.tempCelsius() == null && req.spo2Percent() == null
-                && req.bloodSugar() == null && req.painScore() == null) {
+                && req.bloodSugar() == null && req.painScore() == null && req.headCircumferenceCm() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "no-measurement", "No measurement",
                     "Enter at least one measurement before saving vitals.");
         }
@@ -124,12 +127,13 @@ public class VitalsService {
         }
         repo.upsert(tenantId, queueEntryId, snapshot.patientId(), req.heightCm(), req.weightKg(),
                 req.bpSystolic(), req.bpDiastolic(), req.pulseBpm(), req.tempCelsius(), req.spo2Percent(),
-                req.bloodSugar(), req.painScore(), callerStaffId);
+                req.bloodSugar(), req.painScore(), callerStaffId, req.headCircumferenceCm(), req.lengthOrHeight());
 
         if ("vitals_pending".equals(snapshot.status())) {
             queueService.updateStatus(tenantId, callerStaffId, queueEntryId, new QueueStatusUpdateRequest("vitals_done"));
         }
         VitalsRow row = repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
+        growth.vitalsRecorded(snapshot.patientId(), callerStaffId); // CLN-053: faltering rules on the child's growth; a no-op for adults and when no reference is loaded
         auditCorrection(tenantId, callerStaffId, queueEntryId, previous, row);
         return toResponse(tenantId, row);
     }
@@ -153,6 +157,8 @@ public class VitalsService {
         diff("spo2Percent", before.spo2Percent(), after.spo2Percent(), was, now);
         diff("bloodSugar", before.bloodSugar(), after.bloodSugar(), was, now);
         diff("painScore", before.painScore(), after.painScore(), was, now);
+        diff("headCircumferenceCm", before.headCircumferenceCm(), after.headCircumferenceCm(), was, now);
+        diff("lengthOrHeight", before.lengthOrHeight(), after.lengthOrHeight(), was, now);
         if (now.isEmpty()) {
             return;
         }
@@ -169,7 +175,8 @@ public class VitalsService {
                 || changes(v.bpSystolic(), r.bpSystolic()) || changes(v.bpDiastolic(), r.bpDiastolic())
                 || changes(v.pulseBpm(), r.pulseBpm()) || changes(v.tempCelsius(), r.tempCelsius())
                 || changes(v.spo2Percent(), r.spo2Percent()) || changes(v.bloodSugar(), r.bloodSugar())
-                || changes(v.painScore(), r.painScore());
+                || changes(v.painScore(), r.painScore()) || changes(v.headCircumferenceCm(), r.headCircumferenceCm())
+                || changes(v.lengthOrHeight(), r.lengthOrHeight());
     }
 
     private static boolean changes(Object recorded, Object requested) {
@@ -198,7 +205,7 @@ public class VitalsService {
         List<String> flags = VitalsRanges.flags(v, ageYears);
         return new VitalsResponse(v.id(), v.queueEntryId(), v.patientId(), v.heightCm(), v.weightKg(),
                 v.bpSystolic(), v.bpDiastolic(), v.pulseBpm(), v.tempCelsius(), v.spo2Percent(),
-                v.bloodSugar(), v.painScore(), v.recordedBy(), v.recordedAt(), flags);
+                v.bloodSugar(), v.painScore(), v.recordedBy(), v.recordedAt(), flags, v.headCircumferenceCm(), v.lengthOrHeight());
     }
 
     private static int ageInYears(LocalDate dob, LocalDate today) {

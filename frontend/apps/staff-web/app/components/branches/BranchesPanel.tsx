@@ -15,7 +15,9 @@ import { can } from "../../lib/permissions";
 import { isOwner } from "../../lib/session";
 import { requestStepUpToken } from "../../lib/stepUp";
 import { useHasMounted } from "../../lib/useHasMounted";
-import { SECTIONS, atLimit, codeOk, draftOk, moving, progress, stepUpTarget, type Branch, type BranchJob, type BranchList, type Draft, type Section } from "./branches";
+import BranchSummary from "./BranchSummary";
+import BranchBilling from "./BranchBilling";
+import { SECTIONS, atLimit, cancellable, codeOk, draftOk, moving, progress, stepUpTarget, undone, type Branch, type BranchJob, type BranchList, type Draft, type Section } from "./branches";
 import styles from "./branches.module.css";
 
 // the same zones the profile tab offers (setup/TimezoneSelect); a feature folder may not import another feature
@@ -31,6 +33,7 @@ export default function BranchesPanel() {
   const qc = useQueryClient();
   const mounted = useHasMounted();
   const canAdd = mounted && isOwner() && can("setup:edit");
+  const canSummary = mounted && isOwner() && can("reports:view"); // PLT-025: the server answers the owner alone; absent for everyone else
   // live progress: poll only while a job is moving; a refetch never swaps the page for a skeleton
   const q = useQuery({ queryKey: key("owner-branches"), queryFn: getter<BranchList>("/owner/branches"),
     refetchInterval: (query) => (moving(query.state.data?.jobs ?? []) ? 2000 : false) });
@@ -38,6 +41,9 @@ export default function BranchesPanel() {
   const [notice, setNotice] = useState<string | null>(null);
   const [retryError, setRetryError] = useState<string | null>(null);
   const [retrying, setRetrying] = useState<string | null>(null);
+  const [cancelAsk, setCancelAsk] = useState<string | null>(null); // the job the owner is being asked to confirm cancelling
+  const [cancelling, setCancelling] = useState<string | null>(null);
+  const [billing, setBilling] = useState<Branch | null>(null);
   const reload = () => qc.invalidateQueries({ queryKey: key("owner-branches") });
 
   if (q.isPending) return <Skeleton rows={3} label={t("loading")} />;
@@ -58,6 +64,21 @@ export default function BranchesPanel() {
     }
   }
 
+  async function cancel(job: BranchJob) {
+    setCancelling(job.provisioningJobId);
+    setRetryError(null);
+    try {
+      await api.post(`/owner/branches/jobs/${job.provisioningJobId}/cancel`, {});
+      setCancelAsk(null);
+      setNotice(t("undone", { name: job.name }));
+      await reload();
+    } catch (e) {
+      setRetryError(reasonText(e, t("cancelFailed")));
+    } finally {
+      setCancelling(null);
+    }
+  }
+
   return (
     <section className={styles.panel} aria-labelledby="branches-h">
       <h2 id="branches-h" className={styles.h2}>{t("title")}</h2>
@@ -74,9 +95,24 @@ export default function BranchesPanel() {
             <ol className={styles.modules}>
               {job.steps.map((s) => <li key={s.stepName}>{stepName(s.stepName)}: {t(`stepStatus.${["queued", "running", "done", "failed"].includes(s.status) ? s.status : "queued"}`)}</li>)}
             </ol>
-            {job.failedStep && <div className={styles.error} role="alert">{t("failedHint", { step: stepName(job.failedStep) })}</div>}
-            {job.failedStep && canAdd && <button type="button" className={styles.btn} disabled={retrying === job.provisioningJobId} onClick={() => void retry(job)}>
-              {retrying === job.provisioningJobId ? t("retrying") : t("retry")}</button>}
+            {undone(job) && <div className={styles.notice} role="status">{t("undone", { name: job.name })}</div>}
+            {!undone(job) && job.failedStep && <div className={styles.error} role="alert">{t("failedHint", { step: stepName(job.failedStep) })}</div>}
+            {cancellable(job) && canAdd && (cancelAsk === job.provisioningJobId ? (
+              <div className={styles.warn} role="alertdialog" aria-label={t("cancelJob")}>
+                <span>{t("cancelConfirm", { name: job.name })}</span>
+                <div className={styles.actions}>
+                  <button type="button" className={styles.btnGhost} onClick={() => setCancelAsk(null)}>{t("cancelKeep")}</button>
+                  <button type="button" className={styles.btn} disabled={cancelling === job.provisioningJobId} onClick={() => void cancel(job)}>
+                    {cancelling === job.provisioningJobId ? t("cancelling") : t("cancelYes")}</button>
+                </div>
+              </div>
+            ) : (
+              <div className={styles.actions}>
+                <button type="button" className={styles.btnGhost} onClick={() => setCancelAsk(job.provisioningJobId)}>{t("cancelJob")}</button>
+                {job.failedStep && <button type="button" className={styles.btn} disabled={retrying === job.provisioningJobId} onClick={() => void retry(job)}>
+                  {retrying === job.provisioningJobId ? t("retrying") : t("retry")}</button>}
+              </div>
+            ))}
           </div>
         );
       })}
@@ -88,6 +124,7 @@ export default function BranchesPanel() {
             <li key={b.tenantId} className={styles.row} data-testid="branch">
               <span><strong>{b.name}</strong>{b.branchCode && <span className={styles.muted}> · {b.branchCode}</span>}</span>
               <span className={styles.muted}>{b.region} · {b.timezone} · {t.has(`status.${b.status}`) ? t(`status.${b.status}`) : b.status}</span>
+              {canAdd && b.region === "IN" && <button type="button" className={styles.btnGhost} onClick={() => { setNotice(null); setBilling(b); }}>{t("billing.open")}</button>}
             </li>
           ))}
         </ul>
@@ -96,6 +133,10 @@ export default function BranchesPanel() {
       {canAdd && (atLimit(list)
         ? <div className={styles.warn} role="note" data-testid="plan-limit">{t("planLimit", { limit: list.branchLimit ?? 0 })} <Link className={styles.link} href="/plan">{t("upgrade")}</Link></div>
         : <div className={styles.actions}><button type="button" className={styles.btn} onClick={() => { setNotice(null); setAdding(true); }}>{t("add")}</button></div>)}
+
+      {canSummary && list.items.length > 1 && <BranchSummary />}
+
+      {billing && <BranchBilling branch={billing} onClose={() => setBilling(null)} onSaved={(name) => { setBilling(null); setNotice(t("billing.saved", { name })); }} />}
 
       {adding && <AddBranchWizard branches={list.items} onClose={() => setAdding(false)}
         onDone={(name) => { setAdding(false); setNotice(t("started", { name })); void reload(); }} />}

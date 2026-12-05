@@ -5,6 +5,7 @@ import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.PhoneNumbers;
 import com.nabd.hms.organization.api.RegionRules;
+import com.nabd.hms.platform.provisioning.TrialProvisioner;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -28,7 +29,7 @@ import java.util.UUID;
 /**
  * ADM-003 (part): public trial sign-up up to a verified mobile. Stores the mobile only as an HMAC, pins the region from the
  * phone's country, refuses a second trial per mobile for 90 days, limits sign-ups per IP, and checks the OTP with an attempt cap.
- * What is NOT here: the provisioning job and seed_demo step (waits on the self-serve provisioning columns), OTP delivery
+ * Verify queues the self-serve provisioning job (TrialProvisioner, seed_demo included). What is NOT here: the owner's one-time login code (needs a design decision), OTP delivery
  * (TrialOtpSender has no production bean) and the captcha check (no verifier in the tree).
  */
 @Service
@@ -52,15 +53,17 @@ public class TrialService {
     private final RegionRules regions;
     private final ObjectProvider<TrialOtpSender> sender;
     private final Clock clock;
+    private final TrialProvisioner provisioner;
     private final String pepper;
     private final SecureRandom random = new SecureRandom();
 
-    TrialService(TrialRepository repo, RegionRules regions, ObjectProvider<TrialOtpSender> sender, Clock clock,
+    TrialService(TrialRepository repo, RegionRules regions, ObjectProvider<TrialOtpSender> sender, Clock clock, TrialProvisioner provisioner,
                  @Value("${app.trial.hash-pepper:}") String pepper) {
         this.repo = repo;
         this.regions = regions;
         this.sender = sender;
         this.clock = clock;
+        this.provisioner = provisioner;
         this.pepper = pepper;
     }
 
@@ -121,12 +124,27 @@ public class TrialService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "otp-invalid", "Code not correct", "That code is not correct.", Map.of("code", "OTP_INVALID"));
         }
         repo.markVerified(s.id());
-        return new Verified(s.id(), null, "verified");
+        UUID jobId = provisioner.start(s.id(), s.clinicName(), s.region(), s.specialty()); // the region pinned at sign-up, never one from this request
+        repo.markProvisioning(s.id(), jobId);
+        return new Verified(s.id(), jobId, "provisioning");
     }
 
+    record Status(String status, String step) {
+    }
+
+    /** ready once the job is done; "failed" when the job stopped on an error (the visitor is told to contact support, nothing is retried here). */
     @Transactional
-    String status(UUID signupId) {
-        return repo.find(signupId).orElseThrow(TrialService::expired).status();
+    Status status(UUID signupId) {
+        var s = repo.find(signupId).orElseThrow(TrialService::expired);
+        if (s.jobId() == null || "ready".equals(s.status())) {
+            return new Status(s.status(), null);
+        }
+        var p = provisioner.progress(s.jobId());
+        if ("done".equals(p.status())) {
+            repo.markReady(s.id());
+            return new Status("ready", null);
+        }
+        return new Status("failed".equals(p.status()) || "rolled_back".equals(p.status()) ? "failed" : "provisioning", p.step());
     }
 
     /** The region pinned at sign-up: the ISO country of the number, which must be an active region of ours. */

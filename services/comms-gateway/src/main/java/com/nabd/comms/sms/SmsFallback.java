@@ -45,6 +45,7 @@ public class SmsFallback {
     static final Set<String> NOT_ON_WHATSAPP = Set.of("131026");
     static final int BATCH = 200;
     private static final Pattern LINK = Pattern.compile("https://\\S+");
+    private static final tools.jackson.databind.ObjectMapper JSON = new tools.jackson.databind.ObjectMapper();
     private static final String SEP = "\u001f"; // params_enc: unit-separator joined (ReplyService, backfill)
 
     private record Original(UUID id, UUID tenant, UUID requestId, UUID patientRef, UUID threadId, String status, String priority, byte[] toEnc,
@@ -222,13 +223,21 @@ public class SmsFallback {
 
     /** The clinic's (else the shared) active SMS template with the WhatsApp template's key, the message's language first, then English. */
     private String render(Original o) {
-        List<String> params = o.paramsEnc() == null ? List.of() : Arrays.asList(crypto.decrypt(o.paramsEnc()).split(SEP, -1));
+        List<String> params = o.paramsEnc() == null ? List.of() : params(crypto.decrypt(o.paramsEnc()));
         List<String> body = tx.execute(s -> {
             bind(o.tenant());
             return jdbc.queryForList("SELECT body FROM sms_templates WHERE key = ? AND status = 'active' AND category <> 'promotional' "
                     + "ORDER BY language = ? DESC, language = 'en' DESC, tenant_id IS NULL, dlt_template_id", String.class, o.templateName(), o.language());
         });
         return body.isEmpty() ? null : fill(body.get(0), params);
+    }
+
+    /** params_enc is a JSON array when written by the intake or the OTP endpoint, unit-separator joined when written by the desk. */
+    private List<String> params(String plain) {
+        if (plain.startsWith("[")) {
+            return JSON.readValue(plain, new tools.jackson.core.type.TypeReference<List<String>>() { });
+        }
+        return Arrays.asList(plain.split(SEP, -1));
     }
 
     /** {#var#} in order from the params; a message that carries a secure link falls back with the link only. null = too few values. */

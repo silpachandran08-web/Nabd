@@ -369,6 +369,8 @@ class S10QaFin001PaymentsTest extends S10QaBillingSupport {
             lg.detachAppender(app);
         }
         assertThat(app.list).anyMatch(ev -> ev.getLevel() == Level.ERROR && ev.getFormattedMessage().contains("ALERT"));
+        // FIN-001: the alert is real, not only a log line: an audit event for the clinic
+        assertThat(inTenantTx(e.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE action = 'billing.payment_mismatch_detected'", Integer.class))).isEqualTo(1);
     }
 
     @Test

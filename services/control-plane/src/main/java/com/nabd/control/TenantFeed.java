@@ -26,7 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * and 8; one field `ce` with the CloudEvents envelope), the same mechanism the Edge and the Comms Gateway use. Core publishes
  * organization.tenant.status_changed.v1 on every lifecycle move (the first is provisioning -> trialing at go-live),
  * organization.tenant.region_pinned.v1 at go-live and organization.branch.created.v1 for a new branch, so no new event type
- * is needed. An entry is acknowledged after it is applied; a failing entry is retried every 5 s and moved to ev:<cell>:dlq
+ * is needed. COM-015: the same group reads ev:<cell>:comms for comms.usage.reported.v1 (one day's message counts and provider cost per
+ * clinic, no PHI), kept in tenant_message_usage_daily for billing; every other comms event is acknowledged without effect. An entry is acknowledged after it is applied; a failing entry is retried every 5 s and moved to ev:<cell>:dlq
  * after 5 attempts. Core never calls this service: when it is down the entries wait in the stream.
  */
 @Component
@@ -60,6 +61,7 @@ public class TenantFeed {
     void poll() {
         for (String region : props.regions()) {
             poll(region, "ev:" + region + ":organization");
+            poll(region, "ev:" + region + ":comms"); // COM-015: comms.usage.reported.v1 (same group name: groups are per stream)
         }
     }
 
@@ -136,6 +138,7 @@ public class TenantFeed {
                 d.path("steps").forEach(n -> steps.add(n.asString("")));
                 saga.cellConfirmed(tenant(ce), d.path("cell").asString(""), steps);
             }
+            case "comms.usage.reported.v1" -> directory.usage(tenant(ce), d);
             default -> { }
         }
     }

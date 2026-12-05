@@ -5,9 +5,11 @@ import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ConfigBundle;
 import com.nabd.hms.common.StepUpVerifier;
 import com.nabd.hms.common.TenantContext;
+import com.nabd.hms.common.TenantScope;
 import com.nabd.hms.platform.entitlements.PlanEntitlements;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -64,9 +66,14 @@ public class OwnerBranchService {
     private final RealDataOnboardingGuard realDataGuard;
     private final AuditService audit;
     private final BranchProvisioningWorker worker;
+    private final ProvisioningService provisioning;
+    private final TenantScope tenantScope;
 
     OwnerBranchService(ProvisioningRepository repo, TenantContext tenantContext, StepUpVerifier stepUp, PlanEntitlements entitlements,
-                       RealDataOnboardingGuard realDataGuard, AuditService audit, BranchProvisioningWorker worker) {
+                       RealDataOnboardingGuard realDataGuard, AuditService audit, BranchProvisioningWorker worker,
+                       ProvisioningService provisioning, TenantScope tenantScope) {
+        this.provisioning = provisioning;
+        this.tenantScope = tenantScope;
         this.repo = repo;
         this.tenantContext = tenantContext;
         this.stepUp = stepUp;
@@ -157,6 +164,35 @@ public class OwnerBranchService {
                 null, Map.of("status", job.status()));
         kickAfterCommit(jobId);
         return new Started(jobId, job.branch().plannedTenantId());
+    }
+
+    /**
+     * The owner gives up on a branch whose job stopped: every step that finished is undone (the same saga as a fatal failure) and the
+     * job ends 'rolled_back'. Only a job that is waiting on the owner ('failed') can be cancelled; one that is moving, finished or
+     * already undone answers 409. Runs with no transaction of its own: each undo step opens its own, bound to the half-made clinic.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public Cancelled cancel(UUID callerTenant, UUID staffId, String ip, UUID jobId) {
+        OwnerLink owner = tenantScope.run(callerTenant, () -> repo.ownerLink(callerTenant, staffId)).orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN,
+                "NOT_OWNER", "NOT_OWNER", "Only the clinic owner can add or see branches."));
+        Job job = repo.openBranchJobs(owner.ownerEmail()).stream().filter(j -> j.id().equals(jobId)).findFirst().orElseThrow(ApiException::notFound);
+        if (!"failed".equals(job.status()) || !repo.claimJobForCancel(jobId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "JOB_NOT_CANCELLABLE", "JOB_NOT_CANCELLABLE",
+                    "Only an attempt that stopped on a failed step can be cancelled.");
+        }
+        try {
+            worker.runAndWait(() -> provisioning.rollback(jobId, job, null, ip)); // worker thread: no request transaction pinned to the owner's clinic
+        } catch (RuntimeException e) {
+            // Back to 'failed' (retryable, replay-safe: finished steps already marked rolled_back are skipped) instead of stranded in 'running'.
+            repo.updateJobStatus(jobId, "failed");
+            throw e;
+        }
+        tenantScope.run(callerTenant, () -> audit.record(callerTenant, "staff", staffId, owner.staffName(), "Owner", ip, "setup.branch_add_cancelled",
+                "provisioning_job", jobId, null, Map.of("branchTenantId", job.branch().plannedTenantId(), "branchCode", job.branch().code())));
+        return new Cancelled(jobId, "rolled_back");
+    }
+
+    public record Cancelled(UUID provisioningJobId, String status) {
     }
 
     private OwnerLink requireOwner(UUID staffId) {

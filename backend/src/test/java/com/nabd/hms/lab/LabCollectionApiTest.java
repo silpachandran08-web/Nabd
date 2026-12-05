@@ -139,6 +139,49 @@ class LabCollectionApiTest extends ApiTestBase {
     }
 
     @Test
+    void collectFlagsNonFastingWhenZeroOrNoHoursAreGivenForAFastingOrder() {
+        Clinic c = clinic();
+        Placed zero = order(c, 8);
+        assertThat(collect(c.token(), zero.orderId(), collection(0, container("EDTA", zero.itemIds().get(0)))).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Placed none = order(c, 8);
+        assertThat(collect(c.token(), none.orderId(), collection(null, container("EDTA", none.itemIds().get(0)))).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(inTenantTx(c.t().id(), () -> jdbc.queryForObject("SELECT count(*) FROM lab_samples WHERE tenant_id = ? AND non_fasting", Integer.class, c.t().id()))).isEqualTo(2);
+    }
+
+    @Test
+    void planGroupsTestsByContainerInOrderOfDrawAndIsRefusedOnceCollected() {
+        Clinic c = clinic();
+        Placed o = order(c, 8);
+        // V3701 seeds the draw order for tenants that existed then; a tenant created later has none, so its containers are listed last
+        assertThat(((List<Map<String, Object>>) exchange("/v1/lab/orders/" + o.orderId() + "/collection-plan", HttpMethod.GET, authed(c.token()), Map.class)
+                .getBody().get("containers")).get(0).get("drawSequence")).isNull();
+        inTenantTx(c.t().id(), () -> jdbc.update("INSERT INTO lab_container_order (tenant_id, container_name, draw_sequence) VALUES (?, 'Serum Separator (SST)', 2)", c.t().id()));
+        ResponseEntity<Map> p = exchange("/v1/lab/orders/" + o.orderId() + "/collection-plan", HttpMethod.GET, authed(c.token()), Map.class);
+        assertThat(p.getStatusCode()).as("%s", p.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(p.getBody().get("fastingRequiredHours")).isEqualTo(8);
+        assertThat((String) p.getBody().get("patientName")).startsWith("Lab Person");
+        List<Map<String, Object>> containers = (List<Map<String, Object>>) p.getBody().get("containers");
+        assertThat(containers).hasSize(1);
+        assertThat(containers.get(0)).containsEntry("container", "sst_gold").containsEntry("drawSequence", 2);
+        assertThat(((List<Map<String, Object>>) containers.get(0).get("items")).stream().map(i -> i.get("itemId")).toList()).containsExactlyInAnyOrderElementsOf(o.itemIds());
+
+        // the label carries initials, not the name
+        ResponseEntity<Map> r = collect(c.token(), o.orderId(), collection(10, container("sst_gold", o.itemIds().get(0), o.itemIds().get(1))));
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(exchange("/v1/lab/orders/" + o.orderId() + "/collection-plan", HttpMethod.GET, authed(c.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(collect(c.token(), o.orderId(), collection(10, container("sst_gold", o.itemIds().get(0)))).getStatusCode()).as("second collection").isEqualTo(HttpStatus.CONFLICT);
+        assertThat(exchange("/v1/lab/orders/" + UUID.randomUUID() + "/collection-plan", HttpMethod.GET, authed(c.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void anotherTenantCannotReadAnotherTenantsCollectionPlan() {
+        Clinic a = clinic();
+        Clinic b = clinic();
+        Placed o = order(a, null);
+        assertThat(exchange("/v1/lab/orders/" + o.orderId() + "/collection-plan", HttpMethod.GET, authed(b.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
     void collectRejectsInvalidIdentityFastingAndContainersWith400AndStoresNothing() {
         Clinic c = clinic();
         Placed o = order(c, null);
