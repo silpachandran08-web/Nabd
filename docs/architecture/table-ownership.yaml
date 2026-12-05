@@ -38,8 +38,8 @@ modules:
     reads: []
   engagement:
     # COM-052: recall orders (the retention engine). Booking a follow-up reaches it through engagement.api.RecallBookings.
-    owns: [engagement_checkin_settings, engagement_checkins, engagement_settings, recall_orders, review_requests]
-    reads: [appointments, queue_entries, vaccine_records]  # COM-046: the day-after check-in reads the completed visit, whether a vaccine was recorded on it and any other booked visit within 48 h (ids and status only); COM-052: the closing visit's patient, doctor and clinic date; an upcoming follow-up already booked with that doctor (ids and status only)
+    owns: [engagement_checkin_settings, engagement_checkins, engagement_settings, recall_orders, recall_rule_library, recall_rules, review_requests]
+    reads: [appointments, chronic_conditions, child_vaccine_doses, invoice_line_items, invoices, queue_entries, tenants, vaccine_records]  # COM-053: the nightly recall job reads paid invoices and their lines (charge codes), active chronic conditions with a review date, and open vaccine doses (ids, codes and dates only), and the clinic's specialties to seed starter rules; COM-046: the day-after check-in reads the completed visit, whether a vaccine was recorded on it and any other booked visit within 48 h (ids and status only); COM-052: the closing visit's patient, doctor and clinic date; an upcoming follow-up already booked with that doctor (ids and status only)
   exchange:
     # IDC-055: the health-information exchange (FHIR R4 mapping). Owns no table. A signed consult is read only through the owners'
     # APIs (clinical.api.SignedConsults, queue.api.VisitEncounters, patient.api.PatientDemographics, iam.api.PractitionerRecords,
@@ -102,7 +102,7 @@ modules:
     reads: [appointments, brands, day_closes, doctor_delays, doctor_working_hours, eta_accuracy_daily, invoice_line_items, invoice_payments, invoices, package_instance_items, package_instances, patients, procedure_orders, queue_entries, queue_entry_events, roles, staff, tenants]  # OPS-010: the recompute-from-source of one tenant-day; ADM-041: the time KPIs of that day (stage events, working hours, ETA accuracy rollup); ADM-047: the library reads source rows of each report by design (staff and patient names, invoice lines, package items, announced doctor delays), read-only, masked or aggregated per report, every export audited S28: report schedules resolve recipients by role (needs architecture review)
   queue:
     owns: [treatment_requests, appointment_change_offers, appointment_desk_exceptions, appointment_reminders, appointments, booking_request_details, booking_request_offers, booking_routing_settings, branded_sites, checkin_attempts, delay_broadcast_recipients, desk_exceptions, display_devices, display_pairing_codes, display_pairing_lockout, doctor_delays, doctor_leave, doctor_queue_settings, doctor_session_pauses, doctor_sessions, doctor_working_hours, eta_accuracy_daily, eta_prediction_log, facility_checkin_settings, facility_queue_settings, queue_entries, queue_entry_events, reason_code_catalogue, service_time_stats, session_reserved_slots, session_slot_type_rules, slot_types, doctor_directory_profiles, specialty_service_defaults, tenant_reason_codes, waitlist_entries]
-    reads: [tenants, staff, staff_specialty_profiles]  # ACC-014: doctor directory (name, primary specialty); ACC-040: the clinic name shown on the WhatsApp booking card (no organization.api accessor yet)
+    reads: [package_redemptions, tenants, staff, staff_specialty_profiles]  # CLN-043: whether an appointment is a package session (appointment id and status only); ACC-014: doctor directory (name, primary specialty); ACC-040: the clinic name shown on the WhatsApp booking card (no organization.api accessor yet)
   realtime:
     # FEF-048: Web Push subscriptions per staff and device; the queue module asks realtime.WebPushSender to send 'patient ready'
     owns: [web_push_subscriptions]

@@ -76,6 +76,10 @@ test("DERM visit-type chips: new vs follow-up from the server's fields; package 
   assert.equal(visitChip({ isFollowUp: true }), "followUp");
   assert.equal(visitChip({ isFollowUp: false }), "new");
   assert.equal(visitChip({}), null);
+  // CLN-043 review gap: an appointment booked through a package is a package session, whatever else it says
+  assert.equal(visitChip({ isFollowUp: false, packageSession: true }), "packageSession");
+  assert.equal(visitChip({ isFollowUp: true, packageSession: true }), "packageSession");
+  assert.equal(visitChip({ isFollowUp: true, packageSession: false }), "followUp");
   const parts = src("components/myday/MyDayParts.tsx");
   assert.equal((parts.match(/<VisitTypePill v=\{/g) ?? []).length, 4); // in the room, up next, queue rows, appointments
   assert.match(parts, /opts\.visitTypeChips \? visitChip\(v\) : null/);
