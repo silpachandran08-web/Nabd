@@ -488,6 +488,46 @@ class W14QaBRxNetworkApiTest extends ApiTestBase {
         assertThat(clin).isNotNull();
     }
 
+    /** The HTTP idempotency filter already rejects one key on two different bodies, so the SQL scoping is checked on the function itself. */
+    @Test
+    void fixF_theClaimFunctionScopesTheKeyToTheRx() {
+        Clinic a = clinic("in_house");
+        Clinic b = pharmacy();
+        Map<String, String> x = sign(a, List.of(item("Qab key X", 10)));
+        Map<String, String> y = sign(a, List.of(item("Qab key Y", 10)));
+        String k = key();
+        String sql = "SELECT set_config('app.tenant_id', ?, true), exchange_rx_claim(?::uuid, ?, ?::jsonb)::text";
+        for (Map<String, String> rx : List.of(x, y)) {
+            String lines = "[{\"lineRef\":\"" + rx.get("a") + "\",\"qty\":4}]";
+            String r = su().queryForObject(sql, (rs, i) -> rs.getString(2), b.t().toString(), rx.get("rx"), k, lines);
+            assertThat(r).contains("\"result\": \"ok\"");
+            assertThat(claimRows(rx.get("rx"))).isEqualTo(1);
+        }
+        String again = su().queryForObject(sql, (rs, i) -> rs.getString(2), b.t().toString(), y.get("rx"), k, "[{\"lineRef\":\"" + y.get("a") + "\",\"qty\":4}]");
+        assertThat(again).contains("\"result\": \"replay\"");
+        assertThat(claimRows(y.get("rx"))).isEqualTo(1);
+    }
+
+    /** n15 passes vacuously: ApiTestBase auto-verifies and auto-overrides alerts. Here the pharmacist verifies BEFORE the allergy exists and nobody overrides. */
+    @Test
+    void fixF_anAllergyRecordedAfterVerificationStopsTheDispenseUntilItIsDecided() {
+        autoVerifyDispense = false;
+        Clinic a = clinic("in_house");
+        UUID drug = stockedItem(a, "Amoxicillin");
+        Map<String, String> rx = sign(a, List.of(item("Amoxicillin", 10)));
+        String entry = su().queryForObject("SELECT id::text FROM pharmacy_worklist_entries WHERE tenant_id = ? AND queue_entry_id = ?::uuid ORDER BY created_at DESC LIMIT 1", String.class, a.t(), rx.get("qe"));
+        exchange("/v1/pharmacy/worklist/" + entry + "/claim", HttpMethod.POST, authedJsonBody(a.token(), Map.of()), Map.class);
+        var ok = Map.of("lineDecisions", List.of(Map.of("lineRef", rx.get("a"), "itemId", drug.toString(), "decision", "ok")));
+        assertThat(exchange("/v1/pharmacy/worklist/" + entry + "/verification", HttpMethod.POST, authedJsonBodyWithHeader(a.token(), "Idempotency-Key", key(), ok), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(exchange("/v1/clinical/patients/" + rx.get("patient") + "/allergies", HttpMethod.POST, authedJsonBody(a.token(), Map.of(
+                "substance", "Penicillin", "category", "drug", "severity", "severe", "reaction", "anaphylaxis", "source", "clinician")), Map.class).getStatusCode().is2xxSuccessful()).isTrue();
+        exchange("/v1/pharmacy/worklist/" + entry + "/counselling", HttpMethod.POST, authed(a.token()), Map.class);
+        Map<String, Object> body = Map.of("worklistEntryId", entry, "lines", List.of(Map.of("prescriptionItemId", rx.get("a"), "itemId", drug.toString(), "qty", 10)));
+        ResponseEntity<Map> d = exchange("/v1/pharmacy/dispenses", HttpMethod.POST, authedJsonBodyWithHeader(a.token(), "Idempotency-Key", key(), body), Map.class);
+        assertThat(d.getStatusCode()).as("%s", d.getBody()).isEqualTo(HttpStatus.CONFLICT);
+    }
+
     private UUID seedTenantFor() {
         return seedTenant().id();
     }
