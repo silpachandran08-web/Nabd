@@ -13,7 +13,11 @@ SQL = ("INSERT INTO template_catalogue (key, language, category, body, example_v
        "('hello','en','UTILITY','Hi {{1}}.',ARRAY['A']::text[],ARRAY['x']::text[],'p'),\n"
        "('hello','hi','UTILITY','Namaste {{1}}.',ARRAY['A']::text[],ARRAY['x']::text[],'p'),\n"
        "('hello','kn','UTILITY','Namaskara {{1}}.',ARRAY['A']::text[],ARRAY['x']::text[],'p'),\n"
-       "('hello','te','UTILITY','Namaskaram {{1}}.',ARRAY['A']::text[],ARRAY['x']::text[],'p');\n")
+       "('hello','te','UTILITY','Namaskaram {{1}}.',ARRAY['A']::text[],ARRAY['x']::text[],'p'),\n"
+       "('hello','hi-Latn','UTILITY','Namaste {{1}}.',ARRAY['A']::text[],ARRAY['x']::text[],'p'),\n"
+       "('hello','ta','UTILITY','Vanakkam {{1}}.',ARRAY['A']::text[],ARRAY['x']::text[],'p'),\n"
+       "('hello','ml','UTILITY','Namaskaram {{1}}.',ARRAY['A']::text[],ARRAY['x']::text[],'p'),\n"
+       "('hello','bn','UTILITY','Nomoshkar {{1}}.',ARRAY['A']::text[],ARRAY['x']::text[],'p');\n")
 
 
 def fixture(tmp, patient=None, sql=SQL, review=None):
@@ -81,7 +85,7 @@ class PatientCatalogueTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root = fixture(t)
             sync(root)
-            self.assertEqual(len([p for p in self.run_check(root, release=True) if "not reviewed" in p]), 3)
+            self.assertEqual(len([p for p in self.run_check(root, release=True) if "not reviewed" in p]), len(pc.REVIEWED_LOCALES))
             text = {l: f"{l} valid {{date}}" for l in pc.LOCALES}
             reviews = [{"locale": l, "ns": "patient", "key": "rxValid", "reviewerId": "clinician-test", "reviewedOn": "2026-01-02",
                         "textSha": pc.sha(text[l])} for l in pc.REVIEWED_LOCALES]

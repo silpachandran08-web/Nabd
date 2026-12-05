@@ -25,7 +25,7 @@ import java.util.UUID;
 class InternalNotificationPreferencesController {
 
     @Schema(name = "HouseholdLanguageRequest")
-    record LanguageRequest(@NotNull @Pattern(regexp = "en|hi|ar|kn|te") String language) {
+    record LanguageRequest(@NotNull @Pattern(regexp = "en|hi|ar|kn|te|hi-Latn|ta|ml|bn") String language) {
     }
 
     @Schema(name = "HouseholdLanguageResult")

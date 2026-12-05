@@ -10,9 +10,9 @@ import BookingView from "./BookingView";
 import PackageCardView from "./PackageCardView";
 import DataExportView from "./DataExportView";
 import FileLinkView from "./FileLinkView";
+import { PATIENT_LOCALE_LABELS } from "../lib/patientLocales";
 import styles from "./linkflow.module.css";
 
-const LOCALE_LABELS: Record<string, string> = { en: "English", hi: "हिन्दी", kn: "ಕನ್ನಡ", te: "తెలుగు" };
 
 type Phase = { name: "loading" } | { name: "expired" } | { name: "error"; resume?: { info: LinkInfo; token: string } } | { name: "otp"; info: LinkInfo } | { name: "content"; info: LinkInfo; token: string; resolved: Resolved };
 
@@ -98,7 +98,7 @@ function LanguagePicker({ locale, t }: { locale: string; t: T }) {
         url.searchParams.set("lang", e.target.value);
         window.location.assign(url.toString()); // the proxy renders the new language server-side
       }}>
-        {Object.entries(LOCALE_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+        {Object.entries(PATIENT_LOCALE_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
       </select>
     </div>
   );
