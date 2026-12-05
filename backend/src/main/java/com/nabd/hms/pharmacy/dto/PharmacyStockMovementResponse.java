@@ -13,6 +13,10 @@ public record PharmacyStockMovementResponse(
         String reason,
         UUID actorId,
         String actorName,
-        Instant occurredAt
+        Instant occurredAt,
+        UUID batchId,
+        String batchNo,
+        String sourceType,
+        UUID sourceId
 ) {
 }

@@ -16,6 +16,7 @@ import com.nabd.hms.pharmacy.api.StockCommands;
 import com.nabd.hms.pharmacy.dto.PharmacyCapabilitiesResponse;
 import com.nabd.hms.pharmacy.dto.PharmacyScheduleClassResponse;
 import com.nabd.hms.pharmacy.dto.PharmacyStockAdjustmentRequest;
+import com.nabd.hms.pharmacy.dto.PharmacyStockMovementPage;
 import com.nabd.hms.pharmacy.dto.PharmacyStockMovementResponse;
 import com.nabd.hms.pharmacy.dto.PharmacyItemWriteRequest;
 import com.nabd.hms.pharmacy.dto.PharmacySettingsResponse;
@@ -344,13 +345,24 @@ public class PharmacyService {
     }
 
     @Transactional
-    public List<PharmacyStockMovementResponse> movements(UUID tenantId, UUID id) {
+    public PharmacyStockMovementPage movements(UUID tenantId, UUID id, String cursor, int limit) {
         tenantContext.set(tenantId);
         repo.findItem(tenantId, id).orElseThrow(() -> ApiException.notFound(NOT_FOUND));
-        return repo.listMovements(tenantId, id).stream()
+        Long before = null;
+        if (cursor != null && !cursor.isBlank()) {
+            try {
+                before = Long.parseLong(cursor.trim());
+            } catch (NumberFormatException e) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "Cursor is not valid.");
+            }
+        }
+        int n = Math.max(1, Math.min(limit, 100));
+        var rows = repo.listMovements(tenantId, id, before, n + 1);
+        String next = rows.size() > n ? String.valueOf(rows.get(n - 1).seq()) : null; // keyset on seq
+        return new PharmacyStockMovementPage(rows.stream().limit(n)
                 .map(m -> new PharmacyStockMovementResponse(m.id(), m.kind(), m.delta(), m.qtyBefore(), m.qtyAfter(), m.reason(),
-                        m.actorId(), m.actorName(), m.occurredAt()))
-                .toList();
+                        m.actorId(), m.actorName(), m.occurredAt(), m.batchId(), m.batchNo(), m.sourceType(), m.sourceId()))
+                .toList(), next);
     }
 
     private void recordAdjustment(UUID tenantId, UUID staffId, String ip, UUID itemId, int before, int after, String reasonCode, String reason) {

@@ -296,16 +296,19 @@ class PharmacyRepository {
         catalogue.patchItem(tenantId, id, active, drugId);
     }
 
-    List<StockMovementRow> listMovements(UUID tenantId, UUID itemId) {
+    /** Newest first, keyset on seq (assigned under the item lock, so it is the movement order); the caller passes limit + 1. */
+    List<StockMovementRow> listMovements(UUID tenantId, UUID itemId, Long beforeSeq, int limit) {
         return jdbc.query(
-                "SELECT m.id, m.kind, m.delta, m.qty_before, m.qty_after, m.reason, m.actor_id, s.name AS actor_name, m.occurred_at " +
-                        "FROM pharmacy_stock_movements m LEFT JOIN staff s ON s.id = m.actor_id " +
-                        "WHERE m.tenant_id = ? AND m.item_id = ? ORDER BY m.seq DESC LIMIT 200",
-                (rs, i) -> new StockMovementRow(UUID.fromString(rs.getString("id")), rs.getString("kind"), rs.getInt("delta"),
-                        rs.getInt("qty_before"), rs.getInt("qty_after"), rs.getString("reason"),
-                        rs.getString("actor_id") == null ? null : UUID.fromString(rs.getString("actor_id")),
-                        rs.getString("actor_name"), rs.getTimestamp("occurred_at").toInstant()),
-                tenantId, itemId);
+                "SELECT m.id, m.seq, m.kind, m.delta, m.qty_before, m.qty_after, m.reason, m.actor_id, s.name AS actor_name, m.occurred_at, " +
+                        "m.batch_id, b.batch_no, COALESCE(m.source_type, CASE WHEN m.invoice_id IS NOT NULL THEN 'invoice' END) AS source_type, " +
+                        "COALESCE(m.source_id, m.invoice_id) AS source_id " +
+                        "FROM pharmacy_stock_movements m LEFT JOIN staff s ON s.id = m.actor_id LEFT JOIN stock_batches b ON b.id = m.batch_id " +
+                        "WHERE m.tenant_id = ? AND m.item_id = ? AND (?::bigint IS NULL OR m.seq < ?::bigint) ORDER BY m.seq DESC LIMIT ?",
+                (rs, i) -> new StockMovementRow(rs.getObject("id", UUID.class), rs.getLong("seq"), rs.getString("kind"), rs.getInt("delta"),
+                        rs.getInt("qty_before"), rs.getInt("qty_after"), rs.getString("reason"), rs.getObject("actor_id", UUID.class),
+                        rs.getString("actor_name"), rs.getTimestamp("occurred_at").toInstant(), rs.getObject("batch_id", UUID.class),
+                        rs.getString("batch_no"), rs.getString("source_type"), rs.getObject("source_id", UUID.class)),
+                tenantId, itemId, beforeSeq, beforeSeq, limit);
     }
 
     UUID insertItem(UUID tenantId, String code, PharmacyItemWriteRequest req) {

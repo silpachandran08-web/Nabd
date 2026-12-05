@@ -2467,6 +2467,16 @@ schemas:
       supplier_pack_size: operational
       lead_time_days: operational
       change_seq: operational
+    pharmacy_daily_rollups:
+      tenant_id: operational
+      day: operational
+      item_id: operational
+      qty_sold: operational
+      net_sales: financial
+      cogs: financial
+      returns: operational
+      write_offs: financial
+      updated_at: operational
     pharmacy_item_daily_sales:
       tenant_id: operational
       day: operational
