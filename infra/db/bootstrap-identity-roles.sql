@@ -17,6 +17,8 @@ END $$;
 
 ALTER ROLE nabd_identity_owner PASSWORD :'identity_owner_pw';
 ALTER ROLE nabd_identity PASSWORD :'identity_pw';
+ALTER ROLE nabd_identity_owner SET search_path = identity, pg_catalog; -- IDC-032 S2: an unqualified name never resolves into public
+ALTER ROLE nabd_identity SET search_path = identity, pg_catalog;
 ALTER ROLE nabd_identity_owner SET statement_timeout = 0;
 ALTER ROLE nabd_identity_owner SET idle_in_transaction_session_timeout = 0;
 ALTER ROLE nabd_identity SET statement_timeout = '5s';

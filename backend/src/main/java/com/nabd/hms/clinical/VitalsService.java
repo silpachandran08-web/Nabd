@@ -130,6 +130,10 @@ public class VitalsService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "glucose-unit-without-value", "Glucose unit without a value",
                     "Send the glucose unit and context together with the glucose value.");
         }
+        if (req.bloodSugar() != null && req.glucoseUnit() == null && !"IN".equalsIgnoreCase(clock.region(tenantId))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "glucose-unit-required", "GLUCOSE_UNIT_REQUIRED",
+                    "State the glucose unit (mg_dl or mmol_l).", Map.of("code", "GLUCOSE_UNIT_REQUIRED"));
+        }
         String glucoseUnit = req.bloodSugar() == null ? null : req.glucoseUnit() == null ? "mg_dl" : req.glucoseUnit();
         if (glucoseUnit != null) {
             registers.requireGlucoseUnit(tenantId, glucoseUnit);

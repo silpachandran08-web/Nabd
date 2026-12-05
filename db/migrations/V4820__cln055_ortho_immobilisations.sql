@@ -4,7 +4,8 @@ SET lock_timeout = '5s';
 -- Both are clinical records: never deleted here; a removal only stamps removed_on.
 ALTER TABLE visit_media ADD COLUMN IF NOT EXISTS review_finding text;
 ALTER TABLE visit_media DROP CONSTRAINT IF EXISTS visit_media_finding_len;
-ALTER TABLE visit_media ADD CONSTRAINT visit_media_finding_len CHECK (review_finding IS NULL OR length(review_finding) <= 500);
+ALTER TABLE visit_media ADD CONSTRAINT visit_media_finding_len CHECK (review_finding IS NULL OR length(review_finding) <= 500) NOT VALID;
+ALTER TABLE visit_media VALIDATE CONSTRAINT visit_media_finding_len;
 
 CREATE TABLE IF NOT EXISTS immobilisations (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),

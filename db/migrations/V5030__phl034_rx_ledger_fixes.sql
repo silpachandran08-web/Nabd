@@ -1,3 +1,4 @@
+SET lock_timeout = '5s';
 -- PHL-034 fixes (clinical-safety review W14).
 -- 1. The idempotency key is scoped to the Rx: the same key on another Rx used to replay "ok" and write no claim (an unrecorded dispense).
 -- 2. One ledger: an in-house fill of an Rx the clinic published is booked as a claim of its own tenant (exchange_rx_record_inhouse), so
@@ -99,3 +100,5 @@ DO $$ BEGIN
   END IF;
 END $$;
 SELECT nabd_adopt_definer_functions();
+
+-- migration-lint: allow MIG-001 rx_dispense_claims is new in W14 and unapplied anywhere (our Flyway runs every file in a transaction, so CONCURRENTLY cannot be used)

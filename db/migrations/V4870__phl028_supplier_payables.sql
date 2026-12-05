@@ -37,3 +37,5 @@ CREATE TABLE supplier_payment_allocations (
 );
 CREATE INDEX idx_supplier_payment_allocations_receipt ON supplier_payment_allocations (tenant_id, receipt_id);
 SELECT enforce_tenant_rls('supplier_payment_allocations');
+
+-- migration-lint: allow MIG-001 goods_receipts is small per clinic and the index is partial (our Flyway runs every file in a transaction, so CONCURRENTLY cannot be used)

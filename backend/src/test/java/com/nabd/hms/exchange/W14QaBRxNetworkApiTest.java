@@ -432,6 +432,67 @@ class W14QaBRxNetworkApiTest extends ApiTestBase {
         assertThat(d.getStatusCode().is2xxSuccessful()).as("a prescription dispensed at another pharmacy must not be dispensable again in-house (double dispense)").isFalse();
     }
 
+    // ---------------- W14-CS-race: in-house bill vs a network claim ----------------
+    private BigDecimal invoicedQty(Clinic c, Map<String, String> rx) {
+        return su().queryForObject("SELECT coalesce(sum(li.quantity),0) FROM invoice_line_items li JOIN invoices i ON i.id = li.invoice_id "
+                + "WHERE li.tenant_id = ? AND li.prescription_item_id = ?::uuid AND i.status <> 'void'", BigDecimal.class, c.t(), rx.get("a"));
+    }
+
+    @Test
+    void race1_aClaimCommittedWhileTheInHouseBillWaitsOnTheManifestRefusesTheBill() throws Exception {
+        Clinic a = clinic("in_house");
+        Clinic b = pharmacy();
+        UUID drug = stockedItem(a, "Qab race1");
+        Map<String, String> rx = sign(a, List.of(item("Qab race1", 10)));
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try (java.sql.Connection s = superuserDataSource().getConnection()) {
+            s.setAutoCommit(false);
+            try (java.sql.Statement st = s.createStatement()) {
+                st.execute("SELECT 1 FROM rx_network_manifests WHERE rx_id = '" + rx.get("rx") + "'::uuid FOR UPDATE");
+            }
+            Future<ResponseEntity<Map>> bill = pool.submit(() -> inHouseDispense(a, rx, drug, 10));
+            long until = System.currentTimeMillis() + 30_000;
+            while (su().queryForObject("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()", Integer.class) == 0) {
+                assertThat(System.currentTimeMillis()).as("the bill never reached the manifest lock").isLessThan(until);
+                Thread.sleep(50);
+            }
+            try (java.sql.Statement st = s.createStatement()) {
+                st.execute("INSERT INTO rx_dispense_claims (rx_id, issuer_tenant_id, claimant_tenant_id, claimant_display_name, line_ref, qty, idempotency_key) VALUES ('"
+                        + rx.get("rx") + "'::uuid, '" + a.t() + "', '" + b.t() + "', 'B', '" + rx.get("a") + "', 10, 'race1-" + key() + "')");
+            }
+            s.commit();
+            ResponseEntity<Map> r = bill.get();
+            assertThat(r.getStatusCode().is4xxClientError()).as("%s", r.getBody()).isTrue();
+            assertThat(invoicedQty(a, rx)).isEqualByComparingTo("0");
+            assertThat(claimed(rx.get("rx"), rx.get("a"))).isEqualByComparingTo("10");
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void race2_billAndClaimAtOnce_exactlyOneWins_neverBoth_neverA5xx() throws Exception {
+        Clinic a = clinic("in_house");
+        Clinic b = pharmacy();
+        UUID drug = stockedItem(a, "Qab race2");
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            for (int i = 0; i < 10; i++) {
+                Map<String, String> rx = sign(a, List.of(item("Qab race2", 10)));
+                java.util.concurrent.CyclicBarrier gate = new java.util.concurrent.CyclicBarrier(2);
+                Future<Integer> bill = pool.submit(() -> { gate.await(); return inHouseDispense(a, rx, drug, 10).getStatusCode().value(); });
+                Future<Integer> claim = pool.submit(() -> { gate.await(); return claim(b, a, rx, key(), "a", 10).getStatusCode().value(); });
+                int d = bill.get(), c = claim.get();
+                assertThat(d).as("iteration %d dispense", i).isLessThan(500);
+                assertThat(c).as("iteration %d claim", i).isLessThan(500);
+                assertThat(invoicedQty(a, rx).add(claimed(rx.get("rx"), rx.get("a"))).intValue()).as("iteration %d: dispense %d claim %d", i, d, c).isLessThanOrEqualTo(10);
+                assertThat((d == 201 ? 1 : 0) + (c == 201 ? 1 : 0)).as("iteration %d: dispense %d claim %d", i, d, c).isEqualTo(1);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
     // ---------------- N14 hybrid single print ----------------
     @Test
     void n14_aHybridRxPrintsAsOneDocumentWithBothSections_andAnExternalOneWithNeither() {

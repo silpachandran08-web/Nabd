@@ -40,7 +40,13 @@ class RegisterTargetsTest {
         assertThat(RegisterTargets.bpOut(T, 120, 95)).as("either number out").isTrue();
         assertThat(RegisterTargets.glucoseOut(T, new BigDecimal("131"), "fasting")).isTrue();
         assertThat(RegisterTargets.glucoseOut(T, new BigDecimal("131"), "random")).as("no random target").isFalse();
-        assertThat(RegisterTargets.glucoseOut(T, new BigDecimal("131"), null)).isFalse();
+        assertThat(RegisterTargets.glucoseOut(T, new BigDecimal("131"), null)).as("no context: widest band").isTrue();
+        java.util.Map<String, Object> two = java.util.Map.of("glucose", java.util.Map.of(
+                "fasting", java.util.Map.of("min", 70, "max", 130), "random", java.util.Map.of("min", 70, "max", 180)));
+        assertThat(RegisterTargets.glucoseOut(two, new BigDecimal("40"), null)).isTrue();
+        assertThat(RegisterTargets.glucoseOut(two, new BigDecimal("600"), null)).isTrue();
+        assertThat(RegisterTargets.glucoseOut(two, new BigDecimal("100"), null)).isFalse();
+        assertThat(RegisterTargets.glucoseOut(two, new BigDecimal("150"), null)).as("in range for random").isFalse();
         assertThat(RegisterTargets.flags(T, null, null, new BigDecimal("7.5"), "mmol_l", "fasting")).hasSize(1); // 135.12 mg/dL
         assertThat(RegisterTargets.hba1cOut(T, new BigDecimal("7.1"))).isTrue();
     }

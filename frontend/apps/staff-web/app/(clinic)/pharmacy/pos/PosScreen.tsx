@@ -352,6 +352,9 @@ export default function PosScreen() {
   if (loadError && !index) return <main className={co.page}><ErrorState message={loadError} onRetry={() => void load()} /></main>;
   if (!index || !rules) return <main className={co.page}><Skeleton rows={6} label={t("loading")} /></main>;
 
+  const pillLabel = { syncing: t("pillSyncing"), synced: t("pillSynced"), stale: t("pillStale"), offline: t("pillOffline", { n: 0 }), none: "" }[pill];
+  const pillEl = pill !== "none" && <StatusPill tone={pill === "synced" ? "ok" : pill === "syncing" ? "sync" : pill === "stale" ? "danger" : "warn"} label={pillLabel} />;
+
   const header = (
     <div className={co.strip}>
       <div className={co.stripIdentity}>
@@ -364,8 +367,6 @@ export default function PosScreen() {
   );
 
   const syncedAt = copy ? formatClinicTime(copy.syncedAt) : "";
-  const pillLabel = { syncing: t("pillSyncing"), synced: t("pillSynced"), stale: t("pillStale"), offline: t("pillOffline", { n: 0 }), none: "" }[pill];
-  const pillEl = pill !== "none" && <StatusPill tone={pill === "synced" ? "ok" : pill === "syncing" ? "sync" : pill === "stale" ? "danger" : "warn"} label={pillLabel} />;
 
   // A copy older than 24 h cannot prove its prices, expiries or stock. Offline there is no way to check them, so selling is held
   // (the story asks for a manager PIN override; how a PIN is checked offline is a pending decision, so there is none: fail closed).

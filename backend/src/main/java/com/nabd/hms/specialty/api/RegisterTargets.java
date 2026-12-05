@@ -47,10 +47,25 @@ public final class RegisterTargets {
                 || outside(diastolic == null ? null : BigDecimal.valueOf(diastolic), num(bp, "diastolicMin"), num(bp, "diastolicMax")));
     }
 
-    /** A reading with no context is never flagged: fasting and random targets differ, so it cannot be compared with either. */
+    /** No context: compare with the widest configured band (never flags a value in range for every context, never hides one outside all). */
     public static boolean glucoseOut(Map<String, Object> targets, BigDecimal mgDl, String context) {
-        Map<String, Object> band = context == null ? null : section(section(targets, "glucose"), context);
-        return band != null && outside(mgDl, num(band, "min"), num(band, "max"));
+        if (context != null) {
+            Map<String, Object> g = section(targets, "glucose");
+            Map<String, Object> band = g == null ? null : section(g, context);
+            return band != null && outside(mgDl, num(band, "min"), num(band, "max"));
+        }
+        Map<String, Object> glucose = section(targets, "glucose");
+        BigDecimal lo = null, hi = null;
+        for (Object o : glucose == null ? List.of() : glucose.values()) {
+            if (!(o instanceof Map<?, ?>)) {
+                continue;
+            }
+            @SuppressWarnings("unchecked") Map<String, Object> b = (Map<String, Object>) o;
+            BigDecimal mn = num(b, "min"), mx = num(b, "max");
+            lo = mn == null ? lo : lo == null || mn.compareTo(lo) < 0 ? mn : lo;
+            hi = mx == null ? hi : hi == null || mx.compareTo(hi) > 0 ? mx : hi;
+        }
+        return (lo != null || hi != null) && outside(mgDl, lo, hi);
     }
 
     public static boolean hba1cOut(Map<String, Object> targets, BigDecimal percent) {
@@ -65,7 +80,7 @@ public final class RegisterTargets {
             flags.add("BP " + systolic + "/" + diastolic + " outside the register target");
         }
         if (glucoseOut(targets, toMgDl(glucose, unit), context)) {
-            flags.add("Glucose " + glucose.stripTrailingZeros().toPlainString() + " " + ("mmol_l".equals(unit) ? "mmol/L" : "mg/dL") + " (" + context + ") outside the register target");
+            flags.add("Glucose " + glucose.stripTrailingZeros().toPlainString() + " " + ("mmol_l".equals(unit) ? "mmol/L" : "mg/dL") + (context == null ? "" : " (" + context + ")") + " outside the register target");
         }
         return flags;
     }

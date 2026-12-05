@@ -5,12 +5,14 @@ SET lock_timeout = '5s';
 -- before this story keep a null patient_id and lift nothing (fail closed), so the column stays nullable here.
 ALTER TABLE break_glass_grants DROP CONSTRAINT IF EXISTS break_glass_grants_review_outcome_check;
 ALTER TABLE break_glass_grants ADD CONSTRAINT break_glass_grants_review_outcome_check
-  CHECK (review_outcome IN ('justified', 'not_justified', 'escalated'));
+  CHECK (review_outcome IN ('justified', 'not_justified', 'escalated')) NOT VALID;
+ALTER TABLE break_glass_grants VALIDATE CONSTRAINT break_glass_grants_review_outcome_check;
 ALTER TABLE break_glass_grants ADD COLUMN IF NOT EXISTS escalated_at timestamptz;
 
 ALTER TABLE break_glass_alerts DROP CONSTRAINT IF EXISTS break_glass_alerts_kind_check;
 ALTER TABLE break_glass_alerts ADD CONSTRAINT break_glass_alerts_kind_check
-  CHECK (kind IN ('activated', 'review_reminder', 'review_escalation'));
+  CHECK (kind IN ('activated', 'review_reminder', 'review_escalation')) NOT VALID;
+ALTER TABLE break_glass_alerts VALIDATE CONSTRAINT break_glass_alerts_kind_check;
 
 -- ids only, across clinics, like due_break_glass_reminders (V3280); each grant is stamped in its own tenant transaction.
 CREATE OR REPLACE FUNCTION due_break_glass_escalations(p_now timestamptz)

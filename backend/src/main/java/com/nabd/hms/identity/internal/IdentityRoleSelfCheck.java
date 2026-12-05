@@ -94,6 +94,13 @@ public class IdentityRoleSelfCheck implements ApplicationRunner {
         if (!tenant.isEmpty()) {
             out.add("the identity role can reach tenant-plane tables " + tenant);
         }
+        List<String> definers = jdbc.queryForList("SELECT p.oid::regprocedure::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                + "WHERE n.nspname NOT IN ('identity','pg_catalog','information_schema') AND p.prosecdef "
+                + "AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e') "
+                + "AND has_function_privilege(current_user, p.oid, 'EXECUTE') ORDER BY 1 LIMIT 20", String.class);
+        if (!definers.isEmpty()) {
+            out.add("identity role may execute tenant-plane definer functions " + definers);
+        }
         List<String> roles = jdbc.queryForList("SELECT rolname FROM pg_roles WHERE rolname IN (" + TENANT_ROLES + ") "
                 + "AND pg_has_role(current_user, oid, 'MEMBER') ORDER BY 1", String.class);
         if (!roles.isEmpty()) {

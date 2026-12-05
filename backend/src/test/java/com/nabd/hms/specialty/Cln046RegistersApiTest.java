@@ -47,7 +47,8 @@ class Cln046RegistersApiTest extends ApiTestBase {
     private Clinic clinic(String region) {
         SeededTenant t = seedTenant();
         if (!"IN".equals(region)) {
-            su().update("UPDATE tenants SET region_code = ? WHERE id = ?", region, t.id());
+            // region is immutable (OPS-061); a test fixture has to bypass the trigger, exactly as S17QaFin017PriceTemplateApiTest does
+            su().execute("SET session_replication_role = replica; UPDATE tenants SET region_code = '" + region + "' WHERE id = '" + t.id() + "'; SET session_replication_role = origin");
         }
         SeededStaff owner = seedStaff(t, seedFullAccessRole(t.id()), "o" + SEQ.incrementAndGet() + "@c46.test", phone(), false);
         UUID role = seedRole(t.id(), "Doctor", false, new ModuleGrant("queue", true, true, true, false, false, false, false),
@@ -67,7 +68,7 @@ class Cln046RegistersApiTest extends ApiTestBase {
 
     private String patient(String ownerToken) {
         return (String) exchange("/v1/patients", HttpMethod.POST, authedJsonBody(ownerToken, Map.of(
-                "name", "C46 Patient", "phone", phone(), "dob", "1970-01-01", "gender", "male")), Map.class).getBody().get("id");
+                "name", "C46 Patient " + SEQ.incrementAndGet(), "phone", phone(), "dob", "1970-01-01", "gender", "male")), Map.class).getBody().get("id");
     }
 
     private String visit(Clinic c) {
@@ -245,6 +246,9 @@ class Cln046RegistersApiTest extends ApiTestBase {
 
         Clinic gcc = clinic("AE");
         String v = visit(gcc);
+        ResponseEntity<Map> noUnit = vitals(gcc, visit(gcc), Map.of("bloodSugar", 6.5));
+        assertThat(noUnit.getStatusCode()).as("non-IN: a glucose with no unit is refused, never read as mg/dL").isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(noUnit.getBody()).containsEntry("code", "GLUCOSE_UNIT_REQUIRED");
         ResponseEntity<Map> ok = vitals(gcc, v, Map.of("bloodSugar", 5.5, "glucoseUnit", "mmol_l", "glucoseContext", "fasting"));
         assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.OK);
         assertThat(ok.getBody()).containsEntry("glucoseUnit", "mmol_l").containsEntry("glucoseContext", "fasting");

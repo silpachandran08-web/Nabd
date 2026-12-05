@@ -76,14 +76,14 @@ class RegisterLinkImpl implements RegisterLink {
         }
         String code = icd10Code.replace(".", "").trim().toUpperCase(Locale.ROOT);
         LocalDate today = clock.clinicDate(tenantId);
+        ActorDirectory.Actor actor = actors.findActor(tenantId, staffId).orElse(null); // never fail the diagnosis save for a register side effect
         for (RegisterRepository.Def d : repo.defs(tenantId)) {
             if (!d.autoEnrol() || d.codes().stream().noneMatch(code::startsWith)) {
                 continue;
             }
             LocalDate next = d.reviewDays() == null ? null : today.plusDays(d.reviewDays());
             repo.insertEnrolment(tenantId, patientId, d.id(), "diagnosis", staffId, next).ifPresent(id -> {
-                ActorDirectory.Actor actor = actors.findActor(tenantId, staffId).orElseThrow(ApiException::notFound);
-                audit.record(tenantId, "staff", staffId, actor.name(), actor.role(), null, "register.enrolled", "register_enrolments", id, null,
+                audit.record(tenantId, "staff", staffId, actor == null ? null : actor.name(), actor == null ? null : actor.role(), null, "register.enrolled", "register_enrolments", id, null,
                         Map.of("registerId", d.id().toString(), "source", "diagnosis"));
             });
         }

@@ -62,8 +62,8 @@ class RxGateRepository {
     }
 
     /** PHL-034: books an in-house fill on the Rx's exchange manifest (no-op when never published), same transaction as the bill. */
-    void recordInHouse(UUID lineId, BigDecimal qty) {
-        jdbc.queryForObject("SELECT exchange_rx_record_inhouse(?, ?)", Object.class, lineId.toString(), qty);
+    BigDecimal recordInHouse(UUID lineId, BigDecimal qty) {
+        return jdbc.queryForObject("SELECT exchange_rx_record_inhouse(?, ?)", BigDecimal.class, lineId.toString(), qty);
     }
 
     /** PHL-020: units already billed against each paper prescription line on invoices that are not void. */
