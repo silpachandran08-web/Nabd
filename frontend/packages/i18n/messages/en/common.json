@@ -417,6 +417,40 @@
         "forbidden": "You don't have permission to approve an erasure.",
         "generic": "Couldn't approve. Nothing was changed."
       }
+    },
+    "correction": {
+      "resolve": "Resolve correction",
+      "title": "Correction for {name}",
+      "loading": "Loading the record",
+      "loadError": "Couldn't load the record. Try again.",
+      "noAccess": "You can't change patient records.",
+      "intro": "Compare the record with the corrected details. Check the patient's ID before you apply. A clinical correction is sent to the doctor who wrote the note.",
+      "mode": {
+        "apply": "Apply the correction",
+        "refuse": "Refuse"
+      },
+      "field": {
+        "name": "Name",
+        "dob": "Date of birth",
+        "gender": "Gender",
+        "address": "Address"
+      },
+      "was": "Was: {value}",
+      "idChecked": "I checked the patient's ID",
+      "reasonLabel": "Reason the patient will be given",
+      "saving": "Saving...",
+      "submit": {
+        "apply": "Apply",
+        "refuse": "Refuse request"
+      },
+      "problem": {
+        "closed": "This request was already closed.",
+        "invalidState": "This request is with a clinician.",
+        "stepUp": "Confirm with your code and try again.",
+        "forbidden": "You can't decide this request.",
+        "validation": "Check the details and try again.",
+        "generic": "Couldn't save. Try again."
+      }
     }
   },
   "retention": {

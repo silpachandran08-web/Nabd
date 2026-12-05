@@ -2870,6 +2870,13 @@ schemas:
       erasure_blocked_reason: operational  # a code (LEGAL_HOLD), never the hold's text
       erasure_hold_notified_at: operational
       erasure_origin: operational  # PLT-049: owner or retention
+      correction_scope: operational  # IDC-022: demographic or clinical
+      routed_to: operational
+      routed_at: operational
+      closure_outcome: operational
+      decision_step_up_id: operational
+      decided_by: operational
+      escalated_at: operational
     erasure_steps:
       id: operational
       tenant_id: operational

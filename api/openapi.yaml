@@ -1095,6 +1095,56 @@ paths:
         "409": { description: "LEGAL_HOLD (a legal hold stops it) or INVALID_STATE (not an erasure request waiting for approval)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "422": { description: "NO_MOBILE (the notice cannot be sent) or TEMPLATE_NOT_SENDABLE (notice template not approved)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
+  /privacy/requests/{id}/decision:
+    post:
+      tags: [Privacy]
+      summary: Clinic resolves a correction request (IDC-022) - apply a demographic change, route a clinical one to a clinician, record the clinician's amendment, or refuse with a reason
+      description: >
+        apply (ID checked, changes name/dob/gender/address) closes the request and audits the before and after. route (doctorId) moves it to the
+        clinician's inbox (GET /privacy/requests/mine). amend and refuse on a routed request are for that clinician or the owner and need a step-up
+        token whose target is "dsr-decision:" plus the request id (single use). refuse needs a reason. Each close publishes patient.dsr.completed.v1.
+      x-required-permission: patients:edit
+      x-step-up: true
+      parameters:
+        - { $ref: "#/components/parameters/PathId" }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+        - { name: X-Step-Up-Token, in: header, required: false, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [apply, route, amend, refuse] }
+                changes: { type: object, additionalProperties: { type: string } }
+                reason: { type: string, maxLength: 1000 }
+                idChecked: { type: boolean }
+                doctorId: { type: string, format: uuid }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties: { status: { type: string }, outcome: { type: string, nullable: true, enum: [applied, amended, refused] } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: "step-up-required or NOT_ROUTED_TO_YOU", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "ALREADY_CLOSED or INVALID_STATE", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
+  /privacy/requests/mine:
+    get:
+      tags: [Privacy]
+      summary: Correction requests routed to the caller (IDC-022 clinician inbox)
+      x-required-permission: clinical:edit
+      parameters: [{ name: cursor, in: query, required: false, schema: { type: string } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { type: object } }, nextCursor: { type: string, nullable: true } } } } } }
+
   /privacy/requests/{id}/erasure-preview:
     get:
       tags: [Privacy]
