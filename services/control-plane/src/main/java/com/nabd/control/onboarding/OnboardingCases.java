@@ -69,7 +69,10 @@ public class OnboardingCases {
 
     /** comms.sender.activated.v1: Meta approved the clinic's sender, so the case is complete whatever step it was on. A replay changes nothing. */
     public void senderActivated(UUID tenantId, java.time.Instant at) {
-        String region = jdbc.queryForList("SELECT region_code FROM tenant_directory WHERE tenant_id = ?", String.class, tenantId).stream().findFirst().orElse("in");
+        // Never invent a region: an unknown or unpinned clinic throws, so the consumer retries (directory may lag) and then dead-letters the event.
+        String region = jdbc.queryForList("SELECT region_code FROM tenant_directory WHERE tenant_id = ?", String.class, tenantId).stream()
+                .filter(r -> r != null && !r.isBlank()).findFirst()
+                .orElseThrow(() -> new IllegalStateException("comms.sender.activated for a clinic with no pinned region in the tenant directory"));
         jdbc.update("INSERT INTO whatsapp_onboarding_cases (id, tenant_id, region_code, step, sla_due_on, activated_at) VALUES (?,?,?, 'active', ?, ?) "
                 + "ON CONFLICT (tenant_id) DO UPDATE SET step = 'active', activated_at = COALESCE(whatsapp_onboarding_cases.activated_at, excluded.activated_at), updated_at = now() "
                 + "WHERE whatsapp_onboarding_cases.step <> 'active'", UUID.randomUUID(), tenantId, region.toLowerCase(Locale.ROOT),
@@ -126,7 +129,7 @@ public class OnboardingCases {
         return sorted.get(Math.max(0, (int) Math.ceil(p / 100.0 * sorted.size()) - 1));
     }
 
-    /** The daily job: an unfinished case 8 or more working days old is flagged amber once, and the owner is told (a metric and a log line carrying the case id only). */
+    /** The daily job: a case still without business verification (step docs) 8 or more working days old is flagged amber once, and the owner is told (a metric and a log line carrying the case id only). */
     @Scheduled(cron = "${control-plane.onboarding.amber-cron:0 0 6 * * *}", zone = "UTC")
     void flagAmber() {
         flagAmber(LocalDate.now(ZoneOffset.UTC));
@@ -134,7 +137,7 @@ public class OnboardingCases {
 
     public int flagAmber(LocalDate today) {
         int flagged = 0;
-        for (Map<String, Object> r : jdbc.queryForList("SELECT id, region_code, started_at FROM whatsapp_onboarding_cases WHERE step <> 'active' AND amber_flagged_at IS NULL")) {
+        for (Map<String, Object> r : jdbc.queryForList("SELECT id, region_code, started_at FROM whatsapp_onboarding_cases WHERE step = 'docs' AND amber_flagged_at IS NULL")) {
             if (BusinessCalendar.businessDaysBetween((String) r.get("region_code"), date(r.get("started_at")), today) >= AMBER_BUSINESS_DAYS) {
                 jdbc.update("UPDATE whatsapp_onboarding_cases SET amber_flagged_at = now(), updated_at = now() WHERE id = ? AND amber_flagged_at IS NULL", r.get("id"));
                 meters.counter("control_onboarding_amber_total").increment();
