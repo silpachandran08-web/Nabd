@@ -220,7 +220,8 @@ public class VaccineScheduleService implements VaccineDoseLink {
             jdbc.update("UPDATE child_vaccine_doses SET reminded_at = now() WHERE tenant_id = ? AND patient_id = ? AND status IN ('due','overdue') AND reminded_at IS NULL AND due_on <= ?",
                     t, patient, today.plusDays(LEAD_DAYS));
             if (out.duplicate() || !"requested".equalsIgnoreCase(out.status())) continue; // already requested earlier: marked, nothing more to send
-            events.publish(t, DomainEventType.SPECIALTY_VACCINE_DUE, patient, Map.of("tenantId", t, "patientRef", refs.refFor(patient),
+            events.publish(t, DomainEventType.SPECIALTY_VACCINE_DUE, UUID.randomUUID(), // opaque id: the CloudEvent subject must not be the patient id
+                    Map.of("tenantId", t, "patientRef", refs.refFor(patient),
                     "doseCount", e.getValue().size(), "combinedWithVisit", visit != null));
             sent++;
         }

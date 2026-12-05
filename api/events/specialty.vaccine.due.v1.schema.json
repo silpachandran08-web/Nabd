@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nabd:event-schema:specialty.vaccine.due.v1",
   "title": "specialty.vaccine.due.v1",
-  "description": "The guardian of a child was sent the one reminder for a vaccine that is due soon or overdue (CLN-052), or one combined message when a booked visit is within 3 days. Subject = the child. Ids and counts only: never the vaccine, dose, dates or any name.",
+  "description": "The guardian of a child was sent the one reminder for a vaccine that is due soon or overdue (CLN-052), or one combined message when a booked visit is within 3 days. Subject = an opaque per-reminder id, never the patient id (patientRef identifies the child). Ids and counts only: never the vaccine, dose, dates or any name.",
   "type": "object",
   "additionalProperties": false,
   "required": ["tenantId", "patientRef", "doseCount", "combinedWithVisit", "version"],
