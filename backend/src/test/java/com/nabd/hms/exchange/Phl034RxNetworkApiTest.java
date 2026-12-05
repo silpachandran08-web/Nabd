@@ -67,7 +67,7 @@ class Phl034RxNetworkApiTest extends ApiTestBase {
     /** Signs a 2-line Rx in the clinic; returns {qe, qr, prescriptionId, item1, item2}. */
     private Map<String, String> signedRx(Clinic c) {
         ResponseEntity<Map> created = exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.token(), Map.of("name", PATIENT, "phone", phone(),
-                "dob", java.time.LocalDate.of(1970, 1, 1).plusDays(SEQ.incrementAndGet() % 20000).toString(), // distinct dob: same name+dob is refused as a duplicate
+                "dob", java.time.LocalDate.of(1970, 1, 1).plusDays(SEQ.incrementAndGet() % 10000).toString(), // distinct dob: same name+dob is refused as a duplicate
                 "gender", "female")), Map.class);
         assertThat(created.getStatusCode().is2xxSuccessful()).as("%s", created.getBody()).isTrue();
         String patient = (String) created.getBody().get("id");
