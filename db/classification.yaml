@@ -3122,6 +3122,15 @@ schemas:
       sent_at: operational
       status: operational
       created_at: operational
+    recall_call_outcomes:
+      id: operational
+      tenant_id: operational
+      recall_id: operational
+      staff_id: operational
+      outcome: phi
+      snooze_until: operational
+      appointment_id: operational
+      at: operational
     recall_orders:
       id: operational
       tenant_id: operational

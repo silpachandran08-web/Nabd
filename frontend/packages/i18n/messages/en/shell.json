@@ -1527,5 +1527,63 @@
       "callback": "Call back after 1 to 90 days.",
       "max": "Most messages: 1 to 10."
     }
+  },
+  "recallCallbacks": {
+    "title": "Callback list",
+    "hint": "Patients whose recall nobody answered, and follow-ups they missed, most overdue first. Log each call so nobody is lost.",
+    "loading": "Loading the callback list",
+    "loadFailed": "Could not load the callback list.",
+    "none": "Nobody is waiting for a call.",
+    "logged": "Call logged.",
+    "logFailed": "Could not log the call.",
+    "more": "Show more",
+    "noPhone": "No phone number",
+    "followUp": "Follow-up visit",
+    "missedFollowUp": "Missed follow-up",
+    "overdue": "{days, plural, one {# day overdue} other {# days overdue}}",
+    "noCalls": "Not called yet",
+    "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+    "tryAgain": "try again {date}",
+    "call": "Call",
+    "logOutcome": "Log the call",
+    "col": {
+      "patient": "Patient",
+      "doctor": "Doctor",
+      "reason": "Reason",
+      "due": "Due",
+      "messages": "Messages sent",
+      "last": "Last call"
+    },
+    "outcome": {
+      "booked": "Reached, booked",
+      "declined": "Reached, declined",
+      "no_answer": "No answer",
+      "wrong_number": "Wrong number",
+      "snoozed": "Snooze 7 days",
+      "closed": "Close"
+    }
+  },
+  "recallResults": {
+    "title": "Recall results",
+    "hint": "Recalls that fell due in the month: how many were messaged and booked, and what the booked visits billed.",
+    "loading": "Loading recall results",
+    "loadFailed": "Could not load the recall results.",
+    "none": "No recalls fell due in this month.",
+    "month": "Month",
+    "groupBy": "Group by",
+    "byRule": "Rule",
+    "byDoctor": "Doctor",
+    "consult": "Set at consult",
+    "noDoctor": "No doctor named",
+    "total": "Total",
+    "col": {
+      "rule": "Rule",
+      "doctor": "Doctor",
+      "due": "Due",
+      "messaged": "Messaged",
+      "booked": "Booked",
+      "conversion": "Booked %",
+      "revenue": "Revenue of recall visits"
+    }
   }
 }
