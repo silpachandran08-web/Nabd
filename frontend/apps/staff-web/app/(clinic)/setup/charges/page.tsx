@@ -34,24 +34,24 @@ export default function ChargesTab() {
         <form onSubmit={addCharge}>
           <div className={styles.row}>
             <div className={styles.field}>
-              <label className={styles.label}>Code</label>
-              <input className={styles.input} value={newCharge.code ?? ""} onChange={(e) => setNewCharge({ ...newCharge, code: e.target.value })} />
+              <label htmlFor="page-f1" className={styles.label}>Code</label>
+              <input id="page-f1" className={styles.input} value={newCharge.code ?? ""} onChange={(e) => setNewCharge({ ...newCharge, code: e.target.value })} />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Name</label>
-              <input className={styles.input} value={newCharge.name ?? ""} onChange={(e) => setNewCharge({ ...newCharge, name: e.target.value })} />
+              <label htmlFor="page-f2" className={styles.label}>Name</label>
+              <input id="page-f2" className={styles.input} value={newCharge.name ?? ""} onChange={(e) => setNewCharge({ ...newCharge, name: e.target.value })} />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Category</label>
-              <input className={styles.input} value={newCharge.category ?? ""} onChange={(e) => setNewCharge({ ...newCharge, category: e.target.value })} />
+              <label htmlFor="page-f3" className={styles.label}>Category</label>
+              <input id="page-f3" className={styles.input} value={newCharge.category ?? ""} onChange={(e) => setNewCharge({ ...newCharge, category: e.target.value })} />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Base amount</label>
-              <input className={styles.input} type="number" min="0" step="0.01" value={newCharge.baseAmount ?? ""} onChange={(e) => setNewCharge({ ...newCharge, baseAmount: Number(e.target.value) })} />
+              <label htmlFor="page-f4" className={styles.label}>Base amount</label>
+              <input id="page-f4" className={styles.input} type="number" min="0" step="0.01" value={newCharge.baseAmount ?? ""} onChange={(e) => setNewCharge({ ...newCharge, baseAmount: Number(e.target.value) })} />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Tax rate %</label>
-              <input className={styles.input} type="number" min="0" step="0.01" value={newCharge.taxRatePercent ?? ""} onChange={(e) => setNewCharge({ ...newCharge, taxRatePercent: Number(e.target.value) })} />
+              <label htmlFor="page-f5" className={styles.label}>Tax rate %</label>
+              <input id="page-f5" className={styles.input} type="number" min="0" step="0.01" value={newCharge.taxRatePercent ?? ""} onChange={(e) => setNewCharge({ ...newCharge, taxRatePercent: Number(e.target.value) })} />
             </div>
           </div>
           <div className={styles.actions}>
