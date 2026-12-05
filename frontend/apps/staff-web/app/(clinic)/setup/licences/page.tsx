@@ -31,8 +31,8 @@ export default function LicencesTab() {
         <form onSubmit={addLicence}>
           <div className={styles.row}>
             <div className={styles.field}>
-              <label className={styles.label}>Type</label>
-              <select className={styles.select} value={newLicence.licenceType} onChange={(e) => setNewLicence({ ...newLicence, licenceType: e.target.value })}>
+              <label htmlFor="page-f1" className={styles.label}>Type</label>
+              <select id="page-f1" className={styles.select} value={newLicence.licenceType} onChange={(e) => setNewLicence({ ...newLicence, licenceType: e.target.value })}>
                 <option value="clinician">Clinician</option>
                 <option value="facility">Facility</option>
                 <option value="nurse">Nurse</option>
@@ -50,17 +50,17 @@ export default function LicencesTab() {
               </div>
             )}
             <div className={styles.field}>
-              <label className={styles.label}>Number</label>
-              <input className={styles.input} value={newLicence.number ?? ""} onChange={(e) => setNewLicence({ ...newLicence, number: e.target.value })} />
+              <label htmlFor="page-f2" className={styles.label}>Number</label>
+              <input id="page-f2" className={styles.input} value={newLicence.number ?? ""} onChange={(e) => setNewLicence({ ...newLicence, number: e.target.value })} />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Issuing body</label>
-              <input className={styles.input} list="licence-issuing-bodies" value={newLicence.issuingBody ?? ""} onChange={(e) => setNewLicence({ ...newLicence, issuingBody: e.target.value })} />
+              <label htmlFor="page-f3" className={styles.label}>Issuing body</label>
+              <input id="page-f3" className={styles.input} list="licence-issuing-bodies" value={newLicence.issuingBody ?? ""} onChange={(e) => setNewLicence({ ...newLicence, issuingBody: e.target.value })} />
               <datalist id="licence-issuing-bodies">{(ISSUING_BODIES[newLicence.region ?? licenceRegion] ?? []).map((b) => <option key={b} value={b} />)}</datalist>
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Expiry</label>
-              <input className={styles.input} type="date" value={newLicence.expiryDate ?? ""} onChange={(e) => setNewLicence({ ...newLicence, expiryDate: e.target.value })} />
+              <label htmlFor="page-f4" className={styles.label}>Expiry</label>
+              <input id="page-f4" className={styles.input} type="date" value={newLicence.expiryDate ?? ""} onChange={(e) => setNewLicence({ ...newLicence, expiryDate: e.target.value })} />
             </div>
           </div>
           <div className={styles.actions}>
