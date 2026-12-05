@@ -3628,6 +3628,23 @@ schemas:
       kind: operational
       severity: operational
       tier: operational
+    alert_rollups_daily:
+      tenant_id: operational
+      day: operational
+      rule_id: operational
+      kind: operational
+      severity: operational
+      tier: operational
+      shown: operational
+      overridden: operational
+      removed: operational
+      reasons: operational
+      updated_at: operational
+    alert_rx_daily:
+      tenant_id: operational
+      day: operational
+      rx_count: operational
+      updated_at: operational
     rx_alert_events:
       id: operational
       tenant_id: operational
