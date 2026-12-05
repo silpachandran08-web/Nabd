@@ -88,7 +88,8 @@ public class ClinicalReadScope implements VisitReadGate {
         boolean scoped = "own_patients_only".equals(caller.scope()) && !breakGlass;
         return new ReadScope(tenantId, staffId, scoped ? staffId : null,
                 caller.fieldGrants() == null ? List.of() : caller.fieldGrants(),
-                caller.roleCode() == null ? "custom" : caller.roleCode(), caller.scope(), breakGlass, bgPatient);
+                caller.roleCode() == null ? "custom" : caller.roleCode(), caller.scope(), breakGlass, bgPatient,
+                breakGlass ? UUID.fromString(jwt.getClaimAsString("bg")) : null); // parsed once breakGlassPatient found the grant
     }
 
     private UUID breakGlassPatient(UUID tenantId, UUID staffId, String grantId) {
@@ -245,7 +246,7 @@ public class ClinicalReadScope implements VisitReadGate {
         if (!patientExists) {
             return;
         }
-        recorder.recordDeny(scope.tenantId(), scope.staffId(), scope.breakGlass(), patientId, "clinical_" + action.name().toLowerCase() + "_denied",
+        recorder.recordDeny(scope.tenantId(), scope.staffId(), scope.breakGlass() ? scope.breakGlassGrantId() : null, patientId, "clinical_" + action.name().toLowerCase() + "_denied",
                 d.bundleVersion(), d.policyIds());
     }
 

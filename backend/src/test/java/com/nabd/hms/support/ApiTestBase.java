@@ -383,16 +383,30 @@ public abstract class ApiTestBase {
         }
     }
 
-    protected ResponseEntity<Map> activateBreakGlass(String accessToken, String reasonText, HttpHeaders extra, UUID patientId) {
-        UUID patient = patientId != null ? patientId : seedBreakGlassPatient(accessToken);
+    /** A freshly minted step-up token (purpose break_glass) for the caller of accessToken; also used to review a grant. */
+    protected String breakGlassStepUp(String accessToken) {
+        return stepUpToken(accessToken, "break_glass");
+    }
+
+    /** A step-up token (purpose "step_up") as the generic X-Step-Up-Token gate expects it. */
+    protected String stepUpToken(String accessToken, String purpose) {
         try {
             Map<String, Object> c = objectMapper.readValue(java.util.Base64.getUrlDecoder().decode(accessToken.split("\\.")[1]), Map.class);
             java.time.Instant now = java.time.Instant.now();
             org.springframework.security.oauth2.jwt.JwtClaimsSet.Builder b = org.springframework.security.oauth2.jwt.JwtClaimsSet.builder()
                     .issuer("https://api.nabd.health").issuedAt(now).expiresAt(now.plusSeconds(300)).id(java.util.UUID.randomUUID().toString())
-                    .subject((String) c.get("sub")).claim("purpose", "break_glass").claim("sid", c.get("sid"));
+                    .subject((String) c.get("sub")).claim("purpose", purpose).claim("sid", c.get("sid"));
             com.nabd.hms.shared.security.TokenType.STEP_UP.stamp(b, com.nabd.hms.shared.security.Audience.STEP_UP);
-            String stepUp = bgStepUpEncoder.encode(org.springframework.security.oauth2.jwt.JwtEncoderParameters.from(b.build())).getTokenValue();
+            return bgStepUpEncoder.encode(org.springframework.security.oauth2.jwt.JwtEncoderParameters.from(b.build())).getTokenValue();
+        } catch (tools.jackson.core.JacksonException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    protected ResponseEntity<Map> activateBreakGlass(String accessToken, String reasonText, HttpHeaders extra, UUID patientId) {
+        UUID patient = patientId != null ? patientId : seedBreakGlassPatient(accessToken);
+        try {
+            String stepUp = breakGlassStepUp(accessToken);
             HttpEntity<String> req = authedJsonBodyWithHeader(accessToken, "X-Step-Up-Token", stepUp,
                     Map.of("reasonCode", "unconscious_patient", "reasonText", reasonText, "patientId", patient.toString()));
             if (extra != null) {

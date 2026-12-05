@@ -7248,6 +7248,11 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
       requestBody:
         content:
           application/json:

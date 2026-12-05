@@ -121,7 +121,7 @@ class S12QaIdc030BreakGlassTest extends ApiTestBase {
     }
 
     private ResponseEntity<Map> review(String token, String grant, Map<String, Object> body) {
-        return exchange("/v1/break-glass/grants/" + grant + "/review", HttpMethod.POST, authedJsonBody(token, body), Map.class);
+        return exchange("/v1/break-glass/grants/" + grant + "/review", HttpMethod.POST, authedJsonBodyWithHeader(token, "X-Step-Up-Token", stepUpToken(token, "step_up"), body), Map.class);
     }
 
     private void end(String token, String grant) {
@@ -397,7 +397,7 @@ class S12QaIdc030BreakGlassTest extends ApiTestBase {
         String grant = grantOf(bgOpen(c, c.p1()));
         end(c.docToken(), grant);
         // IDC-030 api: POST /break-glass/{id}/review auth = "permission privacy:review + step-up"
-        assertThat(review(c.ownerToken(), grant, Map.of("outcome", "justified")).getStatusCode())
+        assertThat(exchange("/v1/break-glass/grants/" + grant + "/review", HttpMethod.POST, authedJsonBody(c.ownerToken(), Map.of("outcome", "justified")), Map.class).getStatusCode())
                 .as("review without any step-up token").isEqualTo(HttpStatus.FORBIDDEN);
     }
 
