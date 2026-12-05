@@ -118,15 +118,21 @@ class QueueRepository {
     }
 
     /** ACC-034: the offline desk's device and provisional token (unique per device) on the entry its check-in replay made. */
-    void stampOffline(UUID tenantId, UUID id, String deviceId, String provisionalToken, Instant clientTime) {
-        jdbc.update("UPDATE queue_entries SET offline_device_id = ?, provisional_token = ?, offline_created_at = ? WHERE tenant_id = ? AND id = ?",
-                deviceId, provisionalToken, clientTime == null ? null : Timestamp.from(clientTime), tenantId, id);
+    void stampOffline(UUID tenantId, UUID id, String deviceId, String provisionalToken, String opId, Instant clientTime) {
+        jdbc.update("UPDATE queue_entries SET offline_device_id = ?, provisional_token = ?, offline_op_id = ?, offline_created_at = ? WHERE tenant_id = ? AND id = ?",
+                deviceId, provisionalToken, opId, clientTime == null ? null : Timestamp.from(clientTime), tenantId, id);
     }
 
-    /** ACC-034: the entry a device already made for a provisional token (queue entry id and the real token), if any. */
-    java.util.Optional<java.util.Map<String, Object>> findOfflineEntry(UUID tenantId, String deviceId, String provisionalToken) {
-        return jdbc.queryForList("SELECT id, token_number FROM queue_entries WHERE tenant_id = ? AND offline_device_id = ? AND provisional_token = ?",
-                tenantId, deviceId, provisionalToken).stream().findFirst();
+    /** ACC-034: the entry a device made for this exact op (device, provisional token, op id) -- a replay of it is a duplicate. */
+    java.util.Optional<java.util.Map<String, Object>> findOfflineEntry(UUID tenantId, String deviceId, String provisionalToken, String opId) {
+        return jdbc.queryForList("SELECT id, token_number FROM queue_entries WHERE tenant_id = ? AND offline_device_id = ? AND provisional_token = ? AND offline_op_id = ?",
+                tenantId, deviceId, provisionalToken, opId).stream().findFirst();
+    }
+
+    /** ACC-034: the newest entry a device made for a provisional token (the counter restarts daily, so a status op means the latest). */
+    java.util.Optional<java.util.Map<String, Object>> findLatestOfflineEntry(UUID tenantId, String deviceId, String provisionalToken) {
+        return jdbc.queryForList("SELECT id, token_number FROM queue_entries WHERE tenant_id = ? AND offline_device_id = ? AND provisional_token = ? " +
+                "ORDER BY created_at DESC, id LIMIT 1", tenantId, deviceId, provisionalToken).stream().findFirst();
     }
 
     /** IDC-011: who checked the patient in on their behalf. */

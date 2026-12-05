@@ -3195,6 +3195,7 @@ schemas:
     queue_entries:
       provisional_token: operational
       offline_device_id: operational
+      offline_op_id: operational
       offline_created_at: operational
       acted_by_patient_id: pii
       acted_by_relation: pii

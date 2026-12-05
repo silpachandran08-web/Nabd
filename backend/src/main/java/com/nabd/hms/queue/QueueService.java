@@ -109,7 +109,7 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
     }
 
     /** ACC-034: an offline desk's provisional token and device, stored on the entry the replay creates. */
-    public record OfflineMeta(String deviceId, String provisionalToken, Instant clientTime) {
+    public record OfflineMeta(String deviceId, String provisionalToken, String opId, Instant clientTime) {
     }
 
     @Transactional
@@ -187,7 +187,7 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
             throw e;
         }
         if (offline != null) {
-            repo.stampOffline(tenantId, id, offline.deviceId(), offline.provisionalToken(), offline.clientTime()); // unique per device: a second replay hits the index
+            repo.stampOffline(tenantId, id, offline.deviceId(), offline.provisionalToken(), offline.opId(), offline.clientTime()); // unique per (device, token, op): a second replay of the op hits the index
         }
         if (by != null) {
             repo.stampActedBy(tenantId, id, by.patientId(), by.relation());
