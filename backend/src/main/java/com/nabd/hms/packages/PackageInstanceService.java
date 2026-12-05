@@ -96,8 +96,18 @@ public class PackageInstanceService {
         this.auditService = auditService;
     }
 
+    /** FIN-029: settles the new invoice of a package change in place of the desk payment (credit applied, balance collected). */
+    interface Settlement {
+        void settle(UUID invoiceId, long totalMinor, String currency);
+    }
+
     @Transactional
     public InstanceResponse sell(UUID tenantId, UUID staffId, SellPackageRequest req) {
+        return sell(tenantId, staffId, req, null);
+    }
+
+    @Transactional
+    InstanceResponse sell(UUID tenantId, UUID staffId, SellPackageRequest req, Settlement settlement) {
         tenantContext.set(tenantId);
         PackageRow pkg = repo.findPackage(tenantId, req.packageId()).orElseThrow(ApiException::notFound);
         if (!"on_sale".equals(pkg.status())) {
@@ -182,7 +192,9 @@ public class PackageInstanceService {
             total = invoice.total();
         }
         boolean instalments = "instalments".equals(req.paymentPlan());
-        if (!instalments) {
+        if (settlement != null) {
+            settlement.settle(invoiceId, Money.of(total, currency).amountMinor(), currency);
+        } else if (!instalments) {
             if (req.paymentMethod() == null || req.paymentMethod().isBlank()) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "payment-method-required", "Payment method required",
                         "Choose how the package is paid.");
@@ -208,7 +220,7 @@ public class PackageInstanceService {
         if (instalments) {
             plan.createForSale(tenantId, staffId, instanceId, Money.of(total, currency).amountMinor(), currency, req.instalments(), req.intervalDays());
         } else {
-            repo.insertEvent(tenantId, instanceId, "payment_received", req.paymentMethod(), null, staffId);
+            repo.insertEvent(tenantId, instanceId, "payment_received", settlement != null ? "credit from package change" : req.paymentMethod(), null, staffId);
         }
         repo.insertEvent(tenantId, instanceId, "invoice_issued", "GST invoice · " + invoiceNumber, null, staffId);
         messaging.sold(tenantId, instanceId, req.patientId(), req.nudgeIntervalDays()); // COM-044: the card goes out from the event
@@ -383,7 +395,7 @@ public class PackageInstanceService {
     }
 
     /** FIN-025: the per-component refund (PackageSplit.refund) over what each component's invoice line carries. */
-    private PackageSplit.Refund refund(InstanceRow instance, List<InstanceItemRow> items, String currency) {
+    PackageSplit.Refund refund(InstanceRow instance, List<InstanceItemRow> items, String currency) {
         return PackageSplit.refund(instance.taxInclusive(), items.stream().map(i -> {
             long[] line = lineMinor(instance, i, currency);
             return new PackageSplit.Sold(i.name(), i.quantityConsumed(), Money.of(i.unitListPrice(), currency).amountMinor(), line[0], line[1]);
@@ -402,7 +414,7 @@ public class PackageInstanceService {
         return new long[]{instance.taxInclusive() ? allocated.longValueExact() - tax : allocated.longValueExact(), tax};
     }
 
-    private String currency(UUID tenantId) {
+    String currency(UUID tenantId) {
         return regions.region(clock.region(tenantId)).currency();
     }
 
@@ -585,7 +597,8 @@ public class PackageInstanceService {
         return new InstanceResponse(row.id().toString(), row.packageId().toString(), row.packageName(),
                 row.patientId().toString(), row.patientName(), row.invoiceId() == null ? null : row.invoiceId().toString(), row.invoiceNumber(),
                 row.soldPrice(), row.soldTax(), row.validityStart(), row.validityEnd(), row.graceDays(),
-                effectiveStatus(row, clock.today(tenantId)), items, events, plan.response(tenantId, row.id()));
+                effectiveStatus(row, clock.today(tenantId)), items, events, plan.response(tenantId, row.id()),
+                row.replacedByInstanceId() == null ? null : row.replacedByInstanceId().toString());
     }
 
     private RefundResponse toRefundResponse(RefundRow r) {

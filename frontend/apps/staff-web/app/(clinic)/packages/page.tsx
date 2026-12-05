@@ -20,6 +20,7 @@ import {
 import PackageForm from "./PackageForm";
 import SellWizard from "./SellWizard";
 import InstanceTable from "./InstanceTable";
+import InstanceMove from "./InstanceMove";
 import { CatalogueTab, ExpiringTab, LiabilityTab, RefundLines, RefundsTab, SessionsTab, SettingsTab, type CatalogueFilter } from "./PackageTabs";
 
 type SettingsT = Full<PackageSettingsResponse> & SplitSettings;
@@ -150,6 +151,7 @@ export default function PackagesPage() {
           onLoadRefundPreview={() => x.loadRefundPreview(inst.id)}
           refundReason={x.refundReason} setRefundReason={x.setRefundReason}
           onRequestRefund={() => x.submitRefundRequest(inst.id)}
+          move={<InstanceMove instance={inst} packages={packages} canTransfer={canEdit} canChange={canCreate} onDone={() => { void loadAll(); void x.openInstance(inst.id); }} />}
         />
       ) : mode === "form" ? (
         <PackageForm editing={editing} staff={staff} heads={heads} onCancel={() => setMode("list")} onSaved={async () => { setMode("list"); await loadAll(); }} />
@@ -192,7 +194,7 @@ export default function PackagesPage() {
 
 function InstanceDetail({
   instance, canEdit, canApprove, fe, onBook, onRedeem, extendDate, setExtendDate, extendReason, setExtendReason, onExtend,
-  refundPreview, onLoadRefundPreview, refundReason, setRefundReason, onRequestRefund,
+  refundPreview, onLoadRefundPreview, refundReason, setRefundReason, onRequestRefund, move,
 }: {
   instance: InstanceT;
   canEdit: boolean; canApprove: boolean; fe: FormErrors;
@@ -205,6 +207,7 @@ function InstanceDetail({
   onLoadRefundPreview: () => void;
   refundReason: string; setRefundReason: (v: string) => void;
   onRequestRefund: () => void;
+  move: React.ReactNode;
 }) {
   return (
     <div className={styles.card}>
@@ -287,6 +290,7 @@ function InstanceDetail({
           )}
         </div>}
       </div>
+      {move}
     </div>
   );
 }
