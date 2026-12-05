@@ -403,6 +403,10 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("clinical.prescription.routed.v1"); // CLN-025: Cln025RxRoutingApiTest
         expected.remove("exchange.rx.dispense_claimed.v1"); // PHL-034: Phl034RxNetworkApiTest
         expected.remove(DomainEventType.PAYOUT_STATEMENT_APPROVED.type()); // FIN-033: Fin033PayoutStatementApiTest
+        expected.remove("billing.package_instance.replaced.v1"); // FIN-029: Fin029PackageTransferChangeApiTest
+        expected.remove("billing.package_instance.transferred.v1"); // FIN-029: Fin029PackageTransferChangeApiTest
+        expected.remove("patient.registry_summary.updated.v1"); // OPS-007: S10QaOps007RegistryTest
+        expected.remove("organization.listing.changed.v1"); // ACC-051: Acc051AggregatorListingApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content

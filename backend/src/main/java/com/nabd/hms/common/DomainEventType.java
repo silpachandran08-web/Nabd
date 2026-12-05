@@ -229,6 +229,8 @@ public enum DomainEventType {
     PATIENT_RETENTION_RUN_COMPLETED("patient.retention.run_completed.v1", "core/patient"),
     /** PLT-048: an erasure finished and every module reported done. Ids and the kinds of data kept (no patient data). */
     PATIENT_ERASURE_COMPLETED("patient.erasure.completed.v1", "core/patient"),
+    /** OPS-007: the patient registry read model changed for one patient. Ids only. */
+    PATIENT_REGISTRY_SUMMARY_UPDATED("patient.registry_summary.updated.v1", "core/patient"),
     /** IDC-028: a clinical row's sensitivity labels changed (on write, by the author's mark or by the backfill). Ids and category codes only. */
     CLINICAL_RECORD_SENSITIVITY_CHANGED("clinical.record.sensitivity_changed.v1", "core/clinical"),
     /** CLN-011: clinic or doctor clinical defaults changed (field names only, no clinical content). */

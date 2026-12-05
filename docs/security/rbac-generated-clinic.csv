@@ -16,6 +16,7 @@ owner,DELETE /v1/waitlist/{id},queue:edit,allow
 owner,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-401
 owner,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-401
 owner,GET /v1/abha/status,patients:edit,allow
+owner,GET /v1/aggregator/listing,setup:view,allow
 owner,GET /v1/appointments,queue:view,allow
 owner,GET /v1/appointments/callback-list,queue:view,allow
 owner,GET /v1/appointments/follow-ups,queue:view,allow
@@ -184,7 +185,9 @@ owner,GET /v1/packages/charge-heads,packages:view,allow
 owner,GET /v1/packages/expiring-soon,packages:view,allow
 owner,GET /v1/packages/instances,packages:view,allow
 owner,GET /v1/packages/instances/{id},packages:view,allow
+owner,GET /v1/packages/instances/{id}/change-preview,packages:create,allow
 owner,GET /v1/packages/instances/{id}/refund-preview,packages:view,allow
+owner,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,allow
 owner,GET /v1/packages/liability,packages:view,allow
 owner,GET /v1/packages/refunds,packages:view,allow
 owner,GET /v1/packages/settings,packages:view,allow
@@ -302,6 +305,8 @@ owner,GET /v1/reports/desk-summary,queue:view,allow
 owner,GET /v1/reports/doctor-punctuality,reports:view,allow
 owner,GET /v1/reports/eta-accuracy,reports:view,allow
 owner,GET /v1/reports/export,reports:export,allow
+owner,GET /v1/reports/exports/{exportId}/file,reports:export,allow
+owner,GET /v1/reports/lab/referrals,lab:export,allow
 owner,GET /v1/reports/live,reports:view,allow
 owner,GET /v1/reports/money,reports:view,allow
 owner,GET /v1/reports/no-show-risk,reports:view,allow
@@ -588,14 +593,17 @@ owner,POST /v1/owner/branches/staff-links,staff:edit,allow
 owner,POST /v1/packages,packages:create,allow
 owner,POST /v1/packages/instances/items/{itemId}/book,packages:edit,allow
 owner,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,allow
+owner,POST /v1/packages/instances/{id}/change,packages:create,allow
 owner,POST /v1/packages/instances/{id}/extend,packages:approve,allow
 owner,POST /v1/packages/instances/{id}/plan/agree,packages:create,allow
 owner,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,allow
 owner,POST /v1/packages/instances/{id}/refund,packages:edit,allow
 owner,POST /v1/packages/instances/{id}/send-reminder,packages:edit,allow
+owner,POST /v1/packages/instances/{id}/transfers,packages:edit,allow
 owner,POST /v1/packages/refunds/{id}/approve,packages:approve,allow
 owner,POST /v1/packages/refunds/{id}/reject,packages:approve,allow
 owner,POST /v1/packages/sell,packages:create,allow
+owner,POST /v1/packages/transfers/{id}/confirm,packages:edit,allow
 owner,POST /v1/packages/{id}/activate,packages:edit,allow
 owner,POST /v1/packages/{id}/deactivate,packages:edit,allow
 owner,POST /v1/patients,patients:create,allow
@@ -743,6 +751,7 @@ owner,POST /v1/support-access/requests/{id}/decision,compliance:approve,allow
 owner,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 owner,POST /v1/waitlist,queue:create,allow
 owner,POST /v1/waitlist/{id}/accept,queue:edit,allow
+owner,PUT /v1/aggregator/listing,setup:edit,allow
 owner,PUT /v1/billing/dues/settings,billing:approve,allow
 owner,PUT /v1/billing/einvoice/settings,billing:approve,allow
 owner,PUT /v1/booking-page,setup:edit,allow
@@ -759,6 +768,7 @@ owner,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,al
 owner,PUT /v1/facility/checkin-config,setup:edit,allow
 owner,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 owner,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
+owner,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,allow
 owner,PUT /v1/lab/reports/settings,lab:catalogue,allow
 owner,PUT /v1/lab/samples/{id}/results,lab:result,allow
 owner,PUT /v1/lab/setup,lab:catalogue,allow
@@ -819,6 +829,7 @@ owner_doctor,DELETE /v1/waitlist/{id},queue:edit,allow
 owner_doctor,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-401
 owner_doctor,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-401
 owner_doctor,GET /v1/abha/status,patients:edit,allow
+owner_doctor,GET /v1/aggregator/listing,setup:view,allow
 owner_doctor,GET /v1/appointments,queue:view,allow
 owner_doctor,GET /v1/appointments/callback-list,queue:view,allow
 owner_doctor,GET /v1/appointments/follow-ups,queue:view,allow
@@ -987,7 +998,9 @@ owner_doctor,GET /v1/packages/charge-heads,packages:view,allow
 owner_doctor,GET /v1/packages/expiring-soon,packages:view,allow
 owner_doctor,GET /v1/packages/instances,packages:view,allow
 owner_doctor,GET /v1/packages/instances/{id},packages:view,allow
+owner_doctor,GET /v1/packages/instances/{id}/change-preview,packages:create,allow
 owner_doctor,GET /v1/packages/instances/{id}/refund-preview,packages:view,allow
+owner_doctor,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,allow
 owner_doctor,GET /v1/packages/liability,packages:view,allow
 owner_doctor,GET /v1/packages/refunds,packages:view,allow
 owner_doctor,GET /v1/packages/settings,packages:view,allow
@@ -1105,6 +1118,8 @@ owner_doctor,GET /v1/reports/desk-summary,queue:view,allow
 owner_doctor,GET /v1/reports/doctor-punctuality,reports:view,allow
 owner_doctor,GET /v1/reports/eta-accuracy,reports:view,allow
 owner_doctor,GET /v1/reports/export,reports:export,allow
+owner_doctor,GET /v1/reports/exports/{exportId}/file,reports:export,allow
+owner_doctor,GET /v1/reports/lab/referrals,lab:export,allow
 owner_doctor,GET /v1/reports/live,reports:view,allow
 owner_doctor,GET /v1/reports/money,reports:view,allow
 owner_doctor,GET /v1/reports/no-show-risk,reports:view,allow
@@ -1391,14 +1406,17 @@ owner_doctor,POST /v1/owner/branches/staff-links,staff:edit,allow
 owner_doctor,POST /v1/packages,packages:create,allow
 owner_doctor,POST /v1/packages/instances/items/{itemId}/book,packages:edit,allow
 owner_doctor,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,allow
+owner_doctor,POST /v1/packages/instances/{id}/change,packages:create,allow
 owner_doctor,POST /v1/packages/instances/{id}/extend,packages:approve,allow
 owner_doctor,POST /v1/packages/instances/{id}/plan/agree,packages:create,allow
 owner_doctor,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,allow
 owner_doctor,POST /v1/packages/instances/{id}/refund,packages:edit,allow
 owner_doctor,POST /v1/packages/instances/{id}/send-reminder,packages:edit,allow
+owner_doctor,POST /v1/packages/instances/{id}/transfers,packages:edit,allow
 owner_doctor,POST /v1/packages/refunds/{id}/approve,packages:approve,allow
 owner_doctor,POST /v1/packages/refunds/{id}/reject,packages:approve,allow
 owner_doctor,POST /v1/packages/sell,packages:create,allow
+owner_doctor,POST /v1/packages/transfers/{id}/confirm,packages:edit,allow
 owner_doctor,POST /v1/packages/{id}/activate,packages:edit,allow
 owner_doctor,POST /v1/packages/{id}/deactivate,packages:edit,allow
 owner_doctor,POST /v1/patients,patients:create,allow
@@ -1546,6 +1564,7 @@ owner_doctor,POST /v1/support-access/requests/{id}/decision,compliance:approve,a
 owner_doctor,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,allow
 owner_doctor,POST /v1/waitlist,queue:create,allow
 owner_doctor,POST /v1/waitlist/{id}/accept,queue:edit,allow
+owner_doctor,PUT /v1/aggregator/listing,setup:edit,allow
 owner_doctor,PUT /v1/billing/dues/settings,billing:approve,allow
 owner_doctor,PUT /v1/billing/einvoice/settings,billing:approve,allow
 owner_doctor,PUT /v1/booking-page,setup:edit,allow
@@ -1562,6 +1581,7 @@ owner_doctor,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:
 owner_doctor,PUT /v1/facility/checkin-config,setup:edit,allow
 owner_doctor,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 owner_doctor,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
+owner_doctor,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,allow
 owner_doctor,PUT /v1/lab/reports/settings,lab:catalogue,allow
 owner_doctor,PUT /v1/lab/samples/{id}/results,lab:result,allow
 owner_doctor,PUT /v1/lab/setup,lab:catalogue,allow
@@ -1622,6 +1642,7 @@ doctor,DELETE /v1/waitlist/{id},queue:edit,allow
 doctor,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-401
 doctor,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-401
 doctor,GET /v1/abha/status,patients:edit,allow
+doctor,GET /v1/aggregator/listing,setup:view,deny-403
 doctor,GET /v1/appointments,queue:view,allow
 doctor,GET /v1/appointments/callback-list,queue:view,allow
 doctor,GET /v1/appointments/follow-ups,queue:view,allow
@@ -1790,7 +1811,9 @@ doctor,GET /v1/packages/charge-heads,packages:view,allow
 doctor,GET /v1/packages/expiring-soon,packages:view,allow
 doctor,GET /v1/packages/instances,packages:view,allow
 doctor,GET /v1/packages/instances/{id},packages:view,allow
+doctor,GET /v1/packages/instances/{id}/change-preview,packages:create,allow
 doctor,GET /v1/packages/instances/{id}/refund-preview,packages:view,allow
+doctor,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,allow
 doctor,GET /v1/packages/liability,packages:view,allow
 doctor,GET /v1/packages/refunds,packages:view,allow
 doctor,GET /v1/packages/settings,packages:view,allow
@@ -1908,6 +1931,8 @@ doctor,GET /v1/reports/desk-summary,queue:view,allow
 doctor,GET /v1/reports/doctor-punctuality,reports:view,allow
 doctor,GET /v1/reports/eta-accuracy,reports:view,allow
 doctor,GET /v1/reports/export,reports:export,deny-403
+doctor,GET /v1/reports/exports/{exportId}/file,reports:export,deny-403
+doctor,GET /v1/reports/lab/referrals,lab:export,deny-403
 doctor,GET /v1/reports/live,reports:view,allow
 doctor,GET /v1/reports/money,reports:view,allow
 doctor,GET /v1/reports/no-show-risk,reports:view,allow
@@ -2194,14 +2219,17 @@ doctor,POST /v1/owner/branches/staff-links,staff:edit,deny-403
 doctor,POST /v1/packages,packages:create,allow
 doctor,POST /v1/packages/instances/items/{itemId}/book,packages:edit,allow
 doctor,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,allow
+doctor,POST /v1/packages/instances/{id}/change,packages:create,allow
 doctor,POST /v1/packages/instances/{id}/extend,packages:approve,deny-403
 doctor,POST /v1/packages/instances/{id}/plan/agree,packages:create,allow
 doctor,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,allow
 doctor,POST /v1/packages/instances/{id}/refund,packages:edit,allow
 doctor,POST /v1/packages/instances/{id}/send-reminder,packages:edit,allow
+doctor,POST /v1/packages/instances/{id}/transfers,packages:edit,allow
 doctor,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-403
 doctor,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-403
 doctor,POST /v1/packages/sell,packages:create,allow
+doctor,POST /v1/packages/transfers/{id}/confirm,packages:edit,allow
 doctor,POST /v1/packages/{id}/activate,packages:edit,allow
 doctor,POST /v1/packages/{id}/deactivate,packages:edit,allow
 doctor,POST /v1/patients,patients:create,allow
@@ -2349,6 +2377,7 @@ doctor,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-40
 doctor,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 doctor,POST /v1/waitlist,queue:create,deny-403
 doctor,POST /v1/waitlist/{id}/accept,queue:edit,allow
+doctor,PUT /v1/aggregator/listing,setup:edit,deny-403
 doctor,PUT /v1/billing/dues/settings,billing:approve,deny-403
 doctor,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
 doctor,PUT /v1/booking-page,setup:edit,deny-403
@@ -2365,6 +2394,7 @@ doctor,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,d
 doctor,PUT /v1/facility/checkin-config,setup:edit,deny-403
 doctor,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-403
 doctor,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-403
+doctor,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-403
 doctor,PUT /v1/lab/reports/settings,lab:catalogue,deny-403
 doctor,PUT /v1/lab/samples/{id}/results,lab:result,deny-403
 doctor,PUT /v1/lab/setup,lab:catalogue,deny-403
@@ -2425,6 +2455,7 @@ nurse,DELETE /v1/waitlist/{id},queue:edit,allow
 nurse,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-401
 nurse,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-401
 nurse,GET /v1/abha/status,patients:edit,allow
+nurse,GET /v1/aggregator/listing,setup:view,deny-403
 nurse,GET /v1/appointments,queue:view,allow
 nurse,GET /v1/appointments/callback-list,queue:view,allow
 nurse,GET /v1/appointments/follow-ups,queue:view,allow
@@ -2593,7 +2624,9 @@ nurse,GET /v1/packages/charge-heads,packages:view,allow
 nurse,GET /v1/packages/expiring-soon,packages:view,allow
 nurse,GET /v1/packages/instances,packages:view,allow
 nurse,GET /v1/packages/instances/{id},packages:view,allow
+nurse,GET /v1/packages/instances/{id}/change-preview,packages:create,deny-403
 nurse,GET /v1/packages/instances/{id}/refund-preview,packages:view,allow
+nurse,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,allow
 nurse,GET /v1/packages/liability,packages:view,allow
 nurse,GET /v1/packages/refunds,packages:view,allow
 nurse,GET /v1/packages/settings,packages:view,allow
@@ -2711,6 +2744,8 @@ nurse,GET /v1/reports/desk-summary,queue:view,allow
 nurse,GET /v1/reports/doctor-punctuality,reports:view,deny-403
 nurse,GET /v1/reports/eta-accuracy,reports:view,deny-403
 nurse,GET /v1/reports/export,reports:export,deny-403
+nurse,GET /v1/reports/exports/{exportId}/file,reports:export,deny-403
+nurse,GET /v1/reports/lab/referrals,lab:export,deny-403
 nurse,GET /v1/reports/live,reports:view,deny-403
 nurse,GET /v1/reports/money,reports:view,deny-403
 nurse,GET /v1/reports/no-show-risk,reports:view,deny-403
@@ -2997,14 +3032,17 @@ nurse,POST /v1/owner/branches/staff-links,staff:edit,deny-403
 nurse,POST /v1/packages,packages:create,deny-403
 nurse,POST /v1/packages/instances/items/{itemId}/book,packages:edit,allow
 nurse,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,allow
+nurse,POST /v1/packages/instances/{id}/change,packages:create,deny-403
 nurse,POST /v1/packages/instances/{id}/extend,packages:approve,deny-403
 nurse,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-403
 nurse,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-403
 nurse,POST /v1/packages/instances/{id}/refund,packages:edit,allow
 nurse,POST /v1/packages/instances/{id}/send-reminder,packages:edit,allow
+nurse,POST /v1/packages/instances/{id}/transfers,packages:edit,allow
 nurse,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-403
 nurse,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-403
 nurse,POST /v1/packages/sell,packages:create,deny-403
+nurse,POST /v1/packages/transfers/{id}/confirm,packages:edit,allow
 nurse,POST /v1/packages/{id}/activate,packages:edit,allow
 nurse,POST /v1/packages/{id}/deactivate,packages:edit,allow
 nurse,POST /v1/patients,patients:create,deny-403
@@ -3152,6 +3190,7 @@ nurse,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-403
 nurse,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 nurse,POST /v1/waitlist,queue:create,deny-403
 nurse,POST /v1/waitlist/{id}/accept,queue:edit,allow
+nurse,PUT /v1/aggregator/listing,setup:edit,deny-403
 nurse,PUT /v1/billing/dues/settings,billing:approve,deny-403
 nurse,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
 nurse,PUT /v1/booking-page,setup:edit,deny-403
@@ -3168,6 +3207,7 @@ nurse,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,de
 nurse,PUT /v1/facility/checkin-config,setup:edit,deny-403
 nurse,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-403
 nurse,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-403
+nurse,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-403
 nurse,PUT /v1/lab/reports/settings,lab:catalogue,deny-403
 nurse,PUT /v1/lab/samples/{id}/results,lab:result,deny-403
 nurse,PUT /v1/lab/setup,lab:catalogue,deny-403
@@ -3228,6 +3268,7 @@ receptionist,DELETE /v1/waitlist/{id},queue:edit,allow
 receptionist,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-401
 receptionist,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-401
 receptionist,GET /v1/abha/status,patients:edit,allow
+receptionist,GET /v1/aggregator/listing,setup:view,deny-403
 receptionist,GET /v1/appointments,queue:view,allow
 receptionist,GET /v1/appointments/callback-list,queue:view,allow
 receptionist,GET /v1/appointments/follow-ups,queue:view,allow
@@ -3396,7 +3437,9 @@ receptionist,GET /v1/packages/charge-heads,packages:view,allow
 receptionist,GET /v1/packages/expiring-soon,packages:view,allow
 receptionist,GET /v1/packages/instances,packages:view,allow
 receptionist,GET /v1/packages/instances/{id},packages:view,allow
+receptionist,GET /v1/packages/instances/{id}/change-preview,packages:create,allow
 receptionist,GET /v1/packages/instances/{id}/refund-preview,packages:view,allow
+receptionist,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,allow
 receptionist,GET /v1/packages/liability,packages:view,allow
 receptionist,GET /v1/packages/refunds,packages:view,allow
 receptionist,GET /v1/packages/settings,packages:view,allow
@@ -3514,6 +3557,8 @@ receptionist,GET /v1/reports/desk-summary,queue:view,allow
 receptionist,GET /v1/reports/doctor-punctuality,reports:view,deny-403
 receptionist,GET /v1/reports/eta-accuracy,reports:view,deny-403
 receptionist,GET /v1/reports/export,reports:export,deny-403
+receptionist,GET /v1/reports/exports/{exportId}/file,reports:export,deny-403
+receptionist,GET /v1/reports/lab/referrals,lab:export,deny-403
 receptionist,GET /v1/reports/live,reports:view,deny-403
 receptionist,GET /v1/reports/money,reports:view,deny-403
 receptionist,GET /v1/reports/no-show-risk,reports:view,deny-403
@@ -3800,14 +3845,17 @@ receptionist,POST /v1/owner/branches/staff-links,staff:edit,deny-403
 receptionist,POST /v1/packages,packages:create,allow
 receptionist,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-403
 receptionist,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-403
+receptionist,POST /v1/packages/instances/{id}/change,packages:create,allow
 receptionist,POST /v1/packages/instances/{id}/extend,packages:approve,deny-403
 receptionist,POST /v1/packages/instances/{id}/plan/agree,packages:create,allow
 receptionist,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,allow
 receptionist,POST /v1/packages/instances/{id}/refund,packages:edit,deny-403
 receptionist,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-403
+receptionist,POST /v1/packages/instances/{id}/transfers,packages:edit,deny-403
 receptionist,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-403
 receptionist,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-403
 receptionist,POST /v1/packages/sell,packages:create,allow
+receptionist,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-403
 receptionist,POST /v1/packages/{id}/activate,packages:edit,deny-403
 receptionist,POST /v1/packages/{id}/deactivate,packages:edit,deny-403
 receptionist,POST /v1/patients,patients:create,allow
@@ -3955,6 +4003,7 @@ receptionist,POST /v1/support-access/requests/{id}/decision,compliance:approve,d
 receptionist,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 receptionist,POST /v1/waitlist,queue:create,allow
 receptionist,POST /v1/waitlist/{id}/accept,queue:edit,allow
+receptionist,PUT /v1/aggregator/listing,setup:edit,deny-403
 receptionist,PUT /v1/billing/dues/settings,billing:approve,allow
 receptionist,PUT /v1/billing/einvoice/settings,billing:approve,allow
 receptionist,PUT /v1/booking-page,setup:edit,deny-403
@@ -3971,6 +4020,7 @@ receptionist,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:
 receptionist,PUT /v1/facility/checkin-config,setup:edit,deny-403
 receptionist,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 receptionist,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
+receptionist,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-403
 receptionist,PUT /v1/lab/reports/settings,lab:catalogue,deny-403
 receptionist,PUT /v1/lab/samples/{id}/results,lab:result,deny-403
 receptionist,PUT /v1/lab/setup,lab:catalogue,deny-403
@@ -4031,6 +4081,7 @@ frontdesk_vitals,DELETE /v1/waitlist/{id},queue:edit,allow
 frontdesk_vitals,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-401
 frontdesk_vitals,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-401
 frontdesk_vitals,GET /v1/abha/status,patients:edit,allow
+frontdesk_vitals,GET /v1/aggregator/listing,setup:view,deny-403
 frontdesk_vitals,GET /v1/appointments,queue:view,allow
 frontdesk_vitals,GET /v1/appointments/callback-list,queue:view,allow
 frontdesk_vitals,GET /v1/appointments/follow-ups,queue:view,allow
@@ -4199,7 +4250,9 @@ frontdesk_vitals,GET /v1/packages/charge-heads,packages:view,allow
 frontdesk_vitals,GET /v1/packages/expiring-soon,packages:view,allow
 frontdesk_vitals,GET /v1/packages/instances,packages:view,allow
 frontdesk_vitals,GET /v1/packages/instances/{id},packages:view,allow
+frontdesk_vitals,GET /v1/packages/instances/{id}/change-preview,packages:create,allow
 frontdesk_vitals,GET /v1/packages/instances/{id}/refund-preview,packages:view,allow
+frontdesk_vitals,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,allow
 frontdesk_vitals,GET /v1/packages/liability,packages:view,allow
 frontdesk_vitals,GET /v1/packages/refunds,packages:view,allow
 frontdesk_vitals,GET /v1/packages/settings,packages:view,allow
@@ -4317,6 +4370,8 @@ frontdesk_vitals,GET /v1/reports/desk-summary,queue:view,allow
 frontdesk_vitals,GET /v1/reports/doctor-punctuality,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/eta-accuracy,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/export,reports:export,deny-403
+frontdesk_vitals,GET /v1/reports/exports/{exportId}/file,reports:export,deny-403
+frontdesk_vitals,GET /v1/reports/lab/referrals,lab:export,deny-403
 frontdesk_vitals,GET /v1/reports/live,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/money,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/no-show-risk,reports:view,deny-403
@@ -4603,14 +4658,17 @@ frontdesk_vitals,POST /v1/owner/branches/staff-links,staff:edit,deny-403
 frontdesk_vitals,POST /v1/packages,packages:create,allow
 frontdesk_vitals,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-403
 frontdesk_vitals,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-403
+frontdesk_vitals,POST /v1/packages/instances/{id}/change,packages:create,allow
 frontdesk_vitals,POST /v1/packages/instances/{id}/extend,packages:approve,deny-403
 frontdesk_vitals,POST /v1/packages/instances/{id}/plan/agree,packages:create,allow
 frontdesk_vitals,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,allow
 frontdesk_vitals,POST /v1/packages/instances/{id}/refund,packages:edit,deny-403
 frontdesk_vitals,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-403
+frontdesk_vitals,POST /v1/packages/instances/{id}/transfers,packages:edit,deny-403
 frontdesk_vitals,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-403
 frontdesk_vitals,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-403
 frontdesk_vitals,POST /v1/packages/sell,packages:create,allow
+frontdesk_vitals,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-403
 frontdesk_vitals,POST /v1/packages/{id}/activate,packages:edit,deny-403
 frontdesk_vitals,POST /v1/packages/{id}/deactivate,packages:edit,deny-403
 frontdesk_vitals,POST /v1/patients,patients:create,allow
@@ -4758,6 +4816,7 @@ frontdesk_vitals,POST /v1/support-access/requests/{id}/decision,compliance:appro
 frontdesk_vitals,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 frontdesk_vitals,POST /v1/waitlist,queue:create,allow
 frontdesk_vitals,POST /v1/waitlist/{id}/accept,queue:edit,allow
+frontdesk_vitals,PUT /v1/aggregator/listing,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/billing/dues/settings,billing:approve,allow
 frontdesk_vitals,PUT /v1/billing/einvoice/settings,billing:approve,allow
 frontdesk_vitals,PUT /v1/booking-page,setup:edit,deny-403
@@ -4774,6 +4833,7 @@ frontdesk_vitals,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,se
 frontdesk_vitals,PUT /v1/facility/checkin-config,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 frontdesk_vitals,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
+frontdesk_vitals,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-403
 frontdesk_vitals,PUT /v1/lab/reports/settings,lab:catalogue,deny-403
 frontdesk_vitals,PUT /v1/lab/samples/{id}/results,lab:result,deny-403
 frontdesk_vitals,PUT /v1/lab/setup,lab:catalogue,deny-403
@@ -4834,6 +4894,7 @@ lab_technician,DELETE /v1/waitlist/{id},queue:edit,deny-403
 lab_technician,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-401
 lab_technician,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-401
 lab_technician,GET /v1/abha/status,patients:edit,deny-403
+lab_technician,GET /v1/aggregator/listing,setup:view,deny-403
 lab_technician,GET /v1/appointments,queue:view,deny-403
 lab_technician,GET /v1/appointments/callback-list,queue:view,deny-403
 lab_technician,GET /v1/appointments/follow-ups,queue:view,deny-403
@@ -5002,7 +5063,9 @@ lab_technician,GET /v1/packages/charge-heads,packages:view,deny-403
 lab_technician,GET /v1/packages/expiring-soon,packages:view,deny-403
 lab_technician,GET /v1/packages/instances,packages:view,deny-403
 lab_technician,GET /v1/packages/instances/{id},packages:view,deny-403
+lab_technician,GET /v1/packages/instances/{id}/change-preview,packages:create,deny-403
 lab_technician,GET /v1/packages/instances/{id}/refund-preview,packages:view,deny-403
+lab_technician,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,deny-403
 lab_technician,GET /v1/packages/liability,packages:view,deny-403
 lab_technician,GET /v1/packages/refunds,packages:view,deny-403
 lab_technician,GET /v1/packages/settings,packages:view,deny-403
@@ -5120,6 +5183,8 @@ lab_technician,GET /v1/reports/desk-summary,queue:view,deny-403
 lab_technician,GET /v1/reports/doctor-punctuality,reports:view,deny-403
 lab_technician,GET /v1/reports/eta-accuracy,reports:view,deny-403
 lab_technician,GET /v1/reports/export,reports:export,deny-403
+lab_technician,GET /v1/reports/exports/{exportId}/file,reports:export,deny-403
+lab_technician,GET /v1/reports/lab/referrals,lab:export,deny-403
 lab_technician,GET /v1/reports/live,reports:view,deny-403
 lab_technician,GET /v1/reports/money,reports:view,deny-403
 lab_technician,GET /v1/reports/no-show-risk,reports:view,deny-403
@@ -5406,14 +5471,17 @@ lab_technician,POST /v1/owner/branches/staff-links,staff:edit,deny-403
 lab_technician,POST /v1/packages,packages:create,deny-403
 lab_technician,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-403
 lab_technician,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-403
+lab_technician,POST /v1/packages/instances/{id}/change,packages:create,deny-403
 lab_technician,POST /v1/packages/instances/{id}/extend,packages:approve,deny-403
 lab_technician,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-403
 lab_technician,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-403
 lab_technician,POST /v1/packages/instances/{id}/refund,packages:edit,deny-403
 lab_technician,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-403
+lab_technician,POST /v1/packages/instances/{id}/transfers,packages:edit,deny-403
 lab_technician,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-403
 lab_technician,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-403
 lab_technician,POST /v1/packages/sell,packages:create,deny-403
+lab_technician,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-403
 lab_technician,POST /v1/packages/{id}/activate,packages:edit,deny-403
 lab_technician,POST /v1/packages/{id}/deactivate,packages:edit,deny-403
 lab_technician,POST /v1/patients,patients:create,deny-403
@@ -5561,6 +5629,7 @@ lab_technician,POST /v1/support-access/requests/{id}/decision,compliance:approve
 lab_technician,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-403
 lab_technician,POST /v1/waitlist,queue:create,deny-403
 lab_technician,POST /v1/waitlist/{id}/accept,queue:edit,deny-403
+lab_technician,PUT /v1/aggregator/listing,setup:edit,deny-403
 lab_technician,PUT /v1/billing/dues/settings,billing:approve,deny-403
 lab_technician,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
 lab_technician,PUT /v1/booking-page,setup:edit,deny-403
@@ -5577,6 +5646,7 @@ lab_technician,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setu
 lab_technician,PUT /v1/facility/checkin-config,setup:edit,deny-403
 lab_technician,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-403
 lab_technician,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-403
+lab_technician,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-403
 lab_technician,PUT /v1/lab/reports/settings,lab:catalogue,deny-403
 lab_technician,PUT /v1/lab/samples/{id}/results,lab:result,allow
 lab_technician,PUT /v1/lab/setup,lab:catalogue,deny-403

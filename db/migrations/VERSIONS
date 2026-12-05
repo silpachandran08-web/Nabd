@@ -1,3 +1,6 @@
+# CI (ci/migration-lint) requires every NEW db/migrations/V<n>__*.sql to be listed here
+# Central version allocation. One line per reserved version: V<n> <owner squad/story>.
+# and to be greater than the highest version on main. Reserve a number here first, in its own PR.
 V130 PLT-001
 V131 PLT-001
 V132 PLT-001
@@ -269,11 +272,8 @@ V3761 CLN-032
 V3770 FIN-011
 V3780 FIN-036
 V3790 PLT-047
-V3810 IDC-027
-# CI (ci/migration-lint) requires every NEW db/migrations/V<n>__*.sql to be listed here
-# Central version allocation. One line per reserved version: V<n> <owner squad/story>.
-# and to be greater than the highest version on main. Reserve a number here first, in its own PR.
 V3800 PHL-014
+V3810 IDC-027
 V3830 PHL-047
 V3840 PLT-062
 V3850 PLT-063
@@ -361,7 +361,6 @@ V4940 PHL-034
 V4950 CLN-056
 V4960 FEF-042
 V4961 FEF-042
-V5030 PHL-034
 V4970 ADM-047
 V4980 OPS-006
 V4981 OPS-006
@@ -369,3 +368,4 @@ V4982 OPS-067
 V4990 FIN-029
 V5000 PHL-058
 V5010 ACC-051
+V5030 PHL-034

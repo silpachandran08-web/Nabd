@@ -16,6 +16,7 @@ super_admin,DELETE /v1/waitlist/{id},queue:edit,deny-401
 super_admin,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,allow
 super_admin,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,allow
 super_admin,GET /v1/abha/status,patients:edit,deny-401
+super_admin,GET /v1/aggregator/listing,setup:view,deny-401
 super_admin,GET /v1/appointments,queue:view,deny-401
 super_admin,GET /v1/appointments/callback-list,queue:view,deny-401
 super_admin,GET /v1/appointments/follow-ups,queue:view,deny-401
@@ -184,7 +185,9 @@ super_admin,GET /v1/packages/charge-heads,packages:view,deny-401
 super_admin,GET /v1/packages/expiring-soon,packages:view,deny-401
 super_admin,GET /v1/packages/instances,packages:view,deny-401
 super_admin,GET /v1/packages/instances/{id},packages:view,deny-401
+super_admin,GET /v1/packages/instances/{id}/change-preview,packages:create,deny-401
 super_admin,GET /v1/packages/instances/{id}/refund-preview,packages:view,deny-401
+super_admin,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,deny-401
 super_admin,GET /v1/packages/liability,packages:view,deny-401
 super_admin,GET /v1/packages/refunds,packages:view,deny-401
 super_admin,GET /v1/packages/settings,packages:view,deny-401
@@ -302,6 +305,8 @@ super_admin,GET /v1/reports/desk-summary,queue:view,deny-401
 super_admin,GET /v1/reports/doctor-punctuality,reports:view,deny-401
 super_admin,GET /v1/reports/eta-accuracy,reports:view,deny-401
 super_admin,GET /v1/reports/export,reports:export,deny-401
+super_admin,GET /v1/reports/exports/{exportId}/file,reports:export,deny-401
+super_admin,GET /v1/reports/lab/referrals,lab:export,deny-401
 super_admin,GET /v1/reports/live,reports:view,deny-401
 super_admin,GET /v1/reports/money,reports:view,deny-401
 super_admin,GET /v1/reports/no-show-risk,reports:view,deny-401
@@ -588,14 +593,17 @@ super_admin,POST /v1/owner/branches/staff-links,staff:edit,deny-401
 super_admin,POST /v1/packages,packages:create,deny-401
 super_admin,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-401
 super_admin,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-401
+super_admin,POST /v1/packages/instances/{id}/change,packages:create,deny-401
 super_admin,POST /v1/packages/instances/{id}/extend,packages:approve,deny-401
 super_admin,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-401
 super_admin,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-401
 super_admin,POST /v1/packages/instances/{id}/refund,packages:edit,deny-401
 super_admin,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-401
+super_admin,POST /v1/packages/instances/{id}/transfers,packages:edit,deny-401
 super_admin,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-401
 super_admin,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-401
 super_admin,POST /v1/packages/sell,packages:create,deny-401
+super_admin,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 super_admin,POST /v1/packages/{id}/activate,packages:edit,deny-401
 super_admin,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
 super_admin,POST /v1/patients,patients:create,deny-401
@@ -743,6 +751,7 @@ super_admin,POST /v1/support-access/requests/{id}/decision,compliance:approve,de
 super_admin,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-401
 super_admin,POST /v1/waitlist,queue:create,deny-401
 super_admin,POST /v1/waitlist/{id}/accept,queue:edit,deny-401
+super_admin,PUT /v1/aggregator/listing,setup:edit,deny-401
 super_admin,PUT /v1/billing/dues/settings,billing:approve,deny-401
 super_admin,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 super_admin,PUT /v1/booking-page,setup:edit,deny-401
@@ -759,6 +768,7 @@ super_admin,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:e
 super_admin,PUT /v1/facility/checkin-config,setup:edit,deny-401
 super_admin,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 super_admin,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
+super_admin,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
 super_admin,PUT /v1/lab/reports/settings,lab:catalogue,deny-401
 super_admin,PUT /v1/lab/samples/{id}/results,lab:result,deny-401
 super_admin,PUT /v1/lab/setup,lab:catalogue,deny-401
@@ -819,6 +829,7 @@ implementation,DELETE /v1/waitlist/{id},queue:edit,deny-401
 implementation,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-403
 implementation,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-403
 implementation,GET /v1/abha/status,patients:edit,deny-401
+implementation,GET /v1/aggregator/listing,setup:view,deny-401
 implementation,GET /v1/appointments,queue:view,deny-401
 implementation,GET /v1/appointments/callback-list,queue:view,deny-401
 implementation,GET /v1/appointments/follow-ups,queue:view,deny-401
@@ -987,7 +998,9 @@ implementation,GET /v1/packages/charge-heads,packages:view,deny-401
 implementation,GET /v1/packages/expiring-soon,packages:view,deny-401
 implementation,GET /v1/packages/instances,packages:view,deny-401
 implementation,GET /v1/packages/instances/{id},packages:view,deny-401
+implementation,GET /v1/packages/instances/{id}/change-preview,packages:create,deny-401
 implementation,GET /v1/packages/instances/{id}/refund-preview,packages:view,deny-401
+implementation,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,deny-401
 implementation,GET /v1/packages/liability,packages:view,deny-401
 implementation,GET /v1/packages/refunds,packages:view,deny-401
 implementation,GET /v1/packages/settings,packages:view,deny-401
@@ -1105,6 +1118,8 @@ implementation,GET /v1/reports/desk-summary,queue:view,deny-401
 implementation,GET /v1/reports/doctor-punctuality,reports:view,deny-401
 implementation,GET /v1/reports/eta-accuracy,reports:view,deny-401
 implementation,GET /v1/reports/export,reports:export,deny-401
+implementation,GET /v1/reports/exports/{exportId}/file,reports:export,deny-401
+implementation,GET /v1/reports/lab/referrals,lab:export,deny-401
 implementation,GET /v1/reports/live,reports:view,deny-401
 implementation,GET /v1/reports/money,reports:view,deny-401
 implementation,GET /v1/reports/no-show-risk,reports:view,deny-401
@@ -1391,14 +1406,17 @@ implementation,POST /v1/owner/branches/staff-links,staff:edit,deny-401
 implementation,POST /v1/packages,packages:create,deny-401
 implementation,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-401
 implementation,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-401
+implementation,POST /v1/packages/instances/{id}/change,packages:create,deny-401
 implementation,POST /v1/packages/instances/{id}/extend,packages:approve,deny-401
 implementation,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-401
 implementation,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-401
 implementation,POST /v1/packages/instances/{id}/refund,packages:edit,deny-401
 implementation,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-401
+implementation,POST /v1/packages/instances/{id}/transfers,packages:edit,deny-401
 implementation,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-401
 implementation,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-401
 implementation,POST /v1/packages/sell,packages:create,deny-401
+implementation,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 implementation,POST /v1/packages/{id}/activate,packages:edit,deny-401
 implementation,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
 implementation,POST /v1/patients,patients:create,deny-401
@@ -1546,6 +1564,7 @@ implementation,POST /v1/support-access/requests/{id}/decision,compliance:approve
 implementation,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-401
 implementation,POST /v1/waitlist,queue:create,deny-401
 implementation,POST /v1/waitlist/{id}/accept,queue:edit,deny-401
+implementation,PUT /v1/aggregator/listing,setup:edit,deny-401
 implementation,PUT /v1/billing/dues/settings,billing:approve,deny-401
 implementation,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 implementation,PUT /v1/booking-page,setup:edit,deny-401
@@ -1562,6 +1581,7 @@ implementation,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setu
 implementation,PUT /v1/facility/checkin-config,setup:edit,deny-401
 implementation,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 implementation,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
+implementation,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
 implementation,PUT /v1/lab/reports/settings,lab:catalogue,deny-401
 implementation,PUT /v1/lab/samples/{id}/results,lab:result,deny-401
 implementation,PUT /v1/lab/setup,lab:catalogue,deny-401
@@ -1622,6 +1642,7 @@ support_engineer,DELETE /v1/waitlist/{id},queue:edit,deny-401
 support_engineer,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-403
 support_engineer,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-403
 support_engineer,GET /v1/abha/status,patients:edit,deny-401
+support_engineer,GET /v1/aggregator/listing,setup:view,deny-401
 support_engineer,GET /v1/appointments,queue:view,deny-401
 support_engineer,GET /v1/appointments/callback-list,queue:view,deny-401
 support_engineer,GET /v1/appointments/follow-ups,queue:view,deny-401
@@ -1790,7 +1811,9 @@ support_engineer,GET /v1/packages/charge-heads,packages:view,deny-401
 support_engineer,GET /v1/packages/expiring-soon,packages:view,deny-401
 support_engineer,GET /v1/packages/instances,packages:view,deny-401
 support_engineer,GET /v1/packages/instances/{id},packages:view,deny-401
+support_engineer,GET /v1/packages/instances/{id}/change-preview,packages:create,deny-401
 support_engineer,GET /v1/packages/instances/{id}/refund-preview,packages:view,deny-401
+support_engineer,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,deny-401
 support_engineer,GET /v1/packages/liability,packages:view,deny-401
 support_engineer,GET /v1/packages/refunds,packages:view,deny-401
 support_engineer,GET /v1/packages/settings,packages:view,deny-401
@@ -1908,6 +1931,8 @@ support_engineer,GET /v1/reports/desk-summary,queue:view,deny-401
 support_engineer,GET /v1/reports/doctor-punctuality,reports:view,deny-401
 support_engineer,GET /v1/reports/eta-accuracy,reports:view,deny-401
 support_engineer,GET /v1/reports/export,reports:export,deny-401
+support_engineer,GET /v1/reports/exports/{exportId}/file,reports:export,deny-401
+support_engineer,GET /v1/reports/lab/referrals,lab:export,deny-401
 support_engineer,GET /v1/reports/live,reports:view,deny-401
 support_engineer,GET /v1/reports/money,reports:view,deny-401
 support_engineer,GET /v1/reports/no-show-risk,reports:view,deny-401
@@ -2194,14 +2219,17 @@ support_engineer,POST /v1/owner/branches/staff-links,staff:edit,deny-401
 support_engineer,POST /v1/packages,packages:create,deny-401
 support_engineer,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-401
 support_engineer,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-401
+support_engineer,POST /v1/packages/instances/{id}/change,packages:create,deny-401
 support_engineer,POST /v1/packages/instances/{id}/extend,packages:approve,deny-401
 support_engineer,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-401
 support_engineer,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-401
 support_engineer,POST /v1/packages/instances/{id}/refund,packages:edit,deny-401
 support_engineer,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-401
+support_engineer,POST /v1/packages/instances/{id}/transfers,packages:edit,deny-401
 support_engineer,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-401
 support_engineer,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-401
 support_engineer,POST /v1/packages/sell,packages:create,deny-401
+support_engineer,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 support_engineer,POST /v1/packages/{id}/activate,packages:edit,deny-401
 support_engineer,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
 support_engineer,POST /v1/patients,patients:create,deny-401
@@ -2349,6 +2377,7 @@ support_engineer,POST /v1/support-access/requests/{id}/decision,compliance:appro
 support_engineer,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-401
 support_engineer,POST /v1/waitlist,queue:create,deny-401
 support_engineer,POST /v1/waitlist/{id}/accept,queue:edit,deny-401
+support_engineer,PUT /v1/aggregator/listing,setup:edit,deny-401
 support_engineer,PUT /v1/billing/dues/settings,billing:approve,deny-401
 support_engineer,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 support_engineer,PUT /v1/booking-page,setup:edit,deny-401
@@ -2365,6 +2394,7 @@ support_engineer,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,se
 support_engineer,PUT /v1/facility/checkin-config,setup:edit,deny-401
 support_engineer,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 support_engineer,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
+support_engineer,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
 support_engineer,PUT /v1/lab/reports/settings,lab:catalogue,deny-401
 support_engineer,PUT /v1/lab/samples/{id}/results,lab:result,deny-401
 support_engineer,PUT /v1/lab/setup,lab:catalogue,deny-401
@@ -2425,6 +2455,7 @@ billing,DELETE /v1/waitlist/{id},queue:edit,deny-401
 billing,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-403
 billing,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-403
 billing,GET /v1/abha/status,patients:edit,deny-401
+billing,GET /v1/aggregator/listing,setup:view,deny-401
 billing,GET /v1/appointments,queue:view,deny-401
 billing,GET /v1/appointments/callback-list,queue:view,deny-401
 billing,GET /v1/appointments/follow-ups,queue:view,deny-401
@@ -2593,7 +2624,9 @@ billing,GET /v1/packages/charge-heads,packages:view,deny-401
 billing,GET /v1/packages/expiring-soon,packages:view,deny-401
 billing,GET /v1/packages/instances,packages:view,deny-401
 billing,GET /v1/packages/instances/{id},packages:view,deny-401
+billing,GET /v1/packages/instances/{id}/change-preview,packages:create,deny-401
 billing,GET /v1/packages/instances/{id}/refund-preview,packages:view,deny-401
+billing,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,deny-401
 billing,GET /v1/packages/liability,packages:view,deny-401
 billing,GET /v1/packages/refunds,packages:view,deny-401
 billing,GET /v1/packages/settings,packages:view,deny-401
@@ -2711,6 +2744,8 @@ billing,GET /v1/reports/desk-summary,queue:view,deny-401
 billing,GET /v1/reports/doctor-punctuality,reports:view,deny-401
 billing,GET /v1/reports/eta-accuracy,reports:view,deny-401
 billing,GET /v1/reports/export,reports:export,deny-401
+billing,GET /v1/reports/exports/{exportId}/file,reports:export,deny-401
+billing,GET /v1/reports/lab/referrals,lab:export,deny-401
 billing,GET /v1/reports/live,reports:view,deny-401
 billing,GET /v1/reports/money,reports:view,deny-401
 billing,GET /v1/reports/no-show-risk,reports:view,deny-401
@@ -2997,14 +3032,17 @@ billing,POST /v1/owner/branches/staff-links,staff:edit,deny-401
 billing,POST /v1/packages,packages:create,deny-401
 billing,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-401
 billing,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-401
+billing,POST /v1/packages/instances/{id}/change,packages:create,deny-401
 billing,POST /v1/packages/instances/{id}/extend,packages:approve,deny-401
 billing,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-401
 billing,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-401
 billing,POST /v1/packages/instances/{id}/refund,packages:edit,deny-401
 billing,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-401
+billing,POST /v1/packages/instances/{id}/transfers,packages:edit,deny-401
 billing,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-401
 billing,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-401
 billing,POST /v1/packages/sell,packages:create,deny-401
+billing,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 billing,POST /v1/packages/{id}/activate,packages:edit,deny-401
 billing,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
 billing,POST /v1/patients,patients:create,deny-401
@@ -3152,6 +3190,7 @@ billing,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-4
 billing,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-401
 billing,POST /v1/waitlist,queue:create,deny-401
 billing,POST /v1/waitlist/{id}/accept,queue:edit,deny-401
+billing,PUT /v1/aggregator/listing,setup:edit,deny-401
 billing,PUT /v1/billing/dues/settings,billing:approve,deny-401
 billing,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 billing,PUT /v1/booking-page,setup:edit,deny-401
@@ -3168,6 +3207,7 @@ billing,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,
 billing,PUT /v1/facility/checkin-config,setup:edit,deny-401
 billing,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 billing,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
+billing,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
 billing,PUT /v1/lab/reports/settings,lab:catalogue,deny-401
 billing,PUT /v1/lab/samples/{id}/results,lab:result,deny-401
 billing,PUT /v1/lab/setup,lab:catalogue,deny-401
@@ -3228,6 +3268,7 @@ sre,DELETE /v1/waitlist/{id},queue:edit,deny-401
 sre,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-403
 sre,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-403
 sre,GET /v1/abha/status,patients:edit,deny-401
+sre,GET /v1/aggregator/listing,setup:view,deny-401
 sre,GET /v1/appointments,queue:view,deny-401
 sre,GET /v1/appointments/callback-list,queue:view,deny-401
 sre,GET /v1/appointments/follow-ups,queue:view,deny-401
@@ -3396,7 +3437,9 @@ sre,GET /v1/packages/charge-heads,packages:view,deny-401
 sre,GET /v1/packages/expiring-soon,packages:view,deny-401
 sre,GET /v1/packages/instances,packages:view,deny-401
 sre,GET /v1/packages/instances/{id},packages:view,deny-401
+sre,GET /v1/packages/instances/{id}/change-preview,packages:create,deny-401
 sre,GET /v1/packages/instances/{id}/refund-preview,packages:view,deny-401
+sre,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,deny-401
 sre,GET /v1/packages/liability,packages:view,deny-401
 sre,GET /v1/packages/refunds,packages:view,deny-401
 sre,GET /v1/packages/settings,packages:view,deny-401
@@ -3514,6 +3557,8 @@ sre,GET /v1/reports/desk-summary,queue:view,deny-401
 sre,GET /v1/reports/doctor-punctuality,reports:view,deny-401
 sre,GET /v1/reports/eta-accuracy,reports:view,deny-401
 sre,GET /v1/reports/export,reports:export,deny-401
+sre,GET /v1/reports/exports/{exportId}/file,reports:export,deny-401
+sre,GET /v1/reports/lab/referrals,lab:export,deny-401
 sre,GET /v1/reports/live,reports:view,deny-401
 sre,GET /v1/reports/money,reports:view,deny-401
 sre,GET /v1/reports/no-show-risk,reports:view,deny-401
@@ -3800,14 +3845,17 @@ sre,POST /v1/owner/branches/staff-links,staff:edit,deny-401
 sre,POST /v1/packages,packages:create,deny-401
 sre,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-401
 sre,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-401
+sre,POST /v1/packages/instances/{id}/change,packages:create,deny-401
 sre,POST /v1/packages/instances/{id}/extend,packages:approve,deny-401
 sre,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-401
 sre,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-401
 sre,POST /v1/packages/instances/{id}/refund,packages:edit,deny-401
 sre,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-401
+sre,POST /v1/packages/instances/{id}/transfers,packages:edit,deny-401
 sre,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-401
 sre,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-401
 sre,POST /v1/packages/sell,packages:create,deny-401
+sre,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 sre,POST /v1/packages/{id}/activate,packages:edit,deny-401
 sre,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
 sre,POST /v1/patients,patients:create,deny-401
@@ -3955,6 +4003,7 @@ sre,POST /v1/support-access/requests/{id}/decision,compliance:approve,deny-401
 sre,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-401
 sre,POST /v1/waitlist,queue:create,deny-401
 sre,POST /v1/waitlist/{id}/accept,queue:edit,deny-401
+sre,PUT /v1/aggregator/listing,setup:edit,deny-401
 sre,PUT /v1/billing/dues/settings,billing:approve,deny-401
 sre,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 sre,PUT /v1/booking-page,setup:edit,deny-401
@@ -3971,6 +4020,7 @@ sre,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny
 sre,PUT /v1/facility/checkin-config,setup:edit,deny-401
 sre,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 sre,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
+sre,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
 sre,PUT /v1/lab/reports/settings,lab:catalogue,deny-401
 sre,PUT /v1/lab/samples/{id}/results,lab:result,deny-401
 sre,PUT /v1/lab/setup,lab:catalogue,deny-401
@@ -4031,6 +4081,7 @@ commercial,DELETE /v1/waitlist/{id},queue:edit,deny-401
 commercial,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-403
 commercial,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-403
 commercial,GET /v1/abha/status,patients:edit,deny-401
+commercial,GET /v1/aggregator/listing,setup:view,deny-401
 commercial,GET /v1/appointments,queue:view,deny-401
 commercial,GET /v1/appointments/callback-list,queue:view,deny-401
 commercial,GET /v1/appointments/follow-ups,queue:view,deny-401
@@ -4199,7 +4250,9 @@ commercial,GET /v1/packages/charge-heads,packages:view,deny-401
 commercial,GET /v1/packages/expiring-soon,packages:view,deny-401
 commercial,GET /v1/packages/instances,packages:view,deny-401
 commercial,GET /v1/packages/instances/{id},packages:view,deny-401
+commercial,GET /v1/packages/instances/{id}/change-preview,packages:create,deny-401
 commercial,GET /v1/packages/instances/{id}/refund-preview,packages:view,deny-401
+commercial,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,deny-401
 commercial,GET /v1/packages/liability,packages:view,deny-401
 commercial,GET /v1/packages/refunds,packages:view,deny-401
 commercial,GET /v1/packages/settings,packages:view,deny-401
@@ -4317,6 +4370,8 @@ commercial,GET /v1/reports/desk-summary,queue:view,deny-401
 commercial,GET /v1/reports/doctor-punctuality,reports:view,deny-401
 commercial,GET /v1/reports/eta-accuracy,reports:view,deny-401
 commercial,GET /v1/reports/export,reports:export,deny-401
+commercial,GET /v1/reports/exports/{exportId}/file,reports:export,deny-401
+commercial,GET /v1/reports/lab/referrals,lab:export,deny-401
 commercial,GET /v1/reports/live,reports:view,deny-401
 commercial,GET /v1/reports/money,reports:view,deny-401
 commercial,GET /v1/reports/no-show-risk,reports:view,deny-401
@@ -4603,14 +4658,17 @@ commercial,POST /v1/owner/branches/staff-links,staff:edit,deny-401
 commercial,POST /v1/packages,packages:create,deny-401
 commercial,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-401
 commercial,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-401
+commercial,POST /v1/packages/instances/{id}/change,packages:create,deny-401
 commercial,POST /v1/packages/instances/{id}/extend,packages:approve,deny-401
 commercial,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-401
 commercial,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-401
 commercial,POST /v1/packages/instances/{id}/refund,packages:edit,deny-401
 commercial,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-401
+commercial,POST /v1/packages/instances/{id}/transfers,packages:edit,deny-401
 commercial,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-401
 commercial,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-401
 commercial,POST /v1/packages/sell,packages:create,deny-401
+commercial,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 commercial,POST /v1/packages/{id}/activate,packages:edit,deny-401
 commercial,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
 commercial,POST /v1/patients,patients:create,deny-401
@@ -4758,6 +4816,7 @@ commercial,POST /v1/support-access/requests/{id}/decision,compliance:approve,den
 commercial,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-401
 commercial,POST /v1/waitlist,queue:create,deny-401
 commercial,POST /v1/waitlist/{id}/accept,queue:edit,deny-401
+commercial,PUT /v1/aggregator/listing,setup:edit,deny-401
 commercial,PUT /v1/billing/dues/settings,billing:approve,deny-401
 commercial,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 commercial,PUT /v1/booking-page,setup:edit,deny-401
@@ -4774,6 +4833,7 @@ commercial,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:ed
 commercial,PUT /v1/facility/checkin-config,setup:edit,deny-401
 commercial,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 commercial,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
+commercial,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
 commercial,PUT /v1/lab/reports/settings,lab:catalogue,deny-401
 commercial,PUT /v1/lab/samples/{id}/results,lab:result,deny-401
 commercial,PUT /v1/lab/setup,lab:catalogue,deny-401
@@ -4834,6 +4894,7 @@ compliance_dpo,DELETE /v1/waitlist/{id},queue:edit,deny-401
 compliance_dpo,GET /internal/v1/drug-master/imports/{importId},kb_import:edit,deny-403
 compliance_dpo,GET /internal/v1/safety-dictionaries/{region}/versions,safety_content:edit,deny-403
 compliance_dpo,GET /v1/abha/status,patients:edit,deny-401
+compliance_dpo,GET /v1/aggregator/listing,setup:view,deny-401
 compliance_dpo,GET /v1/appointments,queue:view,deny-401
 compliance_dpo,GET /v1/appointments/callback-list,queue:view,deny-401
 compliance_dpo,GET /v1/appointments/follow-ups,queue:view,deny-401
@@ -5002,7 +5063,9 @@ compliance_dpo,GET /v1/packages/charge-heads,packages:view,deny-401
 compliance_dpo,GET /v1/packages/expiring-soon,packages:view,deny-401
 compliance_dpo,GET /v1/packages/instances,packages:view,deny-401
 compliance_dpo,GET /v1/packages/instances/{id},packages:view,deny-401
+compliance_dpo,GET /v1/packages/instances/{id}/change-preview,packages:create,deny-401
 compliance_dpo,GET /v1/packages/instances/{id}/refund-preview,packages:view,deny-401
+compliance_dpo,GET /v1/packages/instances/{id}/transfer-candidates,packages:view,deny-401
 compliance_dpo,GET /v1/packages/liability,packages:view,deny-401
 compliance_dpo,GET /v1/packages/refunds,packages:view,deny-401
 compliance_dpo,GET /v1/packages/settings,packages:view,deny-401
@@ -5120,6 +5183,8 @@ compliance_dpo,GET /v1/reports/desk-summary,queue:view,deny-401
 compliance_dpo,GET /v1/reports/doctor-punctuality,reports:view,deny-401
 compliance_dpo,GET /v1/reports/eta-accuracy,reports:view,deny-401
 compliance_dpo,GET /v1/reports/export,reports:export,deny-401
+compliance_dpo,GET /v1/reports/exports/{exportId}/file,reports:export,deny-401
+compliance_dpo,GET /v1/reports/lab/referrals,lab:export,deny-401
 compliance_dpo,GET /v1/reports/live,reports:view,deny-401
 compliance_dpo,GET /v1/reports/money,reports:view,deny-401
 compliance_dpo,GET /v1/reports/no-show-risk,reports:view,deny-401
@@ -5406,14 +5471,17 @@ compliance_dpo,POST /v1/owner/branches/staff-links,staff:edit,deny-401
 compliance_dpo,POST /v1/packages,packages:create,deny-401
 compliance_dpo,POST /v1/packages/instances/items/{itemId}/book,packages:edit,deny-401
 compliance_dpo,POST /v1/packages/instances/items/{itemId}/redeem,packages:edit,deny-401
+compliance_dpo,POST /v1/packages/instances/{id}/change,packages:create,deny-401
 compliance_dpo,POST /v1/packages/instances/{id}/extend,packages:approve,deny-401
 compliance_dpo,POST /v1/packages/instances/{id}/plan/agree,packages:create,deny-401
 compliance_dpo,POST /v1/packages/instances/{id}/plan/instalments/{seq}/pay,packages:create,deny-401
 compliance_dpo,POST /v1/packages/instances/{id}/refund,packages:edit,deny-401
 compliance_dpo,POST /v1/packages/instances/{id}/send-reminder,packages:edit,deny-401
+compliance_dpo,POST /v1/packages/instances/{id}/transfers,packages:edit,deny-401
 compliance_dpo,POST /v1/packages/refunds/{id}/approve,packages:approve,deny-401
 compliance_dpo,POST /v1/packages/refunds/{id}/reject,packages:approve,deny-401
 compliance_dpo,POST /v1/packages/sell,packages:create,deny-401
+compliance_dpo,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 compliance_dpo,POST /v1/packages/{id}/activate,packages:edit,deny-401
 compliance_dpo,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
 compliance_dpo,POST /v1/patients,patients:create,deny-401
@@ -5561,6 +5629,7 @@ compliance_dpo,POST /v1/support-access/requests/{id}/decision,compliance:approve
 compliance_dpo,POST /v1/visits/{queueEntryId}/complete,clinical:edit&billing:create,deny-401
 compliance_dpo,POST /v1/waitlist,queue:create,deny-401
 compliance_dpo,POST /v1/waitlist/{id}/accept,queue:edit,deny-401
+compliance_dpo,PUT /v1/aggregator/listing,setup:edit,deny-401
 compliance_dpo,PUT /v1/billing/dues/settings,billing:approve,deny-401
 compliance_dpo,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 compliance_dpo,PUT /v1/booking-page,setup:edit,deny-401
@@ -5577,6 +5646,7 @@ compliance_dpo,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setu
 compliance_dpo,PUT /v1/facility/checkin-config,setup:edit,deny-401
 compliance_dpo,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 compliance_dpo,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
+compliance_dpo,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
 compliance_dpo,PUT /v1/lab/reports/settings,lab:catalogue,deny-401
 compliance_dpo,PUT /v1/lab/samples/{id}/results,lab:result,deny-401
 compliance_dpo,PUT /v1/lab/setup,lab:catalogue,deny-401

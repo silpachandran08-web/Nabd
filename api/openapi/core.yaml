@@ -1004,6 +1004,38 @@ paths:
       tags:
       - messaging
       x-required-permission: onboarding_provisioning:view
+  /internal/v1/tenants/{tid}/aggregator-profile:
+    get:
+      operationId: InternalAggregatorProfileController_profile
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/InternalAggregatorProfile"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: authenticated
   /internal/v1/tenants/{tid}/appointments:
     post:
       operationId: InternalSchedulingController_book
@@ -2977,6 +3009,73 @@ paths:
       tags:
       - identity
       x-required-permission: patients:edit
+  /v1/aggregator/listing:
+    get:
+      operationId: AggregatorListingController_get
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AggregatorListing"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: setup:view
+    put:
+      operationId: AggregatorListingController_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AggregatorListingRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AggregatorListing"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: setup:edit
   /v1/appointments:
     get:
       operationId: AppointmentController_list
@@ -15456,6 +15555,50 @@ paths:
       tags:
       - lab
       x-required-permission: lab:register
+  /v1/lab/referring-doctors/{id}/sharing:
+    put:
+      operationId: LabReferralController_sharing
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabReferrerSharingRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabReferrerSharing"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:export
   /v1/lab/reports/inbox:
     get:
       operationId: LabReportController_inbox
@@ -19558,6 +19701,94 @@ paths:
       tags:
       - packages
       x-required-permission: packages:view
+  /v1/packages/instances/{id}/change:
+    post:
+      operationId: PackageController_change
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PackageChangeRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PackageChangeResponse"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - packages
+      x-required-permission: packages:create
+  /v1/packages/instances/{id}/change-preview:
+    get:
+      operationId: PackageController_changePreview
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: targetPackageId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PackageChangePreview"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - packages
+      x-required-permission: packages:create
   /v1/packages/instances/{id}/extend:
     post:
       operationId: PackageController_extend
@@ -19797,6 +20028,117 @@ paths:
               schema:
                 $ref: "#/components/schemas/InstanceResponse"
           description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - packages
+      x-required-permission: packages:edit
+  /v1/packages/instances/{id}/transfer-candidates:
+    get:
+      operationId: PackageController_transferCandidates
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FamilyMember"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - packages
+      x-required-permission: packages:view
+  /v1/packages/instances/{id}/transfers:
+    post:
+      operationId: PackageController_requestTransfer
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PackageTransferRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PackageTransferResponse"
+          description: Created
         "401":
           content:
             application/problem+json:
@@ -20079,6 +20421,50 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PackageSettingsResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - packages
+      x-required-permission: packages:edit
+  /v1/packages/transfers/{id}/confirm:
+    post:
+      operationId: PackageController_confirmTransfer
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PackageTransferConfirmRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PackageTransferConfirmResponse"
           description: OK
         "401":
           content:
@@ -29521,6 +29907,32 @@ paths:
       tags:
       - organization
       x-required-permission: public
+  /v1/public/lab/referrer-reports/{link}/pdf:
+    get:
+      operationId: PublicLabReferrerReportController_pdf
+      parameters:
+      - in: path
+        name: link
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: public
   /v1/public/lab/verify/{code}:
     get:
       operationId: PublicLabVerifyController_verify
@@ -31260,6 +31672,89 @@ paths:
       tags:
       - reports
       x-required-permission: reports:export
+  /v1/reports/exports/{exportId}/file:
+    get:
+      operationId: ReportLibraryController_download
+      parameters:
+      - in: path
+        name: exportId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - reports
+      x-required-permission: reports:export
+  /v1/reports/lab/referrals:
+    get:
+      operationId: LabReferralController_referrals
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LabReferralReport"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - lab
+      x-required-permission: lab:export
   /v1/reports/live:
     get:
       operationId: LiveOpsController_live
@@ -32118,12 +32613,12 @@ paths:
               $ref: "#/components/schemas/ReportExportRequest"
         required: true
       responses:
-        "200":
+        "202":
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ReportExportResponse"
-          description: OK
+          description: Accepted
         "401":
           content:
             application/problem+json:
@@ -40751,6 +41246,24 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AffectedAppointment"
+    AggregatorListing:
+      type: object
+      properties:
+        changedAt:
+          type: string
+          format: date-time
+        effectiveBy:
+          type: string
+          format: date-time
+        listed:
+          type: boolean
+    AggregatorListingRequest:
+      type: object
+      properties:
+        listed:
+          type: boolean
+      required:
+      - listed
     Agree:
       type: object
       properties:
@@ -46743,6 +47256,16 @@ components:
           type: boolean
         whatsappNumber:
           type: string
+    FamilyMember:
+      type: object
+      properties:
+        name:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        relation:
+          type: string
     FamilyMemberAdd:
       type: object
       properties:
@@ -48325,6 +48848,8 @@ components:
           type: string
         paymentPlan:
           $ref: "#/components/schemas/PaymentPlanResponse"
+        replacedByInstanceId:
+          type: string
         soldPrice:
           type: number
         soldTax:
@@ -48374,6 +48899,42 @@ components:
         payerShareMinor:
           type: integer
           format: int64
+    InternalAggregatorDoctor:
+      type: object
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        languages:
+          type: array
+          items:
+            type: string
+        name:
+          type: string
+        specialty:
+          type: string
+        waitMinutes:
+          type: integer
+          format: int32
+    InternalAggregatorProfile:
+      type: object
+      properties:
+        clinicName:
+          type: string
+        doctors:
+          type: array
+          items:
+            $ref: "#/components/schemas/InternalAggregatorDoctor"
+        latitude:
+          type: number
+          format: double
+        listed:
+          type: boolean
+        longitude:
+          type: number
+          format: double
+        timeZone:
+          type: string
     InternalAppointmentActionRequest:
       type: object
       properties:
@@ -49934,6 +50495,97 @@ components:
             $ref: "#/components/schemas/LabRecollectionTask"
       required:
       - items
+    LabReferralReport:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/LabReferralRow"
+        to:
+          type: string
+          format: date
+        totalOrders:
+          type: integer
+          format: int32
+        totalRevenue:
+          type: number
+        totalTests:
+          type: integer
+          format: int32
+      required:
+      - from
+      - rows
+      - to
+      - totalOrders
+      - totalRevenue
+      - totalTests
+    LabReferralRow:
+      type: object
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        email:
+          type: string
+        name:
+          type: string
+        orders:
+          type: integer
+          format: int32
+        phone:
+          type: string
+        regNo:
+          type: string
+        revenue:
+          type: number
+        shareReports:
+          type: boolean
+        tests:
+          type: integer
+          format: int32
+      required:
+      - doctorId
+      - name
+      - orders
+      - revenue
+      - shareReports
+      - tests
+    LabReferrerSharing:
+      type: object
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        email:
+          type: string
+        phone:
+          type: string
+        shareReports:
+          type: boolean
+      required:
+      - doctorId
+      - shareReports
+    LabReferrerSharingRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 160
+          minLength: 0
+        phone:
+          type: string
+          maxLength: 20
+          minLength: 0
+          pattern: "^$|^\\+?[0-9 ()-]{7,20}$"
+        shareReports:
+          type: boolean
+      required:
+      - shareReports
     LabReferringDoctor:
       type: object
       properties:
@@ -50895,6 +51547,8 @@ components:
           minItems: 0
         referrer:
           $ref: "#/components/schemas/LabWalkInReferrer"
+        shareWithReferrer:
+          type: boolean
       required:
       - items
     LabWorklist:
@@ -53153,6 +53807,60 @@ components:
         used:
           type: integer
           format: int32
+    PackageChangePreview:
+      type: object
+      properties:
+        creditMinor:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        newPriceMinor:
+          type: integer
+          format: int64
+        payableMinor:
+          type: integer
+          format: int64
+        refundMinor:
+          type: integer
+          format: int64
+        targetPackageName:
+          type: string
+    PackageChangeRequest:
+      type: object
+      properties:
+        paymentMethod:
+          type: string
+          pattern: cash|card|upi|other
+        targetPackageId:
+          type: string
+          format: uuid
+      required:
+      - targetPackageId
+    PackageChangeResponse:
+      type: object
+      properties:
+        creditMinor:
+          type: integer
+          format: int64
+        creditNoteId:
+          type: string
+          format: uuid
+        newInstanceId:
+          type: string
+          format: uuid
+        newInvoiceId:
+          type: string
+          format: uuid
+        payableMinor:
+          type: integer
+          format: int64
+        refundMinor:
+          type: integer
+          format: int64
+        refundRequestId:
+          type: string
+          format: uuid
     PackageItemInput:
       type: object
       properties:
@@ -53280,6 +53988,36 @@ components:
           type: boolean
       required:
       - priceFloorPercent
+    PackageTransferConfirmRequest:
+      type: object
+      properties:
+        otp:
+          type: string
+          pattern: "[0-9]{6}"
+      required:
+      - otp
+    PackageTransferConfirmResponse:
+      type: object
+      properties:
+        newHolderPatientId:
+          type: string
+          format: uuid
+    PackageTransferRequest:
+      type: object
+      properties:
+        recipientPatientId:
+          type: string
+          format: uuid
+      required:
+      - recipientPatientId
+    PackageTransferResponse:
+      type: object
+      properties:
+        otpSentTo:
+          type: string
+        transferId:
+          type: string
+          format: uuid
     PackageWriteRequest:
       type: object
       properties:
@@ -58258,10 +58996,13 @@ components:
     ReportExportResponse:
       type: object
       properties:
-        contentBase64:
-          type: string
         contentType:
           type: string
+        downloadPath:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
         exportId:
           type: string
           format: uuid
@@ -58276,6 +59017,8 @@ components:
         rows:
           type: integer
           format: int32
+        status:
+          type: string
     ReportFrame:
       type: object
       properties:
