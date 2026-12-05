@@ -107,8 +107,34 @@ public class OpenApiConfig {
                 if (!"authenticated".equals(permission))
                     operation.getResponses().addApiResponse("403", new ApiResponse().description("Permission missing").content(problem));
             }
+            addLegacyListPaging(operation, handler);
             return operation;
         };
+    }
+
+    /** PLT-027: documents what ListResponseCap does to a bare-array GET (limit/offset in, truncation headers out). */
+    private static void addLegacyListPaging(io.swagger.v3.oas.models.Operation operation, org.springframework.web.method.HandlerMethod handler) {
+        var m = handler.getMethod();
+        if (!AnnotatedElementUtils.hasAnnotation(m, org.springframework.web.bind.annotation.GetMapping.class)) return;
+        java.lang.reflect.Type rt = m.getGenericReturnType();
+        if (rt instanceof java.lang.reflect.ParameterizedType pt && org.springframework.http.ResponseEntity.class.equals(pt.getRawType())) rt = pt.getActualTypeArguments()[0];
+        Class<?> raw = rt instanceof java.lang.reflect.ParameterizedType pt2 ? (Class<?>) pt2.getRawType() : rt instanceof Class<?> c ? c : null;
+        if (raw == null || !List.class.isAssignableFrom(raw)) return;
+        String path = String.join(",", AnnotatedElementUtils.findMergedAnnotation(m, org.springframework.web.bind.annotation.GetMapping.class).value());
+        if (path.contains("export") || path.contains("payroll")) return;
+        List<String> have = operation.getParameters() == null ? List.of() : operation.getParameters().stream().map(io.swagger.v3.oas.models.parameters.Parameter::getName).toList();
+        if (have.contains("limit") || have.contains("offset") || have.contains("cursor") || have.contains("page") || have.contains("size")) return;
+        operation.addParametersItem(new io.swagger.v3.oas.models.parameters.QueryParameter().name("limit").required(false)
+                .description("PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated says when cut).")
+                .schema(new Schema<>().type("integer").minimum(java.math.BigDecimal.ONE).maximum(java.math.BigDecimal.valueOf(100))));
+        operation.addParametersItem(new io.swagger.v3.oas.models.parameters.QueryParameter().name("offset").required(false)
+                .description("PLT-027: rows to skip, >= 0").schema(new Schema<>().type("integer").minimum(java.math.BigDecimal.ZERO).example(0)));
+        if (operation.getResponses() != null && operation.getResponses().get("200") != null) {
+            operation.getResponses().get("200").addHeaderObject("X-Total-Count", new io.swagger.v3.oas.models.headers.Header()
+                    .description("Rows before limit/offset; sent only when the list was cut").schema(new Schema<>().type("integer")));
+            operation.getResponses().get("200").addHeaderObject("X-Result-Truncated", new io.swagger.v3.oas.models.headers.Header()
+                    .description("true when the list was cut by limit/offset/the 500-row default").schema(new Schema<>().type("string")));
+        }
     }
 
     static boolean isPublic(Class<?> type, java.lang.reflect.Method method) {
