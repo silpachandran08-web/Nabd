@@ -2579,6 +2579,21 @@ schemas:
       last_run_at: operational
       created_by: operational
       created_at: operational
+    report_exports:
+      id: operational
+      tenant_id: operational
+      report_id: operational
+      format: operational
+      file_name: operational
+      content_type: operational
+      row_count: operational
+      masked: operational
+      requested_by: operational
+      object_key: operational
+      expires_at: operational
+      max_downloads: operational
+      downloads: operational
+      created_at: operational
     report_deliveries:
       id: operational
       tenant_id: operational

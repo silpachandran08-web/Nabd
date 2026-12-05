@@ -15,7 +15,6 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -69,8 +68,13 @@ class Adm047ReportsLibraryApiTest extends ApiTestBase {
         return exchange("/v1/reports/" + report + "/exports", HttpMethod.POST, authedJsonBody(token, Map.of("format", format, "from", from, "to", to)), Map.class);
     }
 
-    private static byte[] file(ResponseEntity<Map> r) {
-        return Base64.getDecoder().decode((String) r.getBody().get("contentBase64"));
+    /** ADM-047: an export answers 202 with a link; the file is what the link serves to the requester. */
+    private byte[] file(String token, ResponseEntity<Map> r) {
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        assertThat(r.getBody()).containsEntry("status", "ready").doesNotContainKey("contentBase64");
+        ResponseEntity<byte[]> d = exchange("/v1" + r.getBody().get("downloadPath"), HttpMethod.GET, authed(token), byte[].class);
+        assertThat(d.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return d.getBody();
     }
 
     private void backdatePayments(Flow f, LocalDate day, int count, BigDecimal each, UUID recordedBy) {
@@ -200,13 +204,12 @@ class Adm047ReportsLibraryApiTest extends ApiTestBase {
         assertThat(rows(get(f.token(), "takings")).get(0).get("patient")).isEqualTo("Rollup Pat");
 
         ResponseEntity<Map> csv = export(accountant, "takings", "csv", today, today);
-        assertThat(csv.getStatusCode()).isEqualTo(HttpStatus.OK);
-        String text = new String(file(csv), StandardCharsets.UTF_8);
+        String text = new String(file(accountant, csv), StandardCharsets.UTF_8);
         assertThat(text).contains("R*** P***").doesNotContain("Rollup").contains("Invoice");
         assertThat(csv.getBody()).containsEntry("rows", 1).containsEntry("masked", true);
 
         ResponseEntity<Map> xlsx = export(f.token(), "takings", "xlsx", today, today);
-        byte[] zip = file(xlsx);
+        byte[] zip = file(f.token(), xlsx);
         String sheet = null, content = null;
         try (ZipInputStream z = new ZipInputStream(new ByteArrayInputStream(zip))) {
             for (var e = z.getNextEntry(); e != null; e = z.getNextEntry()) {
@@ -219,7 +222,7 @@ class Adm047ReportsLibraryApiTest extends ApiTestBase {
         assertThat(sheet).contains("Rollup Pat").contains("<v>500.00</v>");
         assertThat(xlsx.getBody().get("contentType")).isEqualTo("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-        byte[] pdf = file(export(f.token(), "takings", "pdf", today, today));
+        byte[] pdf = file(f.token(), export(f.token(), "takings", "pdf", today, today));
         assertThat(new String(pdf, StandardCharsets.ISO_8859_1)).startsWith("%PDF").contains("DAILY MONEY");
 
         // one audit row per export: actor, report, filters, row count, masked flag
@@ -270,5 +273,32 @@ class Adm047ReportsLibraryApiTest extends ApiTestBase {
         Map<String, Object> value = ((List<Map<String, Object>>) over.get("kpis")).stream().filter(k -> "value".equals(k.get("key"))).findFirst().orElseThrow();
         assertThat(new BigDecimal(value.get("value").toString())).isEqualByComparingTo("500");
         assertThat((String) over.get("rule")).contains("never appears on that visit's invoice");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theExportLinkIsBoundToTheRequesterExpiresAndIsCounted() throws Exception { // ADM-047: 202 + secure link
+        Flow f = paidVisit("Link Pat");
+        String today = LocalDate.now(ZoneOffset.UTC).toString();
+        String other = loginWithGrants(f, "Other", new ModuleGrant("reports", true, false, false, false, false, false, true));
+        ResponseEntity<Map> r = export(f.token(), "takings", "csv", today, today);
+        String path = "/v1" + r.getBody().get("downloadPath");
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        assertThat(r.getBody()).containsEntry("rows", 1).containsKey("expiresAt");
+        // someone else's link, or no token at all: nothing is served
+        assertThat(exchange(path, HttpMethod.GET, authed(other), Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(exchange(path, HttpMethod.GET, null, Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        // three downloads, the fourth is gone; each one is audited
+        for (int i = 0; i < 3; i++) {
+            assertThat(exchange(path, HttpMethod.GET, authed(f.token()), byte[].class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        }
+        assertThat(exchange(path, HttpMethod.GET, authed(f.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.GONE);
+        assertThat(inTenantTx(f.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE action = 'report.export_downloaded'", Integer.class))).isEqualTo(3);
+        // an expired link is gone too (and the next export sweeps it away)
+        ResponseEntity<Map> r2 = export(f.token(), "takings", "csv", today, today);
+        inTenantTx(f.tenant().id(), () -> jdbc.update("UPDATE report_exports SET expires_at = now() - interval '1 minute' WHERE id = ?::uuid", (String) r2.getBody().get("exportId")));
+        assertThat(exchange("/v1" + r2.getBody().get("downloadPath"), HttpMethod.GET, authed(f.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.GONE);
+        export(f.token(), "takings", "csv", today, today);
+        assertThat(inTenantTx(f.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM report_exports WHERE id = ?::uuid", Integer.class, (String) r2.getBody().get("exportId")))).isZero();
     }
 }
