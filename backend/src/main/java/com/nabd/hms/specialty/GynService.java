@@ -171,7 +171,8 @@ public class GynService {
         record(tenantId, actor, ip, "pregnancy_episode.started", id, Map.of("workingEdd", working.toString(), "eddSource", scanWins ? "scan" : "lmp"));
         events.publish(tenantId, DomainEventType.SPECIALTY_PREGNANCY_STARTED, id,
                 Map.of("tenantId", tenantId, "patientRef", refs.refFor(patientId), "workingEdd", working.toString()));
-        return view(tenantId, repo.lockEpisode(tenantId, id).orElseThrow(ApiException::notFound), today);
+        var created = repo.lockEpisode(tenantId, id).orElseThrow(ApiException::notFound);
+        return view(tenantId, created, repo.items(tenantId, created.id()), today);
     }
 
     @Transactional
@@ -218,7 +219,8 @@ public class GynService {
         } else if (!working.equals(ep.workingEdd())) {
             pregnancy.set(tenantId, ep.patientId(), scope.staffId(), ip, "pregnant", working);
         }
-        return view(tenantId, repo.lockEpisode(tenantId, episodeId).orElseThrow(ApiException::notFound), today);
+        var updated = repo.lockEpisode(tenantId, episodeId).orElseThrow(ApiException::notFound);
+        return view(tenantId, updated, repo.items(tenantId, updated.id()), today);
     }
 
     @Transactional(readOnly = true)
@@ -228,7 +230,7 @@ public class GynService {
         UUID tenantId = scope.tenantId();
         LocalDate today = clock.clinicDate(tenantId);
         List<EpisodeView> out = new java.util.ArrayList<>(); // loop, not a lambda: the tenancy rule wants repo calls inside the transaction method
-        for (var e : repo.episodes(tenantId, patientId)) out.add(view(tenantId, e, today));
+        for (var e : repo.episodes(tenantId, patientId)) out.add(view(tenantId, e, repo.items(tenantId, e.id()), today));
         return new EpisodeList(out);
     }
 
@@ -303,10 +305,9 @@ public class GynService {
         return new Reviewed(scope.staffId(), now);
     }
 
-    private EpisodeView view(UUID tenantId, GynRepository.Episode e, LocalDate today) {
+    private EpisodeView view(UUID tenantId, GynRepository.Episode e, List<GynRepository.Item> items, LocalDate today) {
         boolean active = "active".equals(e.status());
         int ga = PregnancyMath.gaDays(e.workingEdd(), today);
-        var items = repo.items(tenantId, e.id());
         String version = PregnancyMath.scheduleVersion(clock.region(tenantId));
         return new EpisodeView(e.id(), e.status(), e.lmp(), e.cycleDays(), e.eddLmp(), e.eddScan(), e.workingEdd(), e.eddSource(),
                 active ? ga : null, active ? Math.floorDiv(ga, 7) : null, active ? Math.floorMod(ga, 7) : null, e.gravida(), e.para(), e.riskFlags(), e.outcome(), e.outcomeOn(),

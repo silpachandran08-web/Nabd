@@ -66,10 +66,15 @@ class Phl034RxNetworkApiTest extends ApiTestBase {
 
     /** Signs a 2-line Rx in the clinic; returns {qe, qr, prescriptionId, item1, item2}. */
     private Map<String, String> signedRx(Clinic c) {
-        String patient = (String) exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.token(), Map.of("name", PATIENT, "phone", phone(),
-                "dob", "1970-01-01", "gender", "female")), Map.class).getBody().get("id");
-        String qe = (String) exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(c.token(), Map.of(
-                "patientId", patient, "doctorId", c.staff().id().toString())), Map.class).getBody().get("id");
+        ResponseEntity<Map> created = exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.token(), Map.of("name", PATIENT, "phone", phone(),
+                "dob", java.time.LocalDate.of(1970, 1, 1).plusDays(SEQ.incrementAndGet() % 20000).toString(), // distinct dob: same name+dob is refused as a duplicate
+                "gender", "female")), Map.class);
+        assertThat(created.getStatusCode().is2xxSuccessful()).as("%s", created.getBody()).isTrue();
+        String patient = (String) created.getBody().get("id");
+        ResponseEntity<Map> checkIn = exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(c.token(), Map.of(
+                "patientId", patient, "doctorId", c.staff().id().toString())), Map.class);
+        assertThat(checkIn.getStatusCode().is2xxSuccessful()).as("%s", checkIn.getBody()).isTrue();
+        String qe = (String) checkIn.getBody().get("id");
         List<Map<String, Object>> items = List.of(
                 Map.of("drugName", "Net drug A", "dosage", "1 tab", "frequency", "BD", "quantity", 10, "quantityUnit", "tablets"),
                 Map.of("drugName", "Net drug B", "dosage", "1 tab", "frequency", "BD", "quantity", 4, "quantityUnit", "tablets"));
@@ -138,7 +143,7 @@ class Phl034RxNetworkApiTest extends ApiTestBase {
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'exchange.rx_claimed'", Integer.class, b.t())).isEqualTo(1);
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'prescription.network_dispensed'", Integer.class, a.t())).isEqualTo(1);
         // no patient name in either audit row, nor in the event payload
-        assertThat(su().queryForList("SELECT (before::text || after::text) FROM audit_log WHERE action IN ('exchange.rx_claimed','prescription.network_dispensed') AND tenant_id IN (?,?)", String.class, a.t(), b.t()))
+        assertThat(su().queryForList("SELECT (coalesce(before::text, '') || coalesce(after::text, '')) FROM audit_log WHERE action IN ('exchange.rx_claimed','prescription.network_dispensed') AND tenant_id IN (?,?)", String.class, a.t(), b.t()))
                 .noneMatch(s -> s.contains("Networkpatient"));
         assertThat(su().queryForList("SELECT payload::text FROM outbox_events WHERE tenant_id = ? AND event_type = 'exchange.rx.dispense_claimed.v1'", String.class, a.t()))
                 .isNotEmpty().noneMatch(s -> s.contains("Networkpatient"));
