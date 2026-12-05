@@ -113,13 +113,13 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
         tenantContext.set(tenantId);
         LocalDate today = clock.clinicDate(tenantId);
 
-        if (!repo.patientExists(tenantId, req.patientId())) {
+        var lookup = repo.checkInLookup(tenantId, req.patientId(), req.doctorId()); // OPS-020: one statement for patient, doctor, department
+        if (!lookup.patientExists()) {
             throw new ApiException(HttpStatus.NOT_FOUND, "patient-not-found", "Patient not found",
                     "That patient doesn't exist in this clinic.");
         }
         var by = req.actedByPatientId() == null ? null : proxy.onBehalf(req.actedByPatientId(), req.actedByRelation(), req.patientId()); // IDC-011
-        var doctorDepartment = repo.findCheckInDepartment(tenantId, req.doctorId()); // also the doctor-exists check
-        if (doctorDepartment.isEmpty()) {
+        if (!lookup.doctorExists()) {
             throw new ApiException(HttpStatus.NOT_FOUND, "doctor-not-found", "Doctor not found",
                     "That doctor doesn't exist in this clinic.");
         }
@@ -160,7 +160,7 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
             throw alreadyCheckedIn(tenantId, req.appointmentId());
         }
 
-        UUID departmentId = doctorDepartment.get(0);
+        UUID departmentId = lookup.departmentId();
         // ACC-011: a token booking is issued its reserved number if still free, else the next one
         int token = reservedToken != null && !repo.tokenTaken(tenantId, req.doctorId(), today, reservedToken)
                 ? reservedToken : repo.nextTokenNumber(tenantId, req.doctorId(), today);
