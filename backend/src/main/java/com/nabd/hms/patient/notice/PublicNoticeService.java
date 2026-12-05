@@ -21,8 +21,16 @@ class PublicNoticeService {
         this.notices = notices;
     }
 
+    private Optional<UUID> tenant(String tenantSlug) {
+        return jdbc.query("SELECT id FROM tenants WHERE slug = ?::citext", (rs, i) -> rs.getObject(1, UUID.class), tenantSlug).stream().findFirst();
+    }
+
     Optional<NoticeRepository.Notice> find(String tenantSlug, String version, String language) {
-        Optional<UUID> tenant = jdbc.query("SELECT id FROM tenants WHERE slug = ?::citext", (rs, i) -> rs.getObject(1, UUID.class), tenantSlug).stream().findFirst();
-        return tenant.flatMap(t -> tenants.run(t, () -> notices.find(version, language)));
+        return tenant(tenantSlug).flatMap(t -> tenants.run(t, () -> notices.find(version, language)));
+    }
+
+    /** IDC-025: the clinic's current notice with history and grievance contact. */
+    Optional<NoticeService.PublicPage> page(String tenantSlug, String language) {
+        return tenant(tenantSlug).flatMap(t -> tenants.run(t, () -> notices.publicPage(language)));
     }
 }

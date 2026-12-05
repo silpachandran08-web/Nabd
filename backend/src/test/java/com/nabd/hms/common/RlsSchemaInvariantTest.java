@@ -78,6 +78,19 @@ class RlsSchemaInvariantTest extends ApiTestBase {
     }
 
     @Test
+    void selfCheckCoversEverySchemaNotJustPublicAndMaster() throws Exception {
+        try (Connection su = superuserConnection(); Statement st = su.createStatement()) {
+            st.execute("CREATE SCHEMA zz_ops003_s");
+            st.execute("CREATE TABLE zz_ops003_s.probe (tenant_id uuid)");
+            try {
+                assertThat(RlsSelfCheck.violations(jdbc, RlsSelfCheck.exemptions())).singleElement().asString().contains("zz_ops003_s.probe");
+            } finally {
+                st.execute("DROP SCHEMA zz_ops003_s CASCADE");
+            }
+        }
+    }
+
+    @Test
     void selfCheckNamesAnUnforcedTenantTableAndABypassingRole() throws Exception {
         try (Connection su = superuserConnection(); Statement st = su.createStatement()) {
             st.execute("CREATE TABLE public.zz_ops003_probe (tenant_id uuid)");

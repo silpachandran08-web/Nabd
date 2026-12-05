@@ -253,7 +253,7 @@ class Plt048ErasureApiTest extends ApiTestBase {
         assertThat(r.get("details")).isNull();
         assertThat(r.get("erasure_note")).isNull();
         // every module reported done
-        assertThat(count("SELECT count(*) FROM erasure_steps WHERE request_id = ?::uuid AND status = 'done'", id)).isEqualTo(15);
+        assertThat(count("SELECT count(*) FROM erasure_steps WHERE request_id = ?::uuid AND status = 'done'", id)).isEqualTo(16);
         assertThat(count("SELECT count(*) FROM erasure_steps WHERE request_id = ?::uuid AND status <> 'done'", id)).isZero();
 
         // erased: messaging and waitlist data; de-identified: the patient row; withdrawn: consent
@@ -314,7 +314,7 @@ class Plt048ErasureApiTest extends ApiTestBase {
             Map<String, Object> failed = su.queryForMap("SELECT * FROM erasure_steps WHERE request_id = ?::uuid AND status = 'failed'", id);
             assertThat(failed).containsEntry("module", "queue").containsEntry("attempts", 1);
             assertThat((String) failed.get("last_error")).isNotBlank().doesNotContain("plt048 test failure").doesNotContain("Asha");
-            assertThat(count("SELECT count(*) FROM erasure_steps WHERE request_id = ?::uuid AND status = 'done'", id)).as("the other modules are done, the patient module waits").isEqualTo(13);
+            assertThat(count("SELECT count(*) FROM erasure_steps WHERE request_id = ?::uuid AND status = 'done'", id)).as("the other modules are done, the patient module waits").isEqualTo(14);
             // nothing half-shown as erased: the patient is still whole
             assertThat(patientRow(p)).containsEntry("name", "Asha Rao").containsEntry("status", "active");
             assertThat(count("SELECT count(*) FROM consents WHERE patient_id = ? AND withdrawn_at IS NULL", p)).isEqualTo(1);
@@ -330,7 +330,7 @@ class Plt048ErasureApiTest extends ApiTestBase {
         // fixed: the same steps run again (idempotent) after the back-off and the request completes
         assertThat(job.runFor(c.id(), at.plus(Duration.ofMinutes(20)))).isEqualTo(1);
         assertThat(row(id)).containsEntry("status", "completed");
-        assertThat(count("SELECT count(*) FROM erasure_steps WHERE request_id = ?::uuid AND status = 'done'", id)).isEqualTo(15);
+        assertThat(count("SELECT count(*) FROM erasure_steps WHERE request_id = ?::uuid AND status = 'done'", id)).isEqualTo(16);
         assertThat(patientRow(p)).containsEntry("status", "erased");
     }
 
@@ -402,7 +402,7 @@ class Plt048ErasureApiTest extends ApiTestBase {
         assertThat(job.runFor(a.id(), at.plusSeconds(5))).isEqualTo(1);
 
         assertThat(inTenantTx(b.id(), () -> jdbc.queryForObject("SELECT count(*) FROM erasure_steps", Integer.class))).as("RLS: B sees none of A's steps").isZero();
-        assertThat(inTenantTx(a.id(), () -> jdbc.queryForObject("SELECT count(*) FROM erasure_steps", Integer.class))).isEqualTo(15);
+        assertThat(inTenantTx(a.id(), () -> jdbc.queryForObject("SELECT count(*) FROM erasure_steps", Integer.class))).isEqualTo(16);
         assertThat(inTenantTx(b.id(), () -> jdbc.queryForObject("SELECT count(*) FROM legal_holds", Integer.class))).isZero();
     }
 }

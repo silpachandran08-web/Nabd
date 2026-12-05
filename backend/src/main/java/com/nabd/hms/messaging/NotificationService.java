@@ -191,7 +191,10 @@ public class NotificationService implements NotificationPort {
         UUID tenantId = tx.execute(s -> repo.tenantOf(id)).orElseThrow(() -> ApiException.notFound(NOT_FOUND)); // the caller knows only the id
         NotificationClaim c = tenantScope.run(tenantId, () -> {
             var row = repo.find(tenantId, id).orElseThrow(() -> ApiException.notFound(NOT_FOUND));
-            if (!careAllowed(row)) { // IDC-014: the caregiver lost the scope (or the patient the consent) since the request
+            var purpose = NotificationPurpose.ofCode(row.purpose());
+            boolean consentWithdrawn = purpose.consentClass() != ConsentClass.NONE && row.recipientPatientId() != null
+                && !repo.hasConsent(tenantId, row.recipientPatientId(), purpose.consentClass().consentType());
+            if (consentWithdrawn || !careAllowed(row)) { // consent withdrawn, or IDC-014: the caregiver lost the scope, since the request
                 if (repo.move(tenantId, id, "cancelled")) {
                     cancelled(tenantId, id, CancelReason.CONSENT_WITHDRAWN);
                 }
@@ -255,7 +258,7 @@ public class NotificationService implements NotificationPort {
         var purpose = NotificationPurpose.ofCode(row.purpose());
         return new NotificationClaim(row.id(), row.tenantId(), purpose.code(), purpose.templateKey(), row.language(), params,
                 new NotificationClaim.Recipient(phone, row.recipientPatientId()), purpose.consentClass().name().toLowerCase(),
-                row.notBefore(), row.notAfter());
+                row.notBefore(), row.notAfter(), "requested".equals(row.status()) && cutover.remote(row.tenantId()));
     }
 
     private void cancelled(UUID tenantId, UUID id, CancelReason reason) {

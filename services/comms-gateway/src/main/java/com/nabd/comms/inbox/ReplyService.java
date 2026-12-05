@@ -1,5 +1,6 @@
 package com.nabd.comms.inbox;
 
+import com.nabd.comms.events.StreamEventPublisher;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,6 +14,7 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -43,12 +45,26 @@ public class ReplyService {
     private final TransactionTemplate tx;
     private final FieldCrypto crypto;
     private final Clock clock;
+    private final StreamEventPublisher events;
 
-    public ReplyService(JdbcTemplate jdbc, TransactionTemplate tx, FieldCrypto crypto, Clock clock) {
+    public ReplyService(JdbcTemplate jdbc, TransactionTemplate tx, FieldCrypto crypto, Clock clock, StreamEventPublisher events) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.crypto = crypto;
         this.clock = clock;
+        this.events = events;
+    }
+
+    /** COM-032: ids and the new value only, never text. Published inside the transaction, so a failed XADD rolls the change back. */
+    private void publish(String type, UUID tenant, UUID threadId, String field, Object value) {
+        long v = clock.millis();
+        Map<String, Object> d = new java.util.LinkedHashMap<>();
+        d.put("tenantId", tenant.toString());
+        d.put("threadId", threadId.toString());
+        d.put(field, value);
+        d.put("changedAt", clock.instant().toString());
+        d.put("version", v);
+        events.publish(type.replace("comms.", "").replace(".v1", "") + "-" + threadId + "-" + v, type, tenant, d);
     }
 
     /** Free text inside the window. {@code overrideClinical} = staff saw the secure-link warning and still send. */
@@ -135,6 +151,7 @@ public class ReplyService {
             if (!mode.equals(t.mode())) {
                 jdbc.update("UPDATE inbox_threads SET mode = ? WHERE id = ?", mode, threadId);
                 audit(tenant, threadId, staff, "mode", null, "mode=" + mode);
+                publish("comms.thread.mode_changed.v1", tenant, threadId, "mode", mode);
             }
             return state(threadId);
         });
@@ -174,6 +191,7 @@ public class ReplyService {
             jdbc.update("UPDATE inbox_threads SET tags = CASE WHEN ? THEN (SELECT array_agg(DISTINCT x) FROM unnest(tags || ARRAY['clinical']) x) "
                     + "ELSE array_remove(tags, 'clinical') END, clinical_suggested = false WHERE id = ?", clinical, threadId);
             audit(tenant, threadId, staff, "tag_clinical", null, "clinical=" + clinical);
+            publish("comms.thread.tagged_clinical.v1", tenant, threadId, "clinical", clinical);
             return state(threadId);
         });
     }

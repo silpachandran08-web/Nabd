@@ -75,6 +75,10 @@ class Idc005ChatConsentApiTest extends ApiTestBase {
         assertThat(row).containsEntry("channel", "WHATSAPP").containsEntry("notice_version", "v1").containsEntry("language", "en").containsEntry("wamid", "wamid.A1");
         assertThat(count(t.id(), "SELECT count(*) FROM consents WHERE patient_id = ? AND consent_type = 'marketing' AND withdrawn_at IS NOT NULL", patient))
                 .as("the stored marketing value is granted=false").isEqualTo(1);
+        // the captured event goes out once, at attach (no patient existed at capture), with granted purposes only and no PHI
+        assertThat(count(t.id(), "SELECT count(*) FROM outbox_cloudevents WHERE tenant_id = ? AND envelope->>'type' = 'patient.consent.captured.v1' "
+                + "AND envelope->'data'->>'channel' = 'WHATSAPP' AND envelope->'data'->>'noticeVersion' = 'v1' AND envelope->'data'->>'purposes' LIKE '%data_processing%' "
+                + "AND envelope->'data'->>'purposes' LIKE '%messaging%' AND envelope->'data'->>'purposes' NOT LIKE '%marketing%'", t.id())).isEqualTo(1);
     }
 
     private static String hashQuiet(String phone) {

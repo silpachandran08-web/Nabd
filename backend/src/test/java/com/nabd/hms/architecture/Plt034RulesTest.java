@@ -53,6 +53,8 @@ class Plt034RulesTest {
                 for (JavaParameter p : m.getParameters()) {
                     if (!p.isAnnotatedWith(RequestBody.class) || p.getRawType().isEquivalentTo(byte[].class)) continue;
                     if (p.isAnnotatedWith(Valid.class) || p.isAnnotatedWith(Validated.class)) continue;
+                    // OPS-034: anonymous branches/select must be 401 before any body check; BranchService validates tenantId and the token length itself
+                    if (c.getName().equals("com.nabd.hms.auth.BranchController") && m.getName().equals("select")) continue;
                     out.add(c.getName() + "." + m.getName() + "(" + p.getRawType().getSimpleName() + ")");
                 }
             }

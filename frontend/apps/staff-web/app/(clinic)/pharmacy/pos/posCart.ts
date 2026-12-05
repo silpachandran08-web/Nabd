@@ -17,6 +17,7 @@ export type CartLine = {
 /** One more of the item (a new line, or +1). Never above the stock on hand; `added` is false when nothing changed. */
 export function addItem(cart: CartLine[], item: PosItem): { cart: CartLine[]; added: boolean } {
   const cur = cart.find((l) => l.item.code === item.code);
+  if (item.blocked) return { cart, added: false }; // PHL-035: offline, an Rx / scheduled / unpriced item needs the server
   if ((cur?.qty ?? 0) >= item.onHand) return { cart, added: false };
   return { cart: cur ? cart.map((l) => (l === cur ? { ...l, qty: l.qty + 1 } : l)) : [...cart, { item, qty: 1 }], added: true };
 }

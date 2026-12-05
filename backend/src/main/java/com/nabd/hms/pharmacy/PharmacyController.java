@@ -95,6 +95,18 @@ public class PharmacyController {
         return same ? r.build() : r.body(index);
     }
 
+    /**
+     * PHL-035: the counter's offline copy of items, batches, prices/tax inputs and schedule rules. No sinceSeq (or 0) = full snapshot;
+     * otherwise the rows changed since that cursor plus the ids to delete. Not cacheable: it carries stock.
+     */
+    @GetMapping("/sync/snapshot")
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
+    @PreAuthorize("hasAuthority('pharmacy:dispense')")
+    public ResponseEntity<com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse> snapshot(@CurrentTenant UUID tenantId,
+            @org.springframework.web.bind.annotation.RequestParam(name = "sinceSeq", required = false, defaultValue = "0") long sinceSeq) {
+        return ResponseEntity.ok().header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "private, no-store").body(service.snapshot(tenantId, sinceSeq));
+    }
+
     @PostMapping("/items")
     @com.nabd.hms.organization.api.RequiresEntitlement("pharmacy_inhouse") // PLT-059
     @RequiresPharmacyMode(PharmacyMode.HYBRID)

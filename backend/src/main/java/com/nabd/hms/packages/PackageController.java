@@ -36,8 +36,10 @@ public class PackageController {
 
     private final PackageCatalogueService catalogueService;
     private final PackageInstanceService instanceService;
+    private final PackagePlanService planService;
 
-    PackageController(PackageCatalogueService catalogueService, PackageInstanceService instanceService) {
+    PackageController(PackageCatalogueService catalogueService, PackageInstanceService instanceService, PackagePlanService planService) {
+        this.planService = planService;
         this.catalogueService = catalogueService;
         this.instanceService = instanceService;
     }
@@ -104,6 +106,24 @@ public class PackageController {
     @PreAuthorize("hasAuthority('packages:create')")
     public InstanceResponse sell(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody SellPackageRequest req) {
         return instanceService.sell(tenantId, staffId, req);
+    }
+
+    /** FIN-026: the patient agrees the instalment schedule (desk, or the patient-edge relay with channel 'whatsapp'). */
+    @com.nabd.hms.shared.Idempotent
+    @PostMapping("/instances/{id}/plan/agree")
+    @PreAuthorize("hasAuthority('packages:create')")
+    public java.util.Map<String, Object> agreePlan(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @PathVariable UUID id,
+                                                   @Valid @RequestBody com.nabd.hms.packages.dto.PaymentPlanRequests.Agree req) {
+        return planService.agree(tenantId, staffId, id, req);
+    }
+
+    /** FIN-026: collect instalment {seq} (in order), by any method. */
+    @com.nabd.hms.shared.Idempotent
+    @PostMapping("/instances/{id}/plan/instalments/{seq}/pay")
+    @PreAuthorize("hasAuthority('packages:create')")
+    public com.nabd.hms.packages.dto.PaymentPlanResponse payInstalment(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId,
+            @PathVariable UUID id, @PathVariable int seq, @Valid @RequestBody com.nabd.hms.packages.dto.PaymentPlanRequests.PayInstalment req) {
+        return planService.payInstalment(tenantId, staffId, id, seq, req);
     }
 
     @GetMapping("/instances")

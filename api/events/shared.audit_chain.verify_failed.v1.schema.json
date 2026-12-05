@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:shared.audit_chain.verify_failed.v1",
+  "title": "shared.audit_chain.verify_failed.v1",
+  "description": "The nightly audit-chain verify found a tenant's chain broken (first bad row id only; no row content).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "firstBadId",
+    "incremental",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "firstBadId": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "audit_log.id of the first row that failed verification."
+    },
+    "incremental": {
+      "type": "boolean",
+      "description": "True when the run resumed from a signed checkpoint, false for a full walk."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "firstBadId": 4821,
+      "incremental": true,
+      "version": 1
+    }
+  ]
+}

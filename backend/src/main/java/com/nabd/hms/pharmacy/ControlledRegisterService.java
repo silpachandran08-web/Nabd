@@ -79,6 +79,14 @@ public class ControlledRegisterService {
         }
     }
 
+    /** PHL-027: a controlled item received on a goods receipt gets a 'receipt' row with the running balance after the stock change. Joins the posting transaction; no-op for an uncontrolled item. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordReceipt(UUID itemId, UUID batchId, int qty, int balanceAfter, UUID actorId) {
+        UUID t = tenant.current();
+        repo.registerTypeOf(t, itemId).filter(TYPES::contains).ifPresent(type ->
+                append(t, UuidV7.next(), type, "receipt", itemId, batchId, qty, balanceAfter, null, null, null, null, null, null, null, actorId, null, null, null));
+    }
+
     /** A voided invoice never reached the patient: each of its issue rows gets a 'void' row that refers to it. Joins the void transaction. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void recordVoids(UUID invoiceId, UUID actorId, String reason) {

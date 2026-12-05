@@ -48,7 +48,8 @@ public class ConditionService {
         if (!repo.patientExists(tenantId, patientId)) { // OPS-043: a foreign patient id must not be stored
             throw new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "The requested resource was not found.");
         }
-        UUID id = repo.insert(tenantId, patientId, req.condition(), req.reviewDueDate(), callerStaffId);
+        UUID id = repo.insert(tenantId, patientId, req.condition(), req.reviewDueDate(), callerStaffId,
+                req.icd10Code() == null || req.icd10Code().isBlank() ? null : req.icd10Code().trim().toUpperCase(java.util.Locale.ROOT));
         // IDC-028 AC2: the condition and the open visit's notes take the floor its ICD code calls for
         labeler.label(tenantId, SensitivityLabeler.Resource.CONDITIONS, id);
         labeler.labelDraftNotes(tenantId, patientId);
@@ -75,6 +76,6 @@ public class ConditionService {
 
     private ConditionResponse toResponse(ConditionRow c) {
         return new ConditionResponse(c.id(), c.patientId(), c.condition(), c.status(), c.reviewDueDate(),
-                c.recordedBy(), c.recordedAt());
+                c.recordedBy(), c.recordedAt(), c.icd10Code());
     }
 }

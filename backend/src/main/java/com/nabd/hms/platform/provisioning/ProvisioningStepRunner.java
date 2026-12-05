@@ -42,6 +42,8 @@ class ProvisioningStepRunner {
     private static final String PHARMACY_PLAN = "pharmacy_basic";
     private static final String LAB_PLAN = "lab_basic"; // PHL-056
 
+    private final DemoSeedService demoSeed;
+    private final com.nabd.hms.common.TenantScope tenantScope;
     private final ProvisioningRepository repo;
     private final com.nabd.hms.pharmacy.api.PharmacyEdition pharmacyEdition;
     private final TenantContext tenantContext;
@@ -54,12 +56,14 @@ class ProvisioningStepRunner {
     private final OwnerService ownerService;
     private final com.nabd.hms.common.EventPublisher events;
     private final com.nabd.hms.organization.api.RegionRules regions;
+    private final com.nabd.hms.organization.api.BranchSeriesSeeder branchSeries;
     private final com.nabd.hms.common.tenantkey.TenantKeyService tenantKeys;
     private final com.nabd.hms.common.ConfigBundle configBundle;
     // PLT-036: owners, roles, staff and departments are written by their owning modules
     private final com.nabd.hms.common.ProvisioningSeeds.Owners ownerSeeds;
     private final com.nabd.hms.common.ProvisioningSeeds.Iam iamSeeds;
     private final com.nabd.hms.common.ProvisioningSeeds.Departments departmentSeeds;
+    private final com.nabd.hms.common.ProvisioningSeeds.Templates templateSeeds;
 
     ProvisioningStepRunner(com.nabd.hms.common.ConfigBundle configBundle, com.nabd.hms.common.tenantkey.TenantKeyService tenantKeys, ProvisioningRepository repo, TenantContext tenantContext,
                             WabaProvisioningGateway wabaGateway, ObjectMapper objectMapper,
@@ -69,10 +73,16 @@ class ProvisioningStepRunner {
                             com.nabd.hms.organization.api.RegionRules regions, CatalogueTemplates catalogueTemplates,
                             com.nabd.hms.common.ProvisioningSeeds.Owners ownerSeeds, com.nabd.hms.common.ProvisioningSeeds.Iam iamSeeds,
                             com.nabd.hms.common.ProvisioningSeeds.Departments departmentSeeds,
-                            com.nabd.hms.pharmacy.api.PharmacyEdition pharmacyEdition) {
+                            com.nabd.hms.common.ProvisioningSeeds.Templates templateSeeds,
+                            com.nabd.hms.pharmacy.api.PharmacyEdition pharmacyEdition,
+                            com.nabd.hms.organization.api.BranchSeriesSeeder branchSeries, DemoSeedService demoSeed, com.nabd.hms.common.TenantScope tenantScope) {
+        this.demoSeed = demoSeed;
+        this.tenantScope = tenantScope;
+        this.branchSeries = branchSeries;
         this.ownerSeeds = ownerSeeds;
         this.iamSeeds = iamSeeds;
         this.departmentSeeds = departmentSeeds;
+        this.templateSeeds = templateSeeds;
         this.pharmacyEdition = pharmacyEdition;
         this.tenantKeys = tenantKeys;
         this.configBundle = configBundle;
@@ -160,6 +170,10 @@ class ProvisioningStepRunner {
                 yield StepResult.NONE;
             }
             case "verify_invite_owner" -> inviteOwner(job);
+            case "seed_demo" -> {
+                seedDemo(job);
+                yield StepResult.NONE;
+            }
             case "go_live" -> {
                 goLive(job);
                 yield StepResult.NONE;
@@ -188,6 +202,11 @@ class ProvisioningStepRunner {
                     catalogueTemplates.removeInstantiated(job.createdTenantId()); // COM-012: queued catalogue rows reference the tenant
                 }
             }
+            case "seed_demo" -> {
+                if (job.createdTenantId() != null) {
+                    tenantScope.run(job.createdTenantId(), () -> demoSeed.delete(job.createdTenantId()));
+                }
+            }
             case "go_live" -> {
                 // go_live is structurally the last step — nothing can fail after it to trigger an
                 // undo of it, and its own transition() call already self-rolls-back on failure like
@@ -206,7 +225,9 @@ class ProvisioningStepRunner {
         tenantContext.set(tenantId);
         repo.deleteSubscription(tenantId); // PHL-032, PHL-056: the pharmacy or lab plan subscription (no-op for a clinic); before the tenant row (FK)
         iamSeeds.deleteSeededRoles(tenantId);
+        templateSeeds.deleteAll(tenantId); // before undoCreateTenant deletes the tenant row (FK)
         departmentSeeds.deleteAll(tenantId); // before undoCreateTenant deletes the tenant row (FK)
+        branchSeries.remove(tenantId); // PLT-025: the branch's invoice series, before the tenant row (FK)
     }
 
     private void undoInviteOwner(Job job) {
@@ -284,6 +305,8 @@ class ProvisioningStepRunner {
             iamSeeds.insertPresetRole(tenantId, p.name(), p.builtIn(), writeGrantsJson(p.grants()), p.code(), RolePresets.VERSION);
         }
         departmentSeeds.seedDefault(tenantId);
+        if (job.isBranch()) branchSeries.seed(tenantId, job.branch().code()); // PLT-025: BLR2-26-27-00001 for this branch only
+        templateSeeds.seedStarters(tenantId); // CLN-044: one empty clinic starter per specialty profile
         if (job.pharmacy()) { // PHL-032: the pharmacy edition keeps stock in-house from day one and sells on the pharmacy plan
             pharmacyEdition.startInHouse(tenantId);
             repo.subscribeToPlan(tenantId, PHARMACY_PLAN, regions.region(job.region()).currency());
@@ -340,6 +363,14 @@ class ProvisioningStepRunner {
         return new StepResult(invite.inviteToken(), ownerAccountInviteToken, emails);
     }
 
+    /** ADM-003: 120 synthetic patients, 3 doctors and a running queue, so the owner lands in a working clinic. A retry adds nothing. */
+    private void seedDemo(Job job) {
+        if (job.createdTenantId() == null) {
+            throw new IllegalStateException("seed_demo ran before create_tenant recorded a tenant id");
+        }
+        tenantScope.run(job.createdTenantId(), () -> demoSeed.seed(job.createdTenantId(), regions.region(job.region()), job.demoSpecialty()));
+    }
+
     private void goLive(Job job) {
         UUID tenantId = job.createdTenantId();
         if (tenantId == null) {
@@ -349,6 +380,12 @@ class ProvisioningStepRunner {
         // OPS-061: the region is now immutable; the control plane records the tenant's cell routing from this
         events.publish(tenantId, com.nabd.hms.common.DomainEventType.TENANT_REGION_PINNED, tenantId,
                 java.util.Map.of("regionCode", job.region(), "cell", regions.region(job.region()).cell()));
+        if (job.isTrial()) { // ADM-003: ids and codes only, no mobile or clinic name
+            events.publish(tenantId, com.nabd.hms.common.DomainEventType.PROVISIONING_JOB_COMPLETED, job.id(), java.util.Map.of(
+                    "tenantId", tenantId, "jobId", job.id(), "region", job.region(), "origin", job.origin()));
+            events.publish(tenantId, com.nabd.hms.common.DomainEventType.PROVISIONING_TRIAL_STARTED, job.trialSignupId(), java.util.Map.of(
+                    "tenantId", tenantId, "signupId", job.trialSignupId(), "jobId", job.id(), "market", job.region(), "specialty", job.demoSpecialty()));
+        }
         if (job.isBranch()) { // PLT-022: subscriptions and the template gateway learn about the new branch
             events.publish(tenantId, com.nabd.hms.common.DomainEventType.ORGANIZATION_BRANCH_CREATED, tenantId, java.util.Map.of(
                     "ownerId", job.createdOwnerId(), "brandId", job.createdBrandId(), "sourceTenantId", job.branch().sourceTenantId()));

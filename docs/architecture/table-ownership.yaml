@@ -21,16 +21,16 @@
 modules:
   billing:
     # FIN-012/FIN-014: the clinic letterhead (tenants) and patient names (patients) are read by the invoice document and the invoice/dues lists
-    owns: [billing_documents, charge_catalogue, claim_pack_formats, claim_packs, payment_gateway_accounts, credit_note_lines, credit_notes, day_close_events, day_closes, dues_reminders, gateway_webhook_events, discount_approvals, invoice_discounts, invoice_line_items, invoice_line_taxes, invoice_payments, invoice_write_offs, invoices, payment_intents, refund_requests, patient_advances, gateway_refunds, tax_rules, visit_pending_charges, einvoice_documents, einvoice_settings, invoice_payer_payments]
+    owns: [estimate_items, estimates, billing_documents, charge_catalogue, claim_pack_formats, claim_packs, payment_gateway_accounts, credit_note_lines, credit_notes, day_close_events, day_closes, dues_reminders, dues_settings, gateway_webhook_events, discount_approvals, invoice_discounts, invoice_line_items, invoice_line_taxes, invoice_payments, invoice_write_offs, invoices, payment_intents, refund_requests, patient_advances, gateway_refunds, tax_rules, visit_pending_charges, einvoice_documents, einvoice_settings, invoice_payer_payments]
     reads: [charge_doctor_fees, licence_registry, patients, pharmacy_item_profiles, roles, staff, tenants]  # FIN-015: the per-doctor consultation fee is read at checkout; FIN-035: the claim pack prints the doctor's registration number (staff) and the facility licence (licence_registry) S28: gateway refund checks the approver's role (needs architecture review)
   clinical:
     # IDC-028: SensitivityLabeler sets only lab_results.sensitivity (owns_columns) and reads the ordering visit's department
     # (departments.specialty_code, V41) through lab_orders/lab_order_items; sensitivity_backfill_progress is its job's checkpoint.
     owns_columns: {lab_results: [sensitivity]}
-    owns: [sensitivity_backfill_progress, alert_tier_versions, alert_tiers, chronic_conditions, clinical_documents, clinical_settings, clinical_notes, clinical_photos, dental_chair_notes, dental_chart_entries, dental_chart_events, dental_images, dental_preset_overrides, dental_settings, drug_classes, drug_duplicate_classes, drug_ingredients, drug_interaction_versions, drug_interactions, drug_master, drug_master_imports, drug_master_stage, drug_usage, drug_usage_applied, favourite_rx_set_items, favourite_rx_sets, ingredients, note_amendments, note_templates, patient_allergies, patient_allergy_assessments, patient_allergy_events, patient_pregnancy_events, patient_pregnancy_status, patient_reported_medicines, photo_consents, prescription_items, prescription_rx_tokens, prescription_signer_backfill, prescriptions, rx_alert_events, rx_coding_suggestions, rx_validity_rules, safety_dictionary_entries, safety_dictionary_versions, smart_phrases, visit_attachments, vitals]
-    reads: [appointments, departments, lab_order_items, lab_orders, queue_entries]  # S28: ClinicalReadScope scopes a clinician's reads to their own queue (needs architecture review)
+    owns: [referrals, sensitivity_backfill_progress, alert_tier_versions, alert_tiers, chronic_conditions, clinical_documents, clinical_settings, clinical_notes, clinical_photos, dental_chair_notes, dental_chart_entries, dental_chart_events, dental_images, dental_plan_stages, dental_plans, dental_preset_overrides, dental_settings, drug_classes, drug_duplicate_classes, drug_ingredients, drug_interaction_versions, drug_interactions, drug_master, drug_master_imports, drug_master_stage, drug_usage, drug_usage_applied, favourite_rx_set_items, favourite_rx_sets, ingredients, note_amendments, note_templates, patient_allergies, patient_allergy_assessments, patient_allergy_events, patient_pregnancy_events, patient_pregnancy_status, patient_reported_medicines, photo_consents, prescription_items, prescription_rx_tokens, prescription_signer_backfill, prescriptions, rx_alert_events, rx_coding_suggestions, rx_validity_rules, safety_dictionary_entries, safety_dictionary_versions, smart_phrases, visit_attachments, vitals]
+    reads: [appointments, departments, lab_order_items, lab_orders, queue_entries, specialty_profiles]  # CLN-044: starter note templates per profile (StarterTemplateSeeds). S28: ClinicalReadScope scopes a clinician's reads to their own queue (needs architecture review)
   common:
-    owns: [archive_manifests, audit_chain_heads, audit_chain_seals, audit_log, audit_log_unpartitioned, cross_tenant_ref_quarantine, crypto_reencrypt_progress, data_retention_policies, kms_region_keys, outbox_events, tenant_data_keys]
+    owns: [archive_manifests, audit_chain_checkpoints, audit_chain_heads, audit_chain_seals, audit_log, audit_log_unpartitioned, cross_tenant_ref_quarantine, crypto_reencrypt_progress, data_retention_policies, kms_region_keys, outbox_events, tenant_data_keys]
     reads: [tenants]  # PLT-045: TenantKeyService lists tenants and reads their region and status; the same read ClinicClock, TenantContext and CryptoReencryptJob already do
   identity:
     # IDC-016 (ADR-08): national rails (ABDM). staff.hpr_id is written through iam, not here.
@@ -38,14 +38,17 @@ modules:
     reads: []
   engagement:
     # COM-052: recall orders (the retention engine). Booking a follow-up reaches it through engagement.api.RecallBookings.
-    owns: [recall_orders]
-    reads: [appointments, queue_entries]  # COM-052: the closing visit's patient, doctor and clinic date; an upcoming follow-up already booked with that doctor (ids and status only)
+    owns: [engagement_checkin_settings, engagement_checkins, engagement_settings, recall_orders, recall_rule_library, recall_rules, review_requests]
+    reads: [appointments, chronic_conditions, child_vaccine_doses, invoice_line_items, invoices, queue_entries, tenants, vaccine_records]  # COM-053: the nightly recall job reads paid invoices and their lines (charge codes), active chronic conditions with a review date, and open vaccine doses (ids, codes and dates only), and the clinic's specialties to seed starter rules; COM-046: the day-after check-in reads the completed visit, whether a vaccine was recorded on it and any other booked visit within 48 h (ids and status only); COM-052: the closing visit's patient, doctor and clinic date; an upcoming follow-up already booked with that doctor (ids and status only)
   exchange:
     # IDC-055: the health-information exchange (FHIR R4 mapping). Owns no table. A signed consult is read only through the owners'
     # APIs (clinical.api.SignedConsults, queue.api.VisitEncounters, patient.api.PatientDemographics, iam.api.PractitionerRecords,
     # identity.api.HealthIds); the one SQL read is the clinic's name for the Organization resource.
-    owns: []
-    reads: [tenants]
+    # IDC-029: the access policy (the PDP's settings: facility_access_policies, overrides, sensitive rules, explicit care team) is written
+    # only here. It reads departments (specialty of a source department, floor rule), queue_entries (an encounter exists in the tenant) and
+    # staff (a care-team member exists in the tenant) for validation.
+    owns: [care_team_members, department_visibility_overrides, facility_access_policies, sensitive_category_rules]
+    reads: [departments, queue_entries, staff, tenants]
   iam:
     # PLT-033 (doc06 §4.4): staff, roles, sessions, login_attempts, delegations, break-glass. Java packages auth and staff
     # are this module until they move under com.nabd.hms.iam; other modules look staff up via iam.api.ActorDirectory
@@ -55,9 +58,9 @@ modules:
     reads: [patients, phi_read_log, specialty_profiles, staff_specialty_profiles]  # CLN-042: the access token carries the staff member's specialty claim and specialty_<code> permissions; PLT-013: the owner's break-glass review lists what the holder read (phi_read_log by grant) with the patient's name and MRN
   lab:
     # PHL-041: the test and panel catalogue. Prices live on charge_catalogue and are read and written through
-    # organization.api.ChargeCatalogue, never by SQL from here. PHL-045: sample collection and accession tracking.
-    owns: [lab_accession_sequences, lab_container_order, lab_order_items, lab_orders, lab_panel_tests, lab_panels, lab_reference_ranges, lab_referring_doctors, lab_result_versions, lab_results, lab_sample_items, lab_samples, lab_settings, lab_tests]
-    reads: [tenants]  # PHL-043: the lab order sheet names the clinic; PHL-042: lab_reference_ranges
+    # organization.api.ChargeCatalogue, never by SQL from here. PHL-045: sample collection and accession tracking. PHL-046: bench receipt, chain of custody, manifests, recollection tasks.
+    owns: [lab_critical_alert_steps, lab_critical_alerts, lab_critical_call_logs, lab_escalation_chains, lab_accession_sequences, lab_container_order, lab_order_items, lab_orders, lab_panel_tests, lab_panels, lab_reference_ranges, lab_referring_doctors, lab_recollection_tasks, lab_reports, lab_result_versions, lab_results, lab_sample_events, lab_sample_items, lab_samples, lab_send_out_lines, lab_send_outs, lab_partner_labs, lab_settings, lab_tests, lab_transfer_manifest_lines, lab_transfer_manifests]
+    reads: [tenants]  # PHL-043: the lab order sheet names the clinic; PHL-042: lab_reference_ranges; PHL-049: lab_reports (the report PDF is stored through FileStore, the link is issued through SecureDocumentLinks)
   insurance:
     # FIN-036: payers, plans, patient policies and the visit coverage
     owns: [insurance_payers, insurance_plans, patient_policies, visit_coverages]
@@ -66,7 +69,7 @@ modules:
     owns: [comms_cutover_flags, message_usage_alerts, messaging_suppressions, notification_requests, template_catalogue, template_lint_rules, whatsapp_inbound_events, whatsapp_messages, whatsapp_templates]
     reads: [consents, outbox_events, patients]  # COM-008: consent export version; COM-004: consent check and recipient phone; replaced by patient.api.ConsentRegistry (IDC-002) when it lands
   nursing:
-    owns: [administration_orders, administration_records, consent_templates, procedure_consents, procedure_orders, vaccine_records]
+    owns: [administration_orders, administration_records, clinical_inbox_items, clinical_inbox_rules, consent_templates, procedure_consents, nursing_tasks, procedure_orders, vaccine_records]
     reads: [patients, tenants]  # CLN-014: the consent PDF names the patient and clinic; the age-18 guardian rule reads the patient's dob
   organization:
     # PLT-033: departments, service points, workflow definitions, clinic policies and setup (packages
@@ -77,19 +80,19 @@ modules:
     owns: [legal_entities, owners, tax_registrations]
     reads: []
   packages:
-    owns: [package_eligible_doctors, package_instance_events, package_instance_items, package_instances, package_items, package_redemptions, package_refunds, package_settings, packages]
+    owns: [package_eligible_doctors, package_instance_events, package_instalments, package_instance_items, package_instances, package_items, package_payment_plans, package_redemptions, package_refunds, package_settings, packages]
     reads: []
   patient:
-    owns: [chat_added_members, chat_consents, consents, internal_patient_refs, notice_templates, patient_branch_links, patient_desk_tasks, patient_duplicate_dismissals, patient_merges, patient_notification_preferences, patient_proxies, patient_registry_summary, patients, phone_reverifications, privacy_notices, profile_claims, proxy_invites, registry_dirty, secure_link_opens, secure_links, dsr_market_periods, dsr_request_events, dsr_requests, erasure_steps, erasure_retention_rules, legal_holds]
+    owns: [retention_clocks, retention_policies, retention_runs, chat_added_members, chat_consents, consents, internal_patient_refs, notice_templates, patient_branch_links, patient_desk_tasks, patient_duplicate_dismissals, patient_merges, patient_notification_preferences, patient_proxies, patient_registry_summary, patients, phone_reverifications, privacy_notices, profile_claims, proxy_invites, registry_dirty, secure_link_opens, secure_links, dsr_market_periods, dsr_request_events, dsr_requests, erasure_steps, erasure_retention_rules, legal_holds]
     reads: [appointments, clinical_documents, phi_read_log, queue_entries, tenants]  # PLT-024: the owner's brand-directory log lists the clinic's own phi_read_log rows of purpose brand_directory_lookup (read-only; they are written by the V3690 functions); IDC-014: the care fan-out reads the no-show appointment, the visit and its issued visit summary (ids and status only); IDC-003: the clinic's name, region and grievance contact fill the notice; the public page finds the clinic by slug
   pharmacy:
     # PLT-036 / PHL-003 AC1: the cached stock balance of an item is the one column of another module's table that pharmacy writes
     # (UPDATE ... SET stock_qty only; StockWriteOwnershipTest keeps every other package out). Rows are created and changed by billing.
     owns_columns: {charge_catalogue: [stock_qty]}
-    owns: [controlled_register_counters, controlled_register_entries, dispense_lines, dispenses, goods_receipt_lines, goods_receipts, paper_prescription_lines, paper_prescriptions, pharmacy_item_daily_sales, pharmacy_item_profiles, pharmacy_schedule_rules, pharmacy_settings, pharmacy_stock_movements, pharmacy_worklist_entries, purchase_order_lines, purchase_orders, rx_verifications, stock_alerts, stock_batches, stock_discrepancies, stock_take_counts, stock_takes, stock_write_off_lines, stock_write_offs, supplier_return_lines, supplier_returns, suppliers]
+    owns: [controlled_register_counters, controlled_register_entries, dispense_lines, refill_requests, refill_schedules, dispenses, goods_receipt_lines, goods_receipts, paper_prescription_lines, paper_prescriptions, pharmacy_item_daily_sales, pharmacy_item_profiles, pharmacy_schedule_rules, pharmacy_settings, pharmacy_stock_movements, pharmacy_worklist_entries, purchase_order_counters, purchase_order_lines, purchase_orders, rx_verifications, stock_alerts, stock_batches, stock_discrepancies, stock_take_counts, stock_takes, stock_write_off_lines, stock_write_offs, supplier_return_lines, supplier_returns, suppliers]
     reads: [charge_catalogue, invoice_line_items, invoices, patients, prescription_items, prescription_rx_tokens, prescriptions, staff, tenants]  # CLN-023: revoked Rx refused at scan and checkout; items are charge_catalogue rows (stock columns are pharmacy-written, PHL-003); PHL-002: the clinic's market picks the valid schedule classes; PHL-020/PHL-019: the units of a paper-Rx line or Rx item already sold are the non-void invoice lines against it (read-only; written by billing) S28: controlled-drug register and worklist read prescription, patient and prescriber display data (needs architecture review)
   platform:
-    owns: [brands, master.activation_steps, master.discount_requests, master.login_attempts, master.operator_audit_log, master.kill_switches, master.operator_training_completions, master.operators, master.plan_entitlements, master.plan_versions, master.plans, master.platform_invoices, master.provisioning_command_log, master.provisioning_job_steps, master.provisioning_jobs, master.regulatory_watch_entries, master.sessions, master.subscription_changes, master.subscriptions, master.support_access_grants, master.support_tickets, master.tenant_feature_overrides, master.trial_signups, master.white_glove_engagements, tenant_lifecycle_events, tenants]
+    owns: [brands, master.activation_steps, master.discount_requests, master.login_attempts, master.operator_audit_log, master.kill_switches, master.operator_training_completions, master.operators, master.plan_entitlements, master.plan_versions, master.plans, master.platform_invoices, master.provisioning_command_log, master.provisioning_job_steps, master.provisioning_jobs, master.regulatory_watch_entries, master.sessions, master.subscription_changes, master.subscriptions, master.tenant_module_readonly, master.support_access_grants, master.support_tickets, master.tenant_feature_overrides, master.trial_signups, master.white_glove_engagements, tenant_lifecycle_events, tenants]
     reads: [owners, roles, staff]  # PLT-022: provisioning checks its own seed rows (built-in role, owner staff, owner by email) to be re-runnable, and the owner "Add branch" flow resolves the signed-in owner, brand and clinics (read-only; the seeds are written through ProvisioningSeeds)
   reports:
     # OPS-010: rollups written by the reporting-rollup consumer; the recompute reads source tables through ReportsRepository (baseline debt)
@@ -98,17 +101,17 @@ modules:
     # (procedure_orders) and the brand's clinics for the combined message (tenants, brands)
     reads: [appointments, brands, day_closes, doctor_delays, doctor_working_hours, eta_accuracy_daily, invoice_line_items, invoice_payments, invoices, package_instance_items, package_instances, patients, procedure_orders, queue_entries, queue_entry_events, roles, staff, tenants]  # OPS-010: the recompute-from-source of one tenant-day; ADM-041: the time KPIs of that day (stage events, working hours, ETA accuracy rollup); ADM-047: the library reads source rows of each report by design (staff and patient names, invoice lines, package items, announced doctor delays), read-only, masked or aggregated per report, every export audited S28: report schedules resolve recipients by role (needs architecture review)
   queue:
-    owns: [appointment_change_offers, appointment_desk_exceptions, appointment_reminders, appointments, booking_request_details, booking_request_offers, booking_routing_settings, checkin_attempts, delay_broadcast_recipients, desk_exceptions, display_devices, display_pairing_codes, display_pairing_lockout, doctor_delays, doctor_leave, doctor_queue_settings, doctor_session_pauses, doctor_sessions, doctor_working_hours, eta_accuracy_daily, eta_prediction_log, facility_checkin_settings, facility_queue_settings, queue_entries, queue_entry_events, reason_code_catalogue, service_time_stats, session_reserved_slots, specialty_service_defaults, tenant_reason_codes, waitlist_entries]
-    reads: [tenants]  # ACC-040: the clinic name shown on the WhatsApp booking card (no organization.api accessor yet)
+    owns: [treatment_requests, appointment_change_offers, appointment_desk_exceptions, appointment_reminders, appointments, booking_request_details, booking_request_offers, booking_routing_settings, branded_sites, checkin_attempts, delay_broadcast_recipients, desk_exceptions, display_devices, display_pairing_codes, display_pairing_lockout, doctor_delays, doctor_leave, doctor_queue_settings, doctor_session_pauses, doctor_sessions, doctor_working_hours, eta_accuracy_daily, eta_prediction_log, facility_checkin_settings, facility_queue_settings, journey_templates, queue_entries, queue_entry_events, reason_code_catalogue, service_time_stats, session_reserved_slots, session_slot_type_rules, slot_types, doctor_directory_profiles, specialty_service_defaults, tenant_reason_codes, waitlist_entries]
+    reads: [package_redemptions, tenants, staff, staff_specialty_profiles]  # CLN-043: whether an appointment is a package session (appointment id and status only); ACC-014: doctor directory (name, primary specialty); ACC-040: the clinic name shown on the WhatsApp booking card (no organization.api accessor yet)
   realtime:
     # FEF-048: Web Push subscriptions per staff and device; the queue module asks realtime.WebPushSender to send 'patient ready'
     owns: [web_push_subscriptions]
     reads: []
   specialty:
     # CLN-042: the Nabd-defined profile registry and each staff member's primary/secondary profile
-    owns: [specialty_profiles, staff_specialty_profiles]
-    reads: []
+    owns: [audiograms, child_vaccine_doses, growth_reference_lms, growth_watch, milestone_content_items, milestone_content_versions, milestone_records, procedure_catalogue, procedure_sessions, specialty_field_sets, specialty_observations, specialty_patient_attribute_events, specialty_patient_attributes, specialty_profiles, staff_specialty_profiles, vaccine_schedule_definitions, vaccine_schedule_versions, visit_media]
+    reads: [appointments, clinical_notes, clinical_photos, patients, queue_entries, vitals]  # CLN-044: observations belong to a visit (queue entry) and are locked once its note is signed; CLN-048: a session's photo must be the patient's own; CLN-052: the child's dob builds the vaccine calendar and a booked visit within 3 days of a due dose makes the guardian's reminder one message (appointment status and start only)
   shared:
     # PLT-036: the PHI read log is written only by shared.phiread (recorder, seal job, volume alerts); it was listed under common
-    owns: [file_blocked_alerts, file_objects, idempotency_keys, phi_read_batches, phi_read_log, phi_read_volume_alerts, projector_applied_events, shedlock]
-    reads: [staff, roles]  # PLT-029: file_blocked_alerts fans out to the owner staff (built-in role); no owner API exists yet
+    owns: [audit_exports, file_blocked_alerts, file_objects, idempotency_keys, phi_read_batches, phi_read_log, phi_read_volume_alerts, projector_applied_events, shedlock]
+    reads: [audit_log, patients, staff, roles]  # PLT-040: the owner's audit screen searches audit_log and phi_read_log together and shows the actor's name and role and the patient's name and MRN (read-only, shared.auditview); PLT-029: file_blocked_alerts fans out to the owner staff (built-in role); no owner API exists yet

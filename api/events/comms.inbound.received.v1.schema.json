@@ -57,6 +57,15 @@
       "minimum": 1,
       "description": "Outbox id of this event: monotonic per aggregate."
     },
+    "clinicalRule": {
+      "type": "string",
+      "enum": [
+        "bot_button",
+        "keyword",
+        "urgent_keyword"
+      ],
+      "description": "CLN-016: the clinic's routing rule that matched this message (the Gateway sees the text). Absent when none matched; no text, no score."
+    },
     "threadId": {
       "type": "string",
       "format": "uuid",

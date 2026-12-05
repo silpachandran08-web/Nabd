@@ -53,9 +53,11 @@ class BookingFlow {
     private final Clock clock;
     private final ContactLanguage languages;
     private final PhoneVerifications phones;
+    private final RegistrationFlow registration;
 
     BookingFlow(CoreClient core, SlotHolds holds, ClinicContent.Provider contents, EdgeProperties props, MeterRegistry meters, Clock clock,
-                ContactLanguage languages, PhoneVerifications phones) {
+                ContactLanguage languages, PhoneVerifications phones, RegistrationFlow registration) {
+        this.registration = registration;
         this.languages = languages;
         this.phones = phones;
         this.core = core;
@@ -209,6 +211,7 @@ class BookingFlow {
         return new Outcome(State.MENU, keep, BookingCopy.t(l, "menu", content(c).profile().clinicName()),
                 List.of(new Button("menu:book", BookingCopy.t(l, "menu.book")), new Button("menu:mine", BookingCopy.t(l, "menu.mine")),
                         new Button(RecordsFlow.BUTTON, BookingCopy.t(l, "menu.records")), // COM-050: a fourth option, so the menu is a list message
+                        new Button(FamilyFlow.BUTTON, BookingCopy.t(l, "menu.family")), // IDC-013: add a person, or remove someone's access
                         new Button("menu:talk", BookingCopy.t(l, "menu.talk"))));
     }
 
@@ -249,8 +252,8 @@ class BookingFlow {
     private Outcome beginBooking(Conversation c, Map<String, String> ctx) {
         Family f = family(c);
         if (f.me() == null) {
-            meters.counter("edge_handoff_total", "reason", "unknown_phone").increment();
-            return handoff(c, "unknown.phone");
+            meters.counter("edge_registration_entry_total").increment(); // IDC-005: an unknown number registers (consent first) instead of a handoff
+            return registration.enter(c, ctx.get("lang"));
         }
         return askWho(c, ctx);
     }
@@ -577,13 +580,19 @@ class BookingFlow {
     /** A timeout is not a refusal: ask Core again with the same Idempotency-Key (it answers from the stored result) before saying anything. */
     private CoreClient.Booking book(Conversation c, String key, String who, UUID doctor, Instant slot, List<String> flags, UUID pkg) {
         try {
-            return core.book(c.tenantId(), key, who, doctor, slot, flags, pkg);
+            return core.bookFor(c.tenantId(), key, who, doctor, slot, flags, pkg, actor(c, who));
         } catch (Http.UpstreamStatusException | CoreClient.SlotTaken e) {
             throw e;
         } catch (IllegalStateException first) {
             meters.counter("edge_book_retry_total").increment();
-            return core.book(c.tenantId(), key, who, doctor, slot, flags, pkg);
+            return core.bookFor(c.tenantId(), key, who, doctor, slot, flags, pkg, actor(c, who));
         }
+    }
+
+    /** IDC-011: the phone owner acts for a household member; null when they book for themselves. */
+    private String actor(Conversation c, String who) {
+        CoreClient.Member me = family(c).me();
+        return me == null || me.patientRef().equals(who) ? null : me.patientRef();
     }
 
     private Outcome checking(Conversation c, Map<String, String> ctx) {
