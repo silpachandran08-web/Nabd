@@ -47,7 +47,9 @@ modules:
     # IDC-029: the access policy (the PDP's settings: facility_access_policies, overrides, sensitive rules, explicit care team) is written
     # only here. It reads departments (specialty of a source department, floor rule), queue_entries (an encounter exists in the tenant) and
     # staff (a care-team member exists in the tenant) for validation.
-    owns: [care_team_members, department_visibility_overrides, facility_access_policies, sensitive_category_rules]
+    # PHL-034: the network Rx exchange. rx_network_manifests and rx_dispense_claims belong to no tenant; they are read and written only through
+    # the SECURITY DEFINER functions exchange_rx_* (V4940), which take the caller's tenant from the session and never widen RLS.
+    owns: [care_team_members, department_visibility_overrides, facility_access_policies, rx_dispense_claims, rx_network_manifests, sensitive_category_rules]
     reads: [departments, queue_entries, staff, tenants]
   iam:
     # PLT-033 (doc06 §4.4): staff, roles, sessions, login_attempts, delegations, break-glass. Java packages auth and staff

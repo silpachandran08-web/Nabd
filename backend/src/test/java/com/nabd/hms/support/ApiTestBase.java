@@ -492,8 +492,11 @@ public abstract class ApiTestBase {
     }
 
     protected <T> ResponseEntity<T> exchange(String path, HttpMethod method, HttpEntity<?> entity, Class<T> responseType) {
-        if (autoVerifyDispense && method == HttpMethod.POST && "/v1/pharmacy/dispenses".equals(path) && entity.getBody() instanceof String json) {
-            verifyBeforeDispense(entity.getHeaders(), json);
+        if (method == HttpMethod.POST && "/v1/pharmacy/dispenses".equals(path) && entity.getBody() instanceof String json) {
+            if (autoVerifyDispense) {
+                verifyBeforeDispense(entity.getHeaders(), json);
+            }
+            counselBeforeDispense(entity.getHeaders(), json);
         }
         return http.exchange(url(path), method, entity, responseType);
     }
@@ -502,6 +505,27 @@ public abstract class ApiTestBase {
      *  their dispense calls are preceded by a best-effort verification of the same lines (override with a reason where an alert needs one).
      *  The PHL-017 tests set this false and verify (or not) themselves. */
     protected boolean autoVerifyDispense = true;
+
+    /** CLN-025: a dispense needs the claimant's counselling sign-off. Tests of other stories get it recorded before their dispense call;
+     *  the CLN-025 tests set this false and sign off (or not) themselves. Best effort: a failure is the dispense call's own to report. */
+    protected boolean autoCounselDispense = true;
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void counselBeforeDispense(HttpHeaders sent, String json) {
+        if (!autoCounselDispense) {
+            return;
+        }
+        try {
+            Object entry = objectMapper.readValue(json, Map.class).get("worklistEntryId");
+            if (entry != null) {
+                HttpHeaders h = new HttpHeaders();
+                h.set("Authorization", sent.getFirst("Authorization"));
+                http.exchange(url("/v1/pharmacy/worklist/" + entry + "/counselling"), HttpMethod.POST, new HttpEntity<>(h), Map.class);
+            }
+        } catch (Exception ignored) {
+            // the dispense itself answers
+        }
+    }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void verifyBeforeDispense(HttpHeaders sent, String json) {

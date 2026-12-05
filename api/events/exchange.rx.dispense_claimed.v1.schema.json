@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:exchange.rx.dispense_claimed.v1",
+  "title": "exchange.rx.dispense_claimed.v1",
+  "description": "PHL-034: a pharmacy of another clinic dispensed a network prescription this tenant issued. Written for the issuing tenant; the pharmacy's display name and ids only, never a patient name.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "issuerTenantId",
+    "rxId",
+    "claimantDisplayName",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "issuerTenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "rxId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "claimantDisplayName": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "issuerTenantId": "11111111-1111-4111-8111-111111111111",
+      "rxId": "22222222-2222-4222-8222-222222222222",
+      "claimantDisplayName": "Example Pharmacy",
+      "version": 1
+    }
+  ]
+}

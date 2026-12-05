@@ -150,6 +150,10 @@ public class PharmacyDispenseService {
             throw new ApiException(HttpStatus.CONFLICT, "entry-not-claimed", "Not claimed by you",
                     entry.claimedBy() == null ? "Start this prescription (claim it) before dispensing." : "Taken by " + entry.claimedByName() + ".");
         }
+        if (!worklist.counselled(entry.id())) { // CLN-025 AC5: the pharmacist's counselling sign-off comes first
+            throw new ApiException(HttpStatus.CONFLICT, "counselling-required", "Counselling sign-off needed",
+                    "Record the counselling sign-off before dispensing this prescription.");
+        }
         SignedRxLines.Signed signed = rx.signed(entry.queueEntryId()).filter(s -> s.prescriptionId().equals(entry.prescriptionId()))
                 .orElseThrow(() -> ApiException.notFound("The prescription of this entry was not found."));
         List<SignedRxLines.Line> rxLinesOfVisit = rx.forVisit(entry.queueEntryId());
