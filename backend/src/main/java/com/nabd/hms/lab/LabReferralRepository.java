@@ -53,6 +53,11 @@ class LabReferralRepository {
         return jdbc.update("UPDATE lab_referrer_shares SET revoked_at = now() WHERE tenant_id = ? AND order_id = ? AND revoked_at IS NULL", tenantId, orderId);
     }
 
+    /** Sharing switched off for a doctor: their live links end now. */
+    int revokeForDoctor(UUID tenantId, UUID doctorId) {
+        return jdbc.update("UPDATE lab_referrer_shares SET revoked_at = now() WHERE tenant_id = ? AND referring_doctor_id = ? AND revoked_at IS NULL", tenantId, doctorId);
+    }
+
     /** Only a live link to a released report opens. */
     Optional<Open> byToken(UUID tenantId, String tokenHash) {
         return jdbc.query("SELECT s.id, r.file_id, r.pdf_sha256 FROM lab_referrer_shares s JOIN lab_reports r ON r.tenant_id = s.tenant_id AND r.id = s.report_id "

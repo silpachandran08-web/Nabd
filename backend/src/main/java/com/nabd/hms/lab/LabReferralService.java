@@ -143,6 +143,7 @@ public class LabReferralService {
     // ------------------------------------------------------------------ settings and the report
 
     /** 404 unknown doctor, 422 sharing on with no way to reach the doctor. */
+    @Transactional
     public Sharing setSharing(UUID staffId, String ip, UUID doctorId, SharingRequest req) {
         UUID tenantId = tenantContext.current();
         String mail = blank(req.email());
@@ -152,6 +153,7 @@ public class LabReferralService {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "referrer-no-contact", "No way to reach the doctor", "Add an email or a phone first.");
         }
         if (!repo.updateSharing(tenantId, doctorId, on, mail, phone)) throw ApiException.notFound("Referring doctor not found.");
+        if (!on) repo.revokeForDoctor(tenantId, doctorId);
         record(tenantId, staffId, ip, "lab.referrer_sharing_set", doctorId, Map.of("shareReports", on, "email", mail != null, "phone", phone != null));
         return new Sharing(doctorId, on, mail, phone);
     }

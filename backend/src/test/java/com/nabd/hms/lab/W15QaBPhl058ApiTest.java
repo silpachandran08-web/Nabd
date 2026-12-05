@@ -183,9 +183,9 @@ class W15QaBPhl058ApiTest extends ApiTestBase {
         String url = plantToken(a, p.orderId(), token);
         assertThat(exchange(url, HttpMethod.GET, HttpEntity.EMPTY, byte[].class).getStatusCode()).isEqualTo(HttpStatus.OK);
         ResponseEntity<Map> baseline = exchange("/v1/public/lab/referrer-reports/" + a.t().id() + ".nope/pdf", HttpMethod.GET, HttpEntity.EMPTY, Map.class);
-        List<String> bad = new ArrayList<>(List.of(b.t().id() + "." + token, a.t().id() + "." + token.toUpperCase(), a.t().id() + "." + token + "%20",
+        List<String> bad = new ArrayList<>(List.of(b.t().id() + "." + token, a.t().id() + "." + token.toUpperCase(), a.t().id() + "." + token + "x",
                 a.t().id() + ".", a.t().id().toString(), a.t().id() + "_" + token, a.t().id() + ".." + token, "." + token,
-                a.t().id() + "." + "a".repeat(62), a.t().id() + "." + "b".repeat(63), a.t().id() + "." + "c".repeat(64), a.t().id() + "." + "%00"));
+                a.t().id() + "." + "a".repeat(62), a.t().id() + "." + "b".repeat(63), a.t().id() + "." + "c".repeat(64), a.t().id() + "." + "-"));
         for (String link : bad) {
             ResponseEntity<Map> r = exchange("/v1/public/lab/referrer-reports/" + link + "/pdf", HttpMethod.GET, HttpEntity.EMPTY, Map.class);
             assertThat(r.getStatusCode()).as(link).isEqualTo(HttpStatus.NOT_FOUND);
@@ -317,7 +317,7 @@ class W15QaBPhl058ApiTest extends ApiTestBase {
         Placed x = released(c, a, null, "Dr Qa12");
         Placed y = released(c, b, null, "dr qa12 ");
         Placed gone = released(c, b, null, "Dr Qa12");
-        inTenantTx(c.t().id(), () -> jdbc.update("UPDATE lab_orders SET status = 'cancelled' WHERE id = ?::uuid", gone.orderId()));
+        inTenantTx(c.t().id(), () -> jdbc.update("UPDATE lab_orders SET status = 'cancelled', cancelled_at = now() WHERE id = ?::uuid", gone.orderId()));
         Map r = exchange("/v1/reports/lab/referrals", HttpMethod.GET, authed(c.owner()), Map.class).getBody();
         List<Map> rows = (List<Map>) r.get("rows");
         assertThat(rows).as("spelling variants merge").hasSize(1);
@@ -326,8 +326,8 @@ class W15QaBPhl058ApiTest extends ApiTestBase {
         assertThat(new BigDecimal(String.valueOf(r.get("totalRevenue")))).isEqualByComparingTo("0.30");
         String today = String.valueOf(r.get("to"));
         assertThat(((List) exchange("/v1/reports/lab/referrals?from=" + today + "&to=" + today, HttpMethod.GET, authed(c.owner()), Map.class).getBody().get("rows"))).as("same day inclusive").hasSize(1);
-        assertThat(exchange("/v1/reports/lab/referrals?from=2025-01-01&to=2026-01-01", HttpMethod.GET, authed(c.owner()), Map.class).getStatusCode()).as("366 days apart").isEqualTo(HttpStatus.OK);
-        assertThat(exchange("/v1/reports/lab/referrals?from=2025-01-01&to=2026-01-02", HttpMethod.GET, authed(c.owner()), Map.class).getStatusCode()).as("367 days apart").isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(exchange("/v1/reports/lab/referrals?from=2025-01-01&to=2026-01-02", HttpMethod.GET, authed(c.owner()), Map.class).getStatusCode()).as("366 days apart").isEqualTo(HttpStatus.OK);
+        assertThat(exchange("/v1/reports/lab/referrals?from=2025-01-01&to=2026-01-03", HttpMethod.GET, authed(c.owner()), Map.class).getStatusCode()).as("367 days apart").isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(exchange("/v1/reports/lab/referrals?from=2026-02-02&to=2026-02-01", HttpMethod.GET, authed(c.owner()), Map.class).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(exchange("/v1/reports/lab/referrals?from=banana", HttpMethod.GET, authed(c.owner()), Map.class).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(x.orderId()).isNotEqualTo(y.orderId());

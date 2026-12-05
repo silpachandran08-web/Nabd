@@ -14,7 +14,7 @@ BEGIN
     RETURN NEW;
   END IF;
   IF TG_OP = 'UPDATE' AND coalesce(current_setting('nabd.skip_updated_at', true), '') = 'on' THEN
-    NEW.change_seq := OLD.change_seq;
+    NEW.change_seq := coalesce(OLD.change_seq, nextval('change_seq_global')); -- an unnumbered row would fail the NOT VALID check below
     RETURN NEW;
   END IF;
   NEW.change_seq := nextval('change_seq_global');

@@ -43,18 +43,18 @@ class AggregatorSearch {
                              @RequestParam(required = false) Double lat, @RequestParam(required = false) Double lng, @RequestParam(required = false) Double radiusKm,
                              @RequestParam(required = false) String date, @RequestParam(defaultValue = "slot") String sort,
                              @RequestParam(defaultValue = "20") int limit, @RequestParam(required = false) String cursor) {
-        if (q != null && q.length() > 200) return bad("q");
-        if (EmergencyDetector.isEmergency(q)) {
+        if (EmergencyDetector.isEmergency(q)) { // before the length check: a long message that contains an emergency still gets the numbers
             Map<String, Object> e = new LinkedHashMap<>();
             e.put("emergency", Map.of("numbers", EmergencyDetector.numbers(props.region())));
             e.put("items", List.of());
             e.put("nextCursor", null);
             return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(e);
         }
+        if (q != null && q.length() > 200) return bad("q");
         if (specialty != null && !WORD.matcher(specialty).matches()) return bad("specialty");
         if (lang != null && !LANG.matcher(lang).matches()) return bad("lang");
-        if ((lat == null) != (lng == null) || lat != null && (lat < -90 || lat > 90 || lng < -180 || lng > 180)) return bad("lat");
-        if (radiusKm != null && (lat == null || radiusKm < 1 || radiusKm > 200)) return bad("radiusKm");
+        if ((lat == null) != (lng == null) || lat != null && (!Double.isFinite(lat) || !Double.isFinite(lng)) || lat != null && (lat < -90 || lat > 90 || lng < -180 || lng > 180)) return bad("lat");
+        if (radiusKm != null && (lat == null || !Double.isFinite(radiusKm) || radiusKm < 1 || radiusKm > 200)) return bad("radiusKm");
         if (!sort.equals("slot") && !sort.equals("distance") || sort.equals("distance") && lat == null) return bad("sort");
         if (limit < 1 || limit > 50) return bad("limit");
         Timestamp from = null;

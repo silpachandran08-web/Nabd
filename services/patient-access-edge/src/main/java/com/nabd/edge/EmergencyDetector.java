@@ -20,6 +20,9 @@ final class EmergencyDetector {
     private static final Map<String, List<String>> NUMBERS = Map.of("in", List.of("112", "108"), "ae", List.of("999", "998"),
             "sa", List.of("997", "911"), "qa", List.of("999"));
 
+    /** Free text longer than the search limit is still scanned (up to this many characters) so an emergency is never answered with a 400. */
+    static final int MAX_SCAN = 2000;
+
     private EmergencyDetector() {
     }
 
@@ -27,7 +30,7 @@ final class EmergencyDetector {
         if (text == null || text.isBlank()) {
             return false;
         }
-        String t = norm(text);
+        String t = norm(text.length() > MAX_SCAN ? text.substring(0, MAX_SCAN) : text);
         return PHRASES.stream().anyMatch(t::contains);
     }
 
@@ -36,7 +39,7 @@ final class EmergencyDetector {
     }
 
     private static String norm(String s) {
-        return Normalizer.normalize(s, Normalizer.Form.NFC).toLowerCase(Locale.ROOT).replace('’', '\'');
+        return Normalizer.normalize(s, Normalizer.Form.NFC).toLowerCase(Locale.ROOT).replace('’', '\'').replace("'", "").replaceAll("[\\s\\p{Z}\\u200B-\\u200D\\uFEFF]+", " ").strip();
     }
 
     private static List<String> load() {
