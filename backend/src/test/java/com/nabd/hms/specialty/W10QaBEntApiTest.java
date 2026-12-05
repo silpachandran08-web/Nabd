@@ -79,7 +79,8 @@ class W10QaBEntApiTest extends ApiTestBase {
         assertThat(put(c.doctorToken(), c.visitId(), Map.of("thresholds", "x")).getStatusCode().value()).isIn(400, 422);
 
         for (String url : new String[]{"/v1/specialty/ent/visits/" + c.visitId() + "/audiogram", "/v1/specialty/ent/pending-consents", "/v1/specialty/visits/" + c.visitId() + "/media"}) {
-            assertThat(exchange(url, HttpMethod.GET, authed(c.ownerToken()), Map.class).getStatusCode().value()).as("E4 owner without ENT: " + url).isIn(403, 404);
+            // the shared visit-media list is clinical:view (any clinician sees it, like the consult), not ENT-only
+            if (!url.endsWith("/media")) assertThat(exchange(url, HttpMethod.GET, authed(c.ownerToken()), Map.class).getStatusCode().value()).as("E4 owner without ENT: " + url).isIn(403, 404);
             assertThat(exchange(url, HttpMethod.GET, new org.springframework.http.HttpEntity<>(new HttpHeaders()), Map.class).getStatusCode()).as("E4 anon " + url).isEqualTo(HttpStatus.UNAUTHORIZED);
         }
     }
