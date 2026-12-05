@@ -126,7 +126,7 @@ class W9QaBCoreApiTest extends ApiTestBase {
             projector.recomputeFlow(t.id(), today); // job re-run is idempotent
             return null;
         });
-        assertThat(su.queryForObject("SELECT count(*) FROM doctor_daily_metrics WHERE tenant_id = ?", Integer.class, t.id())).isEqualTo(1);
+        assertThat(su.queryForObject("SELECT count(*) FROM doctor_daily_metrics WHERE tenant_id = ?", Integer.class, t.id())).as("one row per scheduled doctor-day").isEqualTo(2);
         Map<String, Object> r = report(tok, "?from=" + yesterday + "&to=" + today).get(0);
         // 25 consult minutes over TWO scheduled 150-minute days = 8.3 (spec AC3: scheduled session minutes for the period)
         assertThat(new BigDecimal(r.get("utilisationPct").toString())).as("T1-style: idle scheduled day ignored").isEqualByComparingTo("8.3");

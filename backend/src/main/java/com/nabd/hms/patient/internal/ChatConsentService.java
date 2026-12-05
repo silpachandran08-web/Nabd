@@ -51,6 +51,11 @@ class ChatConsentService implements ChatConsentAttacher {
         UUID tenant = tenantContext.current();
         List<UUID> existing = ids(tenant, wamid);
         if (!existing.isEmpty()) {
+            // IDC-005: a wamid already used by another phone is not a replay; answering 2xx would hide that this decision was not stored
+            Integer other = jdbc.queryForObject("SELECT count(*) FROM chat_consents WHERE tenant_id = ? AND wamid = ? AND phone_hash <> ?", Integer.class, tenant, wamid, phoneHash);
+            if (other != null && other > 0) {
+                throw new ApiException(HttpStatus.CONFLICT, "wamid-reused", "Message id already used", "This message id belongs to another conversation.");
+            }
             return existing;
         }
         Set<String> seen = new HashSet<>();
