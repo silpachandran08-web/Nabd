@@ -457,6 +457,60 @@ public class CoreClient {
         }
     }
 
+    public enum WaitlistStatus { OK, DUPLICATE, EXPIRED, TAKEN, REFUSED }
+
+    /** ACC-027: waitlistRef is Core's entry id (join) or the appointment id (accept); position is the place in the queue (join only). */
+    public record WaitlistResult(WaitlistStatus outcome, String waitlistRef, int position, String appointmentId) {
+    }
+
+    /** ACC-027 join: doctorId and date from the booking conversation; the key makes a re-tap a replay at Core. 409 ALREADY_ON_WAITLIST is DUPLICATE. */
+    public WaitlistResult joinWaitlist(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.LocalDate date) {
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("patientRef", patientRef);
+        m.put("doctorId", doctorId.toString());
+        m.put("date", date.toString());
+        try {
+            JsonNode n = json.readTree(http.post(base + "/internal/v1/tenants/" + tenantId + "/waitlist", json.writeValueAsString(m), idempotencyKey));
+            return new WaitlistResult(WaitlistStatus.OK, n.path("waitlistEntryId").asString(""), n.path("position").asInt(0), null);
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status == 409) {
+                return new WaitlistResult(WaitlistStatus.DUPLICATE, null, 0, null);
+            }
+            if (e.status == 400 || e.status == 404 || e.status == 422) {
+                return new WaitlistResult(WaitlistStatus.REFUSED, null, 0, null);
+            }
+            throw e;
+        }
+    }
+
+    /** ACC-027 accept: 410 OFFER_EXPIRED is EXPIRED, 409 OFFER_TAKEN is TAKEN (the patient stays on the waitlist). */
+    public WaitlistResult acceptWaitlistOffer(UUID tenantId, String idempotencyKey, String waitlistRef, String patientRef, java.time.Instant slotStart) {
+        try {
+            JsonNode n = json.readTree(http.post(base + "/internal/v1/tenants/" + tenantId + "/waitlist/offers/" + waitlistRef + "/accept",
+                    json.writeValueAsString(java.util.Map.of("patientRef", patientRef, "slotStart", slotStart.toString())), idempotencyKey));
+            return new WaitlistResult(WaitlistStatus.OK, waitlistRef, 0, n.path("appointmentId").asString(""));
+        } catch (Http.UpstreamStatusException e) {
+            return switch (e.status) {
+                case 410 -> new WaitlistResult(WaitlistStatus.EXPIRED, waitlistRef, 0, null);
+                case 409 -> new WaitlistResult(WaitlistStatus.TAKEN, waitlistRef, 0, null);
+                case 400, 403, 404 -> new WaitlistResult(WaitlistStatus.REFUSED, waitlistRef, 0, null);
+                default -> throw e;
+            };
+        }
+    }
+
+    /** ACC-027 decline ("no thanks"): the entry goes back to waiting at Core; the same slot is not offered to it again. */
+    public void declineWaitlistOffer(UUID tenantId, String idempotencyKey, String waitlistRef, String patientRef, java.time.Instant slotStart) {
+        try {
+            http.post(base + "/internal/v1/tenants/" + tenantId + "/waitlist/offers/" + waitlistRef + "/decline",
+                    json.writeValueAsString(java.util.Map.of("patientRef", patientRef, "slotStart", slotStart.toString())), idempotencyKey);
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status != 404 && e.status != 409 && e.status != 410) {
+                throw e;
+            }
+        }
+    }
+
     /** One open visit of a household member today; p50 is null when the display mode hides time. */
     public record VisitStatus(UUID appointmentId, String patientRef, String status, String mode, String text, java.time.Instant p50) {
     }

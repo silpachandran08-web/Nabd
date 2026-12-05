@@ -6,6 +6,10 @@ package com.nabd.hms.common;
  * real consumer (OPS-016 relay) takes over. Additive changes stay in v1; a breaking change is a new .v2 constant.
  */
 public enum DomainEventType {
+    /** ACC-027: a freed slot was offered to a waitlist entry (15 minutes). Consumer: patient-access-edge (sends the offer buttons for chat entries). */
+    WAITLIST_OFFER_MADE("scheduling.waitlist.offer_made.v1", "core/scheduling"),
+    /** ACC-027: a waitlist offer was accepted and the booking made. Consumers: patient-access-edge, core.realtime. */
+    WAITLIST_OFFER_ACCEPTED("scheduling.waitlist.offer_accepted.v1", "core/scheduling"),
     APPOINTMENT_BOOKED("scheduling.appointment.booked.v1", "core/scheduling"),
     APPOINTMENT_CANCELLED("scheduling.appointment.cancelled.v1", "core/scheduling"),
     APPOINTMENT_RESCHEDULED("scheduling.appointment.rescheduled.v1", "core/scheduling"),
