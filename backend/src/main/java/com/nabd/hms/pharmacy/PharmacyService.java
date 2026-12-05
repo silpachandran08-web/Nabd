@@ -253,6 +253,24 @@ public class PharmacyService {
         return repo.itemIndex(tenantId);
     }
 
+    /**
+     * PHL-035: the offline counter's snapshot. The cursor is cut first and every read is bounded by it, so a row that changes during the
+     * read lands in the next delta. shortcut: a transaction that took a lower change_seq but commits after the cursor is cut is missed
+     * by a delta; the client takes a full snapshot at least every 24 h (and the POS refuses stale data), which bounds the miss.
+     */
+    @Transactional(readOnly = true)
+    public com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse snapshot(UUID tenantId, long sinceSeq) {
+        long since = Math.max(0, sinceSeq);
+        long seq = Math.max(repo.maxChangeSeq(tenantId), since);
+        boolean full = since == 0;
+        var rules = repo.rulesForMarket(repo.tenantMarket(tenantId)).stream().map(r -> new com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse.Rule(
+                r.code(), r.label(), r.requiresRx(), r.register(), r.dispenseAckRequired(), r.pharmacistWarning())).toList();
+        return new com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse(seq, full, repo.snapshotItems(tenantId, since, seq),
+                repo.snapshotBatches(tenantId, since, seq), repo.snapshotPrices(tenantId, since, seq), rules,
+                new com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse.Deletes(full ? List.of() : repo.snapshotItemDeletes(tenantId, since, seq),
+                        full ? List.of() : repo.snapshotBatchDeletes(tenantId, since, seq)));
+    }
+
     /** The drug master id to link, checked like PUT drug-link (exists, not retired); null when the request sends none. */
     private String linkedDrugId(PharmacyItemWriteRequest req) {
         if (req.drugMasterId() == null || req.drugMasterId().isBlank()) {

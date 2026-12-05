@@ -5968,6 +5968,31 @@ paths:
                     isRx: { type: boolean }
                     onHand: { type: integer }
         "304": { description: Not modified (the If-None-Match ETag is current) }
+  /pharmacy/sync/snapshot:
+    get:
+      tags: [Pharmacy]
+      summary: >
+        PHL-035. The counter's offline copy of sellable items, active batches with stock, prices and tax inputs, and the market's schedule
+        rules. No `sinceSeq` (or 0) = full snapshot; otherwise only rows changed after that change_seq cursor plus `deletes` (item and batch ids
+        the device must drop). `seq` is the cursor for the next call. Never cached (carries stock); no customer data. 403 pharmacy-mode-external
+        in External mode.
+      x-required-permission: pharmacy:dispense
+      parameters: [{ name: sinceSeq, in: query, required: false, schema: { type: integer, format: int64, minimum: 0 } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  seq: { type: integer, format: int64 }
+                  full: { type: boolean }
+                  items: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, code: { type: string }, name: { type: string }, generic: { type: [string, "null"] }, gtin: { type: [string, "null"] }, class: { type: string }, isRx: { type: boolean }, onHand: { type: integer } } } }
+                  batches: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, itemId: { type: string, format: uuid }, batchNo: { type: string }, expiryDate: { type: [string, "null"], format: date }, mrp: { type: [number, "null"] }, qtyOnHand: { type: integer }, status: { type: string } } } }
+                  prices: { type: array, items: { type: object, properties: { itemId: { type: string, format: uuid }, price: { type: number }, mrp: { type: [number, "null"] }, taxRatePercent: { type: number }, taxCategory: { type: [string, "null"] }, taxInclusive: { type: boolean }, zeroRated: { type: boolean }, hsnCode: { type: [string, "null"] }, effectiveFrom: { type: string, format: date }, effectiveTo: { type: [string, "null"], format: date } } } }
+                  rules: { type: array, items: { type: object, properties: { class: { type: string }, label: { type: string }, requiresRx: { type: boolean }, register: { type: [string, "null"] }, ackRequired: { type: boolean }, pharmacistWarning: { type: boolean } } } }
+                  deletes: { type: object, properties: { items: { type: array, items: { type: string } }, batches: { type: array, items: { type: string } } } }
   /pharmacy/items/{id}:
     patch:
       tags: [Pharmacy]

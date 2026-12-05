@@ -316,7 +316,19 @@
     "cameraHint": "Hold the barcode in front of the camera.",
     "noPharmacist": "No registered pharmacist on duty. This sale is not blocked, but it is recorded as made without one.",
     "ackWait": "Confirm every flagged item and give a reason before taking payment.",
-    "ackDone": "Confirmed: {reason}"
+    "ackDone": "Confirmed: {reason}",
+    "pillSyncing": "Syncing…",
+    "pillSynced": "Synced",
+    "pillStale": "Prices may be stale",
+    "pillOffline": "Offline · {n} bills queued",
+    "offlineBanner": "Offline: selling from the local copy synced at {time}. Search, cart and batch picks work; Rx and scheduled items, payment and receipts need the connection.",
+    "offlineNoPay": "Payment and receipts need the connection. This cart stays here until it returns.",
+    "offlineStock": "Not enough unexpired stock in the local copy for a line.",
+    "subtotalEstimate": "Subtotal (estimate, list price)",
+    "needsInternet": "{name} needs the connection (prescription, scheduled or unpriced item).",
+    "needsInternetShort": "Needs connection",
+    "staleHeld": "Prices may be stale: the local copy was last synced at {time}, more than 24 hours ago. Selling is held until the connection returns.",
+    "retryConnection": "Try the connection again"
   },
   "paperRx": {
     "dialog": "Paper prescription for {item}",
