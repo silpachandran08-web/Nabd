@@ -25,6 +25,7 @@ class ClinicalPatientData implements PatientDataExporter {
                 Table.child("prescription_items", "prescription_id", rx).retain("clinical"),
                 Table.of("clinical_documents").where("t.status = 'issued'").retain("clinical"),
                 Table.of("vitals").retain("clinical"),
+                Table.of("rx_purchase_reports").delete(), // CLN-027: the patient's own answers; deleted on erasure, never in the clinical exchange
                 Table.of("patient_reported_medicines").retain("clinical"), // PLT-048-D1: was declared by no module
                 Table.of("chronic_conditions").retain("clinical"),
                 Table.of("patient_allergies").retain("clinical"),

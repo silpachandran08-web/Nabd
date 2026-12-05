@@ -13,6 +13,7 @@ import { nextWaiting, useCallNext } from "./callNext";
 import SafetyStripPhone from "./SafetyStripPhone";
 import { useSoloQueue } from "./useSoloQueue";
 import { useVisitSummary } from "./useVisitSummary";
+import { purchaseLabel, type PurchaseReport } from "../../lib/rxPurchase";
 
 // CLN-008 solo.consult: the summary card stack. The safety strip is always first; the action bar is fixed to the bottom.
 export default function SoloConsult() {
@@ -64,6 +65,8 @@ function Summary({ s }: { s: VisitSummary }) {
   const conditions = s.conditions ?? [];
   const lastVisits = s.lastVisits ?? [];
   const meds = s.activeMeds ?? [];
+  // CLN-027: the server sends lastPurchase only with the patient's adherence consent (typed here until the client is regenerated)
+  const purchase = purchaseLabel((s as { lastPurchase?: PurchaseReport | null }).lastPurchase);
   const v = s.vitals;
   return (
     <>
@@ -89,6 +92,7 @@ function Summary({ s }: { s: VisitSummary }) {
       </section>
       <section className={styles.card} aria-label="Medicines">
         <h2 className={styles.cardTitle}>Recent medicines</h2>
+        {purchase && <p className={styles.muted}><StatusPill tone="info" label={purchase} /></p>}
         {meds.length === 0 ? <p className={styles.muted}>None recorded</p> : meds.map((m, i) => <div key={i} className={styles.line}><span>{m.drugName}</span><span className={styles.muted}>{[m.dosage, m.frequency, m.duration].filter(Boolean).join(" · ")}</span></div>)}
       </section>
       <section className={styles.card} aria-label="Last visits">

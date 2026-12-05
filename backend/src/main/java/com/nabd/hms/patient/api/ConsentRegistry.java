@@ -10,7 +10,9 @@ import java.util.UUID;
 public interface ConsentRegistry {
 
     enum Purpose {
-        DATA_PROCESSING("data_processing"), MESSAGING("messaging"), MARKETING("marketing"), GUARDIAN_ACCESS("guardian_access");
+        DATA_PROCESSING("data_processing"), MESSAGING("messaging"), MARKETING("marketing"), GUARDIAN_ACCESS("guardian_access"),
+        /** CLN-027: purpose-specific consent for the "did you buy last time's medicines" adherence aid (never monetised, exported or shared). */
+        ADHERENCE_AID("adherence_aid");
 
         private final String dbValue;
 

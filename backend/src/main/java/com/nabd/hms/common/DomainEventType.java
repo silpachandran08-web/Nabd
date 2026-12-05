@@ -126,6 +126,8 @@ public enum DomainEventType {
     RX_REVOKED("clinical.prescription.revoked.v1", "core/clinical"),
     /** CLN-025: the prescriber routed a signed Rx to the clinic pharmacy or to the patient's choice. Ids, the choice and line counts only. */
     PRESCRIPTION_ROUTED("clinical.prescription.routed.v1", "core/clinical"),
+    /** CLN-027: the desk recorded whether the patient bought the last prescription (adherence aid, consent-gated). Ids and the answer only; never where. */
+    RX_PURCHASE_REPORTED("clinical.rx_purchase.reported.v1", "core/clinical"),
     /** PHL-034: a pharmacy of another clinic dispensed the issuer's network Rx. Written for the ISSUER tenant by exchange_rx_claim: ids and the pharmacy's display name, never a patient. */
     RX_DISPENSE_CLAIMED("exchange.rx.dispense_claimed.v1", "core/exchange"),
     MESSAGING_SETTINGS_CHANGED("organization.messaging_settings.changed.v1", "core/organization"),

@@ -3135,6 +3135,15 @@ schemas:
       status: operational
       created_at: operational
       done_at: operational
+    rx_purchase_reports:
+      tenant_id: operational
+      prescription_id: phi
+      patient_id: phi
+      bought: phi
+      where_kind: phi
+      source: operational
+      recorded_by: operational
+      recorded_at: operational
     chat_consents:
       id: operational
       tenant_id: operational
