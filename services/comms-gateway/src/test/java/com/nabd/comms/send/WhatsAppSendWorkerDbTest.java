@@ -155,6 +155,25 @@ class WhatsAppSendWorkerDbTest {
     }
 
     @Test
+    void idc008AMarketingSendAboutAMinorIsBlockedOnTheLivePathEvenWithConsentAndAnAdultSubjectGoes() {
+        su.update("INSERT INTO whatsapp_templates (id, tenant_id, name, meta_name, language, category, header_text, body, param_count, status) VALUES (?,?,'appointment_reminder','appointment_reminder','en','MARKETING','h','b',2,'approved')",
+                UUID.randomUUID(), tenant);
+        UUID child = UUID.randomUUID(), adult = UUID.randomUUID();
+        su.update("INSERT INTO channel_consent_snapshot (tenant_id, patient_ref, purpose, granted, version) VALUES (?,?,'marketing',true,1)", tenant, child);
+        su.update("INSERT INTO channel_consent_snapshot (tenant_id, patient_ref, purpose, granted, version) VALUES (?,?,'marketing',true,1)", tenant, adult);
+        UUID a = queued(tenant, shared, "+966501010101", child, null);
+        UUID b = queued(tenant, shared, "+966502020202", adult, null);
+        su.update("UPDATE outbound_messages SET subject_is_minor = true WHERE id = ?", a);
+
+        worker.tick();
+
+        assertThat(status(a)).isEqualTo("blocked");
+        assertThat(su.queryForObject("SELECT error_code FROM outbound_messages WHERE id = ?", String.class, a)).isEqualTo("minor-subject");
+        assertThat(stubs.get(shared).sentTo("+966501010101")).isEmpty();
+        assertThat(status(b)).isEqualTo("sent");
+    }
+
+    @Test
     void aMessagePastItsWindowExpiresInsteadOfGoingOutLate() {
         UUID late = queued(tenant, shared, "+966506666666", null, clock.instant().minusSeconds(60));
 

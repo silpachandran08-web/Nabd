@@ -100,6 +100,23 @@ class Com008CutoverApiTest extends ApiTestBase {
     }
 
     @Test
+    void idc008TheClaimCarriesSubjectIsMinorFromTheDobAtClaimTime() {
+        SeededTenant t = seedTenant();
+        template(t.id());
+        flag(t.id(), true, false);
+        UUID child = patient(t.id(), "messaging");
+        UUID adult = patient(t.id(), "messaging");
+        inTenantTx(t.id(), () -> jdbc.update("UPDATE patients SET dob = current_date - interval '10 years' WHERE id = ?", child));
+        inTenantTx(t.id(), () -> jdbc.update("UPDATE patients SET dob = current_date - interval '40 years' WHERE id = ?", adult));
+        UUID cId = request(t.id(), child);
+        UUID aId = request(t.id(), adult);
+        HttpHeaders h = new HttpHeaders();
+        h.set("X-Internal-Token", INTERNAL_COMMS_TOKEN);
+        assertThat(exchange("/internal/v1/notification-requests/" + cId, HttpMethod.GET, new HttpEntity<>(h), Map.class).getBody().get("subjectIsMinor")).isEqualTo(true);
+        assertThat(exchange("/internal/v1/notification-requests/" + aId, HttpMethod.GET, new HttpEntity<>(h), Map.class).getBody().get("subjectIsMinor")).isEqualTo(false);
+    }
+
+    @Test
     void switchingAFlagOffRestoresTheInProcessPathAndFlagsAreTenantIsolated() {
         SeededTenant a = seedTenant();
         SeededTenant b = seedTenant();

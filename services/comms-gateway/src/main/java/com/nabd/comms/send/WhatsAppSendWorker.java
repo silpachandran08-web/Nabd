@@ -173,9 +173,10 @@ public class WhatsAppSendWorker {
             bind(it.tenantId());
             var row = jdbc.query("""
                     SELECT m.patient_ref, m.not_after, m.status, COALESCE((SELECT COALESCE(t.meta_category, t.category) FROM whatsapp_templates t
-                      WHERE (t.name = m.template_name OR t.meta_name = m.template_name) AND t.language = m.language LIMIT 1), 'UTILITY')
+                      WHERE (t.name = m.template_name OR t.meta_name = m.template_name) AND t.language = m.language LIMIT 1), 'UTILITY'),
+                      m.subject_is_minor
                     FROM outbound_messages m WHERE m.id = ?
-                    """, (rs, i) -> new Object[]{rs.getObject(1, UUID.class), rs.getTimestamp(2), rs.getString(3), rs.getString(4)}, it.messageId()).stream().findFirst().orElse(null);
+                    """, (rs, i) -> new Object[]{rs.getObject(1, UUID.class), rs.getTimestamp(2), rs.getString(3), rs.getString(4), rs.getBoolean(5)}, it.messageId()).stream().findFirst().orElse(null);
             if (row == null || !List.of("queued", "sending").contains(row[2])) {
                 return null;
             }
@@ -189,7 +190,7 @@ public class WhatsAppSendWorker {
                 case "AUTHENTICATION" -> SendGate.Category.AUTHENTICATION;
                 default -> SendGate.Category.UTILITY;
             };
-            var decision = gate.check(new SendGate.Request(it.tenantId(), (UUID) row[0], it.messageId(), category, false, null, ZoneOffset.UTC));
+            var decision = gate.check(new SendGate.Request(it.tenantId(), (UUID) row[0], it.messageId(), category, false, null, ZoneOffset.UTC, (Boolean) row[4]));
             if (!decision.allowed()) {
                 settle(it.messageId(), "blocked", decision.reason(), now);
                 return null;

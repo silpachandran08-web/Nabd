@@ -258,7 +258,8 @@ public class NotificationService implements NotificationPort {
         var purpose = NotificationPurpose.ofCode(row.purpose());
         return new NotificationClaim(row.id(), row.tenantId(), purpose.code(), purpose.templateKey(), row.language(), params,
                 new NotificationClaim.Recipient(phone, row.recipientPatientId()), purpose.consentClass().name().toLowerCase(),
-                row.notBefore(), row.notAfter(), "requested".equals(row.status()) && cutover.remote(row.tenantId()));
+                row.notBefore(), row.notAfter(), "requested".equals(row.status()) && cutover.remote(row.tenantId()),
+                repo.subjectIsMinor(row.tenantId(), row.aboutPatientId() != null ? row.aboutPatientId() : row.recipientPatientId(), java.time.LocalDate.ofInstant(clock.now(), clock.zone(row.tenantId()))));
     }
 
     private void cancelled(UUID tenantId, UUID id, CancelReason reason) {

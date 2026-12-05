@@ -24,7 +24,11 @@ import java.util.UUID;
 public class NotificationIntake implements CommsEventHandler {
 
     /** Core's claim check as this handler needs it. {@code remote} = the tenant is switched to the gateway and the request is still waiting. */
-    public record Claim(boolean remote, String templateKey, String language, List<String> params, String phoneE164, UUID patientId, Instant notBefore, Instant notAfter) {}
+    public record Claim(boolean remote, String templateKey, String language, List<String> params, String phoneE164, UUID patientId, Instant notBefore, Instant notAfter, boolean subjectIsMinor) {
+        public Claim(boolean remote, String templateKey, String language, List<String> params, String phoneE164, UUID patientId, Instant notBefore, Instant notAfter) {
+            this(remote, templateKey, language, params, phoneE164, patientId, notBefore, notAfter, false);
+        }
+    }
 
     public interface Core {
         /** Empty when Core says the request is gone (404/410). Throws when Core cannot answer. */
@@ -74,7 +78,7 @@ public class NotificationIntake implements CommsEventHandler {
         UUID id = UUID.randomUUID();
         store.schedule(new ScheduledSendStore.NewSend(id, event.tenantId(), requestId, null, crypto.encrypt(normalise(c.phoneE164())), crypto.hash(normalise(c.phoneE164())),
                 c.templateKey(), c.language(), d.path("priority").asString("REMINDER"), notBefore, notAfter), now);
-        jdbc.update("UPDATE outbound_messages SET patient_ref = ?, params_enc = ? WHERE id = ?", c.patientId(), crypto.encrypt(json.writeValueAsString(c.params())), id);
+        jdbc.update("UPDATE outbound_messages SET patient_ref = ?, params_enc = ?, subject_is_minor = ? WHERE id = ?", c.patientId(), crypto.encrypt(json.writeValueAsString(c.params())), c.subjectIsMinor(), id);
     }
 
     private static String normalise(String phone) {
