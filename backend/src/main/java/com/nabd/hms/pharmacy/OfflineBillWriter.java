@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -53,6 +54,13 @@ class OfflineBillWriter {
         }
         if (repo.provisionalTaken(t, deviceId, bill.provisionalNo())) {
             throw new ApiException(HttpStatus.CONFLICT, "provisional-no-reused", "Provisional number reused", "Another bill of this device holds that number.");
+        }
+        // PHL-036: the device clock dates a GST invoice, so refuse a clearly wrong one (future beyond skew, or older than 90 days)
+        Instant now = Instant.now();
+        if (bill.createdAt() != null && (bill.createdAt().isAfter(now.plus(java.time.Duration.ofMinutes(10)))
+                || bill.createdAt().isBefore(now.minus(java.time.Duration.ofDays(90))))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "created-at-implausible", "Bill time implausible",
+                    "The bill time is in the future or more than 90 days old; check the device clock.");
         }
         List<DispenseInvoicing.Line> lines = bill.lines().stream()
                 .map(l -> new DispenseInvoicing.Line(l.chargeCode(), l.quantity(), l.prescriptionItemId(), l.scheduleAckReason())).toList();

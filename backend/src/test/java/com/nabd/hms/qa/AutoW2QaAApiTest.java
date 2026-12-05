@@ -73,10 +73,10 @@ class AutoW2QaAApiTest extends ApiTestBase {
         assertThat(rows).hasSize(14);
         int before = su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id IS NULL AND action = 'alert_tiers.version_activated'", Integer.class);
         ResponseEntity<Map> ok = exchange("/internal/v1/clinical/alert-tiers/IN/versions", HttpMethod.POST,
-                authedJsonBody(op, Map.of("tiers", rows, "csoAckRef", "CSO-QA-1")), Map.class);
+                authedJsonBody(op, Map.of("tiers", rows, "csoAckRef", "CSO-QA-1", "reason", "qa activation")), Map.class);
         assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.OK);
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id IS NULL AND action = 'alert_tiers.version_activated'", Integer.class)).isEqualTo(before + 1);
-        ResponseEntity<Map> noAck = exchange("/internal/v1/clinical/alert-tiers/IN/versions", HttpMethod.POST, authedJsonBody(op, Map.of("tiers", rows)), Map.class);
+        ResponseEntity<Map> noAck = exchange("/internal/v1/clinical/alert-tiers/IN/versions", HttpMethod.POST, authedJsonBody(op, Map.of("tiers", rows, "reason", "qa activation")), Map.class);
         assertThat(noAck.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id IS NULL AND action = 'alert_tiers.version_activated'", Integer.class)).isEqualTo(before + 1);
     }

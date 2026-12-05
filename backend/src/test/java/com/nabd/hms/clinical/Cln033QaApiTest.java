@@ -201,7 +201,7 @@ class Cln033QaApiTest extends ApiTestBase {
     }
 
     private ResponseEntity<Map> activate(String region, String ack, List<Map<String, String>> rows) {
-        Map<String, Object> body = new HashMap<>(Map.of("tiers", rows));
+        Map<String, Object> body = new HashMap<>(Map.of("tiers", rows, "reason", "test activation"));
         if (ack != null) {
             body.put("csoAckRef", ack);
         }

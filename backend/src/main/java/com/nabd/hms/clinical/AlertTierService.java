@@ -120,6 +120,9 @@ public class AlertTierService {
 
     /** The CSO activation: one new version for the region, active at once, superseding the previous one. */
     public Map<String, Object> activate(String region, List<TierRow> rows, String csoAckRef, String reason, UUID operatorId, String ip) {
+        if (reason == null || reason.isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "A reason for the activation is required.");
+        }
         Tiers before = forRegion(region);
         String json = mapper.writeValueAsString(rows);
         Map<String, Object> r = jdbc.queryForMap("SELECT * FROM alert_tier_activate(?, ?::jsonb, ?, ?)", region, json, csoAckRef,
@@ -128,7 +131,7 @@ public class AlertTierService {
         switch (outcome) {
             case "activated" -> platformAudit.record(null, operatorId, ip, "alert_tiers.version_activated", "alert_tier_version",
                     (UUID) r.get("version_id"), Map.of("region", region, "version", r.get("version"), "csoAckRef", csoAckRef.trim(), "rows", rows.size(),
-                            "reason", reason == null ? "" : reason.trim(), "changes", changes(before, rows)));
+                            "reason", reason.trim(), "changes", changes(before, rows)));
             case "cso_required" -> throw new ApiException(HttpStatus.CONFLICT, "CSO_ACK_REQUIRED", "CSO acknowledgement required",
                     "An alert tier version is clinical content; send csoAckRef.");
             case "below_floor" -> throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "TIER_BELOW_FLOOR", "Tier below the safety floor",
