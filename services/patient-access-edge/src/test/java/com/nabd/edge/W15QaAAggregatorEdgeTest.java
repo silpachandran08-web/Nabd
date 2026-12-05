@@ -127,7 +127,7 @@ class W15QaAAggregatorEdgeTest extends EdgeTestBase {
         JsonNode item = json.readTree(body).path("items").get(0);
         Set<String> keys = new TreeSet<>();
         item.propertyNames().forEach(keys::add);
-        assertEquals(new TreeSet<>(Set.of("doctorId", "doctorName", "clinicName", "specialty", "languages", "nextSlot", "waitBand", "distanceKm")), keys);
+        assertEquals(new TreeSet<>(Set.of("doctorId", "doctorName", "clinicName", "clinicSlug", "specialty", "languages", "nextSlot", "waitBand", "distanceKm")), keys);
         assertFalse(body.contains(tA.toString()), "tenant id leaked");
         assertFalse(body.toLowerCase().contains("phone") || body.toLowerCase().contains("email"), body);
         assertEquals("public, max-age=60, s-maxage=60", raw("").getHeaders().getCacheControl());

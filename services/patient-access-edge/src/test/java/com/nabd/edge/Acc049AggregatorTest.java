@@ -90,6 +90,20 @@ class Acc049AggregatorTest extends EdgeTestBase {
         assertEquals(0, superuser().queryForObject("select count(*) from aggregator_doctors", Integer.class));
     }
 
+    /** ACC-050: a result carries the clinic's published booking slug (null when it has none) so the web can start a booking. */
+    @Test
+    void resultCarriesTheBookingSlugOrNull() {
+        UP.rawSessions.put(dA.toString(), sessionTomorrow(9));
+        UP.rawSessions.put(dB.toString(), sessionTomorrow(9));
+        listed(tA, profile("Clinic A", 12.97, 77.59, dA, "Dr A", "Dermatology", 5).replaceFirst("\\{", "{\"bookingSlug\":\"clinic-a\","));
+        listed(tB, profile("Clinic B", 12.98, 77.60, dB, "Dr B", "Dermatology", 5));
+        eventually(8000, () -> get("").path("items").size() == 2);
+        for (JsonNode it : get("").path("items")) {
+            if ("Dr A".equals(it.path("doctorName").asString())) assertEquals("clinic-a", it.path("clinicSlug").asString());
+            else assertTrue(it.path("clinicSlug").isNull());
+        }
+    }
+
     @Test
     void aClinicThatIsNotOptedInIsNeverInResults() {
         UP.rawSessions.put(dA.toString(), sessionTomorrow(9));

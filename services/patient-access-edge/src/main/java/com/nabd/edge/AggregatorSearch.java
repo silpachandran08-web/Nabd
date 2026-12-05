@@ -100,7 +100,7 @@ class AggregatorSearch {
         if (lat != null) {
             where.append(" and l.lat is not null and l.lng is not null");
         }
-        String inner = "select d.doctor_id, d.display_name, d.specialty, d.languages, d.next_slot, d.wait_band, l.profile->>'clinicName' clinic_name, "
+        String inner = "select d.doctor_id, d.display_name, d.specialty, d.languages, d.next_slot, d.wait_band, l.profile->>'clinicName' clinic_name, nullif(l.profile->>'bookingSlug', '') booking_slug, "
                 + dist + " as dist from aggregator_doctors d join aggregator_listings l on l.tenant_id = d.tenant_id where " + where;
         String sql = "select * from (" + inner + ") x" + (radiusKm != null ? " where dist <= ?" : "") + " order by "
                 + (sort.equals("distance") ? "dist asc nulls last, next_slot asc nulls last" : "next_slot asc nulls last, dist asc nulls last")
@@ -116,6 +116,7 @@ class AggregatorSearch {
             m.put("doctorId", rs.getString("doctor_id"));
             m.put("doctorName", rs.getString("display_name"));
             m.put("clinicName", rs.getString("clinic_name"));
+            m.put("clinicSlug", rs.getString("booking_slug")); // ACC-050: null = no online booking page, the web shows no Book button
             m.put("specialty", rs.getString("specialty"));
             m.put("languages", List.of((String[]) rs.getArray("languages").getArray()));
             Timestamp ns = rs.getTimestamp("next_slot");

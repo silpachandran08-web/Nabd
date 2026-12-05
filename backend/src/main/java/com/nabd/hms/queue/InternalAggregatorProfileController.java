@@ -29,7 +29,7 @@ class InternalAggregatorProfileController {
     }
 
     @Schema(name = "InternalAggregatorProfile")
-    record Profile(boolean listed, String clinicName, String timeZone, Double latitude, Double longitude, List<Doctor> doctors) {
+    record Profile(boolean listed, String clinicName, String timeZone, Double latitude, Double longitude, List<Doctor> doctors, String bookingSlug) {
     }
 
     private final TenantScope tenantScope;
@@ -54,7 +54,7 @@ class InternalAggregatorProfileController {
         return tenantScope.run(tid, () -> {
             var t = jdbc.queryForMap("SELECT name, aggregator_listed FROM tenants WHERE id = ?", tid);
             if (!Boolean.TRUE.equals(t.get("aggregator_listed"))) {
-                return new Profile(false, null, null, null, null, List.of());
+                return new Profile(false, null, null, null, null, List.of(), null);
             }
             var geo = jdbc.query("SELECT latitude, longitude FROM tenant_messaging_settings WHERE tenant_id = ?",
                     (rs, i) -> new Double[] {rs.getBigDecimal(1) == null ? null : rs.getBigDecimal(1).doubleValue(), rs.getBigDecimal(2) == null ? null : rs.getBigDecimal(2).doubleValue()}, tid)
@@ -64,7 +64,9 @@ class InternalAggregatorProfileController {
             Instant now = clock.now();
             var doctors = directory.doctors(tid, null, null, null).stream().filter(d -> !hidden.contains(d.id())).map(d ->
                     new Doctor(d.id(), d.displayName(), d.specialty(), d.languages(), waitMinutes(d.id(), today, now))).toList();
-            return new Profile(true, (String) t.get("name"), clock.zone(tid).getId(), geo[0], geo[1], doctors);
+            // ACC-050: the published booking page (ACC-047) a search result books on; null = the clinic has none, so the result is not bookable online.
+            String bookingSlug = jdbc.query("SELECT slug FROM branded_sites WHERE tenant_id = ? AND status = 'published'", (rs, i) -> rs.getString(1), tid).stream().findFirst().orElse(null);
+            return new Profile(true, (String) t.get("name"), clock.zone(tid).getId(), geo[0], geo[1], doctors, bookingSlug);
         });
     }
 

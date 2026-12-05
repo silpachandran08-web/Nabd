@@ -8,7 +8,7 @@ export const THEME_HEADER = "x-nabd-theme";
 
 export function proxy(request: NextRequest) {
   const nonce = newNonce();
-  const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development", connect: apiOrigin(process.env.NEXT_PUBLIC_PATIENT_API_BASE_URL) });
+  const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development", connect: [apiOrigin(process.env.NEXT_PUBLIC_PATIENT_API_BASE_URL), apiOrigin(process.env.NEXT_PUBLIC_PATIENT_EDGE_BASE_URL ?? "http://localhost:8081")].filter((o, i, a) => o && a.indexOf(o) === i).join(" ") || null });
   const name = cspHeaderName(process.env.NABD_CSP_MODE);
   const lang = request.nextUrl.searchParams.get("lang");
   const locale = isPatientLocale(lang) ? lang : matchPatientLanguage(request.headers.get("accept-language"));

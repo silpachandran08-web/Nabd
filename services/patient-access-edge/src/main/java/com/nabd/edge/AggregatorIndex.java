@@ -53,7 +53,7 @@ public class AggregatorIndex {
         }
         ZoneId zone = zone(p.timeZone());
         var docs = p.doctors().stream().map(d -> Map.entry(d, nextSlot(tenantId, d.id(), zone))).toList();
-        String profile = json.writeValueAsString(Map.of("clinicName", p.clinicName(), "timeZone", zone.getId()));
+        String profile = json.writeValueAsString(Map.of("clinicName", p.clinicName(), "timeZone", zone.getId(), "bookingSlug", p.bookingSlug() == null ? "" : p.bookingSlug()));
         tx.run(tenantId, (jdbc, st) -> {
             jdbc.update("""
                     insert into aggregator_listings (tenant_id, opted_in, published_at, profile, lat, lng, updated_at)

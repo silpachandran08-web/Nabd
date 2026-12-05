@@ -71,6 +71,9 @@ class Acc051AggregatorListingApiTest extends BookingRequestTestBase {
         assertThat((List<Map>) on.get("doctors")).hasSize(1);
         assertThat(((List<Map>) on.get("doctors")).get(0).get("doctorId")).isEqualTo(a.doctorId().toString());
         assertThat(on.keySet()).doesNotContain("patients", "phone", "email");
+        assertThat(on.get("bookingSlug")).isNull(); // ACC-050: no published booking page yet, so the result is not bookable online
+        su().update("INSERT INTO branded_sites (tenant_id, slug, doctors_shown, status) VALUES (?, ?, ARRAY[?]::uuid[], 'published')", a.tenant().id(), "acc050-" + a.tenant().id().toString().substring(0, 8), a.doctorId());
+        assertThat(exchange(a.base() + "/aggregator-profile", HttpMethod.GET, authed(a.edgeToken()), Map.class).getBody().get("bookingSlug").toString()).startsWith("acc050-");
 
         // B never opted in, and A's edge identity cannot read B's profile
         assertThat(exchange(b.base() + "/aggregator-profile", HttpMethod.GET, authed(b.edgeToken()), Map.class).getBody()).containsEntry("listed", false);
