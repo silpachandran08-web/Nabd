@@ -1315,7 +1315,8 @@
       "done": "Registered and paid. Invoice {invoice}, {total}.",
       "pending": "Samples to collect: {count}",
       "toCollection": "Collect samples",
-      "next": "Next walk-in"
+      "next": "Next walk-in",
+      "shareWithReferrer": "The patient agrees to send the report to the referring doctor"
     },
     "collection": {
       "title": "Collect samples",
@@ -1401,6 +1402,30 @@
         "template_missing": "Rejected. A recollection task is open. No approved patient message is set up, so call the patient.",
         "none": "Rejected. A recollection task is open."
       }
+    },
+    "referrals": {
+      "title": "Referring doctors",
+      "month": "Month",
+      "exportCsv": "Download CSV",
+      "revenueNote": "Revenue is the list price of the tests, before discount and tax.",
+      "loading": "Loading referrals",
+      "loadFailed": "Could not load referrals.",
+      "noAccess": "You do not have access to lab referrals.",
+      "empty": "No referrals in this month.",
+      "emptyHint": "Orders with a referring doctor appear here.",
+      "doctor": "Referring doctor",
+      "orders": "Orders",
+      "tests": "Tests",
+      "revenue": "Revenue",
+      "sharing": "Send released reports",
+      "total": "Total",
+      "share": "Send released reports to this doctor by secure link",
+      "email": "Doctor's email",
+      "phone": "Doctor's phone",
+      "save": "Save",
+      "saved": "Saved",
+      "saveFailed": "Could not save.",
+      "needContact": "Add an email or a phone so the link can be sent."
     }
   },
   "branch": {

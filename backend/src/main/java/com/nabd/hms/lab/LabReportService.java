@@ -76,12 +76,13 @@ public class LabReportService {
     private final ClinicClock clock;
     private final AuditService audit;
     private final EventPublisher events;
+    private final LabReferralService referrals;
     private final TransactionTemplate nested;
     private final String verifyBase;
 
     LabReportService(LabReportRepository repo, LabOrderRepository orders, PatientDemographics patients, ActorDirectory actors, FileStore files,
                      SecureDocumentLinks links, NotificationPort notifications, TenantContext tenantContext, ClinicClock clock, AuditService audit,
-                     EventPublisher events, PlatformTransactionManager txm, @Value("${app.patient-web-base-url:http://localhost:3810}") String patientWebBase) {
+                     EventPublisher events, LabReferralService referrals, PlatformTransactionManager txm, @Value("${app.patient-web-base-url:http://localhost:3810}") String patientWebBase) {
         this.repo = repo;
         this.orders = orders;
         this.patients = patients;
@@ -93,6 +94,7 @@ public class LabReportService {
         this.clock = clock;
         this.audit = audit;
         this.events = events;
+        this.referrals = referrals;
         this.nested = new TransactionTemplate(txm);
         this.nested.setPropagationBehavior(TransactionDefinition.PROPAGATION_NESTED);
         this.verifyBase = patientWebBase.replaceAll("/+$", "") + "/lab/verify/";
@@ -133,6 +135,7 @@ public class LabReportService {
         if (prior != null && !"superseded".equals(prior.status())) {
             repo.supersede(tenantId, prior.id());
             links.expireForFile(prior.fileId());
+            referrals.revokeForOrder(tenantId, orderId);
             record(tenantId, staffId, ip, "lab.report_superseded", prior.id(), Map.of("status", prior.status()), Map.of("status", "superseded", "byVersion", version));
         }
         UUID id = repo.insert(tenantId, orderId, order.patientId(), version, sensitive, critical, fileId, sha, verifyCode, dueAt, staffId);
@@ -191,12 +194,22 @@ public class LabReportService {
                     Map.of("status", "released", "mode", mode, "notice", out[1], "version", r.version()));
             events.publish(tenantId, DomainEventType.LAB_REPORT_RELEASED, r.id(), Map.of("orderId", r.orderId().toString(), "reportId", r.id().toString(),
                     "reportVersion", r.version(), "mode", mode, "notice", out[1]));
+            shareWithReferrer(tenantId, r, staffId, ip);
             return true;
         } catch (RuntimeException e) {
             String why = e instanceof ApiException a ? a.getMessage() : e.getClass().getSimpleName();
             repo.markFailed(tenantId, r.id(), why == null ? "release failed" : why);
             record(tenantId, staffId, ip, "lab.report_release_failed", r.id(), Map.of(), Map.of("mode", mode, "reason", why == null ? "release failed" : why));
             return false;
+        }
+    }
+
+    /** PHL-058: the referring doctor's link, in its own savepoint so a problem here never undoes the patient's release. */
+    private void shareWithReferrer(UUID tenantId, Report r, UUID staffId, String ip) {
+        try {
+            nested.executeWithoutResult(st -> referrals.shareOnRelease(tenantId, r, staffId, ip));
+        } catch (RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger(LabReportService.class).warn("PHL-058 referrer share for report {} not made", r.id(), e);
         }
     }
 

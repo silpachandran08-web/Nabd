@@ -61,7 +61,7 @@ modules:
   lab:
     # PHL-041: the test and panel catalogue. Prices live on charge_catalogue and are read and written through
     # organization.api.ChargeCatalogue, never by SQL from here. PHL-045: sample collection and accession tracking. PHL-046: bench receipt, chain of custody, manifests, recollection tasks.
-    owns: [lab_critical_alert_steps, lab_critical_alerts, lab_critical_call_logs, lab_escalation_chains, lab_accession_sequences, lab_container_order, lab_order_items, lab_orders, lab_panel_tests, lab_panels, lab_reference_ranges, lab_referring_doctors, lab_recollection_tasks, lab_reports, lab_result_versions, lab_results, lab_sample_events, lab_sample_items, lab_samples, lab_send_out_lines, lab_send_outs, lab_partner_labs, lab_settings, lab_tests, lab_transfer_manifest_lines, lab_transfer_manifests]
+    owns: [lab_critical_alert_steps, lab_critical_alerts, lab_critical_call_logs, lab_escalation_chains, lab_accession_sequences, lab_container_order, lab_order_items, lab_orders, lab_panel_tests, lab_panels, lab_reference_ranges, lab_referring_doctors, lab_referrer_shares, lab_recollection_tasks, lab_reports, lab_result_versions, lab_results, lab_sample_events, lab_sample_items, lab_samples, lab_send_out_lines, lab_send_outs, lab_partner_labs, lab_settings, lab_tests, lab_transfer_manifest_lines, lab_transfer_manifests]
     reads: [tenants]  # PHL-043: the lab order sheet names the clinic; PHL-042: lab_reference_ranges; PHL-049: lab_reports (the report PDF is stored through FileStore, the link is issued through SecureDocumentLinks)
   insurance:
     # FIN-036: payers, plans, patient policies and the visit coverage
