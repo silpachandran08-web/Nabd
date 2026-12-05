@@ -62,7 +62,8 @@ public final class Payouts {
     }
 
     @Schema(name = "PayoutStatementDetail")
-    public record Detail(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) Statement statement, List<Line> lines, List<AdjustmentItem> adjustments) {
+    public record Detail(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) Statement statement, List<Line> lines, List<AdjustmentItem> adjustments,
+                         List<Referrals.FeeLine> referralFees) {
     }
 
     @Schema(name = "PayoutStatementList")
