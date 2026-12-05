@@ -15,6 +15,8 @@ public enum DomainEventType {
     VISIT_CHECKED_IN("visit.checked_in.v1", "core/visit"),
     QUEUE_ENTRY_CHANGED("visit.queue_entry.changed.v1", "core/visit"),
     VISIT_COMPLETED("visit.completed.v1", "core/visit"),
+    /** ACC-020: a station of a multi-station visit was completed and the next leg opened. Ids and the station position only. */
+    VISIT_STATION_COMPLETED("visit.station.completed.v1", "core/visit"),
     DOCTOR_DELAY_CHANGED("scheduling.doctor_delay.changed.v1", "core/scheduling"),
     DOCTOR_STATUS_CHANGED("scheduling.doctor_status.changed.v1", "core/scheduling"),
     RX_SIGNED("clinical.rx.signed.v1", "core/clinical"),
