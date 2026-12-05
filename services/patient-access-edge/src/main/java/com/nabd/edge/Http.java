@@ -33,6 +33,13 @@ final class Http {
                 .POST(HttpRequest.BodyPublishers.ofString(json)).build());
     }
 
+    /** Comms' SMS endpoint authenticates with its own headers. */
+    String post(String url, String json, java.util.Map<String, String> headers) {
+        HttpRequest.Builder b = builder(url).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(json));
+        headers.forEach(b::header);
+        return send(b.build());
+    }
+
     String patch(String url, String json, String idempotencyKey) {
         return send(builder(url).header("Content-Type", "application/json").header("Idempotency-Key", idempotencyKey)
                 .method("PATCH", HttpRequest.BodyPublishers.ofString(json)).build());

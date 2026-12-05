@@ -1,0 +1,141 @@
+{
+  "resourceType" : "Bundle",
+  "type" : "collection",
+  "entry" : [ {
+    "fullUrl" : "https://nabd.example/fhir/Patient/fb7b333e-3b44-3597-b09b-e064809d5c48",
+    "resource" : {
+      "resourceType" : "Patient",
+      "id" : "fb7b333e-3b44-3597-b09b-e064809d5c48",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient" ]
+      },
+      "identifier" : [ {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "urn:nabd:tenant:ae556451-d55a-3f2e-843e-b9f2198dda38:mrn",
+        "value" : "MRN-TEST-01"
+      }, {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "https://healthid.ndhm.gov.in",
+        "value" : "91-0000-0000-0001"
+      } ],
+      "name" : [ {
+        "text" : "Test Patient 01"
+      } ],
+      "gender" : "female",
+      "birthDate" : "1951-02-02"
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/AllergyIntolerance/1a8a69e5-7048-3bce-8d09-052d72407bdd",
+    "resource" : {
+      "resourceType" : "AllergyIntolerance",
+      "id" : "1a8a69e5-7048-3bce-8d09-052d72407bdd",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/AllergyIntolerance" ]
+      },
+      "clinicalStatus" : {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+          "code" : "active",
+          "display" : "Active"
+        } ]
+      },
+      "code" : {
+        "text" : "Test substance"
+      },
+      "patient" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "recordedDate" : "2026-03-01T05:00:00Z",
+      "reaction" : [ {
+        "manifestation" : [ {
+          "text" : "Test rash"
+        } ],
+        "severity" : "severe"
+      } ]
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/AllergyIntolerance/a8b3beb8-11a7-3a33-b704-16d6ff108748",
+    "resource" : {
+      "resourceType" : "AllergyIntolerance",
+      "id" : "a8b3beb8-11a7-3a33-b704-16d6ff108748",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/AllergyIntolerance" ]
+      },
+      "clinicalStatus" : {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+          "code" : "inactive",
+          "display" : "Inactive"
+        } ]
+      },
+      "code" : {
+        "text" : "Test old substance"
+      },
+      "patient" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "recordedDate" : "2026-03-01T05:00:00Z",
+      "reaction" : [ {
+        "severity" : "mild"
+      } ]
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Condition/277556b6-aed3-38fa-9b50-adb062726de1",
+    "resource" : {
+      "resourceType" : "Condition",
+      "id" : "277556b6-aed3-38fa-9b50-adb062726de1",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition" ]
+      },
+      "clinicalStatus" : {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code" : "active",
+          "display" : "Active"
+        } ]
+      },
+      "code" : {
+        "text" : "Test condition"
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "recordedDate" : "2026-03-01T05:00:00Z"
+    }
+  }, {
+    "fullUrl" : "https://nabd.example/fhir/Condition/f185d33b-73fe-31ed-8478-d875c288c1c2",
+    "resource" : {
+      "resourceType" : "Condition",
+      "id" : "f185d33b-73fe-31ed-8478-d875c288c1c2",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition" ]
+      },
+      "clinicalStatus" : {
+        "coding" : [ {
+          "system" : "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code" : "resolved",
+          "display" : "Resolved"
+        } ]
+      },
+      "code" : {
+        "text" : "Test resolved condition"
+      },
+      "subject" : {
+        "reference" : "Patient/fb7b333e-3b44-3597-b09b-e064809d5c48"
+      },
+      "recordedDate" : "2026-03-01T05:00:00Z"
+    }
+  } ]
+}

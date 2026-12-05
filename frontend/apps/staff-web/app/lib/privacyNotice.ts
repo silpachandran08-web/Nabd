@@ -31,3 +31,12 @@ export function reackText(s: NoticeStatus | undefined): string | null {
   if (!s?.needsReAcknowledgement) return null;
   return `The privacy notice changed (accepted v${s.acceptedVersion}, now v${s.currentVersion}). Ask the patient to acknowledge it; care is not blocked.`;
 }
+
+// IDC-025: the facility's named grievance officer. Same rules as the server: name and a valid email are required, the phone is optional.
+export type GrievanceContact = { name: string; email: string; phone: string };
+export function grievanceError(c: GrievanceContact): string | null {
+  if (!c.name.trim()) return "Enter the officer's name.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email.trim())) return "Enter a valid email address.";
+  if (c.phone.length > 40) return "The phone number is too long.";
+  return null;
+}

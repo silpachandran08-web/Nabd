@@ -27,8 +27,12 @@ public class SendGate {
      * @param promotional    a recall-promo or other promotion sent under a non-MARKETING category still counts as marketing
      * @param subjectDob     date of birth of the patient the message is ABOUT (also when it goes to the guardian's number); never stored. null = no patient subject
      * @param clinicZone     the tenant's time zone, from the send command
+     * @param subjectIsMinor Core's verdict on the same question (the live send commands carry this, not the dob); true refuses marketing. false/absent = decided by subjectDob alone
      */
-    public record Request(UUID tenantId, UUID patientRef, UUID messageId, Category category, boolean promotional, LocalDate subjectDob, ZoneId clinicZone) {
+    public record Request(UUID tenantId, UUID patientRef, UUID messageId, Category category, boolean promotional, LocalDate subjectDob, ZoneId clinicZone, boolean subjectIsMinor) {
+        public Request(UUID tenantId, UUID patientRef, UUID messageId, Category category, boolean promotional, LocalDate subjectDob, ZoneId clinicZone) {
+            this(tenantId, patientRef, messageId, category, promotional, subjectDob, clinicZone, false);
+        }
     }
 
     public record Decision(boolean allowed, String reason) {
@@ -51,7 +55,7 @@ public class SendGate {
     public Decision check(Request r) {
         boolean marketing = r.category() == Category.MARKETING || r.promotional();
         String reason = null;
-        if (marketing && r.subjectDob() != null && MinorSubject.isMinor(r.subjectDob(), r.clinicZone(), clock)) {
+        if (marketing && (r.subjectIsMinor() || r.subjectDob() != null && MinorSubject.isMinor(r.subjectDob(), r.clinicZone(), clock))) {
             reason = "minor-subject";
         } else if (marketing && (r.patientRef() == null || !snapshot.isGranted(r.tenantId(), r.patientRef(), "marketing"))) { // COM-028: no patient, no consent to show
             reason = "no-marketing-consent";

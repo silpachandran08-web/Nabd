@@ -70,6 +70,21 @@ public class PhiReadRecorder {
         writer.execute(() -> write(read));
     }
 
+    /**
+     * IDC-027 AC3: a read the policy engine denied. The request fails (404/403), so no response advice runs: the PEP calls this
+     * instead. Identifiers only; written off the request path like a permit. Called with the request's caller, not a token.
+     */
+    public void recordDeny(UUID tenantId, UUID actorId, UUID breakGlassGrantId, UUID patientId, String resourceType, String bundleVersion,
+                           List<String> policyIds) {
+        jakarta.servlet.http.HttpServletRequest http = org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                instanceof org.springframework.web.context.request.ServletRequestAttributes a ? a.getRequest() : null;
+        String endpoint = http == null ? null : (String) http.getAttribute(org.springframework.web.servlet.HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+        submit(new Read(tenantId, actorId, null, false, breakGlassGrantId, breakGlassGrantId != null ? "break_glass" : "treatment", resourceType, null, endpoint,
+                http == null ? null : com.nabd.hms.common.RequestMeta.clientIp(http),
+                org.slf4j.MDC.get(com.nabd.hms.common.RequestCorrelationFilter.MDC_KEY), List.of(patientId), null, false,
+                System.currentTimeMillis(), bundleVersion, "deny", policyIds));
+    }
+
     /** PLT-041: another write (a secure-link open) on the same background thread, with the same full-queue rule. */
     void submitTask(Runnable task) {
         writer.execute(task);

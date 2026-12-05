@@ -339,7 +339,7 @@ class Fin036InsuranceApiTest extends S10QaBillingSupport {
 
         // the event carries ids and the mode only; the coverage is audited
         String ev = inTenantTx(e.tenant().id(), () -> jdbc.queryForObject("SELECT payload::text FROM outbox_events WHERE tenant_id = ? " +
-                "AND event_type = 'insurance.coverage.set.v1' AND aggregate_id = ?", String.class, e.tenant().id(), UUID.fromString(v[0])));
+                "AND event_type = 'billing.insurance.coverage_set.v1' AND aggregate_id = ?", String.class, e.tenant().id(), UUID.fromString(v[0])));
         assertThat(ev).contains("\"mode\": \"insured\"").contains(v[0]).doesNotContain("policy").doesNotContain("member");
         assertThat(count(e, "SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'insurance.coverage_set' AND entity_id = ?",
                 e.tenant().id(), UUID.fromString(v[0]))).isEqualTo(1);

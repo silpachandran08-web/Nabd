@@ -7,6 +7,7 @@ import { ErrorState, Skeleton } from "../ui/StateViews";
 import { can } from "../../lib/permissions";
 import { api, reasonText } from "../../lib/api";
 import { windowError } from "../../lib/pricingTier";
+import TaxHeadsPanel from "./TaxHeadsPanel";
 
 type Charge = { id: string; name: string; category: string };
 type Policy = { policyKey: string; value: string };
@@ -158,5 +159,5 @@ function PriceChangeLog({ charges }: { charges: Charge[] }) {
 }
 
 export default function PricingPanel({ charges, policies }: { charges: Charge[]; policies: Policy[] }) {
-  return (<><FollowUpWindow policies={policies} /><DoctorFees charges={charges} /><PriceChangeLog charges={charges} /></>);
+  return (<><FollowUpWindow policies={policies} /><DoctorFees charges={charges} />{can("setup:view") && <TaxHeadsPanel charges={charges} />}<PriceChangeLog charges={charges} /></>);
 }

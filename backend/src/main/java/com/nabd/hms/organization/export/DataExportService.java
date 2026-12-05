@@ -24,7 +24,13 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.sql.ResultSetMetaData;
@@ -89,7 +95,7 @@ public class DataExportService {
                       Long bytes, String archiveSha256, Instant createdAt, Instant completedAt) {
     }
 
-    record Claimed(UUID id, String format, List<String> datasets, UUID requestedBy) {
+    record Claimed(UUID id, String format, List<String> datasets, UUID requestedBy, List<UUID> branchIds) {
     }
 
     record Ready(String token, String email, String mobile) {
@@ -103,7 +109,8 @@ public class DataExportService {
 
     public enum Outcome { OK, EXPIRED, OTP_INVALID }
 
-    public record Download(Outcome outcome, byte[] archive) {
+    /** archive is the plaintext zip, decrypted as it is read; the caller closes it. */
+    public record Download(Outcome outcome, InputStream archive, long bytes) {
     }
 
     private final JdbcTemplate jdbc;
@@ -161,9 +168,13 @@ public class DataExportService {
         if (!DATASETS.keySet().containsAll(datasets)) {
             throw invalid("datasets must be among " + String.join(", ", DATASETS.keySet()) + ".");
         }
-        // shortcut: one branch per export (the caller's own clinic); exporting several owned branches in one job is a follow-up
-        if (r.branchIds() != null && r.branchIds().stream().anyMatch(b -> !tenant.equals(b))) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "branch-not-allowed", "Branch not allowed", "Sign in to each branch to export it.", Map.of("code", "BRANCH_NOT_ALLOWED"));
+        List<UUID> branches = r.branchIds() == null ? List.of() : List.copyOf(new java.util.LinkedHashSet<>(r.branchIds()));
+        if (!branches.isEmpty()) { // one branch or every branch the caller owns (the brand's owner account); never another clinic
+            Set<UUID> owned = new java.util.HashSet<>(jdbc.queryForList("SELECT o_tenant_id FROM brand_login_branches(?, ?) WHERE o_owner_id IS NOT NULL", UUID.class, staffId, tenant));
+            owned.add(tenant);
+            if (!owned.containsAll(branches)) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "branch-not-allowed", "Branch not allowed", "You can only export branches you own.", Map.of("code", "BRANCH_NOT_ALLOWED"));
+            }
         }
         if (!jdbc.queryForList("SELECT 1 FROM data_export_jobs WHERE step_up_id = ?", stepUpId).isEmpty()) { // replayed confirmation, whatever else is true
             throw new ApiException(HttpStatus.FORBIDDEN, "step-up-required", "Step-up verification required", "This confirmation was already used; confirm again.", Map.of("code", "STEP_UP_REQUIRED"));
@@ -175,9 +186,10 @@ public class DataExportService {
         datasets.forEach(d -> progress.put(d, Map.of("status", "queued")));
         UUID id = UUID.randomUUID();
         try {
-            jdbc.update("INSERT INTO data_export_jobs (id, tenant_id, export_type, status, requested_by, datasets, format, progress, step_up_id) "
-                            + "VALUES (?,?, 'full_tenant', 'running', ?, ?, ?, ?::jsonb, ?)",
-                    id, tenant, staffId, datasets.toArray(new String[0]), r.format(), json.writeValueAsString(progress), stepUpId);
+            jdbc.update("INSERT INTO data_export_jobs (id, tenant_id, export_type, status, requested_by, datasets, format, progress, step_up_id, branch_ids) "
+                            + "VALUES (?,?, 'full_tenant', 'running', ?, ?, ?, ?::jsonb, ?, ?::uuid[])",
+                    id, tenant, staffId, datasets.toArray(new String[0]), r.format(), json.writeValueAsString(progress), stepUpId,
+                    branches.isEmpty() ? null : branches.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(",", "{", "}")));
         } catch (DuplicateKeyException e) {
             if (String.valueOf(e.getMessage()).contains("uq_data_export_jobs_step_up")) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "step-up-required", "Step-up verification required", "This confirmation was already used; confirm again.", Map.of("code", "STEP_UP_REQUIRED"));
@@ -186,9 +198,9 @@ public class DataExportService {
         }
         ActorDirectory.Actor actor = actors.findActor(tenant, staffId).orElseThrow(ApiException::notFound);
         audit.record(tenant, "staff", staffId, actor.name(), actor.role(), ip, "data_export.started", "data_export_job", id, null,
-                Map.of("format", r.format(), "datasets", String.join(",", datasets), "stepUpId", stepUpId.toString()));
+                Map.of("format", r.format(), "datasets", String.join(",", datasets), "stepUpId", stepUpId.toString(), "branches", branches.size()));
         Integer patients = jdbc.queryForObject("SELECT count(*) FROM patients WHERE tenant_id = ?", Integer.class, tenant);
-        return new Started(id, "running", 1 + patients / 2000);
+        return new Started(id, "running", 1 + patients * Math.max(1, branches.size()) / 2000);
     }
 
     @Transactional
@@ -225,74 +237,132 @@ public class DataExportService {
     @Transactional(propagation = Propagation.MANDATORY)
     Claimed claimNext() {
         return jdbc.query("UPDATE data_export_jobs SET started_at = now() WHERE id = (SELECT id FROM data_export_jobs WHERE tenant_id = ? AND format IS NOT NULL "
-                        + "AND status = 'running' AND started_at IS NULL ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING id, format, datasets, requested_by",
-                (rs, i) -> new Claimed(rs.getObject(1, UUID.class), rs.getString(2), List.of((String[]) rs.getArray(3).getArray()), rs.getObject(4, UUID.class)),
+                        + "AND status = 'running' AND started_at IS NULL ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING id, format, datasets, requested_by, branch_ids",
+                (rs, i) -> new Claimed(rs.getObject(1, UUID.class), rs.getString(2), List.of((String[]) rs.getArray(3).getArray()), rs.getObject(4, UUID.class),
+                        rs.getArray(5) == null ? List.of() : java.util.Arrays.stream((Object[]) rs.getArray(5).getArray()).map(o -> UUID.fromString(String.valueOf(o))).toList()),
                 tenantContext.current()).stream().findFirst().orElse(null);
     }
 
-    /** Writes one dataset into the archive and records its row count. */
+    /** Writes one dataset of the clinic bound to this transaction (the job's own, or one of its branches) into the archive under
+     * prefix, records its table counts and returns its row count. The caller bumps the progress in the job's own clinic. */
     @Transactional(propagation = Propagation.MANDATORY)
-    void writeDataset(Claimed job, String dataset, ExportArchive zip, Map<String, Map<String, Long>> counts) {
+    long writeDataset(Claimed job, String prefix, String dataset, ExportArchive zip, Map<String, Map<String, Long>> counts) {
         UUID tenant = tenantContext.current();
         Map<String, Long> tables = new LinkedHashMap<>();
-        List<ExportArchive.Table> sheets = new ArrayList<>();
-        long rows = 0;
+        List<ExportArchive.Sheet> sheets = new ArrayList<>();
+        long[] rows = {0};
         boolean fhir = "fhir_ndjson".equals(job.format());
         boolean pdf = "pdf_per_patient".equals(job.format());
+        boolean xlsx = "xlsx".equals(job.format());
         for (String table : DATASETS.get(dataset)) {
-            ExportArchive.Table t = read(tenant, table);
-            tables.put(table, (long) t.rows().size());
-            rows += t.rows().size();
-            if ("xlsx".equals(job.format())) {
-                sheets.add(t);
+            if (xlsx) {
+                sheets.add(new ExportArchive.Sheet(table, sink -> tally(tables, rows, table, read(tenant, table, sink))));
             } else if (!(fhir && fhirCovered(table)) && !pdf) {
-                zip.csv((fhir ? "tables/" : "") + dataset + "/" + table + ".csv", t);
+                zip.csv(prefix + (fhir ? "tables/" : "") + dataset + "/" + table + ".csv", sink -> tally(tables, rows, table, read(tenant, table, sink)));
+            } else {
+                tally(tables, rows, table, count(tenant, table));
             }
         }
         if (!sheets.isEmpty()) {
-            zip.xlsx(dataset + ".xlsx", sheets);
+            zip.xlsx(prefix + dataset + ".xlsx", sheets);
         }
         if (fhir) {
-            fhir(tenant, dataset, zip);
+            fhir(tenant, dataset, prefix, zip);
         }
         if (pdf && "patients".equals(dataset)) {
-            patientPdfs(tenant, zip);
+            patientPdfs(tenant, prefix, zip);
         }
         if ("files".equals(dataset)) {
-            files(tenant, zip);
+            files(tenant, prefix, zip);
         }
         counts.put(dataset, tables);
-        progress(job.id(), dataset, rows, "done");
+        return rows[0];
     }
 
-    /** Stores the encrypted archive, opens the link, notifies the owner (WhatsApp here, email by the caller after commit). */
+    private static void tally(Map<String, Long> tables, long[] rows, String table, long n) {
+        tables.put(table, n);
+        rows[0] += n;
+    }
+
+    private long count(UUID tenant, String table) { // the table name comes from DATASETS only
+        return jdbc.queryForObject("SELECT count(*) FROM " + table + " WHERE tenant_id = ?", Long.class, tenant);
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
-    Ready finish(Claimed job, ExportArchive zip, Map<String, Map<String, Long>> counts) {
-        UUID tenant = tenantContext.current();
+    void progress(UUID job, String dataset, long rows) {
+        progress(job, dataset, rows, "done");
+    }
+
+    /** One audit row in a branch the export read from (the job lives in the owner's own clinic). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void auditBranchRead(Claimed job, UUID home) {
+        audit.record(tenantContext.current(), "system", null, "data export worker", "system", null, "data_export.branch_read", "data_export_job", job.id(), null,
+                Map.of("homeClinic", home.toString()));
+    }
+
+    /** Writes the manifest (row counts, size and SHA-256 per file) last into the archive and completes the zip. Returns the manifest
+     * without the file list (the row keeps the counts; the list lives in the archive). */
+    Map<String, Object> sealArchive(Claimed job, ExportArchive zip, Map<UUID, Map<String, Map<String, Long>>> counts, UUID home) {
         Map<String, Object> manifest = new LinkedHashMap<>();
         manifest.put("exportId", job.id().toString());
         manifest.put("format", job.format());
         manifest.put("createdAt", clock.now().toString());
-        manifest.put("datasets", counts);
-        manifest.put("files", zip.entries().stream().map(ExportArchive::manifestEntry).toList());
-        String manifestJson = json.writeValueAsString(manifest);
-        byte[] archive = zip.finish(manifestJson);
-        manifest.put("archiveSha256", ExportArchive.sha256(archive));
-        String key = "tenant/" + tenant + "/exports/" + job.id() + ".zip.enc";
-        storage.put(ObjectStorage.Bucket.CLEAN, key, cipher.encrypt(archive, aad(tenant, job.id())));
+        if (job.branchIds().isEmpty()) {
+            manifest.put("datasets", counts.get(home));
+        } else {
+            Map<String, Object> byBranch = new LinkedHashMap<>();
+            counts.forEach((b, c) -> byBranch.put(b.toString(), c));
+            manifest.put("branches", byBranch);
+        }
+        Map<String, Object> full = new LinkedHashMap<>(manifest);
+        full.put("files", zip.entries().stream().map(ExportArchive::manifestEntry).toList());
+        zip.finish(json.writeValueAsString(full));
+        return manifest;
+    }
+
+    /** Encrypts the finished zip frame by frame and streams it to the regional store; no clinic data is held in memory. Returns the object key. */
+    String store(UUID tenant, UUID jobId, Path archive) {
+        String key = "tenant/" + tenant + "/exports/" + jobId + ".zip.encs";
+        Path enc = null;
+        try {
+            enc = Files.createTempFile("nabd-export-enc-", ".bin");
+            try (InputStream in = Files.newInputStream(archive); OutputStream out = new ChunkedCipher.Encrypting(Files.newOutputStream(enc), cipher, tenant, jobId)) {
+                in.transferTo(out);
+            }
+            try (InputStream in = Files.newInputStream(enc)) {
+                storage.put(ObjectStorage.Bucket.CLEAN, key, in, Files.size(enc));
+            }
+            return key;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } finally {
+            if (enc != null) {
+                try {
+                    Files.deleteIfExists(enc);
+                } catch (IOException ignored) {
+                    // temp file in the OS temp dir
+                }
+            }
+        }
+    }
+
+    /** Opens the link to the stored archive, completes the job and notifies the owner (WhatsApp here, email by the caller after commit). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    Ready finish(Claimed job, Map<String, Object> manifest, String sha256, long bytes, int files, String key) {
+        UUID tenant = tenantContext.current();
+        manifest.put("archiveSha256", sha256);
         String token = OpaqueTokens.generate();
         UUID link = UUID.randomUUID();
         jdbc.update("INSERT INTO data_export_links (id, tenant_id, job_id, token_hash, recipient_staff_id, expires_at, max_downloads) VALUES (?,?,?,?,?,?,?)",
                 link, tenant, job.id(), OpaqueTokens.sha256Hex(token), job.requestedBy(), Timestamp.from(clock.now().plus(LINK_TTL)), MAX_DOWNLOADS);
-        manifest.remove("files"); // the full list lives in the archive; the row keeps the counts and the archive checksum
         jdbc.update("UPDATE data_export_jobs SET status = 'done', manifest = ?::jsonb, object_key = ?, link_id = ?, bytes = ?, completed_at = now() WHERE id = ?",
-                json.writeValueAsString(manifest), key, link, (long) archive.length, job.id());
+                json.writeValueAsString(manifest), key, link, bytes, job.id());
         audit.record(tenant, "system", null, "data export worker", "system", null, "data_export.completed", "data_export_job", job.id(), null,
-                Map.of("bytes", archive.length, "files", zip.entries().size()));
+                Map.of("bytes", bytes, "files", files));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("exportId", job.id());
         data.put("linkId", link);
-        data.put("bytes", (long) archive.length);
+        data.put("bytes", bytes);
         events.publish(tenant, DomainEventType.ORGANIZATION_EXPORT_READY, job.id(), data);
         Map<String, Object> contact = jdbc.queryForMap("SELECT email::text AS email, mobile_phone::text AS mobile_phone FROM staff WHERE id = ?", job.requestedBy());
         String url = downloadUrl(token);
@@ -346,11 +416,11 @@ public class DataExportService {
     @Transactional(propagation = Propagation.MANDATORY)
     public Download download(String hash, String otp, String ip) {
         UUID tenant = tenantContext.current();
-        Map<String, Object> l = jdbc.queryForList("SELECT l.*, j.object_key FROM data_export_links l JOIN data_export_jobs j ON j.id = l.job_id WHERE l.token_hash = ? FOR UPDATE OF l", hash)
+        Map<String, Object> l = jdbc.queryForList("SELECT l.*, j.object_key, j.bytes FROM data_export_links l JOIN data_export_jobs j ON j.id = l.job_id WHERE l.token_hash = ? FOR UPDATE OF l", hash)
                 .stream().findFirst().orElse(null);
         Instant now = clock.now();
         if (l == null || !((Timestamp) l.get("expires_at")).toInstant().isAfter(now) || (Integer) l.get("downloads") >= (Integer) l.get("max_downloads")) {
-            return new Download(Outcome.EXPIRED, null);
+            return new Download(Outcome.EXPIRED, null, 0);
         }
         UUID challenge = (UUID) l.get("otp_challenge_id");
         Timestamp otpExp = (Timestamp) l.get("otp_expires_at");
@@ -360,16 +430,27 @@ public class DataExportService {
             if (live) {
                 jdbc.update("UPDATE data_export_links SET otp_attempts = otp_attempts + 1 WHERE token_hash = ?", hash);
             }
-            return new Download(Outcome.OTP_INVALID, null);
+            return new Download(Outcome.OTP_INVALID, null, 0);
         }
         jdbc.update("UPDATE data_export_links SET downloads = downloads + 1, otp_hash = NULL, otp_challenge_id = NULL WHERE token_hash = ?", hash);
         UUID job = (UUID) l.get("job_id");
-        byte[] enc = storage.get(ObjectStorage.Bucket.CLEAN, (String) l.get("object_key")).orElseThrow(ApiException::notFound);
+        String objectKey = (String) l.get("object_key");
+        InputStream raw = storage.open(ObjectStorage.Bucket.CLEAN, objectKey).orElseThrow(ApiException::notFound);
         UUID staff = (UUID) l.get("recipient_staff_id");
         ActorDirectory.Actor a = actors.findActor(tenant, staff).orElse(null);
         audit.record(tenant, "staff", staff, a == null ? "owner" : a.name(), a == null ? null : a.role(), ip, "data_export.downloaded", "data_export_job", job, null,
                 Map.of("download", (Integer) l.get("downloads") + 1, "otpChallengeId", challenge.toString()));
-        return new Download(Outcome.OK, cipher.decrypt(enc, aad(tenant, job)));
+        InputStream plain;
+        if (objectKey.endsWith(".zip.encs")) { // framed: decrypted as the owner's browser reads it
+            plain = new ChunkedCipher.Decrypting(raw, cipher, tenant, job);
+        } else { // exports made before streaming existed: one encrypted blob
+            try (raw) {
+                plain = new java.io.ByteArrayInputStream(cipher.decrypt(raw.readAllBytes(), aad(tenant, job)));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+        return new Download(Outcome.OK, plain, ((Number) l.get("bytes")).longValue());
     }
 
     // ---------------------------------------------------------------- helpers
@@ -382,13 +463,21 @@ public class DataExportService {
         return l;
     }
 
-    /** Every column except binary ones (ciphertext is useless outside Nabd). The table name comes from DATASETS only. */
-    private ExportArchive.Table read(UUID tenant, String table) {
-        List<String> cols = new ArrayList<>();
+    /** Streams every column except binary ones (ciphertext is useless outside Nabd) in 1,000-row fetches and returns the row count.
+     * The table name comes from DATASETS only. */
+    private long read(UUID tenant, String table, ExportArchive.RowSink sink) {
         List<Integer> keep = new ArrayList<>();
-        List<List<Object>> rows = new ArrayList<>();
-        jdbc.query("SELECT * FROM " + table + " WHERE tenant_id = ? ORDER BY 1", rs -> {
-            if (cols.isEmpty() && keep.isEmpty()) {
+        long[] n = {0};
+        boolean[] head = {false};
+        jdbc.query(con -> {
+            java.sql.PreparedStatement ps = con.prepareStatement("SELECT * FROM " + table + " WHERE tenant_id = ? ORDER BY 1");
+            ps.setFetchSize(1000);
+            ps.setObject(1, tenant);
+            return ps;
+        }, (org.springframework.jdbc.core.RowCallbackHandler) rs -> {
+            if (!head[0]) {
+                head[0] = true;
+                List<String> cols = new ArrayList<>();
                 ResultSetMetaData md = rs.getMetaData();
                 for (int i = 1; i <= md.getColumnCount(); i++) {
                     int type = md.getColumnType(i);
@@ -397,18 +486,32 @@ public class DataExportService {
                         keep.add(i);
                     }
                 }
+                sink.header(cols);
             }
             List<Object> r = new ArrayList<>(keep.size());
             for (int i : keep) {
                 Object v = rs.getObject(i);
                 r.add(v instanceof java.sql.Array a ? String.join("|", java.util.Arrays.stream((Object[]) a.getArray()).map(String::valueOf).toList()) : v);
             }
-            rows.add(r);
-        }, tenant);
-        if (cols.isEmpty()) { // no rows: the header still lists the columns
-            cols.addAll(jdbc.queryForList("SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = ? AND data_type <> 'bytea' ORDER BY ordinal_position", String.class, table));
+            sink.row(r);
+            n[0]++;
+        });
+        if (!head[0]) { // no rows: the header still lists the columns
+            sink.header(jdbc.queryForList("SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = ? AND data_type <> 'bytea' ORDER BY ordinal_position", String.class, table));
         }
-        return new ExportArchive.Table(table, cols, rows);
+        return n[0];
+    }
+
+    /** Runs the query with a 1,000-row fetch and hands each row to the consumer. */
+    private void each(String sql, java.util.function.Consumer<Map<String, Object>> row, Object... args) {
+        jdbc.query(con -> {
+            java.sql.PreparedStatement ps = con.prepareStatement(sql);
+            ps.setFetchSize(1000);
+            for (int i = 0; i < args.length; i++) {
+                ps.setObject(i + 1, args[i]);
+            }
+            return ps;
+        }, (org.springframework.jdbc.core.RowCallbackHandler) rs -> row.accept(new org.springframework.jdbc.core.ColumnMapRowMapper().mapRow(rs, 0)));
     }
 
     private static boolean fhirCovered(String table) {
@@ -416,37 +519,46 @@ public class DataExportService {
     }
 
     /** FHIR R4 resources as NDJSON: Patient, Encounter (visits), MedicationRequest, Observation (vital signs, LOINC codes). */
-    private void fhir(UUID tenant, String dataset, ExportArchive zip) {
-        List<Map<String, Object>> out = new ArrayList<>();
-        String file;
+    private void fhir(UUID tenant, String dataset, String prefix, ExportArchive zip) {
+        String file = switch (dataset) {
+            case "patients" -> "fhir/Patient.ndjson";
+            case "visits" -> "fhir/Encounter.ndjson";
+            case "prescriptions" -> "fhir/MedicationRequest.ndjson";
+            case "results" -> "fhir/Observation.ndjson";
+            default -> null;
+        };
+        if (file == null) {
+            return;
+        }
+        zip.ndjson(prefix + file, line -> fhirLines(tenant, dataset, r -> line.accept(json.writeValueAsString(r))));
+    }
+
+    private void fhirLines(UUID tenant, String dataset, java.util.function.Consumer<Map<String, Object>> out) {
         switch (dataset) {
             case "patients" -> {
-                file = "fhir/Patient.ndjson";
-                for (Map<String, Object> p : jdbc.queryForList("SELECT id, mrn, name, phone, dob, gender FROM patients WHERE tenant_id = ? ORDER BY id", tenant)) {
+                each("SELECT id, mrn, name, phone, dob, gender FROM patients WHERE tenant_id = ? ORDER BY id", p -> {
                     Map<String, Object> r = res("Patient", p.get("id"));
                     if (p.get("mrn") != null) r.put("identifier", List.of(Map.of("system", "urn:nabd:mrn", "value", p.get("mrn"))));
                     r.put("name", List.of(Map.of("text", p.get("name"))));
                     r.put("gender", gender((String) p.get("gender")));
                     if (p.get("dob") != null) r.put("birthDate", p.get("dob").toString());
                     if (p.get("phone") != null) r.put("telecom", List.of(Map.of("system", "phone", "value", p.get("phone"))));
-                    out.add(r);
-                }
+                    out.accept(r);
+                }, tenant);
             }
             case "visits" -> {
-                file = "fhir/Encounter.ndjson";
-                for (Map<String, Object> e : jdbc.queryForList("SELECT id, patient_id, status, created_at FROM queue_entries WHERE tenant_id = ? ORDER BY id", tenant)) {
+                each("SELECT id, patient_id, status, created_at FROM queue_entries WHERE tenant_id = ? ORDER BY id", e -> {
                     Map<String, Object> r = res("Encounter", e.get("id"));
                     r.put("status", "completed".equals(e.get("status")) ? "finished" : "cancelled".equals(e.get("status")) ? "cancelled" : "in-progress");
                     r.put("class", Map.of("system", "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code", "AMB"));
                     r.put("subject", Map.of("reference", "Patient/" + e.get("patient_id")));
                     r.put("period", Map.of("start", ((Timestamp) e.get("created_at")).toInstant().toString()));
-                    out.add(r);
-                }
+                    out.accept(r);
+                }, tenant);
             }
             case "prescriptions" -> {
-                file = "fhir/MedicationRequest.ndjson";
-                for (Map<String, Object> m : jdbc.queryForList("SELECT i.id, i.drug_name, i.dosage, i.frequency, i.duration, i.instructions, p.patient_id, p.queue_entry_id, p.status, p.signed_at "
-                        + "FROM prescription_items i JOIN prescriptions p ON p.id = i.prescription_id WHERE i.tenant_id = ? ORDER BY i.id", tenant)) {
+                each("SELECT i.id, i.drug_name, i.dosage, i.frequency, i.duration, i.instructions, p.patient_id, p.queue_entry_id, p.status, p.signed_at "
+                        + "FROM prescription_items i JOIN prescriptions p ON p.id = i.prescription_id WHERE i.tenant_id = ? ORDER BY i.id", m -> {
                     Map<String, Object> r = res("MedicationRequest", m.get("id"));
                     r.put("status", "signed".equals(m.get("status")) ? "active" : "draft");
                     r.put("intent", "order");
@@ -457,17 +569,16 @@ public class DataExportService {
                             .filter(java.util.Objects::nonNull).map(String::valueOf).toList());
                     if (!dose.isBlank()) r.put("dosageInstruction", List.of(Map.of("text", dose)));
                     if (m.get("signed_at") != null) r.put("authoredOn", ((Timestamp) m.get("signed_at")).toInstant().toString());
-                    out.add(r);
-                }
+                    out.accept(r);
+                }, tenant);
             }
             case "results" -> {
-                file = "fhir/Observation.ndjson";
                 // LOINC vital-sign codes and UCUM units, as in the FHIR R4 vital signs profile
                 String[][] map = {{"height_cm", "8302-2", "Body height", "cm"}, {"weight_kg", "29463-7", "Body weight", "kg"},
                         {"bp_systolic", "8480-6", "Systolic blood pressure", "mm[Hg]"}, {"bp_diastolic", "8462-4", "Diastolic blood pressure", "mm[Hg]"},
                         {"pulse_bpm", "8867-4", "Heart rate", "/min"}, {"temp_celsius", "8310-5", "Body temperature", "Cel"},
                         {"spo2_percent", "59408-5", "Oxygen saturation in Arterial blood by Pulse oximetry", "%"}};
-                for (Map<String, Object> v : jdbc.queryForList("SELECT * FROM vitals WHERE tenant_id = ? ORDER BY id", tenant)) {
+                each("SELECT * FROM vitals WHERE tenant_id = ? ORDER BY id", v -> {
                     for (String[] f : map) {
                         if (v.get(f[0]) == null) continue;
                         Map<String, Object> r = res("Observation", v.get("id") + "-" + f[1]);
@@ -478,17 +589,13 @@ public class DataExportService {
                         r.put("encounter", Map.of("reference", "Encounter/" + v.get("queue_entry_id")));
                         r.put("effectiveDateTime", ((Timestamp) v.get("recorded_at")).toInstant().toString());
                         r.put("valueQuantity", Map.of("value", v.get(f[0]), "unit", f[3], "system", "http://unitsofmeasure.org", "code", f[3]));
-                        out.add(r);
+                        out.accept(r);
                     }
-                }
+                }, tenant);
             }
             default -> {
-                return;
             }
         }
-        StringBuilder sb = new StringBuilder();
-        out.forEach(r -> sb.append(json.writeValueAsString(r)).append('\n'));
-        zip.add(file, sb.toString().getBytes(StandardCharsets.UTF_8), out.size());
     }
 
     private static Map<String, Object> res(String type, Object id) {
@@ -508,7 +615,7 @@ public class DataExportService {
     }
 
     /** One PDF per patient: demographics, visits, prescriptions, vital signs. */
-    private void patientPdfs(UUID tenant, ExportArchive zip) {
+    private void patientPdfs(UUID tenant, String prefix, ExportArchive zip) {
         for (Map<String, Object> p : jdbc.queryForList("SELECT id, mrn, name, dob, gender FROM patients WHERE tenant_id = ? ORDER BY id", tenant)) {
             UUID id = (UUID) p.get("id");
             List<String> lines = new ArrayList<>(List.of("# " + p.get("name"), "MRN: " + p.get("mrn"), "Date of birth: " + p.get("dob"), "Sex: " + p.get("gender"), "", "## Visits"));
@@ -525,14 +632,14 @@ public class DataExportService {
             jdbc.queryForList("SELECT recorded_at, height_cm, weight_kg, bp_systolic, bp_diastolic, pulse_bpm, temp_celsius, spo2_percent FROM vitals WHERE tenant_id = ? AND patient_id = ? ORDER BY recorded_at", tenant, id)
                     .forEach(v -> lines.add(v.get("recorded_at") + "  height " + v.get("height_cm") + " cm, weight " + v.get("weight_kg") + " kg, BP " + v.get("bp_systolic") + "/"
                             + v.get("bp_diastolic") + ", pulse " + v.get("pulse_bpm") + ", temp " + v.get("temp_celsius") + " C, SpO2 " + v.get("spo2_percent") + "%"));
-            zip.add("patients/" + id + ".pdf", SimplePdf.render(lines), 1);
+            zip.add(prefix + "patients/" + id + ".pdf", SimplePdf.render(lines), 1);
         }
     }
 
     /** The clean copies of available files (the metadata is in files/file_objects.*). */
-    private void files(UUID tenant, ExportArchive zip) {
+    private void files(UUID tenant, String prefix, ExportArchive zip) {
         for (Map<String, Object> f : jdbc.queryForList("SELECT id, storage_key FROM file_objects WHERE tenant_id = ? AND status = 'available' ORDER BY id", tenant)) {
-            storage.get(ObjectStorage.Bucket.CLEAN, (String) f.get("storage_key")).ifPresent(b -> zip.add("files/blobs/" + f.get("id"), b, 1));
+            storage.get(ObjectStorage.Bucket.CLEAN, (String) f.get("storage_key")).ifPresent(b -> zip.add(prefix + "files/blobs/" + f.get("id"), b, 1));
         }
     }
 

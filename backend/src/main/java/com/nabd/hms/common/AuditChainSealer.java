@@ -32,14 +32,16 @@ public class AuditChainSealer {
     private final TenantScope tenantScope;
     private final Counter failures;
     private final Counter runs;
+    private final EventPublisher events;
     private final String sealKey;
     private final java.time.Clock clock;
     /** Audit seals are operator-plane, not clinic-dated: months are UTC by design. */
     private static final java.time.ZoneId AUDIT_ZONE = java.time.ZoneId.of("UTC");
 
     AuditChainSealer(JdbcTemplate jdbc, TenantScope tenantScope, MeterRegistry meters,
-                     @Value("${app.audit.seal-key:}") String sealKey, java.time.Clock clock) {
+                     @Value("${app.audit.seal-key:}") String sealKey, java.time.Clock clock, EventPublisher events) {
         this.clock = clock;
+        this.events = events;
         this.jdbc = jdbc;
         this.tenantScope = tenantScope;
         this.failures = Counter.builder("audit.chain.verify.failures").description("tenants whose chain failed verification").register(meters);
@@ -59,19 +61,57 @@ public class AuditChainSealer {
         sealMonth(LocalDate.now(clock.withZone(AUDIT_ZONE)).withDayOfMonth(1).minusMonths(1));
     }
 
-    /** @return number of tenants whose chain is broken. */
+    /**
+     * PLT-038: per tenant, walks only the rows after the newest signed checkpoint (a full walk when there is none), then
+     * records a new checkpoint when the head moved. A failure is never checkpointed, so it re-fires every night until fixed.
+     * @return number of tenants whose chain is broken.
+     */
     public int verifyAll() {
         int broken = 0;
         for (UUID tenantId : tenants()) {
-            Long at = tenantScope.run(tenantId, () -> jdbc.queryForObject("SELECT verify_audit_chain(?)", Long.class, tenantId));
-            if (at != null) {
+            boolean bad = tenantScope.run(tenantId, () -> verifyTenant(tenantId));
+            if (bad) {
                 broken++;
                 failures.increment();
-                log.error("SECURITY audit chain broken: tenant {} first bad row {}", tenantId, at);
             }
         }
         runs.increment();
         return broken;
+    }
+
+    private boolean verifyTenant(UUID tenantId) {
+        List<Object[]> cp = jdbc.query("SELECT last_id, last_hash, signature FROM audit_chain_checkpoints WHERE tenant_id = ? "
+                + "ORDER BY last_id DESC LIMIT 1", (rs, i) -> new Object[]{rs.getLong(1), rs.getString(2), rs.getString(3)}, tenantId);
+        boolean incremental = !cp.isEmpty();
+        Long at;
+        if (incremental && !sealKey.isBlank() && !sign(tenantId, (Long) cp.get(0)[0], (String) cp.get(0)[1]).equals(cp.get(0)[2])) {
+            at = (Long) cp.get(0)[0]; // the stored checkpoint itself was altered
+        } else if (incremental) {
+            at = jdbc.queryForObject("SELECT verify_audit_chain_from(?, ?, ?)", Long.class, tenantId, cp.get(0)[0], cp.get(0)[1]);
+        } else {
+            at = jdbc.queryForObject("SELECT verify_audit_chain(?)", Long.class, tenantId);
+        }
+        if (at != null) {
+            log.error("SECURITY audit chain broken: tenant {} first bad row {}", tenantId, at);
+            events.publish(tenantId, DomainEventType.AUDIT_CHAIN_VERIFY_FAILED, tenantId,
+                    java.util.Map.of("firstBadId", at, "incremental", incremental));
+            return true;
+        }
+        if (!sealKey.isBlank()) {
+            jdbc.query("SELECT id, row_hash FROM audit_log WHERE tenant_id = ? ORDER BY id DESC LIMIT 1", rs -> {
+                long id = rs.getLong(1);
+                String hash = rs.getString(2);
+                if (!incremental || id > (Long) cp.get(0)[0]) {
+                    jdbc.update("INSERT INTO audit_chain_checkpoints (tenant_id, last_id, last_hash, signature) VALUES (?,?,?,?) "
+                            + "ON CONFLICT DO NOTHING", tenantId, id, hash, sign(tenantId, id, hash));
+                }
+            }, tenantId);
+        }
+        return false;
+    }
+
+    String sign(UUID tenantId, long lastId, String lastHash) {
+        return sign(tenantId, LocalDate.EPOCH, lastId, lastHash); // epoch month: a checkpoint signature never validates as a seal
     }
 
     /** Signs the last chained row up to the end of {@code month} (UTC) per tenant; idempotent. @return seals written. */

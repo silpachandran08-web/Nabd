@@ -1,7 +1,7 @@
 // IDC-003: locked-clause rule (mirrors the server), language labels, re-acknowledgement text, step-up code shape.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const { lockedClausesIntact, languageLabel, reackText, isStepUpCode, currentOf, historyOf } = await import("../../app/lib/privacyNotice.ts");
+const { grievanceError, lockedClausesIntact, languageLabel, reackText, isStepUpCode, currentOf, historyOf } = await import("../../app/lib/privacyNotice.ts");
 
 const clauses = ["[C1]", "[C2]", "[C3]"];
 const body = "# Clinic\n\n[C1]\n\n[C2]\n\n[C3]\n\nGrievance contact: Dr X";
@@ -36,4 +36,11 @@ test("current and history pick by language", () => {
   assert.equal(currentOf(list, "en").version, "2");
   assert.equal(historyOf(list, "en").length, 2);
   assert.equal(currentOf(list, "te"), undefined);
+});
+
+test("IDC-025: grievance officer needs a name and a valid email, phone optional", () => {
+  assert.equal(grievanceError({ name: "Dr X", email: "x@c.example", phone: "" }), null);
+  assert.match(grievanceError({ name: " ", email: "x@c.example", phone: "" }), /name/);
+  assert.match(grievanceError({ name: "Dr X", email: "nope", phone: "" }), /email/);
+  assert.match(grievanceError({ name: "Dr X", email: "x@c.example", phone: "1".repeat(41) }), /long/);
 });

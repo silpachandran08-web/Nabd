@@ -186,7 +186,7 @@ class Phl002ScheduleClassApiTest extends ApiTestBase {
         ResponseEntity<Map> r = exchange("/v1/billing/checkout/" + entry, HttpMethod.POST, authedJsonBody(c.token(), Map.of("lineItems", List.of(
                 Map.of("chargeCode", item.get("code"), "chargeName", item.get("name"), "category", "Pharmacy", "quantity", 1,
                         "unitPrice", 50.00, "taxRatePercent", 0)))), Map.class);
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return (String) r.getBody().get("id");
     }
 

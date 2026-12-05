@@ -368,7 +368,7 @@ class S12QaEventPipelineTest extends ApiTestBase {
         String entryId = (String) r.getBody().get("id");
         awaitTrue(5000, () -> recentSubjects("ev:in:visit").contains(entryId));
         MapRecord<String, Object, Object> rec = recent("ev:in:visit").stream()
-                .filter(x -> entryId.equals(parse(x).path("subject").asString())).findFirst().orElseThrow();
+                .filter(x -> entryId.equals(parse(x).path("subject").asString()) && CREATED.equals(parse(x).path("type").asString())).findFirst().orElseThrow();
         assertThat(rec.getValue().keySet()).as("one field, ce").containsExactly("ce");
         String raw = (String) rec.getValue().get("ce");
         JsonNode ce = json.readTree(raw);

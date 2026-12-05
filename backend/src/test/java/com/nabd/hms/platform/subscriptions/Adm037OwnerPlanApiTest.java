@@ -325,4 +325,45 @@ class Adm037OwnerPlanApiTest extends ApiTestBase {
         LocalDate renewal = jdbc.queryForObject("SELECT renewal_date FROM master.subscriptions WHERE tenant_id = ?", LocalDate.class, c.t().id());
         assertThat(Instant.parse((String) preview.get("effectiveAt"))).isEqualTo(renewal.atStartOfDay(zone).toInstant());
     }
+
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> readOnlyModules(String token) {
+        return (List<Map<String, Object>>) exchange("/v1/me/entitlements", HttpMethod.GET, authed(token), Map.class).getBody().get("readOnlyModules");
+    }
+
+    /** PLT-059: a downgrade keeps the module's data readable (it reappears in /me/entitlements as read-only with a 90-day export window)
+     * and the writes stay refused; moving back up closes the window. Nothing is deleted. */
+    @Test
+    void plt059_downgradeNowListsTheModuleAsReadOnlyFor90Days_andUpgradeClearsIt() throws Exception {
+        Clinic c = clinic(15);
+        assertThat(readOnlyModules(c.owner())).isEmpty();
+        String target = "plan-change:" + c.starterCode() + ":now";
+        assertThat(change(c.owner(), stepUp(c.owner(), target), c.starterCode(), "now", c.name()).getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        List<Map<String, Object>> ro = readOnlyModules(c.owner());
+        assertThat(ro).extracting(m -> m.get("code")).containsExactly("lab");
+        long days = ChronoUnit.DAYS.between(Instant.now(), Instant.parse((String) ro.get(0).get("exportUntil")));
+        assertThat(days).isBetween(89L, 90L);
+
+        assertThat(change(c.owner(), stepUp(c.owner(), "plan-change:" + c.clinicCode() + ":now"), c.clinicCode(), "now", null).getStatusCode())
+                .isEqualTo(HttpStatus.ACCEPTED);
+        assertThat(readOnlyModules(c.owner())).as("lab is back in the plan: no read-only entry").isEmpty();
+    }
+
+    /** ADM-034: publishing a new plan version sends plans.plan.published.v1 to each clinic on the plan; a rename sends nothing. */
+    @Test
+    void adm034_planPublishSendsTheEventToSubscribedClinics() {
+        Clinic c = clinic(15);
+        String op = operator();
+        UUID id = planId(c.clinicCode());
+        String type = "plans.plan.published.v1";
+        String count = "SELECT count(*) FROM outbox_cloudevents WHERE tenant_id = ? AND envelope->>'type' = ?";
+        ResponseEntity<Map> edited = exchange("/v1/platform/plans/" + id, HttpMethod.PATCH, authedJsonBody(op, Map.of("code", c.clinicCode(),
+                "name", "Clinic", "monthlyPriceCents", 100000, "currency", "INR", "active", true,
+                "modules", List.of("billing"), "limits", Map.of("seats", 10, "branches", 2))), Map.class);
+        assertThat(edited.getBody().get("version")).isEqualTo(2);
+        assertThat(inTenantTx(c.t().id(), () -> jdbc.queryForObject(count, Long.class, c.t().id(), type))).isEqualTo(1);
+        exchange("/v1/platform/plans/" + id, HttpMethod.PATCH, authedJsonBody(op, Map.of("code", c.clinicCode(),
+                "name", "Clinic renamed", "monthlyPriceCents", 100000, "currency", "INR", "active", true)), Map.class);
+        assertThat(inTenantTx(c.t().id(), () -> jdbc.queryForObject(count, Long.class, c.t().id(), type))).isEqualTo(1);
+    }
 }

@@ -5,6 +5,7 @@ import com.nabd.hms.auth.dto.BreakGlassReviewQueueResponse;
 import com.nabd.hms.auth.dto.BreakGlassReviewRequest;
 import com.nabd.hms.auth.dto.BreakGlassReviewResponse;
 import com.nabd.hms.common.RequestMeta;
+import com.nabd.hms.common.StepUpVerifier;
 import com.nabd.hms.shared.Idempotent;
 import com.nabd.hms.shared.phiread.PhiRead;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,9 +34,11 @@ import java.util.UUID;
 class BreakGlassReviewController {
 
     private final BreakGlassReviewService service;
+    private final StepUpVerifier stepUp;
 
-    BreakGlassReviewController(BreakGlassReviewService service) {
+    BreakGlassReviewController(BreakGlassReviewService service, StepUpVerifier stepUp) {
         this.service = service;
+        this.stepUp = stepUp;
     }
 
     @GetMapping
@@ -53,12 +57,13 @@ class BreakGlassReviewController {
         return service.reads(UUID.fromString(jwt.getClaimAsString("tenantId")), id);
     }
 
-    // removing the holder's clinical:breakGlass additionally needs staff:edit (checked in the service)
+    // needs a fresh X-Step-Up-Token; removing the holder's clinical:breakGlass additionally needs staff:edit (checked in the service)
     @Idempotent
     @PostMapping("/{id}/review")
     @PreAuthorize("hasAuthority('compliance:approve')")
     BreakGlassReviewResponse review(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody BreakGlassReviewRequest req,
-                                    HttpServletRequest http) {
+                                    HttpServletRequest http, @RequestHeader(value = "X-Step-Up-Token", required = false) String stepUpToken) {
+        stepUp.require(stepUpToken, UUID.fromString(jwt.getSubject())); // IDC-030: a review is a step-up action
         return service.review(jwt, id, req, RequestMeta.clientIp(http));
     }
 }

@@ -430,10 +430,10 @@ class PhiReadAuditTest extends ApiTestBase {
         SeededTenant t = seedTenant();
         SeededStaff doc = seedStaff(t, seedBreakGlassDoctorRole(t.id()), "plt039-bg@a.com", "+919600039010", false);
         String token = loginAndGetAccessToken(doc);
-        ResponseEntity<Map> act = activateBreakGlass(token, "Unconscious patient brought in, no history available", null);
+        UUID patient = seedPatient(t.id(), 5);
+        ResponseEntity<Map> act = activateBreakGlass(token, "Unconscious patient brought in, no history available", null, patient);
         assertThat(act.getStatusCode().is2xxSuccessful()).as(String.valueOf(act.getBody())).isTrue();
         String bgToken = (String) act.getBody().get("accessToken");
-        UUID patient = seedPatient(t.id(), 5);
         Hit h = get(bgToken, "/v1/clinical/patients/" + patient + "/allergies");
         assertThat(h.status()).isEqualTo(200);
         drain();

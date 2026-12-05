@@ -12,6 +12,7 @@ import com.nabd.hms.common.GrantsFlattener;
 import com.nabd.hms.common.ModuleGrant;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.staff.dto.DelegationRequest;
+import com.nabd.hms.staff.dto.GrantableRoleResponse;
 import com.nabd.hms.staff.dto.DelegationResponse;
 import com.nabd.hms.staff.dto.RoleResponse;
 import com.nabd.hms.staff.dto.RoleWriteRequest;
@@ -196,6 +197,12 @@ public class RoleService {
     public List<DelegationResponse> listDelegations(UUID tenantId) {
         tenantContext.set(tenantId);
         return repo.listDelegations(tenantId).stream().map(this::toDelegationResponse).toList();
+    }
+
+    @Transactional
+    public List<GrantableRoleResponse> listGrantable(UUID tenantId, UUID callerStaffId) {
+        return delegationGuard.grantable(tenantId, callerStaffId).stream().map(r -> new GrantableRoleResponse(r.id(), r.name(),
+                GrantsFlattener.flatten(readGrants(r.grantsJson())), delegationGuard.needsStepUp(r))).toList();
     }
 
     @Transactional

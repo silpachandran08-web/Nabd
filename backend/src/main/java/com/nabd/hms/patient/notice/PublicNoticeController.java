@@ -44,6 +44,40 @@ class PublicNoticeController {
                 .contentType(new MediaType("text", "html", StandardCharsets.UTF_8)).body(html(n));
     }
 
+    /** IDC-025: /privacy/<slug> on patient-web lands here. Always the current version (a minute of cache, so a new version shows within a minute), English when the clinic has none in the language. */
+    @GetMapping("/v1/public/notices/{tenantSlug}")
+    ResponseEntity<String> current(@PathVariable String tenantSlug, @RequestParam(name = "lang", defaultValue = "en") String lang) {
+        if (!lang.matches("^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$") || tenantSlug.length() > 80) {
+            throw noticeNotFound();
+        }
+        NoticeService.PublicPage p = service.page(tenantSlug, lang).orElseThrow(PublicNoticeController::noticeNotFound);
+        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofSeconds(60)).cachePublic())
+                .contentType(new MediaType("text", "html", StandardCharsets.UTF_8)).body(html(p, tenantSlug));
+    }
+
+    static String html(NoticeService.PublicPage p, String slug) {
+        String page = html(p.current());
+        StringBuilder x = new StringBuilder("<h2>").append(HtmlUtils.htmlEscape(p.clinicName())).append("</h2>");
+        NoticeRepository.Clinic c = p.contact();
+        if (c.contactName() != null && !c.contactName().isBlank()) { // the named grievance / privacy officer of this facility
+            x.append("<h2>Grievance officer</h2><p>").append(HtmlUtils.htmlEscape(c.contactName()));
+            if (c.contactEmail() != null && !c.contactEmail().isBlank()) {
+                x.append("<br>").append(HtmlUtils.htmlEscape(c.contactEmail()));
+            }
+            if (c.contactPhone() != null && !c.contactPhone().isBlank()) {
+                x.append("<br>").append(HtmlUtils.htmlEscape(c.contactPhone()));
+            }
+            x.append("</p>");
+        }
+        x.append("<h2>Version history</h2><ul>");
+        for (NoticeRepository.Notice n : p.history()) {
+            x.append("<li><a href=\"/v1/public/notices/").append(HtmlUtils.htmlEscape(slug)).append('/').append(HtmlUtils.htmlEscape(n.version()))
+                    .append("?lang=").append(HtmlUtils.htmlEscape(n.language())).append("\">Version ").append(HtmlUtils.htmlEscape(n.version())).append("</a> (")
+                    .append(n.effectiveFrom().toLocalDate()).append(n.version().equals(p.current().version()) ? ", current" : "").append(")</li>");
+        }
+        return page.replace("</body>", x.append("</ul></body>").toString());
+    }
+
     private static ApiException noticeNotFound() {
         return new ApiException(HttpStatus.NOT_FOUND, "notice-not-found", "Notice not found", "No such notice.");
     }

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:comms.media.attached.v1",
+  "title": "comms.media.attached.v1",
+  "description": "Reception attached a voice note or photo a patient sent on WhatsApp to a visit (COM-033). Ids only, never the media or its text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "encounterId",
+    "mediaRef",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "encounterId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "The visit (queue entry) the media was attached to."
+    },
+    "mediaRef": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "inbound_media.id in Comms."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Attach time in epoch milliseconds: monotonic per media item."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "encounterId": "22222222-2222-4222-8222-222222222222",
+      "mediaRef": "33333333-3333-4333-8333-333333333333",
+      "version": 1
+    }
+  ]
+}

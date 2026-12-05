@@ -8,4 +8,11 @@ public interface PrivacyNotices {
      * setup consent-contact block filled in. Does nothing when the clinic already has a notice or the market has no template.
      */
     void seedInitial();
+
+    /** IDC-025: patients, how many currently consent to data processing, and how many accepted an older notice than the current one. */
+    record Stats(int patients, int consented, int reackBacklog) {
+    }
+
+    /** Counts for the privacy health metrics; call inside a tenant transaction. */
+    Stats stats();
 }

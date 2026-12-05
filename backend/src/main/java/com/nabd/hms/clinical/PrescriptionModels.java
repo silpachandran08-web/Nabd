@@ -19,7 +19,9 @@ final class PrescriptionModels {
                                 String overridesJson, String brandName, String sigPattern, String route,
                                 java.math.BigDecimal quantity, String quantityUnit, String drugId, String genericName,
                                 // CLN-024: requested (draft) or applied (signed) validity days, null = class default / none; refills after the first dispense
-                                Integer validityDays, int refillsAllowed) {
+                                Integer validityDays, int refillsAllowed,
+                                // PHL-016: the prescriber forbids a pharmacist substitution (set on the draft, final once signed)
+                                boolean noSubstitution) {
     }
 
     /** DOC-033: tenant-scoped drug name suggestion (see DrugSuggestionResponse). */

@@ -72,6 +72,7 @@ public class PackageInstanceService {
 
     private final com.nabd.hms.organization.api.SeriesAllocator series;
     private final PackageMessagingService messaging;
+    private final PackagePlanService plan;
     private final PackageInvoicing billing;
     private final com.nabd.hms.organization.api.RegionRules regions;
 
@@ -79,7 +80,8 @@ public class PackageInstanceService {
                             AuditService auditService, ClinicClock clock, com.nabd.hms.common.EventPublisher eventPublisher, ActorDirectory actors,
                             com.nabd.hms.billing.DayCloseService dayClose,
                             com.nabd.hms.organization.api.SeriesAllocator series, PackageMessagingService messaging,
-                            PackageInvoicing billing, com.nabd.hms.organization.api.RegionRules regions) {
+                            PackageInvoicing billing, com.nabd.hms.organization.api.RegionRules regions, PackagePlanService plan) {
+        this.plan = plan;
         this.billing = billing;
         this.regions = regions;
         this.messaging = messaging;
@@ -179,7 +181,14 @@ public class PackageInstanceService {
             soldTax = invoice.tax();
             total = invoice.total();
         }
-        checkoutService.recordPayment(tenantId, invoiceId, staffId, new PaymentRequest(req.paymentMethod(), total));
+        boolean instalments = "instalments".equals(req.paymentPlan());
+        if (!instalments) {
+            if (req.paymentMethod() == null || req.paymentMethod().isBlank()) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "payment-method-required", "Payment method required",
+                        "Choose how the package is paid.");
+            }
+            checkoutService.recordPayment(tenantId, invoiceId, staffId, new PaymentRequest(req.paymentMethod(), total));
+        }
 
         LocalDate today = clock.today(tenantId);
         boolean startsNow = "purchase_date".equals(pkg.validityStarts());
@@ -196,7 +205,11 @@ public class PackageInstanceService {
                     a.line().invoiceLineId(), a.line().taxableMinor(), a.line().taxMinor(), a.line().taxCategory());
         }
         repo.insertEvent(tenantId, instanceId, "sold", pkg.name() + " · " + pkg.price(), null, staffId);
-        repo.insertEvent(tenantId, instanceId, "payment_received", req.paymentMethod(), null, staffId);
+        if (instalments) {
+            plan.createForSale(tenantId, staffId, instanceId, Money.of(total, currency).amountMinor(), currency, req.instalments(), req.intervalDays());
+        } else {
+            repo.insertEvent(tenantId, instanceId, "payment_received", req.paymentMethod(), null, staffId);
+        }
         repo.insertEvent(tenantId, instanceId, "invoice_issued", "GST invoice · " + invoiceNumber, null, staffId);
         messaging.sold(tenantId, instanceId, req.patientId(), req.nudgeIntervalDays()); // COM-044: the card goes out from the event
 
@@ -224,6 +237,7 @@ public class PackageInstanceService {
         repo.lockInstance(tenantId, instanceId); // FIN-004: serialise with refund request/approve
         InstanceRow instance = repo.findInstance(tenantId, instanceId).orElseThrow(ApiException::notFound);
         requireActionable(tenantId, instance, item, clock.today(tenantId));
+        plan.requireFirstInstalmentPaid(tenantId, instanceId);
 
         repo.insertRedemption(tenantId, instanceItemId, staffId);
         repo.insertEvent(tenantId, instanceId, "session_booked", item.name() + " · no entitlement consumed on booking", 0, staffId);
@@ -238,6 +252,7 @@ public class PackageInstanceService {
         repo.lockInstance(tenantId, instanceId); // FIN-004: serialise with refund request/approve
         InstanceRow instance = repo.findInstance(tenantId, instanceId).orElseThrow(ApiException::notFound);
         requireActionable(tenantId, instance, item, clock.today(tenantId));
+        plan.requireFirstInstalmentPaid(tenantId, instanceId);
 
         if ("first_session".equals(instance.validityStarts()) && instance.validityStart() == null) {
             LocalDate start = clock.today(tenantId);
@@ -530,9 +545,10 @@ public class PackageInstanceService {
     public LiabilityResponse liability(UUID tenantId) {
         tenantContext.set(tenantId);
         LiabilityRow row = repo.computeLiability(tenantId);
+        BigDecimal[] instalmentTotals = plan.liveTotals(tenantId, currency(tenantId));
         return new LiabilityResponse(row.activePackages(), row.sessionsOwed(), row.remainingListValue(),
                 row.remainingAllocatedValue(), repo.countInGracePeriod(tenantId), repo.countExpiringIn30Days(tenantId),
-                repo.potentialExpiryLoss(tenantId), repo.countPendingRefunds(tenantId));
+                repo.potentialExpiryLoss(tenantId), repo.countPendingRefunds(tenantId), instalmentTotals[0], instalmentTotals[1]);
     }
 
     static String effectiveStatus(InstanceRow row, LocalDate today) {
@@ -567,9 +583,9 @@ public class PackageInstanceService {
                         .toList()
                 : null;
         return new InstanceResponse(row.id().toString(), row.packageId().toString(), row.packageName(),
-                row.patientId().toString(), row.patientName(), row.invoiceId().toString(), row.invoiceNumber(),
+                row.patientId().toString(), row.patientName(), row.invoiceId() == null ? null : row.invoiceId().toString(), row.invoiceNumber(),
                 row.soldPrice(), row.soldTax(), row.validityStart(), row.validityEnd(), row.graceDays(),
-                effectiveStatus(row, clock.today(tenantId)), items, events);
+                effectiveStatus(row, clock.today(tenantId)), items, events, plan.response(tenantId, row.id()));
     }
 
     private RefundResponse toRefundResponse(RefundRow r) {

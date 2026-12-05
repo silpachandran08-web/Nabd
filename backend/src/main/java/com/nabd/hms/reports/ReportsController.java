@@ -5,6 +5,7 @@ import com.nabd.hms.common.CurrentTenant;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
 import com.nabd.hms.reports.dto.MoneyResponse;
+import com.nabd.hms.reports.dto.RevenueResponse;
 import com.nabd.hms.reports.dto.OverviewResponse;
 import com.nabd.hms.reports.dto.PackagesReportResponse;
 import com.nabd.hms.common.RequestMeta;
@@ -76,6 +77,15 @@ public class ReportsController {
         ReadReplica rr = replica.getIfAvailable(); // OPS-011: absent unless a replica is configured
         Instant asOf = rr == null ? null : rr.asOf();
         return asOf == null ? body : body.withAsOf(asOf);
+    }
+
+    /** ADM-048: revenue by service, doctor or payer type. from/to are clinic days, inclusive; default last 30 days. */
+    @GetMapping("/revenue")
+    @PreAuthorize("hasAuthority('reports:view')")
+    public RevenueResponse revenue(@CurrentTenant UUID tenantId, @RequestParam(defaultValue = "service") String groupBy,
+                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return service.revenue(tenantId, service.range(tenantId, 30, from, to), groupBy);
     }
 
     /** from/to (clinic days, inclusive) win over days; days alone keeps the old "last N days" window. */

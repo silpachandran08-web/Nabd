@@ -36,4 +36,13 @@ public class EntitlementEvents {
             events.publish(tenantId, DomainEventType.PLATFORM_ENTITLEMENTS_CHANGED, tenantId, Map.of("changedCodes", changedCodes));
         });
     }
+
+    /**
+     * ADM-034: a new plan version was published. The outbox is per clinic, so one event goes to each clinic subscribed to the plan
+     * (shortcut: a plan with very many clinics fans out in one loop, move to a batch job when a plan passes a few thousand).
+     */
+    public void planPublished(UUID tenantId, UUID planId, int planVersion, List<String> modules, Map<String, Object> limits) {
+        tx.executeWithoutResult(s -> events.publish(tenantId, DomainEventType.PLANS_PLAN_PUBLISHED, planId,
+                Map.of("planId", planId, "planVersion", planVersion, "modules", modules, "limits", limits)));
+    }
 }

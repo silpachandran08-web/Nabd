@@ -138,6 +138,7 @@ export default function BillingPage() {
         </div>
         <div className={styles.headerActions}>
           {canOtc && <Link className={styles.btn} href="/checkout/otc">{t("counterSale")}</Link>}
+          <Link className={styles.btn} href="/billing/dues">{t("duesLink")}</Link>
           {canSetup && <Link className={styles.btn} href="/setup?tab=charges">{t("chargesTaxes")}</Link>}
           <input type="date" className={styles.input} aria-label={t("dayToView")} value={s.date} max={todayIso ?? undefined}
             onChange={(e) => { setCounted(""); setDay(e.target.value && e.target.value !== todayIso ? e.target.value : null); }} />
