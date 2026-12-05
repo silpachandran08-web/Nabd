@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { api, ApiError, errorText, intentKeys } from "../../lib/api";
 import { usePermissions } from "../../lib/usePermissions";
 import { buildIndex, searchIndex, type PosIndex } from "../../(clinic)/pharmacy/pos/posIndex";
-import { batchChip, batchExpired, canDispense, dispenseBody, pickable, quoteLines, rowsFrom, rowState, unresolved, type Proposal, type Row, type ShelfBatch } from "./dispenseLogic";
+import { batchChip, batchExpired, canDispense, dispenseBody, pickable, quoteLines, rowsFrom, rowState, unresolved, type Equivalent, type Proposal, type Row, type ShelfBatch } from "./dispenseLogic";
 import { clinicToday } from "../../lib/clinicTime";
 import styles from "./dispenseRx.module.css";
 
@@ -76,9 +76,14 @@ export default function DispenseRxOverlay({ entryId, onClose }: { entryId: strin
       setShelf({ rowId: r.prescriptionItemId, batches: b, error: false });
     } catch { setShelf({ rowId: r.prescriptionItemId, batches: null, error: true }); }
   }
+  /** PHL-016: swap in a stocked equivalent; consent and reason are asked on the line before it can be billed. */
+  function substitute(id: string, e: Equivalent) {
+    const row = rows.find((r) => r.prescriptionItemId === id);
+    patch(id, { qty: row?.qty || row?.remainingQty || 1, itemId: e.itemId, itemName: e.name, chargeCode: e.chargeCode, unitPrice: e.price, inStock: e.onHand > 0, batches: [], pick: null, sub: { consent: false, reason: "" }, substitutes: [] });
+  }
   function choose(id: string, item: { id: string; code: string; name: string; price: number; onHand: number }) {
     const row = rows.find((r) => r.prescriptionItemId === id);
-    patch(id, { qty: row?.qty || row?.remainingQty || 1, itemId: item.id, itemName: item.name, chargeCode: item.code, unitPrice: item.price, inStock: item.onHand > 0, batches: [], pick: null });
+    patch(id, { qty: row?.qty || row?.remainingQty || 1, itemId: item.id, itemName: item.name, chargeCode: item.code, unitPrice: item.price, inStock: item.onHand > 0, batches: [], pick: null, sub: null });
     setPicking(null);
   }
 
@@ -151,6 +156,19 @@ export default function DispenseRxOverlay({ entryId, onClose }: { entryId: strin
                             {r.itemName ?? <strong>{t("chooseItem")}</strong>}{" "}
                             <button type="button" className={styles.secondary} onClick={() => void startPicking(r.prescriptionItemId)}>{r.itemName ? t("change") : t("chooseItem")}</button>
                             {s === "out-of-stock" && <span className={styles.err}> {t("outOfStock")}</span>}
+                            {(s === "out-of-stock" || s === "choose") && !r.sub && !r.noSubstitution && (r.substitutes ?? []).length > 0 && (
+                              <div className={styles.chips} aria-label={t("substitutes")}>
+                                {(r.substitutes ?? []).map((e) => <button key={e.itemId} type="button" className={styles.secondary} onClick={() => substitute(r.prescriptionItemId, e)}>{t("substituteWith", { name: e.name })}</button>)}
+                              </div>
+                            )}
+                            {r.sub && (
+                              <div data-testid="substitution">
+                                <label className={styles.sig}>
+                                  <input type="checkbox" checked={r.sub.consent} onChange={(e) => patch(r.prescriptionItemId, { sub: { ...r.sub!, consent: e.target.checked } })} /> {t("substitutionConsent")}
+                                </label>
+                                <input className={styles.input} aria-label={t("substitutionReason")} placeholder={t("substitutionReason")} value={r.sub.reason} onChange={(e) => patch(r.prescriptionItemId, { sub: { ...r.sub!, reason: e.target.value } })} />
+                              </div>
+                            )}
                             {r.batches.length > 0 && <div className={styles.chips} aria-label={t("batches")}>{r.batches.map((b) => <span key={b.batchId} className={styles.chip}>{batchChip(b)}{b.warning === "expires-mid-course" && <strong className={styles.err}> · {t("midCourse")}</strong>}</span>)}</div>}
                             {r.pick && <div className={styles.chips}><span className={styles.chip}>{r.pick.label}</span></div>}
                             {s === "ready" && (

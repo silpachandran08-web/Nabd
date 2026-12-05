@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -31,7 +32,18 @@ public final class DispenseDtos {
     @Schema(name = "PharmacyDispenseLineRequest")
     public record LineRequest(@NotNull UUID prescriptionItemId, UUID itemId, @Min(1) Integer qty,
                               @Size(max = 200) String notDispensedReason, @Size(max = 200) String scheduleAckReason,
-                              @Valid @Size(max = 10) List<BatchPickRequest> batchPicks, @Size(max = 200) String fefoOverrideReason) {
+                              @Valid @Size(max = 10) List<BatchPickRequest> batchPicks, @Size(max = 200) String fefoOverrideReason,
+                              @Valid Substitution substitution) {
+    }
+
+    /** PHL-016: the chosen item is not the prescribed product: the patient agreed (ticked by the pharmacist) and why. Present only for a substitution. */
+    @Schema(name = "PharmacyDispenseSubstitution")
+    public record Substitution(@NotNull Boolean consent, @NotBlank @Size(max = 200) String reason) {
+    }
+
+    /** PHL-016: a stocked item with the same ingredients, strength and form as the prescribed product. */
+    @Schema(name = "PharmacyEquivalent")
+    public record Equivalent(UUID itemId, String chargeCode, String name, int onHand, BigDecimal price) {
     }
 
     @Schema(name = "PharmacyDispensePaymentRequest")
@@ -59,7 +71,8 @@ public final class DispenseDtos {
     @Schema(name = "PharmacyDispenseProposalLine")
     public record ProposalLine(UUID prescriptionItemId, String drugName, String sig, UUID itemId, String itemName, String chargeCode,
                                BigDecimal prescribedQty, BigDecimal remainingQty, Integer proposedQty, Integer packSize, BigDecimal unitPrice,
-                               BigDecimal taxRatePercent, boolean inStock, List<Batch> batches) {
+                               BigDecimal taxRatePercent, boolean inStock, List<Batch> batches,
+                               boolean noSubstitution, List<Equivalent> substitutes) {
     }
 
     @Schema(name = "PharmacyDispenseProposal")
@@ -67,7 +80,8 @@ public final class DispenseDtos {
     }
 
     @Schema(name = "PharmacyDispenseViewLine")
-    public record ViewLine(UUID itemId, String itemName, UUID batchId, String batchNo, int qty, String scheduleClass) {
+    public record ViewLine(UUID itemId, String itemName, UUID batchId, String batchNo, int qty, String scheduleClass,
+                           UUID substitutedFromItemId, String substitutionReason, Boolean substitutionConsent) {
     }
 
     @Schema(name = "PharmacyDispense")

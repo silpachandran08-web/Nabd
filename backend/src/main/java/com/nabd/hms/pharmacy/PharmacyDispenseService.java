@@ -84,20 +84,24 @@ public class PharmacyDispenseService {
         Map<UUID, PharmacyWorklistRepository.ItemRow> mapped = worklist.match(t, lines);
         Map<UUID, BigDecimal> done = rxLines.dispensed(t, lines.stream().map(SignedRxLines.Line::prescriptionItemId).toList());
         List<DispenseDtos.ProposalLine> out = new ArrayList<>();
+        Set<UUID> forbidden = repo.noSubstitution(t, lines.stream().map(SignedRxLines.Line::prescriptionItemId).toArray(UUID[]::new));
+        String market = items.tenantMarket(t);
         for (SignedRxLines.Line l : lines) {
             BigDecimal left = RxGate.remaining(RxGate.allowance(l.quantity(), l.refills()), done.get(l.prescriptionItemId())); // refills count, as in the gate
             Integer sig = RxQuantity.propose(l.dosage(), l.frequency(), l.duration(), l.sigPattern());
             Integer qty = left.signum() == 0 ? null : sig == null ? left.intValue() : Math.min(sig, left.intValue());
             PharmacyWorklistRepository.ItemRow hit = mapped.get(l.prescriptionItemId());
-            out.add(proposalLine(t, l, left, qty, hit == null ? null : items.findItem(t, hit.id()).orElse(null)));
+            out.add(proposalLine(t, market, l, left, qty, hit == null ? null : items.findItem(t, hit.id()).orElse(null), forbidden.contains(l.prescriptionItemId())));
         }
         return new DispenseDtos.Proposal(entry.id(), entry.prescriptionId(), entry.patientName(), entry.status(), out);
     }
 
-    private DispenseDtos.ProposalLine proposalLine(UUID t, SignedRxLines.Line l, BigDecimal left, Integer qty, PharmacyModels.PharmacyItemRow item) {
+    private DispenseDtos.ProposalLine proposalLine(UUID t, String market, SignedRxLines.Line l, BigDecimal left, Integer qty, PharmacyModels.PharmacyItemRow item,
+                                                   boolean noSubstitution) {
         String sig = String.join(" ", java.util.stream.Stream.of(l.dosage(), l.frequency(), l.duration()).filter(s -> s != null && !s.isBlank()).toList());
         if (item == null) {
-            return new DispenseDtos.ProposalLine(l.prescriptionItemId(), l.drugName(), sig, null, null, null, l.quantity(), left, qty, null, null, null, false, List.of());
+            return new DispenseDtos.ProposalLine(l.prescriptionItemId(), l.drugName(), sig, null, null, null, l.quantity(), left, qty, null, null, null, false, List.of(),
+                    noSubstitution, substitutes(t, market, l, left, noSubstitution, null));
         }
         List<DispenseDtos.Batch> batches = List.of();
         boolean inStock = false;
@@ -112,7 +116,22 @@ public class PharmacyDispenseService {
             }
         }
         return new DispenseDtos.ProposalLine(l.prescriptionItemId(), l.drugName(), sig, item.id(), item.name(), item.code(), l.quantity(), left, qty,
-                item.packSize(), item.price(), item.taxRatePercent(), inStock, batches);
+                item.packSize(), item.price(), item.taxRatePercent(), inStock, batches, noSubstitution,
+                inStock ? List.of() : substitutes(t, market, l, left, noSubstitution, item.id()));
+    }
+
+    /** PHL-016: offered only for a coded line that is short (no stocked item, or none usable), still has something left to dispense, and that the prescriber allowed. */
+    private List<DispenseDtos.Equivalent> substitutes(UUID t, String market, SignedRxLines.Line l, BigDecimal left, boolean noSubstitution, UUID exceptItemId) {
+        return noSubstitution || l.drugId() == null || left.signum() == 0 ? List.of() : repo.equivalents(t, market, l.drugId(), exceptItemId);
+    }
+
+    /** PHL-016: GET /v1/pharmacy/items/{id}/equivalents. The product is drugMasterId, else the item's own drug master link; an unlinked item has none. */
+    @Transactional(readOnly = true)
+    public List<DispenseDtos.Equivalent> equivalents(UUID itemId, String drugMasterId) {
+        UUID t = tenant.current();
+        PharmacyModels.PharmacyItemRow item = items.findItem(t, itemId).orElseThrow(() -> ApiException.notFound("The requested item was not found."));
+        String drug = drugMasterId != null && !drugMasterId.isBlank() ? drugMasterId : item.drugId();
+        return drug == null ? List.of() : repo.equivalents(t, items.tenantMarket(t), drug, itemId);
     }
 
     public DispenseDtos.Created dispense(UUID staffId, String ip, DispenseDtos.Request req) {
@@ -130,8 +149,14 @@ public class PharmacyDispenseService {
         }
         SignedRxLines.Signed signed = rx.signed(entry.queueEntryId()).filter(s -> s.prescriptionId().equals(entry.prescriptionId()))
                 .orElseThrow(() -> ApiException.notFound("The prescription of this entry was not found."));
-        Set<UUID> rxItems = new HashSet<>();
-        rx.forVisit(entry.queueEntryId()).forEach(l -> rxItems.add(l.prescriptionItemId()));
+        List<SignedRxLines.Line> rxLinesOfVisit = rx.forVisit(entry.queueEntryId());
+        Map<UUID, SignedRxLines.Line> rxById = new HashMap<>();
+        rxLinesOfVisit.forEach(l -> rxById.put(l.prescriptionItemId(), l));
+        Set<UUID> rxItems = rxById.keySet();
+        Map<UUID, PharmacyWorklistRepository.ItemRow> prescribed = worklist.match(t, rxLinesOfVisit);
+        Set<UUID> forbidden = repo.noSubstitution(t, rxItems.toArray(UUID[]::new));
+        String market = items.tenantMarket(t);
+        List<Substituted> substituted = new ArrayList<>();
         List<DispenseInvoicing.Line> bill = new ArrayList<>();
         Set<UUID> seenItems = new HashSet<>(), seenLines = new HashSet<>();
         Map<UUID, String> durations = new HashMap<>();
@@ -150,8 +175,16 @@ public class PharmacyDispenseService {
             if (!seenItems.add(l.itemId())) {
                 throw invalid("An item can be on one line only; combine the quantities.");
             }
-            String code = items.findItem(t, l.itemId()).filter(PharmacyModels.PharmacyItemRow::active).map(PharmacyModels.PharmacyItemRow::code)
+            PharmacyModels.PharmacyItemRow chosen = items.findItem(t, l.itemId()).filter(PharmacyModels.PharmacyItemRow::active)
                     .orElseThrow(() -> invalid("The chosen item is not a stocked pharmacy item."));
+            String code = chosen.code();
+            SignedRxLines.Line rl = rxById.get(l.prescriptionItemId());
+            PharmacyWorklistRepository.ItemRow mappedItem = prescribed.get(l.prescriptionItemId());
+            // a coded line filled with something other than its matched item or its own product is a substitution (PHL-016)
+            boolean isSubstitution = rl.drugId() != null && (mappedItem == null || !mappedItem.id().equals(l.itemId())) && !rl.drugId().equals(chosen.drugId());
+            if (isSubstitution || l.substitution() != null) {
+                substituted.add(checkSubstitution(t, market, l, rl, isSubstitution, forbidden.contains(l.prescriptionItemId()), mappedItem == null ? null : mappedItem.id()));
+            }
             List<DispenseHints.Pick> picks = null;
             if (l.batchPicks() != null && !l.batchPicks().isEmpty()) {
                 if (l.fefoOverrideReason() == null || l.fefoOverrideReason().isBlank()) {
@@ -187,6 +220,7 @@ public class PharmacyDispenseService {
         }
         UUID id = repo.idByInvoice(t, issued.invoiceId()).orElseThrow(() -> new IllegalStateException("dispense row missing for invoice " + issued.invoiceId()));
         repo.insertLines(t, id, issued.invoiceId());
+        substituted.forEach(s -> repo.markSubstitution(t, id, s.prescriptionItemId(), s.itemId(), s.fromItemId(), s.reason()));
         String entryStatus = entries.find(t, entry.id()).map(PharmacyWorklistRepository.EntryRow::status).orElse("partially_dispensed");
         String status = "dispensed".equals(entryStatus) ? "dispensed" : "partially_dispensed";
         String regNo = practitioners.find(List.of(signed.doctorId())).stream().findFirst().map(PractitionerRecords.Practitioner::registrationNo).orElse(null);
@@ -194,10 +228,35 @@ public class PharmacyDispenseService {
         DispenseDtos.View view = repo.find(t, id).orElseThrow();
         ActorDirectory.Actor actor = actors.findActor(t, staffId).orElseThrow(() -> ApiException.notFound(NOT_FOUND));
         audit.record(t, "staff", staffId, actor.name(), actor.role(), ip, "pharmacy.dispensed", "dispense", id, null,
-                Map.of("invoiceId", issued.invoiceId(), "status", status, "lineCount", view.lines().size()));
+                substituted.isEmpty() ? Map.of("invoiceId", issued.invoiceId(), "status", status, "lineCount", view.lines().size())
+                        : Map.of("invoiceId", issued.invoiceId(), "status", status, "lineCount", view.lines().size(),
+                                "substitutions", substituted.stream().map(s -> Map.of("prescriptionItemId", s.prescriptionItemId(), "itemId", s.itemId(),
+                                        "fromItemId", String.valueOf(s.fromItemId()))).toList()));
         events.publish(t, DomainEventType.PHARMACY_DISPENSED, id, payload(t, view));
         refills.scheduleAfterDispense(t, id, signed.patientId(), rx.forVisit(entry.queueEntryId())); // PHL-031: when the supply runs out
         return new DispenseDtos.Created(id, issued.invoiceId(), issued.invoiceNumber(), status);
+    }
+
+    private record Substituted(UUID prescriptionItemId, UUID itemId, UUID fromItemId, String reason) {
+    }
+
+    /** PHL-016: consent and a reason are mandatory, the prescriber must not have forbidden it, and the item must be a stocked equivalent (never a controlled class). */
+    private Substituted checkSubstitution(UUID t, String market, DispenseDtos.LineRequest l, SignedRxLines.Line rl, boolean isSubstitution, boolean forbidden, UUID fromItemId) {
+        if (!isSubstitution) {
+            throw invalid("Substitution consent was given for a line that is not substituted.");
+        }
+        if (forbidden) {
+            throw new ApiException(HttpStatus.CONFLICT, "substitution-not-allowed", "Substitution not allowed", "The prescriber marked this line no substitution.");
+        }
+        if (l.substitution() == null || !Boolean.TRUE.equals(l.substitution().consent())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "substitution-consent-required", "Consent required",
+                    "Substituting needs the patient's consent and a reason.");
+        }
+        if (repo.equivalents(t, market, rl.drugId(), null).stream().noneMatch(e -> e.itemId().equals(l.itemId()))) {
+            throw new ApiException(HttpStatus.CONFLICT, "not-equivalent", "Not an equivalent",
+                    "The chosen item is not a stocked equivalent (same ingredients, strength and form) of the prescribed medicine.");
+        }
+        return new Substituted(l.prescriptionItemId(), l.itemId(), fromItemId, l.substitution().reason().trim());
     }
 
     @Transactional(readOnly = true)
