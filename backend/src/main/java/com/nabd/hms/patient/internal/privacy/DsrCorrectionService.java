@@ -8,6 +8,9 @@ import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.StepUpVerifier;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.iam.api.ActorDirectory;
+import com.nabd.hms.shared.notify.NotificationPort;
+import com.nabd.hms.shared.notify.NotificationPurpose;
+import com.nabd.hms.shared.notify.NotificationRequest;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -20,6 +23,7 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -55,9 +59,11 @@ public class DsrCorrectionService {
     private final EventPublisher events;
     private final DsrService requests;
     private final StepUpVerifier stepUp;
+    private final NotificationPort notifications;
 
     DsrCorrectionService(JdbcTemplate jdbc, TenantContext tenantContext, ClinicClock clock, AuditService audit, ActorDirectory actors, EventPublisher events,
-                         DsrService requests, StepUpVerifier stepUp) {
+                         DsrService requests, StepUpVerifier stepUp, NotificationPort notifications) {
+        this.notifications = notifications;
         this.jdbc = jdbc;
         this.tenantContext = tenantContext;
         this.clock = clock;
@@ -176,7 +182,28 @@ public class DsrCorrectionService {
         requests.step(tenant, id, "staff", staffId, "correction_" + outcome, null);
         audit.record(tenant, "staff", staffId, actor.name(), actor.role(), ip, "dsr.correction." + outcome, "dsr_request", id, null, Map.of("outcome", outcome));
         events.publish(tenant, DomainEventType.PATIENT_DSR_COMPLETED, id, Map.of("requestId", id, "type", "CORRECTION", "outcome", outcome));
+        tellRequester(tenant, id, "refused".equals(outcome) ? "declined" : "done");
         return new Result(status, outcome);
+    }
+
+    /**
+     * COM-051: a request that came from WhatsApp is answered there: case reference and outcome word only (no field, no reason, no
+     * patient data). Best effort: no mobile or no approved template means no message, and the closing still stands (the clinic sees why).
+     */
+    private void tellRequester(UUID tenant, UUID id, String word) {
+        List<Map<String, Object>> r = jdbc.queryForList("SELECT COALESCE(p.phone, '') AS phone, COALESCE(p.preferred_language, 'en') AS lang FROM dsr_requests d "
+                + "JOIN patients p ON p.tenant_id = d.tenant_id AND p.id = d.requester_patient_id WHERE d.tenant_id = ? AND d.id = ? AND d.channel = 'whatsapp'", tenant, id);
+        if (r.isEmpty() || ((String) r.get(0).get("phone")).isBlank()) {
+            return;
+        }
+        String lang = notifications.sendable(NotificationPurpose.DSR_STATUS, (String) r.get(0).get("lang")) ? (String) r.get(0).get("lang") : "en";
+        if (!notifications.sendable(NotificationPurpose.DSR_STATUS, lang)) {
+            requests.step(tenant, id, "system", null, "status_message_skipped", "template not approved");
+            return;
+        }
+        notifications.request(new NotificationRequest(NotificationPurpose.DSR_STATUS, "dsr_request", id, null, (String) r.get(0).get("phone"), lang,
+                List.of(DsrService.caseRef(id), word), null, null, null, "dsr-status:" + id + ":" + word));
+        requests.step(tenant, id, "system", null, "status_message_requested", word);
     }
 
     /** Clinical decisions: the confirmation must name this request; its id is stored under a unique index, so it works once. */

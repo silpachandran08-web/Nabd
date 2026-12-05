@@ -30,15 +30,23 @@ class InternalDsrController {
 
     @Schema(name = "InternalDsrRequestCreate")
     record CreateBody(@NotBlank @Size(max = 64) String personRef, @NotBlank @Pattern(regexp = "^[0-9a-f]{64}$") String phoneHash,
-                      @NotBlank @Pattern(regexp = "access|correction|erasure") String type) {
+                      @NotBlank @Pattern(regexp = "access|correction|erasure") String type,
+                      @Size(max = 1000) String details) {
+    }
+
+    /** COM-051: 'Stop marketing' / 'Withdraw consent for messages' from the privacy menu; no OTP, like a STOP. */
+    @Schema(name = "InternalConsentWithdrawal")
+    record WithdrawBody(@NotBlank @Pattern(regexp = "^[0-9a-f]{64}$") String phoneHash, @NotBlank @Pattern(regexp = "marketing|messaging") String purpose) {
     }
 
     private final TenantScope tenantScope;
     private final DsrService service;
+    private final ChatPrivacyWithdrawal consent;
 
-    InternalDsrController(TenantScope tenantScope, DsrService service) {
+    InternalDsrController(TenantScope tenantScope, DsrService service, ChatPrivacyWithdrawal consent) {
         this.tenantScope = tenantScope;
         this.service = service;
+        this.consent = consent;
     }
 
     @Idempotent
@@ -49,6 +57,19 @@ class InternalDsrController {
         if (!edge.mayAct(tid)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Forbidden", "This service identity may not act for that clinic.");
         }
-        return tenantScope.run(tid, () -> service.createFromChat(edge.serviceId(), b.personRef(), b.phoneHash(), b.type())).orThrow();
+        if ("correction".equals(b.type()) && (b.details() == null || b.details().isBlank())) { // COM-051: a correction says what to fix
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "details are required for a correction request.");
+        }
+        return tenantScope.run(tid, () -> service.createFromChat(edge.serviceId(), b.personRef(), b.phoneHash(), b.type(), b.details())).orThrow();
+    }
+
+    @Idempotent
+    @PostMapping("/internal/v1/tenants/{tid}/privacy/consent-withdrawals")
+    ChatPrivacyWithdrawal.Withdrawn withdraw(@PathVariable UUID tid, @Valid @RequestBody WithdrawBody b) {
+        ServiceIdentity edge = InternalCaller.current();
+        if (!edge.mayAct(tid)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Forbidden", "This service identity may not act for that clinic.");
+        }
+        return tenantScope.run(tid, () -> consent.withdraw(edge.serviceId(), b.phoneHash(), b.purpose()));
     }
 }
