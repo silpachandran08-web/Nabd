@@ -255,17 +255,18 @@ class PharmacyApiTest extends ApiTestBase {
         assertThat(noChange.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
         // Opening stock + two adjustments = three immutable rows, newest first.
-        ResponseEntity<List> movements = exchange("/v1/pharmacy/items/" + id + "/stock-movements", HttpMethod.GET, authed(token), List.class);
-        assertThat(movements.getBody()).hasSize(3);
-        Map<?, ?> newest = (Map<?, ?>) movements.getBody().get(0);
+        ResponseEntity<Map> movements = exchange("/v1/pharmacy/items/" + id + "/stock-movements", HttpMethod.GET, authed(token), Map.class);
+        assertThat((List<?>) movements.getBody().get("items")).hasSize(3);
+        assertThat(movements.getBody().get("nextCursor")).isNull();
+        Map<?, ?> newest = (Map<?, ?>) ((List<?>) movements.getBody().get("items")).get(0);
         assertThat(newest.get("delta")).isEqualTo(5);
         assertThat(newest.get("qtyBefore")).isEqualTo(7);
         assertThat(newest.get("qtyAfter")).isEqualTo(12);
         assertThat(newest.get("reason")).isEqualTo("Stock-take 11 Oct");
         // V3-003: listed order is the order the stock actually changed, so each row's before equals the next-older row's after.
-        for (int i = 0; i + 1 < movements.getBody().size(); i++) {
-            assertThat(((Map<?, ?>) movements.getBody().get(i)).get("qtyBefore"))
-                    .isEqualTo(((Map<?, ?>) movements.getBody().get(i + 1)).get("qtyAfter"));
+        for (int i = 0; i + 1 < ((List<?>) movements.getBody().get("items")).size(); i++) {
+            assertThat(((Map<?, ?>) ((List<?>) movements.getBody().get("items")).get(i)).get("qtyBefore"))
+                    .isEqualTo(((Map<?, ?>) ((List<?>) movements.getBody().get("items")).get(i + 1)).get("qtyAfter"));
         }
     }
 
@@ -362,8 +363,8 @@ class PharmacyApiTest extends ApiTestBase {
                 "lineItems", List.of(Map.of("chargeCode", code, "chargeName", "Loratadine", "category", "Pharmacy",
                         "quantity", 2, "unitPrice", 50.00, "taxRatePercent", 0)))), Map.class);
 
-        ResponseEntity<List> movements = exchange("/v1/pharmacy/items/" + itemId(token) + "/stock-movements", HttpMethod.GET, authed(token), List.class);
-        Map<?, ?> newest = (Map<?, ?>) movements.getBody().get(0);
+        ResponseEntity<Map> movements = exchange("/v1/pharmacy/items/" + itemId(token) + "/stock-movements", HttpMethod.GET, authed(token), Map.class);
+        Map<?, ?> newest = (Map<?, ?>) ((List<?>) movements.getBody().get("items")).get(0);
         assertThat(newest.get("kind")).isEqualTo("dispense");
         assertThat(newest.get("delta")).isEqualTo(-2);
         assertThat(newest.get("qtyAfter")).isEqualTo(3);
@@ -446,7 +447,7 @@ class PharmacyApiTest extends ApiTestBase {
                 authedJsonBody(viewToken, Map.of("delta", 1, "reason", "x")), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(exchange("/v1/pharmacy/items/" + id + "/status", HttpMethod.PATCH,
                 authedJsonBody(viewToken, Map.of("active", false)), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
-        assertThat(exchange("/v1/pharmacy/items/" + id + "/stock-movements", HttpMethod.GET, authed(viewToken), List.class).getStatusCode())
+        assertThat(exchange("/v1/pharmacy/items/" + id + "/stock-movements", HttpMethod.GET, authed(viewToken), Map.class).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
     }
 
@@ -509,7 +510,7 @@ class PharmacyApiTest extends ApiTestBase {
 
         List<Map<?, ?>> items = exchange("/v1/pharmacy/items", HttpMethod.GET, authed(token), List.class).getBody();
         String itemId = (String) items.get(0).get("id");
-        List<Map<?, ?>> moves = exchange("/v1/pharmacy/items/" + itemId + "/stock-movements", HttpMethod.GET, authed(token), List.class).getBody();
+        List<Map<?, ?>> moves = (List<Map<?, ?>>) exchange("/v1/pharmacy/items/" + itemId + "/stock-movements", HttpMethod.GET, authed(token), Map.class).getBody().get("items");
         assertThat(moves.get(0).get("kind")).isEqualTo("restock");
         assertThat(moves.get(0).get("delta")).isEqualTo(4);
         Integer audit = inTenantTx(tenant.id(), () -> jdbc.queryForObject(

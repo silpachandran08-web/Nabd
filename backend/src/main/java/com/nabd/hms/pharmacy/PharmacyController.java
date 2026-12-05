@@ -10,7 +10,7 @@ import com.nabd.hms.pharmacy.dto.PharmacyItemResponse;
 import com.nabd.hms.pharmacy.dto.PharmacyScheduleClassResponse;
 import com.nabd.hms.pharmacy.dto.PharmacyItemStatusRequest;
 import com.nabd.hms.pharmacy.dto.PharmacyStockAdjustmentRequest;
-import com.nabd.hms.pharmacy.dto.PharmacyStockMovementResponse;
+import com.nabd.hms.pharmacy.dto.PharmacyStockMovementPage;
 import com.nabd.hms.pharmacy.dto.PharmacyItemWriteRequest;
 import com.nabd.hms.pharmacy.dto.PharmacySettingsResponse;
 import com.nabd.hms.pharmacy.dto.PharmacySettingsWriteRequest;
@@ -161,8 +161,10 @@ public class PharmacyController {
     @GetMapping("/items/{id}/stock-movements")
     @RequiresPharmacyMode(PharmacyMode.HYBRID)
     @PreAuthorize("hasAuthority('pharmacy:view')")
-    public List<PharmacyStockMovementResponse> stockMovements(@CurrentTenant UUID tenantId, @PathVariable UUID id) {
-        return service.movements(tenantId, id);
+    public PharmacyStockMovementPage stockMovements(@CurrentTenant UUID tenantId, @PathVariable UUID id,
+                                                    @org.springframework.web.bind.annotation.RequestParam(required = false) String cursor,
+                                                    @org.springframework.web.bind.annotation.RequestParam(defaultValue = "50") int limit) {
+        return service.movements(tenantId, id, cursor, limit);
     }
 
     @GetMapping("/dispensing-queue")

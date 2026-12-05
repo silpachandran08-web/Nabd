@@ -21,8 +21,8 @@ class PharmacyModels {
     record SettingsRow(String mode, Instant modeChangedAt, String licenceJson, UUID pharmacistInChargeStaffId, UUID alertRecipientStaffId) {
     }
 
-    record StockMovementRow(UUID id, String kind, int delta, int qtyBefore, int qtyAfter, String reason, UUID actorId,
-                             String actorName, Instant occurredAt) {
+    record StockMovementRow(UUID id, long seq, String kind, int delta, int qtyBefore, int qtyAfter, String reason, UUID actorId,
+                             String actorName, Instant occurredAt, UUID batchId, String batchNo, String sourceType, UUID sourceId) {
     }
 
     /** NB-179: a signed prescription whose visit hasn't reached checkout yet. */

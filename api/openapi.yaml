@@ -6731,6 +6731,49 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { description: Forbidden }
         "404": { $ref: "#/components/responses/NotFound" }
+  /reports/pharmacy/valuation:
+    get:
+      tags: [Reports]
+      summary: >
+        PHL-030. Stock on hand and its value at cost (each batch's purchase rate) and at MRP, grouped by item, batch or schedule class.
+        A group's value is the exact sum of its batches. Today only (asOf in the past is 400). External-mode clinics get 403 pharmacy-mode-external.
+      x-required-permission: pharmacy:report
+      parameters:
+        - { name: asOf, in: query, required: false, schema: { type: string, format: date } }
+        - { name: groupBy, in: query, required: false, schema: { type: string, enum: [item, batch, class], default: item } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PharmacyValuation" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Forbidden }
+  /reports/pharmacy/sales:
+    get:
+      tags: [Reports]
+      summary: >
+        PHL-030. Net sales, cost of goods sold and margin (sales - cost) by item, supplier (the item's preferred supplier) or day, net of
+        returns; expiry write-offs (at cost) are reported apart and never reduce the margin. Read from the daily rollups. Default last 30 days, at most 366.
+      x-required-permission: pharmacy:report
+      parameters:
+        - { name: from, in: query, required: false, schema: { type: string, format: date } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date } }
+        - { name: groupBy, in: query, required: false, schema: { type: string, enum: [item, supplier, day], default: item } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PharmacySales" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Forbidden }
+  /reports/pharmacy/attach-rate:
+    get:
+      tags: [Reports]
+      summary: >
+        PHL-030. Per doctor: signed prescriptions with in-house items (the denominator, one per visit) and how many of them were dispensed
+        in-house (the numerator, a non-reversed dispense by worklist, prescription or checkout invoice). rate = numerator / denominator, null when 0.
+      x-required-permission: pharmacy:report
+      parameters:
+        - { name: from, in: query, required: false, schema: { type: string, format: date } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PharmacyAttachRate" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Forbidden }
   /pharmacy/reorder-suggestions:
     get:
       tags: [Pharmacy]
@@ -6877,11 +6920,14 @@ paths:
   /pharmacy/items/{id}/stock-movements:
     get:
       tags: [Pharmacy]
-      summary: Immutable stock-movement log of an item (manual adjustments and checkout dispenses), newest first, last 200
+      summary: PHL-030. Immutable stock-movement log of an item, newest first, with batch and source document, keyset-paginated (`nextCursor` is null on the last page)
       x-required-permission: pharmacy:view
-      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: cursor, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, default: 50, maximum: 100 } }
       responses:
-        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/PharmacyStockMovement" } } } } }
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PharmacyStockMovementPage" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /pharmacy/items/{id}/batches:
     get:
@@ -9404,7 +9450,7 @@ components:
       type: object
       properties:
         id: { type: string, format: uuid }
-        kind: { type: string, enum: [adjustment, dispense, restock] }
+        kind: { type: string, enum: [adjustment, dispense, restock, receipt, sale, return_in, return_out, write_off, transfer, opening] }
         delta: { type: integer }
         qtyBefore: { type: integer }
         qtyAfter: { type: integer }
@@ -9412,6 +9458,68 @@ components:
         actorId: { type: [string, "null"], format: uuid }
         actorName: { type: [string, "null"] }
         occurredAt: { type: string, format: date-time }
+        batchId: { type: [string, "null"], format: uuid }
+        batchNo: { type: [string, "null"] }
+        sourceType: { type: [string, "null"], description: "Source document type, e.g. invoice" }
+        sourceId: { type: [string, "null"], format: uuid }
+    PharmacyStockMovementPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PharmacyStockMovement" } }
+        nextCursor: { type: [string, "null"] }
+    PharmacyValuationRow:
+      type: object
+      properties:
+        key: { type: string }
+        label: { type: string }
+        batchNo: { type: [string, "null"] }
+        expiryDate: { type: [string, "null"], format: date }
+        qtyOnHand: { type: integer, format: int64 }
+        valueAtCost: { type: number }
+        valueAtMrp: { type: number }
+    PharmacyValuation:
+      type: object
+      properties:
+        asOf: { type: string, format: date }
+        groupBy: { type: string }
+        rows: { type: array, items: { $ref: "#/components/schemas/PharmacyValuationRow" } }
+        qtyOnHand: { type: integer, format: int64 }
+        valueAtCost: { type: number }
+        valueAtMrp: { type: number }
+    PharmacySalesRow:
+      type: object
+      properties:
+        key: { type: string }
+        label: { type: string }
+        qtySold: { type: integer, format: int64 }
+        returns: { type: integer, format: int64 }
+        netSales: { type: number }
+        cogs: { type: number }
+        margin: { type: number }
+        writeOffs: { type: number }
+    PharmacySales:
+      type: object
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        groupBy: { type: string }
+        rows: { type: array, items: { $ref: "#/components/schemas/PharmacySalesRow" } }
+        totals: { $ref: "#/components/schemas/PharmacySalesRow" }
+    PharmacyAttachRow:
+      type: object
+      properties:
+        doctorId: { type: [string, "null"] }
+        doctorName: { type: [string, "null"] }
+        signed: { type: integer, format: int64 }
+        dispensed: { type: integer, format: int64 }
+        rate: { type: [number, "null"] }
+    PharmacyAttachRate:
+      type: object
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        rows: { type: array, items: { $ref: "#/components/schemas/PharmacyAttachRow" } }
+        totals: { $ref: "#/components/schemas/PharmacyAttachRow" }
     PrescriptionPrintHeader:
       type: object
       properties:
