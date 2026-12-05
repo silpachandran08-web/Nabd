@@ -284,6 +284,8 @@ schemas:
       after: phi  # uncertain: entity snapshots, include clinical rows
       created_at: operational
       enqueued_at: operational
+      failed_at: operational
+      failed_sqlstate: operational  # SQLSTATE code only, never the error text
     audit_log_unpartitioned:  # OPS-068: the pre-conversion copy of audit_log, kept for rollback; same columns, same tiers
       id: operational
       tenant_id: operational
