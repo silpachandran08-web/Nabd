@@ -3788,6 +3788,35 @@ schemas:
       removed_on: phi
       recorded_by: operational
       recorded_at: operational
+    pregnancy_episodes:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      lmp: phi
+      cycle_days: phi
+      edd_lmp: phi
+      edd_scan: phi
+      working_edd: phi
+      edd_source: phi
+      gravida: phi
+      para: phi
+      risk_flags: phi
+      status: phi
+      outcome: phi
+      outcome_on: phi
+      created_by: operational
+      created_at: operational
+    anc_schedule_items:
+      id: operational
+      tenant_id: operational
+      episode_id: operational
+      code: phi
+      schedule_version: operational
+      due_from: phi
+      due_to: phi
+      status: phi
+      completed_on: phi
+      appointment_id: operational
     audiograms:
       id: operational
       tenant_id: operational

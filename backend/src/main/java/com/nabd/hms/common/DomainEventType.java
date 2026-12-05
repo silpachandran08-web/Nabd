@@ -162,6 +162,8 @@ public enum DomainEventType {
     SPECIALTY_VACCINE_DUE("specialty.vaccine.due.v1", "core/specialty"),
     /** CLN-055: a cast or splint was recorded with a planned removal date (the engagement recall list consumes it). Ids and the date only: never site, side or findings. */
     SPECIALTY_CAST_REMOVAL_DUE("specialty.cast_removal.due.v1", "core/specialty"),
+    /** CLN-056: a pregnancy episode was started (ANC reminders consume it). Opaque patient ref and the working EDD only: never LMP, scan or risk flags. */
+    SPECIALTY_PREGNANCY_STARTED("specialty.pregnancy.started.v1", "core/specialty"),
     /** CLN-048: a procedure session (peel, laser) was recorded and its order completed. Ids and a flag only: never settings, grades or care text. */
     SPECIALTY_SESSION_COMPLETED("specialty.session.completed.v1", "core/specialty"),
     /** CLN-051: a dental plan stage changed status or lab status. Ids and the stage status only; no stage name, tooth or lab partner. */
