@@ -4781,7 +4781,7 @@ paths:
     parameters: [{ name: region, in: path, required: true, schema: { type: string, enum: [IN, SA, AE, QA] } }]
     post:
       tags: [Clinical]
-      summary: "CLN-033. The CSO's alert tier switch: record a new alert tier version for a region and make it the active one in one transaction. One row per (kind, severity); a pair left out keeps the shipped tier. csoAckRef is required (409 CSO_ACK_REQUIRED). 422 TIER_BELOW_FLOOR when a warning that needs a recorded decision today would become advisory. 400 TIERS_INVALID for an unknown region, kind, severity or tier. New warnings follow the new version; decisions already stored stay valid. Audited."
+      summary: "CLN-033. The CSO's alert tier switch: record a new alert tier version for a region and make it the active one in one transaction. One row per (kind, severity); a pair left out keeps the shipped tier. csoAckRef is required (409 CSO_ACK_REQUIRED). reason is required and non-blank (400), stored in the audit row. 422 TIER_BELOW_FLOOR when a warning that needs a recorded decision today would become advisory. 400 TIERS_INVALID for an unknown region, kind, severity or tier. New warnings follow the new version; decisions already stored stay valid. Audited."
       x-required-permission: kb_import:edit
       requestBody:
         required: true
@@ -6223,7 +6223,7 @@ paths:
         must add up to the total). Every bill commits on its own through the counter-sale path (Rx gate, server-side FEFO, tax, the clinic's
         gapless invoice number) and is answered in request order: `created` (new invoice, `invoiceNumber` is the final number), `duplicate`
         (this clientId already synced: the original invoice, nothing billed again, so a replayed batch is safe) or `conflict` (not billed,
-        nothing written, `error` is the problem slug such as insufficient-stock, rx-required, payment-mismatch, provisional-no-reused;
+        nothing written, `error` is the problem slug such as insufficient-stock, rx-required, payment-mismatch, provisional-no-reused, created-at-implausible (createdAt more than 10 minutes in the future or older than 90 days);
         the device keeps the bill queued). Needs pharmacy:dispense and billing:create; payments also need billing:edit (403 payment-not-permitted).
         Every created bill writes audit `pharmacy.offline_bill_synced` and publishes `pharmacy.offline_bill.synced.v1`
         { tenantId, invoiceId, provisionalNo, deviceId }.

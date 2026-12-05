@@ -150,6 +150,9 @@ public class LabValidationService {
             throw new ApiException(HttpStatus.CONFLICT, "not-released", "Not released",
                     "Only a released result can be amended; correct an entered result on the entry screen.");
         }
+        if (LabQcGate.FAILED.equals(qc.status(tenantId, List.of(r.testId())).get(r.testId()))) { // PHL-054: same rule as release
+            throw new ApiException(HttpStatus.CONFLICT, "qc-failed", "QC failed", "QC failed for this analyte. Resolve the QC run first.");
+        }
         String text = blank(req.valueText());
         if (req.value() == null && text == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "Enter the corrected value.");

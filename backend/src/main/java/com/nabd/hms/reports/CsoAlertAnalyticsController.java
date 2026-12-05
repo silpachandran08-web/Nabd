@@ -84,7 +84,7 @@ public class CsoAlertAnalyticsController {
             double override = ClinicalAlertReportController.rate(r.overridden(), r.shown());
             return new RuleRow(r.ruleId(), r.kind(), r.severity(), r.tier(), r.shown(), override,
                     ClinicalAlertReportController.rate(r.removed(), r.shown()), r.tenants(), r.reasons(),
-                    override > CANDIDATE_OVERRIDE_RATE && r.shown() >= CANDIDATE_MIN_ALERTS,
+                    r.overridden() * 100 > 90 * r.shown() && r.shown() >= CANDIDATE_MIN_ALERTS,
                     "advisory".equals(repo.floor(r.kind(), r.severity())));
         }).toList();
         return new Analytics(monday.toString(), sunday.toString(), rules);

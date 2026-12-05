@@ -101,16 +101,24 @@ public class LabQcController {
         return service.violations(open);
     }
 
+    private static YearMonth parseMonth(String month) {
+        try {
+            return YearMonth.parse(month);
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new com.nabd.hms.common.ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "month must be yyyy-MM.");
+        }
+    }
+
     @GetMapping("/v1/lab/qc/summary")
     @PreAuthorize("hasAuthority('lab:qc')")
     public List<SummaryLine> summary(@RequestParam String month) {
-        return service.summary(YearMonth.parse(month));
+        return service.summary(parseMonth(month));
     }
 
     @GetMapping("/v1/lab/qc/summary/pdf")
     @PreAuthorize("hasAuthority('lab:qc')")
     public ResponseEntity<byte[]> summaryPdf(@RequestParam String month) {
-        LabQcService.Pdf pdf = service.summaryPdf(YearMonth.parse(month));
+        LabQcService.Pdf pdf = service.summaryPdf(parseMonth(month));
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"qc-summary-" + pdf.month() + ".pdf\"").body(pdf.bytes());
     }
 }
