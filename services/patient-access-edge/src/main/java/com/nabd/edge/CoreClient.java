@@ -578,7 +578,7 @@ public class CoreClient {
     }
 
     /** One open visit of a household member today; p50 is null when the display mode hides time. */
-    public record VisitStatus(UUID appointmentId, String patientRef, String status, String mode, String text, java.time.Instant p50) {
+    public record VisitStatus(UUID appointmentId, String patientRef, String status, String mode, String text, java.time.Instant p50, Integer position) {
     }
 
     public java.util.List<VisitStatus> status(UUID tenantId, String phoneHash) {
@@ -586,7 +586,21 @@ public class CoreClient {
         for (JsonNode n : json.readTree(http.get(base + "/internal/v1/tenants/" + tenantId + "/status/" + phoneHash)).path("items")) {
             out.add(new VisitStatus(UUID.fromString(n.path("appointmentId").asString("")), n.path("patientRef").asString(""), n.path("status").asString(""),
                     n.path("mode").asString("hidden"), n.hasNonNull("text") ? n.path("text").asString("") : null,
-                    n.hasNonNull("p50") ? java.time.Instant.parse(n.path("p50").asString("")) : null));
+                    n.hasNonNull("p50") ? java.time.Instant.parse(n.path("p50").asString("")) : null,
+                    n.hasNonNull("position") ? n.path("position").asInt() : null));
+        }
+        return out;
+    }
+
+    /** ACC-048: one booking of the household (self or dependant). */
+    public record MyAppointment(UUID appointmentId, String patientRef, String firstName, UUID doctorId, java.time.Instant startTime, String status) {
+    }
+
+    public java.util.List<MyAppointment> myAppointments(UUID tenantId, String phoneHash, String scope) {
+        java.util.List<MyAppointment> out = new java.util.ArrayList<>();
+        for (JsonNode n : json.readTree(http.get(base + "/internal/v1/tenants/" + tenantId + "/my-appointments/" + phoneHash + "?scope=" + scope)).path("items")) {
+            out.add(new MyAppointment(UUID.fromString(n.path("appointmentId").asString("")), n.path("patientRef").asString(""), n.path("firstName").asString(""),
+                    UUID.fromString(n.path("doctorId").asString("")), java.time.Instant.parse(n.path("startTime").asString("")), n.path("status").asString("")));
         }
         return out;
     }
