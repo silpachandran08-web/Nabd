@@ -1,6 +1,7 @@
 package com.nabd.hms.reports;
 
 import com.nabd.hms.reports.dto.MoneyResponse;
+import com.nabd.hms.reports.dto.RevenueResponse;
 import com.nabd.hms.reports.dto.OverviewResponse;
 import com.nabd.hms.reports.dto.PackagesReportResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -250,6 +251,46 @@ class ReportsRepository {
                 GROUP BY li.charge_name ORDER BY SUM(li.line_total) DESC, li.charge_name LIMIT ?
                 """, (rs, i) -> new MoneyResponse.Service(rs.getString("charge_name"), rs.getBigDecimal("revenue")),
                 tenantId, Timestamp.from(start), Timestamp.from(end), limit);
+    }
+
+    // ── ADM-048 revenue by dimension, over [start, end) on the clinic's clock; void invoices excluded ──
+
+    private static final String INV_MINOR = "COALESCE(i.total_minor, ROUND(i.total * 100))::bigint";
+    private static final String PAYER_TYPE = "CASE WHEN i.payer_id IS NOT NULL AND i.payer_share > 0 THEN 'insurer' "
+            + "WHEN EXISTS (SELECT 1 FROM package_instances pi WHERE pi.tenant_id = i.tenant_id AND pi.invoice_id = i.id) THEN 'package' ELSE 'self_pay' END";
+
+    List<RevenueResponse.Row> revenueByDoctor(UUID tenantId, Instant start, Instant end) {
+        return jdbc.query("SELECT COALESCE(i.doctor_id::text, '') AS k, COALESCE(s.name, 'Unknown') AS label, SUM(" + INV_MINOR + ") AS amt, COUNT(*) AS n "
+                        + "FROM invoices i LEFT JOIN staff s ON s.id = i.doctor_id WHERE i.tenant_id = ? AND i.status <> 'void' AND i.created_at >= ? AND i.created_at < ? "
+                        + "GROUP BY i.doctor_id, s.name ORDER BY amt DESC, label",
+                (rs, n) -> new RevenueResponse.Row(rs.getString("k"), rs.getString("label"), rs.getLong("amt"), rs.getInt("n")),
+                tenantId, Timestamp.from(start), Timestamp.from(end));
+    }
+
+    List<RevenueResponse.Row> revenueByPayerType(UUID tenantId, Instant start, Instant end) {
+        return jdbc.query("SELECT " + PAYER_TYPE + " AS k, SUM(" + INV_MINOR + ") AS amt, COUNT(*) AS n "
+                        + "FROM invoices i WHERE i.tenant_id = ? AND i.status <> 'void' AND i.created_at >= ? AND i.created_at < ? GROUP BY 1 ORDER BY amt DESC, k",
+                (rs, n) -> new RevenueResponse.Row(rs.getString("k"), rs.getString("k"), rs.getLong("amt"), rs.getInt("n")),
+                tenantId, Timestamp.from(start), Timestamp.from(end));
+    }
+
+    /** Line totals per charge name, plus one adjustments row = invoice totals - line totals, so the rows sum to the ledger. */
+    List<RevenueResponse.Row> revenueByService(UUID tenantId, Instant start, Instant end) {
+        List<RevenueResponse.Row> rows = new java.util.ArrayList<>(jdbc.query(
+                "SELECT li.charge_name AS k, SUM(ROUND(li.line_total * 100))::bigint AS amt, COUNT(*) AS n FROM invoice_line_items li JOIN invoices i ON i.id = li.invoice_id "
+                        + "WHERE i.tenant_id = ? AND i.status <> 'void' AND i.created_at >= ? AND i.created_at < ? GROUP BY li.charge_name ORDER BY amt DESC, k",
+                (rs, n) -> new RevenueResponse.Row(rs.getString("k"), rs.getString("k"), rs.getLong("amt"), rs.getInt("n")),
+                tenantId, Timestamp.from(start), Timestamp.from(end)));
+        long ledger = revenueTotalMinor(tenantId, start, end);
+        long adj = ledger - rows.stream().mapToLong(RevenueResponse.Row::amountMinor).sum();
+        if (adj != 0) rows.add(new RevenueResponse.Row(RevenueResponse.ADJUSTMENTS_KEY, "Tax, discount and rounding", adj, 0));
+        return rows;
+    }
+
+    long revenueTotalMinor(UUID tenantId, Instant start, Instant end) {
+        Long n = jdbc.queryForObject("SELECT COALESCE(SUM(" + INV_MINOR + "), 0) FROM invoices i WHERE i.tenant_id = ? AND i.status <> 'void' AND i.created_at >= ? AND i.created_at < ?",
+                Long.class, tenantId, Timestamp.from(start), Timestamp.from(end));
+        return n == null ? 0 : n;
     }
 
     Optional<String> region(UUID tenantId) {

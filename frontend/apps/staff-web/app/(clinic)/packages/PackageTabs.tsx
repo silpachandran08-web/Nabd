@@ -230,8 +230,8 @@ export function SettingsTab({ fe, floorInput, setFloorEdit, onSave, onRetry, spl
     <div className={styles.card}>
       <h2 className={styles.cardTitle}>Pricing rules</h2>
       <div className={styles.field}>
-        <label className={styles.label}>Price floor (% of list value — never silently overridable)</label>
-        <input className={`${styles.input} ${styles.floorInput}`} type="number" step="0.1" value={floorInput} {...fe.attrs("priceFloorPercent")} onChange={(e) => { fe.clearField("priceFloorPercent"); setFloorEdit(e.target.value); }} />
+        <label htmlFor="packagetabs-f1" className={styles.label}>Price floor (% of list value — never silently overridable)</label>
+        <input id="packagetabs-f1" className={`${styles.input} ${styles.floorInput}`} type="number" step="0.1" value={floorInput} {...fe.attrs("priceFloorPercent")} onChange={(e) => { fe.clearField("priceFloorPercent"); setFloorEdit(e.target.value); }} />
       </div>
       {split && (
         <>

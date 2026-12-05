@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import styles from "./patients.module.css";
 import GuardianReviews from "./GuardianReviews";
+import DeskAlerts from "./DeskAlerts";
 import { EmptyState, ErrorState, Skeleton } from "../../components/ui/StateViews";
 import DeskShortcuts from "../../components/arrivals/shortcuts/DeskShortcuts";
 import { FILTERS, NO_PERMS, readPerms, type Perms, type RegistryRow } from "./patientsModel";
@@ -100,6 +101,7 @@ function PatientsList() {
 
       {canRegister && !forbidden && <BrandDirectoryPanel query={q} onLinked={(id) => { setFlash(tBrand("linked")); setDrawerId(id); reload(); }} />}
 
+      {!forbidden && patientsEdit && <DeskAlerts onOpen={setDrawerId} />}
       {!forbidden && <GuardianReviews canAct={patientsEdit} onOpen={setDrawerId} onChanged={reload} />}
 
       <div className={styles.card}>

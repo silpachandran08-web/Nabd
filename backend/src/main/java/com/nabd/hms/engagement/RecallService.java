@@ -19,6 +19,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,10 +33,12 @@ import java.util.UUID;
  * due-recall sender (COM-054) only ever messages 'pending' rows.
  */
 @Service
-public class RecallService implements RecallBookings {
+public class RecallService implements RecallBookings, com.nabd.hms.engagement.api.VisitRecalls {
 
     static final String SUBJECT = "recall_order";
     static final int MAX_INTERVAL_DAYS = 730;
+    /** COM-054: a booking within this many days either side of the due date answers the recall (the same range the Edge offers first). */
+    static final int WINDOW_DAYS = 7;
 
     private final RecallRepository repo;
     private final ClinicClock clock;
@@ -109,11 +112,40 @@ public class RecallService implements RecallBookings {
 
     @Override
     @Transactional
+    public void setFollowUp(UUID tenantId, UUID staffId, Jwt jwt, UUID visitId, int inDays, String reasonCode) {
+        if (!forEncounter(tenantId, jwt, visitId).isEmpty()) return; // already set from the consult chips
+        create(tenantId, staffId, jwt, visitId, new RecallOrderRequest(inDays, null, reasonCode));
+    }
+
+    @Override
+    @Transactional
     public void followUpBooked(UUID tenantId, UUID callerStaffId, UUID patientId, UUID doctorId, UUID appointmentId) {
         repo.markBooked(tenantId, patientId, doctorId, appointmentId).ifPresent(id -> {
             notifications.cancelBySubject(SUBJECT, id, CancelReason.SUBJECT_CHANGED);
             record(tenantId, callerStaffId, "recall_order.booked", id, null, Map.of("status", "booked", "appointmentId", appointmentId.toString()));
         });
+    }
+
+    @Override
+    @Transactional
+    public void appointmentBooked(UUID tenantId, UUID callerStaffId, UUID patientId, UUID doctorId, UUID appointmentId, Instant start) {
+        repo.markBookedInWindow(tenantId, patientId, doctorId, appointmentId, clock.clinicDate(tenantId, start), WINDOW_DAYS).ifPresent(id -> {
+            notifications.cancelBySubject(SUBJECT, id, CancelReason.SUBJECT_CHANGED);
+            record(tenantId, callerStaffId, "recall_order.booked", id, null, Map.of("status", "booked", "appointmentId", appointmentId.toString()));
+        });
+    }
+
+    @Override
+    @Transactional
+    public void appointmentCancelled(UUID tenantId, UUID callerStaffId, UUID appointmentId) {
+        repo.reopen(tenantId, appointmentId).ifPresent(id ->
+                record(tenantId, callerStaffId, "recall_order.reopened", id, Map.of("status", "booked"), Map.of("reason", "appointment_cancelled")));
+    }
+
+    @Override
+    @Transactional
+    public void appointmentMoved(UUID tenantId, UUID oldAppointmentId, UUID newAppointmentId) {
+        repo.moveBooking(tenantId, oldAppointmentId, newAppointmentId);
     }
 
     private void record(UUID tenantId, UUID staffId, String action, UUID id, Object before, Object after) {

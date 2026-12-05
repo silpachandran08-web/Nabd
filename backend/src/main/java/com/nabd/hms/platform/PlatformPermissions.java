@@ -54,6 +54,7 @@ final class PlatformPermissions {
             "kb_import:edit", Set.of("super_admin"), // CLN-019: import / activate a drug master KB feed
             "audit_compliance:values", Set.of("compliance_dpo"), // FEF-019: lets the console show the DPO-only before/after control from permissions; AuditSearchService still enforces the role
             "onboarding:edit", Set.of("super_admin", "implementation"), // ADM-006: schedule / start / close / cancel a white-glove engagement
+            "platform_health:edit", Set.of("super_admin"), // PLT-060: schedule a maintenance window (the story names ops:manage, which has no platform authority; super_admin only, see DECISIONS_PENDING)
             "tenant_detail:edit", Set.of("super_admin") // V3-001: suspend / offboard / reactivate a clinic; shortcut: implementation excluded until the role spec says otherwise
     );
 

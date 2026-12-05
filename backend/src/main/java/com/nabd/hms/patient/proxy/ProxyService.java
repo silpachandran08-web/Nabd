@@ -142,6 +142,19 @@ class ProxyService implements ProxyAccess {
         return new Added(refs.refFor(subject), "pending");
     }
 
+    @Override
+    public void inviteAdultMember(UUID caregiverPatientId, UUID memberPatientId, String relation, String serviceId) {
+        UUID tenant = tenantContext.current();
+        if (caregiverPatientId.equals(memberPatientId)
+                || !jdbc.queryForList("SELECT 1 FROM patient_proxies WHERE proxy_patient_id = ? AND subject_patient_id = ? AND status <> 'revoked'", caregiverPatientId, memberPatientId).isEmpty()) {
+            return; // already a live relation: nothing to invite
+        }
+        UUID proxy = UUID.randomUUID();
+        jdbc.update("INSERT INTO patient_proxies (id, tenant_id, proxy_patient_id, subject_patient_id, relation) VALUES (?,?,?,?,?)", proxy, tenant, caregiverPatientId, memberPatientId, relation);
+        invite(tenant, proxy, memberPatientId);
+        audit.record(tenant, "system", null, "patient via edge", serviceId, null, "patient.proxy_invited", "patient_proxy", proxy, null, Map.of("relation", relation, "status", "pending"));
+    }
+
     /** A new link for a pending proxy; every older link stops working. */
     public void resend(String caregiverRef, String memberRef, String serviceId) {
         UUID tenant = tenantContext.current();

@@ -35,14 +35,29 @@ class DomainEventHandlers {
                     if (t == DomainEventType.RX_SIGNED) {
                         continue; // PHL-012: pharmacy.RxSignedWorklistConsumer creates the worklist entry
                     }
+                    if (t == DomainEventType.RX_DISPENSE_CLAIMED) {
+                        continue; // PHL-034: clinical.RxNetworkClaimConsumer audits the claim on the issuer's side
+                    }
                     if (t == DomainEventType.QUEUE_ENTRY_CHANGED) {
                         continue; // FEF-048: queue.PatientReadyPushConsumer sends the doctor's "patient ready" push
                     }
                     if (t == DomainEventType.INVOICE_SETTLED) {
                         continue; // PLT-035: queue.InvoiceSettledConsumer completes the visit
                     }
+                    if (t == DomainEventType.LICENCE_EXPIRING || t == DomainEventType.LICENCE_LAPSED) {
+                        continue; // ADM-032: organization.licence.LicenceEvents
+                    }
+                    if (t == DomainEventType.PLATFORM_MAINTENANCE_SCHEDULED) {
+                        continue; // PLT-060: platform.maintenance.MaintenanceScheduledNotifier
+                    }
+                    if (t == DomainEventType.BREAK_GLASS_ACTIVATED) {
+                        continue; // PLT-012: auth.BreakGlassOwnerNotifier.InApp alerts every Owner
+                    }
                     if (t == DomainEventType.PACKAGE_SOLD || t == DomainEventType.MESSAGE_STATUS_CHANGED) {
                         continue; // COM-044: packages.PackageSoldConsumer (card request) / PackageMessageStatusConsumer (delivery status on the ledger)
+                    }
+                    if (t == DomainEventType.PACKAGE_INSTANCE_TRANSFERRED) {
+                        continue; // FIN-029: packages.PackageTransferredConsumer sends the recipient's card
                     }
                     if (t == DomainEventType.PHARMACY_STOCK_BATCH_CHANGED) {
                         continue; // PHL-025: pharmacy.DailySalesProjector keeps the daily sales rollup of the reorder suggestions

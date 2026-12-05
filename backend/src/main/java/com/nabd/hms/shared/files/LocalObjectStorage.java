@@ -85,6 +85,27 @@ class LocalObjectStorage implements ObjectStorage {
     }
 
     @Override
+    public void put(Bucket bucket, String objectKey, java.io.InputStream in, long length) {
+        try {
+            Path p = path(bucket, objectKey);
+            Files.createDirectories(p.getParent());
+            Files.copy(in, p, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    @Override
+    public Optional<java.io.InputStream> open(Bucket bucket, String objectKey) {
+        try {
+            Path p = path(bucket, objectKey);
+            return Files.isRegularFile(p) ? Optional.of(Files.newInputStream(p)) : Optional.empty();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    @Override
     public Optional<byte[]> get(Bucket bucket, String objectKey) {
         try {
             Path p = path(bucket, objectKey);

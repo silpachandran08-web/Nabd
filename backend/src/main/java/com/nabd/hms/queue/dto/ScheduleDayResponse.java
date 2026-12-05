@@ -43,10 +43,19 @@ public record ScheduleDayResponse(
     public record Booking(UUID appointmentId, UUID queueEntryId, UUID patientId, String patientName, String visitType,
                           String time, Integer token, String status, String actedByRelation,
                           /** COM-043: reminder cascade state (none, nudged, confirmed, unconfirmed_flagged); null for walk-ins. */
-                          String confirmationState) {
+                          String confirmationState,
+                          /** COM-006: delivery state of the latest reminder (sent, delivered, read, failed, queued); null when none was requested. */
+                          String reminderStatus,
+                          /** ACC-011: 'token' for a numbered place in a token session (sessionToken is its number, no fixed time); else 'slot'. */
+                          String bookingKind, Integer sessionToken) {
+        public Booking(UUID appointmentId, UUID queueEntryId, UUID patientId, String patientName, String visitType, String time, Integer token,
+                       String status, String actedByRelation, String confirmationState) {
+            this(appointmentId, queueEntryId, patientId, patientName, visitType, time, token, status, actedByRelation, confirmationState, null, null, null);
+        }
+
         public Booking(UUID appointmentId, UUID queueEntryId, UUID patientId, String patientName, String visitType, String time, Integer token,
                        String status, String actedByRelation) {
-            this(appointmentId, queueEntryId, patientId, patientName, visitType, time, token, status, actedByRelation, null);
+            this(appointmentId, queueEntryId, patientId, patientName, visitType, time, token, status, actedByRelation, null, null, null, null);
         }
 
         /** IDC-011: actedByRelation is who booked or checked in on the patient's behalf ("daughter"); null when the patient came themselves. */

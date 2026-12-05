@@ -181,3 +181,14 @@
     grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
   }
 }
+
+.collectLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--nb-space-16);
+  border: 1px solid var(--nb-accent-500);
+  border-radius: var(--nb-radius-md);
+  color: inherit;
+  text-decoration: none;
+}

@@ -184,6 +184,22 @@ class Com025NotificationPreferencesApiTest extends ApiTestBase {
     }
 
     @Test
+    void fef042_aPatientWhoPickedTamilOrHinglishGetsTheNextReminderInThatLanguage_andAnUnknownCodeIsRefused() {
+        Clinic c = clinic();
+        for (String lang : List.of("en", "ta", "hi-Latn")) {
+            template(c.t(), "appt_reminder_24h", lang, 3);
+        }
+        UUID tamil = patient(c.t(), "Meena Iyer", "1980-01-01", phone(), null);
+        UUID hinglish = patient(c.t(), "Ravi Rao", "1981-01-01", phone(), null);
+        assertThat(put(c, c.owner(), tamil, prefs("ta", Map.of(), List.of())).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(put(c, c.owner(), hinglish, prefs("hi-Latn", Map.of(), List.of())).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(put(c, c.owner(), tamil, prefs("xx", Map.of(), List.of())).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+        assertThat(notifications.claim(remind(c.t(), tamil, "r-ta").requestId()).language()).isEqualTo("ta");
+        assertThat(notifications.claim(remind(c.t(), hinglish, "r-hl").requestId()).language()).isEqualTo("hi-Latn");
+    }
+
+    @Test
     void ac2_reviewsSwitchedOff_noReviewRequestGoesOut_otherKindsStillDo() {
         Clinic c = clinic();
         template(c.t(), "review_request", "en", 3);

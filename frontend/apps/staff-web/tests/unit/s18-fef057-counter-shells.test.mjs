@@ -182,7 +182,7 @@ test("badges: checkout follows the live queue (SSE 'queue' resource); items with
   assert.match(hook, /enabled: \(role === "reception" \|\| role === "owner" \|\| role === "billing" \|\| role === "solo"\) && q/); // FEF-056 adds the solo shell
   assert.match(hook, /checkout: count\(reception, \(r\) => r\.status === "checkout_pending"\)/);
   const sse = readFileSync(new URL("../../../../packages/api-client/sse/patch.ts", import.meta.url), "utf8");
-  assert.match(sse, /if \(type\.startsWith\("queue\."\)\) return \["queue", "wait-estimate"\]/);
+  assert.match(sse, /if \(type\.startsWith\("queue\."\) \|\| type\.startsWith\("visit\.queue_entry\."\) \|\| type\.startsWith\("visit\.eta\."\)\) return \["queue", "wait-estimate"\]/);
   assert.match(src("lib/live.tsx"), /if \(perms\.includes\("queue:view"\)\) t\.push\("queue"/, "the billing role's queue:view subscribes the queue topic");
 });
 

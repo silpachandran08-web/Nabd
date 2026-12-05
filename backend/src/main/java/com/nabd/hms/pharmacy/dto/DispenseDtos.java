@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -21,10 +22,28 @@ public final class DispenseDtos {
     private DispenseDtos() {
     }
 
-    /** A line is either dispensed ({@code itemId} + {@code qty}) or marked not dispensed with a reason. */
+    /** PHL-006: a batch the pharmacist chose instead of the first-expiry one. */
+    @Schema(name = "PharmacyDispenseBatchPick")
+    public record BatchPickRequest(@NotNull UUID batchId, @Min(1) int qty) {
+    }
+
+    /** A line is either dispensed ({@code itemId} + {@code qty}) or marked not dispensed with a reason. {@code batchPicks} (quantities adding
+     *  up to {@code qty}) overrides the FEFO choice and needs {@code fefoOverrideReason}. */
     @Schema(name = "PharmacyDispenseLineRequest")
     public record LineRequest(@NotNull UUID prescriptionItemId, UUID itemId, @Min(1) Integer qty,
-                              @Size(max = 200) String notDispensedReason, @Size(max = 200) String scheduleAckReason) {
+                              @Size(max = 200) String notDispensedReason, @Size(max = 200) String scheduleAckReason,
+                              @Valid @Size(max = 10) List<BatchPickRequest> batchPicks, @Size(max = 200) String fefoOverrideReason,
+                              @Valid Substitution substitution) {
+    }
+
+    /** PHL-016: the chosen item is not the prescribed product: the patient agreed (ticked by the pharmacist) and why. Present only for a substitution. */
+    @Schema(name = "PharmacyDispenseSubstitution")
+    public record Substitution(@NotNull Boolean consent, @NotBlank @Size(max = 200) String reason) {
+    }
+
+    /** PHL-016: a stocked item with the same ingredients, strength and form as the prescribed product. */
+    @Schema(name = "PharmacyEquivalent")
+    public record Equivalent(UUID itemId, String chargeCode, String name, int onHand, BigDecimal price) {
     }
 
     @Schema(name = "PharmacyDispensePaymentRequest")
@@ -43,7 +62,8 @@ public final class DispenseDtos {
     }
 
     @Schema(name = "PharmacyDispenseBatch")
-    public record Batch(UUID batchId, String batchNo, LocalDate expiryDate, int qty) {
+    /** @param warning {@code expires-mid-course} when the batch runs out before the course does */
+    public record Batch(UUID batchId, String batchNo, LocalDate expiryDate, int qty, String warning) {
     }
 
     /** itemId null = no price-list item matched the drug: the pharmacist must choose one ("choose item") or mark the line not dispensed.
@@ -51,7 +71,8 @@ public final class DispenseDtos {
     @Schema(name = "PharmacyDispenseProposalLine")
     public record ProposalLine(UUID prescriptionItemId, String drugName, String sig, UUID itemId, String itemName, String chargeCode,
                                BigDecimal prescribedQty, BigDecimal remainingQty, Integer proposedQty, Integer packSize, BigDecimal unitPrice,
-                               BigDecimal taxRatePercent, boolean inStock, List<Batch> batches) {
+                               BigDecimal taxRatePercent, boolean inStock, List<Batch> batches,
+                               boolean noSubstitution, List<Equivalent> substitutes) {
     }
 
     @Schema(name = "PharmacyDispenseProposal")
@@ -59,12 +80,13 @@ public final class DispenseDtos {
     }
 
     @Schema(name = "PharmacyDispenseViewLine")
-    public record ViewLine(UUID itemId, String itemName, UUID batchId, String batchNo, int qty, String scheduleClass) {
+    public record ViewLine(UUID itemId, String itemName, UUID batchId, String batchNo, int qty, String scheduleClass,
+                           UUID substitutedFromItemId, String substitutionReason, Boolean substitutionConsent) {
     }
 
     @Schema(name = "PharmacyDispense")
     public record View(UUID id, UUID invoiceId, String status, String source, UUID prescriptionId, UUID worklistEntryId, UUID patientId,
-                       String prescriberName, UUID prescriberId, UUID dispensedBy, UUID verifiedBy, Instant dispensedAt, List<ViewLine> lines) {
+                       String prescriberName, UUID prescriberId, UUID dispensedBy, UUID verifiedBy, Instant verifiedAt, Instant dispensedAt, List<ViewLine> lines) {
     }
 
     @Schema(name = "PharmacyDispensePage")

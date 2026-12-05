@@ -20,6 +20,7 @@ import {
 import PackageForm from "./PackageForm";
 import SellWizard from "./SellWizard";
 import InstanceTable from "./InstanceTable";
+import InstanceMove from "./InstanceMove";
 import { CatalogueTab, ExpiringTab, LiabilityTab, RefundLines, RefundsTab, SessionsTab, SettingsTab, type CatalogueFilter } from "./PackageTabs";
 
 type SettingsT = Full<PackageSettingsResponse> & SplitSettings;
@@ -150,6 +151,7 @@ export default function PackagesPage() {
           onLoadRefundPreview={() => x.loadRefundPreview(inst.id)}
           refundReason={x.refundReason} setRefundReason={x.setRefundReason}
           onRequestRefund={() => x.submitRefundRequest(inst.id)}
+          move={<InstanceMove instance={inst} packages={packages} canTransfer={canEdit} canChange={canCreate} onDone={() => { void loadAll(); void x.openInstance(inst.id); }} />}
         />
       ) : mode === "form" ? (
         <PackageForm editing={editing} staff={staff} heads={heads} onCancel={() => setMode("list")} onSaved={async () => { setMode("list"); await loadAll(); }} />
@@ -192,7 +194,7 @@ export default function PackagesPage() {
 
 function InstanceDetail({
   instance, canEdit, canApprove, fe, onBook, onRedeem, extendDate, setExtendDate, extendReason, setExtendReason, onExtend,
-  refundPreview, onLoadRefundPreview, refundReason, setRefundReason, onRequestRefund,
+  refundPreview, onLoadRefundPreview, refundReason, setRefundReason, onRequestRefund, move,
 }: {
   instance: InstanceT;
   canEdit: boolean; canApprove: boolean; fe: FormErrors;
@@ -205,6 +207,7 @@ function InstanceDetail({
   onLoadRefundPreview: () => void;
   refundReason: string; setRefundReason: (v: string) => void;
   onRequestRefund: () => void;
+  move: React.ReactNode;
 }) {
   return (
     <div className={styles.card}>
@@ -251,13 +254,13 @@ function InstanceDetail({
         {canApprove && <div className={`${styles.card} ${styles.cardFlush}`}>
           <h2 className={styles.cardTitle}>Extend (manager approval required)</h2>
           <div className={styles.field}>
-            <label className={styles.label}>New expiry date</label>
-            <input className={styles.input} type="date" value={extendDate} {...fe.attrs("newValidityEnd")} onChange={(e) => { fe.clearField("newValidityEnd"); setExtendDate(e.target.value); }} />
+            <label htmlFor="page-f1" className={styles.label}>New expiry date</label>
+            <input id="page-f1" className={styles.input} type="date" value={extendDate} {...fe.attrs("newValidityEnd")} onChange={(e) => { fe.clearField("newValidityEnd"); setExtendDate(e.target.value); }} />
             <FieldError fe={fe} name="newValidityEnd" className={styles.muted} />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Reason</label>
-            <input className={styles.input} value={extendReason} {...fe.attrs("reason")} onChange={(e) => { fe.clearField("reason"); setExtendReason(e.target.value); }} />
+            <label htmlFor="page-f2" className={styles.label}>Reason</label>
+            <input id="page-f2" className={styles.input} value={extendReason} {...fe.attrs("reason")} onChange={(e) => { fe.clearField("reason"); setExtendReason(e.target.value); }} />
             <FieldError fe={fe} name="reason" className={styles.muted} />
           </div>
           <button className={styles.btn} onClick={onExtend}>Extend</button>
@@ -279,14 +282,15 @@ function InstanceDetail({
                 <div className={styles.itemLine}><strong>Refund amount</strong><strong>{money(refundPreview.refundAmount)}</strong></div>
               )}
               <div className={`${styles.field} ${styles.fieldSpaced}`}>
-                <label className={styles.label}>Reason (required)</label>
-                <input className={styles.input} value={refundReason} onChange={(e) => setRefundReason(e.target.value)} placeholder="Patient relocated, sold in error…" />
+                <label htmlFor="page-f3" className={styles.label}>Reason (required)</label>
+                <input id="page-f3" className={styles.input} value={refundReason} onChange={(e) => setRefundReason(e.target.value)} placeholder="Patient relocated, sold in error…" />
               </div>
               <button className={styles.btn} onClick={onRequestRefund}>Request refund</button>
             </>
           )}
         </div>}
       </div>
+      {move}
     </div>
   );
 }

@@ -53,6 +53,7 @@ today, which means clinic-facing code writes it inside a tenant transaction: tho
 | `plans`, `plan_versions`, `plan_entitlements` | price list and what each plan includes | no | platform |
 | `subscriptions` | one row per clinic: plan, MRR, renewal, trial | no (exempt) | platform |
 | `subscription_changes` | scheduled and applied plan changes | **yes** | platform |
+| `tenant_module_readonly` | PLT-059 modules a downgrade turned read-only, with the 90-day export window | **yes** | platform |
 | `platform_invoices` (+ `platform_invoice_seq`) | Nabd's invoices to the clinic | **yes** | platform |
 | `discount_requests` | commercial discount approvals | no (exempt) | platform |
 | `tenant_feature_overrides`, `kill_switches` | per-clinic and global feature switches | no (exempt) | platform |
@@ -92,6 +93,7 @@ outside `platform/` is a Core read or write that needs a replacement before the 
 | `regulatory_watch_entries` | platform/compliance/RegulatoryWatchService | |
 | `sessions` | platform/PlatformAuthRepository | **auth/ChainDecoders**, **auth/SessionLivenessChecker**, **auth/SessionRevocationJwtDecoder**, **common/SessionRevocation** |
 | `subscription_changes` | platform/subscriptions/OwnerPlanRepository | |
+| `tenant_module_readonly` | platform/subscriptions/OwnerPlanRepository | |
 | `subscriptions` | platform/billing/BillingRepository, provisioning/ProvisioningRepository, subscriptions/OwnerPlanRepository, tenant/TrialClockJob | **auth/internal/guard/OtpCounterRepository**, **common/TrialSubscriptions**, **organization/dpa/DataGate**, **organization/dpa/DpaRepository**, **organization/setup/SetupRepository**, **shared/ratelimit/PlanRateLimits**, platform/billing/TrialSubscriptionReader, entitlements/PlanEntitlements, plans/PlanRepository, plans/PlanService, subscriptions/OwnerPlanService, subscriptions/WhiteGloveRepository, territory/TerritoryRepository |
 | `support_access_grants` | platform/access/SupportAccessRepository | |
 | `support_tickets` | platform/ticket/TicketRepository | platform/access/SupportAccessRepository |

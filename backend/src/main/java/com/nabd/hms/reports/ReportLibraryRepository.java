@@ -53,11 +53,20 @@ class ReportLibraryRepository {
                 "WHERE tenant_id = ? AND day >= ? AND day <= ? ORDER BY day", tenantId, Date.valueOf(from), Date.valueOf(to));
     }
 
+    /** ADM-041: the time KPIs of each day (rollup only); a day with no measured visits has nulls. */
+    List<Map<String, Object>> flowRollups(UUID tenantId, LocalDate from, LocalDate to) {
+        return rows("SELECT day, flow_n, wait_p50_s, door_to_doctor_p50_s, consult_n, consult_p50_s, booking_response_n, booking_response_p50_s, " +
+                "eta_n, eta_within_range_pct, flow_refreshed_at AS updated_at FROM tenant_daily_metrics " +
+                "WHERE tenant_id = ? AND day >= ? AND day <= ? AND (flow_n > 0 OR consult_n > 0 OR booking_response_n > 0 OR eta_n > 0) ORDER BY day",
+                tenantId, Date.valueOf(from), Date.valueOf(to));
+    }
+
     /** onlyDoctor null = every doctor (full team view). */
     List<Map<String, Object>> doctorRollups(UUID tenantId, LocalDate from, LocalDate to, UUID onlyDoctor) {
         return rows("""
                 SELECT d.doctor_id AS id, s.name AS doctor, SUM(d.visits) AS visits, SUM(d.completed) AS completed, SUM(d.no_shows) AS no_shows,
-                       SUM(d.billed) AS billed, SUM(d.collected) AS collected, max(d.updated_at) AS updated_at
+                       SUM(d.billed) AS billed, SUM(d.collected) AS collected, SUM(d.consults) AS consults,
+                       SUM(d.consult_minutes) AS consult_minutes, SUM(d.scheduled_minutes) AS scheduled_minutes, max(d.updated_at) AS updated_at
                 FROM doctor_daily_metrics d JOIN staff s ON s.id = d.doctor_id
                 WHERE d.tenant_id = ? AND d.day >= ? AND d.day <= ? AND (?::uuid IS NULL OR d.doctor_id = ?::uuid)
                 GROUP BY d.doctor_id, s.name ORDER BY SUM(d.collected) DESC, s.name

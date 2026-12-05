@@ -21,6 +21,8 @@ import { countsOf, filterByTab, isArrivalsTab, type ArrivalsTab } from "../../co
 import { useArrivals } from "../../components/arrivals/hooks/useArrivals";
 import type { RowHandlers } from "../../components/arrivals/board/RowActions";
 import DoctorBoard from "../../components/arrivals/doctors/DoctorBoard";
+import OfflineDeskBar from "./offline/OfflineDeskBar";
+import { useOfflineDesk } from "./offline/useOfflineDesk";
 
 const tip = (label: string, key: string) => `${label} (${key})`; // tooltip = label + its key (FEF-034)
 
@@ -42,6 +44,7 @@ function ArrivalsPageInner() {
   const tabParam = searchParams.get("tab");
   const byDoctor = searchParams.get("view") === "doctors"; // ACC-022: one column per doctor
   const a = useArrivals();
+  const desk = useOfflineDesk(); // ACC-034: offline check-in outbox
   const { mounted, grants, rows, staff, forbidden, error, sendRow, clearDelay } = a;
   const [dlg, setDlg] = useState<Dlg | null>(null);
   const dateLabel = mounted ? new Date().toLocaleDateString(dateLocale(locale), { weekday: "short", day: "numeric", month: "short" }) : "";
@@ -73,7 +76,7 @@ function ArrivalsPageInner() {
   const onOpen = useCallback((id: string) => setDlg({ k: "rail", id }), [setDlg]);
   // ACC-031: F2 / F3 / F4 open the three desk dialogs (DeskShortcuts checks the grants; the dialogs are absent, not disabled, without them).
   const openers = useMemo(() => ({ newWalkIn: () => setDlg({ k: "walkin", mode: "new" }), search: () => setDlg({ k: "walkin" }), checkIn: () => setDlg({ k: "checkin" }) }), [setDlg]);
-  const hasQuickActions = grants.queueCreate || grants.queueEdit || grants.checkout;
+  const hasQuickActions = !desk.offline && (grants.queueCreate || grants.queueEdit || grants.checkout); // online-only actions are absent while offline; OfflineDeskBar offers the offline check-in
 
   return (
     <main className={styles.page}>
@@ -95,6 +98,8 @@ function ArrivalsPageInner() {
           </div>
         )}
       </div>
+
+      {!forbidden && <OfflineDeskBar desk={desk} />}
 
       {!forbidden && !byDoctor && <TabBar tab={tab} counts={counts} onSelect={selectTab} />}
 

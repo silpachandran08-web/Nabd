@@ -53,8 +53,15 @@ class S23QaPlt013BreakGlassReviewApiTest extends ApiTestBase {
         return loginAndGetAccessToken(seedStaff(c.t(), c.doctorRole(), "q13d" + SEQ.incrementAndGet() + "@q.com", phone(), false));
     }
 
+    private static org.springframework.http.HttpEntity<String> withStepUp(org.springframework.http.HttpEntity<String> e, String stepUp) {
+        org.springframework.http.HttpHeaders h = new org.springframework.http.HttpHeaders();
+        h.putAll(e.getHeaders());
+        h.set("X-Step-Up-Token", stepUp);
+        return new org.springframework.http.HttpEntity<>(e.getBody(), h);
+    }
+
     private ResponseEntity<Map> review(String token, UUID grantId, String key, Map<String, Object> body) {
-        return exchange("/v1/break-glass/grants/" + grantId + "/review", HttpMethod.POST, authedJsonBodyWithHeader(token, "Idempotency-Key", key, body), Map.class);
+        return exchange("/v1/break-glass/grants/" + grantId + "/review", HttpMethod.POST, withStepUp(authedJsonBodyWithHeader(token, "Idempotency-Key", key, body), stepUpToken(token, "step_up")), Map.class);
     }
 
     private int reviewedAudits(Clinic c, UUID grantId) {

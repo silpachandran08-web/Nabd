@@ -122,6 +122,10 @@ class WaitlistApiTest extends ApiTestBase {
         ResponseEntity<Map> apptResp = exchange("/v1/appointments/" + bookedAppointmentId, HttpMethod.GET, authed(token), Map.class);
         assertThat(apptResp.getBody().get("patientId")).isEqualTo(waiter);
         assertThat(apptResp.getBody().get("status")).isEqualTo("scheduled");
+        Integer booked = inTenantTx(tenant.id(), () -> jdbc.queryForObject(
+                "SELECT count(*) FROM outbox_events WHERE event_type = 'scheduling.appointment.booked.v1' AND payload->>'appointmentId' = ?",
+                Integer.class, bookedAppointmentId));
+        assertThat(booked).isEqualTo(1);
 
         // accepting again (double allocation) is rejected — the offer is already claimed
         ResponseEntity<Map> secondAccept = exchange("/v1/waitlist/" + waitlistId + "/accept", HttpMethod.POST, authed(token), Map.class);
@@ -230,6 +234,10 @@ class WaitlistApiTest extends ApiTestBase {
                 "SELECT count(*) FROM audit_log WHERE action = 'waitlist.booked_chosen_slot' AND entity_id = ?::uuid "
                         + "AND after::text NOT LIKE '%WaiterA%'", Integer.class, entryA));
         assertThat(audits).isEqualTo(1);
+        Integer booked = inTenantTx(tenant.id(), () -> jdbc.queryForObject(
+                "SELECT count(*) FROM outbox_events WHERE event_type = 'scheduling.appointment.booked.v1' AND payload->>'appointmentId' = ?",
+                Integer.class, apptId));
+        assertThat(booked).isEqualTo(1);
 
         // the same entry again: already booked -> 409
         ResponseEntity<Map> again = exchange("/v1/waitlist/" + entryA + "/accept", HttpMethod.POST,

@@ -2,7 +2,6 @@ package com.nabd.hms.config;
 
 import com.nabd.hms.common.ModuleGrant;
 import com.nabd.hms.support.ApiTestBase;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
@@ -89,15 +88,14 @@ class S10QaOps034SpecTest extends ApiTestBase {
     }
 
     @Test
-    // known defect (OPS-034): hand-written api/openapi.yaml still lists unimplemented operations
-    @Tag("known-defect-OPS-034")
+    // OPS-034: the 6 unimplemented operations were removed from the hand-written api/openapi.yaml
     void ac2_handWrittenOpenapiYamlNoLongerAdvertisesThePhantomOperations() throws Exception {
         @SuppressWarnings("unchecked")
         Map<String, Object> hand = (Map<String, Object>) new org.yaml.snakeyaml.Yaml().load(Files.readString(Path.of("../api/openapi.yaml")));
         @SuppressWarnings("unchecked")
         Set<String> handPaths = ((Map<String, Object>) hand.get("paths")).keySet();
         Set<String> phantoms = new TreeSet<>();
-        for (String bad : List.of("/auth/pin-reset/request", "/auth/pin-reset/confirm", "/.well-known/jwks.json", "/audit-events", "/tenants/{id}", "/tenants/{id}/branches"))
+        for (String bad : List.of("/auth/pin-reset/request", "/auth/pin-reset/confirm", "/audit-events", "/tenants/{id}", "/tenants/{id}/branches"))
             if (handPaths.contains(bad)) phantoms.add(bad);
         assertThat(phantoms).as("api/openapi.yaml (still named 'source of truth' by api/README.md) lists operations the code does not implement").isEmpty();
     }

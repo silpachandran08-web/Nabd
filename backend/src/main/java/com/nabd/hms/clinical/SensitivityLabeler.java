@@ -34,7 +34,7 @@ public class SensitivityLabeler implements SensitivityLabels {
                 + "concat_ws(' ', n.diagnosis, "
                 + "(SELECT string_agg(a.diagnosis, ' ') FROM note_amendments a WHERE a.tenant_id = n.tenant_id AND a.note_id = n.id), "
                 // the encounter's conditions: recorded between the visit's check-in and the note's signing (AC2)
-                + "(SELECT string_agg(c.condition, ' ') FROM chronic_conditions c WHERE c.tenant_id = n.tenant_id AND c.patient_id = n.patient_id "
+                + "(SELECT string_agg(coalesce(c.icd10_code, c.condition), ' ') FROM chronic_conditions c WHERE c.tenant_id = n.tenant_id AND c.patient_id = n.patient_id "
                 + "AND c.recorded_at >= q.created_at AND (n.signed_at IS NULL OR c.recorded_at <= n.signed_at))) AS icd "
                 + "FROM clinical_notes n JOIN queue_entries q ON q.tenant_id = n.tenant_id AND q.id = n.queue_entry_id" + DEPT
                 + "WHERE n.tenant_id = ? AND n.id = ?"),
@@ -44,12 +44,12 @@ public class SensitivityLabeler implements SensitivityLabels {
                 + "AND n.queue_entry_id = p.queue_entry_id), "
                 + "(SELECT string_agg(a.diagnosis, ' ') FROM note_amendments a JOIN clinical_notes n ON n.tenant_id = a.tenant_id AND n.id = a.note_id "
                 + "WHERE a.tenant_id = p.tenant_id AND n.queue_entry_id = p.queue_entry_id), "
-                + "(SELECT string_agg(c.condition, ' ') FROM chronic_conditions c WHERE c.tenant_id = p.tenant_id AND c.patient_id = p.patient_id "
+                + "(SELECT string_agg(coalesce(c.icd10_code, c.condition), ' ') FROM chronic_conditions c WHERE c.tenant_id = p.tenant_id AND c.patient_id = p.patient_id "
                 + "AND c.recorded_at >= q.created_at AND (p.signed_at IS NULL OR c.recorded_at <= p.signed_at))) AS icd "
                 + "FROM prescriptions p LEFT JOIN queue_entries q ON q.tenant_id = p.tenant_id AND q.id = p.queue_entry_id" + DEPT
                 + "WHERE p.tenant_id = ? AND p.id = ?"),
         CONDITIONS("conditions", "chronic_conditions", "SELECT c.patient_id, c.recorded_by AS author_id, c.sensitivity, NULL::text AS specialty, "
-                + "c.condition AS icd FROM chronic_conditions c WHERE c.tenant_id = ? AND c.id = ?"),
+                + "coalesce(c.icd10_code, c.condition) AS icd FROM chronic_conditions c WHERE c.tenant_id = ? AND c.id = ?"),
         DOCUMENTS("documents", "clinical_documents", "SELECT x.patient_id, x.created_by AS author_id, x.sensitivity, d.specialty_code AS specialty, "
                 + "NULL::text AS icd FROM clinical_documents x LEFT JOIN queue_entries q ON q.tenant_id = x.tenant_id AND q.id = x.queue_entry_id" + DEPT
                 + "WHERE x.tenant_id = ? AND x.id = ?"),

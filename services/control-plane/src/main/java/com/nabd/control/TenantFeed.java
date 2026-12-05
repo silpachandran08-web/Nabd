@@ -26,7 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * and 8; one field `ce` with the CloudEvents envelope), the same mechanism the Edge and the Comms Gateway use. Core publishes
  * organization.tenant.status_changed.v1 on every lifecycle move (the first is provisioning -> trialing at go-live),
  * organization.tenant.region_pinned.v1 at go-live and organization.branch.created.v1 for a new branch, so no new event type
- * is needed. An entry is acknowledged after it is applied; a failing entry is retried every 5 s and moved to ev:<cell>:dlq
+ * is needed. COM-015: the same group reads ev:<cell>:comms for comms.usage.reported.v1 (one day's message counts and provider cost per
+ * clinic, no PHI), kept in tenant_message_usage_daily for billing; every other comms event is acknowledged without effect. An entry is acknowledged after it is applied; a failing entry is retried every 5 s and moved to ev:<cell>:dlq
  * after 5 attempts. Core never calls this service: when it is down the entries wait in the stream.
  */
 @Component
@@ -42,24 +43,27 @@ public class TenantFeed {
     private final MeterRegistry meters;
     private final TenantDirectory directory;
     private final com.nabd.control.provisioning.ProvisioningSaga saga;
+    private final com.nabd.control.onboarding.OnboardingCases onboarding;
     private final ConcurrentHashMap<String, Integer> attempts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Long> lastPending = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> groups = new ConcurrentHashMap<>();
 
     TenantFeed(StringRedisTemplate valkey, ObjectMapper json, ControlPlaneProperties props, MeterRegistry meters, TenantDirectory directory,
-               com.nabd.control.provisioning.ProvisioningSaga saga) {
+               com.nabd.control.provisioning.ProvisioningSaga saga, com.nabd.control.onboarding.OnboardingCases onboarding) {
         this.valkey = valkey;
         this.json = json;
         this.props = props;
         this.meters = meters;
         this.directory = directory;
         this.saga = saga;
+        this.onboarding = onboarding;
     }
 
     @Scheduled(fixedDelay = 1000)
     void poll() {
         for (String region : props.regions()) {
             poll(region, "ev:" + region + ":organization");
+            poll(region, "ev:" + region + ":comms"); // COM-015: comms.usage.reported.v1 (same group name: groups are per stream)
         }
     }
 
@@ -136,6 +140,9 @@ public class TenantFeed {
                 d.path("steps").forEach(n -> steps.add(n.asString("")));
                 saga.cellConfirmed(tenant(ce), d.path("cell").asString(""), steps);
             }
+            case "comms.usage.reported.v1" -> directory.usage(tenant(ce), d);
+            case "comms.sender.activated.v1" -> onboarding.senderActivated(tenant(ce), // COM-018: the clinic's own sender is live
+                    java.time.Instant.parse(d.path("at").asString(""))); // throws on a malformed event: retried, then dead-lettered
             default -> { }
         }
     }

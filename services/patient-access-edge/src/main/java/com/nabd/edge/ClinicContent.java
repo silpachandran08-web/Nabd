@@ -62,7 +62,11 @@ final class ClinicContent {
         }
 
         ClinicContent of(FlowHandler.Conversation c) {
-            return new ClinicContent(c.tenantId(), core, projection, guard);
+            return of(c.tenantId());
+        }
+
+        ClinicContent of(java.util.UUID tenantId) {
+            return new ClinicContent(tenantId, core, projection, guard);
         }
     }
 }

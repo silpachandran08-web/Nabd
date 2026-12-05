@@ -88,6 +88,8 @@ public class RxGate {
 
         Map<UUID, RxItemRow> rows = repo.lockItems(tenantId, requested.keySet());
         Map<UUID, BigDecimal> dispensed = repo.dispensed(tenantId, requested.keySet()); // after the lock: sees committed fills
+        Map<UUID, BigDecimal> elsewhere = repo.claimedElsewhere(requested.keySet());
+        elsewhere.forEach((id, q) -> dispensed.merge(id, q, BigDecimal::add)); // PHL-034: another pharmacy's fill counts
         UUID owner = patientId;
         for (Line l : lines) {
             if (l.prescriptionItemId() == null) continue;
@@ -151,6 +153,14 @@ public class RxGate {
                                 + requested.get(row.id()) + ".");
             }
         }
+        requested.forEach((id, q) -> { // PHL-034: the network sees this fill; rolls back with the bill
+            BigDecimal booked = repo.recordInHouse(id, BigDecimal.valueOf(q));
+            // W14-CS-race backstop: booked short because another pharmacy claimed the units (a refill past the manifest legitimately books less)
+            if (booked != null && booked.compareTo(BigDecimal.valueOf(q)) < 0 && elsewhere.getOrDefault(id, BigDecimal.ZERO).signum() > 0) {
+                throw new ApiException(HttpStatus.CONFLICT, "rx-claimed-elsewhere", "Prescription claimed at another pharmacy",
+                        "Another pharmacy filled part of this prescription line while this bill was being made.");
+            }
+        });
         return owner;
     }
 

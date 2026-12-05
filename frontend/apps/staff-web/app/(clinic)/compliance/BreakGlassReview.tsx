@@ -8,6 +8,7 @@ import StatusPill from "../../components/ui/StatusPill";
 import { EmptyState, ErrorState, Skeleton } from "../../components/ui/StateViews";
 import { can } from "../../lib/permissions";
 import { api, ApiError } from "../../lib/api";
+import { getStaffId } from "../../lib/session";
 import { overdueGrants, reviewProblem, type Grant } from "./bgReviewRules";
 
 // PLT-013 (prototype 'bgreview'). Matches GET /v1/break-glass/grants, GET /v1/break-glass/grants/{id}/reads,
@@ -77,7 +78,7 @@ export default function BreakGlassReview() {
               <article key={g.grantId} className={styles.req} data-testid="bg-grant">
                 <div>
                   <strong>{g.staff.name}</strong>{" "}
-                  {g.outcome ? <StatusPill tone={g.outcome === "justified" ? "ok" : "danger"} label={t(`outcomeLabel.${g.outcome}`)} />
+                  {g.outcome ? <StatusPill tone={g.outcome === "justified" ? "ok" : g.outcome === "escalated" ? "warn" : "danger"} label={t(`outcomeLabel.${g.outcome}`)} />
                     : overdue.includes(g) && <StatusPill tone="warn" label={t("overdue")} />}
                 </div>
                 <div className={styles.muted}>{t(`reasons.${g.reasonCode}`)}{g.reasonText ? `: ${g.reasonText}` : ""}</div>
@@ -102,12 +103,13 @@ function ReviewDialog({ grant, onClose, onSaved }: { grant: Grant; onClose: () =
   const t = useTranslations("common.breakGlassReview");
   const [reads, setReads] = useState<Read[] | null>(null);
   const [readsError, setReadsError] = useState(false);
-  const [outcome, setOutcome] = useState<"justified" | "not_justified" | null>(null);
+  const [outcome, setOutcome] = useState<"justified" | "not_justified" | "escalated" | null>(null);
   const [note, setNote] = useState("");
   const [revoke, setRevoke] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const mayDecide = !grant.outcome && can("compliance:approve");
+  // IDC-030: the opener never reviews their own access (the server refuses too), so the form is absent for them
+  const mayDecide = !grant.outcome && can("compliance:approve") && grant.staff.id !== getStaffId();
   const mayRevoke = can("staff:edit");
 
   const loadReads = useCallback(async () => {
@@ -123,6 +125,7 @@ function ReviewDialog({ grant, onClose, onSaved }: { grant: Grant; onClose: () =
   async function save() {
     if (!outcome) return;
     if (outcome === "not_justified" && !note.trim()) { setSaveError(t("noteRequired")); return; }
+    if (outcome === "escalated" && !note.trim()) { setSaveError(t("escalatedNoteRequired")); return; }
     setBusy(true);
     setSaveError(null);
     try {
@@ -160,18 +163,19 @@ function ReviewDialog({ grant, onClose, onSaved }: { grant: Grant; onClose: () =
         {mayDecide && (
           <fieldset className={styles.fieldset}>
             <legend className={styles.h3}>{t("outcome")}</legend>
-            {(["justified", "not_justified"] as const).map((o) => (
+            {(["justified", "not_justified", "escalated"] as const).map((o) => (
               <label key={o} className={styles.choice}>
                 <input type="radio" name="bg-outcome" checked={outcome === o} onChange={() => setOutcome(o)} />
-                {o === "justified" ? t("justified") : t("notJustified")}
+                {o === "justified" ? t("justified") : o === "escalated" ? t("escalated") : t("notJustified")}
               </label>
             ))}
             {outcome && (
               <label className={styles.field}>
-                <span>{outcome === "not_justified" ? t("incidentNote") : t("noteOptional")}</span>
+                <span>{outcome === "not_justified" ? t("incidentNote") : outcome === "escalated" ? t("escalated") : t("noteOptional")}</span>
                 {outcome === "not_justified" && <span className={styles.muted}>{t("incidentNoteHint")}</span>}
+                {outcome === "escalated" && <span className={styles.muted}>{t("escalatedHint")}</span>}
                 <textarea className={styles.textarea} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)}
-                  required={outcome === "not_justified"} />
+                  required={outcome !== "justified"} />
               </label>
             )}
             {outcome === "not_justified" && mayRevoke && (

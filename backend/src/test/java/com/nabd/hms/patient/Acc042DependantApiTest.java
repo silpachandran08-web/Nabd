@@ -158,4 +158,15 @@ class Acc042DependantApiTest extends ApiTestBase {
         assertThat(exchange(b.base() + "/booking-profile", HttpMethod.GET, authed(a.edgeToken()), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat((List<?>) exchange(b.base() + "/booking-profile", HttpMethod.GET, authed(b.edgeToken()), Map.class).getBody().get("doctors")).isEmpty();
     }
+
+    /** ADM-032: a doctor hidden for a lapsed licence is not in the Edge's doctor list (aggregator and WhatsApp read it). */
+    @Test
+    void bookingProfileOmitsADoctorHiddenForALapsedLicence() throws Exception {
+        Clinic a = clinic("adm032-pa");
+        assertThat(exchange("/v1/doctors/" + a.doctor().id() + "/working-hours", HttpMethod.POST, authedJsonBody(a.staffToken(), Map.of(
+                "dayOfWeek", 1, "startTime", "09:00:00", "endTime", "12:00:00", "slotMinutes", 15)), Map.class).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat((List<?>) exchange(a.base() + "/booking-profile", HttpMethod.GET, authed(a.edgeToken()), Map.class).getBody().get("doctors")).hasSize(1);
+        new org.springframework.jdbc.core.JdbcTemplate(superuserDataSource()).update("UPDATE staff SET bookable_online = false WHERE id = ?", a.doctor().id());
+        assertThat((List<?>) exchange(a.base() + "/booking-profile", HttpMethod.GET, authed(a.edgeToken()), Map.class).getBody().get("doctors")).isEmpty();
+    }
 }

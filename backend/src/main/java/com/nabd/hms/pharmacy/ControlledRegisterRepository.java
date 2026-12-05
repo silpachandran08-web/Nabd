@@ -53,6 +53,14 @@ class ControlledRegisterRepository {
                 t, invoiceId);
     }
 
+    /** PHL-027: the statutory register an item is entered in (by its schedule class and the clinic's market); empty for an uncontrolled item. */
+    Optional<String> registerTypeOf(UUID t, UUID itemId) {
+        return jdbc.query("SELECT r.register_type FROM pharmacy_item_profiles p JOIN tenants tn ON tn.id = p.tenant_id " +
+                        "JOIN pharmacy_schedule_rules r ON r.schedule_class = p.schedule_class AND r.market = trim(tn.region_code) " +
+                        "WHERE p.tenant_id = ? AND p.item_id = ? AND r.register_type IS NOT NULL",
+                (rs, n) -> rs.getString(1), t, itemId).stream().findFirst();
+    }
+
     /** name and address of a patient, for the register row (the row stores them encrypted). */
     Optional<String[]> patient(UUID t, UUID patientId) {
         if (patientId == null) {
@@ -107,6 +115,22 @@ class ControlledRegisterRepository {
     List<Row> page(UUID t, String registerType, LocalDate from, LocalDate to, long afterSeq, int limit) {
         return jdbc.query(SELECT_ROW + "WHERE e.tenant_id = ? AND e.register_type = ? AND e.entry_date BETWEEN ? AND ? AND e.seq > ? ORDER BY e.seq LIMIT ?",
                 ROW, t, registerType, Date.valueOf(from), Date.valueOf(to), afterSeq, limit);
+    }
+
+    long count(UUID t, String registerType, LocalDate from, LocalDate to) {
+        return jdbc.queryForObject("SELECT count(*) FROM controlled_register_entries WHERE tenant_id = ? AND register_type = ? AND entry_date BETWEEN ? AND ?",
+                Long.class, t, registerType, Date.valueOf(from), Date.valueOf(to));
+    }
+
+    /** Deletes entries whose retain_until is before today and that no still-retained row refers to; returns the number per register type. The flag is transaction-local. */
+    java.util.Map<String, Integer> purgeExpired(UUID t, LocalDate today) {
+        jdbc.queryForObject("SELECT set_config('app.register_purge', 'on', true)", String.class);
+        java.util.Map<String, Integer> out = new java.util.TreeMap<>();
+        jdbc.query("DELETE FROM controlled_register_entries e WHERE e.tenant_id = ? AND e.retain_until < ? AND NOT EXISTS (SELECT 1 FROM controlled_register_entries k " +
+                        "WHERE k.tenant_id = e.tenant_id AND k.corrects_entry_id = e.id AND k.retain_until >= ?) RETURNING e.register_type",
+                (org.springframework.jdbc.core.RowCallbackHandler) rs -> out.merge(rs.getString(1), 1, Integer::sum), t, Date.valueOf(today), Date.valueOf(today));
+        jdbc.queryForObject("SELECT set_config('app.register_purge', 'off', true)", String.class);
+        return out;
     }
 
     private static final String SELECT_ROW = "SELECT e.*, c.name AS item_name, b.batch_no, (SELECT k.seq FROM controlled_register_entries k WHERE k.id = e.corrects_entry_id) AS corrects_seq " +

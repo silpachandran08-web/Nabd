@@ -18,9 +18,9 @@ import { BottomSheet } from "@nabd/ui";
 import UrgentBadge from "./shell/UrgentBadge";
 import BarcodeWedge from "./shell/BarcodeWedge";
 import { navText } from "./shell/navText";
+import { apiFetch } from "./lib/apiClient";
 
 // FEF-052: the sidebar renders whatever shell/navRegistry resolves for the role context (one registry, one badge resolver).
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/v1";
 
 function formatExpiry(expiresAt: Date | null, t: (key: string, values?: Record<string, number>) => string): string {
   if (!expiresAt) return "—";
@@ -61,10 +61,10 @@ export default function ClinicNav({ collapsed }: { collapsed: boolean }) {
     if (!token) return;
     const ctrl = new AbortController();
     let cancelled = false;
-    void fetch(`${API_BASE}/setup/subscription`, { headers: { Authorization: `Bearer ${token}` }, signal: ctrl.signal })
-      .then(async (res) => {
-        if (cancelled || !res.ok) return;
-        const body: { plan: string | null; status: string; branchesUsed: number; branchesLimit: number } = await res.json();
+    void apiFetch("/setup/subscription", { signal: ctrl.signal }) // PLT-001: refresh-on-401
+      .then(async (r) => {
+        if (cancelled || !r.ok) return;
+        const body = (await r.json()) as { plan: string | null; status: string; branchesUsed: number; branchesLimit: number };
         if (!cancelled) setPlan({ plan: body.plan, status: body.status, branchesUsed: Number(body.branchesUsed), branchesLimit: Number(body.branchesLimit) });
       })
       .catch(() => {});

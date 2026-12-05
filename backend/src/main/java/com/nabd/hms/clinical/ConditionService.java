@@ -6,6 +6,7 @@ import com.nabd.hms.clinical.dto.ConditionWriteRequest;
 import com.nabd.hms.clinical.dto.DueConditionResponse;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.TenantContext;
+import com.nabd.hms.specialty.api.RegisterLink;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,8 +29,10 @@ public class ConditionService {
     private final ClinicClock clock;
 
     private final SensitivityLabeler labeler;
+    private final RegisterLink registers;
 
-    ConditionService(ConditionRepository repo, TenantContext tenantContext, ClinicClock clock, SensitivityLabeler labeler) {
+    ConditionService(ConditionRepository repo, TenantContext tenantContext, ClinicClock clock, SensitivityLabeler labeler, RegisterLink registers) {
+        this.registers = registers;
         this.labeler = labeler;
         this.clock = clock;
         this.repo = repo;
@@ -48,7 +51,9 @@ public class ConditionService {
         if (!repo.patientExists(tenantId, patientId)) { // OPS-043: a foreign patient id must not be stored
             throw new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "The requested resource was not found.");
         }
-        UUID id = repo.insert(tenantId, patientId, req.condition(), req.reviewDueDate(), callerStaffId);
+        String icd10 = req.icd10Code() == null || req.icd10Code().isBlank() ? null : req.icd10Code().trim().toUpperCase(java.util.Locale.ROOT);
+        UUID id = repo.insert(tenantId, patientId, req.condition(), req.reviewDueDate(), callerStaffId, icd10);
+        registers.diagnosisRecorded(tenantId, patientId, icd10, callerStaffId); // CLN-046: E11.9 etc. enrol the patient in the matching register
         // IDC-028 AC2: the condition and the open visit's notes take the floor its ICD code calls for
         labeler.label(tenantId, SensitivityLabeler.Resource.CONDITIONS, id);
         labeler.labelDraftNotes(tenantId, patientId);
@@ -75,6 +80,6 @@ public class ConditionService {
 
     private ConditionResponse toResponse(ConditionRow c) {
         return new ConditionResponse(c.id(), c.patientId(), c.condition(), c.status(), c.reviewDueDate(),
-                c.recordedBy(), c.recordedAt());
+                c.recordedBy(), c.recordedAt(), c.icd10Code());
     }
 }
