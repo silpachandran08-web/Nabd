@@ -394,6 +394,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.MEDIA_ATTACHED.type()); // COM-033: published by the Comms Gateway (InboundMediaServiceTest)
         expected.remove(DomainEventType.RECALL_DUE.type()); // COM-054: Com054RecallDueApiTest
         expected.remove(DomainEventType.SPECIALTY_CAST_REMOVAL_DUE.type()); // CLN-055: Cln055OrthApiTest
+        expected.remove(DomainEventType.SPECIALTY_PREGNANCY_STARTED.type()); // CLN-056: Cln056PregnancyApiTest
         expected.remove(DomainEventType.PAYOUT_STATEMENT_APPROVED.type()); // FIN-033: Fin033PayoutStatementApiTest
         assertThat(seen).isEqualTo(expected);
 

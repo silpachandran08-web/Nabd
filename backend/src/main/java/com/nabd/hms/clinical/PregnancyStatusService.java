@@ -29,7 +29,7 @@ import java.util.UUID;
  * (action patient.pregnancy_status.recorded; the audit payload holds the status and dates only, no free text).
  */
 @Service
-public class PregnancyStatusService {
+public class PregnancyStatusService implements com.nabd.hms.clinical.api.PregnancyStatusSync {
 
     public static final String NOT_DOCUMENTED = "not_documented";
     private static final TypeReference<Map<String, Object>> JSON_MAP = new TypeReference<>() {
@@ -51,6 +51,12 @@ public class PregnancyStatusService {
         this.tenantContext = tenantContext;
         this.auditService = auditService;
         this.objectMapper = objectMapper;
+    }
+
+    @Override
+    @Transactional
+    public void set(UUID tenantId, UUID patientId, UUID staffId, String ip, String status, java.time.LocalDate expectedDeliveryDate) {
+        record(tenantId, patientId, staffId, ip, new PregnancyStatusWriteRequest(status, expectedDeliveryDate));
     }
 
     @Transactional

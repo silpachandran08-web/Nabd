@@ -109,7 +109,7 @@ modules:
     reads: []
   specialty:
     # CLN-042: the Nabd-defined profile registry and each staff member's primary/secondary profile
-    owns: [audiograms, child_vaccine_doses, growth_reference_lms, growth_watch, immobilisations, milestone_content_items, milestone_content_versions, milestone_records, procedure_catalogue, procedure_sessions, specialty_field_sets, specialty_observations, specialty_patient_attribute_events, specialty_patient_attributes, specialty_profiles, staff_specialty_profiles, vaccine_schedule_definitions, vaccine_schedule_versions, visit_media]
+    owns: [anc_schedule_items, audiograms, child_vaccine_doses, growth_reference_lms, growth_watch, immobilisations, milestone_content_items, milestone_content_versions, milestone_records, pregnancy_episodes, procedure_catalogue, procedure_sessions, specialty_field_sets, specialty_observations, specialty_patient_attribute_events, specialty_patient_attributes, specialty_profiles, staff_specialty_profiles, vaccine_schedule_definitions, vaccine_schedule_versions, visit_media]
     reads: [appointments, clinical_notes, clinical_photos, patients, queue_entries, vitals]  # CLN-044: observations belong to a visit (queue entry) and are locked once its note is signed; CLN-048: a session's photo must be the patient's own; CLN-052: the child's dob builds the vaccine calendar and a booked visit within 3 days of a due dose makes the guardian's reminder one message (appointment status and start only)
   shared:
     # PLT-036: the PHI read log is written only by shared.phiread (recorder, seal job, volume alerts); it was listed under common
