@@ -35,7 +35,8 @@ import java.util.regex.Pattern;
 /**
  * ACC-034: applies a desk device's offline operation log, oldest first, each op under the normal rules (same services as the online
  * endpoints). Idempotent at two levels: a batch already applied is answered from offline_sync_batches (409 BATCH_ALREADY_APPLIED with
- * the stored results), and each check-in is keyed by (device, provisional token) so a replay inside another batch never mints a second token.
+ * the stored results), and each check-in is keyed by (device, provisional token, op id): a replay of the same op never mints a second token, while a different patient
+ * reusing a token (the desk counter restarts daily) is still checked in, never swallowed as a duplicate.
  * Deliberately not transactional as a whole: every op commits or fails on its own, so one conflict cannot lose the others.
  */
 @Service
@@ -134,7 +135,7 @@ public class OfflineSyncService {
         Map<String, Object> p = op.payload();
         String token = str(p, "provisionalToken");
         if (!PROVISIONAL.matcher(token).matches()) throw new IllegalArgumentException("provisionalToken");
-        var again = offlineEntry(tenantId, deviceId, token);
+        var again = offlineEntry(tenantId, deviceId, token, op.opId());
         if (again.isPresent()) return duplicate(op, again.get().get("id"), again.get().get("token_number"));
 
         String ref = p.get("patientRef") == null ? null : String.valueOf(p.get("patientRef"));
@@ -145,7 +146,7 @@ public class OfflineSyncService {
         var checkIn = new CheckInRequest(appointmentId, patientId, uuid(p, "doctorId"), null,
                 p.get("presentingComplaint") == null ? null : String.valueOf(p.get("presentingComplaint")), null);
         try {
-            var entry = queue.checkIn(tenantId, staffId, checkIn, new QueueService.OfflineMeta(deviceId, token, client));
+            var entry = queue.checkIn(tenantId, staffId, checkIn, new QueueService.OfflineMeta(deviceId, token, op.opId(), client));
             return new Result(op.opId(), "applied", entry.tokenNumber(), null, entry.id(), null);
         } catch (ApiException e) {
             if ("ALREADY_CHECKED_IN".equals(e.extras().get("code"))) { // another desk (or a retry) got there first: keep that token
@@ -153,7 +154,7 @@ public class OfflineSyncService {
             }
             throw e;
         } catch (DataIntegrityViolationException e) { // the (device, token) index: a concurrent replay of this op
-            var raced = offlineEntry(tenantId, deviceId, token);
+            var raced = offlineEntry(tenantId, deviceId, token, op.opId());
             if (raced.isPresent()) return duplicate(op, raced.get().get("id"), raced.get().get("token_number"));
             throw e;
         }
@@ -166,7 +167,7 @@ public class OfflineSyncService {
         if (p.get("queueEntryId") != null) {
             entryId = uuid(p, "queueEntryId");
         } else {
-            var found = offlineEntry(tenantId, deviceId, str(p, "provisionalToken"));
+            var found = tenantScope.run(tenantId, () -> queueRepo.findLatestOfflineEntry(tenantId, deviceId, str(p, "provisionalToken")));
             if (found.isEmpty()) return rejected(op, "entry-not-found");
             entryId = (UUID) found.get().get("id");
         }
@@ -174,8 +175,8 @@ public class OfflineSyncService {
         return new Result(op.opId(), "applied", moved.tokenNumber(), null, moved.id(), null);
     }
 
-    private java.util.Optional<Map<String, Object>> offlineEntry(UUID tenantId, String deviceId, String token) {
-        return tenantScope.run(tenantId, () -> queueRepo.findOfflineEntry(tenantId, deviceId, token));
+    private java.util.Optional<Map<String, Object>> offlineEntry(UUID tenantId, String deviceId, String token, String opId) {
+        return tenantScope.run(tenantId, () -> queueRepo.findOfflineEntry(tenantId, deviceId, token, opId));
     }
 
     private UUID priorPatient(UUID tenantId, String deviceId, String opId) {
