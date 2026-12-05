@@ -609,44 +609,6 @@ paths:
         "403":
           description: Caller is not the clinic Owner
 
-  # NB-046 (PIN reset & account recovery): specced, not yet implemented in the backend.
-  /auth/pin-reset/request:
-    post:
-      tags: [Auth]
-      summary: Start PIN reset (rate-limited, no enumeration) — NOT YET IMPLEMENTED
-      security: []
-      x-required-permission: public
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [email]
-              properties: { email: { type: string, format: email } }
-      responses:
-        "202": { description: "Always 202 regardless of whether the email exists" }
-
-  /auth/pin-reset/confirm:
-    post:
-      tags: [Auth]
-      summary: Complete PIN reset with the emailed token — NOT YET IMPLEMENTED
-      security: []
-      x-required-permission: public
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [token, newPin]
-              properties:
-                token: { type: string }
-                newPin: { type: string, pattern: "^[0-9]{6,8}$" }
-      responses:
-        "204": { description: PIN changed; all sessions revoked }
-        "400": { $ref: "#/components/responses/BadRequest" }
-
   /auth/unlock:
     post:
       tags: [Auth]
@@ -1422,34 +1384,6 @@ paths:
         "403": { description: "OWNER_ONLY (type owner-only): the caller is not the Owner (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: "NOT_A_PRESET (type not-a-preset): a custom role (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
-
-  # ------------------------------------------------------------ Tenants
-  /tenants/{id}:
-    get:
-      tags: [Tenants]
-      summary: Tenant profile (region, plan, residency)
-      x-required-permission: setup:view
-      parameters: [{ $ref: "#/components/parameters/PathId" }]
-      responses:
-        "200": { description: "Tenant", content: { application/json: { schema: { $ref: "#/components/schemas/Tenant" } } } }
-        "404": { $ref: "#/components/responses/NotFound" }
-
-  /tenants/{id}/branches:
-    get:
-      tags: [Tenants]
-      x-required-permission: setup:view
-      parameters: [{ $ref: "#/components/parameters/PathId" }]
-      responses:
-        "200": { description: "List of Branch", content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Branch" } } } } }
-    post:
-      tags: [Tenants]
-      x-required-permission: setup:edit
-      parameters: [{ $ref: "#/components/parameters/PathId" }]
-      requestBody:
-        required: true
-        content: { application/json: { schema: { $ref: "#/components/schemas/BranchWrite" } } }
-      responses:
-        "201": { description: "Branch", content: { application/json: { schema: { $ref: "#/components/schemas/Branch" } } } }
 
   # --------------------------------------------------------------- Setup
   /setup/dpa:
@@ -4239,40 +4173,6 @@ paths:
         "401": { description: "DEVICE_REVOKED or INVALID_DEVICE", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
   # -------------------------------------------------------------- Audit
-  /audit-events:
-    get:
-      tags: [Audit]
-      summary: Search the immutable audit trail (Owner-facing, read-only)
-      x-required-permission: compliance:view
-      parameters:
-        - name: userId
-          in: query
-          schema: { type: string, format: uuid }
-        - name: patientId
-          in: query
-          schema: { type: string, format: uuid }
-        - name: action
-          in: query
-          schema: { type: string }
-        - name: from
-          in: query
-          schema: { type: string, format: date-time }
-        - name: to
-          in: query
-          schema: { type: string, format: date-time }
-        - $ref: "#/components/parameters/Limit"
-        - $ref: "#/components/parameters/Cursor"
-      responses:
-        "200":
-          description: Page of audit events
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }
-                  page: { $ref: "#/components/schemas/PageMeta" }
-
   /audit/events:
     get:
       tags: [Audit]
