@@ -95,7 +95,7 @@ class EmailServiceTest {
     static EmailService service() {
         var meters = new SimpleMeterRegistry();
         var props = new CommsConsumerProperties("emlt", new CommsConsumerProperties.Consumer(true, 50, 5, 60000));
-        return new EmailService(app, tx, crypto, new HttpEmailProvider("ses", "http://127.0.0.1:" + relay.getAddress().getPort(), "k", JSON, java.util.Set.of()),
+        return new EmailService(app, tx, crypto, new HttpEmailProvider("ses", "http://127.0.0.1:" + relay.getAddress().getPort(), "k", JSON, java.util.Set.of(), url -> null, CLOCK, java.time.Duration.ofMinutes(15)),
                 new SendGate(new ConsentSnapshotStore(app), app, meters, CLOCK), new StreamEventPublisher(valkey, props, JSON, CLOCK), JSON, meters, CLOCK, "no-reply@mail.nabd.example");
     }
 

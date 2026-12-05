@@ -17,6 +17,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,18 +40,19 @@ public class HttpEmailProvider implements EmailProvider {
     private final ObjectMapper json;
     private final SnsVerifier sns;
 
-    public HttpEmailProvider(String name, String baseUrl, String apiKey, ObjectMapper json, Set<String> allowedTopics) {
-        this(name, baseUrl, apiKey, json, allowedTopics, HttpEmailProvider::fetchCertificate);
+    public HttpEmailProvider(String name, String baseUrl, String apiKey, ObjectMapper json, Set<String> allowedTopics, Duration snsMaxAge) {
+        this(name, baseUrl, apiKey, json, allowedTopics, HttpEmailProvider::fetchCertificate, Clock.systemUTC(), snsMaxAge);
     }
 
-    HttpEmailProvider(String name, String baseUrl, String apiKey, ObjectMapper json, Set<String> allowedTopics, Function<String, X509Certificate> certs) {
+    HttpEmailProvider(String name, String baseUrl, String apiKey, ObjectMapper json, Set<String> allowedTopics, Function<String, X509Certificate> certs,
+                      Clock clock, Duration snsMaxAge) {
         var f = new JdkClientHttpRequestFactory();
         f.setReadTimeout(Duration.ofSeconds(10));
         this.name = name;
         this.http = RestClient.builder().baseUrl(baseUrl).requestFactory(f).build();
         this.apiKey = apiKey;
         this.json = json;
-        this.sns = new SnsVerifier(certs, allowedTopics);
+        this.sns = new SnsVerifier(certs, allowedTopics, clock, snsMaxAge);
     }
 
     @Override

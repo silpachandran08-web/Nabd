@@ -99,6 +99,14 @@ public class EmailService {
                 || t.bodyHtml() == null || t.bodyText() == null || t.bodyHtml().isBlank() || t.bodyText().isBlank() || t.subject().length() > 200) {
             throw new InboxException(HttpStatus.BAD_REQUEST, "TEMPLATE_INVALID");
         }
+        for (String body : new String[] {t.subject(), t.bodyHtml(), t.bodyText()}) { // a slot beyond the send limit can never be filled
+            var slots = SLOT.matcher(body);
+            while (slots.find()) {
+                if (slots.group(1).length() > 2 || Integer.parseInt(slots.group(1)) > MAX_PARAMS) {
+                    throw new InboxException(HttpStatus.BAD_REQUEST, "TEMPLATE_INVALID");
+                }
+            }
+        }
         if (!lint.lint(t.subject(), t.bodyHtml(), t.bodyText()).isEmpty()) {
             metrics.counter("comms.email.template.rejected", "reason", "phi").increment();
             throw new InboxException(HttpStatus.UNPROCESSABLE_ENTITY, "EMAIL_TEMPLATE_PHI");
@@ -203,7 +211,7 @@ public class EmailService {
         var m = SLOT.matcher(template);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
-            int n = Integer.parseInt(m.group(1));
+            int n = m.group(1).length() > 4 ? 0 : Integer.parseInt(m.group(1)); // a huge slot index is simply empty, never a 500
             String v = n >= 1 && n <= params.size() ? params.get(n - 1).replaceAll("\\p{Cntrl}", " ") : "";
             m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(html ? escape(v) : v));
         }

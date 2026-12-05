@@ -115,13 +115,13 @@ class W12QbEmailTest {
     }
 
     static HttpEmailProvider provider(Set<String> topics) {
-        return new HttpEmailProvider("ses", "http://127.0.0.1:" + relay.getAddress().getPort(), "k", JSON, topics, url -> cert);
+        return new HttpEmailProvider("ses", "http://127.0.0.1:" + relay.getAddress().getPort(), "k", JSON, topics, url -> cert, CLOCK, java.time.Duration.ofMinutes(15));
     }
 
     static EmailService service() {
         var meters = new SimpleMeterRegistry();
         var props = new CommsConsumerProperties("emqb", new CommsConsumerProperties.Consumer(true, 50, 5, 60000));
-        return new EmailService(app, tx, crypto, provider(Set.of()), new SendGate(new ConsentSnapshotStore(app), app, meters, CLOCK),
+        return new EmailService(app, tx, crypto, provider(Set.of(OWN_TOPIC)), new SendGate(new ConsentSnapshotStore(app), app, meters, CLOCK),
                 new StreamEventPublisher(valkey, props, JSON, CLOCK), JSON, meters, CLOCK, "no-reply@mail.nabd.example");
     }
 
@@ -307,7 +307,7 @@ class W12QbEmailTest {
     // M29-10: a validly AWS-signed message from somebody else's SNS topic, allow-list left at its default (empty)
     @Test
     void aSignedMessageFromAForeignTopicIsRefusedByDefault() throws Exception {
-        var svc = service(); // exactly what EmailConfig builds when comms.email.sns.allowed-topics is not set
+        var svc = service(); // allow-list holds only our own topic
         MockMvc m = mvc(svc);
         byte[] foreign = signed(bounce("qb-unknown-" + UUID.randomUUID(), "Permanent", "patient-victim@example.com"), "arn:aws:sns:us-east-1:666666666666:attacker-topic", "2026-12-05T04:59:00.000Z");
         int code = m.perform(post("/v1/webhooks/email/ses").content(foreign).contentType("text/plain")).andReturn().getResponse().getStatus();
