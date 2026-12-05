@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -23,6 +24,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @SuppressWarnings({"unchecked", "rawtypes"})
 class Cln046RegistersApiTest extends ApiTestBase {
+
+    private JdbcTemplate su() {
+        return new JdbcTemplate(superuserDataSource());
+    }
+
 
     private static final AtomicInteger SEQ = new AtomicInteger((int) (System.nanoTime() % 300_000) + 400_000);
 
