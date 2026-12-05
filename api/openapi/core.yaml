@@ -1313,6 +1313,46 @@ paths:
       tags:
       - queue
       x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/booking-requests/group:
+    post:
+      operationId: InternalBookingRequestController_routeGroup
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InternalBookingGroupRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: authenticated
   /internal/v1/tenants/{tid}/change-offers/{offerId}/accept:
     post:
       operationId: ChangeOfferController_accept
@@ -21679,6 +21719,305 @@ paths:
       tags:
       - patient
       x-required-permission: patients:edit
+  /v1/payouts/rules/{doctorId}:
+    get:
+      operationId: PayoutController_rules
+      parameters:
+      - in: path
+        name: doctorId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PayoutRulesResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: payouts:view
+    put:
+      operationId: PayoutController_setRules
+      parameters:
+      - in: path
+        name: doctorId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayoutRulesRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PayoutRulesResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: payouts:manage
+  /v1/payouts/statements:
+    get:
+      operationId: PayoutController_list
+      parameters:
+      - in: query
+        name: month
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: doctorId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PayoutStatementList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: payouts:view
+  /v1/payouts/statements/generate:
+    post:
+      operationId: PayoutController_generate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayoutGenerateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PayoutStatementSummary"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: payouts:manage
+  /v1/payouts/statements/{id}:
+    get:
+      operationId: PayoutController_get
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PayoutStatementDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: payouts:view
+  /v1/payouts/statements/{id}/approve:
+    post:
+      operationId: PayoutController_approve
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayoutApproveRequest"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PayoutStatementDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: payouts:approve
+  /v1/payouts/statements/{id}/export:
+    get:
+      operationId: PayoutController_export
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: format
+        required: false
+        schema:
+          type: string
+          default: csv
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: payouts:view
   /v1/pharmacy/adjustment-approvers:
     get:
       operationId: StockTakeController_approvers
@@ -23254,6 +23593,183 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:dispense
+  /v1/pharmacy/payables:
+    get:
+      operationId: PayablesController_payables
+      parameters:
+      - in: query
+        name: asOf
+        required: false
+        schema:
+          type: string
+          format: date
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PharmacySupplierPayable"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:payables
+  /v1/pharmacy/payables/export:
+    get:
+      operationId: PayablesController_export
+      parameters:
+      - in: query
+        name: month
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:payables
+  /v1/pharmacy/payables/{supplierId}/bills:
+    get:
+      operationId: PayablesController_bills
+      parameters:
+      - in: path
+        name: supplierId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: openOnly
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PharmacySupplierBill"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:payables
   /v1/pharmacy/picks:
     post:
       operationId: PharmacyController_picks
@@ -23695,6 +24211,50 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:edit
+  /v1/pharmacy/receipts/{receiptId}/supplier-bill:
+    put:
+      operationId: PayablesController_recordBill
+      parameters:
+      - in: path
+        name: receiptId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacySupplierBillRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PharmacySupplierBill"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:payables
   /v1/pharmacy/refill-requests:
     get:
       operationId: RefillController_list
@@ -24857,6 +25417,43 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:edit
+  /v1/pharmacy/supplier-payments:
+    post:
+      operationId: PayablesController_pay
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacySupplierPaymentRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PharmacySupplierPayment"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:payables
   /v1/pharmacy/supplier-returns:
     post:
       operationId: QuarantineController_supplierReturn
@@ -28188,6 +28785,43 @@ paths:
       tags:
       - patient
       x-required-permission: patients:edit
+  /v1/privacy/requests/mine:
+    get:
+      operationId: DsrController_mine
+      parameters:
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DsrRequestPage"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: clinical:edit
   /v1/privacy/requests/{id}/approve-erasure:
     post:
       operationId: ErasureController_approve
@@ -28236,6 +28870,55 @@ paths:
       tags:
       - patient
       x-required-permission: compliance:approve
+  /v1/privacy/requests/{id}/decision:
+    post:
+      operationId: DsrController_decide
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DsrDecision"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DsrDecisionResult"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: patients:edit | compliance:approve
   /v1/privacy/requests/{id}/erasure-preview:
     get:
       operationId: ErasureController_preview
@@ -40462,11 +41145,17 @@ components:
         appointmentId:
           type: string
           format: uuid
+        bookingGroupId:
+          type: string
+          format: uuid
         channel:
           type: string
         doctorId:
           type: string
           format: uuid
+        groupSize:
+          type: integer
+          format: int32
         patient:
           $ref: "#/components/schemas/BookingRequestPatient"
         reviewReason:
@@ -44439,6 +45128,29 @@ components:
             type: string
         strength:
           type: string
+    DsrDecision:
+      type: object
+      properties:
+        action:
+          type: string
+        changes:
+          type: object
+          additionalProperties:
+            type: string
+        doctorId:
+          type: string
+          format: uuid
+        idChecked:
+          type: boolean
+        reason:
+          type: string
+    DsrDecisionResult:
+      type: object
+      properties:
+        outcome:
+          type: string
+        status:
+          type: string
     DsrDpoQueue:
       type: object
       properties:
@@ -46638,6 +47350,41 @@ components:
       - doctorId
       - patientRef
       - startTime
+    InternalBookingGroupMember:
+      type: object
+      properties:
+        patientRef:
+          type: string
+          minLength: 1
+        slotStart:
+          type: string
+          format: date-time
+      required:
+      - patientRef
+      - slotStart
+    InternalBookingGroupRequest:
+      type: object
+      properties:
+        actedByRef:
+          type: string
+          maxLength: 64
+          minLength: 0
+        channel:
+          type: string
+          minLength: 1
+        doctorId:
+          type: string
+          format: uuid
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/InternalBookingGroupMember"
+          maxItems: 6
+          minItems: 2
+      required:
+      - channel
+      - doctorId
+      - members
     InternalBookingOfferChoice:
       type: object
       properties:
@@ -52171,6 +52918,175 @@ components:
           type: number
         method:
           type: string
+    PayoutAdjustment:
+      type: object
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - amountMinor
+      - reason
+    PayoutApproveRequest:
+      type: object
+      properties:
+        adjustments:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutAdjustment"
+    PayoutGenerateRequest:
+      type: object
+      properties:
+        month:
+          type: string
+          minLength: 1
+      required:
+      - month
+    PayoutRule:
+      type: object
+      properties:
+        basis:
+          type: string
+          minLength: 1
+        effectiveFrom:
+          type: string
+          format: date
+        effectiveTo:
+          type: string
+          format: date
+        fixedMinor:
+          type: integer
+          format: int64
+        id:
+          type: string
+          format: uuid
+        percent:
+          type: number
+        ref:
+          type: string
+        scope:
+          type: string
+          minLength: 1
+      required:
+      - basis
+      - effectiveFrom
+      - scope
+    PayoutRulesRequest:
+      type: object
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutRule"
+      required:
+      - rules
+    PayoutRulesResponse:
+      type: object
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutRule"
+      required:
+      - rules
+    PayoutStatementAdjustment:
+      type: object
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+    PayoutStatementDetail:
+      type: object
+      properties:
+        adjustments:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutStatementAdjustment"
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutStatementLine"
+        statement:
+          $ref: "#/components/schemas/PayoutStatementSummary"
+      required:
+      - statement
+    PayoutStatementLine:
+      type: object
+      properties:
+        basisMinor:
+          type: integer
+          format: int64
+        chargeCode:
+          type: string
+        chargeName:
+          type: string
+        invoiceNumber:
+          type: string
+        kind:
+          type: string
+        ruleId:
+          type: string
+          format: uuid
+        shareMinor:
+          type: integer
+          format: int64
+      required:
+      - kind
+    PayoutStatementList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutStatementSummary"
+        nextCursor:
+          type: string
+      required:
+      - items
+    PayoutStatementSummary:
+      type: object
+      properties:
+        adjustmentsMinor:
+          type: integer
+          format: int64
+        approvedAt:
+          type: string
+          format: date-time
+        currency:
+          type: string
+        doctorId:
+          type: string
+          format: uuid
+        doctorName:
+          type: string
+        grossMinor:
+          type: integer
+          format: int64
+        id:
+          type: string
+          format: uuid
+        payableMinor:
+          type: integer
+          format: int64
+        period:
+          type: string
+        shareMinor:
+          type: integer
+          format: int64
+        status:
+          type: string
+      required:
+      - id
+      - period
+      - status
     PayrollExportRowResponse:
       type: object
       properties:
@@ -52764,6 +53680,17 @@ components:
             $ref: "#/components/schemas/PharmacyOpenBalance"
         nextCursor:
           type: string
+    PharmacyPayableBuckets:
+      type: object
+      properties:
+        days0to30:
+          type: number
+        days31to60:
+          type: number
+        days61to90:
+          type: number
+        days90plus:
+          type: number
     PharmacyPoReceiptLine:
       type: object
       properties:
@@ -53432,6 +54359,124 @@ components:
           type: string
         vatNo:
           type: string
+    PharmacySupplierBill:
+      type: object
+      properties:
+        allocated:
+          type: number
+        amount:
+          type: number
+        billDate:
+          type: string
+          format: date
+        billNumber:
+          type: string
+        billTotal:
+          type: number
+        dueDate:
+          type: string
+          format: date
+        matchStatus:
+          type: string
+        outstanding:
+          type: number
+        receiptId:
+          type: string
+          format: uuid
+        subtotal:
+          type: number
+        variancePct:
+          type: number
+    PharmacySupplierBillRequest:
+      type: object
+      properties:
+        billTotal:
+          type: number
+          exclusiveMinimum: false
+          minimum: 0
+        dueDate:
+          type: string
+          format: date
+      required:
+      - billTotal
+    PharmacySupplierPayable:
+      type: object
+      properties:
+        billCount:
+          type: integer
+          format: int32
+        buckets:
+          $ref: "#/components/schemas/PharmacyPayableBuckets"
+        due:
+          type: number
+        mismatchCount:
+          type: integer
+          format: int32
+        supplierId:
+          type: string
+          format: uuid
+        supplierName:
+          type: string
+    PharmacySupplierPayment:
+      type: object
+      properties:
+        amount:
+          type: number
+        id:
+          type: string
+          format: uuid
+        method:
+          type: string
+        paidAt:
+          type: string
+          format: date-time
+        reference:
+          type: string
+        supplierId:
+          type: string
+          format: uuid
+        unallocated:
+          type: number
+    PharmacySupplierPaymentAllocation:
+      type: object
+      properties:
+        amount:
+          type: number
+          exclusiveMinimum: false
+          minimum: 0.01
+        receiptId:
+          type: string
+          format: uuid
+      required:
+      - amount
+      - receiptId
+    PharmacySupplierPaymentRequest:
+      type: object
+      properties:
+        allocations:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacySupplierPaymentAllocation"
+          maxItems: 100
+          minItems: 0
+        amount:
+          type: number
+          exclusiveMinimum: false
+          minimum: 0.01
+        method:
+          type: string
+          minLength: 1
+        reference:
+          type: string
+          maxLength: 100
+          minLength: 0
+        supplierId:
+          type: string
+          format: uuid
+      required:
+      - amount
+      - method
+      - supplierId
     PharmacySupplierRequest:
       type: object
       properties:

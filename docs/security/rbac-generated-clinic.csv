@@ -207,6 +207,10 @@ owner,GET /v1/patients/{patientId}/brand-links,patients:view,allow
 owner,GET /v1/patients/{patientId}/messages,patients:view,allow
 owner,GET /v1/patients/{patientId}/notification-preferences,patients:view,allow
 owner,GET /v1/patients/{patientId}/privacy-notice,patients:view,allow
+owner,GET /v1/payouts/rules/{doctorId},payouts:view,deny-403
+owner,GET /v1/payouts/statements,payouts:view,deny-403
+owner,GET /v1/payouts/statements/{id},payouts:view,deny-403
+owner,GET /v1/payouts/statements/{id}/export,payouts:view,deny-403
 owner,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,allow
 owner,GET /v1/pharmacy/alerts,pharmacy:view,allow
 owner,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
@@ -222,6 +226,9 @@ owner,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 owner,GET /v1/pharmacy/open-balances,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,allow
+owner,GET /v1/pharmacy/payables,pharmacy:payables,allow
+owner,GET /v1/pharmacy/payables/export,pharmacy:payables,allow
+owner,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,allow
 owner,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,allow
 owner,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,allow
 owner,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,allow
@@ -273,6 +280,7 @@ owner,GET /v1/platform/training/completions,audit_compliance:view,deny-401
 owner,GET /v1/platform/white-glove,onboarding:view,deny-401
 owner,GET /v1/privacy/legal-holds,compliance:view,allow
 owner,GET /v1/privacy/requests,compliance:view,allow
+owner,GET /v1/privacy/requests/mine,clinical:edit,deny-403
 owner,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,allow
 owner,GET /v1/privacy/retention,compliance:view,allow
 owner,GET /v1/queue,queue:view,allow
@@ -595,6 +603,8 @@ owner,POST /v1/patients/{id}/profile-claim,patients:edit,allow
 owner,POST /v1/patients/{id}/profile-claim/otp,patients:edit,allow
 owner,POST /v1/patients/{id}/proxies/{proxyId}/revoke,patients:edit,allow
 owner,POST /v1/patients/{patientId}/privacy-notice/acknowledge,patients:edit,allow
+owner,POST /v1/payouts/statements/generate,payouts:manage,deny-403
+owner,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 owner,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,allow
 owner,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,allow
 owner,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,allow
@@ -624,6 +634,7 @@ owner,POST /v1/pharmacy/setup/printer-test,pharmacy:edit,allow
 owner,POST /v1/pharmacy/stock-takes,pharmacy:edit,allow
 owner,POST /v1/pharmacy/stock-takes/{id}/cancel,pharmacy:edit,allow
 owner,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,allow
+owner,POST /v1/pharmacy/supplier-payments,pharmacy:payables,allow
 owner,POST /v1/pharmacy/supplier-returns,pharmacy:edit,allow
 owner,POST /v1/pharmacy/suppliers,pharmacy:purchase,allow
 owner,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,allow
@@ -650,6 +661,7 @@ owner,POST /v1/privacy/legal-holds,compliance:approve,allow
 owner,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,allow
 owner,POST /v1/privacy/requests,patients:edit,allow
 owner,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,allow
+owner,POST /v1/privacy/requests/{id}/decision,compliance:approve|patients:edit,allow
 owner,POST /v1/queue/check-in,queue:create,allow
 owner,POST /v1/queue/doctors/{doctorId}/call-next,queue:edit,allow
 owner,POST /v1/queue/late-arrival,queue:create,allow
@@ -742,9 +754,11 @@ owner,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edit,allow
 owner,PUT /v1/organization/invoice-series/{kind},setup:edit,allow
 owner,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 owner,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
+owner,PUT /v1/payouts/rules/{doctorId},payouts:manage,deny-403
 owner,PUT /v1/pharmacy/items/{id}/drug-link,pharmacy:edit,allow
 owner,PUT /v1/pharmacy/items/{itemId}/supplier,pharmacy:purchase,allow
 owner,PUT /v1/pharmacy/purchase-orders/settings,pharmacy:approve,allow
+owner,PUT /v1/pharmacy/receipts/{receiptId}/supplier-bill,pharmacy:payables,allow
 owner,PUT /v1/pharmacy/stock-takes/{id}/counts,pharmacy:edit,allow
 owner,PUT /v1/platform/kill-switches/{code},tenant_detail:edit,deny-401
 owner,PUT /v1/platform/tenants/{tenantId}/features/{code},tenant_detail:edit,deny-401
@@ -980,6 +994,10 @@ owner_doctor,GET /v1/patients/{patientId}/brand-links,patients:view,allow
 owner_doctor,GET /v1/patients/{patientId}/messages,patients:view,allow
 owner_doctor,GET /v1/patients/{patientId}/notification-preferences,patients:view,allow
 owner_doctor,GET /v1/patients/{patientId}/privacy-notice,patients:view,allow
+owner_doctor,GET /v1/payouts/rules/{doctorId},payouts:view,deny-403
+owner_doctor,GET /v1/payouts/statements,payouts:view,deny-403
+owner_doctor,GET /v1/payouts/statements/{id},payouts:view,deny-403
+owner_doctor,GET /v1/payouts/statements/{id}/export,payouts:view,deny-403
 owner_doctor,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,allow
 owner_doctor,GET /v1/pharmacy/alerts,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
@@ -995,6 +1013,9 @@ owner_doctor,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/open-balances,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,allow
+owner_doctor,GET /v1/pharmacy/payables,pharmacy:payables,allow
+owner_doctor,GET /v1/pharmacy/payables/export,pharmacy:payables,allow
+owner_doctor,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,allow
 owner_doctor,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,allow
 owner_doctor,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,allow
 owner_doctor,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,allow
@@ -1046,6 +1067,7 @@ owner_doctor,GET /v1/platform/training/completions,audit_compliance:view,deny-40
 owner_doctor,GET /v1/platform/white-glove,onboarding:view,deny-401
 owner_doctor,GET /v1/privacy/legal-holds,compliance:view,allow
 owner_doctor,GET /v1/privacy/requests,compliance:view,allow
+owner_doctor,GET /v1/privacy/requests/mine,clinical:edit,allow
 owner_doctor,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,allow
 owner_doctor,GET /v1/privacy/retention,compliance:view,allow
 owner_doctor,GET /v1/queue,queue:view,allow
@@ -1368,6 +1390,8 @@ owner_doctor,POST /v1/patients/{id}/profile-claim,patients:edit,allow
 owner_doctor,POST /v1/patients/{id}/profile-claim/otp,patients:edit,allow
 owner_doctor,POST /v1/patients/{id}/proxies/{proxyId}/revoke,patients:edit,allow
 owner_doctor,POST /v1/patients/{patientId}/privacy-notice/acknowledge,patients:edit,allow
+owner_doctor,POST /v1/payouts/statements/generate,payouts:manage,deny-403
+owner_doctor,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 owner_doctor,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,allow
@@ -1397,6 +1421,7 @@ owner_doctor,POST /v1/pharmacy/setup/printer-test,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/stock-takes,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/stock-takes/{id}/cancel,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,allow
+owner_doctor,POST /v1/pharmacy/supplier-payments,pharmacy:payables,allow
 owner_doctor,POST /v1/pharmacy/supplier-returns,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/suppliers,pharmacy:purchase,allow
 owner_doctor,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,allow
@@ -1423,6 +1448,7 @@ owner_doctor,POST /v1/privacy/legal-holds,compliance:approve,allow
 owner_doctor,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,allow
 owner_doctor,POST /v1/privacy/requests,patients:edit,allow
 owner_doctor,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,allow
+owner_doctor,POST /v1/privacy/requests/{id}/decision,compliance:approve|patients:edit,allow
 owner_doctor,POST /v1/queue/check-in,queue:create,allow
 owner_doctor,POST /v1/queue/doctors/{doctorId}/call-next,queue:edit,allow
 owner_doctor,POST /v1/queue/late-arrival,queue:create,allow
@@ -1515,9 +1541,11 @@ owner_doctor,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edi
 owner_doctor,PUT /v1/organization/invoice-series/{kind},setup:edit,allow
 owner_doctor,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 owner_doctor,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
+owner_doctor,PUT /v1/payouts/rules/{doctorId},payouts:manage,deny-403
 owner_doctor,PUT /v1/pharmacy/items/{id}/drug-link,pharmacy:edit,allow
 owner_doctor,PUT /v1/pharmacy/items/{itemId}/supplier,pharmacy:purchase,allow
 owner_doctor,PUT /v1/pharmacy/purchase-orders/settings,pharmacy:approve,allow
+owner_doctor,PUT /v1/pharmacy/receipts/{receiptId}/supplier-bill,pharmacy:payables,allow
 owner_doctor,PUT /v1/pharmacy/stock-takes/{id}/counts,pharmacy:edit,allow
 owner_doctor,PUT /v1/platform/kill-switches/{code},tenant_detail:edit,deny-401
 owner_doctor,PUT /v1/platform/tenants/{tenantId}/features/{code},tenant_detail:edit,deny-401
@@ -1753,6 +1781,10 @@ doctor,GET /v1/patients/{patientId}/brand-links,patients:view,allow
 doctor,GET /v1/patients/{patientId}/messages,patients:view,allow
 doctor,GET /v1/patients/{patientId}/notification-preferences,patients:view,allow
 doctor,GET /v1/patients/{patientId}/privacy-notice,patients:view,allow
+doctor,GET /v1/payouts/rules/{doctorId},payouts:view,deny-403
+doctor,GET /v1/payouts/statements,payouts:view,deny-403
+doctor,GET /v1/payouts/statements/{id},payouts:view,deny-403
+doctor,GET /v1/payouts/statements/{id}/export,payouts:view,deny-403
 doctor,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,deny-403
 doctor,GET /v1/pharmacy/alerts,pharmacy:view,allow
 doctor,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
@@ -1768,6 +1800,9 @@ doctor,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 doctor,GET /v1/pharmacy/open-balances,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-403
+doctor,GET /v1/pharmacy/payables,pharmacy:payables,deny-403
+doctor,GET /v1/pharmacy/payables/export,pharmacy:payables,deny-403
+doctor,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,deny-403
 doctor,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 doctor,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 doctor,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
@@ -1819,6 +1854,7 @@ doctor,GET /v1/platform/training/completions,audit_compliance:view,deny-401
 doctor,GET /v1/platform/white-glove,onboarding:view,deny-401
 doctor,GET /v1/privacy/legal-holds,compliance:view,deny-403
 doctor,GET /v1/privacy/requests,compliance:view,deny-403
+doctor,GET /v1/privacy/requests/mine,clinical:edit,allow
 doctor,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,deny-403
 doctor,GET /v1/privacy/retention,compliance:view,deny-403
 doctor,GET /v1/queue,queue:view,allow
@@ -2141,6 +2177,8 @@ doctor,POST /v1/patients/{id}/profile-claim,patients:edit,allow
 doctor,POST /v1/patients/{id}/profile-claim/otp,patients:edit,allow
 doctor,POST /v1/patients/{id}/proxies/{proxyId}/revoke,patients:edit,allow
 doctor,POST /v1/patients/{patientId}/privacy-notice/acknowledge,patients:edit,allow
+doctor,POST /v1/payouts/statements/generate,payouts:manage,deny-403
+doctor,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 doctor,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
@@ -2170,6 +2208,7 @@ doctor,POST /v1/pharmacy/setup/printer-test,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/stock-takes,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/stock-takes/{id}/cancel,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,deny-403
+doctor,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-403
 doctor,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 doctor,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
@@ -2196,6 +2235,7 @@ doctor,POST /v1/privacy/legal-holds,compliance:approve,deny-403
 doctor,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,deny-403
 doctor,POST /v1/privacy/requests,patients:edit,allow
 doctor,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,deny-403
+doctor,POST /v1/privacy/requests/{id}/decision,compliance:approve|patients:edit,allow
 doctor,POST /v1/queue/check-in,queue:create,deny-403
 doctor,POST /v1/queue/doctors/{doctorId}/call-next,queue:edit,allow
 doctor,POST /v1/queue/late-arrival,queue:create,deny-403
@@ -2288,9 +2328,11 @@ doctor,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edit,deny
 doctor,PUT /v1/organization/invoice-series/{kind},setup:edit,deny-403
 doctor,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 doctor,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
+doctor,PUT /v1/payouts/rules/{doctorId},payouts:manage,deny-403
 doctor,PUT /v1/pharmacy/items/{id}/drug-link,pharmacy:edit,deny-403
 doctor,PUT /v1/pharmacy/items/{itemId}/supplier,pharmacy:purchase,deny-403
 doctor,PUT /v1/pharmacy/purchase-orders/settings,pharmacy:approve,deny-403
+doctor,PUT /v1/pharmacy/receipts/{receiptId}/supplier-bill,pharmacy:payables,deny-403
 doctor,PUT /v1/pharmacy/stock-takes/{id}/counts,pharmacy:edit,deny-403
 doctor,PUT /v1/platform/kill-switches/{code},tenant_detail:edit,deny-401
 doctor,PUT /v1/platform/tenants/{tenantId}/features/{code},tenant_detail:edit,deny-401
@@ -2526,6 +2568,10 @@ nurse,GET /v1/patients/{patientId}/brand-links,patients:view,allow
 nurse,GET /v1/patients/{patientId}/messages,patients:view,allow
 nurse,GET /v1/patients/{patientId}/notification-preferences,patients:view,allow
 nurse,GET /v1/patients/{patientId}/privacy-notice,patients:view,allow
+nurse,GET /v1/payouts/rules/{doctorId},payouts:view,deny-403
+nurse,GET /v1/payouts/statements,payouts:view,deny-403
+nurse,GET /v1/payouts/statements/{id},payouts:view,deny-403
+nurse,GET /v1/payouts/statements/{id}/export,payouts:view,deny-403
 nurse,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,deny-403
 nurse,GET /v1/pharmacy/alerts,pharmacy:view,allow
 nurse,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
@@ -2541,6 +2587,9 @@ nurse,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 nurse,GET /v1/pharmacy/open-balances,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-403
+nurse,GET /v1/pharmacy/payables,pharmacy:payables,deny-403
+nurse,GET /v1/pharmacy/payables/export,pharmacy:payables,deny-403
+nurse,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,deny-403
 nurse,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 nurse,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 nurse,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
@@ -2592,6 +2641,7 @@ nurse,GET /v1/platform/training/completions,audit_compliance:view,deny-401
 nurse,GET /v1/platform/white-glove,onboarding:view,deny-401
 nurse,GET /v1/privacy/legal-holds,compliance:view,deny-403
 nurse,GET /v1/privacy/requests,compliance:view,deny-403
+nurse,GET /v1/privacy/requests/mine,clinical:edit,allow
 nurse,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,deny-403
 nurse,GET /v1/privacy/retention,compliance:view,deny-403
 nurse,GET /v1/queue,queue:view,allow
@@ -2914,6 +2964,8 @@ nurse,POST /v1/patients/{id}/profile-claim,patients:edit,allow
 nurse,POST /v1/patients/{id}/profile-claim/otp,patients:edit,allow
 nurse,POST /v1/patients/{id}/proxies/{proxyId}/revoke,patients:edit,allow
 nurse,POST /v1/patients/{patientId}/privacy-notice/acknowledge,patients:edit,allow
+nurse,POST /v1/payouts/statements/generate,payouts:manage,deny-403
+nurse,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 nurse,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
@@ -2943,6 +2995,7 @@ nurse,POST /v1/pharmacy/setup/printer-test,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/stock-takes,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/stock-takes/{id}/cancel,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,deny-403
+nurse,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-403
 nurse,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 nurse,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
@@ -2969,6 +3022,7 @@ nurse,POST /v1/privacy/legal-holds,compliance:approve,deny-403
 nurse,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,deny-403
 nurse,POST /v1/privacy/requests,patients:edit,allow
 nurse,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,deny-403
+nurse,POST /v1/privacy/requests/{id}/decision,compliance:approve|patients:edit,allow
 nurse,POST /v1/queue/check-in,queue:create,deny-403
 nurse,POST /v1/queue/doctors/{doctorId}/call-next,queue:edit,allow
 nurse,POST /v1/queue/late-arrival,queue:create,deny-403
@@ -3061,9 +3115,11 @@ nurse,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edit,deny-
 nurse,PUT /v1/organization/invoice-series/{kind},setup:edit,deny-403
 nurse,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 nurse,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
+nurse,PUT /v1/payouts/rules/{doctorId},payouts:manage,deny-403
 nurse,PUT /v1/pharmacy/items/{id}/drug-link,pharmacy:edit,deny-403
 nurse,PUT /v1/pharmacy/items/{itemId}/supplier,pharmacy:purchase,deny-403
 nurse,PUT /v1/pharmacy/purchase-orders/settings,pharmacy:approve,deny-403
+nurse,PUT /v1/pharmacy/receipts/{receiptId}/supplier-bill,pharmacy:payables,deny-403
 nurse,PUT /v1/pharmacy/stock-takes/{id}/counts,pharmacy:edit,deny-403
 nurse,PUT /v1/platform/kill-switches/{code},tenant_detail:edit,deny-401
 nurse,PUT /v1/platform/tenants/{tenantId}/features/{code},tenant_detail:edit,deny-401
@@ -3299,6 +3355,10 @@ receptionist,GET /v1/patients/{patientId}/brand-links,patients:view,allow
 receptionist,GET /v1/patients/{patientId}/messages,patients:view,allow
 receptionist,GET /v1/patients/{patientId}/notification-preferences,patients:view,allow
 receptionist,GET /v1/patients/{patientId}/privacy-notice,patients:view,allow
+receptionist,GET /v1/payouts/rules/{doctorId},payouts:view,deny-403
+receptionist,GET /v1/payouts/statements,payouts:view,deny-403
+receptionist,GET /v1/payouts/statements/{id},payouts:view,deny-403
+receptionist,GET /v1/payouts/statements/{id}/export,payouts:view,deny-403
 receptionist,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,deny-403
 receptionist,GET /v1/pharmacy/alerts,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
@@ -3314,6 +3374,9 @@ receptionist,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/open-balances,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-403
+receptionist,GET /v1/pharmacy/payables,pharmacy:payables,deny-403
+receptionist,GET /v1/pharmacy/payables/export,pharmacy:payables,deny-403
+receptionist,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,deny-403
 receptionist,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 receptionist,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 receptionist,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
@@ -3365,6 +3428,7 @@ receptionist,GET /v1/platform/training/completions,audit_compliance:view,deny-40
 receptionist,GET /v1/platform/white-glove,onboarding:view,deny-401
 receptionist,GET /v1/privacy/legal-holds,compliance:view,deny-403
 receptionist,GET /v1/privacy/requests,compliance:view,deny-403
+receptionist,GET /v1/privacy/requests/mine,clinical:edit,deny-403
 receptionist,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,deny-403
 receptionist,GET /v1/privacy/retention,compliance:view,deny-403
 receptionist,GET /v1/queue,queue:view,allow
@@ -3687,6 +3751,8 @@ receptionist,POST /v1/patients/{id}/profile-claim,patients:edit,allow
 receptionist,POST /v1/patients/{id}/profile-claim/otp,patients:edit,allow
 receptionist,POST /v1/patients/{id}/proxies/{proxyId}/revoke,patients:edit,allow
 receptionist,POST /v1/patients/{patientId}/privacy-notice/acknowledge,patients:edit,allow
+receptionist,POST /v1/payouts/statements/generate,payouts:manage,deny-403
+receptionist,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 receptionist,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
@@ -3716,6 +3782,7 @@ receptionist,POST /v1/pharmacy/setup/printer-test,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/stock-takes,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/stock-takes/{id}/cancel,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,deny-403
+receptionist,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-403
 receptionist,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 receptionist,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
@@ -3742,6 +3809,7 @@ receptionist,POST /v1/privacy/legal-holds,compliance:approve,deny-403
 receptionist,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,deny-403
 receptionist,POST /v1/privacy/requests,patients:edit,allow
 receptionist,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,deny-403
+receptionist,POST /v1/privacy/requests/{id}/decision,compliance:approve|patients:edit,allow
 receptionist,POST /v1/queue/check-in,queue:create,allow
 receptionist,POST /v1/queue/doctors/{doctorId}/call-next,queue:edit,allow
 receptionist,POST /v1/queue/late-arrival,queue:create,allow
@@ -3834,9 +3902,11 @@ receptionist,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:edi
 receptionist,PUT /v1/organization/invoice-series/{kind},setup:edit,deny-403
 receptionist,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 receptionist,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
+receptionist,PUT /v1/payouts/rules/{doctorId},payouts:manage,deny-403
 receptionist,PUT /v1/pharmacy/items/{id}/drug-link,pharmacy:edit,deny-403
 receptionist,PUT /v1/pharmacy/items/{itemId}/supplier,pharmacy:purchase,deny-403
 receptionist,PUT /v1/pharmacy/purchase-orders/settings,pharmacy:approve,deny-403
+receptionist,PUT /v1/pharmacy/receipts/{receiptId}/supplier-bill,pharmacy:payables,deny-403
 receptionist,PUT /v1/pharmacy/stock-takes/{id}/counts,pharmacy:edit,deny-403
 receptionist,PUT /v1/platform/kill-switches/{code},tenant_detail:edit,deny-401
 receptionist,PUT /v1/platform/tenants/{tenantId}/features/{code},tenant_detail:edit,deny-401
@@ -4072,6 +4142,10 @@ frontdesk_vitals,GET /v1/patients/{patientId}/brand-links,patients:view,allow
 frontdesk_vitals,GET /v1/patients/{patientId}/messages,patients:view,allow
 frontdesk_vitals,GET /v1/patients/{patientId}/notification-preferences,patients:view,allow
 frontdesk_vitals,GET /v1/patients/{patientId}/privacy-notice,patients:view,allow
+frontdesk_vitals,GET /v1/payouts/rules/{doctorId},payouts:view,deny-403
+frontdesk_vitals,GET /v1/payouts/statements,payouts:view,deny-403
+frontdesk_vitals,GET /v1/payouts/statements/{id},payouts:view,deny-403
+frontdesk_vitals,GET /v1/payouts/statements/{id}/export,payouts:view,deny-403
 frontdesk_vitals,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,deny-403
 frontdesk_vitals,GET /v1/pharmacy/alerts,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
@@ -4087,6 +4161,9 @@ frontdesk_vitals,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/open-balances,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-403
+frontdesk_vitals,GET /v1/pharmacy/payables,pharmacy:payables,deny-403
+frontdesk_vitals,GET /v1/pharmacy/payables/export,pharmacy:payables,deny-403
+frontdesk_vitals,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,deny-403
 frontdesk_vitals,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 frontdesk_vitals,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 frontdesk_vitals,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
@@ -4138,6 +4215,7 @@ frontdesk_vitals,GET /v1/platform/training/completions,audit_compliance:view,den
 frontdesk_vitals,GET /v1/platform/white-glove,onboarding:view,deny-401
 frontdesk_vitals,GET /v1/privacy/legal-holds,compliance:view,deny-403
 frontdesk_vitals,GET /v1/privacy/requests,compliance:view,deny-403
+frontdesk_vitals,GET /v1/privacy/requests/mine,clinical:edit,deny-403
 frontdesk_vitals,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,deny-403
 frontdesk_vitals,GET /v1/privacy/retention,compliance:view,deny-403
 frontdesk_vitals,GET /v1/queue,queue:view,allow
@@ -4460,6 +4538,8 @@ frontdesk_vitals,POST /v1/patients/{id}/profile-claim,patients:edit,allow
 frontdesk_vitals,POST /v1/patients/{id}/profile-claim/otp,patients:edit,allow
 frontdesk_vitals,POST /v1/patients/{id}/proxies/{proxyId}/revoke,patients:edit,allow
 frontdesk_vitals,POST /v1/patients/{patientId}/privacy-notice/acknowledge,patients:edit,allow
+frontdesk_vitals,POST /v1/payouts/statements/generate,payouts:manage,deny-403
+frontdesk_vitals,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 frontdesk_vitals,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
@@ -4489,6 +4569,7 @@ frontdesk_vitals,POST /v1/pharmacy/setup/printer-test,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/stock-takes,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/stock-takes/{id}/cancel,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,deny-403
+frontdesk_vitals,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-403
 frontdesk_vitals,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 frontdesk_vitals,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
@@ -4515,6 +4596,7 @@ frontdesk_vitals,POST /v1/privacy/legal-holds,compliance:approve,deny-403
 frontdesk_vitals,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,deny-403
 frontdesk_vitals,POST /v1/privacy/requests,patients:edit,allow
 frontdesk_vitals,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,deny-403
+frontdesk_vitals,POST /v1/privacy/requests/{id}/decision,compliance:approve|patients:edit,allow
 frontdesk_vitals,POST /v1/queue/check-in,queue:create,allow
 frontdesk_vitals,POST /v1/queue/doctors/{doctorId}/call-next,queue:edit,allow
 frontdesk_vitals,POST /v1/queue/late-arrival,queue:create,allow
@@ -4607,9 +4689,11 @@ frontdesk_vitals,PUT /v1/organization/branches/{tenantId}/billing-settings,setup
 frontdesk_vitals,PUT /v1/organization/invoice-series/{kind},setup:edit,deny-403
 frontdesk_vitals,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,allow
 frontdesk_vitals,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,allow
+frontdesk_vitals,PUT /v1/payouts/rules/{doctorId},payouts:manage,deny-403
 frontdesk_vitals,PUT /v1/pharmacy/items/{id}/drug-link,pharmacy:edit,deny-403
 frontdesk_vitals,PUT /v1/pharmacy/items/{itemId}/supplier,pharmacy:purchase,deny-403
 frontdesk_vitals,PUT /v1/pharmacy/purchase-orders/settings,pharmacy:approve,deny-403
+frontdesk_vitals,PUT /v1/pharmacy/receipts/{receiptId}/supplier-bill,pharmacy:payables,deny-403
 frontdesk_vitals,PUT /v1/pharmacy/stock-takes/{id}/counts,pharmacy:edit,deny-403
 frontdesk_vitals,PUT /v1/platform/kill-switches/{code},tenant_detail:edit,deny-401
 frontdesk_vitals,PUT /v1/platform/tenants/{tenantId}/features/{code},tenant_detail:edit,deny-401
@@ -4845,6 +4929,10 @@ lab_technician,GET /v1/patients/{patientId}/brand-links,patients:view,allow
 lab_technician,GET /v1/patients/{patientId}/messages,patients:view,allow
 lab_technician,GET /v1/patients/{patientId}/notification-preferences,patients:view,allow
 lab_technician,GET /v1/patients/{patientId}/privacy-notice,patients:view,allow
+lab_technician,GET /v1/payouts/rules/{doctorId},payouts:view,deny-403
+lab_technician,GET /v1/payouts/statements,payouts:view,deny-403
+lab_technician,GET /v1/payouts/statements/{id},payouts:view,deny-403
+lab_technician,GET /v1/payouts/statements/{id}/export,payouts:view,deny-403
 lab_technician,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,deny-403
 lab_technician,GET /v1/pharmacy/alerts,pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,deny-403
@@ -4860,6 +4948,9 @@ lab_technician,GET /v1/pharmacy/items/{id}/stock-movements,pharmacy:view,deny-40
 lab_technician,GET /v1/pharmacy/open-balances,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/paper-prescriptions/prescribers,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-403
+lab_technician,GET /v1/pharmacy/payables,pharmacy:payables,deny-403
+lab_technician,GET /v1/pharmacy/payables/export,pharmacy:payables,deny-403
+lab_technician,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,deny-403
 lab_technician,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 lab_technician,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 lab_technician,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
@@ -4911,6 +5002,7 @@ lab_technician,GET /v1/platform/training/completions,audit_compliance:view,deny-
 lab_technician,GET /v1/platform/white-glove,onboarding:view,deny-401
 lab_technician,GET /v1/privacy/legal-holds,compliance:view,deny-403
 lab_technician,GET /v1/privacy/requests,compliance:view,deny-403
+lab_technician,GET /v1/privacy/requests/mine,clinical:edit,deny-403
 lab_technician,GET /v1/privacy/requests/{id}/erasure-preview,compliance:view,deny-403
 lab_technician,GET /v1/privacy/retention,compliance:view,deny-403
 lab_technician,GET /v1/queue,queue:view,deny-403
@@ -5233,6 +5325,8 @@ lab_technician,POST /v1/patients/{id}/profile-claim,patients:edit,deny-403
 lab_technician,POST /v1/patients/{id}/profile-claim/otp,patients:edit,deny-403
 lab_technician,POST /v1/patients/{id}/proxies/{proxyId}/revoke,patients:edit,deny-403
 lab_technician,POST /v1/patients/{patientId}/privacy-notice/acknowledge,patients:edit,deny-403
+lab_technician,POST /v1/payouts/statements/generate,payouts:manage,deny-403
+lab_technician,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 lab_technician,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
@@ -5262,6 +5356,7 @@ lab_technician,POST /v1/pharmacy/setup/printer-test,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/stock-takes,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/stock-takes/{id}/cancel,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,deny-403
+lab_technician,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-403
 lab_technician,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 lab_technician,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
@@ -5288,6 +5383,7 @@ lab_technician,POST /v1/privacy/legal-holds,compliance:approve,deny-403
 lab_technician,POST /v1/privacy/legal-holds/{id}/release,compliance:approve,deny-403
 lab_technician,POST /v1/privacy/requests,patients:edit,deny-403
 lab_technician,POST /v1/privacy/requests/{id}/approve-erasure,compliance:approve,deny-403
+lab_technician,POST /v1/privacy/requests/{id}/decision,compliance:approve|patients:edit,deny-403
 lab_technician,POST /v1/queue/check-in,queue:create,deny-403
 lab_technician,POST /v1/queue/doctors/{doctorId}/call-next,queue:edit,deny-403
 lab_technician,POST /v1/queue/late-arrival,queue:create,deny-403
@@ -5380,9 +5476,11 @@ lab_technician,PUT /v1/organization/branches/{tenantId}/billing-settings,setup:e
 lab_technician,PUT /v1/organization/invoice-series/{kind},setup:edit,deny-403
 lab_technician,PUT /v1/patients/{patientId}/brand-directory-opt-out,patients:edit,deny-403
 lab_technician,PUT /v1/patients/{patientId}/notification-preferences,patients:edit,deny-403
+lab_technician,PUT /v1/payouts/rules/{doctorId},payouts:manage,deny-403
 lab_technician,PUT /v1/pharmacy/items/{id}/drug-link,pharmacy:edit,deny-403
 lab_technician,PUT /v1/pharmacy/items/{itemId}/supplier,pharmacy:purchase,deny-403
 lab_technician,PUT /v1/pharmacy/purchase-orders/settings,pharmacy:approve,deny-403
+lab_technician,PUT /v1/pharmacy/receipts/{receiptId}/supplier-bill,pharmacy:payables,deny-403
 lab_technician,PUT /v1/pharmacy/stock-takes/{id}/counts,pharmacy:edit,deny-403
 lab_technician,PUT /v1/platform/kill-switches/{code},tenant_detail:edit,deny-401
 lab_technician,PUT /v1/platform/tenants/{tenantId}/features/{code},tenant_detail:edit,deny-401

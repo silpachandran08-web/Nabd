@@ -98,7 +98,7 @@ export type BookingPolicyVersions = { items?: Array<BookingPolicyVersion>; nextC
 export type BookingReasonsResponse = { noShowByDoctorWeek?: Array<NoShowWeekRow>; topCancelReasons?: Array<CancelReasonRow>; };
 export type BookingRequestAcceptBody = { note?: string; slotStart?: string; };
 export type BookingRequestDeclineBody = { note?: string; reasonCode?: string; };
-export type BookingRequestItem = { appointmentId?: string; channel?: string; doctorId?: string; patient?: BookingRequestPatient; reviewReason?: string; slaDueAt?: string; start?: string; status?: string; suggestedAlternative?: string; triageFlags?: Array<string>; };
+export type BookingRequestItem = { appointmentId?: string; bookingGroupId?: string; channel?: string; doctorId?: string; groupSize?: number; patient?: BookingRequestPatient; reviewReason?: string; slaDueAt?: string; start?: string; status?: string; suggestedAlternative?: string; triageFlags?: Array<string>; };
 export type BookingRequestPage = { items?: Array<BookingRequestItem>; nextCursor?: string; stats?: BookingRequestStats; };
 export type BookingRequestPatient = { age?: number; displayName?: string; isNew?: boolean; };
 export type BookingRequestStats = { autoAccepted?: number; medianReplySeconds?: number; };
@@ -353,6 +353,8 @@ export type DrugMasterImportRequest = { dryRun?: boolean; feedUri: string; kind:
 export type DrugSource = { kb?: string; month?: string; };
 export type DrugSuggestionResponse = { brand?: string; code?: string; display?: string; drugId?: string; form?: string; generic?: string; inStock?: boolean; name?: string; prescriptionOnly?: boolean; schedule?: Array<string>; source?: string; strength?: string; };
 export type DrugSummary = { brand?: string; form?: string; generic?: Array<string>; id?: string; schedule?: Array<string>; strength?: string; };
+export type DsrDecision = { action?: string; changes?: Record<string, string>; doctorId?: string; idChecked?: boolean; reason?: string; };
+export type DsrDecisionResult = { outcome?: string; status?: string; };
 export type DsrDpoQueue = { items?: Array<DsrDpoQueueItem>; };
 export type DsrDpoQueueItem = { dueAt?: string; overdue?: boolean; receivedAt?: string; remindedAt?: string; requestId?: string; status?: string; tenantId?: string; tenantName?: string; type?: string; };
 export type DsrRequestCreate = { channel?: string; details?: string; patientId: string; requesterPatientId?: string; type: string; };
@@ -491,6 +493,8 @@ export type InsuranceLine = { lineId?: string; patientShareMinor?: number; payer
 export type InternalAppointmentActionRequest = { actedByRef?: string; newStartTime?: string; note?: string; patientRef: string; reasonCode?: string; };
 export type InternalAvailability = { doctors?: Array<InternalDoctorSessions>; v?: number; };
 export type InternalBookRequest = { actedByRef?: string; doctorId: string; patientRef: string; startTime: string; };
+export type InternalBookingGroupMember = { patientRef: string; slotStart: string; };
+export type InternalBookingGroupRequest = { actedByRef?: string; channel: string; doctorId: string; members: Array<InternalBookingGroupMember>; };
 export type InternalBookingOfferChoice = { patientRef: string; slotStart?: string; };
 export type InternalBookingProfile = { clinicName?: string; doctors?: Array<InternalProfileDoctor>; timeZone?: string; };
 export type InternalBookingRequest = { actedByRef?: string; channel: string; doctorId: string; group?: boolean; note?: string; packageInstanceId?: string; patientRef: string; slotStart: string; triageFlags?: Array<string>; visitType?: string; };
@@ -791,6 +795,17 @@ export type PaymentPlanResponse = { agreedAt?: string; agreedChannel?: string; c
 export type PaymentRequest = { actedByPatientId?: string; actedByRelation?: string; amount: number; method: string; reference?: string; };
 export type PaymentResponse = { amount?: number; id?: string; idempotencyKey?: string; method?: string; recordedAt?: string; };
 export type PaymentSplit = { amount?: number; method?: string; };
+export type PayoutAdjustment = { amountMinor: number; reason: string; };
+export type PayoutApproveRequest = { adjustments?: Array<PayoutAdjustment>; };
+export type PayoutGenerateRequest = { month: string; };
+export type PayoutRule = { basis: string; effectiveFrom: string; effectiveTo?: string; fixedMinor?: number; id?: string; percent?: number; ref?: string; scope: string; };
+export type PayoutRulesRequest = { rules: Array<PayoutRule>; };
+export type PayoutRulesResponse = { rules: Array<PayoutRule>; };
+export type PayoutStatementAdjustment = { amountMinor?: number; createdAt?: string; reason?: string; };
+export type PayoutStatementDetail = { adjustments?: Array<PayoutStatementAdjustment>; lines?: Array<PayoutStatementLine>; statement: PayoutStatementSummary; };
+export type PayoutStatementLine = { basisMinor?: number; chargeCode?: string; chargeName?: string; invoiceNumber?: string; kind: string; ruleId?: string; shareMinor?: number; };
+export type PayoutStatementList = { items: Array<PayoutStatementSummary>; nextCursor?: string; };
+export type PayoutStatementSummary = { adjustmentsMinor?: number; approvedAt?: string; currency?: string; doctorId?: string; doctorName?: string; grossMinor?: number; id: string; payableMinor?: number; period: string; shareMinor?: number; status: string; };
 export type PayrollExportRowResponse = { days?: number; hours?: number; notes?: string; role?: string; salary?: number; staffId?: string; staffName?: string; };
 export type PendingChange = { direction?: string; effectiveAt?: string; id?: string; toPlanCode?: string; };
 export type PendingReferral = { createdAt?: string; patientId?: string; patientName?: string; referralId?: string; toDepartmentId?: string; toDepartmentName?: string; toDoctorId?: string; urgency?: string; };
@@ -819,6 +834,7 @@ export type PharmacyOpenBalance = { entry?: PharmacyWorklistEntry; lastFillAt?: 
 export type PharmacyOpenBalanceNotifyRequest = { worklistEntryIds: Array<string>; };
 export type PharmacyOpenBalanceNotifyResult = { accepted?: number; skipped?: number; };
 export type PharmacyOpenBalancePage = { items?: Array<PharmacyOpenBalance>; nextCursor?: string; };
+export type PharmacyPayableBuckets = { days0to30?: number; days31to60?: number; days61to90?: number; days90plus?: number; };
 export type PharmacyPoReceiptLine = { acceptedQty?: number; batchId?: string; damagedBatchId?: string; damagedQty?: number; itemId?: string; poLineId?: string; rateVariance?: number; rateVariancePct?: number; rateWarning?: boolean; };
 export type PharmacyPoReceiptLineRequest = { batchNo: string; damagedQty?: number; expiryDate: string; freeQty?: number; mrp: number; poLineId: string; qty?: number; rate: number; taxRate?: number; };
 export type PharmacyPoReceiptRequest = { billDate: string; billNumber: string; lines: Array<PharmacyPoReceiptLineRequest>; };
@@ -850,6 +866,12 @@ export type PharmacyStockAdjustmentRequest = { delta?: number; reason?: string; 
 export type PharmacyStockMovementPage = { items?: Array<PharmacyStockMovementResponse>; nextCursor?: string; };
 export type PharmacyStockMovementResponse = { actorId?: string; actorName?: string; batchId?: string; batchNo?: string; delta?: number; id?: string; kind?: string; occurredAt?: string; qtyAfter?: number; qtyBefore?: number; reason?: string; sourceId?: string; sourceType?: string; };
 export type PharmacySupplier = { active?: boolean; drugLicence?: string; email?: string; gstin?: string; id?: string; leadTimeDays?: number; name?: string; paymentTermsDays?: number; phone?: string; vatNo?: string; };
+export type PharmacySupplierBill = { allocated?: number; amount?: number; billDate?: string; billNumber?: string; billTotal?: number; dueDate?: string; matchStatus?: string; outstanding?: number; receiptId?: string; subtotal?: number; variancePct?: number; };
+export type PharmacySupplierBillRequest = { billTotal: number; dueDate?: string; };
+export type PharmacySupplierPayable = { billCount?: number; buckets?: PharmacyPayableBuckets; due?: number; mismatchCount?: number; supplierId?: string; supplierName?: string; };
+export type PharmacySupplierPayment = { amount?: number; id?: string; method?: string; paidAt?: string; reference?: string; supplierId?: string; unallocated?: number; };
+export type PharmacySupplierPaymentAllocation = { amount: number; receiptId: string; };
+export type PharmacySupplierPaymentRequest = { allocations?: Array<PharmacySupplierPaymentAllocation>; amount: number; method: string; reference?: string; supplierId: string; };
 export type PharmacySupplierRequest = { drugLicence?: string; email?: string; gstin?: string; leadTimeDays?: number; name: string; paymentTermsDays?: number; phone?: string; vatNo?: string; };
 export type PharmacyVerificationAlert = { code?: string; kind?: string; lineRef?: string; message?: string; requiresDecision?: boolean; severity?: string; };
 export type PharmacyVerificationCheck = { alerts?: Array<PharmacyVerificationAlert>; };
@@ -1316,6 +1338,7 @@ export type Operations = {
   InternalBookingRequestController_choose: { method: "post"; path: "/internal/v1/tenants/{tid}/booking-offers/{offerId}/choose"; permission: "authenticated"; pathParams: { tid: string; offerId: string; }; query: never; body: InternalBookingOfferChoice; response: Record<string, Record<string, unknown>> };
   InternalBookingProfileController_profile: { method: "get"; path: "/internal/v1/tenants/{tid}/booking-profile"; permission: "authenticated"; pathParams: { tid: string; }; query: never; body: never; response: InternalBookingProfile };
   InternalBookingRequestController_route: { method: "post"; path: "/internal/v1/tenants/{tid}/booking-requests"; permission: "authenticated"; pathParams: { tid: string; }; query: never; body: InternalBookingRequest; response: Record<string, Record<string, unknown>> };
+  InternalBookingRequestController_routeGroup: { method: "post"; path: "/internal/v1/tenants/{tid}/booking-requests/group"; permission: "authenticated"; pathParams: { tid: string; }; query: never; body: InternalBookingGroupRequest; response: Record<string, Record<string, unknown>> };
   ChangeOfferController_accept: { method: "post"; path: "/internal/v1/tenants/{tid}/change-offers/{offerId}/accept"; permission: "authenticated"; pathParams: { tid: string; offerId: string; }; query: never; body: ChangeOfferAccept; response: Record<string, Record<string, unknown>> };
   InternalCheckInController_checkIn: { method: "post"; path: "/internal/v1/tenants/{tid}/check-ins"; permission: "authenticated"; pathParams: { tid: string; }; query: never; body: SelfCheckInRequest; response: SelfCheckInResponse };
   InternalCheckInController_context: { method: "get"; path: "/internal/v1/tenants/{tid}/check-ins/context"; permission: "authenticated"; pathParams: { tid: string; }; query: { phoneHash?: string; }; body: never; response: SelfCheckInContext };
@@ -1803,6 +1826,13 @@ export type Operations = {
   NotificationPreferencesController_put: { method: "put"; path: "/v1/patients/{patientId}/notification-preferences"; permission: "patients:edit"; pathParams: { patientId: string; }; query: never; body: NotificationPreferencesRequest; response: NotificationPreferences };
   NoticeController_status: { method: "get"; path: "/v1/patients/{patientId}/privacy-notice"; permission: "patients:view"; pathParams: { patientId: string; }; query: never; body: never; response: PrivacyNoticeStatus };
   NoticeController_acknowledge: { method: "post"; path: "/v1/patients/{patientId}/privacy-notice/acknowledge"; permission: "patients:edit"; pathParams: { patientId: string; }; query: never; body: never; response: PrivacyNoticeStatus };
+  PayoutController_rules: { method: "get"; path: "/v1/payouts/rules/{doctorId}"; permission: "payouts:view"; pathParams: { doctorId: string; }; query: never; body: never; response: PayoutRulesResponse };
+  PayoutController_setRules: { method: "put"; path: "/v1/payouts/rules/{doctorId}"; permission: "payouts:manage"; pathParams: { doctorId: string; }; query: never; body: PayoutRulesRequest; response: PayoutRulesResponse };
+  PayoutController_list: { method: "get"; path: "/v1/payouts/statements"; permission: "payouts:view"; pathParams: never; query: { month?: string; doctorId?: string; cursor?: string; }; body: never; response: PayoutStatementList };
+  PayoutController_generate: { method: "post"; path: "/v1/payouts/statements/generate"; permission: "payouts:manage"; pathParams: never; query: never; body: PayoutGenerateRequest; response: Array<PayoutStatementSummary> };
+  PayoutController_get: { method: "get"; path: "/v1/payouts/statements/{id}"; permission: "payouts:view"; pathParams: { id: string; }; query: never; body: never; response: PayoutStatementDetail };
+  PayoutController_approve: { method: "post"; path: "/v1/payouts/statements/{id}/approve"; permission: "payouts:approve"; pathParams: { id: string; }; query: never; body: PayoutApproveRequest; response: PayoutStatementDetail };
+  PayoutController_export: { method: "get"; path: "/v1/payouts/statements/{id}/export"; permission: "payouts:view"; pathParams: { id: string; }; query: { format?: string; }; body: never; response: string };
   StockTakeController_approvers: { method: "get"; path: "/v1/pharmacy/adjustment-approvers"; permission: "pharmacy:edit"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<AdjustmentApprover> };
   StockAlertController_alerts: { method: "get"; path: "/v1/pharmacy/alerts"; permission: "pharmacy:view"; pathParams: never; query: { type?: string; cursor?: string; limit?: number; }; body: never; response: StockAlertPage };
   StockAlertController_acknowledge: { method: "post"; path: "/v1/pharmacy/alerts/{id}/acknowledge"; permission: "pharmacy:edit"; pathParams: { id: string; }; query: never; body: StockAlertAcknowledgeRequest; response: StockAlert };
@@ -1836,6 +1866,9 @@ export type Operations = {
   PaperRxController_uploadStatus: { method: "get"; path: "/v1/pharmacy/paper-prescriptions/uploads/{id}"; permission: "pharmacy:dispense"; pathParams: { id: string; }; query: never; body: never; response: PaperRxUploadStatus };
   PaperRxController_completeUpload: { method: "post"; path: "/v1/pharmacy/paper-prescriptions/uploads/{id}/complete"; permission: "pharmacy:dispense"; pathParams: { id: string; }; query: never; body: never; response: PaperRxUploadStatus };
   PaperRxController_photoUrl: { method: "post"; path: "/v1/pharmacy/paper-prescriptions/{id}/photo-url"; permission: "pharmacy:dispense"; pathParams: { id: string; }; query: never; body: never; response: PaperRxPhotoUrl };
+  PayablesController_payables: { method: "get"; path: "/v1/pharmacy/payables"; permission: "pharmacy:payables"; pathParams: never; query: { asOf?: string; limit?: number; offset?: number; }; body: never; response: Array<PharmacySupplierPayable> };
+  PayablesController_export: { method: "get"; path: "/v1/pharmacy/payables/export"; permission: "pharmacy:payables"; pathParams: never; query: { month?: string; }; body: never; response: string };
+  PayablesController_bills: { method: "get"; path: "/v1/pharmacy/payables/{supplierId}/bills"; permission: "pharmacy:payables"; pathParams: { supplierId: string; }; query: { openOnly?: boolean; limit?: number; offset?: number; }; body: never; response: Array<PharmacySupplierBill> };
   PharmacyController_picks: { method: "post"; path: "/v1/pharmacy/picks"; permission: "pharmacy:view"; pathParams: never; query: never; body: FefoPickRequest; response: FefoPickResponse };
   PurchaseController_orders: { method: "get"; path: "/v1/pharmacy/purchase-orders"; permission: "pharmacy:purchase"; pathParams: never; query: { status?: string; }; body: never; response: PharmacyPurchaseOrderList };
   PurchaseController_createOrders: { method: "post"; path: "/v1/pharmacy/purchase-orders"; permission: "pharmacy:purchase"; pathParams: never; query: never; body: PharmacyPurchaseOrdersRequest; response: PharmacyPurchaseOrders };
@@ -1848,6 +1881,7 @@ export type Operations = {
   PurchaseController_send: { method: "post"; path: "/v1/pharmacy/purchase-orders/{id}/send"; permission: "pharmacy:purchase"; pathParams: { id: string; }; query: never; body: never; response: PharmacyPurchaseOrder };
   QuarantineController_bin: { method: "get"; path: "/v1/pharmacy/quarantine"; permission: "pharmacy:view"; pathParams: never; query: never; body: never; response: QuarantineBin };
   GoodsReceiptController_post: { method: "post"; path: "/v1/pharmacy/receipts"; permission: "pharmacy:edit"; pathParams: never; query: never; body: GoodsReceiptRequest; response: GoodsReceiptResponse };
+  PayablesController_recordBill: { method: "put"; path: "/v1/pharmacy/receipts/{receiptId}/supplier-bill"; permission: "pharmacy:payables"; pathParams: { receiptId: string; }; query: never; body: PharmacySupplierBillRequest; response: PharmacySupplierBill };
   RefillController_list: { method: "get"; path: "/v1/pharmacy/refill-requests"; permission: "pharmacy:dispense"; pathParams: never; query: { status?: string; limit?: number; offset?: number; }; body: never; response: Array<Request> };
   RefillController_approve: { method: "post"; path: "/v1/pharmacy/refill-requests/{id}/approve"; permission: "pharmacy:dispense"; pathParams: { id: string; }; query: never; body: never; response: Request };
   RefillController_packed: { method: "post"; path: "/v1/pharmacy/refill-requests/{id}/packed"; permission: "pharmacy:dispense"; pathParams: { id: string; }; query: never; body: never; response: Request };
@@ -1875,6 +1909,7 @@ export type Operations = {
   StockTakeController_cancel: { method: "post"; path: "/v1/pharmacy/stock-takes/{id}/cancel"; permission: "pharmacy:edit"; pathParams: { id: string; }; query: never; body: never; response: StockTakeSummary };
   StockTakeController_counts: { method: "put"; path: "/v1/pharmacy/stock-takes/{id}/counts"; permission: "pharmacy:edit"; pathParams: { id: string; }; query: never; body: StockTakeCountsRequest; response: StockTakeCountsResponse };
   StockTakeController_post: { method: "post"; path: "/v1/pharmacy/stock-takes/{id}/post"; permission: "pharmacy:edit"; pathParams: { id: string; }; query: never; body: StockTakePostRequest; response: StockTakePosted };
+  PayablesController_pay: { method: "post"; path: "/v1/pharmacy/supplier-payments"; permission: "pharmacy:payables"; pathParams: never; query: never; body: PharmacySupplierPaymentRequest; response: PharmacySupplierPayment };
   QuarantineController_supplierReturn: { method: "post"; path: "/v1/pharmacy/supplier-returns"; permission: "pharmacy:edit"; pathParams: never; query: never; body: SupplierReturnRequest; response: SupplierReturn };
   QuarantineController_supplierReturn_1: { method: "get"; path: "/v1/pharmacy/supplier-returns/{id}"; permission: "pharmacy:view"; pathParams: { id: string; }; query: never; body: never; response: SupplierReturn };
   PurchaseController_suppliers: { method: "get"; path: "/v1/pharmacy/suppliers"; permission: "pharmacy:purchase"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<PharmacySupplier> };
@@ -1952,7 +1987,9 @@ export type Operations = {
   PrivacyRetentionController_release: { method: "post"; path: "/v1/privacy/legal-holds/{id}/release"; permission: "compliance:approve"; pathParams: { id: string; }; query: never; body: LegalHoldRelease; response: void };
   DsrController_list: { method: "get"; path: "/v1/privacy/requests"; permission: "compliance:view"; pathParams: never; query: { status?: string; type?: string; cursor?: string; }; body: never; response: DsrRequestPage };
   DsrController_create: { method: "post"; path: "/v1/privacy/requests"; permission: "patients:edit"; pathParams: never; query: never; body: DsrRequestCreate; response: DsrRequestCreated };
+  DsrController_mine: { method: "get"; path: "/v1/privacy/requests/mine"; permission: "clinical:edit"; pathParams: never; query: { cursor?: string; }; body: never; response: DsrRequestPage };
   ErasureController_approve: { method: "post"; path: "/v1/privacy/requests/{id}/approve-erasure"; permission: "compliance:approve"; pathParams: { id: string; }; query: never; body: ErasureApprove; response: ErasureApproved };
+  DsrController_decide: { method: "post"; path: "/v1/privacy/requests/{id}/decision"; permission: "patients:edit | compliance:approve"; pathParams: { id: string; }; query: never; body: DsrDecision; response: DsrDecisionResult };
   ErasureController_preview: { method: "get"; path: "/v1/privacy/requests/{id}/erasure-preview"; permission: "compliance:view"; pathParams: { id: string; }; query: never; body: never; response: ErasurePreview };
   PrivacyRetentionController_overview: { method: "get"; path: "/v1/privacy/retention"; permission: "compliance:view"; pathParams: never; query: never; body: never; response: RetentionOverview };
   ProxyInviteController_view: { method: "get"; path: "/v1/proxy-invites/{token}"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: InviteView };
@@ -2269,10 +2306,14 @@ export type Permission =
   | "patients:delete"
   | "patients:edit"
   | "patients:view"
+  | "payouts:approve"
+  | "payouts:manage"
+  | "payouts:view"
   | "pharmacy:adjust_approve"
   | "pharmacy:approve"
   | "pharmacy:dispense"
   | "pharmacy:edit"
+  | "pharmacy:payables"
   | "pharmacy:purchase"
   | "pharmacy:register"
   | "pharmacy:report"
