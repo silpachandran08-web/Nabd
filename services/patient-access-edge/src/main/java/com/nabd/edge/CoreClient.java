@@ -249,6 +249,52 @@ public class CoreClient {
         }
     }
 
+    /** ACC-046: one booked sibling group (status CONFIRMED or REQUESTED for all members). */
+    public record GroupBooking(String status, java.util.UUID bookingGroupId) {
+    }
+
+    /** ACC-046: Core refused the whole group because a slot was taken; nextAdjacent is the next free back-to-back run (empty when none within the horizon). */
+    public static final class GroupSlotTaken extends RuntimeException {
+        private final java.util.List<java.time.Instant> nextAdjacent;
+
+        GroupSlotTaken(java.util.List<java.time.Instant> nextAdjacent) {
+            super("group slot taken", null, false, false);
+            this.nextAdjacent = nextAdjacent;
+        }
+
+        public java.util.List<java.time.Instant> nextAdjacent() {
+            return nextAdjacent;
+        }
+    }
+
+    /** ACC-046: book the selected children back-to-back, all or none. members: patientRef -> slot start, in slot order. Same Idempotency-Key = same answer. */
+    public GroupBooking bookGroup(UUID tenantId, String idempotencyKey, UUID doctorId, java.util.Map<String, java.time.Instant> members, String actedByRef) {
+        java.util.List<java.util.Map<String, String>> list = new java.util.ArrayList<>();
+        members.forEach((ref, slot) -> list.add(java.util.Map.of("patientRef", ref, "slotStart", slot.toString())));
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("members", list);
+        m.put("doctorId", doctorId.toString());
+        m.put("channel", "whatsapp");
+        if (actedByRef != null) {
+            m.put("actedByRef", actedByRef);
+        }
+        try {
+            JsonNode n = json.readTree(http.post(base + "/internal/v1/tenants/" + tenantId + "/booking-requests/group", json.writeValueAsString(m), idempotencyKey));
+            return new GroupBooking(n.path("status").asString(""), java.util.UUID.fromString(n.path("bookingGroupId").asString()));
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status == 409 && e.body.contains("SLOT_TAKEN")) {
+                java.util.List<java.time.Instant> next = new java.util.ArrayList<>();
+                try {
+                    json.readTree(e.body).path("nextAdjacent").forEach(x -> next.add(java.time.Instant.parse(x.asString())));
+                } catch (RuntimeException ignored) {
+                    // the body is Core's problem document; a malformed one just means no suggestion
+                }
+                throw new GroupSlotTaken(next);
+            }
+            throw e;
+        }
+    }
+
     public static final class SlotTaken extends RuntimeException {
         SlotTaken() {
             super("slot taken", null, false, false);

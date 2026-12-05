@@ -51,7 +51,8 @@ class BookingRequestService {
 
     @Schema(name = "BookingRequestItem")
     public record Item(UUID appointmentId, Patient patient, UUID doctorId, Instant start, String channel, String reviewReason,
-                       List<String> triageFlags, Instant slaDueAt, Instant suggestedAlternative, String status) {
+                       List<String> triageFlags, Instant slaDueAt, Instant suggestedAlternative, String status,
+                       /* ACC-046: the group's first member stands for the whole card; groupSize 1 = a single booking */ UUID bookingGroupId, int groupSize) {
     }
 
     @Schema(name = "BookingRequestPatient")
@@ -125,62 +126,8 @@ class BookingRequestService {
         }
         if (note != null && note.length() > 280) throw invalid("note: at most 280 characters.");
         UUID[] patient = new UUID[1];
-        Map<String, Object> routed = tenantScope.run(tid, () -> {
-            UUID patientId = patientRefs.patientIdFor(patientRef).orElseThrow(BookingRequestService::notOwner);
-            patient[0] = patientId;
-            var by = actedByRef == null ? null : proxy.resolve(actedByRef, patientId); // IDC-011
-            AppointmentService.requirePatientAndDoctor(appointmentRepo, tid, patientId, doctorId);
-            if (packageInstanceId != null) { // COM-044: 'Book session N of M': the patient's own package, a session left, an eligible doctor
-                packageSessions.requireBookable(patientId, packageInstanceId, doctorId);
-            }
-            Instant now = clock.now();
-            int minutes = slotValidator.validate(tid, doctorId, slotStart, now);
-            ZoneId zone = clock.zone(tid);
-            LocalDate day = clock.clinicDate(tid, slotStart);
-            queueRepo.lockDoctorDay(tid, doctorId, day); // serialises the cap count against the insert below
-            appointments.enforceSessionCapacity(tid, doctorId, slotStart);
-            BookingDecision.Policy policy = repo.policy(tid);
-            String type = visitType != null && !visitType.equals("new") && !visitType.equals("follow_up") ? visitType
-                    : repo.hasHistory(tid, patientId, doctorId) ? "follow_up" : "new";
-            int autoToday = repo.autoConfirmed(tid, doctorId, clock.dayStart(tid, day), clock.dayStart(tid, day.plusDays(1)));
-            BookingDecision.Outcome o = BookingDecision.decide(policy, new BookingDecision.Facts(type, !flags.isEmpty(), group, autoToday));
-            Instant end = slotStart.plus(minutes, ChronoUnit.MINUTES);
-            UUID id;
-            try {
-                id = repo.insertRouted(tid, patientId, doctorId, slotStart, end, o.confirmed() ? "scheduled" : "requested", channel, type,
-                        o.confirmed() ? "auto" : null, policy.version(), o.confirmed() ? now : null);
-            } catch (DataIntegrityViolationException | PessimisticLockingFailureException e) {
-                throw SlotValidator.slotTakenOrRethrow(e);
-            }
-            if (packageInstanceId != null) {
-                packageSessions.linkAppointment(patientId, packageInstanceId, id);
-            }
-            if (by != null) {
-                appointmentRepo.stampActedBy(tid, id, by.patientId(), by.relation());
-                proxy.audit(by, "booking", "appointment", id);
-            }
-            Map<String, Object> out = new LinkedHashMap<>();
-            out.put("appointmentId", id);
-            if (o.confirmed()) {
-                out.put("status", "CONFIRMED");
-                appointments.recallBooked(tid, patientId, doctorId, id, slotStart);
-                publishBooked(tid, id, doctorId, slotStart, "scheduled", by == null ? null : by.ref());
-                routed(tid, id, doctorId, slotStart, "confirmed", Map.of("channel", channel, "decisionSource", "auto"));
-                record(tid, edge, "booking.auto_confirmed", id, Map.of("patientRef", patientRef, "channel", channel, "policyVersion", policy.version()));
-            } else {
-                Instant sla = now.plus(policy.reviewSlaMinutes(), ChronoUnit.MINUTES);
-                repo.insertDetails(tid, id, o.reviewReason(), flags, note, sla);
-                out.put("status", "REQUESTED");
-                out.put("slaDueAt", sla);
-                Map<String, Object> extra = new LinkedHashMap<>();
-                extra.put("channel", channel);
-                extra.put("reviewReason", o.reviewReason());
-                extra.put("slaDueAt", sla);
-                routed(tid, id, doctorId, slotStart, "requested", extra);
-                record(tid, edge, "booking.requested", id, Map.of("patientRef", patientRef, "channel", channel, "reviewReason", o.reviewReason(), "policyVersion", policy.version()));
-            }
-            return out;
-        });
+        Map<String, Object> routed = tenantScope.run(tid, () -> routeOne(tid, edge, patientRef, doctorId, slotStart, visitType, channel, flags, group, note,
+                packageInstanceId, actedByRef, null, null, patient));
         // FIN-021: after commit (the gateway is called outside any transaction). A failure never undoes the booking.
         // shortcut: a held (REQUESTED) booking gets no deposit link, even once accepted; add one on accept if clinics ask.
         if ("CONFIRMED".equals(routed.get("status")) && DEPOSIT_CHANNELS.contains(channel)) {
@@ -192,6 +139,151 @@ class BookingRequestService {
             }
         }
         return routed;
+    }
+
+    /** One booking of {@link #route} inside the caller's tenant transaction. preset (ACC-046): the group's single decision, so its members are all confirmed or all held. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    private Map<String, Object> routeOne(UUID tid, ServiceIdentity edge, String patientRef, UUID doctorId, Instant slotStart, String visitType, String channel,
+                                         List<String> flags, boolean group, String note, UUID packageInstanceId, String actedByRef, UUID groupId,
+                                         BookingDecision.Outcome preset, UUID[] patientOut) {
+        UUID patientId = patientRefs.patientIdFor(patientRef).orElseThrow(BookingRequestService::notOwner);
+        patientOut[0] = patientId;
+        var by = actedByRef == null ? null : proxy.resolve(actedByRef, patientId); // IDC-011
+        AppointmentService.requirePatientAndDoctor(appointmentRepo, tid, patientId, doctorId);
+        if (packageInstanceId != null) { // COM-044: 'Book session N of M': the patient's own package, a session left, an eligible doctor
+            packageSessions.requireBookable(patientId, packageInstanceId, doctorId);
+        }
+        Instant now = clock.now();
+        int minutes = slotValidator.validate(tid, doctorId, slotStart, now);
+        ZoneId zone = clock.zone(tid);
+        LocalDate day = clock.clinicDate(tid, slotStart);
+        queueRepo.lockDoctorDay(tid, doctorId, day); // serialises the cap count against the insert below
+        appointments.enforceSessionCapacity(tid, doctorId, slotStart);
+        BookingDecision.Policy policy = repo.policy(tid);
+        String type = visitType != null && !visitType.equals("new") && !visitType.equals("follow_up") ? visitType
+                : repo.hasHistory(tid, patientId, doctorId) ? "follow_up" : "new";
+        int autoToday = repo.autoConfirmed(tid, doctorId, clock.dayStart(tid, day), clock.dayStart(tid, day.plusDays(1)));
+        BookingDecision.Outcome o = preset != null ? preset : BookingDecision.decide(policy, new BookingDecision.Facts(type, !flags.isEmpty(), group, autoToday));
+        Instant end = slotStart.plus(minutes, ChronoUnit.MINUTES);
+        UUID id;
+        try {
+            id = repo.insertRouted(tid, patientId, doctorId, slotStart, end, o.confirmed() ? "scheduled" : "requested", channel, type,
+                    o.confirmed() ? "auto" : null, policy.version(), o.confirmed() ? now : null, groupId);
+        } catch (DataIntegrityViolationException | PessimisticLockingFailureException e) {
+            throw SlotValidator.slotTakenOrRethrow(e);
+        }
+        if (packageInstanceId != null) {
+            packageSessions.linkAppointment(patientId, packageInstanceId, id);
+        }
+        if (by != null) {
+            appointmentRepo.stampActedBy(tid, id, by.patientId(), by.relation());
+            proxy.audit(by, "booking", "appointment", id);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("appointmentId", id);
+        if (o.confirmed()) {
+            out.put("status", "CONFIRMED");
+            appointments.recallBooked(tid, patientId, doctorId, id, slotStart);
+            publishBooked(tid, id, doctorId, slotStart, "scheduled", by == null ? null : by.ref());
+            routed(tid, id, doctorId, slotStart, "confirmed", Map.of("channel", channel, "decisionSource", "auto"));
+            record(tid, edge, "booking.auto_confirmed", id, Map.of("patientRef", patientRef, "channel", channel, "policyVersion", policy.version()));
+        } else {
+            Instant sla = now.plus(policy.reviewSlaMinutes(), ChronoUnit.MINUTES);
+            repo.insertDetails(tid, id, o.reviewReason(), flags, note, sla);
+            out.put("status", "REQUESTED");
+            out.put("slaDueAt", sla);
+            Map<String, Object> extra = new LinkedHashMap<>();
+            extra.put("channel", channel);
+            extra.put("reviewReason", o.reviewReason());
+            extra.put("slaDueAt", sla);
+            routed(tid, id, doctorId, slotStart, "requested", extra);
+            record(tid, edge, "booking.requested", id, Map.of("patientRef", patientRef, "channel", channel, "reviewReason", o.reviewReason(), "policyVersion", policy.version()));
+        }
+        return out;
+    }
+
+    // ---- ACC-046: siblings booked back-to-back, all or none ---------------------------------------------------------------
+
+    record GroupMember(String patientRef, Instant slotStart) {
+    }
+
+    /** shortcut: time slots only (token sessions are refused by SlotValidator); a hybrid clinic's group is accepted or declined as a whole, offers and moves stay per request. */
+    Map<String, Object> routeGroup(UUID tid, ServiceIdentity edge, UUID doctorId, String channel, List<GroupMember> members, String actedByRef) {
+        if (!CHANNELS.contains(channel)) throw invalid("channel must be one of " + String.join(", ", CHANNELS) + ".");
+        if (members == null || members.size() < 2 || members.size() > 6) throw invalid("members: two to six children.");
+        if (members.stream().anyMatch(m -> m == null || m.patientRef() == null || m.patientRef().isBlank() || m.slotStart() == null)
+                || members.stream().map(GroupMember::patientRef).distinct().count() != members.size()) {
+            throw invalid("members: each child once, with a slotStart.");
+        }
+        try {
+            return tenantScope.run(tid, () -> {
+                UUID groupId = UUID.randomUUID();
+                Instant now = clock.now();
+                Instant expected = null;
+                for (GroupMember m : members) { // adjacent: each starts where the previous one ends, and every slot is valid and free
+                    int minutes = slotValidator.validate(tid, doctorId, m.slotStart(), now);
+                    if (expected != null && !expected.equals(m.slotStart())) throw invalid("members: the slots must follow each other with no gap.");
+                    if (repo.overlaps(tid, doctorId, m.slotStart(), m.slotStart().plus(minutes, ChronoUnit.MINUTES), groupId)) throw groupSlotTaken();
+                    expected = m.slotStart().plus(minutes, ChronoUnit.MINUTES);
+                }
+                Instant first = members.get(0).slotStart();
+                LocalDate day = clock.clinicDate(tid, first);
+                queueRepo.lockDoctorDay(tid, doctorId, day);
+                BookingDecision.Policy policy = repo.policy(tid);
+                int autoToday = repo.autoConfirmed(tid, doctorId, clock.dayStart(tid, day), clock.dayStart(tid, day.plusDays(1)));
+                BookingDecision.Outcome o = BookingDecision.decide(policy, new BookingDecision.Facts("follow_up", false, true, autoToday + members.size() - 1));
+                List<Map<String, Object>> booked = new ArrayList<>();
+                for (GroupMember m : members) {
+                    Map<String, Object> one = routeOne(tid, edge, m.patientRef(), doctorId, m.slotStart(), null, channel, List.of(), true, null, null, actedByRef,
+                            groupId, o, new UUID[1]);
+                    booked.add(Map.of("appointmentId", one.get("appointmentId"), "patientRef", m.patientRef(), "startTime", m.slotStart()));
+                }
+                audit.record(tid, "system", null, InternalSchedulingService.ACTOR, edge.serviceId(), null, "booking.group_created", "appointment",
+                        (UUID) booked.get(0).get("appointmentId"), null, Map.of("bookingGroupId", groupId, "size", members.size(), "channel", channel, "confirmed", o.confirmed()));
+                Map<String, Object> out = new LinkedHashMap<>();
+                out.put("bookingGroupId", groupId);
+                out.put("status", o.confirmed() ? "CONFIRMED" : "REQUESTED");
+                out.put("appointments", booked);
+                return out;
+            });
+        } catch (ApiException e) {
+            if (!"slot-taken".equals(e.typeSlug())) throw e;
+            Map<String, Object> extra = new LinkedHashMap<>(e.extras());
+            List<Instant> next = tenantScope.run(tid, () -> nextAdjacent(tid, doctorId, members.get(0).slotStart(), members.size()));
+            if (next != null) extra.put("nextAdjacent", next.stream().map(Instant::toString).toList());
+            throw new ApiException(e.status(), e.typeSlug(), e.title(), e.getMessage(), extra);
+        }
+    }
+
+    /** The next run of n back-to-back free slots after the given start, or null within the horizon. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    private List<Instant> nextAdjacent(UUID tid, UUID doctorId, Instant after, int n) {
+        Instant now = clock.now();
+        Instant cursor = after;
+        for (int attempt = 0; attempt < 40; attempt++) {
+            Instant c = alternatives.nearest(tid, doctorId, cursor).orElse(null);
+            if (c == null) return null;
+            cursor = c;
+            List<Instant> run = new ArrayList<>();
+            Instant s = c;
+            try {
+                for (int k = 0; k < n; k++) {
+                    int minutes = slotValidator.validate(tid, doctorId, s, now);
+                    Instant end = s.plus(minutes, ChronoUnit.MINUTES);
+                    if (repo.overlaps(tid, doctorId, s, end, UUID.randomUUID())) break;
+                    run.add(s);
+                    s = end;
+                }
+            } catch (ApiException e) {
+                continue; // the run leaves the session or hits leave
+            }
+            if (run.size() == n) return run;
+        }
+        return null;
+    }
+
+    private static ApiException groupSlotTaken() {
+        return new ApiException(HttpStatus.CONFLICT, "slot-taken", "Slot no longer available", "That slot is not available.", Map.of("code", "SLOT_TAKEN"));
     }
 
     // ---- ACC-010: the reviewer's inbox ------------------------------------------------------------------------------------
@@ -209,7 +301,7 @@ class BookingRequestService {
             Req q = r.req();
             Instant alt = open ? alternatives.nearest(tid, q.doctorId(), q.start()).orElse(null) : null;
             items.add(new Item(q.id(), new Patient(r.patientName(), "new".equals(q.visitType()), (int) ChronoUnit.YEARS.between(r.dob(), today)),
-                    q.doctorId(), q.start(), q.channel(), q.reviewReason(), q.triageFlags(), q.slaDueAt(), alt, q.status()));
+                    q.doctorId(), q.start(), q.channel(), q.reviewReason(), q.triageFlags(), q.slaDueAt(), alt, q.status(), q.groupId(), r.groupSize()));
         }
         BookingRequestRepository.Stats s = repo.stats(tid, dayStart);
         return new Page(items, more ? String.valueOf(offset + limit) : null, new Stats(s.autoAccepted(), s.medianReplySeconds()));
@@ -242,6 +334,7 @@ class BookingRequestService {
             throw SlotValidator.slotTakenOrRethrow(e); // lost a race on the new slot after the check above
         }
         finishConfirm(tid, staffId, r, start, "booking_request.accepted");
+        if (r.groupId() != null) acceptMates(tid, staffId, r, now);
         return Map.of("appointmentId", id, "status", "CONFIRMED");
     }
 
@@ -278,6 +371,16 @@ class BookingRequestService {
         }
         Req r = repo.find(tid, id).orElseThrow(ApiException::notFound);
         if (!"requested".equals(r.status())) throw alreadyDecided();
+        declineHeld(tid, staffId, r, reasonCode);
+        if (r.groupId() != null) {
+            for (UUID mate : repo.heldGroupMates(tid, r.groupId(), id)) declineHeld(tid, staffId, repo.find(tid, mate).orElseThrow(), reasonCode); // ACC-046: one card, one decision
+        }
+        return Map.of("status", "DECLINED");
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    private void declineHeld(UUID tid, UUID staffId, Req r, String reasonCode) {
+        UUID id = r.id();
         if (repo.decide(tid, id, "declined", r.start(), r.end(), staffId, clock.now()) == 0) throw alreadyDecided();
         repo.recordDecline(tid, id, reasonCode);
         packageSessions.releaseAppointment(id); // COM-044: a declined 'Book session N of M' gives the session back
@@ -285,7 +388,22 @@ class BookingRequestService {
         waitlist.onSlotFreed(tid, r.doctorId(), r.start());
         routed(tid, id, r.doctorId(), r.start(), "declined", Map.of("reasonCode", reasonCode, "decisionSource", "staff", "decidedBy", staffId));
         recordStaff(tid, staffId, "booking_request.declined", id, Map.of("reasonCode", reasonCode));
-        return Map.of("status", "DECLINED");
+    }
+
+    /** ACC-046: accepting the group's card confirms every other held member at its own slot, or none (the caller's transaction rolls back). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    private void acceptMates(UUID tid, UUID staffId, Req first, Instant now) {
+        for (UUID mateId : repo.heldGroupMates(tid, first.groupId(), first.id())) {
+            Req m = repo.find(tid, mateId).orElseThrow();
+            int minutes;
+            try {
+                minutes = slotValidator.validate(tid, m.doctorId(), m.start(), now);
+            } catch (ApiException e) {
+                throw slotTaken(tid, m); // the hold lapsed
+            }
+            if (repo.decide(tid, mateId, "scheduled", m.start(), m.start().plus(minutes, ChronoUnit.MINUTES), staffId, now) == 0) throw alreadyDecided();
+            finishConfirm(tid, staffId, m, m.start(), "booking_request.accepted");
+        }
     }
 
     // ---- ACC-010: the patient taps one of the offered slots (or "none of these") ------------------------------------------

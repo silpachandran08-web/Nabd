@@ -3670,7 +3670,7 @@ paths:
   /booking-requests:
     get:
       tags: [Queue]
-      summary: "ACC-010. The reviewer's inbox: booking requests held for review (status=requested, triage-flagged first, then by SLA due time) or decided today (status=decided). Each item: appointmentId, patient {displayName, isNew, age}, doctorId, start, channel, reviewReason (new_patient, over_cap, triage_flag, procedure, group, policy_review), triageFlags, slaDueAt, suggestedAlternative (the doctor's nearest free slot after the requested one, or null), status. stats: autoAccepted today and medianReplySeconds. The patient's own note is not returned."
+      summary: "ACC-010. The reviewer's inbox: booking requests held for review (status=requested, triage-flagged first, then by SLA due time) or decided today (status=decided). Each item: appointmentId, patient {displayName, isNew, age}, doctorId, start, channel, reviewReason (new_patient, over_cap, triage_flag, procedure, group, policy_review), triageFlags, slaDueAt, suggestedAlternative (the doctor's nearest free slot after the requested one, or null), status, bookingGroupId and groupSize (ACC-046: a sibling group is one item, shown by its first member; accept and decline apply to the whole group). stats: autoAccepted today and medianReplySeconds. The patient's own note is not returned."
       x-required-permission: queue:create
       parameters:
         - { name: status, in: query, required: false, schema: { type: string, enum: [requested, decided], default: requested } }
@@ -5266,6 +5266,23 @@ paths:
         "401": { description: "Not an aud=internal service token / no client certificate (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "403": { description: "Tenant not allowed, or unknown patientRef (NOT_OWNER) (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "409": { description: "SLOT_TAKEN or SESSION_FULL (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /tenants/{tid}/booking-requests/group:
+    servers: [{ url: https://api.nabd.health/internal/v1, description: "internal (Patient Access Edge service token)" }]
+    parameters: [{ name: tid, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      tags: [Queue]
+      summary: "ACC-046. Atomic group booking: two to six children booked back-to-back with the same doctor (each member's slotStart is the previous member's end), all or none in one transaction. The clinic's routing policy decides once for the whole group: CONFIRMED, or REQUESTED (a hybrid clinic always reviews a group, which reception sees as one card). Idempotency-Key required. shortcut: time slots only (token sessions refused, TOKEN_SESSION)."
+      x-required-permission: authenticated
+      parameters: [{ name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [members, doctorId, channel], properties: { members: { type: array, minItems: 2, maxItems: 6, items: { type: object, required: [patientRef, slotStart], properties: { patientRef: { type: string }, slotStart: { type: string, format: date-time } } } }, doctorId: { type: string, format: uuid }, channel: { type: string, enum: [desk, whatsapp, web, widget, app, call_centre, aggregator] }, actedByRef: { type: string, maxLength: 64 } } } } }
+      responses:
+        "201": { description: "{ bookingGroupId, status: CONFIRMED | REQUESTED, appointments: [{ appointmentId, patientRef, startTime }] }", content: { application/json: { schema: { type: object } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { description: "Not an aud=internal service token / no client certificate (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "403": { description: "Tenant not allowed, or unknown patientRef (NOT_OWNER) (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "409": { description: "SLOT_TAKEN with nextAdjacent (the next run of free adjacent slots, or absent) or SESSION_FULL; nothing is booked (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /tenants/{tid}/booking-offers/{offerId}/choose:
     servers: [{ url: https://api.nabd.health/internal/v1, description: "internal (Patient Access Edge service token)" }]
     parameters:
