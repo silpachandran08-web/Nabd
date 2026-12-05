@@ -22,14 +22,14 @@ class PharmacyDispenseRepository {
 
     /** The prescriber is the worklist entry's doctor (the entry holds ids only). */
     private static final String HEADER = "SELECT d.id, d.invoice_id, d.status, d.source, d.prescription_id, d.worklist_entry_id, d.patient_id, " +
-            "d.prescriber_name, w.doctor_id, d.dispensed_by, d.verified_by, d.dispensed_at FROM dispenses d " +
+            "d.prescriber_name, w.doctor_id, d.dispensed_by, d.verified_by, d.verified_at, d.dispensed_at FROM dispenses d " +
             "LEFT JOIN pharmacy_worklist_entries w ON w.id = d.worklist_entry_id AND w.tenant_id = d.tenant_id WHERE d.tenant_id = ? ";
 
     private static final RowMapper<DispenseDtos.View> HEADER_ROW = (rs, i) -> new DispenseDtos.View(rs.getObject("id", UUID.class),
             rs.getObject("invoice_id", UUID.class), rs.getString("status"), rs.getString("source"), rs.getObject("prescription_id", UUID.class),
             rs.getObject("worklist_entry_id", UUID.class), rs.getObject("patient_id", UUID.class), rs.getString("prescriber_name"),
             rs.getObject("doctor_id", UUID.class), rs.getObject("dispensed_by", UUID.class), rs.getObject("verified_by", UUID.class),
-            rs.getTimestamp("dispensed_at").toInstant(), List.of());
+            rs.getTimestamp("verified_at") == null ? null : rs.getTimestamp("verified_at").toInstant(), rs.getTimestamp("dispensed_at").toInstant(), List.of());
 
     private final JdbcTemplate jdbc;
 
@@ -43,15 +43,10 @@ class PharmacyDispenseRepository {
                 .stream().findFirst();
     }
 
-    /** Who scanned the prescription's QR as valid last (PHL-013), or null when nobody did. */
-    UUID verifiedBy(UUID t, UUID prescriptionId) {
-        return jdbc.query("SELECT scanned_by FROM rx_verifications WHERE tenant_id = ? AND prescription_id = ? AND result = 'valid' " +
-                "ORDER BY scanned_at DESC LIMIT 1", (rs, i) -> rs.getObject(1, UUID.class), t, prescriptionId).stream().findFirst().orElse(null);
-    }
-
-    void complete(UUID t, UUID id, UUID prescriptionId, UUID entryId, UUID patientId, String prescriberName, String prescriberRegNo, UUID verifiedBy, String status) {
-        jdbc.update("UPDATE dispenses SET prescription_id = ?, worklist_entry_id = ?, patient_id = ?, prescriber_name = ?, prescriber_reg_no = ?, verified_by = ?, " +
-                "status = ? WHERE tenant_id = ? AND id = ?", prescriptionId, entryId, patientId, prescriberName, prescriberRegNo, verifiedBy, status, t, id);
+    void complete(UUID t, UUID id, UUID prescriptionId, UUID entryId, UUID patientId, String prescriberName, String prescriberRegNo, UUID verifiedBy, java.time.Instant verifiedAt, String status) {
+        jdbc.update("UPDATE dispenses SET prescription_id = ?, worklist_entry_id = ?, patient_id = ?, prescriber_name = ?, prescriber_reg_no = ?, verified_by = ?, verified_at = ?, " +
+                "status = ? WHERE tenant_id = ? AND id = ?", prescriptionId, entryId, patientId, prescriberName, prescriberRegNo, verifiedBy,
+                verifiedAt == null ? null : java.sql.Timestamp.from(verifiedAt), status, t, id);
     }
 
     /** One row per batch the stock took the invoice's units from (the movements are the truth), linked to its prescription and invoice line. */
@@ -128,6 +123,6 @@ class PharmacyDispenseRepository {
         }, (RowCallbackHandler) rs -> lines.computeIfAbsent(rs.getObject(1, UUID.class), k -> new ArrayList<>()).add(new DispenseDtos.ViewLine(
                 rs.getObject(2, UUID.class), rs.getString(3), rs.getObject(4, UUID.class), rs.getString(5), rs.getInt(6), rs.getString(7), rs.getObject(8, UUID.class), rs.getString(9), rs.getObject(10, Boolean.class))));
         return heads.stream().map(h -> new DispenseDtos.View(h.id(), h.invoiceId(), h.status(), h.source(), h.prescriptionId(), h.worklistEntryId(),
-                h.patientId(), h.prescriberName(), h.prescriberId(), h.dispensedBy(), h.verifiedBy(), h.dispensedAt(), lines.getOrDefault(h.id(), List.of()))).toList();
+                h.patientId(), h.prescriberName(), h.prescriberId(), h.dispensedBy(), h.verifiedBy(), h.verifiedAt(), h.dispensedAt(), lines.getOrDefault(h.id(), List.of()))).toList();
     }
 }

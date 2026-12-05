@@ -86,7 +86,7 @@ public final class DispenseDtos {
 
     @Schema(name = "PharmacyDispense")
     public record View(UUID id, UUID invoiceId, String status, String source, UUID prescriptionId, UUID worklistEntryId, UUID patientId,
-                       String prescriberName, UUID prescriberId, UUID dispensedBy, UUID verifiedBy, Instant dispensedAt, List<ViewLine> lines) {
+                       String prescriberName, UUID prescriberId, UUID dispensedBy, UUID verifiedBy, Instant verifiedAt, Instant dispensedAt, List<ViewLine> lines) {
     }
 
     @Schema(name = "PharmacyDispensePage")
