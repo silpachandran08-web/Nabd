@@ -491,6 +491,9 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("engagement.recall.due.v1"); // COM-054: Com054RecallDueApiTest
         expected.remove("specialty.cast_removal.due.v1"); // CLN-055: Cln055OrthApiTest
         expected.remove("billing.payout_statement.approved.v1"); // FIN-033: Fin033PayoutStatementApiTest
+        expected.remove("iam.staff.suspended.v1"); // ADM-018: Adm018StaffAccessApiTest
+        expected.remove("organization.licence.expiring.v1"); // ADM-032: Adm032LicenceLifecycleApiTest
+        expected.remove("organization.licence.lapsed.v1"); // ADM-032: Adm032LicenceLifecycleApiTest
         assertThat(seen).isEqualTo(expected);
 
         String all = inTenantTx(t, () -> jdbc.queryForObject("SELECT string_agg(envelope::text, ' ') FROM outbox_cloudevents WHERE tenant_id = ?", String.class, t));
