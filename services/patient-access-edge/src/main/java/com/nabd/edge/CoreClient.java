@@ -666,7 +666,7 @@ public class CoreClient {
     public record AggDoctor(UUID id, String name, String specialty, java.util.List<String> languages, Integer waitMinutes) {
     }
 
-    public record AggProfile(boolean listed, String clinicName, String timeZone, Double lat, Double lng, java.util.List<AggDoctor> doctors) {
+    public record AggProfile(boolean listed, String clinicName, String timeZone, Double lat, Double lng, java.util.List<AggDoctor> doctors, String bookingSlug) {
     }
 
     public AggProfile aggregatorProfile(UUID tenantId) {
@@ -679,6 +679,6 @@ public class CoreClient {
                     d.hasNonNull("waitMinutes") ? d.path("waitMinutes").asInt() : null));
         }
         return new AggProfile(n.path("listed").asBoolean(false), n.path("clinicName").asString(""), n.path("timeZone").asString("UTC"),
-                n.hasNonNull("latitude") ? n.path("latitude").asDouble() : null, n.hasNonNull("longitude") ? n.path("longitude").asDouble() : null, docs);
+                n.hasNonNull("latitude") ? n.path("latitude").asDouble() : null, n.hasNonNull("longitude") ? n.path("longitude").asDouble() : null, docs, n.path("bookingSlug").asString(null));
     }
 }

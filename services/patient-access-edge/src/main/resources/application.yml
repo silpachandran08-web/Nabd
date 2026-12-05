@@ -21,6 +21,7 @@ management:
   server.port: ${MANAGEMENT_PORT:8081}
   endpoints.web.exposure.include: health,prometheus
 edge:
+  cors-origins: ${EDGE_CORS_ORIGINS:}  # ACC-050: patient-web origin(s) allowed to call /public/v1/** from the browser
   region: ${EDGE_REGION:in}
   core-url: ${EDGE_CORE_URL:}
   core-token: ${EDGE_CORE_TOKEN:}
