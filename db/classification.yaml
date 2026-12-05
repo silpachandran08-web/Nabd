@@ -1673,6 +1673,7 @@ schemas:
       updated_at: operational
       due_at: operational
       invoice_id: operational  # PHL-057: the walk-in invoice
+      share_with_referrer: operational  # PHL-058: the patient's consent to share the report with the referring doctor
     lab_panel_tests:
       tenant_id: operational
       panel_id: operational
@@ -1709,6 +1710,22 @@ schemas:
       name_key: pii
       reg_no: pii
       created_by: operational
+      created_at: operational
+      share_reports: operational  # PHL-058
+      email: pii  # PHL-058: a doctor's contact, where the report link goes
+      phone: pii
+    lab_referrer_shares:  # PHL-058
+      id: operational
+      tenant_id: operational
+      report_id: operational
+      order_id: operational
+      referring_doctor_id: operational
+      token_hash: operational  # sha-256 of the link token
+      channel: operational
+      expires_at: operational
+      revoked_at: operational
+      opened_at: operational
+      open_count: operational
       created_at: operational
     lab_results:
       sensitivity: phi

@@ -50,7 +50,7 @@ export function newPatientError(p: NewPatient): "name" | "phone" | "age" | "mino
   return null;
 }
 
-export type DeskState = { patientId: string | null; newPatient: NewPatient | null; referrerId: string | null; referrerName: string; picks: Pick[]; method: PayMethod; reference: string; pay: boolean };
+export type DeskState = { patientId: string | null; newPatient: NewPatient | null; referrerId: string | null; referrerName: string; picks: Pick[]; method: PayMethod; reference: string; pay: boolean; shareWithReferrer?: boolean };
 
 /** Why Register cannot be pressed yet, or null. */
 export function blocker(s: DeskState): "patient" | "newPatient" | "tests" | "duplicate" | null {
@@ -76,6 +76,8 @@ export function walkInBody(s: DeskState): Record<string, unknown> {
   const name = s.referrerName.trim();
   if (s.referrerId) body.referrer = { id: s.referrerId };
   else if (name) body.referrer = { name };
+  // PHL-058: the patient's yes to sharing the report with the referrer (only meaningful with a referrer)
+  if (s.shareWithReferrer && (s.referrerId || name)) body.shareWithReferrer = true;
   if (s.pay) body.payments = [{ method: s.method, ...(s.reference.trim() ? { reference: s.reference.trim() } : {}) }];
   return body;
 }

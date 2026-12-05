@@ -43,9 +43,9 @@ final class LabWalkInDtos {
                           @Size(max = 100) @Pattern(regexp = LabDtos.TEXT) String reference) {
     }
 
-    /** Exactly one of patientId (a returning patient) and newPatient. payments, when given, must add up to the invoice total; one payment without an amount takes the whole bill. */
+    /** Exactly one of patientId (a returning patient) and newPatient. shareWithReferrer: the patient agreed (at the desk) that the referring doctor receives the report; absent = no (PHL-058). payments, when given, must add up to the invoice total; one payment without an amount takes the whole bill. */
     @Schema(name = "LabWalkInRequest")
-    public record WalkInRequest(UUID patientId, @Valid NewPatient newPatient, @Valid Referrer referrer,
+    public record WalkInRequest(UUID patientId, @Valid NewPatient newPatient, @Valid Referrer referrer, Boolean shareWithReferrer,
                                 @NotEmpty @Size(max = 30) List<@NotNull @Valid ItemRequest> items,
                                 @Size(max = 4) List<@NotNull @Valid Payment> payments) {
     }

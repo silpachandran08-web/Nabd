@@ -149,6 +149,7 @@ export const LAB_GRANT = "lab:view";
 const LAB: NavItem[] = [
   { id: "lab-worklist", href: "/lab", label: "Worklist", short: "Worklist", icon: "list", perms: [LAB_GRANT], owner: DI, planned: { module: ["lab"] }, active: (p) => p === "/lab" },
   { id: "lab-front-desk", href: "/lab/front-desk", label: "Front desk", short: "Front desk", icon: "users", perms: [LAB_GRANT, "lab:register"], owner: DI, planned: { module: ["lab"] }, keywords: ["walk-in", "register", "billing", "referring doctor"] },
+  { id: "lab-referrals", href: "/lab/referrals", label: "Referrals", short: "Referrals", icon: "users", perms: [LAB_GRANT, "lab:export"], owner: DI, planned: { module: ["lab"] }, keywords: ["referring doctor", "referral", "report sharing"] },
   { id: "lab-collect", href: "/lab/collect", label: "Sample collection", short: "Collect", icon: "syringe", perms: [LAB_GRANT], owner: DI, planned: { module: ["lab"] } },
   { id: "lab-results", href: "/lab/results", label: "Result entry", short: "Results", icon: "pulse", perms: [LAB_GRANT], owner: DI, planned: { module: ["lab"] } },
   { id: "lab-validate", href: "/lab/validate", label: "Validation", short: "Validate", icon: "check", perms: [LAB_GRANT, "lab:validate"], owner: DI, planned: { module: ["lab"] } },
