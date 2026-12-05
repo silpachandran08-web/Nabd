@@ -184,6 +184,8 @@ public enum DomainEventType {
     SPECIALTY_OBSERVATION_RECORDED("specialty.observation.recorded.v1", "core/specialty"),
     /** PHL-019: a counter (OTC) sale was invoiced and its stock issued. Ids, a count and the total only. */
     PHARMACY_OTC_SALE_COMPLETED("pharmacy.otc_sale.completed.v1", "core/pharmacy"),
+    /** PHL-036: a bill made offline was synced into an invoice. Ids and the device-scoped provisional number only. */
+    PHARMACY_OFFLINE_BILL_SYNCED("pharmacy.offline_bill.synced.v1", "core/pharmacy"),
     /** PHL-009: a batch was taken off sale (by hand, by the nightly expiry pass or by a return into an expired batch). Ids and a reason code only. */
     PHARMACY_BATCH_QUARANTINED("pharmacy.batch.quarantined.v1", "core/pharmacy"),
     /** COM-015: produced by services/comms-gateway once per clinic and closed day: message counts and cost by channel and category. No PHI. */

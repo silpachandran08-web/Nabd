@@ -25,4 +25,7 @@ public interface DispenseInvoicing {
 
     /** Bills the lines (the invoice carries the prescription's patient) and settles the payments, which must add up to the total. */
     Issued invoice(UUID staffId, String ip, List<Line> lines, List<Payment> payments);
+
+    /** PHL-036: the same counter sale for a bill made offline; the invoice also records the device, its provisional number and the time of the sale. */
+    Issued invoiceOffline(UUID staffId, String ip, List<Line> lines, List<Payment> payments, String deviceId, String provisionalNo, java.time.Instant soldAt);
 }
