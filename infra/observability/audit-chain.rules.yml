@@ -13,3 +13,10 @@ groups:
         labels: {severity: page, team: security}
         annotations:
           summary: "Nightly audit chain verify has not completed in 26h"
+      - alert: NabdAuditSealerBacklog
+        expr: audit_pending_oldest_seconds > 60
+        for: 2m
+        labels: {severity: page, team: security}
+        annotations:
+          summary: "Async audit sealer is more than 60 s behind"
+          description: "audit_log_pending rows are not being chained (target 5 s p99). Check the sealer (app.audit.async-sealer.enabled) is running; audit rows are not lost, they wait in audit_log_pending."

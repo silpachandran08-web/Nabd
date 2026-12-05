@@ -1,6 +1,8 @@
 package com.nabd.hms.patient.registry;
 
 import com.nabd.hms.common.TenantContext;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
@@ -18,7 +20,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * (one short transaction each, so writes are never blocked) and write only rows that differ. For a fresh tenant the
  * differing rows are the backfill; afterwards they are drift, counted in registry_projection_drift_rows.
  * shortcut: no ShedLock in this repo; two instances running it at once is harmless (idempotent) but wasteful.
- * shortcut: the gauge is in-process plus a log line; a Prometheus export needs micrometer/actuator (needs an ADR).
+ * The gauge registry_projection_drift_rows is exported on /actuator/prometheus (micrometer is already in the build).
  */
 @Component
 public class RegistryReconciler {
@@ -34,11 +36,13 @@ public class RegistryReconciler {
     private final AtomicLong driftRows = new AtomicLong();
 
     RegistryReconciler(RegistrySummaryRepository repo, RegistryProjector projector, TenantContext tenantContext,
-                       PlatformTransactionManager txManager) {
+                       PlatformTransactionManager txManager, MeterRegistry meters) {
         this.repo = repo;
         this.projector = projector;
         this.tenantContext = tenantContext;
         this.tx = new TransactionTemplate(txManager);
+        Gauge.builder("registry.projection.drift.rows", driftRows, AtomicLong::get)
+                .description("registry rows repaired by the last full reconciliation run").register(meters);
     }
 
     /** Value of the registry_projection_drift_rows gauge: rows repaired by the last full run. */

@@ -269,6 +269,21 @@ schemas:
       prev_hash: operational
       row_hash: operational
       hash_v: operational
+    audit_log_pending:  # OPS-067: unchained audit rows parked by the async sealer (V4982); same columns and tiers as audit_log
+      id: operational
+      tenant_id: operational
+      actor_type: operational
+      actor_id: operational
+      actor_name: pii
+      actor_role: operational
+      ip_address: pii
+      action: operational
+      entity_type: operational
+      entity_id: operational
+      before: phi  # uncertain: entity snapshots, include clinical rows
+      after: phi  # uncertain: entity snapshots, include clinical rows
+      created_at: operational
+      enqueued_at: operational
     audit_log_unpartitioned:  # OPS-068: the pre-conversion copy of audit_log, kept for rollback; same columns, same tiers
       id: operational
       tenant_id: operational
