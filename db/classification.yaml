@@ -2055,6 +2055,33 @@ schemas:
       allocated_minor: financial
       tax_minor: financial
       tax_category: financial
+    package_instalments:
+      id: operational
+      tenant_id: operational
+      plan_id: operational
+      seq: operational
+      due_on: financial
+      amount_minor: financial
+      status: operational
+      attempts: operational
+      payment_id: operational
+      last_attempt_at: operational
+      paid_at: operational
+    package_payment_plans:
+      id: operational
+      tenant_id: operational
+      instance_id: operational
+      kind: operational
+      total_minor: financial
+      currency: operational
+      interval_days: operational
+      agreed_at: operational
+      agreed_channel: operational
+      agreed_by: operational
+      evidence_ref: operational
+      tax_point: operational
+      status: operational
+      created_at: operational
     package_instances:
       id: operational
       tenant_id: operational
