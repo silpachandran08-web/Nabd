@@ -212,7 +212,7 @@ class W14QaA042Test extends ApiTestBase {
         ResponseEntity<Map> r = exchange(path, HttpMethod.POST, authedJsonBody(op, Map.of("languages", List.of("ta", "ml", "bn"))), Map.class);
         assertThat(r.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         assertThat(r.getBody().get("submitted")).as("3 languages x catalogue keys").isEqualTo(3 * perLang);
-        assertThat(exchange(path, HttpMethod.POST, authedJsonBody(op, Map.of("languages", List.of("ta"))), Map.class).getBody().get("submitted")).as("replay creates nothing new").isEqualTo(0);
+        assertThat(exchange(path, HttpMethod.POST, authedJsonBody(op, Map.of("languages", List.of("ta"))), Map.class).getStatusCode()).as("replay is refused as already instantiated").isEqualTo(HttpStatus.CONFLICT);
         // a clinic user may not instantiate
         String owner = loginAndGetAccessToken(seedStaff(t, seedFullAccessRole(t.id()), "q42x" + SEQ.incrementAndGet() + "@a.com", phone(), false));
         assertThat(exchange(path, HttpMethod.POST, authedJsonBody(owner, Map.of("languages", List.of("ta"))), Map.class).getStatusCode().is4xxClientError()).isTrue();
