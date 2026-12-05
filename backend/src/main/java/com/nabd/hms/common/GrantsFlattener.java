@@ -30,13 +30,10 @@ public final class GrantsFlattener {
             if (g.approve() && "pharmacy".equals(g.module())) out.add("pharmacy:report");
             // PHL-025: suppliers, reorder suggestions and draft purchase orders go with the same grant.
             if (g.edit() && "pharmacy".equals(g.module())) out.add("pharmacy:purchase");
-<<<<<<< HEAD
             // PHL-028: what is owed to each supplier (bills, payments, ageing) goes with pharmacy approve, i.e. the owner.
             if (g.approve() && "pharmacy".equals(g.module())) out.add("pharmacy:payables");
-=======
             // FIN-033: revenue-share rules, payout statements and their approval go with the billing module's refund/discount flag (the owner).
             if (g.refundDiscount() && "billing".equals(g.module())) out.addAll(List.of("payouts:view", "payouts:manage", "payouts:approve"));
->>>>>>> team/auto-w13-s6
             // PHL-017: the pharmacist's verification before dispensing goes with the same grant.
             if (g.edit() && "pharmacy".equals(g.module())) out.add("pharmacy:verify");
             // PHL-041: the lab's named permissions follow the lab module's flags: create = order tests (doctors), edit = collect
