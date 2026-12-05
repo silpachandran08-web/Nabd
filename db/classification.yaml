@@ -482,6 +482,7 @@ schemas:
       note: phi
       attached_by: operational
       created_at: operational
+      received_at: operational
     break_glass_alerts:
       id: operational
       tenant_id: operational

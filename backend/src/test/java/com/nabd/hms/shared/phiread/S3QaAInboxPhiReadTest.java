@@ -36,6 +36,6 @@ class S3QaAInboxPhiReadTest {
         UUID a = UUID.randomUUID(), b = UUID.randomUUID();
         // MessagePage carries only patientRef; for a not-yet-picked family thread it is null, so the whole conversation is read with no phi_read_log row
         assertThat(PhiReadCapture.patientIds(new InboxController.MessagePage(List.of(new InboxController.MessageItem(UUID.randomUUID(), "in", "patient", "text", null, null,
-                null, Instant.now(), null, "whatsapp")), null, null, List.of(a, b)), "patientRef")).containsExactlyInAnyOrder(a, b);
+                null, Instant.now(), null, "whatsapp", null, null)), null, null, List.of(a, b)), "patientRef")).containsExactlyInAnyOrder(a, b);
     }
 }

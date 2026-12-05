@@ -56,7 +56,7 @@ public class InboxController {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record MessageItem(UUID id, String direction, String author, String text, String templateName, UUID mediaRef, String status, Instant at,
-                              UUID authorStaffRef, String channel) {}
+                              UUID authorStaffRef, String channel, String mediaStatus, String mediaMime) {} // COM-033: pending | ready | unavailable
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record MessagePage(List<MessageItem> items, String nextCursor, UUID patientRef, List<UUID> familyPatientRefs) {}
@@ -67,13 +67,31 @@ public class InboxController {
     private static final ParameterizedTypeReference<ThreadPage> THREADS = new ParameterizedTypeReference<>() {};
     private static final ParameterizedTypeReference<MessagePage> MESSAGES = new ParameterizedTypeReference<>() {};
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record MediaInfo(UUID mediaRef, String status, String mime, UUID patientRef, Instant receivedAt, UUID attachedEncounterId, UUID attachedDocumentId) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Attached(UUID mediaRef, UUID encounterId, UUID documentId) {}
+
+    public record InboxMedia(UUID patientRef, String contentType, Instant receivedAt, String data) {}
+
+    public record AttachToVisitRequest(UUID encounterId) {}
+
+    public record AttachToVisitResponse(UUID documentId) {}
+
+    private static final ParameterizedTypeReference<MediaInfo> MEDIA_INFO = new ParameterizedTypeReference<>() {};
+    private static final ParameterizedTypeReference<Attached> ATTACHED = new ParameterizedTypeReference<>() {};
+    private static final ParameterizedTypeReference<byte[]> BYTES = new ParameterizedTypeReference<>() {};
+
     private final CommsInboxClient comms;
+    private final com.nabd.hms.clinical.PatientMediaAttacher mediaAttacher;
     private final ActorDirectory actors;
     private final AuditService audit;
     private final com.nabd.hms.common.TenantScope tenantScope;
 
-    InboxController(CommsInboxClient comms, ActorDirectory actors, AuditService audit, com.nabd.hms.common.TenantScope tenantScope) {
+    InboxController(CommsInboxClient comms, com.nabd.hms.clinical.PatientMediaAttacher mediaAttacher, ActorDirectory actors, AuditService audit, com.nabd.hms.common.TenantScope tenantScope) {
         this.tenantScope = tenantScope;
+        this.mediaAttacher = mediaAttacher;
         this.comms = comms;
         this.actors = actors;
         this.audit = audit;
@@ -220,6 +238,54 @@ public class InboxController {
         Map<String, Object> out = new LinkedHashMap<>();
         for (String f : fields) if (body.containsKey(f)) out.put(f, body.get(f));
         return out;
+    }
+
+    /**
+     * COM-033: the voice note or photo the patient sent, for the inbox player (data is base64, at most 16 MB). Same permission and PHI read rule
+     * as the thread; A file that is pending, failed or scanned out is 409 inbox-media-unavailable ("Media unavailable").
+     * shortcut: bytes travel through Core; hand the browser a <= 5 min signed URL once Comms stores in a bucket.
+     */
+    @PhiRead(value = "inbox_media", key = "patientRef")
+    @GetMapping("/messages/{messageId}/media")
+    @PreAuthorize("hasAuthority('inbox:view')")
+    public InboxMedia media(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, @PathVariable UUID messageId) {
+        MediaInfo info = comms.call(HttpMethod.GET, "/messages/" + messageId + "/media", tenant, staff, null, null, MEDIA_INFO);
+        byte[] bytes = comms.call(HttpMethod.GET, "/media/" + info.mediaRef() + "/content", tenant, staff, null, null, BYTES);
+        return new InboxMedia(info.patientRef(), info.mime(), info.receivedAt(), java.util.Base64.getEncoder().encodeToString(bytes));
+    }
+
+    /**
+     * COM-033: one click from the inbox files the patient's media on a visit so the consult lists it (kind patient_media, with the time it was
+     * received). Only for a visit of the patient the thread is linked to; a second click on the same visit returns the first documentId.
+     * Needs inbox:edit (act on the thread); a separate clinical:attach permission is a product decision (DECISIONS_PENDING).
+     */
+    @PostMapping("/messages/{messageId}/attach-to-visit")
+    @PreAuthorize("hasAuthority('inbox:edit')")
+    public ResponseEntity<AttachToVisitResponse> attachToVisit(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http,
+                                                               @PathVariable UUID messageId, @RequestBody AttachToVisitRequest body) {
+        if (body == null || body.encounterId() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "inbox-encounter-required", "Visit required", "Choose the visit to attach to.");
+        }
+        MediaInfo info = comms.call(HttpMethod.GET, "/messages/" + messageId + "/media", tenant, staff, null, null, MEDIA_INFO);
+        if (!"ready".equals(info.status()) && !"clean".equals(info.status())) {
+            throw new ApiException(HttpStatus.CONFLICT, "inbox-media-unavailable", "Media unavailable", "The file is not available.");
+        }
+        if (info.attachedEncounterId() != null) {
+            if (!info.attachedEncounterId().equals(body.encounterId()) || info.attachedDocumentId() == null) {
+                throw new ApiException(HttpStatus.CONFLICT, "inbox-already-attached", "Already attached", "This file is already attached to another visit.");
+            }
+            return ResponseEntity.status(HttpStatus.CREATED).body(new AttachToVisitResponse(info.attachedDocumentId()));
+        }
+        UUID visitPatient = tenantScope.run(tenant, () -> mediaAttacher.visitPatient(body.encounterId())).orElseThrow(ApiException::notFound);
+        if (info.patientRef() == null || !info.patientRef().equals(visitPatient)) {
+            throw new ApiException(HttpStatus.CONFLICT, "inbox-patient-mismatch", "Wrong patient", "The conversation is not linked to this visit's patient.");
+        }
+        byte[] content = comms.call(HttpMethod.GET, "/media/" + info.mediaRef() + "/content", tenant, staff, null, null, BYTES);
+        UUID doc = tenantScope.run(tenant, () -> mediaAttacher.attach(body.encounterId(), info.mime(), content, info.receivedAt(), staff, RequestMeta.clientIp(http)));
+        Attached won = comms.call(HttpMethod.POST, "/messages/" + messageId + "/media/attached", tenant, staff, null,
+                Map.of("encounterId", body.encounterId(), "documentId", doc), ATTACHED);
+        audited(tenant, staff, http, "inbox.media.attach", messageId, Map.of("encounterId", body.encounterId().toString(), "documentId", won.documentId().toString()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new AttachToVisitResponse(won.documentId()));
     }
 
     private void audited(UUID tenant, UUID staff, HttpServletRequest http, String action, UUID entity, Map<String, Object> after) {

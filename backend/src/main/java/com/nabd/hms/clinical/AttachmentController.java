@@ -40,7 +40,7 @@ class AttachmentController {
     }
 
     @Schema(name = "VisitAttachmentItem")
-    record Item(UUID attachmentId, UUID patientId, UUID fileId, String kind, String note, Instant createdAt, String contentType) {
+    record Item(UUID attachmentId, UUID patientId, UUID fileId, String kind, String note, Instant createdAt, String contentType, Instant receivedAt) { // receivedAt: when the patient sent a WhatsApp media item (COM-033)
     }
 
     @Schema(name = "VisitAttachmentList")
