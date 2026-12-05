@@ -23,7 +23,7 @@ class PackageSessionService implements PackageSessionPort {
     private final ClinicClock clock;
     private final PackagePlanService plan;
 
-    PackageSessionService(PackageRepository packages, PackageMessagingRepository repo, TenantContext tenantContext, ClinicClock clock, PackagePlanService plan) {
+    PackageSessionService(PackageRepository packages, PackageMessagingRepository repo, TenantContext tenantContext, ClinicClock clock, @org.springframework.context.annotation.Lazy PackagePlanService plan) {
         this.plan = plan;
         this.packages = packages;
         this.repo = repo;
