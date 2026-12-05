@@ -22,7 +22,7 @@ import java.util.UUID;
 /**
  * COM-057: post-visit feedback from the chat (score 0-10, optional patient-tapped category, optional comment kept encrypted) and the
  * NPS rollup. Independence from COM-056: this class and the review-request code share no state; the score is never an input to who is
- * asked for a review (a test pins that ReviewService does not touch feedback_responses). NPS = promoters (9-10) minus detractors (0-6).
+ * asked for a review (a test pins that the review-request logic does not touch feedback_responses). NPS = promoters (9-10) minus detractors (0-6).
  */
 @Service
 public class FeedbackService {

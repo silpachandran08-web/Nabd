@@ -250,7 +250,7 @@ class S12QaOps042RbacMatrixTest extends RbacMatrixTestBase {
         String tok = loginAndGetAccessToken(staff(t, seedRole(t.id(), "QaDrift" + SEQ.incrementAndGet(), false, drifted.toArray(ModuleGrant[]::new))));
         List<Case> denied = cases(permissions(matrix(), "clinic"), "clinic", operations(true)).stream()
                 .filter(c -> c.role().equals("receptionist") && c.expected().equals(DENY_403) && c.op().method() == HttpMethod.GET
-                        && c.op().pattern().startsWith("/v1/clinical/")).toList();
+                        && c.op().pattern().startsWith("/v1/clinical/") && c.op().anyOf().stream().allMatch(x -> x.startsWith("clinical:"))).toList(); // only ops the drifted clinical grant would open
         assertThat(denied).isNotEmpty();
         long flagged = denied.stream().filter(c -> verdict(c, call(c.op(), tok), tok) != null).count();
         assertThat(flagged).as("drifted role must fail the generated deny cases").isEqualTo(denied.size());

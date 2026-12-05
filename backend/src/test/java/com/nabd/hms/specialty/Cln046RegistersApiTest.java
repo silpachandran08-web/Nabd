@@ -67,8 +67,10 @@ class Cln046RegistersApiTest extends ApiTestBase {
     }
 
     private String patient(String ownerToken) {
-        return (String) exchange("/v1/patients", HttpMethod.POST, authedJsonBody(ownerToken, Map.of(
-                "name", "C46 Patient " + SEQ.incrementAndGet(), "phone", phone(), "dob", "1970-01-01", "gender", "male")), Map.class).getBody().get("id");
+        ResponseEntity<Map> r = exchange("/v1/patients", HttpMethod.POST, authedJsonBody(ownerToken, Map.of(
+                "name", "C46 Patient " + SEQ.incrementAndGet(), "phone", phone(), "dob", java.time.LocalDate.of(1970, 1, 1).plusDays(SEQ.incrementAndGet() % 10000).toString(), "gender", "male")), Map.class);
+        assertThat(r.getStatusCode()).as("%s", r.getBody()).isEqualTo(HttpStatus.CREATED);
+        return (String) r.getBody().get("id");
     }
 
     private String visit(Clinic c) {

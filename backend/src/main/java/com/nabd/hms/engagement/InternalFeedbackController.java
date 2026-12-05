@@ -40,17 +40,26 @@ class InternalFeedbackController {
     private final FeedbackService service;
     private final byte[] token;
 
-    InternalFeedbackController(FeedbackService service, @Value("${app.internal.comms-token:}") String token) {
+    private final jakarta.validation.Validator validator;
+
+    InternalFeedbackController(FeedbackService service, jakarta.validation.Validator validator, @Value("${app.internal.comms-token:}") String token) {
         this.service = service;
+        this.validator = validator;
         this.token = token.getBytes(StandardCharsets.UTF_8);
     }
 
     /** complaintRef is always null until COM-058 (complaints) exists: the callback wish is stored on the answer. */
     @PostMapping("/internal/v1/feedback")
     @ResponseStatus(HttpStatus.CREATED)
-    Response record(@RequestBody @jakarta.validation.Valid Request r, @RequestHeader(value = "X-Internal-Token", required = false) String presented) {
+    Response record(@RequestBody Request r, @RequestHeader(value = "X-Internal-Token", required = false) String presented) {
         if (token.length == 0 || presented == null || !MessageDigest.isEqual(token, presented.getBytes(StandardCharsets.UTF_8))) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized", "Unauthorized", "Internal service identity required.");
+        }
+        // validated after the token check so an anonymous caller always gets 401, never a 400 that leaks the schema
+        var violations = validator.validate(r);
+        if (!violations.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
+                    violations.stream().map(v -> v.getPropertyPath() + ": " + v.getMessage()).sorted().collect(java.util.stream.Collectors.joining("; ")));
         }
         return new Response(service.record(r.tenantId(), r.encounterId(), r.score(), r.category(), r.comment(), r.wantsCallback()).feedbackId(), null);
     }

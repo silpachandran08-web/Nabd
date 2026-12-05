@@ -85,8 +85,8 @@ class Idc032IdentityRolesTest extends ApiTestBase {
             assertThatThrownBy(() -> jdbc.queryForList("SELECT * FROM identity.idc032_scan")).rootCause().hasMessageContaining("permission denied");
             assertThatThrownBy(() -> jdbc.queryForObject("SELECT identity.idc032_fn()", Integer.class)).rootCause().hasMessageContaining("permission denied");
             // the other direction: the identity role cannot read a tenant table or become a tenant role
-            assertThatThrownBy(() -> runtime.queryForList("SELECT * FROM tenants")).rootCause().hasMessageContaining("permission denied");
-            assertThatThrownBy(() -> runtime.queryForList("SELECT * FROM patients")).rootCause().hasMessageContaining("permission denied");
+            assertThatThrownBy(() -> runtime.queryForList("SELECT * FROM public.tenants")).rootCause().hasMessageContaining("permission denied");
+            assertThatThrownBy(() -> runtime.queryForList("SELECT * FROM public.patients")).rootCause().hasMessageContaining("permission denied");
             assertThatThrownBy(() -> runtime.execute("SET ROLE nabd_app")).rootCause().hasMessageContaining("permission denied");
         } finally {
             owner.execute("DROP FUNCTION identity.idc032_fn()");

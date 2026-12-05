@@ -547,6 +547,43 @@ paths:
       tags:
       - clinical
       x-required-permission: kb_import:edit
+  /internal/v1/feedback:
+    post:
+      operationId: InternalFeedbackController_record
+      parameters:
+      - in: header
+        name: X-Internal-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackRecordRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FeedbackRecordResponse"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: authenticated
   /internal/v1/notification-requests/{id}:
     get:
       operationId: NotificationClaimController_claim
@@ -9314,6 +9351,44 @@ paths:
       tags:
       - clinical
       x-required-permission: clinical:view
+  /v1/clinical/patients/{patientId}/purchase-question:
+    get:
+      operationId: RxPurchaseReportController_question
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RxPurchaseQuestion"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: queue:edit | clinical:edit
   /v1/clinical/patients/{patientId}/timeline:
     get:
       operationId: TimelineController_get
@@ -9368,6 +9443,99 @@ paths:
       tags:
       - clinical
       x-required-permission: clinical:view
+  /v1/clinical/patients/{patientId}/trends:
+    get:
+      operationId: TrendsController_trends
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: measures
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PatientTrends"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:view
+  /v1/clinical/prescriptions/{prescriptionId}/purchase-report:
+    put:
+      operationId: RxPurchaseReportController_record
+      parameters:
+      - in: path
+        name: prescriptionId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RxPurchaseReportRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RxPurchaseReportResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: queue:edit | clinical:edit
   /v1/clinical/prescriptions/{queueEntryId}:
     get:
       operationId: PrescriptionController_get
@@ -9917,6 +10085,50 @@ paths:
       tags:
       - clinical
       x-required-permission: clinical:view
+  /v1/clinical/purchase-reports/summary:
+    get:
+      operationId: RxPurchaseReportController_aggregate
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RxPurchaseAggregate"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: reports:view
   /v1/clinical/referrals/pending:
     get:
       operationId: ReferralController_pending
@@ -16994,6 +17206,37 @@ paths:
       tags:
       - lab
       x-required-permission: lab:view
+  /v1/maintenance-notices:
+    get:
+      operationId: MaintenanceController_notices
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/NoticeList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: isAuthenticated()
   /v1/me/entitlements:
     get:
       operationId: MeEntitlementsController_get
@@ -18978,6 +19221,56 @@ paths:
           description: Error (RFC 7807)
       tags:
       - reports
+      x-required-permission: reports:view
+  /v1/owner/feedback/nps:
+    get:
+      operationId: OwnerFeedbackController_nps
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: groupBy
+        required: false
+        schema:
+          type: string
+          default: doctor
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Nps"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
       x-required-permission: reports:view
   /v1/owner/messaging/health:
     get:
@@ -27642,6 +27935,103 @@ paths:
       tags:
       - platform
       x-required-permission: tenant_detail:edit
+  /v1/platform/maintenance-windows:
+    get:
+      operationId: MaintenanceController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WindowRow"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: platform_health:view
+    post:
+      operationId: MaintenanceController_schedule
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ScheduleResult"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: platform_health:edit
   /v1/platform/plans:
     get:
       operationId: PlanController_list
@@ -39294,6 +39684,181 @@ paths:
       tags:
       - specialty
       x-required-permission: staff:view
+  /v1/specialty/registers:
+    get:
+      operationId: RegisterController_list
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtyRegisterList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gp:view
+  /v1/specialty/registers/{registerId}/config:
+    put:
+      operationId: RegisterController_config
+      parameters:
+      - in: path
+        name: registerId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecialtyRegisterConfigRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtyRegister"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: clinical:approve
+  /v1/specialty/registers/{registerId}/enrolments:
+    post:
+      operationId: RegisterController_enrol
+      parameters:
+      - in: path
+        name: registerId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecialtyRegisterEnrolRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtyRegisterEnrolled"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gp:edit
+  /v1/specialty/registers/{registerId}/patients:
+    get:
+      operationId: RegisterController_patients
+      parameters:
+      - in: path
+        name: registerId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+          default: all
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpecialtyRegisterPatientPage"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gp:view
   /v1/specialty/sessions:
     post:
       operationId: ProcedureController_record
@@ -44040,7 +44605,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ConsentDecision"
-          maxItems: 3
+          maxItems: 4
           minItems: 0
         emergencyTreatmentBasis:
           type: boolean
@@ -44127,7 +44692,7 @@ components:
           type: boolean
         purpose:
           type: string
-          pattern: processing|messaging|marketing
+          pattern: processing|messaging|marketing|adherence
       required:
       - granted
       - purpose
@@ -47453,6 +48018,39 @@ components:
           type: string
         status:
           type: string
+    FeedbackRecordRequest:
+      type: object
+      properties:
+        category:
+          type: string
+        comment:
+          type: string
+          maxLength: 500
+          minLength: 0
+        encounterId:
+          type: string
+          format: uuid
+        score:
+          type: integer
+          format: int32
+          maximum: 10
+          minimum: 0
+        tenantId:
+          type: string
+          format: uuid
+        wantsCallback:
+          type: boolean
+      required:
+      - encounterId
+      - tenantId
+    FeedbackRecordResponse:
+      type: object
+      properties:
+        complaintRef:
+          type: string
+        feedbackId:
+          type: string
+          format: uuid
     FefoPickEntry:
       type: object
       properties:
@@ -52989,6 +53587,27 @@ components:
           type: string
         subjective:
           type: string
+    Notice:
+      type: object
+      properties:
+        endsAt:
+          type: string
+          format: date-time
+        phase:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        windowId:
+          type: string
+          format: uuid
+    NoticeList:
+      type: object
+      properties:
+        notices:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notice"
     NotificationCategories:
       type: object
       description: true = the patient receives this kind of message. Omitted in a
@@ -53107,6 +53726,34 @@ components:
       required:
       - end
       - start
+    Nps:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: object
+        detractors:
+          type: integer
+          format: int32
+        "n":
+          type: integer
+          format: int32
+        nps:
+          type: integer
+          format: int32
+        passives:
+          type: integer
+          format: int32
+        promoters:
+          type: integer
+          format: int32
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/Row"
     OffboardingRequest:
       type: object
       properties:
@@ -54498,6 +55145,19 @@ components:
           type: string
         status:
           type: string
+    PatientTrends:
+      type: object
+      properties:
+        patientId:
+          type: string
+          format: uuid
+        series:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendSeries"
+      required:
+      - patientId
+      - series
     PatientViewResponse:
       type: object
       properties:
@@ -59695,6 +60355,84 @@ components:
         validUntil:
           type: string
           format: date-time
+    RxPurchaseAggregate:
+      type: object
+      properties:
+        allPct:
+          type: number
+          format: double
+        nonePct:
+          type: number
+          format: double
+        onlinePct:
+          type: number
+          format: double
+        otherPharmacyPct:
+          type: number
+          format: double
+        somePct:
+          type: number
+          format: double
+        thisClinicPct:
+          type: number
+          format: double
+        total:
+          type: integer
+          format: int32
+        unknownPct:
+          type: number
+          format: double
+    RxPurchaseQuestion:
+      type: object
+      properties:
+        askable:
+          type: boolean
+        prescriptionId:
+          type: string
+          format: uuid
+        report:
+          $ref: "#/components/schemas/RxPurchaseReport"
+        signedAt:
+          type: string
+          format: date-time
+    RxPurchaseReport:
+      type: object
+      properties:
+        bought:
+          type: string
+        prescriptionId:
+          type: string
+          format: uuid
+        recordedAt:
+          type: string
+          format: date-time
+        source:
+          type: string
+        where:
+          type: string
+    RxPurchaseReportRequest:
+      type: object
+      properties:
+        bought:
+          type: string
+          minLength: 1
+          pattern: all|some|none
+        source:
+          type: string
+          minLength: 1
+          pattern: desk|bot
+        where:
+          type: string
+          pattern: this_clinic|other_pharmacy|online|unknown
+      required:
+      - bought
+      - source
+    RxPurchaseReportResponse:
+      type: object
+      properties:
+        recordedAt:
+          type: string
+          format: date-time
     RxReasonOption:
       type: object
       properties:
@@ -60034,6 +60772,44 @@ components:
           type: string
         today:
           type: boolean
+    ScheduleRequest:
+      type: object
+      properties:
+        endsAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+        regions:
+          type: array
+          items:
+            type: string
+            pattern: IN|SA|AE|QA
+          minItems: 1
+        startsAt:
+          type: string
+          format: date-time
+        tenantIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - endsAt
+      - reason
+      - regions
+      - startsAt
+    ScheduleResult:
+      type: object
+      properties:
+        notifiedTenants:
+          type: integer
+          format: int32
+        windowId:
+          type: string
+          format: uuid
     ScheduleWeekResponse:
       type: object
       properties:
@@ -60948,6 +61724,185 @@ components:
             $ref: "#/components/schemas/SpecialtyProfileItem"
       required:
       - items
+    SpecialtyRegister:
+      type: object
+      properties:
+        autoEnrol:
+          type: boolean
+        codes:
+          type: array
+          items:
+            type: string
+        condition:
+          type: string
+        configured:
+          type: boolean
+          description: False while the clinic has set neither targets nor an interval
+        id:
+          type: string
+          format: uuid
+        measures:
+          type: array
+          items:
+            type: string
+        name:
+          type: string
+        reviewDays:
+          type: integer
+          format: int32
+          description: Days between reviews; null until the clinic sets it
+          nullable: true
+        targets:
+          type: object
+          additionalProperties:
+            type: object
+            description: Out-of-range targets the clinic set; empty = nothing is flagged
+          description: Out-of-range targets the clinic set; empty = nothing is flagged
+      required:
+      - autoEnrol
+      - codes
+      - condition
+      - configured
+      - id
+      - measures
+      - name
+      - targets
+    SpecialtyRegisterConfigRequest:
+      type: object
+      properties:
+        autoEnrol:
+          type: boolean
+          description: Enrol on a matching saved diagnosis; omit to keep
+          nullable: true
+        reviewDays:
+          type: integer
+          format: int32
+          description: Days between reviews; omit to keep
+          maximum: 730
+          minimum: 1
+          nullable: true
+        targets:
+          type: object
+          additionalProperties:
+            type: object
+            description: "Out-of-range targets: bp{systolicMin,systolicMax,diastolicMin,diastolicMax},\
+              \ hba1c{min,max}, glucose{fasting|random|post_prandial:{min,max}} (glucose\
+              \ in mg/dL); omit to keep, {} to clear"
+            nullable: true
+          description: "Out-of-range targets: bp{systolicMin,systolicMax,diastolicMin,diastolicMax},\
+            \ hba1c{min,max}, glucose{fasting|random|post_prandial:{min,max}} (glucose\
+            \ in mg/dL); omit to keep, {} to clear"
+          nullable: true
+    SpecialtyRegisterEnrolRequest:
+      type: object
+      properties:
+        patientId:
+          type: string
+          format: uuid
+      required:
+      - patientId
+    SpecialtyRegisterEnrolled:
+      type: object
+      properties:
+        enrolmentId:
+          type: string
+          format: uuid
+      required:
+      - enrolmentId
+    SpecialtyRegisterList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecialtyRegister"
+      required:
+      - items
+    SpecialtyRegisterPatient:
+      type: object
+      properties:
+        enrolmentId:
+          type: string
+          format: uuid
+        lastReading:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecialtyRegisterReading"
+        lastVisit:
+          type: string
+          format: date-time
+          nullable: true
+        nextReview:
+          type: string
+          format: date
+          nullable: true
+        outOfRange:
+          type: boolean
+        overdue:
+          type: boolean
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+      required:
+      - enrolmentId
+      - lastReading
+      - outOfRange
+      - overdue
+      - patientId
+      - patientName
+    SpecialtyRegisterPatientPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecialtyRegisterPatient"
+        nextCursor:
+          type: string
+          nullable: true
+      required:
+      - items
+    SpecialtyRegisterReading:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        context:
+          type: string
+          enum:
+          - fasting
+          - random
+          - post_prandial
+          nullable: true
+        diastolic:
+          type: integer
+          format: int32
+          nullable: true
+        measure:
+          type: string
+        outOfRange:
+          type: boolean
+        systolic:
+          type: integer
+          format: int32
+          nullable: true
+        unit:
+          type: string
+          enum:
+          - mg_dl
+          - mmol_l
+          nullable: true
+        value:
+          type: number
+          description: Glucose in the unit it was entered in
+          nullable: true
+      required:
+      - at
+      - measure
+      - outOfRange
     SpecialtySaved:
       type: object
       properties:
@@ -62918,6 +63873,62 @@ components:
           type: string
         summarySent:
           type: boolean
+    TrendPoint:
+      type: object
+      description: "Oldest first, at most 200"
+      properties:
+        at:
+          type: string
+          format: date-time
+        context:
+          type: string
+          enum:
+          - fasting
+          - random
+          - post_prandial
+          nullable: true
+        outOfRange:
+          type: boolean
+        secondary:
+          type: number
+          description: "Diastolic, for bp only"
+          nullable: true
+        value:
+          type: number
+          description: Systolic for bp; mg/dL for glucose; percent for hba1c
+      required:
+      - at
+      - outOfRange
+      - value
+    TrendSeries:
+      type: object
+      properties:
+        measure:
+          type: string
+          enum:
+          - bp
+          - glucose
+          - hba1c
+        points:
+          type: array
+          description: "Oldest first, at most 200"
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+        targetBand:
+          type: object
+          additionalProperties:
+            type: object
+            description: The clinic's target for this measure; empty when none is
+              configured
+          description: The clinic's target for this measure; empty when none is configured
+        unit:
+          type: string
+          description: "mmHg, mg_dl or percent"
+      required:
+      - measure
+      - points
+      - targetBand
+      - unit
     TrialConversion:
       type: object
       properties:
@@ -63485,6 +64496,8 @@ components:
             $ref: "#/components/schemas/VisitSummaryCondition"
         intake:
           $ref: "#/components/schemas/VisitSummaryIntake"
+        lastPurchase:
+          $ref: "#/components/schemas/RxPurchaseReport"
         lastVisits:
           type: array
           items:
@@ -63540,6 +64553,10 @@ components:
         bpSystolic:
           type: integer
           format: int32
+        glucoseContext:
+          type: string
+        glucoseUnit:
+          type: string
         headCircumferenceCm:
           type: number
         heightCm:
@@ -63593,6 +64610,12 @@ components:
           format: int32
           maximum: 300
           minimum: 20
+        glucoseContext:
+          type: string
+          pattern: fasting|random|post_prandial
+        glucoseUnit:
+          type: string
+          pattern: mg_dl|mmol_l
         headCircumferenceCm:
           type: number
           exclusiveMaximum: false
@@ -63762,6 +64785,29 @@ components:
         value:
           type: integer
           format: int32
+    WindowRow:
+      type: object
+      properties:
+        endsAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        regions:
+          type: array
+          items:
+            type: string
+        startsAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+        tenantCount:
+          type: integer
+          format: int32
     WithdrawConsentRequest:
       type: object
       properties:
@@ -63770,7 +64816,7 @@ components:
           pattern: DESK|WHATSAPP|ASSISTED|PORTAL
         consentType:
           type: string
-          pattern: treatment|data_processing|messaging|marketing
+          pattern: treatment|data_processing|messaging|marketing|adherence_aid
     WorkflowTemplateResponse:
       type: object
       properties:

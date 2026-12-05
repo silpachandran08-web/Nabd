@@ -53,7 +53,7 @@ class Plt060MaintenanceApiTest extends ApiTestBase {
     void windowStartingBefore2200IstIsRefused() {
         SeededTenant t = clinic("IN", IST);
         ResponseEntity<Map> r = schedule(operator("super_admin"), List.of("IN"), List.of(t.id()), local(IST, 5, "21:30"), local(IST, 5, "23:30"));
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(r.getStatusCode().value()).isEqualTo(422);
         assertThat(r.getBody().get("title")).isEqualTo("WINDOW_OUTSIDE_ALLOWED_HOURS");
     }
 
@@ -70,7 +70,7 @@ class Plt060MaintenanceApiTest extends ApiTestBase {
             }
         }
         ResponseEntity<Map> r = schedule(operator("super_admin"), List.of("IN"), List.of(t.id()), night, night.plusSeconds(3600));
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(r.getStatusCode().value()).isEqualTo(422);
         assertThat(r.getBody().get("title")).isEqualTo("NOTICE_TOO_SHORT");
     }
 
@@ -89,7 +89,7 @@ class Plt060MaintenanceApiTest extends ApiTestBase {
     void namedClinicOutsideTheListedRegionIsRefused() {
         SeededTenant in = clinic("IN", IST);
         ResponseEntity<Map> r = schedule(operator("super_admin"), List.of("SA"), List.of(in.id()), local(RIYADH, 5, "23:00"), local(RIYADH, 6, "05:00"));
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(r.getStatusCode().value()).isEqualTo(422);
         assertThat(r.getBody().get("title")).isEqualTo("TENANT_NOT_IN_REGION");
     }
 

@@ -78,7 +78,7 @@ class Com057FeedbackApiTest extends ApiTestBase {
         assertThat(r.getBody().get("feedbackId")).isNotNull();
         assertThat(r.getBody().get("complaintRef")).isNull();
         Map<String, Object> row = inTenantTx(c.t().id(), () -> jdbc.queryForMap("SELECT score, category, comment_enc, wants_callback, doctor_id FROM feedback_responses WHERE encounter_id = ?", e));
-        assertThat(row.get("score")).isEqualTo((short) 4);
+        assertThat(((Number) row.get("score")).intValue()).isEqualTo(4);
         assertThat(row.get("wants_callback")).isEqualTo(true);
         assertThat(new String((byte[]) row.get("comment_enc"), java.nio.charset.StandardCharsets.ISO_8859_1)).doesNotContain("Waited");
         assertThat(inTenantTx(c.t().id(), () -> jdbc.queryForObject("SELECT count(*) FROM outbox_events WHERE event_type = 'engagement.feedback.received.v1' AND aggregate_id = ?::uuid",
@@ -104,7 +104,7 @@ class Com057FeedbackApiTest extends ApiTestBase {
     @Test
     void t04_npsPerDoctorAndClinic_doctorSeesOnlyOwn_otherClinicSeesNothing() {
         Clinic c = clinic();
-        UUID other = seedStaff(c.t(), seedFullAccessRole(c.t().id()), "fb2" + System.nanoTime() + "@q.com", "+9192" + String.format("%08d", System.nanoTime() % 100_000_000), false).id();
+        UUID other = seedStaff(c.t(), seedRole(c.t().id(), "Doc2 " + UUID.randomUUID().toString().substring(0, 6), false, fullGrant("queue")), "fb2" + System.nanoTime() + "@q.com", "+9192" + String.format("%08d", System.nanoTime() % 100_000_000), false).id();
         for (int s : new int[]{10, 9, 8, 3}) assertThat(post(c.t().id(), visit(c, c.doctor()), s, s == 3 ? "billing" : null, null, false, INTERNAL_COMMS_TOKEN).getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(post(c.t().id(), visit(c, other), 2, "privacy", null, false, INTERNAL_COMMS_TOKEN).getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
