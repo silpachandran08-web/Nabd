@@ -150,10 +150,15 @@
     "save": "Save review",
     "noteRequired": "Write an incident note when the access was not justified.",
     "alreadyReviewed": "This emergency access was already reviewed.",
+    "escalated": "Escalate",
+    "escalatedHint": "Required. Say what the next reviewer must look at.",
+    "escalatedNoteRequired": "Write a hand-over note when escalating.",
+    "selfReview": "You cannot review your own emergency access.",
     "saveError": "Couldn't save the review. Try again.",
     "outcomeLabel": {
       "justified": "Justified",
-      "not_justified": "Not justified"
+      "not_justified": "Not justified",
+      "escalated": "Escalated"
     },
     "reasons": {
       "unconscious_patient": "Unconscious patient",

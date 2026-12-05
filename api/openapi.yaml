@@ -435,11 +435,11 @@ paths:
           application/json:
             schema:
               type: object
-              required: [reasonCode, reasonText]
+              required: [reasonCode, reasonText, patientId]
               properties:
                 reasonCode: { type: string, enum: [unconscious_patient, life_threatening, no_treating_clinician_available, other] }
                 reasonText: { type: string, minLength: 10, maxLength: 500, description: "Stored for the Owner review; never logged" }
-                patientId: { type: string, format: uuid }
+                patientId: { type: string, format: uuid, description: "IDC-030: the ONE patient this grant opens (required). Reads of any other patient stay under the normal rules; 404 patient-not-found for a patient of another clinic" }
       responses:
         "201":
           description: Emergency access granted

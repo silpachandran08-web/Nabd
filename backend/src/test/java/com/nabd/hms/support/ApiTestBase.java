@@ -366,6 +366,25 @@ public abstract class ApiTestBase {
     /** POST /auth/break-glass/activate with a freshly minted break_glass step-up token; extra headers (e.g. X-Forwarded-For) optional. */
     @SuppressWarnings("unchecked")
     protected ResponseEntity<Map> activateBreakGlass(String accessToken, String reasonText, HttpHeaders extra) {
+        return activateBreakGlass(accessToken, reasonText, extra, null);
+    }
+
+    /** IDC-030: a grant names ONE patient; a null patientId seeds a throwaway patient in the caller's clinic. */
+    protected UUID seedBreakGlassPatient(String accessToken) {
+        try {
+            Map<String, Object> c = objectMapper.readValue(java.util.Base64.getUrlDecoder().decode(accessToken.split("\\.")[1]), Map.class);
+            UUID tenant = UUID.fromString((String) c.get("tenantId"));
+            UUID patient = UUID.randomUUID();
+            inTenantTx(tenant, () -> jdbc.update("INSERT INTO patients (id, tenant_id, name, phone, dob, gender) VALUES (?,?,?,?,?,?)",
+                    patient, tenant, "Bg Patient", "+9190" + (10000000 + (int) (Math.random() * 89999999)), java.sql.Date.valueOf("1980-01-01"), "other"));
+            return patient;
+        } catch (tools.jackson.core.JacksonException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    protected ResponseEntity<Map> activateBreakGlass(String accessToken, String reasonText, HttpHeaders extra, UUID patientId) {
+        UUID patient = patientId != null ? patientId : seedBreakGlassPatient(accessToken);
         try {
             Map<String, Object> c = objectMapper.readValue(java.util.Base64.getUrlDecoder().decode(accessToken.split("\\.")[1]), Map.class);
             java.time.Instant now = java.time.Instant.now();
@@ -375,7 +394,7 @@ public abstract class ApiTestBase {
             com.nabd.hms.shared.security.TokenType.STEP_UP.stamp(b, com.nabd.hms.shared.security.Audience.STEP_UP);
             String stepUp = bgStepUpEncoder.encode(org.springframework.security.oauth2.jwt.JwtEncoderParameters.from(b.build())).getTokenValue();
             HttpEntity<String> req = authedJsonBodyWithHeader(accessToken, "X-Step-Up-Token", stepUp,
-                    Map.of("reasonCode", "unconscious_patient", "reasonText", reasonText));
+                    Map.of("reasonCode", "unconscious_patient", "reasonText", reasonText, "patientId", patient.toString()));
             if (extra != null) {
                 HttpHeaders h = new HttpHeaders();
                 h.putAll(req.getHeaders());

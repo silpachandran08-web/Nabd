@@ -102,6 +102,9 @@ public class BreakGlassReviewService implements com.nabd.hms.auth.api.BreakGlass
         if (notJustified && note == null) {
             throw badRequest("Write an incident note when the access was not justified.");
         }
+        if ("escalated".equals(req.outcome()) && note == null) {
+            throw badRequest("Write a hand-over note when the review is escalated.");
+        }
         if (revoke && !notJustified) {
             throw badRequest("Emergency access can only be removed when the use was not justified.");
         }
@@ -112,6 +115,9 @@ public class BreakGlassReviewService implements com.nabd.hms.auth.api.BreakGlass
         BreakGlassRepository.ReviewTarget target = repo.reviewTarget(tenantId, grantId).orElseThrow(ApiException::notFound);
         if (target.reviewed()) {
             throw alreadyReviewed();
+        }
+        if (target.staffId().equals(reviewerId)) { // IDC-030: nobody reviews their own emergency access
+            throw new ApiException(HttpStatus.FORBIDDEN, "self-review", "Forbidden", "You cannot review your own emergency access.");
         }
         if (!target.ended()) {
             throw new ApiException(HttpStatus.CONFLICT, "grant-active", "Emergency access still active",
@@ -133,7 +139,11 @@ public class BreakGlassReviewService implements com.nabd.hms.auth.api.BreakGlass
             auditService.record(tenantId, "staff", reviewerId, name, role, ip, "staff.break_glass_removed", "staff", target.staffId(), null,
                     Map.of("grantId", grantId.toString()));
         }
-        publisher.publish(tenantId, DomainEventType.BREAK_GLASS_REVIEWED, grantId, Map.of("grantId", grantId.toString(), "outcome", req.outcome()));
+        if (!"escalated".equals(req.outcome())) { // iam.* schema has the two PLT-013 outcomes; the exchange event carries all three
+            publisher.publish(tenantId, DomainEventType.BREAK_GLASS_REVIEWED, grantId, Map.of("grantId", grantId.toString(), "outcome", req.outcome()));
+        }
+        publisher.publish(tenantId, DomainEventType.EXCHANGE_BREAK_GLASS_REVIEWED, grantId,
+                Map.of("tenantId", tenantId.toString(), "grantId", grantId.toString(), "outcome", req.outcome()));
         return new BreakGlassReviewResponse(reviewedAt, revoke);
     }
 
@@ -180,6 +190,28 @@ public class BreakGlassReviewService implements com.nabd.hms.auth.api.BreakGlass
         payload.put("activatedAt", r.activatedAt().toString());
         payload.put("reminder", true);
         publisher.publish(tenantId, BreakGlassPolicy.OWNER_WHATSAPP_EVENT, payload);
+    }
+
+    /** IDC-030 escalation job, step 1: grants still unreviewed 72 h after they ended (all clinics, ids only). */
+    @Transactional(readOnly = true)
+    public List<BreakGlassRepository.Due> dueEscalations() {
+        return repo.dueEscalations(Instant.now(clock));
+    }
+
+    /** Escalation job, step 2, in the grant's tenant transaction: stamp it once and put a red alert in front of every owner. */
+    @Transactional
+    public void escalate(UUID tenantId, UUID grantId) {
+        BreakGlassRepository.Reminder r = repo.stampEscalation(tenantId, grantId).orElse(null);
+        if (r == null) {
+            return;
+        }
+        String message = "OVERDUE: emergency access by " + repo.staffName(r.staffId()) + " on "
+                + FMT.format(r.activatedAt().atZone(clinicClock.zone(tenantId))) + " was not reviewed within 72 hours. Review it now in Compliance.";
+        for (BreakGlassRepository.Owner o : repo.owners(tenantId)) {
+            repo.insertAlert(tenantId, grantId, o.id(), message, "review_escalation");
+        }
+        auditService.record(tenantId, "system", null, "break-glass-escalation", "system", null, "auth.break_glass_review_escalated",
+                "break_glass_grant", grantId, null, Map.of("staffId", r.staffId().toString()));
     }
 
     private static ApiException alreadyReviewed() {

@@ -81,11 +81,24 @@ public class ClinicalReadScope implements VisitReadGate {
         }
         // PLT-012 break-glass (bg claim: audited, owner-alerted, read-only, 30 min) lifts own-patients scoping only;
         // a withdrawn consent still gates. Otherwise the emergency token could not reach the stranger it exists for.
-        boolean breakGlass = jwt.hasClaim("bg");
+        // IDC-030: the grant is read from the database on every request (fail closed on expiry/early end, no token refresh needed) and
+        // names ONE patient: the policy's break-glass fact is true for that patient only, never for the whole clinic.
+        UUID bgPatient = jwt.hasClaim("bg") ? breakGlassPatient(tenantId, staffId, jwt.getClaimAsString("bg")) : null;
+        boolean breakGlass = bgPatient != null;
         boolean scoped = "own_patients_only".equals(caller.scope()) && !breakGlass;
         return new ReadScope(tenantId, staffId, scoped ? staffId : null,
                 caller.fieldGrants() == null ? List.of() : caller.fieldGrants(),
-                caller.roleCode() == null ? "custom" : caller.roleCode(), caller.scope(), breakGlass);
+                caller.roleCode() == null ? "custom" : caller.roleCode(), caller.scope(), breakGlass, bgPatient);
+    }
+
+    private UUID breakGlassPatient(UUID tenantId, UUID staffId, String grantId) {
+        try {
+            return jdbc.queryForList("SELECT patient_id FROM break_glass_grants WHERE tenant_id = ? AND id = ? AND staff_id = ? "
+                    + "AND deactivated_at IS NULL AND expires_at > now() AND patient_id IS NOT NULL", UUID.class, tenantId, UUID.fromString(grantId), staffId)
+                    .stream().findFirst().orElse(null);
+        } catch (IllegalArgumentException e) { // a malformed claim names no grant
+            return null;
+        }
     }
 
     @Transactional(readOnly = true)
@@ -257,12 +270,12 @@ public class ClinicalReadScope implements VisitReadGate {
             return ps;
         }, rs -> {
             UUID id = rs.getObject("id", UUID.class);
-            out.put(id, new ClinicalReadPolicy.Facts(scope.staffId(), scope.role(), scope.staffScope(), true, scope.breakGlass(), id, true,
+            out.put(id, new ClinicalReadPolicy.Facts(scope.staffId(), scope.role(), scope.staffScope(), true, scope.breakGlassFor(id), id, true,
                     rs.getBoolean("cf_default_deny"), rs.getBoolean("cf_granted"), rs.getBoolean("cf_emergency"), rs.getBoolean("cf_withdrawn"),
                     rs.getBoolean("treated")));
         });
         for (UUID id : patientIds) {
-            out.computeIfAbsent(id, k -> new ClinicalReadPolicy.Facts(scope.staffId(), scope.role(), scope.staffScope(), true, scope.breakGlass(), k,
+            out.computeIfAbsent(id, k -> new ClinicalReadPolicy.Facts(scope.staffId(), scope.role(), scope.staffScope(), true, scope.breakGlassFor(k), k,
                     false, false, false, false, false, false));
         }
         // IDC-029: the facility's visibility mode, department cells and care team, read now (a policy change applies on the next request)
