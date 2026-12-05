@@ -3964,6 +3964,31 @@ schemas:
       indicator: phi
       added_at: phi
       cleared_at: phi
+    register_definitions:
+      id: operational
+      tenant_id: operational
+      base_id: operational
+      condition: operational
+      name: operational
+      codes: operational
+      measures: operational
+      review_days: operational
+      targets: operational  # the clinic's own thresholds, no patient data
+      auto_enrol: operational
+      active: operational
+      updated_by: operational
+      updated_at: operational
+    register_enrolments:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      register_id: operational
+      source: phi  # a chronic-disease enrolment says the patient has the condition
+      enrolled_by: operational
+      enrolled_at: phi
+      status: phi
+      next_review_on: phi
+      overdue_notified_at: operational
     milestone_records:
       id: operational
       tenant_id: operational
@@ -4087,6 +4112,8 @@ schemas:
       pain_score: phi
       head_circumference_cm: phi
       length_or_height: phi
+      glucose_unit: phi
+      glucose_context: phi
       change_seq: operational
       updated_at: operational
     waitlist_entries:
