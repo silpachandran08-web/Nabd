@@ -2418,6 +2418,10 @@ schemas:
       line_count: operational
       posted_by: operational
       posted_at: operational
+      bill_total: financial
+      bill_variance_pct: financial
+      match_status: operational
+      due_date: financial
     goods_receipt_lines:
       id: operational
       tenant_id: operational
@@ -2470,6 +2474,21 @@ schemas:
       supplier_pack_size: operational
       lead_time_days: operational
       change_seq: operational
+    supplier_payments:
+      id: operational
+      tenant_id: operational
+      supplier_id: operational
+      amount: financial
+      method: financial
+      reference: financial
+      paid_at: financial
+      recorded_by: operational
+    supplier_payment_allocations:
+      id: operational
+      tenant_id: operational
+      payment_id: operational
+      receipt_id: operational
+      amount: financial
     pharmacy_daily_rollups:
       tenant_id: operational
       day: operational
@@ -2602,6 +2621,7 @@ schemas:
       alert_recipient_staff_id: operational
       printer_tested_at: operational
       po_approval_threshold: operational
+      payables_tolerance_pct: operational
       expiry_alert_days: operational
       dead_stock_days: operational
       digest_local_time: operational
