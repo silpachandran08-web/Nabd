@@ -182,7 +182,7 @@ class PlatformAuthApiTest extends ApiTestBase {
         String token = platformLoginAndGetAccessToken(operator);
 
         ResponseEntity<Map> resp = exchange("/v1/platform/auth/me", HttpMethod.GET, authed(token), Map.class);
-        assertThat((List<String>) resp.getBody().get("permissions")).hasSize(23).contains("kb_import:edit", "safety_content:edit", "support_access:request", "messaging_operations:override",
+        assertThat((List<String>) resp.getBody().get("permissions")).hasSize(24).contains("platform_health:edit", "kb_import:edit", "safety_content:edit", "support_access:request", "messaging_operations:override",
                 "onboarding:view", "onboarding:edit");
     }
 

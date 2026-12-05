@@ -1610,5 +1610,10 @@
       "conversion": "Booked %",
       "revenue": "Revenue of recall visits"
     }
+  },
+  "maintenance": {
+    "announced": "Planned maintenance on {start}. Nabd will be unavailable until {end}.",
+    "imminent": "Planned maintenance starts at {start} and ends about {end}. Please finish what you are doing and save your work.",
+    "inProgress": "Planned maintenance is under way until about {end}. Some actions may fail."
   }
 }

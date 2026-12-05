@@ -47,6 +47,9 @@ class DomainEventHandlers {
                     if (t == DomainEventType.LICENCE_EXPIRING || t == DomainEventType.LICENCE_LAPSED) {
                         continue; // ADM-032: organization.licence.LicenceEvents
                     }
+                    if (t == DomainEventType.PLATFORM_MAINTENANCE_SCHEDULED) {
+                        continue; // PLT-060: platform.maintenance.MaintenanceScheduledNotifier
+                    }
                     if (t == DomainEventType.BREAK_GLASS_ACTIVATED) {
                         continue; // PLT-012: auth.BreakGlassOwnerNotifier.InApp alerts every Owner
                     }

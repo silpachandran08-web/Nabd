@@ -8023,6 +8023,50 @@ paths:
       responses:
         "200": { description: Switch saved }
         "404": { description: UNKNOWN_FEATURE }
+  /platform/maintenance-windows:
+    post:
+      tags: [Platform]
+      summary: PLT-060. Schedule planned maintenance; night hours in each clinic's time zone only, 24 h notice, every affected clinic notified
+      x-required-permission: platform_health:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [regions, startsAt, endsAt, reason]
+              properties:
+                regions: { type: array, minItems: 1, items: { type: string, enum: [IN, SA, AE, QA] } }
+                tenantIds: { type: array, items: { type: string, format: uuid }, description: "Optional: limit to these clinics (each must be in a listed region)" }
+                startsAt: { type: string, format: date-time }
+                endsAt: { type: string, format: date-time }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        "201":
+          description: Scheduled (idempotent on Idempotency-Key)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  windowId: { type: string, format: uuid }
+                  notifiedTenants: { type: integer }
+        "403": { description: Missing the permission }
+        "422": { description: "WINDOW_OUTSIDE_ALLOWED_HOURS (starts before 22:00 local, 23:00 for KSA/GCC, or ends after 06:00) or NOTICE_TOO_SHORT (under 24 h)" }
+    get:
+      tags: [Platform]
+      summary: PLT-060. Recent maintenance windows
+      x-required-permission: platform_health:view
+      responses:
+        "200": { description: OK }
+        "403": { description: Missing the permission }
+  /maintenance-notices:
+    get:
+      tags: [Platform]
+      summary: PLT-060. Maintenance notices the caller may see (owners from announcement, other staff from 1 h before the start)
+      x-required-permission: isAuthenticated()
+      responses:
+        "200": { description: "{ notices: [{ windowId, startsAt, endsAt, phase: announced|imminent|in_progress }] }" }
   /client-telemetry:
     post:
       tags: [Ops]
