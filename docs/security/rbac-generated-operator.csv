@@ -367,6 +367,8 @@ super_admin,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 super_admin,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
 super_admin,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-401
 super_admin,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-401
+super_admin,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-401
+super_admin,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-401
 super_admin,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
 super_admin,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 super_admin,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
@@ -560,6 +562,7 @@ super_admin,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
 super_admin,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
 super_admin,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 super_admin,POST /v1/nursing/vaccine-records,nursing:create,deny-401
+super_admin,POST /v1/offline/sync,queue:create,deny-401
 super_admin,POST /v1/owner/branches,setup:edit,deny-401
 super_admin,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
 super_admin,POST /v1/owner/branches/jobs/{jobId}/retry,setup:edit,deny-401
@@ -698,8 +701,11 @@ super_admin,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-401
 super_admin,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-401
 super_admin,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-401
 super_admin,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-401
+super_admin,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-401
+super_admin,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-401
 super_admin,POST /v1/specialty/procedures,clinical:approve,deny-401
 super_admin,POST /v1/specialty/procedures/{procedureId}/package-template,packages:create,deny-401
+super_admin,POST /v1/specialty/visits/media/{mediaId}/review,specialty_orth:edit,deny-401
 super_admin,POST /v1/staff,staff:create,deny-401
 super_admin,POST /v1/staff/{id}/clinical-licence/override,staff:edit,deny-401
 super_admin,POST /v1/staff/{id}/invite/resend,staff:create,deny-401
@@ -1134,6 +1140,8 @@ implementation,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 implementation,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
 implementation,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-401
 implementation,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-401
+implementation,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-401
+implementation,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-401
 implementation,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
 implementation,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 implementation,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
@@ -1327,6 +1335,7 @@ implementation,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
 implementation,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
 implementation,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 implementation,POST /v1/nursing/vaccine-records,nursing:create,deny-401
+implementation,POST /v1/offline/sync,queue:create,deny-401
 implementation,POST /v1/owner/branches,setup:edit,deny-401
 implementation,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
 implementation,POST /v1/owner/branches/jobs/{jobId}/retry,setup:edit,deny-401
@@ -1465,8 +1474,11 @@ implementation,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-401
 implementation,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-401
 implementation,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-401
 implementation,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-401
+implementation,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-401
+implementation,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-401
 implementation,POST /v1/specialty/procedures,clinical:approve,deny-401
 implementation,POST /v1/specialty/procedures/{procedureId}/package-template,packages:create,deny-401
+implementation,POST /v1/specialty/visits/media/{mediaId}/review,specialty_orth:edit,deny-401
 implementation,POST /v1/staff,staff:create,deny-401
 implementation,POST /v1/staff/{id}/clinical-licence/override,staff:edit,deny-401
 implementation,POST /v1/staff/{id}/invite/resend,staff:create,deny-401
@@ -1901,6 +1913,8 @@ support_engineer,GET /v1/specialty/dental/settings,specialty_dental:view,deny-40
 support_engineer,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
 support_engineer,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-401
 support_engineer,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-401
+support_engineer,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-401
+support_engineer,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-401
 support_engineer,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
 support_engineer,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 support_engineer,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
@@ -2094,6 +2108,7 @@ support_engineer,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
 support_engineer,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
 support_engineer,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 support_engineer,POST /v1/nursing/vaccine-records,nursing:create,deny-401
+support_engineer,POST /v1/offline/sync,queue:create,deny-401
 support_engineer,POST /v1/owner/branches,setup:edit,deny-401
 support_engineer,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
 support_engineer,POST /v1/owner/branches/jobs/{jobId}/retry,setup:edit,deny-401
@@ -2232,8 +2247,11 @@ support_engineer,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-401
 support_engineer,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-401
 support_engineer,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-401
 support_engineer,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-401
+support_engineer,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-401
+support_engineer,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-401
 support_engineer,POST /v1/specialty/procedures,clinical:approve,deny-401
 support_engineer,POST /v1/specialty/procedures/{procedureId}/package-template,packages:create,deny-401
+support_engineer,POST /v1/specialty/visits/media/{mediaId}/review,specialty_orth:edit,deny-401
 support_engineer,POST /v1/staff,staff:create,deny-401
 support_engineer,POST /v1/staff/{id}/clinical-licence/override,staff:edit,deny-401
 support_engineer,POST /v1/staff/{id}/invite/resend,staff:create,deny-401
@@ -2668,6 +2686,8 @@ billing,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 billing,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
 billing,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-401
 billing,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-401
+billing,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-401
+billing,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-401
 billing,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
 billing,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 billing,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
@@ -2861,6 +2881,7 @@ billing,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
 billing,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
 billing,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 billing,POST /v1/nursing/vaccine-records,nursing:create,deny-401
+billing,POST /v1/offline/sync,queue:create,deny-401
 billing,POST /v1/owner/branches,setup:edit,deny-401
 billing,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
 billing,POST /v1/owner/branches/jobs/{jobId}/retry,setup:edit,deny-401
@@ -2999,8 +3020,11 @@ billing,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-401
 billing,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-401
 billing,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-401
 billing,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-401
+billing,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-401
+billing,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-401
 billing,POST /v1/specialty/procedures,clinical:approve,deny-401
 billing,POST /v1/specialty/procedures/{procedureId}/package-template,packages:create,deny-401
+billing,POST /v1/specialty/visits/media/{mediaId}/review,specialty_orth:edit,deny-401
 billing,POST /v1/staff,staff:create,deny-401
 billing,POST /v1/staff/{id}/clinical-licence/override,staff:edit,deny-401
 billing,POST /v1/staff/{id}/invite/resend,staff:create,deny-401
@@ -3435,6 +3459,8 @@ sre,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 sre,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
 sre,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-401
 sre,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-401
+sre,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-401
+sre,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-401
 sre,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
 sre,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 sre,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
@@ -3628,6 +3654,7 @@ sre,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
 sre,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
 sre,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 sre,POST /v1/nursing/vaccine-records,nursing:create,deny-401
+sre,POST /v1/offline/sync,queue:create,deny-401
 sre,POST /v1/owner/branches,setup:edit,deny-401
 sre,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
 sre,POST /v1/owner/branches/jobs/{jobId}/retry,setup:edit,deny-401
@@ -3766,8 +3793,11 @@ sre,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-401
 sre,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-401
 sre,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-401
 sre,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-401
+sre,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-401
+sre,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-401
 sre,POST /v1/specialty/procedures,clinical:approve,deny-401
 sre,POST /v1/specialty/procedures/{procedureId}/package-template,packages:create,deny-401
+sre,POST /v1/specialty/visits/media/{mediaId}/review,specialty_orth:edit,deny-401
 sre,POST /v1/staff,staff:create,deny-401
 sre,POST /v1/staff/{id}/clinical-licence/override,staff:edit,deny-401
 sre,POST /v1/staff/{id}/invite/resend,staff:create,deny-401
@@ -4202,6 +4232,8 @@ commercial,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 commercial,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
 commercial,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-401
 commercial,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-401
+commercial,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-401
+commercial,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-401
 commercial,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
 commercial,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 commercial,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
@@ -4395,6 +4427,7 @@ commercial,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
 commercial,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
 commercial,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 commercial,POST /v1/nursing/vaccine-records,nursing:create,deny-401
+commercial,POST /v1/offline/sync,queue:create,deny-401
 commercial,POST /v1/owner/branches,setup:edit,deny-401
 commercial,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
 commercial,POST /v1/owner/branches/jobs/{jobId}/retry,setup:edit,deny-401
@@ -4533,8 +4566,11 @@ commercial,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-401
 commercial,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-401
 commercial,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-401
 commercial,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-401
+commercial,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-401
+commercial,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-401
 commercial,POST /v1/specialty/procedures,clinical:approve,deny-401
 commercial,POST /v1/specialty/procedures/{procedureId}/package-template,packages:create,deny-401
+commercial,POST /v1/specialty/visits/media/{mediaId}/review,specialty_orth:edit,deny-401
 commercial,POST /v1/staff,staff:create,deny-401
 commercial,POST /v1/staff/{id}/clinical-licence/override,staff:edit,deny-401
 commercial,POST /v1/staff/{id}/invite/resend,staff:create,deny-401
@@ -4969,6 +5005,8 @@ compliance_dpo,GET /v1/specialty/dental/settings,specialty_dental:view,deny-401
 compliance_dpo,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-401
 compliance_dpo,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-401
 compliance_dpo,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-401
+compliance_dpo,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-401
+compliance_dpo,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-401
 compliance_dpo,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-401
 compliance_dpo,GET /v1/specialty/ped/patients/{patientId}/growth,nursing:view|specialty_ped:view,deny-401
 compliance_dpo,GET /v1/specialty/ped/patients/{patientId}/vaccine-schedule,nursing:view|specialty_ped:view,deny-401
@@ -5162,6 +5200,7 @@ compliance_dpo,POST /v1/nursing/tasks/{id}/acknowledge,nursing:edit,deny-401
 compliance_dpo,POST /v1/nursing/tasks/{id}/complete,nursing:edit,deny-401
 compliance_dpo,POST /v1/nursing/tasks/{id}/decline,nursing:edit,deny-401
 compliance_dpo,POST /v1/nursing/vaccine-records,nursing:create,deny-401
+compliance_dpo,POST /v1/offline/sync,queue:create,deny-401
 compliance_dpo,POST /v1/owner/branches,setup:edit,deny-401
 compliance_dpo,POST /v1/owner/branches/jobs/{jobId}/cancel,setup:edit,deny-401
 compliance_dpo,POST /v1/owner/branches/jobs/{jobId}/retry,setup:edit,deny-401
@@ -5300,8 +5339,11 @@ compliance_dpo,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-401
 compliance_dpo,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-401
 compliance_dpo,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-401
 compliance_dpo,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-401
+compliance_dpo,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-401
+compliance_dpo,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-401
 compliance_dpo,POST /v1/specialty/procedures,clinical:approve,deny-401
 compliance_dpo,POST /v1/specialty/procedures/{procedureId}/package-template,packages:create,deny-401
+compliance_dpo,POST /v1/specialty/visits/media/{mediaId}/review,specialty_orth:edit,deny-401
 compliance_dpo,POST /v1/staff,staff:create,deny-401
 compliance_dpo,POST /v1/staff/{id}/clinical-licence/override,staff:edit,deny-401
 compliance_dpo,POST /v1/staff/{id}/invite/resend,staff:create,deny-401

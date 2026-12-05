@@ -120,7 +120,7 @@ export type BrandedSite = { allowedEmbedOrigins?: Array<string>; configured?: bo
 export type BrandedSiteDoctor = { doctorId?: string; name?: string; };
 export type BrandedSiteRequest = { allowedEmbedOrigins?: Array<string>; customDomain?: string; doctorsShown?: Array<string>; introText?: string; languages?: Array<string>; logoUrl?: string; published?: boolean; slug?: string; theme?: Record<string, string>; };
 export type BrandedSiteSettings = { selectableDoctors?: Array<BrandedSiteDoctor>; site?: BrandedSite; };
-export type BreakGlassActivateRequest = { patientId?: string; reasonCode: string; reasonText: string; };
+export type BreakGlassActivateRequest = { patientId: string; reasonCode: string; reasonText: string; };
 export type BreakGlassActivateResponse = { accessToken?: string; expiresAt?: string; grantId?: string; refreshToken?: string; };
 export type BreakGlassAlertResponse = { items?: Array<Item>; };
 export type BreakGlassListResponse = { items?: Array<BreakGlassResponse>; };
@@ -703,6 +703,9 @@ export type NotificationPreferencesRequest = { caregivers?: Array<CaregiverRecip
 export type NotificationQuietHours = { end: string; start: string; };
 export type OffboardingRequest = { exportId?: string; reason: string; waiveExport?: boolean; };
 export type Offer = { currency?: string; feeMinor?: number; feeStatus?: string; waiverReason?: string; };
+export type OfflineSyncRequest = { deviceId: string; ops: Array<Op>; };
+export type OfflineSyncResponse = { results?: Array<Result>; };
+export type Op = { clientTime?: string; opId: string; payload: Record<string, Record<string, unknown>>; type: string; };
 export type OperatorLoginRequest = { email: string; pin: string; };
 export type OperatorProfileResponse = { email?: string; id?: string; name?: string; permissions?: Array<string>; role?: string; };
 export type OperatorTrainingCompletion = { completedAt?: string; created?: boolean; dueAt?: string; id?: string; moduleId?: string; score?: number; };
@@ -714,6 +717,15 @@ export type OpsAuditChain = { verifyFailures?: number; verifyRuns?: number; };
 export type OpsQueueLag = { dead?: number; oldestPendingSeconds?: number; pending?: number; };
 export type OpsSummary = { auditChain?: OpsAuditChain; facilities?: number; queueLag?: OpsQueueLag; sloStatus?: string; tenants?: number; };
 export type OpsThresholds = { doctorLateMin: number; labTatBreach: boolean; pharmacyWaitMin: number; requestWaitMin: number; };
+export type OrthCastRemoval = { appliedOn: string; id: string; kind: string; patientId: string; patientName: string; queueEntryId: string; removalDueOn: string; side: string; site: string; };
+export type OrthCastRemovalList = { items: Array<OrthCastRemoval>; };
+export type OrthImmobilisationCreated = { id: string; };
+export type OrthImmobilisationRemoved = { removedOn: string; };
+export type OrthImmobilisationRequest = { appliedOn: string; classification?: string; kind: "cast" | "splint" | "sling" | "brace" | "other"; mechanism?: string; removalDueOn: string; side: "left" | "right" | "both" | "not_applicable"; site: string; };
+export type OrthPendingXray = { attachedAt: string; mediaId: string; patientId: string; patientName: string; queueEntryId: string; };
+export type OrthPendingXrayList = { items: Array<OrthPendingXray>; };
+export type OrthXrayReviewRequest = { finding: string; };
+export type OrthXrayReviewed = { reviewedAt: string; reviewedBy: string; };
 export type OtcChargesResponse = { charges?: Array<ChargeResponse>; currency?: string; };
 export type OtpRequestRequest = { mobilePhone: string; tenantSlug: string; };
 export type OtpVerifyRequest = { code: string; mobilePhone: string; tenantSlug: string; };
@@ -994,6 +1006,7 @@ export type RequestGrantRequest = { minutes?: number; reason: string; scope?: st
 export type Requested = { coolingOffEndsAt?: string; requestId?: string; status?: string; };
 export type RescheduleRequest = { newStartTime: string; };
 export type Response = { allowedRates?: Array<number>; gstRate?: number; id?: string; preview?: Preview; sacHsn?: string; taxCategory?: string; taxInclusive?: boolean; };
+export type Result = { error?: string; opId?: string; outcome?: string; patientId?: string; queueEntryId?: string; realToken?: number; };
 export type RetentionOverview = { lastRuns?: Array<RetentionRun>; market?: string; policies?: Array<RetentionPolicy>; };
 export type RetentionPolicy = { action?: string; confirmed?: boolean; dataClass?: string; floorPeriod?: string; legalBasis?: string; market?: string; needsLegalCheck?: boolean; retentionPeriod?: string; triggerEvent?: string; };
 export type RetentionResponse = { avgVisitsPerPatient?: number; repeatPatients?: number; repeatRatePercent?: number; totalPatients?: number; };
@@ -1704,6 +1717,7 @@ export type Operations = {
   NursingController_recordVaccine: { method: "post"; path: "/v1/nursing/vaccine-records"; permission: "nursing:create"; pathParams: never; query: never; body: VaccineRecordRequest; response: VaccineRecordResponse };
   NursingController_vaccineRecordsToday: { method: "get"; path: "/v1/nursing/vaccine-records/today"; permission: "nursing:view"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<VaccineRecordResponse> };
   NursingController_worklist: { method: "get"; path: "/v1/nursing/worklist"; permission: "queue:view"; pathParams: never; query: never; body: never; response: WorklistResponse };
+  OfflineSyncController_sync: { method: "post"; path: "/v1/offline/sync"; permission: "queue:create"; pathParams: never; query: never; body: OfflineSyncRequest; response: OfflineSyncResponse };
   OwnerBranchBillingController_put: { method: "put"; path: "/v1/organization/branches/{tenantId}/billing-settings"; permission: "setup:edit"; pathParams: { tenantId: string; }; query: never; body: BillingSettingsRequest; response: Settings };
   InvoiceSeriesController_list: { method: "get"; path: "/v1/organization/invoice-series"; permission: "setup:view"; pathParams: never; query: never; body: never; response: InvoiceSeriesListResponse };
   InvoiceSeriesController_configure: { method: "put"; path: "/v1/organization/invoice-series/{kind}"; permission: "setup:edit"; pathParams: { kind: string; }; query: never; body: InvoiceSeriesConfigRequest; response: InvoiceSeriesResponse };
@@ -2147,6 +2161,10 @@ export type Operations = {
   EntController_saveAudiogram: { method: "put"; path: "/v1/specialty/ent/visits/{queueEntryId}/audiogram"; permission: "specialty_ent:edit"; pathParams: { queueEntryId: string; }; query: never; body: EntAudiogramRequest; response: SpecialtySaved };
   SpecialtyFieldsController_fieldSets: { method: "get"; path: "/v1/specialty/field-sets/{code}"; permission: "isAuthenticated()"; pathParams: { code: string; }; query: never; body: never; response: SpecialtyFieldSets };
   SpecialtyController_me: { method: "get"; path: "/v1/specialty/me"; permission: "isAuthenticated()"; pathParams: never; query: never; body: never; response: MySpecialtyProfile };
+  OrthController_castRemovals: { method: "get"; path: "/v1/specialty/orth/cast-removals"; permission: "specialty_orth:view"; pathParams: never; query: { from?: string; to?: string; }; body: never; response: OrthCastRemovalList };
+  OrthController_remove: { method: "post"; path: "/v1/specialty/orth/immobilisations/{id}/removal"; permission: "specialty_orth:edit"; pathParams: { id: string; }; query: never; body: never; response: OrthImmobilisationRemoved };
+  OrthController_pendingXrays: { method: "get"; path: "/v1/specialty/orth/pending-xrays"; permission: "specialty_orth:view"; pathParams: never; query: never; body: never; response: OrthPendingXrayList };
+  OrthController_addImmobilisation: { method: "post"; path: "/v1/specialty/orth/visits/{queueEntryId}/immobilisations"; permission: "specialty_orth:edit"; pathParams: { queueEntryId: string; }; query: never; body: OrthImmobilisationRequest; response: OrthImmobilisationCreated };
   SpecialtyFieldsController_attributes: { method: "get"; path: "/v1/specialty/patients/{patientId}/attributes"; permission: "isAuthenticated()"; pathParams: { patientId: string; }; query: never; body: never; response: SpecialtyPatientAttributeList };
   SpecialtyFieldsController_saveAttribute: { method: "put"; path: "/v1/specialty/patients/{patientId}/attributes/{key}"; permission: "isAuthenticated()"; pathParams: { patientId: string; key: string; }; query: never; body: SpecialtyAttributeRequest; response: SpecialtySaved };
   ProcedureController_sessions: { method: "get"; path: "/v1/specialty/patients/{patientId}/sessions"; permission: "isAuthenticated()"; pathParams: { patientId: string; }; query: never; body: never; response: SpecialtySessionList };
@@ -2161,6 +2179,7 @@ export type Operations = {
   ProcedureController_packageTemplate: { method: "post"; path: "/v1/specialty/procedures/{procedureId}/package-template"; permission: "packages:create"; pathParams: { procedureId: string; }; query: never; body: SpecialtyProcedurePackageRequest; response: SpecialtyProcedurePackageCreated };
   SpecialtyController_profiles: { method: "get"; path: "/v1/specialty/profiles"; permission: "staff:view"; pathParams: never; query: never; body: never; response: SpecialtyProfileList };
   ProcedureController_record: { method: "post"; path: "/v1/specialty/sessions"; permission: "isAuthenticated()"; pathParams: never; query: never; body: SpecialtySessionRequest; response: SpecialtySessionCreated };
+  OrthController_review: { method: "post"; path: "/v1/specialty/visits/media/{mediaId}/review"; permission: "specialty_orth:edit"; pathParams: { mediaId: string; }; query: never; body: OrthXrayReviewRequest; response: OrthXrayReviewed };
   EntController_media: { method: "get"; path: "/v1/specialty/visits/{queueEntryId}/media"; permission: "clinical:view"; pathParams: { queueEntryId: string; }; query: never; body: never; response: SpecialtyVisitMediaList };
   EntController_attachMedia: { method: "post"; path: "/v1/specialty/visits/{queueEntryId}/media"; permission: "isAuthenticated()"; pathParams: { queueEntryId: string; }; query: never; body: SpecialtyVisitMediaRequest; response: SpecialtyVisitMediaCreated };
   SpecialtyFieldsController_observations: { method: "get"; path: "/v1/specialty/visits/{queueEntryId}/observations"; permission: "isAuthenticated()"; pathParams: { queueEntryId: string; }; query: never; body: never; response: SpecialtyObservationList };
@@ -2275,6 +2294,8 @@ export type Permission =
   | "specialty_derm:view"
   | "specialty_ent:edit"
   | "specialty_ent:view"
+  | "specialty_orth:edit"
+  | "specialty_orth:view"
   | "specialty_ped:edit"
   | "specialty_ped:view"
   | "staff:create"

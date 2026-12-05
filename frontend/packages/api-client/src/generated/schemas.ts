@@ -137,7 +137,7 @@ export const BrandedSiteSchema = z.object({ allowedEmbedOrigins: z.array(z.strin
 export const BrandedSiteDoctorSchema = z.object({ doctorId: z.string().optional(), name: z.string().optional() });
 export const BrandedSiteRequestSchema = z.object({ allowedEmbedOrigins: z.array(z.string()).optional(), customDomain: z.string().optional(), doctorsShown: z.array(z.string()).optional(), introText: z.string().optional(), languages: z.array(z.string()).optional(), logoUrl: z.string().optional(), published: z.boolean().optional(), slug: z.string().optional(), theme: z.record(z.string(), z.string()).optional() });
 export const BrandedSiteSettingsSchema = z.object({ selectableDoctors: z.array(BrandedSiteDoctorSchema).optional(), site: BrandedSiteSchema.optional() });
-export const BreakGlassActivateRequestSchema = z.object({ patientId: z.string().optional(), reasonCode: z.string().min(1), reasonText: z.string().min(10).max(500) });
+export const BreakGlassActivateRequestSchema = z.object({ patientId: z.string(), reasonCode: z.string().min(1), reasonText: z.string().min(10).max(500) });
 export const BreakGlassActivateResponseSchema = z.object({ accessToken: z.string().optional(), expiresAt: z.string().optional(), grantId: z.string().optional(), refreshToken: z.string().optional() });
 export const BreakGlassAlertResponseSchema = z.object({ items: z.array(ItemSchema).optional() });
 export const BreakGlassResponseSchema = z.object({ activatedAt: z.string().optional(), expiresAt: z.string().optional(), grantId: z.string().optional(), reasonCode: z.string().optional(), staffName: z.string().optional() });
@@ -739,6 +739,10 @@ export const NotificationPreferencesSchema = z.object({ caregivers: z.array(Care
 export const NotificationPreferencesRequestSchema = z.object({ caregivers: z.array(CaregiverRecipientSchema).optional(), categories: NotificationCategoriesSchema.optional(), channel: z.string(), language: z.string().optional(), quietHours: NotificationQuietHoursSchema.optional() });
 export const OffboardingRequestSchema = z.object({ exportId: z.string().optional(), reason: z.string().min(0).max(500), waiveExport: z.boolean().optional() });
 export const OfferSchema = z.object({ currency: z.string().optional(), feeMinor: z.number().int().optional(), feeStatus: z.string().optional(), waiverReason: z.string().optional() });
+export const OpSchema = z.object({ clientTime: z.string().optional(), opId: z.string().min(0).max(64), payload: z.record(z.string(), z.record(z.string(), z.unknown())), type: z.string() });
+export const OfflineSyncRequestSchema = z.object({ deviceId: z.string().min(0).max(64), ops: z.array(OpSchema) });
+export const ResultSchema = z.object({ error: z.string().optional(), opId: z.string().optional(), outcome: z.string().optional(), patientId: z.string().optional(), queueEntryId: z.string().optional(), realToken: z.number().int().optional() });
+export const OfflineSyncResponseSchema = z.object({ results: z.array(ResultSchema).optional() });
 export const OperatorLoginRequestSchema = z.object({ email: z.string().min(1), pin: z.string().min(1) });
 export const OperatorProfileResponseSchema = z.object({ email: z.string().optional(), id: z.string().optional(), name: z.string().optional(), permissions: z.array(z.string()).optional(), role: z.string().optional() });
 export const OperatorTrainingCompletionSchema = z.object({ completedAt: z.string().optional(), created: z.boolean().optional(), dueAt: z.string().optional(), id: z.string().optional(), moduleId: z.string().optional(), score: z.number().int().optional() });
@@ -749,6 +753,15 @@ export const OperatorTrainingStatusSchema = z.object({ completedAt: z.string().o
 export const OpsAuditChainSchema = z.object({ verifyFailures: z.number().int().optional(), verifyRuns: z.number().int().optional() });
 export const OpsQueueLagSchema = z.object({ dead: z.number().int().optional(), oldestPendingSeconds: z.number().int().optional(), pending: z.number().int().optional() });
 export const OpsSummarySchema = z.object({ auditChain: OpsAuditChainSchema.optional(), facilities: z.number().int().optional(), queueLag: OpsQueueLagSchema.optional(), sloStatus: z.string().optional(), tenants: z.number().int().optional() });
+export const OrthCastRemovalSchema = z.object({ appliedOn: z.string(), id: z.string(), kind: z.string(), patientId: z.string(), patientName: z.string(), queueEntryId: z.string(), removalDueOn: z.string(), side: z.string(), site: z.string() });
+export const OrthCastRemovalListSchema = z.object({ items: z.array(OrthCastRemovalSchema) });
+export const OrthImmobilisationCreatedSchema = z.object({ id: z.string() });
+export const OrthImmobilisationRemovedSchema = z.object({ removedOn: z.string() });
+export const OrthImmobilisationRequestSchema = z.object({ appliedOn: z.string(), classification: z.string().min(0).max(200).optional(), kind: z.enum(["cast", "splint", "sling", "brace", "other"]), mechanism: z.string().min(0).max(200).optional(), removalDueOn: z.string(), side: z.enum(["left", "right", "both", "not_applicable"]), site: z.string().min(0).max(100) });
+export const OrthPendingXraySchema = z.object({ attachedAt: z.string(), mediaId: z.string(), patientId: z.string(), patientName: z.string(), queueEntryId: z.string() });
+export const OrthPendingXrayListSchema = z.object({ items: z.array(OrthPendingXraySchema) });
+export const OrthXrayReviewRequestSchema = z.object({ finding: z.string().min(0).max(500) });
+export const OrthXrayReviewedSchema = z.object({ reviewedAt: z.string(), reviewedBy: z.string() });
 export const OtcChargesResponseSchema = z.object({ charges: z.array(ChargeResponseSchema).optional(), currency: z.string().optional() });
 export const OtpRequestRequestSchema = z.object({ mobilePhone: z.string().min(1), tenantSlug: z.string().min(1) });
 export const OtpVerifyRequestSchema = z.object({ code: z.string().min(1), mobilePhone: z.string().min(1), tenantSlug: z.string().min(1) });
@@ -1706,6 +1719,7 @@ export const operationSchemas = {
   NursingController_recordVaccine: { body: VaccineRecordRequestSchema, response: VaccineRecordResponseSchema },
   NursingController_vaccineRecordsToday: { response: z.array(VaccineRecordResponseSchema) },
   NursingController_worklist: { response: WorklistResponseSchema },
+  OfflineSyncController_sync: { body: OfflineSyncRequestSchema, response: OfflineSyncResponseSchema },
   OwnerBranchBillingController_put: { body: BillingSettingsRequestSchema, response: SettingsSchema },
   InvoiceSeriesController_list: { response: InvoiceSeriesListResponseSchema },
   InvoiceSeriesController_configure: { body: InvoiceSeriesConfigRequestSchema, response: InvoiceSeriesResponseSchema },
@@ -2149,6 +2163,10 @@ export const operationSchemas = {
   EntController_saveAudiogram: { body: EntAudiogramRequestSchema, response: SpecialtySavedSchema },
   SpecialtyFieldsController_fieldSets: { response: SpecialtyFieldSetsSchema },
   SpecialtyController_me: { response: MySpecialtyProfileSchema },
+  OrthController_castRemovals: { response: OrthCastRemovalListSchema },
+  OrthController_remove: { response: OrthImmobilisationRemovedSchema },
+  OrthController_pendingXrays: { response: OrthPendingXrayListSchema },
+  OrthController_addImmobilisation: { body: OrthImmobilisationRequestSchema, response: OrthImmobilisationCreatedSchema },
   SpecialtyFieldsController_attributes: { response: SpecialtyPatientAttributeListSchema },
   SpecialtyFieldsController_saveAttribute: { body: SpecialtyAttributeRequestSchema, response: SpecialtySavedSchema },
   ProcedureController_sessions: { response: SpecialtySessionListSchema },
@@ -2163,6 +2181,7 @@ export const operationSchemas = {
   ProcedureController_packageTemplate: { body: SpecialtyProcedurePackageRequestSchema, response: SpecialtyProcedurePackageCreatedSchema },
   SpecialtyController_profiles: { response: SpecialtyProfileListSchema },
   ProcedureController_record: { body: SpecialtySessionRequestSchema, response: SpecialtySessionCreatedSchema },
+  OrthController_review: { body: OrthXrayReviewRequestSchema, response: OrthXrayReviewedSchema },
   EntController_media: { response: SpecialtyVisitMediaListSchema },
   EntController_attachMedia: { body: SpecialtyVisitMediaRequestSchema, response: SpecialtyVisitMediaCreatedSchema },
   SpecialtyFieldsController_observations: { response: SpecialtyObservationListSchema },

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nabd:event-schema:engagement.recall.due.v1",
   "title": "engagement.recall.due.v1",
-  "description": "The first "recall_due" message for a recall order was requested (COM-054). Read the recall for details; later reminders do not repeat this event.",
+  "description": "The first recall_due message for a recall order was requested (COM-054). Read the recall for details; later reminders do not repeat this event.",
   "type": "object",
   "additionalProperties": false,
   "required": [

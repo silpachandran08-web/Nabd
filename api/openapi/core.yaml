@@ -18134,6 +18134,43 @@ paths:
       tags:
       - nursing
       x-required-permission: queue:view
+  /v1/offline/sync:
+    post:
+      operationId: OfflineSyncController_sync
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfflineSyncRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OfflineSyncResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: queue:create
   /v1/organization/branches/{tenantId}/billing-settings:
     put:
       operationId: OwnerBranchBillingController_put
@@ -36691,6 +36728,163 @@ paths:
       tags:
       - specialty
       x-required-permission: isAuthenticated()
+  /v1/specialty/orth/cast-removals:
+    get:
+      operationId: OrthController_castRemovals
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OrthCastRemovalList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_orth:view
+  /v1/specialty/orth/immobilisations/{id}/removal:
+    post:
+      operationId: OrthController_remove
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OrthImmobilisationRemoved"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_orth:edit
+  /v1/specialty/orth/pending-xrays:
+    get:
+      operationId: OrthController_pendingXrays
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OrthPendingXrayList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_orth:view
+  /v1/specialty/orth/visits/{queueEntryId}/immobilisations:
+    post:
+      operationId: OrthController_addImmobilisation
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrthImmobilisationRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OrthImmobilisationCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_orth:edit
   /v1/specialty/patients/{patientId}/attributes:
     get:
       operationId: SpecialtyFieldsController_attributes
@@ -37278,6 +37472,50 @@ paths:
       tags:
       - specialty
       x-required-permission: isAuthenticated()
+  /v1/specialty/visits/media/{mediaId}/review:
+    post:
+      operationId: OrthController_review
+      parameters:
+      - in: path
+        name: mediaId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrthXrayReviewRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OrthXrayReviewed"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_orth:edit
   /v1/specialty/visits/{queueEntryId}/media:
     get:
       operationId: EntController_media
@@ -40541,6 +40779,7 @@ components:
           maxLength: 500
           minLength: 10
       required:
+      - patientId
       - reasonCode
       - reasonText
     BreakGlassActivateResponse:
@@ -40619,7 +40858,7 @@ components:
         outcome:
           type: string
           minLength: 1
-          pattern: justified|not_justified
+          pattern: justified|not_justified|escalated
         revokePermission:
           type: boolean
       required:
@@ -50397,6 +50636,50 @@ components:
           type: string
         waiverReason:
           type: string
+    OfflineSyncRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          maxLength: 64
+          minLength: 0
+        ops:
+          type: array
+          items:
+            $ref: "#/components/schemas/Op"
+          maxItems: 200
+          minItems: 0
+      required:
+      - deviceId
+      - ops
+    OfflineSyncResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/Result"
+    Op:
+      type: object
+      properties:
+        clientTime:
+          type: string
+          format: date-time
+        opId:
+          type: string
+          maxLength: 64
+          minLength: 0
+        payload:
+          type: object
+          additionalProperties:
+            type: object
+        type:
+          type: string
+          pattern: check_in|status|register
+      required:
+      - opId
+      - payload
+      - type
     OperatorLoginRequest:
       type: object
       properties:
@@ -50574,6 +50857,165 @@ components:
       - labTatBreach
       - pharmacyWaitMin
       - requestWaitMin
+    OrthCastRemoval:
+      type: object
+      properties:
+        appliedOn:
+          type: string
+          format: date
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        queueEntryId:
+          type: string
+          format: uuid
+        removalDueOn:
+          type: string
+          format: date
+        side:
+          type: string
+        site:
+          type: string
+      required:
+      - appliedOn
+      - id
+      - kind
+      - patientId
+      - patientName
+      - queueEntryId
+      - removalDueOn
+      - side
+      - site
+    OrthCastRemovalList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrthCastRemoval"
+      required:
+      - items
+    OrthImmobilisationCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+    OrthImmobilisationRemoved:
+      type: object
+      properties:
+        removedOn:
+          type: string
+          format: date
+      required:
+      - removedOn
+    OrthImmobilisationRequest:
+      type: object
+      properties:
+        appliedOn:
+          type: string
+          format: date
+        classification:
+          type: string
+          maxLength: 200
+          minLength: 0
+        kind:
+          type: string
+          enum:
+          - cast
+          - splint
+          - sling
+          - brace
+          - other
+          pattern: cast|splint|sling|brace|other
+        mechanism:
+          type: string
+          maxLength: 200
+          minLength: 0
+        removalDueOn:
+          type: string
+          format: date
+        side:
+          type: string
+          enum:
+          - left
+          - right
+          - both
+          - not_applicable
+          pattern: left|right|both|not_applicable
+        site:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - appliedOn
+      - kind
+      - removalDueOn
+      - side
+      - site
+    OrthPendingXray:
+      type: object
+      properties:
+        attachedAt:
+          type: string
+          format: date-time
+        mediaId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        queueEntryId:
+          type: string
+          format: uuid
+      required:
+      - attachedAt
+      - mediaId
+      - patientId
+      - patientName
+      - queueEntryId
+    OrthPendingXrayList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrthPendingXray"
+      required:
+      - items
+    OrthXrayReviewRequest:
+      type: object
+      properties:
+        finding:
+          type: string
+          description: "Short finding, at most 500 characters"
+          maxLength: 500
+          minLength: 0
+      required:
+      - finding
+    OrthXrayReviewed:
+      type: object
+      properties:
+        reviewedAt:
+          type: string
+          format: date-time
+        reviewedBy:
+          type: string
+          format: uuid
+      required:
+      - reviewedAt
+      - reviewedBy
     OtcChargesResponse:
       type: object
       properties:
@@ -55813,6 +56255,24 @@ components:
           type: string
         taxInclusive:
           type: boolean
+    Result:
+      type: object
+      properties:
+        error:
+          type: string
+        opId:
+          type: string
+        outcome:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        queueEntryId:
+          type: string
+          format: uuid
+        realToken:
+          type: integer
+          format: int32
     RetentionOverview:
       type: object
       properties:
