@@ -6,6 +6,9 @@ import com.nabd.hms.nursing.dto.ProcedureStatusRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -41,5 +44,11 @@ class NursingProcedureOrders implements ProcedureOrders {
         UUID id = orders.findOpenOrderId(tenantId, queueEntryId, chargeCode).orElseThrow(ApiException::notFound);
         procedures.updateStatus(tenantId, staffId, id, new ProcedureStatusRequest("completed"));
         return id;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PendingConsent> pendingConsents(UUID tenantId, Collection<String> chargeCodes, Instant since) {
+        return orders.pendingConsents(tenantId, chargeCodes, since);
     }
 }

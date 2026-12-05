@@ -3602,6 +3602,27 @@ schemas:
       values: phi
       recorded_by: operational
       recorded_at: operational
+    visit_media:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      upload_id: operational
+      kind: phi
+      note: phi
+      poster_object_key: operational
+      reviewed_by: operational
+      reviewed_at: operational
+      created_by: operational
+      created_at: operational
+    audiograms:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      thresholds: phi
+      recorded_by: operational
+      recorded_at: operational
     specialty_patient_attributes:
       tenant_id: operational
       patient_id: pii

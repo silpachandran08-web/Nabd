@@ -1,5 +1,8 @@
 package com.nabd.hms.nursing.api;
 
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,4 +23,11 @@ public interface ProcedureOrders {
      * order for it; 409 CONSENT_REQUIRED when the order has no valid signed consent (missing or withdrawn): the CLN-014 rule.
      */
     UUID completeOpenOrder(UUID tenantId, UUID staffId, UUID queueEntryId, String chargeCode);
+
+    /** CLN-054: an open order whose consent is not signed (or was withdrawn). */
+    record PendingConsent(UUID orderId, UUID queueEntryId, UUID patientId, String chargeCode, String chargeName, Instant orderedAt) {
+    }
+
+    /** CLN-054: open (ordered or prepped) orders for these charge codes created at or after {@code since} with no valid signed consent. */
+    List<PendingConsent> pendingConsents(UUID tenantId, Collection<String> chargeCodes, Instant since);
 }

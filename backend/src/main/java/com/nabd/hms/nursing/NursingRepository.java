@@ -189,6 +189,17 @@ class NursingRepository {
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, queueEntryId, chargeCode).stream().findFirst();
     }
 
+    /** CLN-054: open orders for the charge codes since an instant whose consent is unsigned or withdrawn. */
+    List<com.nabd.hms.nursing.api.ProcedureOrders.PendingConsent> pendingConsents(UUID tenantId, java.util.Collection<String> chargeCodes, java.time.Instant since) {
+        if (chargeCodes.isEmpty()) return List.of();
+        return jdbc.query("SELECT id, queue_entry_id, patient_id, charge_code, charge_name, created_at FROM procedure_orders "
+                + "WHERE tenant_id = ? AND status IN ('ordered', 'prepped') AND created_at >= ? AND charge_code = ANY (?) "
+                + "AND (consent_signed_at IS NULL OR consent_withdrawn_at IS NOT NULL) ORDER BY created_at LIMIT 200",
+                (rs, i) -> new com.nabd.hms.nursing.api.ProcedureOrders.PendingConsent(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class),
+                        rs.getObject(3, UUID.class), rs.getString(4), rs.getString(5), rs.getTimestamp(6).toInstant()),
+                tenantId, java.sql.Timestamp.from(since), chargeCodes.toArray(new String[0]));
+    }
+
     Optional<ProcedureOrderRow> findProcedureOrder(UUID tenantId, UUID id) {
         return jdbc.query(
                 "SELECT p.id, p.queue_entry_id, p.patient_id, p.ordered_by, p.charge_code, p.charge_name, p.base_amount, " +
