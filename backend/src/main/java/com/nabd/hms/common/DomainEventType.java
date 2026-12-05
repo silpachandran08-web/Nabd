@@ -213,6 +213,8 @@ public enum DomainEventType {
     LAB_CRITICAL_VALUE_ESCALATED("lab.critical_value.escalated.v1", "core/lab"),
     /** PHL-050: a doctor acknowledged a critical value with an action; escalation stopped. Ids and the minutes to acknowledge only. */
     LAB_CRITICAL_VALUE_ACKNOWLEDGED("lab.critical_value.acknowledged.v1", "core/lab"),
+    /** PHL-054: a daily QC run broke a Westgard reject rule; validation of those analytes is blocked until a corrective action and a passing run. Ids and the rule names only. */
+    LAB_QC_RUN_REJECTED("lab.qc.run_rejected.v1", "core/lab"),
     /** PHL-044: an order's status changed in the worklist (ordered -> collected -> ...). Ids only, no PHI. */
     LAB_ORDER_STATUS_CHANGED("lab.order.status_changed.v1", "core/lab"),
     /** PHL-046: a sample was rejected at the bench and its tests go back to collection. Ids and the reason code only. */

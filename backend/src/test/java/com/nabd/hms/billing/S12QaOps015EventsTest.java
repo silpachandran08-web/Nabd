@@ -488,6 +488,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("shared.audit_chain.verify_failed.v1"); // PLT-038: Ops067AuditChainSealApiTest
         expected.remove("nursing.task.created.v1"); // CLN-017: Cln017NursingTaskApiTest
         expected.remove("nursing.task.escalated.v1"); // CLN-017: Cln017NursingTaskApiTest
+        expected.remove("lab.qc.run_rejected.v1"); // PHL-054: Phl054LabQcApiTest
         expected.remove("lab.send_out.dispatched.v1"); // PHL-055: Phl055LabSendOutApiTest
         expected.remove("engagement.recall.due.v1"); // COM-054: Com054RecallDueApiTest
         expected.remove("specialty.cast_removal.due.v1"); // CLN-055: Cln055OrthApiTest
