@@ -125,4 +125,35 @@ class Ops006ChangeSeqBackfillApiTest extends ApiTestBase {
         assertThat(new ChangeSeqBackfillJob(jdbc, tenantScope, audit).run(t.id()).get("patients")).isEqualTo(1);
         assertThat(List.of(su().queryForObject("SELECT array_to_string(change_seq_finalize(), ',')", String.class).split(","))).containsAll(TABLES);
     }
+
+    /** V4980 rebuilds the signed-is-final guard on the V4930/V3930 body: routing and sensitivity still pass, content still raises. */
+    @Test
+    void signedPrescription_routingAndSensitivityStillUpdate_contentStillRaises_withAndWithoutBackfillFlag() throws Exception {
+        SeededTenant t = seedTenant();
+        SeededStaff doc = seedStaff(t, seedFullAccessRole(t.id()), "ops006g-" + UUID.randomUUID() + "@a.com", "+91982" + (1000000 + (int) (Math.random() * 8_000_000)), false);
+        UUID patient = UUID.randomUUID(), entry = UUID.randomUUID(), rx = UUID.randomUUID();
+        try (Connection c = superuserConnection(); Statement st = c.createStatement()) {
+            c.setAutoCommit(false);
+            st.execute("SET LOCAL session_replication_role = replica");
+            st.execute("INSERT INTO patients (id, tenant_id, name, phone, dob, gender, change_seq) VALUES ('" + patient + "','" + t.id() + "','Guard Patient','+919811100003','1970-01-01','female', nextval('change_seq_global'))");
+            st.execute("INSERT INTO queue_entries (id, encounter_id, current_stage, tenant_id, patient_id, doctor_id, department_id, queue_date, token_number, change_seq) VALUES ('" + entry + "','" + entry + "','WAITING','" + t.id() + "','" + patient + "','" + doc.id()
+                    + "',(SELECT id FROM departments WHERE is_default AND tenant_id = '" + t.id() + "' LIMIT 1), current_date, 1, nextval('change_seq_global'))");
+            st.execute("INSERT INTO prescriptions (id, tenant_id, queue_entry_id, patient_id, doctor_id, status, signed_at, signed_by, change_seq) VALUES ('" + rx + "','" + t.id() + "','" + entry + "','" + patient + "','"
+                    + doc.id() + "','signed', now() - interval '1 day', '" + doc.id() + "', nextval('change_seq_global'))");
+            c.commit();
+        }
+        inTenantTx(t.id(), () -> jdbc.update("UPDATE prescriptions SET routing_choice = 'patient_choice', routing_recorded_by = ?, routing_recorded_at = now() WHERE id = ?", doc.id(), rx));
+        inTenantTx(t.id(), () -> jdbc.update("UPDATE prescriptions SET sensitivity = ARRAY['mental_health']::text[] WHERE id = ?", rx));
+        assertThat(su().queryForObject("SELECT routing_choice FROM prescriptions WHERE id = ?", String.class, rx)).isEqualTo("patient_choice");
+        for (boolean flag : new boolean[] {false, true}) {
+            assertThatThrownBy(() -> inTenantTx(t.id(), () -> {
+                if (flag) jdbc.execute("SET LOCAL nabd.change_seq_backfill = 'on'");
+                jdbc.update("UPDATE prescriptions SET signed_at = now() WHERE id = ?", rx);
+            })).hasMessageContaining("signed and cannot be modified");
+            assertThatThrownBy(() -> inTenantTx(t.id(), () -> {
+                if (flag) jdbc.execute("SET LOCAL nabd.change_seq_backfill = 'on'");
+                jdbc.update("UPDATE prescriptions SET status = 'draft' WHERE id = ?", rx);
+            })).hasMessageContaining("signed and cannot be modified");
+        }
+    }
 }

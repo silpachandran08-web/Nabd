@@ -22,7 +22,9 @@ CREATE TABLE audit_log_pending (
   before      jsonb,
   after       jsonb,
   created_at  timestamptz NOT NULL,
-  enqueued_at timestamptz NOT NULL DEFAULT now()
+  enqueued_at timestamptz NOT NULL DEFAULT now(),
+  failed_at   timestamptz,  -- set by audit_seal_pending when this row cannot be sealed; it stays parked (no loss) and the backlog alert fires
+  failed_sqlstate text      -- SQLSTATE only: the error text can carry the row's content (PHI)
 );
 SELECT enforce_tenant_rls('audit_log_pending');
 -- Trigger-only for the app role: it can neither read nor change parked rows (the SECURITY DEFINER trigger and sealer do).
@@ -31,7 +33,7 @@ DO $$ BEGIN
 END $$;
 
 CREATE OR REPLACE FUNCTION audit_log_chain() RETURNS trigger
-  LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   k uuid := coalesce(NEW.tenant_id, '00000000-0000-0000-0000-000000000000');
   prev text;
@@ -70,7 +72,7 @@ $$;
 
 -- Moves up to p_limit parked rows (oldest first) into audit_log, where the chain trigger chains them. One caller at a time (ShedLock);
 -- SKIP LOCKED keeps a second caller harmless. Returns rows sealed.
-CREATE FUNCTION audit_seal_pending(p_limit int) RETURNS int LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+CREATE FUNCTION audit_seal_pending(p_limit int) RETURNS int LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   r record;
   n int := 0;
@@ -79,13 +81,17 @@ BEGIN
     RAISE EXCEPTION 'audit_seal_pending: batch size must be 1..10000' USING ERRCODE = 'invalid_parameter_value';
   END IF;
   PERFORM set_config('nabd.audit_sealing', 'on', true);
-  FOR r IN SELECT * FROM audit_log_pending ORDER BY id LIMIT p_limit FOR UPDATE SKIP LOCKED LOOP
-    INSERT INTO audit_log (tenant_id, actor_type, actor_id, actor_name, actor_role, ip_address, action, entity_type,
-                           entity_id, before, after, created_at)
-    VALUES (r.tenant_id, r.actor_type, r.actor_id, r.actor_name, r.actor_role, r.ip_address, r.action, r.entity_type,
-            r.entity_id, r.before, r.after, r.created_at);
-    DELETE FROM audit_log_pending WHERE id = r.id;
-    n := n + 1;
+  FOR r IN SELECT * FROM audit_log_pending WHERE failed_at IS NULL ORDER BY id LIMIT p_limit FOR UPDATE SKIP LOCKED LOOP
+    BEGIN -- one row per subtransaction: a row that cannot be sealed is marked failed and skipped, it never stalls the batch
+      INSERT INTO audit_log (tenant_id, actor_type, actor_id, actor_name, actor_role, ip_address, action, entity_type,
+                             entity_id, before, after, created_at)
+      VALUES (r.tenant_id, r.actor_type, r.actor_id, r.actor_name, r.actor_role, r.ip_address, r.action, r.entity_type,
+              r.entity_id, r.before, r.after, r.created_at);
+      DELETE FROM audit_log_pending WHERE id = r.id;
+      n := n + 1;
+    EXCEPTION WHEN OTHERS THEN
+      UPDATE audit_log_pending SET failed_at = now(), failed_sqlstate = SQLSTATE WHERE id = r.id;
+    END;
   END LOOP;
   PERFORM set_config('nabd.audit_sealing', 'off', true);
   RETURN n;
@@ -94,7 +100,7 @@ $$;
 
 -- Backlog size and age of the oldest parked row, for the gauges and the alert.
 CREATE FUNCTION audit_pending_status() RETURNS TABLE (pending bigint, oldest_seconds double precision)
-  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT count(*), coalesce(extract(epoch FROM now() - min(enqueued_at)), 0)::double precision FROM audit_log_pending
 $$;
 
