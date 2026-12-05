@@ -544,6 +544,8 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         referenced.add(DomainEventType.THREAD_TAGGED_CLINICAL.name());
         referenced.add(DomainEventType.MEDIA_ATTACHED.name()); // COM-033: produced by services/comms-gateway, not by backend main code
         referenced.add(DomainEventType.SENDER_ACTIVATED.name()); // COM-017: produced by services/comms-gateway, not by backend main code
+        // OPS-007: RegistryProjector publishes an in-process SummaryUpdated; the outbox event is declared but not yet emitted (DECISIONS_PENDING, Wave 15)
+        referenced.add(DomainEventType.PATIENT_REGISTRY_SUMMARY_UPDATED.name());
         Set<String> missing = Arrays.stream(DomainEventType.values()).map(Enum::name).filter(n -> !referenced.contains(n))
                 .collect(Collectors.toCollection(TreeSet::new));
         assertThat(missing).as("catalogue types no business action publishes").isEmpty();

@@ -2,6 +2,7 @@ package com.nabd.hms.specialty;
 
 import com.nabd.hms.clinical.api.PregnancyEpisodes;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -16,6 +17,7 @@ class PregnancyEpisodesImpl implements PregnancyEpisodes {
     }
 
     @Override
+    @Transactional(readOnly = true) // joins the caller's transaction; opens one when called bare (TenancyRulesTest)
     public boolean hasActive(UUID tenantId, UUID patientId) {
         return repo.hasActive(tenantId, patientId);
     }
