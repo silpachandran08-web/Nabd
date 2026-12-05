@@ -40,7 +40,7 @@ class PharmacyReportRepository {
                 tenantId, Date.valueOf(day), itemId, Timestamp.from(from), Timestamp.from(to), tenantId, itemId);
     }
 
-    /** Units on hand (active or quarantined, still on the shelf) per batch with exact extended values. */
+    /** Saleable units on hand (active and not expired) per batch with exact extended values. */
     record BatchLine(UUID itemId, String itemName, String scheduleClass, UUID batchId, String batchNo, LocalDate expiry, long qty,
                      java.math.BigDecimal cost, java.math.BigDecimal mrp) {
     }
@@ -50,7 +50,7 @@ class PharmacyReportRepository {
                         "b.qty_on_hand * COALESCE(b.purchase_rate, 0) AS cost, b.qty_on_hand * COALESCE(b.mrp, 0) AS mrp " +
                         "FROM stock_batches b JOIN charge_catalogue c ON c.id = b.item_id " +
                         "LEFT JOIN pharmacy_item_profiles p ON p.item_id = b.item_id AND p.tenant_id = b.tenant_id " +
-                        "WHERE b.tenant_id = ? AND b.qty_on_hand > 0 AND b.status IN ('active', 'quarantined') " +
+                        "WHERE b.tenant_id = ? AND b.qty_on_hand > 0 AND b.status = 'active' AND (b.expiry_date IS NULL OR b.expiry_date >= current_date) " +
                         "ORDER BY lower(c.name), b.expiry_date NULLS LAST, b.id",
                 (rs, i) -> new BatchLine(rs.getObject("item_id", UUID.class), rs.getString("name"), rs.getString("schedule_class"),
                         rs.getObject("id", UUID.class), rs.getString("batch_no"),

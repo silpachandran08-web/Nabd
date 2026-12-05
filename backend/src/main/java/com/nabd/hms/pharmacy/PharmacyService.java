@@ -356,7 +356,10 @@ public class PharmacyService {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "Cursor is not valid.");
             }
         }
-        int n = Math.max(1, Math.min(limit, 100));
+        if (limit < 1 || limit > 100) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "limit must be between 1 and 100.");
+        }
+        int n = limit;
         var rows = repo.listMovements(tenantId, id, before, n + 1);
         String next = rows.size() > n ? String.valueOf(rows.get(n - 1).seq()) : null; // keyset on seq
         return new PharmacyStockMovementPage(rows.stream().limit(n)
