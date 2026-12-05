@@ -1630,6 +1630,9 @@ schemas:
       version: operational
       invoice_series_id: operational
       series_number: financial
+      provisional_no: operational
+      created_offline_at: operational
+      device_id: operational
       currency: operational
       subtotal_minor: financial
       discount_minor: financial
@@ -3215,6 +3218,16 @@ schemas:
       gating_ack_at: operational
       updated_by: operational
       updated_at: operational
+    offline_bill_receipts:
+      tenant_id: operational
+      client_id: operational
+      device_id: operational
+      provisional_no: operational
+      invoice_id: operational
+      status: operational
+      created_offline_at: operational
+      received_at: operational
+      received_by: operational
     feedback_responses:
       id: operational
       tenant_id: operational

@@ -6123,6 +6123,30 @@ paths:
         "403": { description: Forbidden }
         "409": { description: "otc-not-available, item-inactive, insufficient-stock or day-closed" }
         "422": { description: "rx-required, rx-not-signed, rx-patient-mismatch, rx-quantity-exhausted (PHL-001), unknown-charge, reason-required" }
+  /pharmacy/sync/bills:
+    post:
+      tags: [Pharmacy]
+      summary: >
+        PHL-036: upload the bills a counter device made offline, in one batch (at most 100, else 413 batch-too-large). Each bill carries
+        `clientId` (UUID v7 made on the device: the exactly-once key), `provisionalNo` (PH-OFF-<deviceId>-<seq>, unique per device), `createdAt`
+        (the sale time, which is the invoice's offline date), `lines` and `payments` (same shapes as POST /billing/otc-checkout; payments
+        must add up to the total). Every bill commits on its own through the counter-sale path (Rx gate, server-side FEFO, tax, the clinic's
+        gapless invoice number) and is answered in request order: `created` (new invoice, `invoiceNumber` is the final number), `duplicate`
+        (this clientId already synced: the original invoice, nothing billed again, so a replayed batch is safe) or `conflict` (not billed,
+        nothing written, `error` is the problem slug such as insufficient-stock, rx-required, payment-mismatch, provisional-no-reused;
+        the device keeps the bill queued). Needs pharmacy:dispense and billing:create; payments also need billing:edit (403 payment-not-permitted).
+        Every created bill writes audit `pharmacy.offline_bill_synced` and publishes `pharmacy.offline_bill.synced.v1`
+        { tenantId, invoiceId, provisionalNo, deviceId }.
+      x-required-permission: "hasAuthority('pharmacy:dispense') and hasAuthority('billing:create')"
+      x-permission-check: "payments[] also need billing:edit"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [deviceId, bills], properties: { deviceId: { type: string }, bills: { type: array, items: { type: object } } } } } }
+      responses:
+        "200": { description: One result per bill, content: { application/json: { schema: { type: object, properties: { results: { type: array, items: { type: object, properties: { clientId: { type: string, format: uuid }, status: { type: string, enum: [created, duplicate, conflict] }, invoiceNumber: { type: string }, invoiceId: { type: string, format: uuid }, error: { type: string } } } } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Forbidden }
+        "413": { description: batch-too-large }
   /billing/checkout/{queueEntryId}:
     post:
       tags: [Billing]
