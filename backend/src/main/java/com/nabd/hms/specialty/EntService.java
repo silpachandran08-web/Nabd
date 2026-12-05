@@ -45,20 +45,8 @@ public class EntService {
     public record Threshold(@Schema(requiredMode = Schema.RequiredMode.REQUIRED, allowableValues = {"left", "right"}) String ear,
                             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, allowableValues = {"air", "bone"}) String conduction,
                             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "250, 500, 1000, 2000, 3000, 4000, 6000 or 8000") int hz,
-                            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "dB HL, -10 to 120") @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = WholeNumber.class) Integer db,
+                            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "dB HL, -10 to 120") Number db,
                             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Masking was used for this cell") boolean masked) {
-    }
-
-    /** A threshold is a whole dB step: 10.5 is refused, not truncated to 10. */
-    static class WholeNumber extends com.fasterxml.jackson.databind.JsonDeserializer<Integer> {
-        @Override
-        public Integer deserialize(com.fasterxml.jackson.core.JsonParser p, com.fasterxml.jackson.databind.DeserializationContext c) throws java.io.IOException {
-            if (!p.currentToken().isNumeric() || p.getNumberType() != com.fasterxml.jackson.core.JsonParser.NumberType.INT
-                    && p.getNumberType() != com.fasterxml.jackson.core.JsonParser.NumberType.LONG) {
-                return (Integer) c.handleUnexpectedToken(Integer.class, p);
-            }
-            return p.getIntValue();
-        }
     }
 
     @Schema(name = "EntAudiogram")
@@ -152,7 +140,8 @@ public class EntService {
             Threshold t = in.get(i);
             String at = "/thresholds/" + i;
             if (t.db() == null) throw unprocessable("SCHEMA_VALIDATION", at + "/db", "is required");
-            if (t.db() < -10 || t.db() > 120) {
+            if (!(t.db() instanceof Integer || t.db() instanceof Long)) throw unprocessable("SCHEMA_VALIDATION", at + "/db", "must be a whole number"); // 10.5 is refused, not truncated
+            if (t.db().intValue() < -10 || t.db().intValue() > 120) {
                 throw unprocessable("THRESHOLD_RANGE", at + "/db", "must be between -10 and 120 dB HL");
             }
             if (!FREQUENCIES.contains(t.hz())) throw unprocessable("SCHEMA_VALIDATION", at + "/hz", "is not a standard audiogram frequency");
