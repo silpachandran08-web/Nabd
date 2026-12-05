@@ -1065,7 +1065,7 @@ paths:
         apply (ID checked, changes name/dob/gender/address) closes the request and audits the before and after. route (doctorId) moves it to the
         clinician's inbox (GET /privacy/requests/mine). amend and refuse on a routed request are for that clinician or the owner and need a step-up
         token whose target is "dsr-decision:" plus the request id (single use). refuse needs a reason. Each close publishes patient.dsr.completed.v1.
-      x-required-permission: "compliance:approve | patients:edit"
+      x-required-permission: "patients:edit | compliance:approve"
       x-step-up: true
       parameters:
         - { $ref: "#/components/parameters/PathId" }
