@@ -45,6 +45,7 @@ schemas:
       recorded_at: operational
     appointments:
       slot_type_code: operational
+      booking_group_id: operational
       acted_by_patient_id: pii
       acted_by_relation: pii
       id: operational

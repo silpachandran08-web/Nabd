@@ -1,7 +1,7 @@
 // ACC-010: pure logic of the booking-requests inbox (SLA text, clinic-zone time inputs, keyboard map, live refresh mapping).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { slaState, zonedToInstant, instantToZoned, keyAction, reasonLabel, DECLINE_REASONS } from "../../app/components/requests/requestsLogic.ts";
+import { slaState, zonedToInstant, instantToZoned, keyAction, reasonLabel, groupNote, DECLINE_REASONS } from "../../app/components/requests/requestsLogic.ts";
 import { resourcesFor } from "../../../../packages/api-client/sse/patch.ts";
 
 const T0 = Date.parse("2026-11-02T10:00:00Z");
@@ -56,4 +56,10 @@ test("a booking event makes the requests inbox stale (live refresh), other sched
   assert.deepEqual(resourcesFor("scheduling.booking.routed.v1"), ["booking-requests"]);
   assert.deepEqual(resourcesFor("scheduling.appointment.booked.v1"), ["booking-requests"]);
   assert.deepEqual(resourcesFor("requests.created"), []);
+});
+
+test("ACC-046: a sibling group shows one note with its size, a single booking none", () => {
+  assert.equal(groupNote(2), "Group of 2: accepting or declining applies to all 2 bookings");
+  assert.equal(groupNote(1), null);
+  assert.equal(groupNote(undefined), null);
 });
