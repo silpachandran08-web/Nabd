@@ -182,6 +182,10 @@ public class PharmacyDispenseService {
             PharmacyWorklistRepository.ItemRow mappedItem = prescribed.get(l.prescriptionItemId());
             // a coded line filled with something other than its matched item or its own product is a substitution (PHL-016)
             boolean isSubstitution = rl.drugId() != null && (mappedItem == null || !mappedItem.id().equals(l.itemId())) && !rl.drugId().equals(chosen.drugId());
+            // a free-text line has no drug identity to match, so a no-substitution flag means only its own matched item may be filled (PHL-016)
+            if (rl.drugId() == null && forbidden.contains(l.prescriptionItemId()) && (mappedItem == null || !mappedItem.id().equals(l.itemId()))) {
+                throw new ApiException(HttpStatus.CONFLICT, "substitution-not-allowed", "Substitution not allowed", "The prescriber marked this line no substitution.");
+            }
             if (isSubstitution || l.substitution() != null) {
                 substituted.add(checkSubstitution(t, market, l, rl, isSubstitution, forbidden.contains(l.prescriptionItemId()), mappedItem == null ? null : mappedItem.id()));
             }
