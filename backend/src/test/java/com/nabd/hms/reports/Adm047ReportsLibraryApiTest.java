@@ -28,7 +28,7 @@ class Adm047ReportsLibraryApiTest extends ApiTestBase {
     @Autowired RollupProjector projector;
 
     private static final List<String> KEYS = List.of("leakage", "takings", "package-liability", "tax-summary", "patient-sources", "patient-retention",
-            "no-show-watch", "patient-wait-times", "staff-activity", "doctor-productivity", "doctor-on-time");
+            "no-show-watch", "patient-wait-times", "staff-activity", "doctor-productivity", "doctor-on-time", "rx-alert-overrides");
 
     record Flow(SeededTenant tenant, SeededStaff owner, String token, UUID invoiceId, UUID queueEntryId) {
     }
@@ -104,7 +104,7 @@ class Adm047ReportsLibraryApiTest extends ApiTestBase {
         }
         assertThat(money).containsExactly("leakage", "takings", "package-liability", "tax-summary");
         assertThat(patients).containsExactly("patient-sources", "patient-retention", "no-show-watch", "patient-wait-times");
-        assertThat(team).containsExactly("staff-activity", "doctor-productivity", "doctor-on-time");
+        assertThat(team).containsExactly("staff-activity", "doctor-productivity", "doctor-on-time", "rx-alert-overrides");
         assertThat(exchange("/v1/reports/not-a-report", HttpMethod.GET, authed(f.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         // the legacy literal paths still answer with their own shapes (aliases of the old reports)
         assertThat(get(f.token(), "daily-money")).containsKey("collectedToday");

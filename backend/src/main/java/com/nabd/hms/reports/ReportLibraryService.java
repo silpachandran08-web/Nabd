@@ -97,6 +97,8 @@ public class ReportLibraryService {
                 "Visits, completions, no-shows, average consult minutes, utilisation (consult minutes / scheduled minutes), billed, collected and collected per consult hour per doctor from the daily rollups. Billed for a past day catches up on the next event of that day.", null);
         reg("doctor-on-time", "team", "Doctor punctuality",
                 "Doctor-announced delays in the range and their average length. Session start times are not recorded yet, so lateness against a 5-minute rule cannot be measured.", null);
+        reg("rx-alert-overrides", "team", "Prescription alert overrides",
+                "Per prescription warning rule, from the nightly rollups (the last two days may still be filling in): how often it was shown, overridden and removed, and the reason doctors gave. Interruptive per 20 Rx = interruptive warnings per 20 signed prescriptions. Only this clinic, rule names and reason codes, no patient data.", null);
     }
 
     private static void reg(String id, String group, String title, String rule, String requires) {
@@ -120,10 +122,12 @@ public class ReportLibraryService {
     private final ObjectStorage storage;
     private final FieldCipher cipher;
     private final JdbcTemplate jdbc;
+    private final AlertAnalyticsRepository alerts;
 
     ReportLibraryService(ReportLibraryRepository lib, ReportsRepository repo, StaffService staffService, AuditService audit, EventPublisher events,
                          ActorDirectory actors, ClinicClock clock, RegionRules regions, PackageReports packageReports, ObjectStorage storage, FieldCipher cipher,
-                         JdbcTemplate jdbc) {
+                         JdbcTemplate jdbc, AlertAnalyticsRepository alerts) {
+        this.alerts = alerts;
         this.storage = storage;
         this.cipher = cipher;
         this.jdbc = jdbc;
@@ -216,6 +220,7 @@ public class ReportLibraryService {
             case "patient-wait-times" -> waitTimes(c);
             case "staff-activity" -> staffActivity(c);
             case "doctor-productivity" -> doctorProductivity(c);
+            case "rx-alert-overrides" -> rxAlertOverrides(c);
             default -> doctorOnTime(c);
         };
     }
@@ -451,6 +456,27 @@ public class ReportLibraryService {
                 barChart("Delays per doctor", all, r -> (String) r.get("doctor"), r -> num(r.get("delays"))),
                 cols("doctor", "Doctor", "text", "delays", "Delays", "number", "avg", "Average (min)", "number", "repeat", "Days with 2+ delays", "number"),
                 rows, all.size() > off + c.limit() ? String.valueOf(off + c.limit()) : null, teamNote(c), null, false);
+    }
+
+    private ReportFrame rxAlertOverrides(Ctx c) {
+        List<AlertAnalyticsRepository.Rule> all = alerts.tenantRules(c.tenant(), c.from(), c.to(), false);
+        long shown = all.stream().mapToLong(AlertAnalyticsRepository.Rule::shown).sum();
+        long overridden = all.stream().mapToLong(AlertAnalyticsRepository.Rule::overridden).sum();
+        long rx = alerts.tenantRx(c.tenant(), c.from(), c.to());
+        BigDecimal per20 = rx == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(alerts.tenantInterruptive(c.tenant(), c.from(), c.to()) * 20.0 / rx).setScale(1, RoundingMode.HALF_UP);
+        BigDecimal rate = shown == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(overridden * 100.0 / shown).setScale(1, RoundingMode.HALF_UP);
+        int off = offset(c.cursor());
+        List<Map<String, Object>> rows = all.stream().skip(off).limit(c.limit()).map(r -> row("rule", r.ruleId(), "shown", r.shown(),
+                "overridePct", BigDecimal.valueOf(r.overridden() * 100.0 / r.shown()).setScale(1, RoundingMode.HALF_UP),
+                "removedPct", BigDecimal.valueOf(r.removed() * 100.0 / r.shown()).setScale(1, RoundingMode.HALF_UP),
+                "reasons", r.reasons().entrySet().stream().map(e -> e.getKey() + " " + e.getValue()).collect(Collectors.joining(", ")))).toList();
+        return frame(c, List.of(new Kpi("alerts", "Warnings shown", shown, "count"), new Kpi("overridePct", "Overridden", rate, "percent"),
+                        new Kpi("interruptive", "Interruptive per 20 Rx", per20, "number")),
+                barChart("Override rate per rule (%)", all, AlertAnalyticsRepository.Rule::ruleId,
+                        r -> BigDecimal.valueOf(r.overridden() * 100.0 / r.shown()).setScale(1, RoundingMode.HALF_UP)),
+                cols("rule", "Rule", "text", "shown", "Shown", "number", "overridePct", "Overridden (%)", "number", "removedPct", "Line removed (%)", "number",
+                        "reasons", "Override reasons", "text"),
+                rows, all.size() > off + c.limit() ? String.valueOf(off + c.limit()) : null, null, null, true);
     }
 
     // ── frame helpers ──

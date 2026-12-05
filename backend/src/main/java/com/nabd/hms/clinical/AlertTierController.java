@@ -27,7 +27,7 @@ import java.util.UUID;
 class AlertTierController {
 
     @io.swagger.v3.oas.annotations.media.Schema(name = "AlertTierVersionRequest")
-    public record ActivateRequest(@Size(max = 200) String csoAckRef,
+    public record ActivateRequest(@Size(max = 200) String csoAckRef, @Size(max = 500) String reason,
                                   @NotEmpty @Size(max = 50) List<@Valid Row> tiers) {
     }
 
@@ -56,6 +56,6 @@ class AlertTierController {
     public Map<String, Object> activate(@PathVariable String region, @Valid @RequestBody ActivateRequest req,
                                         @AuthenticationPrincipal Jwt jwt, HttpServletRequest http) {
         return service.activate(region, req.tiers().stream().map(r -> new AlertTierService.TierRow(r.kind(), r.severity(), r.tier())).toList(),
-                req.csoAckRef(), UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
+                req.csoAckRef(), req.reason(), UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
     }
 }

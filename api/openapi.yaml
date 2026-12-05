@@ -4802,6 +4802,81 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SafetyDictionaryActive" } } } }
         "503": { description: "No active dictionary for the region (safety-dictionary-unavailable, problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
+  /cds/alert-analytics:
+    servers: [{ url: https://api.nabd.health/internal/v1, description: "internal (platform operator token)" }]
+    get:
+      tags: [Clinical]
+      summary: "CLN-034. Cross-tenant Rx-alert analytics for the CSO's weekly safety review: per rule shown, overrideRate, removedRate, reason mix, how many clinics saw it. week is an ISO week (2026-W49) or any date in it (default: last complete week). tuningCandidate is true when overrideRate is above 0.9 over at least 100 alerts; relaxable is false when the safety floor forbids making the rule advisory. Sums only, no clinic rows, no patient data."
+      x-required-permission: kb_import:edit
+      parameters: [{ name: week, in: query, required: false, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [weekStart, weekEnd, rules]
+                properties:
+                  weekStart: { type: string, format: date }
+                  weekEnd: { type: string, format: date }
+                  rules:
+                    type: array
+                    items:
+                      type: object
+                      required: [ruleId, kind, severity, tier, shown, overrideRate, removedRate, tenants, reasons, tuningCandidate, relaxable]
+                      properties:
+                        ruleId: { type: string }
+                        kind: { type: string }
+                        severity: { type: string }
+                        tier: { type: string }
+                        shown: { type: integer, format: int64 }
+                        overrideRate: { type: number }
+                        removedRate: { type: number }
+                        tenants: { type: integer, format: int64 }
+                        reasons: { type: object, additionalProperties: { type: integer, format: int64 } }
+                        tuningCandidate: { type: boolean }
+                        relaxable: { type: boolean }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: "Forbidden (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /cds/alert-tiers/simulate:
+    servers: [{ url: https://api.nabd.health/internal/v1, description: "internal (platform operator token)" }]
+    post:
+      tags: [Clinical]
+      summary: "CLN-034. What the last 30 days (ending yesterday, UTC) would have looked like under proposed tiers: projected interruptivePer20Rx and overrideRate next to the current figures. Stores and changes nothing; activation is the CLN-033 switch. 422 TIER_BELOW_FLOOR when a warning that needs a recorded decision today would become advisory; 400 TIERS_INVALID."
+      x-required-permission: kb_import:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [changes]
+              properties:
+                changes:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items: { $ref: "#/components/schemas/AlertTierRow" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, interruptivePer20Rx, overrideRate, currentInterruptivePer20Rx, currentOverrideRate]
+                properties:
+                  from: { type: string, format: date }
+                  to: { type: string, format: date }
+                  interruptivePer20Rx: { type: number }
+                  overrideRate: { type: number }
+                  currentInterruptivePer20Rx: { type: number }
+                  currentOverrideRate: { type: number }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: "Forbidden (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: "TIER_BELOW_FLOOR (problem+json)", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
   /notification-requests/{id}:
     servers: [{ url: https://api.nabd.health/internal/v1, description: "internal (comms-gateway service token)" }]
     parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
@@ -7418,6 +7493,38 @@ paths:
                         lowConfidence: { type: boolean }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { description: Caller lacks reports:view }
+  /reports/clinical-alerts:
+    get:
+      tags: [Reports]
+      summary: "CLN-034 - the clinic's own Rx-alert analytics from the nightly rollups (ready by 06:00 clinic time): per rule (or per kind) alerts shown, overrideRate, removedRate and the override reason mix, plus interruptivePer20Rx. from/to are clinic days, inclusive; default the 7 days ending yesterday; 400 invalid-range, 400 invalid-group-by (rule or kind; per-doctor is not built). Only this clinic's aggregates, rule ids and reason codes, no patient data."
+      x-required-permission: reports:view
+      parameters:
+        - { name: from, in: query, required: false, schema: { type: string, format: date } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date } }
+        - { name: groupBy, in: query, required: false, schema: { type: string, enum: [rule, kind], default: rule } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [rows, interruptivePer20Rx]
+                properties:
+                  interruptivePer20Rx: { type: number }
+                  rows:
+                    type: array
+                    items:
+                      type: object
+                      required: [key, shown, overrideRate, removedRate, reasons]
+                      properties:
+                        key: { type: string }
+                        shown: { type: integer, format: int64 }
+                        overrideRate: { type: number }
+                        removedRate: { type: number }
+                        reasons: { type: object, additionalProperties: { type: integer, format: int64 } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Caller lacks reports:view }
   /reports/sources:
     get:
       tags: [Reports]
@@ -9047,6 +9154,7 @@ components:
       required: [tiers]
       properties:
         csoAckRef: { type: string, maxLength: 200 }
+        reason: { type: string, maxLength: 500, description: "CLN-034: why the tiers change; recorded in the platform audit with the CSO and the before/after tier of every changed rule." }
         tiers:
           type: array
           maxItems: 50
