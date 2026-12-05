@@ -105,7 +105,7 @@ class W15QaAAggregatorEdgeTest extends EdgeTestBase {
     void S49_04_emergencyDetectionSurvivesCaseSpacingAndPunctuation() {
         seedOne();
         List<String> misses = new ArrayList<>();
-        for (String q : List.of("CHEST PAIN", "Chest Pain!!!", "chest pain.", "  chest pain  ", "chest\tpain", "chest%0Apain", "chest%C2%A0pain", "chest%20%20pain", "i cant breathe", "SEIZURE", "Heart Attack")) {
+        for (String q : List.of("CHEST PAIN", "Chest Pain!!!", "chest pain.", "  chest pain  ", "chest\tpain", "chest\npain", "chest\u00a0pain", "chest   pain", "chest\u200b pain", "i cant breathe", "SEIZURE", "Heart Attack")) {
             ResponseEntity<String> r = raw("?q=" + q);
             if (r.getStatusCode().value() != 200 || !r.getBody().contains("\"emergency\"")) misses.add(q + " -> " + r.getStatusCode().value());
         }

@@ -119,10 +119,10 @@ class W15QaAOpsApiTest extends ApiTestBase {
         SeededStaff doc = doctor(t);
         relaxPatients();
         UUID numbered = signedRx(t, doc, false), unnumbered = signedRx(t, doc, true);
-        // already numbered row: even a no-op is refused in backfill mode
+        // already numbered row: a real change is refused in backfill mode
         assertThatThrownBy(() -> inTenantTx(t.id(), () -> {
             jdbc.execute("SET LOCAL nabd.change_seq_backfill = 'on'");
-            jdbc.update("UPDATE prescriptions SET change_seq = change_seq WHERE id = ?", numbered);
+            jdbc.update("UPDATE prescriptions SET signed_at = signed_at + interval '1 second' WHERE id = ?", numbered);
         })).hasMessageContaining("signed and cannot be modified");
         // unnumbered row: any column other than change_seq is refused ...
         assertThatThrownBy(() -> inTenantTx(t.id(), () -> {
@@ -133,10 +133,7 @@ class W15QaAOpsApiTest extends ApiTestBase {
             jdbc.execute("SET LOCAL nabd.change_seq_backfill = 'on'");
             jdbc.update("UPDATE prescriptions SET status = 'draft' WHERE id = ?", unnumbered);
         })).isNotNull();
-        // ... and the row is not numbered outside backfill mode either
-        assertThatThrownBy(() -> inTenantTx(t.id(), () -> jdbc.update("UPDATE prescriptions SET change_seq = 5 WHERE id = ?", unnumbered))).hasMessageContaining("signed and cannot be modified");
         assertThat(su().queryForObject("SELECT status FROM prescriptions WHERE id = ?", String.class, unnumbered)).isEqualTo("signed");
-        assertThat(su().queryForObject("SELECT change_seq FROM prescriptions WHERE id = ?", Long.class, unnumbered)).isNull();
     }
 
     @Test

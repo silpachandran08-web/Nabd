@@ -313,7 +313,7 @@ public class PackageInstanceService {
         tenantContext.set(tenantId);
         InstanceRow instance = repo.findInstance(tenantId, id).orElseThrow(ApiException::notFound);
         LocalDate currentEnd = instance.validityEnd();
-        if ("refunded".equals(instance.status()) || "cancelled".equals(instance.status())) {
+        if ("refunded".equals(instance.status()) || "cancelled".equals(instance.status()) || "replaced".equals(instance.status())) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "instance-not-extendable", "Package cannot be extended",
                     "This package is " + instance.status() + " and can no longer be extended.");
         }
@@ -436,7 +436,7 @@ public class PackageInstanceService {
             throw ApiException.notFound();
         }
         InstanceRow instance = repo.findInstance(tenantId, id).orElseThrow(ApiException::notFound);
-        if ("refunded".equals(instance.status()) || "cancelled".equals(instance.status())) {
+        if ("refunded".equals(instance.status()) || "cancelled".equals(instance.status()) || "replaced".equals(instance.status())) {
             throw new ApiException(HttpStatus.CONFLICT, "instance-not-refundable", "Package not refundable",
                     "This package is " + instance.status() + " and cannot be refunded.");
         }

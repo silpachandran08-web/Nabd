@@ -41,9 +41,9 @@ public class AuditAsyncSealer {
             throw new IllegalStateException("app.audit.async-sealer.enabled needs audit_seal_pending/audit_pending_status owned by a BYPASSRLS role (nabd_definer); refusing to start");
         }
         this.sealed = Counter.builder("audit.pending.sealed").description("audit rows chained by the async sealer").register(meters);
-        Gauge.builder("audit.pending.rows", pending, AtomicLong::get).description("audit rows waiting to be chained").register(meters);
+        Gauge.builder("audit.pending.rows", pending, AtomicLong::get).description("audit rows waiting to be chained").strongReference(true).register(meters);
         Gauge.builder("audit.pending.oldest.seconds", oldestSeconds, AtomicLong::get).baseUnit("seconds")
-                .description("age of the oldest audit row waiting to be chained").register(meters);
+                .description("age of the oldest audit row waiting to be chained").strongReference(true).register(meters);
     }
 
     @Scheduled(fixedDelayString = "${app.audit.async-sealer.poll-interval-ms:1000}")

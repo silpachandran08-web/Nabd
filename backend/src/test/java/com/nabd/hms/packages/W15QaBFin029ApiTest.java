@@ -249,10 +249,10 @@ class W15QaBFin029ApiTest extends ApiTestBase {
         Env e = env();
         Map[] d = new Map[1];
         Map holder = holderAndDaughter(e, phone(), d);
-        String six = pkg(e, "Cheap6", "6000", 6, "2000"); // list 12000 for 6000 paid: 3 used = 6000 = all paid
-        String other = pkg(e, "Other", "9000", 6, "2000");
+        String six = pkg(e, "Cheap6", "9600", 6, "2000"); // list 12000 for 9600 paid (80% floor): 5 used = 10000 >= all paid
+        String other = pkg(e, "Other", "12000", 6, "2000");
         Map sold = sell(e, holder.get("id"), six);
-        redeem(e, sold, 3);
+        redeem(e, sold, 5);
         ResponseEntity<Map> prev = exchange("/v1/packages/instances/" + sold.get("id") + "/change-preview?targetPackageId=" + other, HttpMethod.GET, authed(e.token()), Map.class);
         assertThat(prev.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(((Number) prev.getBody().get("creditMinor")).longValue()).isGreaterThanOrEqualTo(0);
@@ -261,7 +261,7 @@ class W15QaBFin029ApiTest extends ApiTestBase {
         assertThat(get(e, sold.get("id")).get("status")).isEqualTo("active");
         assertThat(minor("SELECT count(*) FROM credit_notes WHERE tenant_id = ?::uuid", e.tenant().id().toString())).isZero();
 
-        redeem(e, sold, 3); // everything used
+        redeem(e, sold, 1); // everything used
         ResponseEntity<Map> t = requestTransfer(e.token(), sold.get("id"), d[0].get("id"));
         assertThat(t.getStatusCode().value()).isEqualTo(409);
         assertThat(change(e.token(), sold.get("id"), other).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
