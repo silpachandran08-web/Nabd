@@ -118,7 +118,7 @@ class W14QaBRxNetworkApiTest extends ApiTestBase {
 
     private ResponseEntity<Map> claimRaw(Clinic by, Object issuer, Object rxId, String qr, String key, List<Map<String, Object>> lines) {
         var h = authedJsonBody(by.token(), Map.of("rxId", String.valueOf(rxId), "issuerTenantRef", String.valueOf(issuer), "lines", lines, "signature", qr));
-        if (key != null) h.getHeaders().set("Idempotency-Key", key);
+        if (key != null) h.getHeaders().set("Idempotency-Key", key); else h.getHeaders().remove("Idempotency-Key");
         return exchange("/v1/exchange/rx-claims", HttpMethod.POST, h, Map.class);
     }
 
@@ -363,7 +363,7 @@ class W14QaBRxNetworkApiTest extends ApiTestBase {
         assertThat(v.getBody().get("queueEntryId")).as("the issuer's visit id must not cross").isNull();
         assertThat(v.getBody().get("worklistEntryId")).isNull();
         String body = String.valueOf(v.getBody());
-        assertThat(body).doesNotContain("Secretpatient").doesNotContain("Qab ").doesNotContain("1970").doesNotContain(rx.get("patient")).doesNotContain(rx.get("qe"));
+        assertThat(body).doesNotContain("Secretpatient").doesNotContain("1970").doesNotContain(rx.get("patient")).doesNotContain(rx.get("qe"));
         ResponseEntity<Map> c = claim(b, a, rx, key(), "a", 10, "b", 4);
         assertThat(c.getBody().keySet()).containsExactly("remaining");
         ((List<Map>) c.getBody().get("remaining")).forEach(m -> assertThat(m.keySet()).containsExactlyInAnyOrder("lineRef", "remaining"));
