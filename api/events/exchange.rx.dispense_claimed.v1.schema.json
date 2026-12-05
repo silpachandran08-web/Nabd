@@ -9,7 +9,7 @@
     "tenantId",
     "issuerTenantId",
     "rxId",
-    "claimantDisplayName",
+    "claimantPharmacy",
     "version"
   ],
   "properties": {
@@ -28,9 +28,10 @@
       "format": "uuid",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
-    "claimantDisplayName": {
+    "claimantPharmacy": {
       "type": "string",
-      "maxLength": 200
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f]{0,200}$"
     },
     "version": {
       "type": "integer",
@@ -43,7 +44,7 @@
       "tenantId": "11111111-1111-4111-8111-111111111111",
       "issuerTenantId": "11111111-1111-4111-8111-111111111111",
       "rxId": "22222222-2222-4222-8222-222222222222",
-      "claimantDisplayName": "Example Pharmacy",
+      "claimantPharmacy": "Example Pharmacy",
       "version": 1
     }
   ]

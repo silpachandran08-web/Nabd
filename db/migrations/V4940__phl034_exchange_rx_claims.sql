@@ -142,7 +142,7 @@ BEGIN
     END LOOP;
     INSERT INTO outbox_events (tenant_id, event_type, payload, ce_type, ce_source, aggregate_id)
     VALUES (m.issuer_tenant_id, v_type, jsonb_build_object('tenantId', m.issuer_tenant_id, 'issuerTenantId', m.issuer_tenant_id,
-            'rxId', p_rx, 'claimantDisplayName', v_name), v_type, 'core/exchange', p_rx);
+            'rxId', p_rx, 'claimantPharmacy', v_name), v_type, 'core/exchange', p_rx);
   END IF;
   SELECT COALESCE(jsonb_agg(jsonb_build_object('lineRef', x->>'lineRef', 'remaining',
            (x->>'qty')::numeric - COALESCE((SELECT sum(c.qty) FROM rx_dispense_claims c WHERE c.rx_id = p_rx AND c.line_ref = x->>'lineRef'), 0))), '[]'::jsonb)

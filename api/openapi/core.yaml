@@ -2548,6 +2548,44 @@ paths:
       tags:
       - patient
       x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/privacy/consent-withdrawals:
+    post:
+      operationId: InternalDsrController_withdraw
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InternalConsentWithdrawal"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ChatConsentWithdrawn"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: authenticated
   /internal/v1/tenants/{tid}/privacy/requests:
     post:
       operationId: InternalDsrController_create
@@ -9621,6 +9659,87 @@ paths:
       tags:
       - clinical
       x-required-permission: clinical:edit | clinical:approve
+  /v1/clinical/prescriptions/{queueEntryId}/routing:
+    get:
+      operationId: PrescriptionRoutingController_get
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RxRouting"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:view | pharmacy:view
+    put:
+      operationId: PrescriptionRoutingController_route
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RxRoutingRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RxRouting"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:edit | pharmacy:edit
   /v1/clinical/prescriptions/{queueEntryId}/sign:
     post:
       operationId: PrescriptionController_sign
@@ -12711,6 +12830,87 @@ paths:
       tags:
       - realtime
       x-required-permission: authenticated
+  /v1/exchange/rx-claims:
+    post:
+      operationId: RxNetworkController_claim
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RxClaimRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RxClaimCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: pharmacy:dispense
+  /v1/exchange/rx-claims/{rxId}:
+    get:
+      operationId: RxNetworkController_status
+      parameters:
+      - in: path
+        name: rxId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RxClaimStatus"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: pharmacy:dispense
   /v1/facility/checkin-attempts:
     get:
       operationId: FacilityCheckInController_attempts
@@ -18704,6 +18904,48 @@ paths:
       tags:
       - messaging
       x-required-permission: setup:view
+  /v1/owner/reports/recalls:
+    get:
+      operationId: RecallCallbackController_report
+      parameters:
+      - in: query
+        name: month
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: groupBy
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RecallReportResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: reports:view
   /v1/owners/auth/login:
     post:
       operationId: OwnerController_login
@@ -25815,6 +26057,44 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:dispense
+  /v1/pharmacy/worklist/{id}/counselling:
+    post:
+      operationId: PharmacyWorklistController_counselling
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PharmacyWorklistEntry"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:dispense
   /v1/pharmacy/worklist/{id}/verification:
     post:
       operationId: PharmacyVerificationController_verify
@@ -30482,6 +30762,93 @@ paths:
       tags:
       - engagement
       x-required-permission: clinical:view
+  /v1/recalls/callbacks:
+    get:
+      operationId: RecallCallbackController_callbacks
+      parameters:
+      - in: query
+        name: doctorId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CallbackPage"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: queue:view
+  /v1/recalls/{recallId}/call-outcomes:
+    post:
+      operationId: RecallCallbackController_logOutcome
+      parameters:
+      - in: path
+        name: recallId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CallOutcomeRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CallOutcomeResponse"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: queue:edit
   /v1/regions:
     get:
       operationId: RegionController_list_1
@@ -37385,6 +37752,315 @@ paths:
       tags:
       - specialty
       x-required-permission: isAuthenticated()
+  /v1/specialty/gyn/anc-items/{itemId}/complete:
+    post:
+      operationId: GynController_complete
+      parameters:
+      - in: path
+        name: itemId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GynAncItemCompleted"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gyn:edit
+  /v1/specialty/gyn/anc-overdue:
+    get:
+      operationId: GynController_ancOverdue
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GynAncOverdueList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gyn:view
+  /v1/specialty/gyn/patients/{patientId}/pregnancies:
+    get:
+      operationId: GynController_episodes
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GynPregnancyList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gyn:view
+    post:
+      operationId: GynController_start
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GynStartPregnancyRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GynPregnancyEpisode"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gyn:edit
+  /v1/specialty/gyn/pending-ultrasounds:
+    get:
+      operationId: GynController_pendingUltrasounds
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GynPendingUltrasoundList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gyn:view
+  /v1/specialty/gyn/pregnancies/{episodeId}:
+    patch:
+      operationId: GynController_update
+      parameters:
+      - in: path
+        name: episodeId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GynUpdatePregnancyRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GynPregnancyEpisode"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gyn:edit
+  /v1/specialty/gyn/pregnancy-badges:
+    get:
+      operationId: GynController_badges
+      parameters:
+      - in: query
+        name: patientIds
+        required: true
+        schema:
+          type: array
+          items:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GynPregnancyBadgeList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gyn:view
+  /v1/specialty/gyn/ultrasounds/{mediaId}/review:
+    post:
+      operationId: GynController_review
+      parameters:
+      - in: path
+        name: mediaId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GynUltrasoundReviewRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GynUltrasoundReviewed"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_gyn:edit
   /v1/specialty/me:
     get:
       operationId: SpecialtyController_me
@@ -41624,6 +42300,33 @@ components:
           $ref: "#/components/schemas/QueueEntryResponse"
         reason:
           type: string
+    CallOutcomeRequest:
+      type: object
+      properties:
+        appointmentId:
+          type: string
+          format: uuid
+        outcome:
+          type: string
+          pattern: booked|declined|no_answer|wrong_number|snoozed|closed
+        snoozeDays:
+          type: integer
+          format: int32
+          maximum: 90
+          minimum: 1
+      required:
+      - outcome
+    CallOutcomeResponse:
+      type: object
+      properties:
+        attempts:
+          type: integer
+          format: int32
+        status:
+          type: string
+        tryAgainDate:
+          type: string
+          format: date
     CallView:
       type: object
       properties:
@@ -41659,6 +42362,49 @@ components:
           type: string
           format: date-time
         status:
+          type: string
+    CallbackItem:
+      type: object
+      properties:
+        appointmentId:
+          type: string
+          format: uuid
+        attempts:
+          type: integer
+          format: int32
+        daysOverdue:
+          type: integer
+          format: int32
+        doctor:
+          $ref: "#/components/schemas/Doctor"
+        dueDate:
+          type: string
+          format: date
+        kind:
+          type: string
+        lastOutcome:
+          type: string
+        messagesSent:
+          type: integer
+          format: int32
+        patient:
+          $ref: "#/components/schemas/Patient"
+        reasonLabel:
+          type: string
+        recallId:
+          type: string
+          format: uuid
+        tryAgainDate:
+          type: string
+          format: date
+    CallbackPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CallbackItem"
+        nextCursor:
           type: string
     CancelReasonRow:
       type: object
@@ -42090,6 +42836,14 @@ components:
           items:
             type: string
             format: uuid
+    ChatConsentWithdrawn:
+      type: object
+      properties:
+        changed:
+          type: integer
+          format: int32
+        purpose:
+          type: string
     ChatDependantRequest:
       type: object
       properties:
@@ -45210,6 +45964,8 @@ components:
     DsrRequestCreated:
       type: object
       properties:
+        caseRef:
+          type: string
         dueAt:
           type: string
           format: date-time
@@ -45219,11 +45975,15 @@ components:
     DsrRequestItem:
       type: object
       properties:
+        caseRef:
+          type: string
         channel:
           type: string
         completedAt:
           type: string
           format: date-time
+        details:
+          type: string
         dueAt:
           type: string
           format: date-time
@@ -46917,6 +47677,319 @@ components:
           type: string
         status:
           type: string
+    GynAncItem:
+      type: object
+      properties:
+        code:
+          type: string
+        completedOn:
+          type: string
+          format: date
+        dueFrom:
+          type: string
+          format: date
+        dueTo:
+          type: string
+          format: date
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - due
+          - completed
+          - past_window
+      required:
+      - code
+      - dueFrom
+      - dueTo
+      - id
+      - status
+    GynAncItemCompleted:
+      type: object
+      properties:
+        completedOn:
+          type: string
+          format: date
+      required:
+      - completedOn
+    GynAncOverdueItem:
+      type: object
+      properties:
+        code:
+          type: string
+        daysOverdue:
+          type: integer
+          format: int32
+        dueTo:
+          type: string
+          format: date
+        episodeId:
+          type: string
+          format: uuid
+        itemId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+      required:
+      - code
+      - daysOverdue
+      - dueTo
+      - episodeId
+      - itemId
+      - patientId
+      - patientName
+    GynAncOverdueList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GynAncOverdueItem"
+      required:
+      - items
+    GynPendingUltrasound:
+      type: object
+      properties:
+        attachedAt:
+          type: string
+          format: date-time
+        mediaId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        queueEntryId:
+          type: string
+          format: uuid
+      required:
+      - attachedAt
+      - mediaId
+      - patientId
+      - patientName
+      - queueEntryId
+    GynPendingUltrasoundList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GynPendingUltrasound"
+      required:
+      - items
+    GynPregnancyBadge:
+      type: object
+      properties:
+        edd:
+          type: string
+          format: date
+        gaRemainderDays:
+          type: integer
+          format: int32
+        gaWeeks:
+          type: integer
+          format: int32
+        patientId:
+          type: string
+          format: uuid
+      required:
+      - edd
+      - gaRemainderDays
+      - gaWeeks
+      - patientId
+    GynPregnancyBadgeList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GynPregnancyBadge"
+      required:
+      - items
+    GynPregnancyEpisode:
+      type: object
+      properties:
+        ancSchedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/GynAncItem"
+        cycleDays:
+          type: integer
+          format: int32
+        edd:
+          type: string
+          format: date
+          description: The working EDD every date below is computed from
+        eddLmp:
+          type: string
+          format: date
+          description: EDD by Naegele's rule from the LMP and cycle length
+        eddScan:
+          type: string
+          format: date
+        eddSource:
+          type: string
+          description: "Which EDD is the working one: scan when it was suggested (first\
+            \ trimester, more than 7 days from the LMP EDD) or chosen"
+          enum:
+          - lmp
+          - scan
+        episodeId:
+          type: string
+          format: uuid
+        gaDays:
+          type: integer
+          format: int32
+          description: Gestational age in days today; null once the episode is closed
+        gaRemainderDays:
+          type: integer
+          format: int32
+        gaWeeks:
+          type: integer
+          format: int32
+        gravida:
+          type: integer
+          format: int32
+        lmp:
+          type: string
+          format: date
+        outcome:
+          type: string
+        outcomeOn:
+          type: string
+          format: date
+        para:
+          type: integer
+          format: int32
+        riskFlags:
+          type: array
+          items:
+            type: string
+        scheduleVersion:
+          type: string
+          description: Version of the ANC content the schedule came from; null when
+            the market has none yet
+        status:
+          type: string
+      required:
+      - ancSchedule
+      - cycleDays
+      - edd
+      - eddLmp
+      - eddSource
+      - episodeId
+      - gaDays
+      - lmp
+      - riskFlags
+      - status
+    GynPregnancyList:
+      type: object
+      properties:
+        episodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/GynPregnancyEpisode"
+      required:
+      - episodes
+    GynStartPregnancyRequest:
+      type: object
+      properties:
+        cycleDays:
+          type: integer
+          format: int32
+          description: Cycle length in days (default 28); EDD = LMP + 280 + (cycle
+            - 28)
+          maximum: 45
+          minimum: 21
+        gravida:
+          type: integer
+          format: int32
+          maximum: 30
+          minimum: 1
+        lmp:
+          type: string
+          format: date
+          description: "Last menstrual period, a past date within the last year"
+        para:
+          type: integer
+          format: int32
+          maximum: 30
+          minimum: 0
+        riskFlags:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+            minLength: 0
+          maxItems: 20
+          minItems: 0
+        scanEdd:
+          type: string
+          format: date
+          description: EDD from a dating scan
+      required:
+      - lmp
+    GynUltrasoundReviewRequest:
+      type: object
+      properties:
+        finding:
+          type: string
+          description: "Short finding, at most 500 characters"
+          maxLength: 500
+          minLength: 0
+      required:
+      - finding
+    GynUltrasoundReviewed:
+      type: object
+      properties:
+        reviewedAt:
+          type: string
+          format: date-time
+        reviewedBy:
+          type: string
+          format: uuid
+      required:
+      - reviewedAt
+      - reviewedBy
+    GynUpdatePregnancyRequest:
+      type: object
+      properties:
+        lactating:
+          type: boolean
+          description: "With outcome delivered: the patient's status becomes lactating\
+            \ instead of not_pregnant"
+        outcome:
+          type: string
+          description: Closes the episode
+          enum:
+          - delivered
+          - miscarriage
+          - termination
+          pattern: delivered|miscarriage|termination
+        outcomeOn:
+          type: string
+          format: date
+          description: Defaults to today in the clinic's calendar
+        riskFlags:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+            minLength: 0
+          maxItems: 20
+          minItems: 0
+        workingEdd:
+          type: string
+          format: date
+          description: Must equal the EDD by LMP or the EDD by dating scan
     HolidayEffectRequest:
       type: object
       properties:
@@ -46952,7 +48025,7 @@ components:
       properties:
         language:
           type: string
-          pattern: en|hi|ar|kn|te
+          pattern: en|hi|ar|kn|te|hi-Latn|ta|ml|bn
       required:
       - language
     HouseholdLanguageResult:
@@ -47476,6 +48549,20 @@ components:
             type: string
         timeZone:
           type: string
+    InternalConsentWithdrawal:
+      type: object
+      properties:
+        phoneHash:
+          type: string
+          minLength: 1
+          pattern: "^[0-9a-f]{64}$"
+        purpose:
+          type: string
+          minLength: 1
+          pattern: marketing|messaging
+      required:
+      - phoneHash
+      - purpose
     InternalDoctorSessions:
       type: object
       properties:
@@ -47489,6 +48576,10 @@ components:
     InternalDsrRequestCreate:
       type: object
       properties:
+        details:
+          type: string
+          maxLength: 1000
+          minLength: 0
         personRef:
           type: string
           maxLength: 64
@@ -51343,7 +52434,7 @@ components:
         language:
           type: string
           description: null = the clinic default (English)
-          pattern: en|hi|ar|kn|te
+          pattern: en|hi|ar|kn|te|hi-Latn|ta|ml|bn
         quietHours:
           $ref: "#/components/schemas/NotificationQuietHours"
       required:
@@ -52407,6 +53498,16 @@ components:
           type: string
           format: uuid
         status:
+          type: string
+    Patient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        phone:
           type: string
     PatientBatchPage:
       type: object
@@ -56481,6 +57582,19 @@ components:
           format: uuid
         status:
           type: string
+    RecallReportResponse:
+      type: object
+      properties:
+        currency:
+          type: string
+        groupBy:
+          type: string
+        month:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/Row"
     RecallRuleRequest:
       type: object
       properties:
@@ -57657,6 +58771,65 @@ components:
       required:
       - reasonCode
       - warningKey
+    RxClaimCreated:
+      type: object
+      properties:
+        remaining:
+          type: array
+          items:
+            $ref: "#/components/schemas/RxClaimRemaining"
+    RxClaimLine:
+      type: object
+      properties:
+        lineRef:
+          type: string
+          maxLength: 64
+          minLength: 0
+        qty:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+      required:
+      - lineRef
+      - qty
+    RxClaimRemaining:
+      type: object
+      properties:
+        lineRef:
+          type: string
+        remaining:
+          type: number
+    RxClaimRequest:
+      type: object
+      properties:
+        issuerTenantRef:
+          type: string
+          format: uuid
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/RxClaimLine"
+          maxItems: 50
+          minItems: 0
+        rxId:
+          type: string
+          format: uuid
+        signature:
+          type: string
+          maxLength: 1000
+          minLength: 0
+      required:
+      - issuerTenantRef
+      - lines
+      - rxId
+      - signature
+    RxClaimStatus:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/RxClaimRemaining"
     RxCodeSuggestion:
       type: object
       properties:
@@ -57735,6 +58908,22 @@ components:
         validUntil:
           type: string
           format: date-time
+    RxNetworkDispense:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        pharmacy:
+          type: string
+    RxNetworkIssuer:
+      type: object
+      properties:
+        issuerClinic:
+          type: string
+        issuerTenantRef:
+          type: string
+          format: uuid
     RxPublicDoctor:
       type: object
       properties:
@@ -57787,6 +58976,43 @@ components:
           format: date-time
         status:
           type: string
+    RxRouting:
+      type: object
+      properties:
+        choice:
+          type: string
+        networkDispensed:
+          type: array
+          items:
+            $ref: "#/components/schemas/RxNetworkDispense"
+        sections:
+          $ref: "#/components/schemas/RxRoutingSections"
+    RxRoutingRequest:
+      type: object
+      properties:
+        choice:
+          type: string
+          maxLength: 30
+          minLength: 0
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - choice
+    RxRoutingSections:
+      type: object
+      properties:
+        here:
+          type: array
+          items:
+            type: string
+            format: uuid
+        outside:
+          type: array
+          items:
+            type: string
+            format: uuid
     RxSendRequest:
       type: object
       properties:
@@ -57810,6 +59036,8 @@ components:
       properties:
         dispensed:
           $ref: "#/components/schemas/RxVerificationDispense"
+        network:
+          $ref: "#/components/schemas/RxNetworkIssuer"
         prescriber:
           $ref: "#/components/schemas/RxVerificationPrescriber"
         prescriptionId:

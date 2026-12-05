@@ -83,6 +83,7 @@ owner,GET /v1/clinical/patients/{patientId}/timeline,clinical:view,allow
 owner,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,allow
 owner,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,allow
 owner,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,allow
+owner,GET /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:view|pharmacy:view,allow
 owner,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,allow
 owner,GET /v1/clinical/referrals/pending,queue:create,allow
 owner,GET /v1/clinical/rx-sets,clinical:view,allow
@@ -116,6 +117,7 @@ owner,GET /v1/doctors/{id}/session,queue:view,allow
 owner,GET /v1/doctors/{id}/working-hours,queue:view,allow
 owner,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,allow
 owner,GET /v1/encounters/{id}/journey,queue:view,allow
+owner,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,allow
 owner,GET /v1/facility/checkin-attempts,queue:view,allow
 owner,GET /v1/facility/checkin-config,setup:edit,allow
 owner,GET /v1/facility/checkin-qr,setup:edit,allow
@@ -176,6 +178,7 @@ owner,GET /v1/owner/branches/staff-links/candidates,staff:edit,allow
 owner,GET /v1/owner/branches/summary,reports:view,allow
 owner,GET /v1/owner/messaging/health,setup:view,allow
 owner,GET /v1/owner/messaging/usage,setup:view,allow
+owner,GET /v1/owner/reports/recalls,reports:view,allow
 owner,GET /v1/packages,packages:view,allow
 owner,GET /v1/packages/charge-heads,packages:view,allow
 owner,GET /v1/packages/expiring-soon,packages:view,allow
@@ -289,6 +292,7 @@ owner,GET /v1/queue/eta,queue:view,allow
 owner,GET /v1/queue/wait-estimate,queue:view,allow
 owner,GET /v1/reason-codes,billing:create|queue:view,allow
 owner,GET /v1/recall-orders/vaccines-due-today,clinical:view,allow
+owner,GET /v1/recalls/callbacks,queue:view,allow
 owner,GET /v1/reports/billing-leakage,reports:view,allow
 owner,GET /v1/reports/booking-reasons,reports:view,allow
 owner,GET /v1/reports/daily-money,reports:view,allow
@@ -375,6 +379,10 @@ owner,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 owner,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 owner,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-403
 owner,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-403
+owner,GET /v1/specialty/gyn/anc-overdue,specialty_gyn:view,deny-403
+owner,GET /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:view,deny-403
+owner,GET /v1/specialty/gyn/pending-ultrasounds,specialty_gyn:view,deny-403
+owner,GET /v1/specialty/gyn/pregnancy-badges,specialty_gyn:view,deny-403
 owner,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-403
 owner,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-403
 owner,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
@@ -431,6 +439,7 @@ owner,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,allow
 owner,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,allow
 owner,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,allow
 owner,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,allow
+owner,PATCH /v1/specialty/gyn/pregnancies/{episodeId},specialty_gyn:edit,deny-403
 owner,PATCH /v1/staff/{id},staff:edit,allow
 owner,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 owner,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -515,6 +524,7 @@ owner,POST /v1/doctors/{id}/leave,queue:edit,allow
 owner,POST /v1/doctors/{id}/session/{action},queue:edit&setup:edit,allow
 owner,POST /v1/doctors/{id}/working-hours,setup:edit,allow
 owner,POST /v1/encounters/{encounterId}/recall-orders,clinical:edit,deny-403
+owner,POST /v1/exchange/rx-claims,pharmacy:dispense,allow
 owner,POST /v1/files/uploads,clinical:create,deny-403
 owner,POST /v1/files/uploads/{id}/complete,clinical:create,deny-403
 owner,POST /v1/files/{id}/download-url,clinical:view,allow
@@ -638,6 +648,7 @@ owner,POST /v1/pharmacy/supplier-payments,pharmacy:payables,allow
 owner,POST /v1/pharmacy/supplier-returns,pharmacy:edit,allow
 owner,POST /v1/pharmacy/suppliers,pharmacy:purchase,allow
 owner,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,allow
+owner,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,allow
 owner,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,allow
 owner,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,allow
@@ -673,6 +684,7 @@ owner,POST /v1/queue/{id}/reassign,queue:edit,allow
 owner,POST /v1/queue/{id}/reorder,queue:edit,allow
 owner,POST /v1/queue/{id}/transfer,queue:edit,allow
 owner,POST /v1/reason-codes,setup:edit,allow
+owner,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 owner,POST /v1/reports/schedules,reports:export,allow
 owner,POST /v1/reports/{reportId}/exports,reports:export,allow
 owner,POST /v1/roles,staff:create,allow
@@ -713,6 +725,9 @@ owner,POST /v1/specialty/dental/plans,specialty_dental:edit,allow
 owner,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 owner,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 owner,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
+owner,POST /v1/specialty/gyn/anc-items/{itemId}/complete,specialty_gyn:edit,deny-403
+owner,POST /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:edit,deny-403
+owner,POST /v1/specialty/gyn/ultrasounds/{mediaId}/review,specialty_gyn:edit,deny-403
 owner,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-403
 owner,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-403
 owner,POST /v1/specialty/procedures,clinical:approve,deny-403
@@ -735,6 +750,7 @@ owner,PUT /v1/booking-policy/draft,setup:edit,allow
 owner,PUT /v1/clinic/settings/day-start,setup:edit,allow
 owner,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 owner,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
+owner,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,allow
 owner,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
 owner,PUT /v1/doctors/{id}/directory-profile,setup:edit,allow
 owner,PUT /v1/doctors/{id}/queue-settings,setup:edit,allow
@@ -870,6 +886,7 @@ owner_doctor,GET /v1/clinical/patients/{patientId}/timeline,clinical:view,allow
 owner_doctor,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,allow
 owner_doctor,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,allow
 owner_doctor,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,allow
+owner_doctor,GET /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:view|pharmacy:view,allow
 owner_doctor,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,allow
 owner_doctor,GET /v1/clinical/referrals/pending,queue:create,allow
 owner_doctor,GET /v1/clinical/rx-sets,clinical:view,allow
@@ -903,6 +920,7 @@ owner_doctor,GET /v1/doctors/{id}/session,queue:view,allow
 owner_doctor,GET /v1/doctors/{id}/working-hours,queue:view,allow
 owner_doctor,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,allow
 owner_doctor,GET /v1/encounters/{id}/journey,queue:view,allow
+owner_doctor,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,allow
 owner_doctor,GET /v1/facility/checkin-attempts,queue:view,allow
 owner_doctor,GET /v1/facility/checkin-config,setup:edit,allow
 owner_doctor,GET /v1/facility/checkin-qr,setup:edit,allow
@@ -963,6 +981,7 @@ owner_doctor,GET /v1/owner/branches/staff-links/candidates,staff:edit,allow
 owner_doctor,GET /v1/owner/branches/summary,reports:view,allow
 owner_doctor,GET /v1/owner/messaging/health,setup:view,allow
 owner_doctor,GET /v1/owner/messaging/usage,setup:view,allow
+owner_doctor,GET /v1/owner/reports/recalls,reports:view,allow
 owner_doctor,GET /v1/packages,packages:view,allow
 owner_doctor,GET /v1/packages/charge-heads,packages:view,allow
 owner_doctor,GET /v1/packages/expiring-soon,packages:view,allow
@@ -1076,6 +1095,7 @@ owner_doctor,GET /v1/queue/eta,queue:view,allow
 owner_doctor,GET /v1/queue/wait-estimate,queue:view,allow
 owner_doctor,GET /v1/reason-codes,billing:create|queue:view,allow
 owner_doctor,GET /v1/recall-orders/vaccines-due-today,clinical:view,allow
+owner_doctor,GET /v1/recalls/callbacks,queue:view,allow
 owner_doctor,GET /v1/reports/billing-leakage,reports:view,allow
 owner_doctor,GET /v1/reports/booking-reasons,reports:view,allow
 owner_doctor,GET /v1/reports/daily-money,reports:view,allow
@@ -1162,6 +1182,10 @@ owner_doctor,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 owner_doctor,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 owner_doctor,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-403
 owner_doctor,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-403
+owner_doctor,GET /v1/specialty/gyn/anc-overdue,specialty_gyn:view,deny-403
+owner_doctor,GET /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:view,deny-403
+owner_doctor,GET /v1/specialty/gyn/pending-ultrasounds,specialty_gyn:view,deny-403
+owner_doctor,GET /v1/specialty/gyn/pregnancy-badges,specialty_gyn:view,deny-403
 owner_doctor,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-403
 owner_doctor,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-403
 owner_doctor,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
@@ -1218,6 +1242,7 @@ owner_doctor,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,allow
 owner_doctor,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,allow
 owner_doctor,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,allow
 owner_doctor,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,allow
+owner_doctor,PATCH /v1/specialty/gyn/pregnancies/{episodeId},specialty_gyn:edit,deny-403
 owner_doctor,PATCH /v1/staff/{id},staff:edit,allow
 owner_doctor,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 owner_doctor,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -1302,6 +1327,7 @@ owner_doctor,POST /v1/doctors/{id}/leave,queue:edit,allow
 owner_doctor,POST /v1/doctors/{id}/session/{action},queue:edit&setup:edit,allow
 owner_doctor,POST /v1/doctors/{id}/working-hours,setup:edit,allow
 owner_doctor,POST /v1/encounters/{encounterId}/recall-orders,clinical:edit,allow
+owner_doctor,POST /v1/exchange/rx-claims,pharmacy:dispense,allow
 owner_doctor,POST /v1/files/uploads,clinical:create,allow
 owner_doctor,POST /v1/files/uploads/{id}/complete,clinical:create,allow
 owner_doctor,POST /v1/files/{id}/download-url,clinical:view,allow
@@ -1425,6 +1451,7 @@ owner_doctor,POST /v1/pharmacy/supplier-payments,pharmacy:payables,allow
 owner_doctor,POST /v1/pharmacy/supplier-returns,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/suppliers,pharmacy:purchase,allow
 owner_doctor,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,allow
+owner_doctor,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,allow
 owner_doctor,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,allow
 owner_doctor,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,allow
@@ -1460,6 +1487,7 @@ owner_doctor,POST /v1/queue/{id}/reassign,queue:edit,allow
 owner_doctor,POST /v1/queue/{id}/reorder,queue:edit,allow
 owner_doctor,POST /v1/queue/{id}/transfer,queue:edit,allow
 owner_doctor,POST /v1/reason-codes,setup:edit,allow
+owner_doctor,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 owner_doctor,POST /v1/reports/schedules,reports:export,allow
 owner_doctor,POST /v1/reports/{reportId}/exports,reports:export,allow
 owner_doctor,POST /v1/roles,staff:create,allow
@@ -1500,6 +1528,9 @@ owner_doctor,POST /v1/specialty/dental/plans,specialty_dental:edit,allow
 owner_doctor,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 owner_doctor,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 owner_doctor,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
+owner_doctor,POST /v1/specialty/gyn/anc-items/{itemId}/complete,specialty_gyn:edit,deny-403
+owner_doctor,POST /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:edit,deny-403
+owner_doctor,POST /v1/specialty/gyn/ultrasounds/{mediaId}/review,specialty_gyn:edit,deny-403
 owner_doctor,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-403
 owner_doctor,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-403
 owner_doctor,POST /v1/specialty/procedures,clinical:approve,allow
@@ -1522,6 +1553,7 @@ owner_doctor,PUT /v1/booking-policy/draft,setup:edit,allow
 owner_doctor,PUT /v1/clinic/settings/day-start,setup:edit,allow
 owner_doctor,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 owner_doctor,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
+owner_doctor,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,allow
 owner_doctor,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/directory-profile,setup:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/queue-settings,setup:edit,allow
@@ -1657,6 +1689,7 @@ doctor,GET /v1/clinical/patients/{patientId}/timeline,clinical:view,allow
 doctor,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,allow
 doctor,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,allow
 doctor,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,allow
+doctor,GET /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:view|pharmacy:view,allow
 doctor,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,allow
 doctor,GET /v1/clinical/referrals/pending,queue:create,deny-403
 doctor,GET /v1/clinical/rx-sets,clinical:view,allow
@@ -1690,6 +1723,7 @@ doctor,GET /v1/doctors/{id}/session,queue:view,allow
 doctor,GET /v1/doctors/{id}/working-hours,queue:view,allow
 doctor,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,allow
 doctor,GET /v1/encounters/{id}/journey,queue:view,allow
+doctor,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,deny-403
 doctor,GET /v1/facility/checkin-attempts,queue:view,allow
 doctor,GET /v1/facility/checkin-config,setup:edit,deny-403
 doctor,GET /v1/facility/checkin-qr,setup:edit,deny-403
@@ -1750,6 +1784,7 @@ doctor,GET /v1/owner/branches/staff-links/candidates,staff:edit,deny-403
 doctor,GET /v1/owner/branches/summary,reports:view,allow
 doctor,GET /v1/owner/messaging/health,setup:view,deny-403
 doctor,GET /v1/owner/messaging/usage,setup:view,deny-403
+doctor,GET /v1/owner/reports/recalls,reports:view,allow
 doctor,GET /v1/packages,packages:view,allow
 doctor,GET /v1/packages/charge-heads,packages:view,allow
 doctor,GET /v1/packages/expiring-soon,packages:view,allow
@@ -1863,6 +1898,7 @@ doctor,GET /v1/queue/eta,queue:view,allow
 doctor,GET /v1/queue/wait-estimate,queue:view,allow
 doctor,GET /v1/reason-codes,billing:create|queue:view,allow
 doctor,GET /v1/recall-orders/vaccines-due-today,clinical:view,allow
+doctor,GET /v1/recalls/callbacks,queue:view,allow
 doctor,GET /v1/reports/billing-leakage,reports:view,allow
 doctor,GET /v1/reports/booking-reasons,reports:view,allow
 doctor,GET /v1/reports/daily-money,reports:view,allow
@@ -1949,6 +1985,10 @@ doctor,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 doctor,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 doctor,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-403
 doctor,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-403
+doctor,GET /v1/specialty/gyn/anc-overdue,specialty_gyn:view,deny-403
+doctor,GET /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:view,deny-403
+doctor,GET /v1/specialty/gyn/pending-ultrasounds,specialty_gyn:view,deny-403
+doctor,GET /v1/specialty/gyn/pregnancy-badges,specialty_gyn:view,deny-403
 doctor,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-403
 doctor,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-403
 doctor,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
@@ -2005,6 +2045,7 @@ doctor,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-403
 doctor,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,allow
 doctor,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,allow
 doctor,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,allow
+doctor,PATCH /v1/specialty/gyn/pregnancies/{episodeId},specialty_gyn:edit,deny-403
 doctor,PATCH /v1/staff/{id},staff:edit,deny-403
 doctor,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 doctor,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -2089,6 +2130,7 @@ doctor,POST /v1/doctors/{id}/leave,queue:edit,allow
 doctor,POST /v1/doctors/{id}/session/{action},queue:edit&setup:edit,deny-403
 doctor,POST /v1/doctors/{id}/working-hours,setup:edit,deny-403
 doctor,POST /v1/encounters/{encounterId}/recall-orders,clinical:edit,allow
+doctor,POST /v1/exchange/rx-claims,pharmacy:dispense,deny-403
 doctor,POST /v1/files/uploads,clinical:create,allow
 doctor,POST /v1/files/uploads/{id}/complete,clinical:create,allow
 doctor,POST /v1/files/{id}/download-url,clinical:view,allow
@@ -2212,6 +2254,7 @@ doctor,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-403
 doctor,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 doctor,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
+doctor,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-403
 doctor,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,deny-403
 doctor,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,deny-403
@@ -2247,6 +2290,7 @@ doctor,POST /v1/queue/{id}/reassign,queue:edit,allow
 doctor,POST /v1/queue/{id}/reorder,queue:edit,allow
 doctor,POST /v1/queue/{id}/transfer,queue:edit,allow
 doctor,POST /v1/reason-codes,setup:edit,deny-403
+doctor,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 doctor,POST /v1/reports/schedules,reports:export,deny-403
 doctor,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 doctor,POST /v1/roles,staff:create,deny-403
@@ -2287,6 +2331,9 @@ doctor,POST /v1/specialty/dental/plans,specialty_dental:edit,allow
 doctor,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 doctor,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 doctor,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
+doctor,POST /v1/specialty/gyn/anc-items/{itemId}/complete,specialty_gyn:edit,deny-403
+doctor,POST /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:edit,deny-403
+doctor,POST /v1/specialty/gyn/ultrasounds/{mediaId}/review,specialty_gyn:edit,deny-403
 doctor,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-403
 doctor,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-403
 doctor,POST /v1/specialty/procedures,clinical:approve,deny-403
@@ -2309,6 +2356,7 @@ doctor,PUT /v1/booking-policy/draft,setup:edit,deny-403
 doctor,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 doctor,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 doctor,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
+doctor,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,allow
 doctor,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
 doctor,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 doctor,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
@@ -2444,6 +2492,7 @@ nurse,GET /v1/clinical/patients/{patientId}/timeline,clinical:view,allow
 nurse,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,allow
 nurse,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,allow
 nurse,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,allow
+nurse,GET /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:view|pharmacy:view,allow
 nurse,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,allow
 nurse,GET /v1/clinical/referrals/pending,queue:create,deny-403
 nurse,GET /v1/clinical/rx-sets,clinical:view,allow
@@ -2477,6 +2526,7 @@ nurse,GET /v1/doctors/{id}/session,queue:view,allow
 nurse,GET /v1/doctors/{id}/working-hours,queue:view,allow
 nurse,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,allow
 nurse,GET /v1/encounters/{id}/journey,queue:view,allow
+nurse,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,deny-403
 nurse,GET /v1/facility/checkin-attempts,queue:view,allow
 nurse,GET /v1/facility/checkin-config,setup:edit,deny-403
 nurse,GET /v1/facility/checkin-qr,setup:edit,deny-403
@@ -2537,6 +2587,7 @@ nurse,GET /v1/owner/branches/staff-links/candidates,staff:edit,deny-403
 nurse,GET /v1/owner/branches/summary,reports:view,deny-403
 nurse,GET /v1/owner/messaging/health,setup:view,deny-403
 nurse,GET /v1/owner/messaging/usage,setup:view,deny-403
+nurse,GET /v1/owner/reports/recalls,reports:view,deny-403
 nurse,GET /v1/packages,packages:view,allow
 nurse,GET /v1/packages/charge-heads,packages:view,allow
 nurse,GET /v1/packages/expiring-soon,packages:view,allow
@@ -2650,6 +2701,7 @@ nurse,GET /v1/queue/eta,queue:view,allow
 nurse,GET /v1/queue/wait-estimate,queue:view,allow
 nurse,GET /v1/reason-codes,billing:create|queue:view,allow
 nurse,GET /v1/recall-orders/vaccines-due-today,clinical:view,allow
+nurse,GET /v1/recalls/callbacks,queue:view,allow
 nurse,GET /v1/reports/billing-leakage,reports:view,deny-403
 nurse,GET /v1/reports/booking-reasons,reports:view,deny-403
 nurse,GET /v1/reports/daily-money,reports:view,deny-403
@@ -2736,6 +2788,10 @@ nurse,GET /v1/specialty/dental/settings,specialty_dental:view,allow
 nurse,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 nurse,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-403
 nurse,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-403
+nurse,GET /v1/specialty/gyn/anc-overdue,specialty_gyn:view,deny-403
+nurse,GET /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:view,deny-403
+nurse,GET /v1/specialty/gyn/pending-ultrasounds,specialty_gyn:view,deny-403
+nurse,GET /v1/specialty/gyn/pregnancy-badges,specialty_gyn:view,deny-403
 nurse,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-403
 nurse,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-403
 nurse,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
@@ -2792,6 +2848,7 @@ nurse,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-403
 nurse,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-403
 nurse,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-403
 nurse,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-403
+nurse,PATCH /v1/specialty/gyn/pregnancies/{episodeId},specialty_gyn:edit,deny-403
 nurse,PATCH /v1/staff/{id},staff:edit,deny-403
 nurse,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 nurse,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -2876,6 +2933,7 @@ nurse,POST /v1/doctors/{id}/leave,queue:edit,allow
 nurse,POST /v1/doctors/{id}/session/{action},queue:edit&setup:edit,deny-403
 nurse,POST /v1/doctors/{id}/working-hours,setup:edit,deny-403
 nurse,POST /v1/encounters/{encounterId}/recall-orders,clinical:edit,allow
+nurse,POST /v1/exchange/rx-claims,pharmacy:dispense,deny-403
 nurse,POST /v1/files/uploads,clinical:create,allow
 nurse,POST /v1/files/uploads/{id}/complete,clinical:create,allow
 nurse,POST /v1/files/{id}/download-url,clinical:view,allow
@@ -2999,6 +3057,7 @@ nurse,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-403
 nurse,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 nurse,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
+nurse,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-403
 nurse,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,deny-403
 nurse,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,deny-403
@@ -3034,6 +3093,7 @@ nurse,POST /v1/queue/{id}/reassign,queue:edit,allow
 nurse,POST /v1/queue/{id}/reorder,queue:edit,allow
 nurse,POST /v1/queue/{id}/transfer,queue:edit,allow
 nurse,POST /v1/reason-codes,setup:edit,deny-403
+nurse,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 nurse,POST /v1/reports/schedules,reports:export,deny-403
 nurse,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 nurse,POST /v1/roles,staff:create,deny-403
@@ -3074,6 +3134,9 @@ nurse,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-403
 nurse,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 nurse,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 nurse,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
+nurse,POST /v1/specialty/gyn/anc-items/{itemId}/complete,specialty_gyn:edit,deny-403
+nurse,POST /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:edit,deny-403
+nurse,POST /v1/specialty/gyn/ultrasounds/{mediaId}/review,specialty_gyn:edit,deny-403
 nurse,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-403
 nurse,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-403
 nurse,POST /v1/specialty/procedures,clinical:approve,deny-403
@@ -3096,6 +3159,7 @@ nurse,PUT /v1/booking-policy/draft,setup:edit,deny-403
 nurse,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 nurse,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 nurse,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
+nurse,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,allow
 nurse,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
 nurse,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 nurse,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
@@ -3231,6 +3295,7 @@ receptionist,GET /v1/clinical/patients/{patientId}/timeline,clinical:view,deny-4
 receptionist,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,deny-403
 receptionist,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-403
 receptionist,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-403
+receptionist,GET /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:view|pharmacy:view,allow
 receptionist,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-403
 receptionist,GET /v1/clinical/referrals/pending,queue:create,allow
 receptionist,GET /v1/clinical/rx-sets,clinical:view,deny-403
@@ -3264,6 +3329,7 @@ receptionist,GET /v1/doctors/{id}/session,queue:view,allow
 receptionist,GET /v1/doctors/{id}/working-hours,queue:view,allow
 receptionist,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,deny-403
 receptionist,GET /v1/encounters/{id}/journey,queue:view,allow
+receptionist,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,deny-403
 receptionist,GET /v1/facility/checkin-attempts,queue:view,allow
 receptionist,GET /v1/facility/checkin-config,setup:edit,deny-403
 receptionist,GET /v1/facility/checkin-qr,setup:edit,deny-403
@@ -3324,6 +3390,7 @@ receptionist,GET /v1/owner/branches/staff-links/candidates,staff:edit,deny-403
 receptionist,GET /v1/owner/branches/summary,reports:view,deny-403
 receptionist,GET /v1/owner/messaging/health,setup:view,deny-403
 receptionist,GET /v1/owner/messaging/usage,setup:view,deny-403
+receptionist,GET /v1/owner/reports/recalls,reports:view,deny-403
 receptionist,GET /v1/packages,packages:view,allow
 receptionist,GET /v1/packages/charge-heads,packages:view,allow
 receptionist,GET /v1/packages/expiring-soon,packages:view,allow
@@ -3437,6 +3504,7 @@ receptionist,GET /v1/queue/eta,queue:view,allow
 receptionist,GET /v1/queue/wait-estimate,queue:view,allow
 receptionist,GET /v1/reason-codes,billing:create|queue:view,allow
 receptionist,GET /v1/recall-orders/vaccines-due-today,clinical:view,deny-403
+receptionist,GET /v1/recalls/callbacks,queue:view,allow
 receptionist,GET /v1/reports/billing-leakage,reports:view,deny-403
 receptionist,GET /v1/reports/booking-reasons,reports:view,deny-403
 receptionist,GET /v1/reports/daily-money,reports:view,deny-403
@@ -3523,6 +3591,10 @@ receptionist,GET /v1/specialty/dental/settings,specialty_dental:view,deny-403
 receptionist,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 receptionist,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-403
 receptionist,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-403
+receptionist,GET /v1/specialty/gyn/anc-overdue,specialty_gyn:view,deny-403
+receptionist,GET /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:view,deny-403
+receptionist,GET /v1/specialty/gyn/pending-ultrasounds,specialty_gyn:view,deny-403
+receptionist,GET /v1/specialty/gyn/pregnancy-badges,specialty_gyn:view,deny-403
 receptionist,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-403
 receptionist,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-403
 receptionist,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
@@ -3579,6 +3651,7 @@ receptionist,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-403
 receptionist,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-403
 receptionist,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-403
 receptionist,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-403
+receptionist,PATCH /v1/specialty/gyn/pregnancies/{episodeId},specialty_gyn:edit,deny-403
 receptionist,PATCH /v1/staff/{id},staff:edit,deny-403
 receptionist,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 receptionist,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -3663,6 +3736,7 @@ receptionist,POST /v1/doctors/{id}/leave,queue:edit,allow
 receptionist,POST /v1/doctors/{id}/session/{action},queue:edit&setup:edit,deny-403
 receptionist,POST /v1/doctors/{id}/working-hours,setup:edit,deny-403
 receptionist,POST /v1/encounters/{encounterId}/recall-orders,clinical:edit,deny-403
+receptionist,POST /v1/exchange/rx-claims,pharmacy:dispense,deny-403
 receptionist,POST /v1/files/uploads,clinical:create,deny-403
 receptionist,POST /v1/files/uploads/{id}/complete,clinical:create,deny-403
 receptionist,POST /v1/files/{id}/download-url,clinical:view,deny-403
@@ -3786,6 +3860,7 @@ receptionist,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-403
 receptionist,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 receptionist,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
+receptionist,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-403
 receptionist,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,deny-403
 receptionist,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,deny-403
@@ -3821,6 +3896,7 @@ receptionist,POST /v1/queue/{id}/reassign,queue:edit,allow
 receptionist,POST /v1/queue/{id}/reorder,queue:edit,allow
 receptionist,POST /v1/queue/{id}/transfer,queue:edit,allow
 receptionist,POST /v1/reason-codes,setup:edit,deny-403
+receptionist,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 receptionist,POST /v1/reports/schedules,reports:export,deny-403
 receptionist,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 receptionist,POST /v1/roles,staff:create,deny-403
@@ -3861,6 +3937,9 @@ receptionist,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-403
 receptionist,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 receptionist,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 receptionist,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
+receptionist,POST /v1/specialty/gyn/anc-items/{itemId}/complete,specialty_gyn:edit,deny-403
+receptionist,POST /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:edit,deny-403
+receptionist,POST /v1/specialty/gyn/ultrasounds/{mediaId}/review,specialty_gyn:edit,deny-403
 receptionist,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-403
 receptionist,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-403
 receptionist,POST /v1/specialty/procedures,clinical:approve,deny-403
@@ -3883,6 +3962,7 @@ receptionist,PUT /v1/booking-policy/draft,setup:edit,deny-403
 receptionist,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 receptionist,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 receptionist,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
+receptionist,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-403
 receptionist,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
@@ -4018,6 +4098,7 @@ frontdesk_vitals,GET /v1/clinical/patients/{patientId}/timeline,clinical:view,al
 frontdesk_vitals,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,allow
+frontdesk_vitals,GET /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:view|pharmacy:view,allow
 frontdesk_vitals,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/referrals/pending,queue:create,allow
 frontdesk_vitals,GET /v1/clinical/rx-sets,clinical:view,allow
@@ -4051,6 +4132,7 @@ frontdesk_vitals,GET /v1/doctors/{id}/session,queue:view,allow
 frontdesk_vitals,GET /v1/doctors/{id}/working-hours,queue:view,allow
 frontdesk_vitals,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,allow
 frontdesk_vitals,GET /v1/encounters/{id}/journey,queue:view,allow
+frontdesk_vitals,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/facility/checkin-attempts,queue:view,allow
 frontdesk_vitals,GET /v1/facility/checkin-config,setup:edit,deny-403
 frontdesk_vitals,GET /v1/facility/checkin-qr,setup:edit,deny-403
@@ -4111,6 +4193,7 @@ frontdesk_vitals,GET /v1/owner/branches/staff-links/candidates,staff:edit,deny-4
 frontdesk_vitals,GET /v1/owner/branches/summary,reports:view,deny-403
 frontdesk_vitals,GET /v1/owner/messaging/health,setup:view,deny-403
 frontdesk_vitals,GET /v1/owner/messaging/usage,setup:view,deny-403
+frontdesk_vitals,GET /v1/owner/reports/recalls,reports:view,deny-403
 frontdesk_vitals,GET /v1/packages,packages:view,allow
 frontdesk_vitals,GET /v1/packages/charge-heads,packages:view,allow
 frontdesk_vitals,GET /v1/packages/expiring-soon,packages:view,allow
@@ -4224,6 +4307,7 @@ frontdesk_vitals,GET /v1/queue/eta,queue:view,allow
 frontdesk_vitals,GET /v1/queue/wait-estimate,queue:view,allow
 frontdesk_vitals,GET /v1/reason-codes,billing:create|queue:view,allow
 frontdesk_vitals,GET /v1/recall-orders/vaccines-due-today,clinical:view,allow
+frontdesk_vitals,GET /v1/recalls/callbacks,queue:view,allow
 frontdesk_vitals,GET /v1/reports/billing-leakage,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/booking-reasons,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/daily-money,reports:view,deny-403
@@ -4310,6 +4394,10 @@ frontdesk_vitals,GET /v1/specialty/dental/settings,specialty_dental:view,deny-40
 frontdesk_vitals,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 frontdesk_vitals,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-403
 frontdesk_vitals,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-403
+frontdesk_vitals,GET /v1/specialty/gyn/anc-overdue,specialty_gyn:view,deny-403
+frontdesk_vitals,GET /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:view,deny-403
+frontdesk_vitals,GET /v1/specialty/gyn/pending-ultrasounds,specialty_gyn:view,deny-403
+frontdesk_vitals,GET /v1/specialty/gyn/pregnancy-badges,specialty_gyn:view,deny-403
 frontdesk_vitals,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-403
 frontdesk_vitals,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-403
 frontdesk_vitals,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
@@ -4366,6 +4454,7 @@ frontdesk_vitals,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-403
 frontdesk_vitals,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-403
 frontdesk_vitals,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-403
 frontdesk_vitals,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-403
+frontdesk_vitals,PATCH /v1/specialty/gyn/pregnancies/{episodeId},specialty_gyn:edit,deny-403
 frontdesk_vitals,PATCH /v1/staff/{id},staff:edit,deny-403
 frontdesk_vitals,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 frontdesk_vitals,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -4450,6 +4539,7 @@ frontdesk_vitals,POST /v1/doctors/{id}/leave,queue:edit,allow
 frontdesk_vitals,POST /v1/doctors/{id}/session/{action},queue:edit&setup:edit,deny-403
 frontdesk_vitals,POST /v1/doctors/{id}/working-hours,setup:edit,deny-403
 frontdesk_vitals,POST /v1/encounters/{encounterId}/recall-orders,clinical:edit,deny-403
+frontdesk_vitals,POST /v1/exchange/rx-claims,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/files/uploads,clinical:create,allow
 frontdesk_vitals,POST /v1/files/uploads/{id}/complete,clinical:create,allow
 frontdesk_vitals,POST /v1/files/{id}/download-url,clinical:view,allow
@@ -4573,6 +4663,7 @@ frontdesk_vitals,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-403
 frontdesk_vitals,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 frontdesk_vitals,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
+frontdesk_vitals,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-403
 frontdesk_vitals,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,deny-403
 frontdesk_vitals,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,deny-403
@@ -4608,6 +4699,7 @@ frontdesk_vitals,POST /v1/queue/{id}/reassign,queue:edit,allow
 frontdesk_vitals,POST /v1/queue/{id}/reorder,queue:edit,allow
 frontdesk_vitals,POST /v1/queue/{id}/transfer,queue:edit,allow
 frontdesk_vitals,POST /v1/reason-codes,setup:edit,deny-403
+frontdesk_vitals,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 frontdesk_vitals,POST /v1/reports/schedules,reports:export,deny-403
 frontdesk_vitals,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 frontdesk_vitals,POST /v1/roles,staff:create,deny-403
@@ -4648,6 +4740,9 @@ frontdesk_vitals,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
+frontdesk_vitals,POST /v1/specialty/gyn/anc-items/{itemId}/complete,specialty_gyn:edit,deny-403
+frontdesk_vitals,POST /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:edit,deny-403
+frontdesk_vitals,POST /v1/specialty/gyn/ultrasounds/{mediaId}/review,specialty_gyn:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-403
 frontdesk_vitals,POST /v1/specialty/procedures,clinical:approve,deny-403
@@ -4670,6 +4765,7 @@ frontdesk_vitals,PUT /v1/booking-policy/draft,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
+frontdesk_vitals,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
@@ -4805,6 +4901,7 @@ lab_technician,GET /v1/clinical/patients/{patientId}/timeline,clinical:view,deny
 lab_technician,GET /v1/clinical/prescriptions/{queueEntryId},clinical:view,deny-403
 lab_technician,GET /v1/clinical/prescriptions/{queueEntryId}/pdf,clinical:view,deny-403
 lab_technician,GET /v1/clinical/prescriptions/{queueEntryId}/print-header,clinical:view,deny-403
+lab_technician,GET /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:view|pharmacy:view,deny-403
 lab_technician,GET /v1/clinical/prescriptions/{queueEntryId}/signing-authority,clinical:view,deny-403
 lab_technician,GET /v1/clinical/referrals/pending,queue:create,deny-403
 lab_technician,GET /v1/clinical/rx-sets,clinical:view,deny-403
@@ -4838,6 +4935,7 @@ lab_technician,GET /v1/doctors/{id}/session,queue:view,deny-403
 lab_technician,GET /v1/doctors/{id}/working-hours,queue:view,deny-403
 lab_technician,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,deny-403
 lab_technician,GET /v1/encounters/{id}/journey,queue:view,deny-403
+lab_technician,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,deny-403
 lab_technician,GET /v1/facility/checkin-attempts,queue:view,deny-403
 lab_technician,GET /v1/facility/checkin-config,setup:edit,deny-403
 lab_technician,GET /v1/facility/checkin-qr,setup:edit,deny-403
@@ -4898,6 +4996,7 @@ lab_technician,GET /v1/owner/branches/staff-links/candidates,staff:edit,deny-403
 lab_technician,GET /v1/owner/branches/summary,reports:view,deny-403
 lab_technician,GET /v1/owner/messaging/health,setup:view,deny-403
 lab_technician,GET /v1/owner/messaging/usage,setup:view,deny-403
+lab_technician,GET /v1/owner/reports/recalls,reports:view,deny-403
 lab_technician,GET /v1/packages,packages:view,deny-403
 lab_technician,GET /v1/packages/charge-heads,packages:view,deny-403
 lab_technician,GET /v1/packages/expiring-soon,packages:view,deny-403
@@ -5011,6 +5110,7 @@ lab_technician,GET /v1/queue/eta,queue:view,deny-403
 lab_technician,GET /v1/queue/wait-estimate,queue:view,deny-403
 lab_technician,GET /v1/reason-codes,billing:create|queue:view,deny-403
 lab_technician,GET /v1/recall-orders/vaccines-due-today,clinical:view,deny-403
+lab_technician,GET /v1/recalls/callbacks,queue:view,deny-403
 lab_technician,GET /v1/reports/billing-leakage,reports:view,deny-403
 lab_technician,GET /v1/reports/booking-reasons,reports:view,deny-403
 lab_technician,GET /v1/reports/daily-money,reports:view,deny-403
@@ -5097,6 +5197,10 @@ lab_technician,GET /v1/specialty/dental/settings,specialty_dental:view,deny-403
 lab_technician,GET /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:view,deny-403
 lab_technician,GET /v1/specialty/ent/pending-consents,specialty_ent:view,deny-403
 lab_technician,GET /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:view,deny-403
+lab_technician,GET /v1/specialty/gyn/anc-overdue,specialty_gyn:view,deny-403
+lab_technician,GET /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:view,deny-403
+lab_technician,GET /v1/specialty/gyn/pending-ultrasounds,specialty_gyn:view,deny-403
+lab_technician,GET /v1/specialty/gyn/pregnancy-badges,specialty_gyn:view,deny-403
 lab_technician,GET /v1/specialty/orth/cast-removals,specialty_orth:view,deny-403
 lab_technician,GET /v1/specialty/orth/pending-xrays,specialty_orth:view,deny-403
 lab_technician,GET /v1/specialty/ped/growth-watch,specialty_ped:view,deny-403
@@ -5153,6 +5257,7 @@ lab_technician,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-403
 lab_technician,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-403
 lab_technician,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-403
 lab_technician,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-403
+lab_technician,PATCH /v1/specialty/gyn/pregnancies/{episodeId},specialty_gyn:edit,deny-403
 lab_technician,PATCH /v1/staff/{id},staff:edit,deny-403
 lab_technician,POST /internal/v1/clinical/alert-tiers/{region}/versions,kb_import:edit,deny-401
 lab_technician,POST /internal/v1/drug-master/imports,kb_import:edit,deny-401
@@ -5237,6 +5342,7 @@ lab_technician,POST /v1/doctors/{id}/leave,queue:edit,deny-403
 lab_technician,POST /v1/doctors/{id}/session/{action},queue:edit&setup:edit,deny-403
 lab_technician,POST /v1/doctors/{id}/working-hours,setup:edit,deny-403
 lab_technician,POST /v1/encounters/{encounterId}/recall-orders,clinical:edit,deny-403
+lab_technician,POST /v1/exchange/rx-claims,pharmacy:dispense,deny-403
 lab_technician,POST /v1/files/uploads,clinical:create,deny-403
 lab_technician,POST /v1/files/uploads/{id}/complete,clinical:create,deny-403
 lab_technician,POST /v1/files/{id}/download-url,clinical:view,deny-403
@@ -5360,6 +5466,7 @@ lab_technician,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-403
 lab_technician,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 lab_technician,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
+lab_technician,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-403
 lab_technician,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,deny-403
 lab_technician,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,deny-403
@@ -5395,6 +5502,7 @@ lab_technician,POST /v1/queue/{id}/reassign,queue:edit,deny-403
 lab_technician,POST /v1/queue/{id}/reorder,queue:edit,deny-403
 lab_technician,POST /v1/queue/{id}/transfer,queue:edit,deny-403
 lab_technician,POST /v1/reason-codes,setup:edit,deny-403
+lab_technician,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,deny-403
 lab_technician,POST /v1/reports/schedules,reports:export,deny-403
 lab_technician,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 lab_technician,POST /v1/roles,staff:create,deny-403
@@ -5435,6 +5543,9 @@ lab_technician,POST /v1/specialty/dental/plans,specialty_dental:edit,deny-403
 lab_technician,POST /v1/specialty/derm/patients/{patientId}/photo-consent,specialty_derm:edit,deny-403
 lab_technician,POST /v1/specialty/derm/patients/{patientId}/photo-consent/withdraw,specialty_derm:edit,deny-403
 lab_technician,POST /v1/specialty/derm/patients/{patientId}/photos,specialty_derm:edit,deny-403
+lab_technician,POST /v1/specialty/gyn/anc-items/{itemId}/complete,specialty_gyn:edit,deny-403
+lab_technician,POST /v1/specialty/gyn/patients/{patientId}/pregnancies,specialty_gyn:edit,deny-403
+lab_technician,POST /v1/specialty/gyn/ultrasounds/{mediaId}/review,specialty_gyn:edit,deny-403
 lab_technician,POST /v1/specialty/orth/immobilisations/{id}/removal,specialty_orth:edit,deny-403
 lab_technician,POST /v1/specialty/orth/visits/{queueEntryId}/immobilisations,specialty_orth:edit,deny-403
 lab_technician,POST /v1/specialty/procedures,clinical:approve,deny-403
@@ -5457,6 +5568,7 @@ lab_technician,PUT /v1/booking-policy/draft,setup:edit,deny-403
 lab_technician,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
 lab_technician,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 lab_technician,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
+lab_technician,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-403
 lab_technician,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403

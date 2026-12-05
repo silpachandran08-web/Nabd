@@ -65,6 +65,6 @@ class RxNetworkClaimConsumer implements OutboxEventHandler, EventConsumer {
 
     private void apply(UUID tenantId, JsonNode d) {
         audit.record(tenantId, "system", null, "e-Rx network", "exchange", null, "prescription.network_dispensed", "prescription",
-                UUID.fromString(d.path("rxId").asString()), null, Map.of("claimantDisplayName", d.path("claimantDisplayName").asString("")));
+                UUID.fromString(d.path("rxId").asString()), null, Map.of("claimantPharmacy", d.path("claimantPharmacy").asString("")));
     }
 }
