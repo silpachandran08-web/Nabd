@@ -16,7 +16,7 @@ import java.util.UUID;
 @Service
 public class TemplateCatalogueService implements CatalogueTemplates {
 
-    private static final List<String> SUPPORTED = List.of("en", "hi", "kn", "te");
+    private static final List<String> SUPPORTED = List.of("en", "hi", "kn", "te", "ta", "ml", "bn"); // FEF-042; hi-Latn waits on the Meta language-code decision (DECISIONS_PENDING)
 
     private final TemplateCatalogueRepository catalogue;
     private final WhatsAppTemplateRepository templates;
