@@ -52,7 +52,7 @@ test("AC3: a tile with a report links to it on the same branch and dates; a tile
     assert.equal(url.searchParams.get("branch"), "f-1"); // the library reads `branch`, not `facility`
     assert.equal(url.searchParams.get("facility"), null);
   }
-  assert.deepEqual(all.filter((c) => !(c in m.REPORT_KEYS)), ["wait", "door_to_doctor", "consult", "eta_accuracy", "booking_response"]);
+  assert.deepEqual(all.filter((c) => !(c in m.REPORT_KEYS)), []); // ADM-041: the five time tiles open patient-wait-times; NPS and bed tiles have no data source yet
 });
 test("T1-BUG-2: every tile report key exists in the reports library catalogue", () => {
   const keys = new Set(REPORT_CATALOG.map((r) => r.key));

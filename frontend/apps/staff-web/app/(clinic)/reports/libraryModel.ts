@@ -18,6 +18,7 @@ export const REPORT_CATALOG: ReportDef[] = [
   { key: "patient-sources", group: "patients", chart: "count" },
   { key: "patient-retention", group: "patients", chart: "count" },
   { key: "no-show-watch", group: "patients", chart: "count" },
+  { key: "patient-wait-times", group: "patients", chart: "count" },
   { key: "staff-activity", group: "team", chart: "money" },
   { key: "doctor-productivity", group: "team", chart: "money" },
   { key: "doctor-on-time", group: "team", chart: "count" },

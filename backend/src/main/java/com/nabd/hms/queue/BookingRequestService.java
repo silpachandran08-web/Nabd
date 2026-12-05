@@ -86,13 +86,15 @@ class BookingRequestService {
     private final com.nabd.hms.shared.booking.PackageSessionPort packageSessions;
     private final com.nabd.hms.shared.booking.BookingDepositPort deposits;
     private final com.nabd.hms.patient.api.ProxyAccess proxy;
+    private final com.nabd.hms.iam.api.StaffLicenceSync staffSync;
 
     BookingRequestService(TenantScope tenantScope, TenantContext tenantContext, BookingRequestRepository repo, AppointmentService appointments,
                           AppointmentRepository appointmentRepo, QueueRepository queueRepo, ScheduleRepository scheduleRepo, SlotValidator slotValidator,
                           SlotAlternatives alternatives, WaitlistService waitlist, PatientRefs patientRefs, ActorDirectory actors, AuditService audit,
                           EventPublisher events, ClinicClock clock, com.nabd.hms.shared.notify.NotificationPort notifications,
                           com.nabd.hms.shared.booking.PackageSessionPort packageSessions, com.nabd.hms.shared.booking.BookingDepositPort deposits,
-                          com.nabd.hms.patient.api.ProxyAccess proxy) {
+                          com.nabd.hms.patient.api.ProxyAccess proxy, com.nabd.hms.iam.api.StaffLicenceSync staffSync) {
+        this.staffSync = staffSync;
         this.proxy = proxy;
         this.packageSessions = packageSessions;
         this.deposits = deposits;
@@ -150,6 +152,9 @@ class BookingRequestService {
         patientOut[0] = patientId;
         var by = actedByRef == null ? null : proxy.resolve(actedByRef, patientId); // IDC-011
         AppointmentService.requirePatientAndDoctor(appointmentRepo, tid, patientId, doctorId);
+        if (staffSync.hiddenFromOnlineBooking().contains(doctorId)) { // ADM-032: lapsed licence, every patient channel (Edge, aggregator)
+            throw new ApiException(HttpStatus.CONFLICT, "doctor-not-bookable", "Doctor not available online", "This doctor cannot be booked online at the moment. Please call the clinic.");
+        }
         if (packageInstanceId != null) { // COM-044: 'Book session N of M': the patient's own package, a session left, an eligible doctor
             packageSessions.requireBookable(patientId, packageInstanceId, doctorId);
         }

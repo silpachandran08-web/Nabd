@@ -53,6 +53,14 @@ class ReportLibraryRepository {
                 "WHERE tenant_id = ? AND day >= ? AND day <= ? ORDER BY day", tenantId, Date.valueOf(from), Date.valueOf(to));
     }
 
+    /** ADM-041: the time KPIs of each day (rollup only); a day with no measured visits has nulls. */
+    List<Map<String, Object>> flowRollups(UUID tenantId, LocalDate from, LocalDate to) {
+        return rows("SELECT day, flow_n, wait_p50_s, door_to_doctor_p50_s, consult_n, consult_p50_s, booking_response_n, booking_response_p50_s, " +
+                "eta_n, eta_within_range_pct, flow_refreshed_at AS updated_at FROM tenant_daily_metrics " +
+                "WHERE tenant_id = ? AND day >= ? AND day <= ? AND (flow_n > 0 OR consult_n > 0 OR booking_response_n > 0 OR eta_n > 0) ORDER BY day",
+                tenantId, Date.valueOf(from), Date.valueOf(to));
+    }
+
     /** onlyDoctor null = every doctor (full team view). */
     List<Map<String, Object>> doctorRollups(UUID tenantId, LocalDate from, LocalDate to, UUID onlyDoctor) {
         return rows("""

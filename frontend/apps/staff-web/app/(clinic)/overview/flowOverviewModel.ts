@@ -30,8 +30,9 @@ export const TILE_HINTS: Record<string, string> = {
 };
 
 // Report keys the tiles open (ADM-047 library, GET /v1/reports/{reportId}); the route is /reports?report=<key>&from&to&branch.
-// A tile with no report in the library (wait, door to doctor, consult, ETA accuracy, booking response) is absent here and renders without a link.
+// A tile with no report in the library (NPS and bed occupancy have no data source yet) is absent here and renders without a link.
 export const REPORT_KEYS: Record<string, string> = {
+  wait: "patient-wait-times", door_to_doctor: "patient-wait-times", consult: "patient-wait-times", eta_accuracy: "patient-wait-times", booking_response: "patient-wait-times",
   no_show_rate: "no-show-watch", visits: "patient-sources", revenue: "takings", punctuality: "doctor-on-time",
 };
 

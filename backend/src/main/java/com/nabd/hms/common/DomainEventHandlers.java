@@ -41,6 +41,9 @@ class DomainEventHandlers {
                     if (t == DomainEventType.INVOICE_SETTLED) {
                         continue; // PLT-035: queue.InvoiceSettledConsumer completes the visit
                     }
+                    if (t == DomainEventType.LICENCE_EXPIRING || t == DomainEventType.LICENCE_LAPSED) {
+                        continue; // ADM-032: organization.licence.LicenceEvents
+                    }
                     if (t == DomainEventType.BREAK_GLASS_ACTIVATED) {
                         continue; // PLT-012: auth.BreakGlassOwnerNotifier.InApp alerts every Owner
                     }

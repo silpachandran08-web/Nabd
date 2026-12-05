@@ -56,6 +56,12 @@ public enum DomainEventType {
     ORGANIZATION_BRANCH_CREATED("organization.branch.created.v1", "core/organization"),
     ROLE_CHANGED("iam.role.changed.v1", "core/iam"),
     STAFF_CHANGED("iam.staff.changed.v1", "core/iam"),
+    /** ADM-018: an owner suspended a staff member (sessions already revoked). Consumers: core.realtime (log-only until the relay takes over). */
+    STAFF_SUSPENDED("iam.staff.suspended.v1", "core/iam"),
+    /** ADM-032: a licence reached a 60/30/7-day reminder threshold. Consumer: LicenceEvents.Expiring (WhatsApp to holder and owners). */
+    LICENCE_EXPIRING("organization.licence.expiring.v1", "core/organization"),
+    /** ADM-032: a clinician licence lapsed (holder hidden from online booking). Consumer: LicenceEvents.Lapsed. */
+    LICENCE_LAPSED("organization.licence.lapsed.v1", "core/organization"),
     SESSION_REVOKED("iam.session.revoked.v1", "core/iam"),
     /** PLT-023: a person entered another branch of their brand with the same login (BranchService). Consumer: core.audit. */
     BRANCH_SWITCHED("iam.branch.switched.v1", "core/iam"),
