@@ -31,11 +31,11 @@ import java.util.UUID;
 class ConsentCaptureController {
 
     @Schema(name = "ConsentDecision")
-    record Decision(@NotNull @Pattern(regexp = "processing|messaging|marketing") String purpose, @NotNull Boolean granted) {
+    record Decision(@NotNull @Pattern(regexp = "processing|messaging|marketing|adherence") String purpose, @NotNull Boolean granted) {
     }
 
     @Schema(name = "ConsentCaptureRequest")
-    record CaptureRequest(@NotEmpty @Size(max = 3) List<@Valid Decision> decisions,
+    record CaptureRequest(@NotEmpty @Size(max = 4) List<@Valid Decision> decisions,
                           @NotBlank @Size(max = 40) String noticeVersion,
                           @NotBlank @Pattern(regexp = "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$") String language,
                           @NotNull @Pattern(regexp = "DESK|ASSISTED") String channel,
