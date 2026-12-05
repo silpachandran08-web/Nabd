@@ -51,7 +51,12 @@ public class DsrService implements PrivacyRequests {
     private static final int PAGE = 50;
 
     @Schema(name = "DsrRequestCreated")
-    public record Created(UUID requestId, Instant dueAt) {
+    public record Created(UUID requestId, Instant dueAt, String caseRef) {
+    }
+
+    /** COM-051: the short reference the patient is given in chat and the clinic sees in its queue (first 8 hex of the request id). */
+    public static String caseRef(UUID requestId) {
+        return "DSR-" + requestId.toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
     }
 
     /** A refusal is an outcome, not an exception: its audit row must commit. The controller turns it into the 403 afterwards. */
@@ -68,7 +73,8 @@ public class DsrService implements PrivacyRequests {
     /** lastEvent is the latest step (received, export_started, export_ready, export_failed, reminder_sent, ...). */
     @Schema(name = "DsrRequestItem")
     public record Item(UUID requestId, UUID patientId, String patientName, String mrn, String type, String status, String channel, String requesterType,
-                       Instant receivedAt, Instant dueAt, Instant completedAt, boolean dueSoon, boolean overdue, boolean reminded, String lastEvent) {
+                       Instant receivedAt, Instant dueAt, Instant completedAt, boolean dueSoon, boolean overdue, boolean reminded, String lastEvent,
+                       String caseRef, String details) {
     }
 
     @Schema(name = "DsrRequestPage")
@@ -119,7 +125,7 @@ public class DsrService implements PrivacyRequests {
             return refused(tenant, "staff", staffId, actor.name(), actor.role(), ip, patientId, type, "desk", "PROXY_NOT_APPROVED");
         }
         return new Result(create(tenant, patientId, requester, requester.equals(patientId) ? "desk" : "caregiver", type, "desk", details, staffId,
-                "staff", staffId, actor.name(), actor.role(), ip), null);
+                "staff", staffId, actor.name(), actor.role(), ip, null), null);
     }
 
     /** The walk-in is the patient, or for a minor the registered guardian (the desk may name another requester explicitly). */
@@ -134,7 +140,7 @@ public class DsrService implements PrivacyRequests {
      * may ask for the subject. The phone must be verified in Core's own records too (COM-041), whatever the Edge believes.
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    public Result createFromChat(String serviceId, String personRef, String phoneHash, String type) {
+    public Result createFromChat(String serviceId, String personRef, String phoneHash, String type, String details) {
         UUID tenant = tenantContext.current();
         UUID subject = refs.patientIdFor(personRef).orElseThrow(DsrService::patientNotFound);
         List<UUID> onPhone = jdbc.queryForList("SELECT id FROM patients WHERE tenant_id = ? AND status = 'active' "
@@ -150,12 +156,12 @@ public class DsrService implements PrivacyRequests {
         if (requester == null) {
             return refused(tenant, "system", null, "patient via edge", serviceId, null, subject, type, "whatsapp", "PROXY_NOT_APPROVED");
         }
-        return new Result(create(tenant, subject, requester, requester.equals(subject) ? "patient" : "caregiver", type, "whatsapp", null, null,
-                "system", null, "patient via edge", serviceId, null), null);
+        return new Result(create(tenant, subject, requester, requester.equals(subject) ? "patient" : "caregiver", type, "whatsapp", details, null,
+                "system", null, "patient via edge", serviceId, null, phoneHash), null);
     }
 
     private Created create(UUID tenant, UUID patient, UUID requester, String requesterType, String type, String channel, String details, UUID createdBy,
-                           String actorType, UUID actorId, String actorName, String actorRole, String ip) {
+                           String actorType, UUID actorId, String actorName, String actorRole, String ip, String phoneHash) {
         if (!TYPES.contains(type)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "type must be access, correction or erasure.");
         }
@@ -184,13 +190,17 @@ public class DsrService implements PrivacyRequests {
         after.put("channel", channel);
         after.put("requesterType", requesterType);
         after.put("dueAt", due.toString());
+        after.put("caseRef", caseRef(id));
+        if (phoneHash != null) {
+            after.put("phoneHash", phoneHash); // COM-051: links the case to the number it came from (a hash, never the digits)
+        }
         audit.record(tenant, actorType, actorId, actorName, actorRole, ip, "dsr.received", "dsr_request", id, null, after);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("requestId", id);
         data.put("type", type);
         data.put("dueAt", due.toString());
         events.publish(tenant, DomainEventType.PATIENT_DSR_RECEIVED, id, data);
-        return new Created(id, due);
+        return new Created(id, due, caseRef(id));
     }
 
     private Result refused(UUID tenant, String actorType, UUID actorId, String actorName, String actorRole, String ip, UUID patient, String type, String channel, String why) {
@@ -238,7 +248,7 @@ public class DsrService implements PrivacyRequests {
             args.add(after.id());
         }
         Instant now = clock.now();
-        List<Item> rows = jdbc.query("SELECT r.id, r.patient_id, p.name, p.mrn, r.type, r.status, r.channel, r.requester_type, r.received_at, r.due_at, r.completed_at, r.reminded_at, "
+        List<Item> rows = jdbc.query("SELECT r.id, r.patient_id, p.name, p.mrn, r.type, r.status, r.channel, r.requester_type, r.received_at, r.due_at, r.completed_at, r.reminded_at, r.details, "
                         + "(SELECT e.event FROM dsr_request_events e WHERE e.tenant_id = r.tenant_id AND e.request_id = r.id ORDER BY e.id DESC LIMIT 1) AS last_event "
                         + "FROM dsr_requests r JOIN patients p ON p.tenant_id = r.tenant_id AND p.id = r.patient_id WHERE " + where + " ORDER BY r.due_at, r.id LIMIT " + (PAGE + 1),
                 (rs, i) -> {
@@ -248,7 +258,8 @@ public class DsrService implements PrivacyRequests {
                             rs.getString("status"), rs.getString("channel"), rs.getString("requester_type"), received, due,
                             rs.getTimestamp("completed_at") == null ? null : rs.getTimestamp("completed_at").toInstant(),
                             open && !now.isBefore(remindPoint(received, due)) && now.isBefore(due), open && !now.isBefore(due),
-                            rs.getTimestamp("reminded_at") != null, rs.getString("last_event"));
+                            rs.getTimestamp("reminded_at") != null, rs.getString("last_event"), caseRef(rs.getObject("id", UUID.class)),
+                            "correction".equals(rs.getString("type")) ? rs.getString("details") : null);
                 }, args.toArray());
         boolean more = rows.size() > PAGE;
         List<Item> page = more ? rows.subList(0, PAGE) : rows;

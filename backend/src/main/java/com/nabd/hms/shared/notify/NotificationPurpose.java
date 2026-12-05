@@ -107,6 +107,8 @@ public enum NotificationPurpose {
     ERASURE_ON_HOLD("erasure_on_hold", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** PLT-048: the erasure is done; 2 params: what was erased and what is kept with how long (data classes only, no patient data). */
     ERASURE_COMPLETED("erasure_completed", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** COM-051: a privacy request raised in WhatsApp was closed (the person who asked; utility, no consent needed); 2 params: the case reference and the outcome word (done or declined). No patient data. The clinic's template is a Meta approval (external). */
+    DSR_STATUS("dsr_status", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** PHL-026: a purchase order is ready for the supplier (a business contact, no consent class); 2 params: the PO number and the document link. No patient data. */
     PURCHASE_ORDER_SENT("purchase_order_sent", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
 

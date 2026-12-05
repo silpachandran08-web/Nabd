@@ -451,6 +451,23 @@
         "validation": "Check the details and try again.",
         "generic": "Couldn't save. Try again."
       }
+    },
+    "patientWrote": "Patient wrote",
+    "replies": {
+      "title": "Ready replies",
+      "correction": {
+        "received": "We have your request {ref} to correct your details. We will reply within the legal period.",
+        "applied": "Your request {ref} is done: your details are corrected.",
+        "refused": "Your request {ref} was reviewed and could not be applied. Please contact the clinic."
+      },
+      "erasure": {
+        "received": "We have your request {ref} to delete your data. You will get a notice before anything is removed.",
+        "notice": "Your request {ref} is approved. Deletion happens after the notice period; some records are kept as the law requires."
+      },
+      "access": {
+        "received": "We have your request {ref} for a copy of your data.",
+        "link": "Your request {ref} is ready. A secure link has been sent to you."
+      }
     }
   },
   "retention": {

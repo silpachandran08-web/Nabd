@@ -4,7 +4,13 @@ export type DsrItem = {
   status: "received" | "verifying" | "in_progress" | "awaiting_notice" | "completed" | "rejected" | "extended";
   channel: "whatsapp" | "web" | "desk"; requesterType: "patient" | "caregiver" | "desk"; receivedAt: string; dueAt: string;
   completedAt: string | null; dueSoon: boolean; overdue: boolean; reminded: boolean; lastEvent: string | null;
+  caseRef?: string; details?: string | null; // COM-051: the case reference the patient was given, and the words of a WhatsApp correction
 };
+
+/** COM-051: i18n keys (common.privacyRequests.replies.<type>.<key>) of the ready replies the desk can send for a request of this type. */
+export function readyReplies(type: DsrItem["type"]): string[] {
+  return type === "correction" ? ["received", "applied", "refused"] : type === "erasure" ? ["received", "notice"] : ["received", "link"];
+}
 
 export type Countdown = { tone: "danger" | "warn" | "ok" | "neutral"; key: "closed" | "overdue" | "dueSoon" | "daysLeft"; days: number };
 
