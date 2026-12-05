@@ -103,6 +103,7 @@ public enum DomainEventType {
     PATIENT_GUARDIAN_HANDOVER_COMPLETED("patient.guardian.handover_completed.v1", "core/patient"),
     ORGANIZATION_EXPORT_READY("organization.export.ready.v1", "core/organization"),
     TEMPLATE_STATUS_CHANGED("comms.template.status_changed.v1", "core/messaging"),
+    MEDIA_ATTACHED("comms.media.attached.v1", "core/messaging"), // COM-033: published by the Comms Gateway, ids only
     APPOINTMENT_CONFIRMED("scheduling.appointment.confirmed.v1", "core/scheduling"),
     RECALL_CREATED("engagement.recall.created.v1", "core/engagement"),
     /** COM-046: a patient pressed "Not well" on the day-after check-in. Ids only. */

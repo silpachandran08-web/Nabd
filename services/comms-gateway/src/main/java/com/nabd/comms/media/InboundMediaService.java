@@ -138,6 +138,7 @@ public class InboundMediaService {
                 d.put("tenantId", tenantId.toString());
                 d.put("encounterId", encounterId.toString());
                 d.put("mediaRef", ref.get(0).toString());
+                d.put("version", clock.instant().toEpochMilli());
                 events.publish("media-attached-" + ref.get(0), "comms.media.attached.v1", tenantId, d); // ids only, never the media
             }
             List<UUID[]> row = jdbc.query("SELECT attached_encounter_id, attached_document_id FROM inbound_media WHERE id = ?",

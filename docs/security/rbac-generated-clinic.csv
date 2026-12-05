@@ -123,6 +123,7 @@ owner,GET /v1/files/{id},clinical:view,allow
 owner,GET /v1/front-desk/exceptions,queue:view,allow
 owner,GET /v1/inbox/assignees,inbox:view,allow
 owner,GET /v1/inbox/canned-replies,inbox:view,allow
+owner,GET /v1/inbox/messages/{messageId}/media,inbox:view,allow
 owner,GET /v1/inbox/templates,inbox:edit,allow
 owner,GET /v1/inbox/threads,inbox:view,allow
 owner,GET /v1/inbox/threads/{id}/messages,inbox:view,allow
@@ -242,6 +243,7 @@ owner,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,allow
 owner,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,allow
 owner,GET /v1/pharmacy/suppliers,pharmacy:purchase,allow
 owner,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,allow
+owner,GET /v1/pharmacy/verification/refusals,clinical:view,allow
 owner,GET /v1/pharmacy/worklist,pharmacy:dispense,allow
 owner,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 owner,GET /v1/platform/activation/stuck,onboarding:view,deny-401
@@ -295,6 +297,9 @@ owner,GET /v1/reports/overview,reports:view,allow
 owner,GET /v1/reports/overview/flow,reports:view,allow
 owner,GET /v1/reports/packages,reports:view,allow
 owner,GET /v1/reports/packages,reports:view,allow
+owner,GET /v1/reports/pharmacy/attach-rate,pharmacy:report,allow
+owner,GET /v1/reports/pharmacy/sales,pharmacy:report,allow
+owner,GET /v1/reports/pharmacy/valuation,pharmacy:report,allow
 owner,GET /v1/reports/retention,reports:view,allow
 owner,GET /v1/reports/revenue,reports:view,allow
 owner,GET /v1/reports/schedules,reports:view,allow
@@ -506,6 +511,7 @@ owner,POST /v1/files/{id}/download-url,clinical:view,allow
 owner,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
 owner,POST /v1/inbox/canned-replies,inbox:edit,allow
 owner,POST /v1/inbox/messages/{id}/sms,inbox:edit,allow
+owner,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,allow
 owner,POST /v1/inbox/threads/{id}/assign,inbox:edit,allow
 owner,POST /v1/inbox/threads/{id}/clinical,inbox:edit,allow
 owner,POST /v1/inbox/threads/{id}/mode,inbox:edit,allow
@@ -618,6 +624,8 @@ owner,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,allow
 owner,POST /v1/pharmacy/supplier-returns,pharmacy:edit,allow
 owner,POST /v1/pharmacy/suppliers,pharmacy:purchase,allow
 owner,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,allow
+owner,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,allow
+owner,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,allow
 owner,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,allow
 owner,POST /v1/platform/billing/discounts,billing_revenue:edit,deny-401
 owner,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:approve,deny-401
@@ -882,6 +890,7 @@ owner_doctor,GET /v1/files/{id},clinical:view,allow
 owner_doctor,GET /v1/front-desk/exceptions,queue:view,allow
 owner_doctor,GET /v1/inbox/assignees,inbox:view,allow
 owner_doctor,GET /v1/inbox/canned-replies,inbox:view,allow
+owner_doctor,GET /v1/inbox/messages/{messageId}/media,inbox:view,allow
 owner_doctor,GET /v1/inbox/templates,inbox:edit,allow
 owner_doctor,GET /v1/inbox/threads,inbox:view,allow
 owner_doctor,GET /v1/inbox/threads/{id}/messages,inbox:view,allow
@@ -1001,6 +1010,7 @@ owner_doctor,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/suppliers,pharmacy:purchase,allow
 owner_doctor,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,allow
+owner_doctor,GET /v1/pharmacy/verification/refusals,clinical:view,allow
 owner_doctor,GET /v1/pharmacy/worklist,pharmacy:dispense,allow
 owner_doctor,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 owner_doctor,GET /v1/platform/activation/stuck,onboarding:view,deny-401
@@ -1054,6 +1064,9 @@ owner_doctor,GET /v1/reports/overview,reports:view,allow
 owner_doctor,GET /v1/reports/overview/flow,reports:view,allow
 owner_doctor,GET /v1/reports/packages,reports:view,allow
 owner_doctor,GET /v1/reports/packages,reports:view,allow
+owner_doctor,GET /v1/reports/pharmacy/attach-rate,pharmacy:report,allow
+owner_doctor,GET /v1/reports/pharmacy/sales,pharmacy:report,allow
+owner_doctor,GET /v1/reports/pharmacy/valuation,pharmacy:report,allow
 owner_doctor,GET /v1/reports/retention,reports:view,allow
 owner_doctor,GET /v1/reports/revenue,reports:view,allow
 owner_doctor,GET /v1/reports/schedules,reports:view,allow
@@ -1265,6 +1278,7 @@ owner_doctor,POST /v1/files/{id}/download-url,clinical:view,allow
 owner_doctor,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
 owner_doctor,POST /v1/inbox/canned-replies,inbox:edit,allow
 owner_doctor,POST /v1/inbox/messages/{id}/sms,inbox:edit,allow
+owner_doctor,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,allow
 owner_doctor,POST /v1/inbox/threads/{id}/assign,inbox:edit,allow
 owner_doctor,POST /v1/inbox/threads/{id}/clinical,inbox:edit,allow
 owner_doctor,POST /v1/inbox/threads/{id}/mode,inbox:edit,allow
@@ -1377,6 +1391,8 @@ owner_doctor,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/supplier-returns,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/suppliers,pharmacy:purchase,allow
 owner_doctor,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,allow
+owner_doctor,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,allow
+owner_doctor,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,allow
 owner_doctor,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,allow
 owner_doctor,POST /v1/platform/billing/discounts,billing_revenue:edit,deny-401
 owner_doctor,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:approve,deny-401
@@ -1641,6 +1657,7 @@ doctor,GET /v1/files/{id},clinical:view,allow
 doctor,GET /v1/front-desk/exceptions,queue:view,allow
 doctor,GET /v1/inbox/assignees,inbox:view,deny-403
 doctor,GET /v1/inbox/canned-replies,inbox:view,deny-403
+doctor,GET /v1/inbox/messages/{messageId}/media,inbox:view,deny-403
 doctor,GET /v1/inbox/templates,inbox:edit,deny-403
 doctor,GET /v1/inbox/threads,inbox:view,deny-403
 doctor,GET /v1/inbox/threads/{id}/messages,inbox:view,deny-403
@@ -1760,6 +1777,7 @@ doctor,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,allow
 doctor,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,allow
 doctor,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 doctor,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-403
+doctor,GET /v1/pharmacy/verification/refusals,clinical:view,allow
 doctor,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-403
 doctor,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 doctor,GET /v1/platform/activation/stuck,onboarding:view,deny-401
@@ -1813,6 +1831,9 @@ doctor,GET /v1/reports/overview,reports:view,allow
 doctor,GET /v1/reports/overview/flow,reports:view,allow
 doctor,GET /v1/reports/packages,reports:view,allow
 doctor,GET /v1/reports/packages,reports:view,allow
+doctor,GET /v1/reports/pharmacy/attach-rate,pharmacy:report,deny-403
+doctor,GET /v1/reports/pharmacy/sales,pharmacy:report,deny-403
+doctor,GET /v1/reports/pharmacy/valuation,pharmacy:report,deny-403
 doctor,GET /v1/reports/retention,reports:view,allow
 doctor,GET /v1/reports/revenue,reports:view,allow
 doctor,GET /v1/reports/schedules,reports:view,allow
@@ -2024,6 +2045,7 @@ doctor,POST /v1/files/{id}/download-url,clinical:view,allow
 doctor,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
 doctor,POST /v1/inbox/canned-replies,inbox:edit,deny-403
 doctor,POST /v1/inbox/messages/{id}/sms,inbox:edit,deny-403
+doctor,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,deny-403
 doctor,POST /v1/inbox/threads/{id}/assign,inbox:edit,deny-403
 doctor,POST /v1/inbox/threads/{id}/clinical,inbox:edit,deny-403
 doctor,POST /v1/inbox/threads/{id}/mode,inbox:edit,deny-403
@@ -2136,6 +2158,8 @@ doctor,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 doctor,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
+doctor,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-403
+doctor,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,deny-403
 doctor,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,deny-403
 doctor,POST /v1/platform/billing/discounts,billing_revenue:edit,deny-401
 doctor,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:approve,deny-401
@@ -2400,6 +2424,7 @@ nurse,GET /v1/files/{id},clinical:view,allow
 nurse,GET /v1/front-desk/exceptions,queue:view,allow
 nurse,GET /v1/inbox/assignees,inbox:view,deny-403
 nurse,GET /v1/inbox/canned-replies,inbox:view,deny-403
+nurse,GET /v1/inbox/messages/{messageId}/media,inbox:view,deny-403
 nurse,GET /v1/inbox/templates,inbox:edit,deny-403
 nurse,GET /v1/inbox/threads,inbox:view,deny-403
 nurse,GET /v1/inbox/threads/{id}/messages,inbox:view,deny-403
@@ -2519,6 +2544,7 @@ nurse,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,allow
 nurse,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,allow
 nurse,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 nurse,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-403
+nurse,GET /v1/pharmacy/verification/refusals,clinical:view,allow
 nurse,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-403
 nurse,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 nurse,GET /v1/platform/activation/stuck,onboarding:view,deny-401
@@ -2572,6 +2598,9 @@ nurse,GET /v1/reports/overview,reports:view,deny-403
 nurse,GET /v1/reports/overview/flow,reports:view,deny-403
 nurse,GET /v1/reports/packages,reports:view,deny-403
 nurse,GET /v1/reports/packages,reports:view,deny-403
+nurse,GET /v1/reports/pharmacy/attach-rate,pharmacy:report,deny-403
+nurse,GET /v1/reports/pharmacy/sales,pharmacy:report,deny-403
+nurse,GET /v1/reports/pharmacy/valuation,pharmacy:report,deny-403
 nurse,GET /v1/reports/retention,reports:view,deny-403
 nurse,GET /v1/reports/revenue,reports:view,deny-403
 nurse,GET /v1/reports/schedules,reports:view,deny-403
@@ -2783,6 +2812,7 @@ nurse,POST /v1/files/{id}/download-url,clinical:view,allow
 nurse,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
 nurse,POST /v1/inbox/canned-replies,inbox:edit,deny-403
 nurse,POST /v1/inbox/messages/{id}/sms,inbox:edit,deny-403
+nurse,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,deny-403
 nurse,POST /v1/inbox/threads/{id}/assign,inbox:edit,deny-403
 nurse,POST /v1/inbox/threads/{id}/clinical,inbox:edit,deny-403
 nurse,POST /v1/inbox/threads/{id}/mode,inbox:edit,deny-403
@@ -2895,6 +2925,8 @@ nurse,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 nurse,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
+nurse,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-403
+nurse,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,deny-403
 nurse,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,deny-403
 nurse,POST /v1/platform/billing/discounts,billing_revenue:edit,deny-401
 nurse,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:approve,deny-401
@@ -3159,6 +3191,7 @@ receptionist,GET /v1/files/{id},clinical:view,deny-403
 receptionist,GET /v1/front-desk/exceptions,queue:view,allow
 receptionist,GET /v1/inbox/assignees,inbox:view,allow
 receptionist,GET /v1/inbox/canned-replies,inbox:view,allow
+receptionist,GET /v1/inbox/messages/{messageId}/media,inbox:view,allow
 receptionist,GET /v1/inbox/templates,inbox:edit,allow
 receptionist,GET /v1/inbox/threads,inbox:view,allow
 receptionist,GET /v1/inbox/threads/{id}/messages,inbox:view,allow
@@ -3278,6 +3311,7 @@ receptionist,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,allow
 receptionist,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,allow
 receptionist,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 receptionist,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-403
+receptionist,GET /v1/pharmacy/verification/refusals,clinical:view,deny-403
 receptionist,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-403
 receptionist,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 receptionist,GET /v1/platform/activation/stuck,onboarding:view,deny-401
@@ -3331,6 +3365,9 @@ receptionist,GET /v1/reports/overview,reports:view,deny-403
 receptionist,GET /v1/reports/overview/flow,reports:view,deny-403
 receptionist,GET /v1/reports/packages,reports:view,deny-403
 receptionist,GET /v1/reports/packages,reports:view,deny-403
+receptionist,GET /v1/reports/pharmacy/attach-rate,pharmacy:report,deny-403
+receptionist,GET /v1/reports/pharmacy/sales,pharmacy:report,deny-403
+receptionist,GET /v1/reports/pharmacy/valuation,pharmacy:report,deny-403
 receptionist,GET /v1/reports/retention,reports:view,deny-403
 receptionist,GET /v1/reports/revenue,reports:view,deny-403
 receptionist,GET /v1/reports/schedules,reports:view,deny-403
@@ -3542,6 +3579,7 @@ receptionist,POST /v1/files/{id}/download-url,clinical:view,deny-403
 receptionist,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
 receptionist,POST /v1/inbox/canned-replies,inbox:edit,allow
 receptionist,POST /v1/inbox/messages/{id}/sms,inbox:edit,allow
+receptionist,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,allow
 receptionist,POST /v1/inbox/threads/{id}/assign,inbox:edit,allow
 receptionist,POST /v1/inbox/threads/{id}/clinical,inbox:edit,allow
 receptionist,POST /v1/inbox/threads/{id}/mode,inbox:edit,allow
@@ -3654,6 +3692,8 @@ receptionist,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 receptionist,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
+receptionist,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-403
+receptionist,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,deny-403
 receptionist,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,deny-403
 receptionist,POST /v1/platform/billing/discounts,billing_revenue:edit,deny-401
 receptionist,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:approve,deny-401
@@ -3918,6 +3958,7 @@ frontdesk_vitals,GET /v1/files/{id},clinical:view,allow
 frontdesk_vitals,GET /v1/front-desk/exceptions,queue:view,allow
 frontdesk_vitals,GET /v1/inbox/assignees,inbox:view,allow
 frontdesk_vitals,GET /v1/inbox/canned-replies,inbox:view,allow
+frontdesk_vitals,GET /v1/inbox/messages/{messageId}/media,inbox:view,allow
 frontdesk_vitals,GET /v1/inbox/templates,inbox:edit,allow
 frontdesk_vitals,GET /v1/inbox/threads,inbox:view,allow
 frontdesk_vitals,GET /v1/inbox/threads/{id}/messages,inbox:view,allow
@@ -4037,6 +4078,7 @@ frontdesk_vitals,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 frontdesk_vitals,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-403
+frontdesk_vitals,GET /v1/pharmacy/verification/refusals,clinical:view,allow
 frontdesk_vitals,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 frontdesk_vitals,GET /v1/platform/activation/stuck,onboarding:view,deny-401
@@ -4090,6 +4132,9 @@ frontdesk_vitals,GET /v1/reports/overview,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/overview/flow,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/packages,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/packages,reports:view,deny-403
+frontdesk_vitals,GET /v1/reports/pharmacy/attach-rate,pharmacy:report,deny-403
+frontdesk_vitals,GET /v1/reports/pharmacy/sales,pharmacy:report,deny-403
+frontdesk_vitals,GET /v1/reports/pharmacy/valuation,pharmacy:report,deny-403
 frontdesk_vitals,GET /v1/reports/retention,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/revenue,reports:view,deny-403
 frontdesk_vitals,GET /v1/reports/schedules,reports:view,deny-403
@@ -4301,6 +4346,7 @@ frontdesk_vitals,POST /v1/files/{id}/download-url,clinical:view,allow
 frontdesk_vitals,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
 frontdesk_vitals,POST /v1/inbox/canned-replies,inbox:edit,allow
 frontdesk_vitals,POST /v1/inbox/messages/{id}/sms,inbox:edit,allow
+frontdesk_vitals,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,allow
 frontdesk_vitals,POST /v1/inbox/threads/{id}/assign,inbox:edit,allow
 frontdesk_vitals,POST /v1/inbox/threads/{id}/clinical,inbox:edit,allow
 frontdesk_vitals,POST /v1/inbox/threads/{id}/mode,inbox:edit,allow
@@ -4413,6 +4459,8 @@ frontdesk_vitals,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 frontdesk_vitals,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
+frontdesk_vitals,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-403
+frontdesk_vitals,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,deny-403
 frontdesk_vitals,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,deny-403
 frontdesk_vitals,POST /v1/platform/billing/discounts,billing_revenue:edit,deny-401
 frontdesk_vitals,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:approve,deny-401
@@ -4677,6 +4725,7 @@ lab_technician,GET /v1/files/{id},clinical:view,deny-403
 lab_technician,GET /v1/front-desk/exceptions,queue:view,deny-403
 lab_technician,GET /v1/inbox/assignees,inbox:view,deny-403
 lab_technician,GET /v1/inbox/canned-replies,inbox:view,deny-403
+lab_technician,GET /v1/inbox/messages/{messageId}/media,inbox:view,deny-403
 lab_technician,GET /v1/inbox/templates,inbox:edit,deny-403
 lab_technician,GET /v1/inbox/threads,inbox:view,deny-403
 lab_technician,GET /v1/inbox/threads/{id}/messages,inbox:view,deny-403
@@ -4796,6 +4845,7 @@ lab_technician,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 lab_technician,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-403
+lab_technician,GET /v1/pharmacy/verification/refusals,clinical:view,deny-403
 lab_technician,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-403
 lab_technician,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 lab_technician,GET /v1/platform/activation/stuck,onboarding:view,deny-401
@@ -4849,6 +4899,9 @@ lab_technician,GET /v1/reports/overview,reports:view,deny-403
 lab_technician,GET /v1/reports/overview/flow,reports:view,deny-403
 lab_technician,GET /v1/reports/packages,reports:view,deny-403
 lab_technician,GET /v1/reports/packages,reports:view,deny-403
+lab_technician,GET /v1/reports/pharmacy/attach-rate,pharmacy:report,deny-403
+lab_technician,GET /v1/reports/pharmacy/sales,pharmacy:report,deny-403
+lab_technician,GET /v1/reports/pharmacy/valuation,pharmacy:report,deny-403
 lab_technician,GET /v1/reports/retention,reports:view,deny-403
 lab_technician,GET /v1/reports/revenue,reports:view,deny-403
 lab_technician,GET /v1/reports/schedules,reports:view,deny-403
@@ -5060,6 +5113,7 @@ lab_technician,POST /v1/files/{id}/download-url,clinical:view,deny-403
 lab_technician,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-403
 lab_technician,POST /v1/inbox/canned-replies,inbox:edit,deny-403
 lab_technician,POST /v1/inbox/messages/{id}/sms,inbox:edit,deny-403
+lab_technician,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,deny-403
 lab_technician,POST /v1/inbox/threads/{id}/assign,inbox:edit,deny-403
 lab_technician,POST /v1/inbox/threads/{id}/clinical,inbox:edit,deny-403
 lab_technician,POST /v1/inbox/threads/{id}/mode,inbox:edit,deny-403
@@ -5172,6 +5226,8 @@ lab_technician,POST /v1/pharmacy/stock-takes/{id}/post,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-403
 lab_technician,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-403
+lab_technician,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-403
+lab_technician,POST /v1/pharmacy/worklist/{id}/verification/check,pharmacy:verify,deny-403
 lab_technician,POST /v1/pharmacy/write-offs,pharmacy:adjust_approve,deny-403
 lab_technician,POST /v1/platform/billing/discounts,billing_revenue:edit,deny-401
 lab_technician,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:approve,deny-401

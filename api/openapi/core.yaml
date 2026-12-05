@@ -628,6 +628,23 @@ paths:
         required: false
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -637,6 +654,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/CareRecipient"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         default:
           content:
             application/problem+json:
@@ -655,6 +682,23 @@ paths:
         required: true
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -666,6 +710,16 @@ paths:
                   additionalProperties:
                     type: object
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -2655,6 +2709,128 @@ paths:
       tags:
       - queue
       x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/waitlist:
+    post:
+      operationId: InternalWaitlistController_join
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatWaitlistJoinRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ChatWaitlistJoinResponse"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/waitlist/offers/{entryId}/accept:
+    post:
+      operationId: InternalWaitlistController_accept
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: entryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatWaitlistOfferRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ChatWaitlistAcceptResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/waitlist/offers/{entryId}/decline:
+    post:
+      operationId: InternalWaitlistController_decline
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: entryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatWaitlistOfferRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: authenticated
   /v1/abha/enrol:
     post:
       operationId: AbhaController_enrol
@@ -2823,6 +2999,24 @@ paths:
   /v1/appointments/callback-list:
     get:
       operationId: AppointmentController_callbackList
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -2832,6 +3026,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/CallbackEntryResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -3905,6 +4109,24 @@ paths:
   /v1/auth/sessions:
     get:
       operationId: AuthController_listSessions
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -3914,6 +4136,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/SessionResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -4075,6 +4307,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -4084,6 +4333,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/CheckoutItem"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -4984,6 +5243,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -4993,6 +5269,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/Estimate"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -7256,6 +7542,24 @@ paths:
   /v1/clinical/conditions/due:
     get:
       operationId: ConditionController_due
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -7265,6 +7569,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/DueConditionResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -7755,6 +8069,23 @@ paths:
         required: false
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -7764,6 +8095,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/TemplateResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -7989,6 +8330,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -7998,6 +8356,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/NoteAmendmentResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -8154,6 +8522,23 @@ paths:
         schema:
           type: boolean
           default: false
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -8163,6 +8548,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/AllergyResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -8237,6 +8632,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -8246,6 +8658,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/AllergyEventResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -8352,6 +8774,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -8361,6 +8800,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ConditionResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -8559,6 +9008,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -8568,6 +9034,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PregnancyEventResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -8599,6 +9075,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -8608,6 +9101,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PrescriptionResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -9154,6 +9657,24 @@ paths:
   /v1/clinical/referrals/pending:
     get:
       operationId: ReferralController_pending
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -9163,6 +9684,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PendingReferral"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -9187,6 +9718,24 @@ paths:
   /v1/clinical/rx-sets:
     get:
       operationId: PrescriptionController_listSets
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -9196,6 +9745,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/FavouriteRxSetResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -9601,6 +10160,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -9610,6 +10186,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/DocumentResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -10167,6 +10753,24 @@ paths:
   /v1/departments:
     get:
       operationId: DepartmentController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -10176,6 +10780,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/DepartmentResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -10236,6 +10850,24 @@ paths:
   /v1/departments/transfers:
     get:
       operationId: DepartmentController_listTransfers
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -10245,6 +10877,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/TransferEdge"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -10391,6 +11033,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -10400,6 +11059,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/FlowStepResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -10431,6 +11100,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -10440,6 +11126,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/TransferTargetResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -10545,6 +11241,24 @@ paths:
   /v1/display-devices:
     get:
       operationId: DisplayController_devices
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -10554,6 +11268,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/DisplayDevice"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -10759,6 +11483,23 @@ paths:
         schema:
           type: string
           format: date
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -10769,6 +11510,16 @@ paths:
                   type: string
                   format: date-time
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -10844,6 +11595,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -10853,6 +11621,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/DoctorDelayResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -11099,6 +11877,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -11108,6 +11903,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/DoctorLeaveResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -11433,6 +12238,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -11442,6 +12264,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/WorkingHoursResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -11660,6 +12492,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -11669,6 +12518,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/RecallOrderResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -12210,6 +13069,24 @@ paths:
   /v1/inbox/assignees:
     get:
       operationId: InboxController_assignees
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -12219,6 +13096,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/Assignee"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -12353,6 +13240,88 @@ paths:
       tags:
       - messaging
       x-required-permission: inbox:edit
+  /v1/inbox/messages/{messageId}/attach-to-visit:
+    post:
+      operationId: InboxController_attachToVisit
+      parameters:
+      - in: path
+        name: messageId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttachToVisitRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AttachToVisitResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:edit
+  /v1/inbox/messages/{messageId}/media:
+    get:
+      operationId: InboxController_media
+      parameters:
+      - in: path
+        name: messageId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/InboxMedia"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - messaging
+      x-required-permission: inbox:view
   /v1/inbox/templates:
     get:
       operationId: InboxController_templates
@@ -13302,6 +14271,24 @@ paths:
   /v1/journey-templates:
     get:
       operationId: JourneyController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -13311,6 +14298,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/TemplateResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -13452,6 +14449,23 @@ paths:
         schema:
           type: string
           default: open
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -13461,6 +14475,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/AlertView"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -14018,6 +15042,24 @@ paths:
   /v1/lab/partner-labs:
     get:
       operationId: LabSendOutController_partners
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -14027,6 +15069,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/LabPartnerLab"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -14267,6 +15319,24 @@ paths:
   /v1/lab/reports/withheld:
     get:
       operationId: LabReportController_withheld
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -14276,6 +15346,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/Item"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -14787,6 +15867,23 @@ paths:
         schema:
           type: boolean
           default: false
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -14796,6 +15893,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/LabSendOut"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -15818,6 +16925,24 @@ paths:
   /v1/nursing/activity/today:
     get:
       operationId: NursingController_activityToday
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -15827,6 +16952,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ActivityEntryResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -15888,6 +17023,24 @@ paths:
   /v1/nursing/administration-orders/today:
     get:
       operationId: NursingController_administrationOrdersToday
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -15897,6 +17050,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/AdministrationOrderResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -16378,6 +17541,24 @@ paths:
   /v1/nursing/procedure-orders/today:
     get:
       operationId: NursingController_procedureOrdersToday
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -16387,6 +17568,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ProcedureOrderResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -16854,6 +18045,24 @@ paths:
   /v1/nursing/vaccine-records/today:
     get:
       operationId: NursingController_vaccineRecordsToday
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -16863,6 +18072,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/VaccineRecordResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -17235,6 +18454,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -17244,6 +18480,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/LinkCandidate"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -17591,6 +18837,24 @@ paths:
   /v1/packages:
     get:
       operationId: PackageController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -17600,6 +18864,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PackageResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -17660,6 +18934,24 @@ paths:
   /v1/packages/charge-heads:
     get:
       operationId: PackageController_chargeHeads
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -17669,6 +18961,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ChargeHeadResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -17693,6 +18995,24 @@ paths:
   /v1/packages/expiring-soon:
     get:
       operationId: PackageController_expiringSoon
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -17702,6 +19022,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ExpiringSoonResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -17733,6 +19063,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -17742,6 +19089,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/InstanceResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -18171,6 +19528,24 @@ paths:
   /v1/packages/refunds:
     get:
       operationId: PackageController_listRefunds
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -18180,6 +19555,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/RefundResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -18655,6 +20040,23 @@ paths:
           items:
             type: string
             format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -18664,6 +20066,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PatientDetailResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -18950,6 +20362,24 @@ paths:
   /v1/patients/desk-tasks:
     get:
       operationId: DeskTaskController_open
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -18959,6 +20389,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/DeskTask"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -19093,6 +20533,23 @@ paths:
         required: false
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -19102,6 +20559,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/GuardianReviewResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -20173,6 +21640,24 @@ paths:
   /v1/pharmacy/adjustment-approvers:
     get:
       operationId: StockTakeController_approvers
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -20182,6 +21667,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/AdjustmentApprover"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -20394,6 +21889,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -20403,6 +21915,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/StockBatchMovement"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -20471,6 +21993,24 @@ paths:
   /v1/pharmacy/buy-outside:
     get:
       operationId: PharmacyController_buyOutside
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -20480,6 +22020,16 @@ paths:
                 items:
                   type: string
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -20685,6 +22235,24 @@ paths:
   /v1/pharmacy/dispensing-queue:
     get:
       operationId: PharmacyController_dispensingQueue
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -20694,6 +22262,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/DispensingQueueEntryResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -20724,6 +22302,23 @@ paths:
         required: false
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -20733,6 +22328,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PharmacyItemResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -20799,6 +22404,23 @@ paths:
         required: false
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -20808,6 +22430,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PharmacyItemIndexEntry"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -20889,6 +22521,23 @@ paths:
         schema:
           type: boolean
           default: false
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -20898,6 +22547,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/StockBatch"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -20980,6 +22639,23 @@ paths:
         required: false
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -20989,6 +22665,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PharmacyEquivalent"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -21108,14 +22794,24 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
       responses:
         "200":
           content:
             '*/*':
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/PharmacyStockMovementResponse"
+                $ref: "#/components/schemas/PharmacyStockMovementPage"
           description: OK
         "401":
           content:
@@ -21307,6 +23003,24 @@ paths:
   /v1/pharmacy/paper-prescriptions/prescribers:
     get:
       operationId: PaperRxController_prescribers
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -21316,6 +23030,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PaperRxPrescriber"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -21938,6 +23662,23 @@ paths:
         required: false
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -21947,6 +23688,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/Request"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -22553,6 +24304,24 @@ paths:
   /v1/pharmacy/schedule-classes:
     get:
       operationId: PharmacyController_scheduleClasses
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -22562,6 +24331,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PharmacyScheduleClassResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -22779,6 +24558,24 @@ paths:
   /v1/pharmacy/stock-takes:
     get:
       operationId: StockTakeController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -22788,6 +24585,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/StockTakeSummary"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -23086,6 +24893,24 @@ paths:
   /v1/pharmacy/suppliers:
     get:
       operationId: PurchaseController_suppliers
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -23095,6 +24920,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PharmacySupplier"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -23191,6 +25026,67 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:dispense
+  /v1/pharmacy/verification/refusals:
+    get:
+      operationId: PharmacyVerificationController_refusals
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PharmacyLineRefusal"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: clinical:view
   /v1/pharmacy/worklist:
     get:
       operationId: PharmacyWorklistController_list
@@ -23280,6 +25176,94 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:dispense
+  /v1/pharmacy/worklist/{id}/verification:
+    post:
+      operationId: PharmacyVerificationController_verify
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyVerificationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PharmacyVerificationResult"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:verify
+  /v1/pharmacy/worklist/{id}/verification/check:
+    post:
+      operationId: PharmacyVerificationController_check
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyVerificationCheckRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PharmacyVerificationCheck"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:verify
   /v1/pharmacy/write-offs:
     post:
       operationId: QuarantineController_writeOff
@@ -23390,6 +25374,23 @@ paths:
         required: false
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -23399,6 +25400,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PlanCatalogueEntry"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         default:
           content:
             application/problem+json:
@@ -23877,6 +25888,24 @@ paths:
   /v1/platform/auth/sessions:
     get:
       operationId: PlatformAuthController_listSessions
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -23886,6 +25915,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/SessionResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -24301,6 +26340,24 @@ paths:
   /v1/platform/plans:
     get:
       operationId: PlanController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -24310,6 +26367,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PlanResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -24421,6 +26488,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -24430,6 +26514,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PlanVersionResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -24485,6 +26579,24 @@ paths:
   /v1/platform/provisioning-jobs:
     get:
       operationId: ProvisioningController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -24494,6 +26606,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ProvisioningJobResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -24870,6 +26992,24 @@ paths:
   /v1/platform/support-access/grants:
     get:
       operationId: SupportAccessController_listGrants
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -24879,6 +27019,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/GrantResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -25017,6 +27167,24 @@ paths:
   /v1/platform/support/tickets:
     get:
       operationId: TicketAdminController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -25026,6 +27194,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/TicketResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -25175,6 +27353,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -25184,6 +27379,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/OverrideResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -25427,6 +27632,24 @@ paths:
   /v1/platform/territories:
     get:
       operationId: TerritoryController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -25436,6 +27659,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/RegionSummaryResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -25586,6 +27819,23 @@ paths:
         schema:
           type: boolean
           default: false
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -25595,6 +27845,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/QueueItem"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -25663,6 +27923,24 @@ paths:
   /v1/privacy/legal-holds:
     get:
       operationId: PrivacyRetentionController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -25672,6 +27950,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/LegalHold"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -26645,6 +28933,23 @@ paths:
         schema:
           type: boolean
           default: false
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -26654,6 +28959,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/QueueEntryResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -27384,6 +29699,24 @@ paths:
   /v1/recall-orders/vaccines-due-today:
     get:
       operationId: RecallController_vaccinesDueToday
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -27393,6 +29726,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/VaccineDueResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -28114,6 +30457,142 @@ paths:
       tags:
       - reports
       x-required-permission: reports:view
+  /v1/reports/pharmacy/attach-rate:
+    get:
+      operationId: PharmacyReportController_attachRate
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AttachRate"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:report
+  /v1/reports/pharmacy/sales:
+    get:
+      operationId: PharmacyReportController_sales
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: groupBy
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Sales"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:report
+  /v1/reports/pharmacy/valuation:
+    get:
+      operationId: PharmacyReportController_valuation
+      parameters:
+      - in: query
+        name: asOf
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: groupBy
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Valuation"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:report
   /v1/reports/retention:
     get:
       operationId: ReportsController_retention
@@ -28198,6 +30677,24 @@ paths:
   /v1/reports/schedules:
     get:
       operationId: ReportScheduleController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -28207,6 +30704,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/Summary"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -28287,6 +30794,23 @@ paths:
         schema:
           type: string
           format: date
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -28296,6 +30820,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/SourceBreakdownResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -28598,6 +31132,24 @@ paths:
   /v1/roles/delegations:
     get:
       operationId: RoleController_listDelegations
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -28607,6 +31159,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/DelegationResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -28673,6 +31235,24 @@ paths:
   /v1/roles/delegations/grantable:
     get:
       operationId: RoleController_grantable
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -28682,6 +31262,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/GrantableRoleResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -29547,6 +32137,23 @@ paths:
         schema:
           type: string
           default: IN
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -29556,6 +32163,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/HolidayTemplateResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -29623,6 +32240,24 @@ paths:
   /v1/setup/charges:
     get:
       operationId: SetupController_charges
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -29632,6 +32267,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ChargeHeadResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -30020,6 +32665,24 @@ paths:
   /v1/setup/checklist:
     get:
       operationId: SetupController_checklist
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -30029,6 +32692,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/SetupChecklistItemResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -30574,6 +33247,24 @@ paths:
   /v1/setup/holidays:
     get:
       operationId: SetupController_holidays
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -30583,6 +33274,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ClinicHolidayResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -30720,6 +33421,24 @@ paths:
   /v1/setup/import-jobs:
     get:
       operationId: SetupController_importJobs
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -30729,6 +33448,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ImportJobResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -31070,6 +33799,23 @@ paths:
         required: false
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -31079,6 +33825,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/LicenceResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -31454,6 +34210,24 @@ paths:
   /v1/setup/policies:
     get:
       operationId: SetupController_policies
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -31463,6 +34237,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/PolicyResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -31713,6 +34497,24 @@ paths:
   /v1/setup/recall-rules:
     get:
       operationId: RecallRuleController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -31722,6 +34524,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/RecallRuleResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -31893,6 +34705,24 @@ paths:
   /v1/setup/shifts:
     get:
       operationId: SetupController_shifts
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -31902,6 +34732,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/StaffShiftResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -31962,6 +34802,24 @@ paths:
   /v1/setup/staff:
     get:
       operationId: SetupController_staff
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -31971,6 +34829,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/StaffSummaryResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -32293,6 +35161,24 @@ paths:
   /v1/setup/whatsapp-templates:
     get:
       operationId: WhatsAppTemplateController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -32302,6 +35188,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/TemplateResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -32516,6 +35412,24 @@ paths:
   /v1/slot-types:
     get:
       operationId: SlotTypeController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -32525,6 +35439,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/SlotTypeResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -32591,6 +35515,23 @@ paths:
         required: false
         schema:
           type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -32600,6 +35541,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/DentalLaLot"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -32756,6 +35707,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -32765,6 +35733,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ToothResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -32802,6 +35780,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -32811,6 +35806,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ToothHistoryEntryResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -33815,6 +36820,24 @@ paths:
   /v1/specialty/ped/growth-watch:
     get:
       operationId: GrowthController_watch
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -33824,6 +36847,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/WatchEntry"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -34496,6 +37529,24 @@ paths:
   /v1/staff/clinician-review:
     get:
       operationId: StaffController_clinicianReview
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -34505,6 +37556,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/ClinicianReviewEntry"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -34560,6 +37621,24 @@ paths:
   /v1/staff/roster:
     get:
       operationId: StaffController_roster
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -34569,6 +37648,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/StaffRosterEntry"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -35369,6 +38458,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
       responses:
         "200":
           content:
@@ -35378,6 +38484,16 @@ paths:
                 items:
                   $ref: "#/components/schemas/WaitlistEntryResponse"
           description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -36514,6 +39630,21 @@ components:
           format: uuid
         name:
           type: string
+    AttachRate:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttachRow"
+        to:
+          type: string
+          format: date
+        totals:
+          $ref: "#/components/schemas/AttachRow"
     AttachRequest:
       type: object
       properties:
@@ -36522,6 +39653,33 @@ components:
           format: uuid
       required:
       - templateId
+    AttachRow:
+      type: object
+      properties:
+        dispensed:
+          type: integer
+          format: int64
+        doctorId:
+          type: string
+        doctorName:
+          type: string
+        rate:
+          type: number
+        signed:
+          type: integer
+          format: int64
+    AttachToVisitRequest:
+      type: object
+      properties:
+        encounterId:
+          type: string
+          format: uuid
+    AttachToVisitResponse:
+      type: object
+      properties:
+        documentId:
+          type: string
+          format: uuid
     AttachmentCreateRequest:
       type: object
       properties:
@@ -38171,6 +41329,61 @@ components:
           type: string
         patientRef:
           type: string
+    ChatWaitlistAcceptResponse:
+      type: object
+      properties:
+        appointmentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+    ChatWaitlistJoinRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        doctorId:
+          type: string
+          format: uuid
+        patientRef:
+          type: string
+          maxLength: 64
+          minLength: 0
+        specialtyCode:
+          type: string
+          maxLength: 64
+          minLength: 0
+        windowEnd:
+          type: string
+          format: time-local
+        windowStart:
+          type: string
+          format: time-local
+      required:
+      - date
+      - patientRef
+    ChatWaitlistJoinResponse:
+      type: object
+      properties:
+        position:
+          type: integer
+          format: int32
+        waitlistEntryId:
+          type: string
+          format: uuid
+    ChatWaitlistOfferRequest:
+      type: object
+      properties:
+        patientRef:
+          type: string
+          maxLength: 64
+          minLength: 0
+        slotStart:
+          type: string
+          format: date-time
+      required:
+      - slotStart
     CheckInRequest:
       type: object
       properties:
@@ -38602,7 +41815,7 @@ components:
           minLength: 1
         icd10Code:
           type: string
-          pattern: "[A-Za-z]\\d{2}(\\.[0-9A-Za-z]{1,4})?"
+          pattern: "|[A-Za-z]\\d{2}(\\.[0-9A-Za-z]{1,4})?"
         reviewDueDate:
           type: string
           format: date
@@ -41432,8 +44645,7 @@ components:
           - air
           - bone
         db:
-          type: integer
-          format: int32
+          type: number
           description: "dB HL, -10 to 120"
         ear:
           type: string
@@ -42979,6 +46191,19 @@ components:
         unread:
           type: integer
           format: int32
+    InboxMedia:
+      type: object
+      properties:
+        contentType:
+          type: string
+        data:
+          type: string
+        patientRef:
+          type: string
+          format: uuid
+        receivedAt:
+          type: string
+          format: date-time
     Instalment:
       type: object
       properties:
@@ -46408,9 +49633,13 @@ components:
         id:
           type: string
           format: uuid
+        mediaMime:
+          type: string
         mediaRef:
           type: string
           format: uuid
+        mediaStatus:
+          type: string
         status:
           type: string
         templateName:
@@ -47063,6 +50292,8 @@ components:
         requestId:
           type: string
           format: uuid
+        subjectIsMinor:
+          type: boolean
         templateKey:
           type: string
         tenantId:
@@ -48591,6 +51822,9 @@ components:
           type: string
         status:
           type: string
+        verifiedAt:
+          type: string
+          format: date-time
         verifiedBy:
           type: string
           format: uuid
@@ -48998,6 +52232,47 @@ components:
       required:
       - name
       - price
+    PharmacyLineDecision:
+      type: object
+      properties:
+        decision:
+          type: string
+          pattern: ok|override|refuse
+        itemId:
+          type: string
+          format: uuid
+        lineRef:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - decision
+      - lineRef
+    PharmacyLineRefusal:
+      type: object
+      properties:
+        alertCode:
+          type: string
+        lineRef:
+          type: string
+          format: uuid
+        prescriptionId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        refusedAt:
+          type: string
+          format: date-time
+        refusedBy:
+          type: string
+          format: uuid
+        worklistEntryId:
+          type: string
+          format: uuid
     PharmacyOpenBalance:
       type: object
       properties:
@@ -49638,6 +52913,15 @@ components:
           format: int32
           maximum: 10000000
           minimum: 0
+    PharmacyStockMovementPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyStockMovementResponse"
+        nextCursor:
+          type: string
     PharmacyStockMovementResponse:
       type: object
       properties:
@@ -49645,6 +52929,11 @@ components:
           type: string
           format: uuid
         actorName:
+          type: string
+        batchId:
+          type: string
+          format: uuid
+        batchNo:
           type: string
         delta:
           type: integer
@@ -49664,6 +52953,11 @@ components:
           type: integer
           format: int32
         reason:
+          type: string
+        sourceId:
+          type: string
+          format: uuid
+        sourceType:
           type: string
     PharmacySupplier:
       type: object
@@ -49731,6 +53025,79 @@ components:
           minLength: 0
       required:
       - name
+    PharmacyVerificationAlert:
+      type: object
+      properties:
+        code:
+          type: string
+        kind:
+          type: string
+        lineRef:
+          type: string
+          format: uuid
+        message:
+          type: string
+        requiresDecision:
+          type: boolean
+        severity:
+          type: string
+    PharmacyVerificationCheck:
+      type: object
+      properties:
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyVerificationAlert"
+    PharmacyVerificationCheckRequest:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyVerificationLine"
+          maxItems: 50
+          minItems: 0
+      required:
+      - lines
+    PharmacyVerificationLine:
+      type: object
+      properties:
+        itemId:
+          type: string
+          format: uuid
+        lineRef:
+          type: string
+          format: uuid
+      required:
+      - itemId
+      - lineRef
+    PharmacyVerificationRequest:
+      type: object
+      properties:
+        lineDecisions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyLineDecision"
+          maxItems: 50
+          minItems: 0
+      required:
+      - lineDecisions
+    PharmacyVerificationResult:
+      type: object
+      properties:
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyVerificationAlert"
+        verificationId:
+          type: string
+          format: uuid
+        verifiedAt:
+          type: string
+          format: date-time
+        verifiedBy:
+          type: string
+          format: uuid
     PharmacyWorklistEntry:
       type: object
       properties:
@@ -53105,6 +56472,23 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ValidityRule"
+    Sales:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+        groupBy:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalesRow"
+        to:
+          type: string
+          format: date
+        totals:
+          $ref: "#/components/schemas/SalesRow"
     SalesDay:
       type: object
       properties:
@@ -53116,6 +56500,27 @@ components:
         date:
           type: string
           format: date
+    SalesRow:
+      type: object
+      properties:
+        cogs:
+          type: number
+        key:
+          type: string
+        label:
+          type: string
+        margin:
+          type: number
+        netSales:
+          type: number
+        qtySold:
+          type: integer
+          format: int64
+        returns:
+          type: integer
+          format: int64
+        writeOffs:
+          type: number
     Schedule:
       type: object
       properties:
@@ -56317,6 +59722,44 @@ components:
         maxRefills:
           type: integer
           format: int32
+    Valuation:
+      type: object
+      properties:
+        asOf:
+          type: string
+          format: date
+        groupBy:
+          type: string
+        qtyOnHand:
+          type: integer
+          format: int64
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/ValuationRow"
+        valueAtCost:
+          type: number
+        valueAtMrp:
+          type: number
+    ValuationRow:
+      type: object
+      properties:
+        batchNo:
+          type: string
+        expiryDate:
+          type: string
+          format: date
+        key:
+          type: string
+        label:
+          type: string
+        qtyOnHand:
+          type: integer
+          format: int64
+        valueAtCost:
+          type: number
+        valueAtMrp:
+          type: number
     Verification:
       type: object
       properties:
@@ -56405,6 +59848,9 @@ components:
         patientId:
           type: string
           format: uuid
+        receivedAt:
+          type: string
+          format: date-time
     VisitAttachmentList:
       type: object
       properties:
@@ -56742,6 +60188,8 @@ components:
         bookedAppointmentId:
           type: string
           format: uuid
+        channel:
+          type: string
         doctorId:
           type: string
           format: uuid
@@ -56762,8 +60210,19 @@ components:
           format: uuid
         patientName:
           type: string
+        preferredDate:
+          type: string
+          format: date
+        scope:
+          type: string
         status:
           type: string
+        windowEnd:
+          type: string
+          format: time-local
+        windowStart:
+          type: string
+          format: time-local
     WaitlistJoinRequest:
       type: object
       properties:

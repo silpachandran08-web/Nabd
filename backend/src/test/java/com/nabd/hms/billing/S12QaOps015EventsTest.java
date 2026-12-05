@@ -402,6 +402,10 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("patient.member.added.v1"); // IDC-010: Idc010ChatMemberApiTest
         expected.remove("billing.package_instalment.paid.v1"); // FIN-026: Fin026PackageInstalmentsApiTest
         expected.remove("visit.station.completed.v1"); // ACC-020: Acc020JourneyApiTest
+        expected.remove("pharmacy.verification.line_refused.v1"); // PHL-017: Phl017VerificationApiTest
+        expected.remove("scheduling.waitlist.offer_made.v1"); // ACC-027: Acc027WaitlistSelfJoinApiTest
+        expected.remove("scheduling.waitlist.offer_accepted.v1"); // ACC-027: Acc027WaitlistSelfJoinApiTest
+        expected.remove("comms.media.attached.v1"); // COM-033: published by the Comms Gateway (InboundMediaServiceTest)
         expected.remove("comms.usage.reported.v1"); // COM-015: produced by services/comms-gateway
         expected.remove("scheduling.booking.routed.v1"); // ACC-009/010: Acc009BookingRoutingApiTest, Acc010BookingRequestsApiTest
         expected.remove("scheduling.appointment.no_show.v1"); // ACC-025: Acc025NoShowApiTest
