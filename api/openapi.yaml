@@ -7340,6 +7340,51 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { description: Caller lacks reports:view }
         "404": { description: Unknown tax registration for this facility }
+  /owner/feedback/nps:
+    get:
+      tags: [Reports]
+      summary: "COM-057 - NPS from the one-tap post-visit feedback (promoters 9-10 minus detractors 0-6, whole-number percent; nps is null when there are no answers). from/to are clinic days, inclusive; default the last 30 days; 400 when from is after to or the range exceeds 366 days. groupBy=doctor (default) or facility. categories counts the categories patients tapped. A caller without reports:export (a doctor) gets only their own answers. Aggregates only: no comment, no patient."
+      x-required-permission: reports:view
+      parameters:
+        - { name: from, in: query, required: false, schema: { type: string, format: date } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date } }
+        - { name: groupBy, in: query, required: false, schema: { type: string, enum: [doctor, facility], default: doctor } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [promoters, passives, detractors, n, categories, rows]
+                properties:
+                  nps: { type: integer, nullable: true }
+                  promoters: { type: integer }
+                  passives: { type: integer }
+                  detractors: { type: integer }
+                  n: { type: integer }
+                  categories:
+                    type: array
+                    items:
+                      type: object
+                      required: [key, count]
+                      properties:
+                        key: { type: string }
+                        count: { type: integer }
+                  rows:
+                    type: array
+                    items:
+                      type: object
+                      required: [n, promoters, passives, detractors]
+                      properties:
+                        key: { type: string, format: uuid, nullable: true, description: "Doctor id, or clinic id for groupBy=facility" }
+                        n: { type: integer }
+                        promoters: { type: integer }
+                        passives: { type: integer }
+                        detractors: { type: integer }
+                        nps: { type: integer, nullable: true }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Caller lacks reports:view }
   /reports/eta-accuracy:
     get:
       tags: [Reports]

@@ -38,7 +38,7 @@ modules:
     reads: []
   engagement:
     # COM-052: recall orders (the retention engine). Booking a follow-up reaches it through engagement.api.RecallBookings.
-    owns: [engagement_checkin_settings, engagement_checkins, engagement_settings, recall_call_outcomes, recall_orders, recall_rule_library, recall_rules, review_requests]
+    owns: [engagement_checkin_settings, engagement_checkins, engagement_settings, feedback_responses, recall_call_outcomes, recall_orders, recall_rule_library, recall_rules, review_requests]
     reads: [appointments, chronic_conditions, child_vaccine_doses, invoice_line_items, invoices, patients, queue_entries, tenants, vaccine_records]  # COM-055: the callback list shows the patient's name and phone (patients) and the recall report sums the invoice of the visit a recall booked (needs architecture review); COM-053: the nightly recall job reads paid invoices and their lines (charge codes), active chronic conditions with a review date, and open vaccine doses (ids, codes and dates only), and the clinic's specialties to seed starter rules; COM-046: the day-after check-in reads the completed visit, whether a vaccine was recorded on it and any other booked visit within 48 h (ids and status only); COM-052: the closing visit's patient, doctor and clinic date; an upcoming follow-up already booked with that doctor (ids and status only)
   exchange:
     # IDC-055: the health-information exchange (FHIR R4 mapping). Owns no table. A signed consult is read only through the owners'
