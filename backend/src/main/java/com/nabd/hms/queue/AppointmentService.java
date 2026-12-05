@@ -108,7 +108,7 @@ public class AppointmentService {
             log.info("appointment {} booked by {}: patient {} with doctor {} at {}",
                     id, callerStaffId, req.patientId(), req.doctorId(), req.startTime());
             actedBy(tenantId, id, by);
-            followUpBooked(tenantId, callerStaffId, req, id);
+            followUpBooked(tenantId, callerStaffId, req, id, req.startTime());
             published(tenantId, DomainEventType.APPOINTMENT_BOOKED, id, req.doctorId(), req.startTime(), "scheduled", by == null ? Map.of() : Map.of("actedByRef", by.ref()));
             return toResponse(repo.findById(tenantId, id).orElseThrow());
         } catch (DataIntegrityViolationException | org.springframework.dao.PessimisticLockingFailureException e) {
@@ -131,17 +131,24 @@ public class AppointmentService {
         UUID id = repo.insertToken(tenantId, req.patientId(), req.doctorId(), start, end, req.isFollowUpOrDefault(), block.id(), token);
         log.info("token booking {} by {}: doctor {} token {} on {}", id, callerStaffId, req.doctorId(), token, day); // log-phi-ok: token booking number, not a credential
         actedBy(tenantId, id, by);
-        followUpBooked(tenantId, callerStaffId, req, id);
+        followUpBooked(tenantId, callerStaffId, req, id, start);
         published(tenantId, DomainEventType.APPOINTMENT_BOOKED, id, req.doctorId(), start, "scheduled", by == null ? Map.of() : Map.of("actedByRef", by.ref()));
         return toResponse(repo.findById(tenantId, id).orElseThrow());
     }
 
     /** COM-052: a follow-up booking closes the patient's open recall with this doctor (marked 'booked', no reminder). */
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the booking tx
-    private void followUpBooked(UUID tenantId, UUID callerStaffId, AppointmentWriteRequest req, UUID appointmentId) {
+    private void followUpBooked(UUID tenantId, UUID callerStaffId, AppointmentWriteRequest req, UUID appointmentId, Instant start) {
         if (req.isFollowUpOrDefault()) {
             recalls.followUpBooked(tenantId, callerStaffId, req.patientId(), req.doctorId(), appointmentId);
         }
+        recalls.appointmentBooked(tenantId, callerStaffId, req.patientId(), req.doctorId(), appointmentId, start); // COM-054: any booking inside the recall's window
+    }
+
+    /** COM-054: the booking-request routes (WhatsApp, web) tell the recall a booking exists, in the same transaction. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    void recallBooked(UUID tenantId, UUID patientId, UUID doctorId, UUID appointmentId, Instant start) {
+        recalls.appointmentBooked(tenantId, null, patientId, doctorId, appointmentId, start);
     }
 
     /** IDC-011: stores who booked on the patient's behalf and writes the proxy.acted audit row. */
@@ -188,6 +195,7 @@ public class AppointmentService {
         AppointmentRow current = requireScheduled(tenantId, id);
         String note = reasons.require("cancel", req.reasonCode(), req.note() != null ? req.note() : req.reason());
         repo.cancel(tenantId, id, req.reasonCode(), note);
+        recalls.appointmentCancelled(tenantId, callerStaffId, id); // COM-052: a cancelled follow-up reopens its recall
         packageSessions.releaseAppointment(id);
         notifications.cancelBySubject("appointment", id, com.nabd.hms.shared.notify.CancelReason.SUBJECT_CHANGED); // COM-004: reminders about it are void
         log.info("appointment {} cancelled by {}", id, callerStaffId);
@@ -204,6 +212,7 @@ public class AppointmentService {
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the caller's tx
     void cancelClinicInitiated(UUID tenantId, AppointmentRow current, UUID newAppointmentId) {
         repo.cancel(tenantId, current.id(), "clinic_initiated");
+        recalls.appointmentMoved(tenantId, current.id(), newAppointmentId);
         packageSessions.moveAppointment(current.id(), newAppointmentId);
         deposits.appointmentMoved(tenantId, current.id(), newAppointmentId);
         notifications.cancelBySubject("appointment", current.id(), com.nabd.hms.shared.notify.CancelReason.SUBJECT_CHANGED);
@@ -225,6 +234,7 @@ public class AppointmentService {
         Instant newEnd = req.newStartTime().plus(slotMinutes, ChronoUnit.MINUTES);
         try {
             UUID newId = repo.insert(tenantId, current.patientId(), current.doctorId(), req.newStartTime(), newEnd, current.isFollowUp(), callerStaffId == null ? "system" : "staff");
+            recalls.appointmentMoved(tenantId, id, newId);
             packageSessions.moveAppointment(id, newId); // COM-044: the booked package session follows the appointment
             deposits.appointmentMoved(tenantId, id, newId);
             log.info("appointment {} rescheduled to {} (new id {}) by {}", id, req.newStartTime(), newId, callerStaffId);

@@ -60,6 +60,7 @@ public class WaitlistService {
 
     private final ActorDirectory actors;
     private final EventPublisher events;
+    private final com.nabd.hms.engagement.api.RecallBookings recalls; // COM-054
     private final int minLeadMinutes;
     private final int offerFanout;
 
@@ -68,7 +69,9 @@ public class WaitlistService {
                      SlotValidator slotValidator, ActorDirectory actors, EventPublisher events,
                      @org.springframework.beans.factory.annotation.Value("${app.waitlist.min-lead-minutes:30}") int minLeadMinutes,
                      // ACC-027: 1 = one offer at a time in queue order (default); 3 = "offer to the top 3, first accept wins"
-                     @org.springframework.beans.factory.annotation.Value("${app.waitlist.offer-fanout:1}") int offerFanout) {
+                     @org.springframework.beans.factory.annotation.Value("${app.waitlist.offer-fanout:1}") int offerFanout,
+                     com.nabd.hms.engagement.api.RecallBookings recalls) {
+        this.recalls = recalls;
         this.minLeadMinutes = minLeadMinutes;
         this.offerFanout = Math.max(1, offerFanout);
         this.actors = actors;
@@ -435,6 +438,7 @@ public class WaitlistService {
             events.publish(tenantId, DomainEventType.WAITLIST_OFFER_ACCEPTED, o.id(), Map.of("offerId", o.id(), "appointmentId", appointmentId));
         });
         repo.loseOtherOffers(tenantId, doctorId, slot, entry.id());
+        recalls.appointmentBooked(tenantId, null, entry.patientId(), doctorId, appointmentId, slot);
         publishBooked(tenantId, appointmentId, doctorId, slot);
     }
 

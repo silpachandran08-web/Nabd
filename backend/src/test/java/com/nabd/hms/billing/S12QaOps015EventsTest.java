@@ -485,6 +485,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("nursing.task.created.v1"); // CLN-017: Cln017NursingTaskApiTest
         expected.remove("nursing.task.escalated.v1"); // CLN-017: Cln017NursingTaskApiTest
         expected.remove("lab.send_out.dispatched.v1"); // PHL-055: Phl055LabSendOutApiTest
+        expected.remove("engagement.recall.due.v1"); // COM-054: Com054RecallDueApiTest
         assertThat(seen).isEqualTo(expected);
 
         String all = inTenantTx(t, () -> jdbc.queryForObject("SELECT string_agg(envelope::text, ' ') FROM outbox_cloudevents WHERE tenant_id = ?", String.class, t));
