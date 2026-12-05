@@ -356,6 +356,46 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
                 toResponse(repo.findById(tenantId, newId).orElseThrow()));
     }
 
+    /** ACC-020: the closing half of a station hand-over: the screen's status is checked (409 stale-status), then the leg leaves through the same legality check and CAS as transfer(). */
+    @Transactional
+    QueueEntryRow closeLegForStation(UUID tenantId, UUID callerStaffId, UUID id, String expectedStatus) {
+        QueueEntryRow current = repo.findById(tenantId, id).orElseThrow(ApiException::notFound);
+        if (!expectedStatus.equals(current.status())) {
+            throw stale(tenantId, current.status(), eventRepo.lastTransitionActor(tenantId, current.id()));
+        }
+        requireLegalTransition(tenantId, current, "transferred_out", callerStaffId, id);
+        casStatus(tenantId, callerStaffId, current, "transferred_out", null);
+        return current;
+    }
+
+    /** ACC-020: the opening half: a new leg of the same encounter at the next station, already on site so it starts at "waiting" (as transfer() does). */
+    @Transactional
+    UUID openStationLeg(UUID tenantId, UUID callerStaffId, QueueEntryRow from, UUID toDepartmentId, UUID toDoctorId) {
+        LocalDate today = clock.clinicDate(tenantId);
+        repo.lockDoctorDay(tenantId, toDoctorId, today);
+        int token = repo.nextTokenNumber(tenantId, toDoctorId, today);
+        UUID newId = repo.insert(tenantId, null, from.patientId(), toDoctorId, toDepartmentId, from.id(), from.encounterId(),
+                today, token, "internal_transfer", "waiting", null, null, null, null, clock.now());
+        log.info("queue entry {} opened by journey station from {} (doctor {}, department {})", newId, from.id(), toDoctorId, toDepartmentId);
+        entryCreated(tenantId, newId, toDoctorId, today, "waiting", callerStaffId);
+        return newId;
+    }
+
+    @Transactional
+    QueueEntryResponse entryResponse(UUID tenantId, UUID id) {
+        return toResponse(repo.findById(tenantId, id).orElseThrow(ApiException::notFound));
+    }
+
+    @Transactional
+    QueueEntryRow entryRow(UUID tenantId, UUID id) {
+        return repo.findById(tenantId, id).orElseThrow(ApiException::notFound);
+    }
+
+    @Transactional
+    List<UUID> onDutyDoctors(UUID tenantId, UUID departmentId, LocalDate day) {
+        return repo.onDutyDoctors(tenantId, departmentId, day);
+    }
+
     /** CLN-013: see {@link com.nabd.hms.queue.api.VisitReferrals}. Same encounter, parent = the referring leg, starts at "waiting" (the patient is on site). */
     @Override
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)

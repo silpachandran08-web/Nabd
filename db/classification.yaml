@@ -3191,6 +3191,8 @@ schemas:
       token_number: operational
       previous_token: operational
       reassigned_from_doctor_id: operational
+      journey_template_id: operational
+      station_seq: operational
       status: operational
       priority: operational
       priority_reason: phi
@@ -4148,3 +4150,12 @@ schemas:
       staff_id: operational
       languages: operational
       gender: pii
+    journey_templates:
+      id: operational
+      tenant_id: operational
+      code: operational
+      name: operational
+      stations: operational
+      version: operational
+      created_by: operational
+      created_at: operational

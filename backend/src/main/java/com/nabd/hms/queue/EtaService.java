@@ -69,10 +69,12 @@ public class EtaService {
         this.clock = clock;
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
-    Computed compute(UUID doctorId, LocalDate day) {
-        UUID tid = tenantContext.current();
-        Instant now = clock.now();
+    /** The state of one doctor-day that the engine runs on. */
+    private record Load(Running running, List<Item> ahead, int delay) {
+    }
+
+    @Transactional
+    private Load load(UUID tid, UUID doctorId, LocalDate day, Instant now) {
         ZoneId zone = clock.zone(tid);
         List<Entry> entries = inCallOrder(repo.entries(tid, doctorId, day), tid, doctorId, day, now, zone);
         Running running = null;
@@ -91,13 +93,30 @@ public class EtaService {
             ahead.add(new Item(null, b.appointmentId(), serviceTimes.estimate(doctorId, b.followUp() ? "follow_up" : "new", "default").dist(),
                     b.startTime().plusSeconds(pausedSeconds)));
         }
-        int delay = repo.activeDelayMinutes(tid, doctorId, day, now);
-        List<Result> out = EtaEngine.compute(now, now, running, delay, ahead);
+        return new Load(running, ahead, repo.activeDelayMinutes(tid, doctorId, day, now));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    Computed compute(UUID doctorId, LocalDate day) {
+        UUID tid = tenantContext.current();
+        Instant now = clock.now();
+        Load l = load(tid, doctorId, day, now);
+        List<Result> out = EtaEngine.compute(now, now, l.running(), l.delay(), l.ahead());
         // the newcomer joins behind everyone already waiting
-        List<Item> withNewcomer = new ArrayList<>(ahead);
+        List<Item> withNewcomer = new ArrayList<>(l.ahead());
         withNewcomer.add(new Item(null, null, serviceTimes.estimate(doctorId, "new", "default").dist(), null));
-        Result last = EtaEngine.compute(now, now, running, delay, withNewcomer).getLast();
+        Result last = EtaEngine.compute(now, now, l.running(), l.delay(), withNewcomer).getLast();
         return new Computed(out, last.p50At());
+    }
+
+    /** ACC-020: a patient who reaches this doctor's queue at {@code arriveAt} (the end of their previous station), behind whoever waits now; {@code own} is their service time here. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    Result arrivingAt(UUID doctorId, LocalDate day, Instant arriveAt, Dist own) {
+        Instant now = clock.now();
+        Load l = load(tenantContext.current(), doctorId, day, now);
+        List<Item> withVisitor = new ArrayList<>(l.ahead());
+        withVisitor.add(new Item(null, null, own, arriveAt));
+        return EtaEngine.compute(now, now, l.running(), l.delay(), withVisitor).getLast();
     }
 
     /** Recompute and publish. Idempotent: running it twice in a row changes nothing visible (v still advances). */
