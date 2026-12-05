@@ -465,6 +465,7 @@ class W14QaBRxNetworkApiTest extends ApiTestBase {
     // ---------------- N15 allergy recorded after sign, before the in-house dispense ----------------
     @Test
     void n15_anAllergyRecordedAfterSigningMustStopTheInHouseDispense() {
+        autoVerifyDispense = false; // the base class would otherwise auto-override the alert with a canned reason; fixF_anAllergyRecordedAfterVerification... covers the verified path
         Clinic a = clinic("in_house");
         UUID drug = stockedItem(a, "Amoxicillin");
         Map<String, String> rx = sign(a, List.of(item("Amoxicillin", 10)));
