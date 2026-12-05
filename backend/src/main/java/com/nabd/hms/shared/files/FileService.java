@@ -28,8 +28,9 @@ public class FileService implements FileStore {
 
     static final Set<String> PURPOSES = Set.of("outside_report", "clinical_photo", "xray", "consent_form", "signature", // CLN-023: the prescriber's signature image
             PRIVATE_PURPOSE); // PHL-020: the photo of an outside prescription
-    static final Set<String> GENERATED_PURPOSES = Set.of("claim_pack", "consent_form", "prescription", "lab_report", "estimate"); // PHL-049 lab report; FIN-030 estimate; FIN-035 / CLN-014 / CLN-023: server-rendered documents
-    static final Set<String> GENERATED_TYPES = Set.of("application/pdf", "text/csv", "image/svg+xml");
+    static final Set<String> GENERATED_PURPOSES = Set.of("claim_pack", "consent_form", "prescription", "lab_report", "estimate", "whatsapp_media"); // PHL-049 lab report; COM-033 whatsapp_media (scanned by Comms before it gets here); FIN-030 estimate; FIN-035 / CLN-014 / CLN-023: server-rendered documents
+    static final Set<String> GENERATED_TYPES = Set.of("application/pdf", "text/csv", "image/svg+xml",
+            "audio/ogg", "audio/mpeg", "audio/mp4", "audio/aac", "audio/amr", "image/jpeg", "image/png", "image/webp"); // COM-033: WhatsApp voice notes and photos
     static final Set<String> TYPES = Set.of("application/pdf", "image/jpeg", "image/png");
     static final Duration UPLOAD_TTL = Duration.ofMinutes(10);
     static final Duration DOWNLOAD_TTL = Duration.ofMinutes(5);

@@ -56,6 +56,13 @@ public abstract class S16E16FakeServicesBase extends ApiTestBase {
     /** COM-030: the patient the fake thread belongs to. */
     public static final UUID INBOX_PATIENT = UUID.randomUUID();
 
+    /** COM-033: the patient of the fake thread's media (default INBOX_PATIENT) and, when set, the visit/document comms says it already attached to. */
+    public static volatile UUID mediaPatient = INBOX_PATIENT;
+    public static volatile UUID mediaAttachedEncounter;
+    public static volatile UUID mediaAttachedDocument;
+    public static volatile String mediaStatus = "clean";
+    public static final UUID MEDIA_REF = UUID.randomUUID();
+
     private static final HttpServer COMMS = server(ex -> {
         String commsBody = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         COMMS_SEEN.add(ex.getRequestMethod() + " " + ex.getRequestURI() + " tenant=" + ex.getRequestHeaders().getFirst("X-Tenant-Id"));
@@ -65,6 +72,17 @@ public abstract class S16E16FakeServicesBase extends ApiTestBase {
             INBOX_SEEN.add(ex.getRequestMethod() + " " + ex.getRequestURI() + " staff=" + ex.getRequestHeaders().getFirst("X-Staff-Id") + " " + commsBody);
             if (path.endsWith("/replies") && commsBody.contains("CLOSED")) return new Reply(409, "{\"code\":\"SESSION_WINDOW_CLOSED\"}");
             if (path.endsWith("/threads")) return new Reply(200, "{\"items\":[{\"id\":\"" + UUID.randomUUID() + "\",\"patientRef\":\"" + INBOX_PATIENT + "\",\"displayName\":\"A\",\"unread\":1,\"optedOut\":true,\"mode\":\"bot\",\"surprise\":1}],\"nextCursor\":null}");
+            if (path.endsWith("/media") && ex.getRequestMethod().equals("GET")) {
+                return new Reply(200, "{\"mediaRef\":\"" + MEDIA_REF + "\",\"status\":\"" + mediaStatus + "\",\"mime\":\"audio/ogg\",\"sizeBytes\":9,\"patientRef\":\"" + mediaPatient
+                        + "\",\"receivedAt\":\"2026-11-02T09:59:00Z\",\"attachedEncounterId\":" + (mediaAttachedEncounter == null ? "null" : "\"" + mediaAttachedEncounter + "\"")
+                        + ",\"attachedDocumentId\":" + (mediaAttachedDocument == null ? "null" : "\"" + mediaAttachedDocument + "\"") + "}");
+            }
+            if (path.endsWith("/content")) return new Reply(200, "OggS-test");
+            if (path.endsWith("/media/attached")) {
+                java.util.regex.Matcher e = java.util.regex.Pattern.compile("\"encounterId\":\"([0-9a-f-]{36})\"").matcher(commsBody);
+                java.util.regex.Matcher d = java.util.regex.Pattern.compile("\"documentId\":\"([0-9a-f-]{36})\"").matcher(commsBody);
+                return e.find() && d.find() ? new Reply(200, "{\"mediaRef\":\"" + MEDIA_REF + "\",\"encounterId\":\"" + e.group(1) + "\",\"documentId\":\"" + d.group(1) + "\"}") : new Reply(400, "{}");
+            }
             if (path.endsWith("/messages")) return new Reply(200, "{\"items\":[],\"nextCursor\":null,\"patientRef\":\"" + INBOX_PATIENT + "\"}");
             if (ex.getRequestMethod().equals("GET")) return new Reply(200, "[]");
             return new Reply(path.endsWith("/read") || path.endsWith("/patient") ? 204 : 200, path.endsWith("/read") || path.endsWith("/patient") ? "" : "{\"id\":\"" + UUID.randomUUID() + "\"}");
