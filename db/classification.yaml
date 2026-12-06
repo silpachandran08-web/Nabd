@@ -2653,6 +2653,8 @@ schemas:
       correction_field: operational
       correction_reason: pii
       retain_until: operational
+      recorded_late: operational  # PHL-038
+      occurred_at: operational  # PHL-038: the sale time of a bill made offline
     controlled_register_counters:
       tenant_id: operational
       register_type: operational
@@ -3444,6 +3446,18 @@ schemas:
       created_offline_at: operational
       received_at: operational
       received_by: operational
+    invoice_pending_payments:  # PHL-038
+      id: operational
+      tenant_id: operational
+      invoice_id: operational
+      method: operational
+      amount: financial
+      external_ref: financial  # the customer's UPI reference shown at the counter; no patient fields
+      status: operational
+      recorded_by: operational
+      recorded_at: operational
+      resolved_at: operational
+      payment_id: operational
     sync_conflicts:  # PHL-037
       id: operational
       seq: operational

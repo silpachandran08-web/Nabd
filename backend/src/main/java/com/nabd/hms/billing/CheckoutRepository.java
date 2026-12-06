@@ -169,6 +169,16 @@ class CheckoutRepository {
                 provisionalNo, java.sql.Timestamp.from(soldAt), deviceId, tenantId, invoiceId);
     }
 
+    BigDecimal invoiceTotal(UUID tenantId, UUID invoiceId) {
+        return jdbc.queryForObject("SELECT total FROM invoices WHERE tenant_id = ? AND id = ?", BigDecimal.class, tenantId, invoiceId);
+    }
+
+    /** PHL-038: a 'UPI - verify later' claim from an offline bill; not a payment (invoice_payments is untouched), so it is never counted as collected. */
+    void insertPendingPayment(UUID tenantId, UUID invoiceId, BigDecimal amount, String externalRef, UUID recordedBy) {
+        jdbc.update("INSERT INTO invoice_pending_payments (tenant_id, invoice_id, amount, external_ref, recorded_by) VALUES (?,?,?,?,?)",
+                tenantId, invoiceId, amount, externalRef, recordedBy);
+    }
+
     void insertLineItems(UUID tenantId, UUID invoiceId, List<LineItemInput> items, UUID staffId) {
         appendLineItems(tenantId, invoiceId, items, 0, staffId);
     }

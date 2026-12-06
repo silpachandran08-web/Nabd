@@ -74,12 +74,13 @@ public class ControlledRegisterService {
     public void recordIssues(UUID invoiceId, UUID actorId) {
         UUID t = tenant.current();
         List<ControlledRegisterRepository.Pending> pending = repo.pendingH1(t, invoiceId);
+        Instant soldAt = OfflineGateRelax.soldAt(); // PHL-038: a bill made offline is entered at sync time with its own sale time, flagged late
         for (ControlledRegisterRepository.Pending p : pending) {
             String[] patient = repo.patient(t, p.patientId()).orElse(new String[]{null, null});
             String name = patient[0] != null ? patient[0] : p.paperCustomer();
             UUID id = UuidV7.next();
             append(t, id, "IN_H1", "issue", p.itemId(), p.batchId(), p.qty(), p.balance(), p.movementId(), invoiceId, name, patient[1],
-                    p.prescriberName(), p.prescriberRegNo(), p.rxRef(), actorId, null, null, null);
+                    p.prescriberName(), p.prescriberRegNo(), p.rxRef(), actorId, null, null, null, soldAt);
         }
     }
 
@@ -88,7 +89,7 @@ public class ControlledRegisterService {
     public void recordReceipt(UUID itemId, UUID batchId, int qty, int balanceAfter, UUID actorId) {
         UUID t = tenant.current();
         repo.registerTypeOf(t, itemId).filter(TYPES::contains).ifPresent(type ->
-                append(t, UuidV7.next(), type, "receipt", itemId, batchId, qty, balanceAfter, null, null, null, null, null, null, null, actorId, null, null, null));
+                append(t, UuidV7.next(), type, "receipt", itemId, batchId, qty, balanceAfter, null, null, null, null, null, null, null, actorId, null, null, null, null));
     }
 
     /** A voided invoice never reached the patient: each of its issue rows gets a 'void' row that refers to it. Joins the void transaction. */
@@ -98,20 +99,20 @@ public class ControlledRegisterService {
         for (ControlledRegisterRepository.Stored o : repo.unvoidedIssues(t, invoiceId)) {
             append(t, UuidV7.next(), o.registerType(), "void", o.itemId(), o.batchId(), o.qty(), o.runningBalance(), null, invoiceId,
                     dec(t, o.id(), "patient_name", o.nameEnc()), dec(t, o.id(), "patient_address", o.addressEnc()), o.prescriberName(), o.prescriberRegNo(),
-                    o.rxRef(), actorId, o.id(), null, reason);
+                    o.rxRef(), actorId, o.id(), null, reason, null);
         }
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     private void append(UUID t, UUID id, String type, String kind, UUID itemId, UUID batchId, int qty, Integer balance, UUID movementId, UUID invoiceId,
                         String patientName, String patientAddress, String prescriberName, String prescriberRegNo, String rxRef, UUID actorId,
-                        UUID corrects, String correctionField, String correctionReason) {
+                        UUID corrects, String correctionField, String correctionReason, Instant occurredAt) {
         Instant now = clock.now();
         LocalDate day = clock.clinicDate(t, now);
         long seq = repo.nextSeq(t, type);
         repo.insert(id, t, type, seq, kind, itemId, batchId, qty, balance, movementId, invoiceId, enc(t, id, "patient_name", patientName),
                 enc(t, id, "patient_address", patientAddress), prescriberName, prescriberRegNo, rxRef, actorId, now, day, corrects, correctionField,
-                correctionReason, day.plusYears(RETAIN_YEARS));
+                correctionReason, day.plusYears(RETAIN_YEARS), occurredAt, occurredAt != null);
         events.publish(t, DomainEventType.PHARMACY_REGISTER_ENTRY_RECORDED, id, Map.of("registerType", type, "entryId", id));
     }
 
@@ -148,7 +149,7 @@ public class ControlledRegisterService {
             List<ControlledRegisterRepository.Row> rows = repo.page(t, type, f, u, after, EXPORT_PAGE);
             for (ControlledRegisterRepository.Row r : rows) {
                 RegisterDtos.Entry e = open(t, r);
-                table.add(List.of(Long.toString(e.seq()), e.entryDate().toString(), nz(e.patientName()), nz(e.patientAddress()), nz(e.prescriberName()),
+                table.add(List.of(Long.toString(e.seq()), e.entryDate() + (e.recordedLate() ? " (recorded late (offline), sale time " + e.occurredAt() + ")" : ""), nz(e.patientName()), nz(e.patientAddress()), nz(e.prescriberName()),
                         nz(e.prescriberRegNo()), nz(e.itemName()), nz(e.batchNo()), Integer.toString(e.qty()), e.entryKind(),
                         e.correctsSeq() == null ? "" : e.correctsSeq().toString()));
             }
@@ -203,7 +204,7 @@ public class ControlledRegisterService {
         }
         UUID id = UuidV7.next();
         append(t, id, type, "correction", o.itemId(), o.batchId(), qty, cur.runningBalance(), null, null, name, address, pName, pReg, rx, actorId,
-                o.id(), req.field(), req.reason().strip());
+                o.id(), req.field(), req.reason().strip(), null);
         ActorDirectory.Actor a = actors.findActor(t, actorId).orElseThrow(() -> ApiException.notFound("Staff not found."));
         audit.record(t, "staff", actorId, a.name(), a.role(), ip, "pharmacy.register_corrected", "controlled_register_entry", id, null,
                 Map.of("registerType", type, "correctsEntryId", o.id(), "field", req.field()));

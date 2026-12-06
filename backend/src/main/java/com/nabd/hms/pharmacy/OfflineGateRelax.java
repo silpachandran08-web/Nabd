@@ -19,18 +19,26 @@ public final class OfflineGateRelax {
     private static final Map<String, String> RELAXED = Map.of("rx-required", "rx_unlinked", "rx-quantity-exhausted", "rx_already_dispensed",
             "REFILLS_EXHAUSTED", "rx_already_dispensed", "rx-claimed-elsewhere", "rx_already_dispensed");
     private static final ThreadLocal<List<Finding>> ACTIVE = new ThreadLocal<>();
+    private static final ThreadLocal<java.time.Instant> SOLD_AT = new ThreadLocal<>();
 
     private OfflineGateRelax() {
     }
 
-    static void begin() {
+    static void begin(java.time.Instant soldAt) {
         ACTIVE.set(new ArrayList<>());
+        SOLD_AT.set(soldAt);
     }
 
     static List<Finding> end() {
         List<Finding> f = ACTIVE.get();
         ACTIVE.remove();
+        SOLD_AT.remove();
         return f == null ? List.of() : f;
+    }
+
+    /** PHL-038: the device's sale time while an offline bill is being synced, else null (the register stamps it and marks the row recorded late). */
+    public static java.time.Instant soldAt() {
+        return SOLD_AT.get();
     }
 
     /** true when the finding was recorded and the bill goes on; false when this is a normal checkout or the refusal is not relaxed. */

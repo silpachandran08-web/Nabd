@@ -101,3 +101,18 @@ export function pillState(copy: LocalCopy | null, s: { syncing: boolean; lastFai
 }
 /** A device clock set back must not revive an expired batch: the later of today and the day of the last sync (both clinic-local ISO dates). */
 export const saleDay = (today: string, syncDay: string): string => (today > syncDay ? today : syncDay);
+
+/**
+ * PHL-038: what an offline bill may take. Cash, or "UPI - verify later" (the customer's UPI reference is required and the bill stays due until
+ * the money is confirmed). Card and confirmed UPI are shown disabled: nothing offline can confirm them. The server refuses any other method.
+ */
+export type OfflineMethod = { method: "cash" | "upi_unverified" | "card"; enabled: boolean; needsReference: boolean };
+export const offlinePaymentMethods = (): OfflineMethod[] => [
+  { method: "cash", enabled: true, needsReference: false },
+  { method: "upi_unverified", enabled: true, needsReference: true },
+  { method: "card", enabled: false, needsReference: false },
+];
+export const offlinePaymentOk = (method: string, reference: string): boolean => {
+  const m = offlinePaymentMethods().find((x) => x.method === method);
+  return !!m && m.enabled && (!m.needsReference || reference.trim().length > 0);
+};

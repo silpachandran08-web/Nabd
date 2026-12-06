@@ -15,12 +15,13 @@ public final class RegisterDtos {
     private RegisterDtos() {
     }
 
-    /** One register row; patientName and patientAddress are decrypted for this read. A correction row carries correctsEntryId and the field it changed. */
+    /** One register row; occurredAt is the sale time of a bill made offline (null otherwise) and recordedLate marks a row written at sync time (PHL-038); patientName and patientAddress are decrypted for this read. A correction row carries correctsEntryId and the field it changed. */
     @Schema(name = "PharmacyRegisterEntry")
     public record Entry(UUID id, long seq, String registerType, String entryKind, UUID itemId, String itemName, UUID batchId, String batchNo,
                         int qty, Integer runningBalance, String patientName, String patientAddress, String prescriberName,
                         String prescriberRegNo, String rxRef, UUID recordedBy, Instant recordedAt, LocalDate entryDate,
-                        UUID correctsEntryId, Long correctsSeq, String correctionField, String correctionReason, LocalDate retainUntil) {
+                        UUID correctsEntryId, Long correctsSeq, String correctionField, String correctionReason, LocalDate retainUntil,
+                        Instant occurredAt, boolean recordedLate) {
     }
 
     @Schema(name = "PharmacyRegisterPage")
