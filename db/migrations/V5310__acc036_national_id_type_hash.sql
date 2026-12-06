@@ -8,4 +8,5 @@ ALTER TABLE patients
 ALTER TABLE patients DROP CONSTRAINT IF EXISTS patients_national_id_type_chk;
 ALTER TABLE patients ADD CONSTRAINT patients_national_id_type_chk
   CHECK (national_id_type IS NULL OR national_id_type IN ('emirates_id')) NOT VALID;
+-- migration-lint: allow MIG-001 partial index on the new nullable hash column (empty at creation); CONCURRENTLY cannot run in the Flyway transaction (V150 precedent)
 CREATE INDEX IF NOT EXISTS idx_patients_national_id_hash ON patients (tenant_id, national_id_hash) WHERE national_id_hash IS NOT NULL;

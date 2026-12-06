@@ -133,6 +133,7 @@ super_admin,GET /v1/facility/checkin-qr,setup:edit,deny-401
 super_admin,GET /v1/files/{id},clinical:view,deny-401
 super_admin,GET /v1/front-desk/exceptions,queue:view,deny-401
 super_admin,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
+super_admin,GET /v1/identity/staff-registrations,staff:view,deny-401
 super_admin,GET /v1/inbox/assignees,inbox:view,deny-401
 super_admin,GET /v1/inbox/canned-replies,inbox:view,deny-401
 super_admin,GET /v1/inbox/messages/{messageId}/media,inbox:view,deny-401
@@ -276,6 +277,7 @@ super_admin,GET /v1/pharmacy/stock-takes,pharmacy:view,deny-401
 super_admin,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,deny-401
 super_admin,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,deny-401
 super_admin,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
+super_admin,GET /v1/pharmacy/sync/conflicts,pharmacy:edit,deny-401
 super_admin,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-401
 super_admin,GET /v1/pharmacy/verification/refusals,clinical:view,deny-401
 super_admin,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-401
@@ -288,6 +290,7 @@ super_admin,GET /v1/platform/billing/discounts,billing_revenue:view,allow
 super_admin,GET /v1/platform/billing/subscriptions,billing_revenue:view,allow
 super_admin,GET /v1/platform/compliance-flags,compliance_flags:edit,deny-403
 super_admin,GET /v1/platform/deletion-certificates/{id},tenant_detail:view,allow
+super_admin,GET /v1/platform/identity/registrations,practitioner_registry:edit,allow
 super_admin,GET /v1/platform/maintenance-windows,platform_health:view,allow
 super_admin,GET /v1/platform/plans,pricing_packaging:view,allow
 super_admin,GET /v1/platform/plans/{id}/versions,pricing_packaging:view,allow
@@ -402,6 +405,8 @@ super_admin,GET /v1/setup/trial,setup:view,deny-401
 super_admin,GET /v1/setup/whatsapp-templates,setup:view,deny-401
 super_admin,GET /v1/setup/white-glove,setup:view,deny-401
 super_admin,GET /v1/slot-types,queue:view,deny-401
+super_admin,GET /v1/specialty/ayu/formulations,specialty_ayu:view,deny-401
+super_admin,GET /v1/specialty/ayu/patients/{patientId}/panchakarma,specialty_ayu:view,deny-401
 super_admin,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-401
 super_admin,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-401
 super_admin,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-401
@@ -437,6 +442,7 @@ super_admin,GET /v1/staff/{id},staff:view,deny-401
 super_admin,GET /v1/staff/{id}/clinical-licence,staff:view,deny-401
 super_admin,GET /v1/staff/{staffId}/specialty-profiles,staff:view,deny-401
 super_admin,GET /v1/support-access/requests,compliance:view,deny-401
+super_admin,GET /v1/teleconsult/settings,setup:view,deny-401
 super_admin,GET /v1/training/completions,staff:view,deny-401
 super_admin,GET /v1/waitlist,queue:view,deny-401
 super_admin,PATCH /v1/clinical/allergies/{id},clinical:edit,deny-401
@@ -477,6 +483,7 @@ super_admin,PATCH /v1/setup/policies/{key},setup:edit,deny-401
 super_admin,PATCH /v1/setup/profile,setup:edit,deny-401
 super_admin,PATCH /v1/setup/recall-rules/{id},setup:edit,deny-401
 super_admin,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-401
+super_admin,PATCH /v1/specialty/ayu/formulations/{id},specialty_ayu:edit,deny-401
 super_admin,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-401
 super_admin,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-401
 super_admin,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-401
@@ -574,6 +581,8 @@ super_admin,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
 super_admin,POST /v1/identity/persons/link,patients:edit,deny-401
 super_admin,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 super_admin,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
+super_admin,POST /v1/identity/practitioners/backfill,staff:edit,deny-401
+super_admin,POST /v1/identity/registrations/{id}/verify,staff:edit,deny-401
 super_admin,POST /v1/inbox/canned-replies,inbox:edit,deny-401
 super_admin,POST /v1/inbox/messages/{id}/sms,inbox:edit,deny-401
 super_admin,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,deny-401
@@ -652,10 +661,12 @@ super_admin,POST /v1/packages/sell,packages:create,deny-401
 super_admin,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 super_admin,POST /v1/packages/{id}/activate,packages:edit,deny-401
 super_admin,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
+super_admin,POST /v1/packages/{id}/sell-on-whatsapp,packages:edit,deny-401
 super_admin,POST /v1/patients,patients:create,deny-401
 super_admin,POST /v1/patients/brand-links,patients:create,deny-401
 super_admin,POST /v1/patients/desk-tasks/{id}/done,patients:edit,deny-401
 super_admin,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-401
+super_admin,POST /v1/patients/id-documents/verify,patients:create,deny-401
 super_admin,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-401
 super_admin,POST /v1/patients/{id}/abha/verify,patients:edit,deny-401
 super_admin,POST /v1/patients/{id}/complete-in-chat,patients:edit,deny-401
@@ -703,6 +714,7 @@ super_admin,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-401
 super_admin,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-401
 super_admin,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
 super_admin,POST /v1/pharmacy/sync/bills,pharmacy:dispense&billing:create,deny-401
+super_admin,POST /v1/pharmacy/sync/conflicts/{id}/resolve,pharmacy:edit,deny-401
 super_admin,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-401
 super_admin,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-401
 super_admin,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-401
@@ -713,6 +725,7 @@ super_admin,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:app
 super_admin,POST /v1/platform/billing/discounts/{id}/reject,billing_revenue:approve,allow
 super_admin,POST /v1/platform/billing/subscriptions/{tenantId},billing_revenue:edit,allow
 super_admin,POST /v1/platform/billing/subscriptions/{tenantId}/transitions,billing_revenue:edit,allow
+super_admin,POST /v1/platform/identity/registrations/{id}/verify,practitioner_registry:edit,allow
 super_admin,POST /v1/platform/maintenance-windows,platform_health:edit,allow
 super_admin,POST /v1/platform/plans,pricing_packaging:view,allow
 super_admin,POST /v1/platform/provisioning-jobs,onboarding_provisioning:view,allow
@@ -776,6 +789,8 @@ super_admin,POST /v1/setup/whatsapp-templates,setup:edit,deny-401
 super_admin,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-401
 super_admin,POST /v1/setup/white-glove,setup:edit,deny-401
 super_admin,POST /v1/slot-types,setup:edit,deny-401
+super_admin,POST /v1/specialty/ayu/formulations,specialty_ayu:edit,deny-401
+super_admin,POST /v1/specialty/ayu/panchakarma,specialty_ayu:edit,deny-401
 super_admin,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-401
 super_admin,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-401
 super_admin,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-401
@@ -817,6 +832,7 @@ super_admin,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|
 super_admin,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
 super_admin,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 super_admin,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
+super_admin,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 super_admin,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 super_admin,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 super_admin,PUT /v1/facility/checkin-config,setup:edit,deny-401
@@ -865,17 +881,20 @@ super_admin,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 super_admin,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
 super_admin,PUT /v1/setup/referral-program,setup:edit,deny-401
 super_admin,PUT /v1/setup/review-settings,setup:edit,deny-401
+super_admin,PUT /v1/specialty/ayu/panchakarma/{blockId}/days/{dayNo},specialty_ayu:edit,deny-401
 super_admin,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 super_admin,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 super_admin,PUT /v1/specialty/derm/patch-tests/{id}/readings/{hours},specialty_derm:edit,deny-401
 super_admin,PUT /v1/specialty/derm/visits/{queueEntryId}/body-map,specialty_derm:edit,deny-401
 super_admin,PUT /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:edit,deny-401
+super_admin,PUT /v1/specialty/patients/{patientId}/attributes/prakriti,specialty_ayu:edit,deny-401
 super_admin,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
 super_admin,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 super_admin,PUT /v1/specialty/registers/{registerId}/config,clinical:approve,deny-401
 super_admin,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 super_admin,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 super_admin,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
+super_admin,PUT /v1/teleconsult/settings,setup:edit,deny-401
 implementation,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
 implementation,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 implementation,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
@@ -1008,6 +1027,7 @@ implementation,GET /v1/facility/checkin-qr,setup:edit,deny-401
 implementation,GET /v1/files/{id},clinical:view,deny-401
 implementation,GET /v1/front-desk/exceptions,queue:view,deny-401
 implementation,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
+implementation,GET /v1/identity/staff-registrations,staff:view,deny-401
 implementation,GET /v1/inbox/assignees,inbox:view,deny-401
 implementation,GET /v1/inbox/canned-replies,inbox:view,deny-401
 implementation,GET /v1/inbox/messages/{messageId}/media,inbox:view,deny-401
@@ -1151,6 +1171,7 @@ implementation,GET /v1/pharmacy/stock-takes,pharmacy:view,deny-401
 implementation,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,deny-401
 implementation,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,deny-401
 implementation,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
+implementation,GET /v1/pharmacy/sync/conflicts,pharmacy:edit,deny-401
 implementation,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-401
 implementation,GET /v1/pharmacy/verification/refusals,clinical:view,deny-401
 implementation,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-401
@@ -1163,6 +1184,7 @@ implementation,GET /v1/platform/billing/discounts,billing_revenue:view,deny-403
 implementation,GET /v1/platform/billing/subscriptions,billing_revenue:view,deny-403
 implementation,GET /v1/platform/compliance-flags,compliance_flags:edit,deny-403
 implementation,GET /v1/platform/deletion-certificates/{id},tenant_detail:view,allow
+implementation,GET /v1/platform/identity/registrations,practitioner_registry:edit,deny-403
 implementation,GET /v1/platform/maintenance-windows,platform_health:view,deny-403
 implementation,GET /v1/platform/plans,pricing_packaging:view,deny-403
 implementation,GET /v1/platform/plans/{id}/versions,pricing_packaging:view,deny-403
@@ -1277,6 +1299,8 @@ implementation,GET /v1/setup/trial,setup:view,deny-401
 implementation,GET /v1/setup/whatsapp-templates,setup:view,deny-401
 implementation,GET /v1/setup/white-glove,setup:view,deny-401
 implementation,GET /v1/slot-types,queue:view,deny-401
+implementation,GET /v1/specialty/ayu/formulations,specialty_ayu:view,deny-401
+implementation,GET /v1/specialty/ayu/patients/{patientId}/panchakarma,specialty_ayu:view,deny-401
 implementation,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-401
 implementation,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-401
 implementation,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-401
@@ -1312,6 +1336,7 @@ implementation,GET /v1/staff/{id},staff:view,deny-401
 implementation,GET /v1/staff/{id}/clinical-licence,staff:view,deny-401
 implementation,GET /v1/staff/{staffId}/specialty-profiles,staff:view,deny-401
 implementation,GET /v1/support-access/requests,compliance:view,deny-401
+implementation,GET /v1/teleconsult/settings,setup:view,deny-401
 implementation,GET /v1/training/completions,staff:view,deny-401
 implementation,GET /v1/waitlist,queue:view,deny-401
 implementation,PATCH /v1/clinical/allergies/{id},clinical:edit,deny-401
@@ -1352,6 +1377,7 @@ implementation,PATCH /v1/setup/policies/{key},setup:edit,deny-401
 implementation,PATCH /v1/setup/profile,setup:edit,deny-401
 implementation,PATCH /v1/setup/recall-rules/{id},setup:edit,deny-401
 implementation,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-401
+implementation,PATCH /v1/specialty/ayu/formulations/{id},specialty_ayu:edit,deny-401
 implementation,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-401
 implementation,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-401
 implementation,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-401
@@ -1449,6 +1475,8 @@ implementation,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
 implementation,POST /v1/identity/persons/link,patients:edit,deny-401
 implementation,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 implementation,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
+implementation,POST /v1/identity/practitioners/backfill,staff:edit,deny-401
+implementation,POST /v1/identity/registrations/{id}/verify,staff:edit,deny-401
 implementation,POST /v1/inbox/canned-replies,inbox:edit,deny-401
 implementation,POST /v1/inbox/messages/{id}/sms,inbox:edit,deny-401
 implementation,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,deny-401
@@ -1527,10 +1555,12 @@ implementation,POST /v1/packages/sell,packages:create,deny-401
 implementation,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 implementation,POST /v1/packages/{id}/activate,packages:edit,deny-401
 implementation,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
+implementation,POST /v1/packages/{id}/sell-on-whatsapp,packages:edit,deny-401
 implementation,POST /v1/patients,patients:create,deny-401
 implementation,POST /v1/patients/brand-links,patients:create,deny-401
 implementation,POST /v1/patients/desk-tasks/{id}/done,patients:edit,deny-401
 implementation,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-401
+implementation,POST /v1/patients/id-documents/verify,patients:create,deny-401
 implementation,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-401
 implementation,POST /v1/patients/{id}/abha/verify,patients:edit,deny-401
 implementation,POST /v1/patients/{id}/complete-in-chat,patients:edit,deny-401
@@ -1578,6 +1608,7 @@ implementation,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-401
 implementation,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-401
 implementation,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
 implementation,POST /v1/pharmacy/sync/bills,pharmacy:dispense&billing:create,deny-401
+implementation,POST /v1/pharmacy/sync/conflicts/{id}/resolve,pharmacy:edit,deny-401
 implementation,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-401
 implementation,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-401
 implementation,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-401
@@ -1588,6 +1619,7 @@ implementation,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:
 implementation,POST /v1/platform/billing/discounts/{id}/reject,billing_revenue:approve,deny-403
 implementation,POST /v1/platform/billing/subscriptions/{tenantId},billing_revenue:edit,deny-403
 implementation,POST /v1/platform/billing/subscriptions/{tenantId}/transitions,billing_revenue:edit,deny-403
+implementation,POST /v1/platform/identity/registrations/{id}/verify,practitioner_registry:edit,deny-403
 implementation,POST /v1/platform/maintenance-windows,platform_health:edit,deny-403
 implementation,POST /v1/platform/plans,pricing_packaging:view,deny-403
 implementation,POST /v1/platform/provisioning-jobs,onboarding_provisioning:view,allow
@@ -1651,6 +1683,8 @@ implementation,POST /v1/setup/whatsapp-templates,setup:edit,deny-401
 implementation,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-401
 implementation,POST /v1/setup/white-glove,setup:edit,deny-401
 implementation,POST /v1/slot-types,setup:edit,deny-401
+implementation,POST /v1/specialty/ayu/formulations,specialty_ayu:edit,deny-401
+implementation,POST /v1/specialty/ayu/panchakarma,specialty_ayu:edit,deny-401
 implementation,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-401
 implementation,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-401
 implementation,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-401
@@ -1692,6 +1726,7 @@ implementation,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:ed
 implementation,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
 implementation,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 implementation,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
+implementation,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 implementation,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 implementation,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 implementation,PUT /v1/facility/checkin-config,setup:edit,deny-401
@@ -1740,17 +1775,20 @@ implementation,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 implementation,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
 implementation,PUT /v1/setup/referral-program,setup:edit,deny-401
 implementation,PUT /v1/setup/review-settings,setup:edit,deny-401
+implementation,PUT /v1/specialty/ayu/panchakarma/{blockId}/days/{dayNo},specialty_ayu:edit,deny-401
 implementation,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 implementation,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 implementation,PUT /v1/specialty/derm/patch-tests/{id}/readings/{hours},specialty_derm:edit,deny-401
 implementation,PUT /v1/specialty/derm/visits/{queueEntryId}/body-map,specialty_derm:edit,deny-401
 implementation,PUT /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:edit,deny-401
+implementation,PUT /v1/specialty/patients/{patientId}/attributes/prakriti,specialty_ayu:edit,deny-401
 implementation,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
 implementation,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 implementation,PUT /v1/specialty/registers/{registerId}/config,clinical:approve,deny-401
 implementation,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 implementation,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 implementation,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
+implementation,PUT /v1/teleconsult/settings,setup:edit,deny-401
 support_engineer,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
 support_engineer,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 support_engineer,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
@@ -1883,6 +1921,7 @@ support_engineer,GET /v1/facility/checkin-qr,setup:edit,deny-401
 support_engineer,GET /v1/files/{id},clinical:view,deny-401
 support_engineer,GET /v1/front-desk/exceptions,queue:view,deny-401
 support_engineer,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
+support_engineer,GET /v1/identity/staff-registrations,staff:view,deny-401
 support_engineer,GET /v1/inbox/assignees,inbox:view,deny-401
 support_engineer,GET /v1/inbox/canned-replies,inbox:view,deny-401
 support_engineer,GET /v1/inbox/messages/{messageId}/media,inbox:view,deny-401
@@ -2026,6 +2065,7 @@ support_engineer,GET /v1/pharmacy/stock-takes,pharmacy:view,deny-401
 support_engineer,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,deny-401
 support_engineer,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,deny-401
 support_engineer,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
+support_engineer,GET /v1/pharmacy/sync/conflicts,pharmacy:edit,deny-401
 support_engineer,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-401
 support_engineer,GET /v1/pharmacy/verification/refusals,clinical:view,deny-401
 support_engineer,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-401
@@ -2038,6 +2078,7 @@ support_engineer,GET /v1/platform/billing/discounts,billing_revenue:view,deny-40
 support_engineer,GET /v1/platform/billing/subscriptions,billing_revenue:view,deny-403
 support_engineer,GET /v1/platform/compliance-flags,compliance_flags:edit,deny-403
 support_engineer,GET /v1/platform/deletion-certificates/{id},tenant_detail:view,allow
+support_engineer,GET /v1/platform/identity/registrations,practitioner_registry:edit,allow
 support_engineer,GET /v1/platform/maintenance-windows,platform_health:view,allow
 support_engineer,GET /v1/platform/plans,pricing_packaging:view,deny-403
 support_engineer,GET /v1/platform/plans/{id}/versions,pricing_packaging:view,deny-403
@@ -2152,6 +2193,8 @@ support_engineer,GET /v1/setup/trial,setup:view,deny-401
 support_engineer,GET /v1/setup/whatsapp-templates,setup:view,deny-401
 support_engineer,GET /v1/setup/white-glove,setup:view,deny-401
 support_engineer,GET /v1/slot-types,queue:view,deny-401
+support_engineer,GET /v1/specialty/ayu/formulations,specialty_ayu:view,deny-401
+support_engineer,GET /v1/specialty/ayu/patients/{patientId}/panchakarma,specialty_ayu:view,deny-401
 support_engineer,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-401
 support_engineer,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-401
 support_engineer,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-401
@@ -2187,6 +2230,7 @@ support_engineer,GET /v1/staff/{id},staff:view,deny-401
 support_engineer,GET /v1/staff/{id}/clinical-licence,staff:view,deny-401
 support_engineer,GET /v1/staff/{staffId}/specialty-profiles,staff:view,deny-401
 support_engineer,GET /v1/support-access/requests,compliance:view,deny-401
+support_engineer,GET /v1/teleconsult/settings,setup:view,deny-401
 support_engineer,GET /v1/training/completions,staff:view,deny-401
 support_engineer,GET /v1/waitlist,queue:view,deny-401
 support_engineer,PATCH /v1/clinical/allergies/{id},clinical:edit,deny-401
@@ -2227,6 +2271,7 @@ support_engineer,PATCH /v1/setup/policies/{key},setup:edit,deny-401
 support_engineer,PATCH /v1/setup/profile,setup:edit,deny-401
 support_engineer,PATCH /v1/setup/recall-rules/{id},setup:edit,deny-401
 support_engineer,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-401
+support_engineer,PATCH /v1/specialty/ayu/formulations/{id},specialty_ayu:edit,deny-401
 support_engineer,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-401
 support_engineer,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-401
 support_engineer,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-401
@@ -2324,6 +2369,8 @@ support_engineer,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-40
 support_engineer,POST /v1/identity/persons/link,patients:edit,deny-401
 support_engineer,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 support_engineer,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
+support_engineer,POST /v1/identity/practitioners/backfill,staff:edit,deny-401
+support_engineer,POST /v1/identity/registrations/{id}/verify,staff:edit,deny-401
 support_engineer,POST /v1/inbox/canned-replies,inbox:edit,deny-401
 support_engineer,POST /v1/inbox/messages/{id}/sms,inbox:edit,deny-401
 support_engineer,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,deny-401
@@ -2402,10 +2449,12 @@ support_engineer,POST /v1/packages/sell,packages:create,deny-401
 support_engineer,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 support_engineer,POST /v1/packages/{id}/activate,packages:edit,deny-401
 support_engineer,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
+support_engineer,POST /v1/packages/{id}/sell-on-whatsapp,packages:edit,deny-401
 support_engineer,POST /v1/patients,patients:create,deny-401
 support_engineer,POST /v1/patients/brand-links,patients:create,deny-401
 support_engineer,POST /v1/patients/desk-tasks/{id}/done,patients:edit,deny-401
 support_engineer,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-401
+support_engineer,POST /v1/patients/id-documents/verify,patients:create,deny-401
 support_engineer,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-401
 support_engineer,POST /v1/patients/{id}/abha/verify,patients:edit,deny-401
 support_engineer,POST /v1/patients/{id}/complete-in-chat,patients:edit,deny-401
@@ -2453,6 +2502,7 @@ support_engineer,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-401
 support_engineer,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-401
 support_engineer,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
 support_engineer,POST /v1/pharmacy/sync/bills,pharmacy:dispense&billing:create,deny-401
+support_engineer,POST /v1/pharmacy/sync/conflicts/{id}/resolve,pharmacy:edit,deny-401
 support_engineer,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-401
 support_engineer,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-401
 support_engineer,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-401
@@ -2463,6 +2513,7 @@ support_engineer,POST /v1/platform/billing/discounts/{id}/approve,billing_revenu
 support_engineer,POST /v1/platform/billing/discounts/{id}/reject,billing_revenue:approve,deny-403
 support_engineer,POST /v1/platform/billing/subscriptions/{tenantId},billing_revenue:edit,deny-403
 support_engineer,POST /v1/platform/billing/subscriptions/{tenantId}/transitions,billing_revenue:edit,deny-403
+support_engineer,POST /v1/platform/identity/registrations/{id}/verify,practitioner_registry:edit,allow
 support_engineer,POST /v1/platform/maintenance-windows,platform_health:edit,deny-403
 support_engineer,POST /v1/platform/plans,pricing_packaging:view,deny-403
 support_engineer,POST /v1/platform/provisioning-jobs,onboarding_provisioning:view,deny-403
@@ -2526,6 +2577,8 @@ support_engineer,POST /v1/setup/whatsapp-templates,setup:edit,deny-401
 support_engineer,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-401
 support_engineer,POST /v1/setup/white-glove,setup:edit,deny-401
 support_engineer,POST /v1/slot-types,setup:edit,deny-401
+support_engineer,POST /v1/specialty/ayu/formulations,specialty_ayu:edit,deny-401
+support_engineer,POST /v1/specialty/ayu/panchakarma,specialty_ayu:edit,deny-401
 support_engineer,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-401
 support_engineer,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-401
 support_engineer,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-401
@@ -2567,6 +2620,7 @@ support_engineer,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:
 support_engineer,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
 support_engineer,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 support_engineer,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
+support_engineer,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 support_engineer,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 support_engineer,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 support_engineer,PUT /v1/facility/checkin-config,setup:edit,deny-401
@@ -2615,17 +2669,20 @@ support_engineer,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 support_engineer,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
 support_engineer,PUT /v1/setup/referral-program,setup:edit,deny-401
 support_engineer,PUT /v1/setup/review-settings,setup:edit,deny-401
+support_engineer,PUT /v1/specialty/ayu/panchakarma/{blockId}/days/{dayNo},specialty_ayu:edit,deny-401
 support_engineer,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 support_engineer,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 support_engineer,PUT /v1/specialty/derm/patch-tests/{id}/readings/{hours},specialty_derm:edit,deny-401
 support_engineer,PUT /v1/specialty/derm/visits/{queueEntryId}/body-map,specialty_derm:edit,deny-401
 support_engineer,PUT /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:edit,deny-401
+support_engineer,PUT /v1/specialty/patients/{patientId}/attributes/prakriti,specialty_ayu:edit,deny-401
 support_engineer,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
 support_engineer,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 support_engineer,PUT /v1/specialty/registers/{registerId}/config,clinical:approve,deny-401
 support_engineer,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 support_engineer,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 support_engineer,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
+support_engineer,PUT /v1/teleconsult/settings,setup:edit,deny-401
 billing,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
 billing,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 billing,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
@@ -2758,6 +2815,7 @@ billing,GET /v1/facility/checkin-qr,setup:edit,deny-401
 billing,GET /v1/files/{id},clinical:view,deny-401
 billing,GET /v1/front-desk/exceptions,queue:view,deny-401
 billing,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
+billing,GET /v1/identity/staff-registrations,staff:view,deny-401
 billing,GET /v1/inbox/assignees,inbox:view,deny-401
 billing,GET /v1/inbox/canned-replies,inbox:view,deny-401
 billing,GET /v1/inbox/messages/{messageId}/media,inbox:view,deny-401
@@ -2901,6 +2959,7 @@ billing,GET /v1/pharmacy/stock-takes,pharmacy:view,deny-401
 billing,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,deny-401
 billing,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,deny-401
 billing,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
+billing,GET /v1/pharmacy/sync/conflicts,pharmacy:edit,deny-401
 billing,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-401
 billing,GET /v1/pharmacy/verification/refusals,clinical:view,deny-401
 billing,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-401
@@ -2913,6 +2972,7 @@ billing,GET /v1/platform/billing/discounts,billing_revenue:view,allow
 billing,GET /v1/platform/billing/subscriptions,billing_revenue:view,allow
 billing,GET /v1/platform/compliance-flags,compliance_flags:edit,deny-403
 billing,GET /v1/platform/deletion-certificates/{id},tenant_detail:view,deny-403
+billing,GET /v1/platform/identity/registrations,practitioner_registry:edit,deny-403
 billing,GET /v1/platform/maintenance-windows,platform_health:view,deny-403
 billing,GET /v1/platform/plans,pricing_packaging:view,allow
 billing,GET /v1/platform/plans/{id}/versions,pricing_packaging:view,allow
@@ -3027,6 +3087,8 @@ billing,GET /v1/setup/trial,setup:view,deny-401
 billing,GET /v1/setup/whatsapp-templates,setup:view,deny-401
 billing,GET /v1/setup/white-glove,setup:view,deny-401
 billing,GET /v1/slot-types,queue:view,deny-401
+billing,GET /v1/specialty/ayu/formulations,specialty_ayu:view,deny-401
+billing,GET /v1/specialty/ayu/patients/{patientId}/panchakarma,specialty_ayu:view,deny-401
 billing,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-401
 billing,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-401
 billing,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-401
@@ -3062,6 +3124,7 @@ billing,GET /v1/staff/{id},staff:view,deny-401
 billing,GET /v1/staff/{id}/clinical-licence,staff:view,deny-401
 billing,GET /v1/staff/{staffId}/specialty-profiles,staff:view,deny-401
 billing,GET /v1/support-access/requests,compliance:view,deny-401
+billing,GET /v1/teleconsult/settings,setup:view,deny-401
 billing,GET /v1/training/completions,staff:view,deny-401
 billing,GET /v1/waitlist,queue:view,deny-401
 billing,PATCH /v1/clinical/allergies/{id},clinical:edit,deny-401
@@ -3102,6 +3165,7 @@ billing,PATCH /v1/setup/policies/{key},setup:edit,deny-401
 billing,PATCH /v1/setup/profile,setup:edit,deny-401
 billing,PATCH /v1/setup/recall-rules/{id},setup:edit,deny-401
 billing,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-401
+billing,PATCH /v1/specialty/ayu/formulations/{id},specialty_ayu:edit,deny-401
 billing,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-401
 billing,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-401
 billing,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-401
@@ -3199,6 +3263,8 @@ billing,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
 billing,POST /v1/identity/persons/link,patients:edit,deny-401
 billing,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 billing,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
+billing,POST /v1/identity/practitioners/backfill,staff:edit,deny-401
+billing,POST /v1/identity/registrations/{id}/verify,staff:edit,deny-401
 billing,POST /v1/inbox/canned-replies,inbox:edit,deny-401
 billing,POST /v1/inbox/messages/{id}/sms,inbox:edit,deny-401
 billing,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,deny-401
@@ -3277,10 +3343,12 @@ billing,POST /v1/packages/sell,packages:create,deny-401
 billing,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 billing,POST /v1/packages/{id}/activate,packages:edit,deny-401
 billing,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
+billing,POST /v1/packages/{id}/sell-on-whatsapp,packages:edit,deny-401
 billing,POST /v1/patients,patients:create,deny-401
 billing,POST /v1/patients/brand-links,patients:create,deny-401
 billing,POST /v1/patients/desk-tasks/{id}/done,patients:edit,deny-401
 billing,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-401
+billing,POST /v1/patients/id-documents/verify,patients:create,deny-401
 billing,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-401
 billing,POST /v1/patients/{id}/abha/verify,patients:edit,deny-401
 billing,POST /v1/patients/{id}/complete-in-chat,patients:edit,deny-401
@@ -3328,6 +3396,7 @@ billing,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-401
 billing,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-401
 billing,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
 billing,POST /v1/pharmacy/sync/bills,pharmacy:dispense&billing:create,deny-401
+billing,POST /v1/pharmacy/sync/conflicts/{id}/resolve,pharmacy:edit,deny-401
 billing,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-401
 billing,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-401
 billing,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-401
@@ -3338,6 +3407,7 @@ billing,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:approve
 billing,POST /v1/platform/billing/discounts/{id}/reject,billing_revenue:approve,deny-403
 billing,POST /v1/platform/billing/subscriptions/{tenantId},billing_revenue:edit,allow
 billing,POST /v1/platform/billing/subscriptions/{tenantId}/transitions,billing_revenue:edit,allow
+billing,POST /v1/platform/identity/registrations/{id}/verify,practitioner_registry:edit,deny-403
 billing,POST /v1/platform/maintenance-windows,platform_health:edit,deny-403
 billing,POST /v1/platform/plans,pricing_packaging:view,allow
 billing,POST /v1/platform/provisioning-jobs,onboarding_provisioning:view,deny-403
@@ -3401,6 +3471,8 @@ billing,POST /v1/setup/whatsapp-templates,setup:edit,deny-401
 billing,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-401
 billing,POST /v1/setup/white-glove,setup:edit,deny-401
 billing,POST /v1/slot-types,setup:edit,deny-401
+billing,POST /v1/specialty/ayu/formulations,specialty_ayu:edit,deny-401
+billing,POST /v1/specialty/ayu/panchakarma,specialty_ayu:edit,deny-401
 billing,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-401
 billing,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-401
 billing,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-401
@@ -3442,6 +3514,7 @@ billing,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|phar
 billing,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
 billing,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 billing,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
+billing,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 billing,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 billing,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 billing,PUT /v1/facility/checkin-config,setup:edit,deny-401
@@ -3490,17 +3563,20 @@ billing,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 billing,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
 billing,PUT /v1/setup/referral-program,setup:edit,deny-401
 billing,PUT /v1/setup/review-settings,setup:edit,deny-401
+billing,PUT /v1/specialty/ayu/panchakarma/{blockId}/days/{dayNo},specialty_ayu:edit,deny-401
 billing,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 billing,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 billing,PUT /v1/specialty/derm/patch-tests/{id}/readings/{hours},specialty_derm:edit,deny-401
 billing,PUT /v1/specialty/derm/visits/{queueEntryId}/body-map,specialty_derm:edit,deny-401
 billing,PUT /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:edit,deny-401
+billing,PUT /v1/specialty/patients/{patientId}/attributes/prakriti,specialty_ayu:edit,deny-401
 billing,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
 billing,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 billing,PUT /v1/specialty/registers/{registerId}/config,clinical:approve,deny-401
 billing,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 billing,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 billing,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
+billing,PUT /v1/teleconsult/settings,setup:edit,deny-401
 sre,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
 sre,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 sre,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
@@ -3633,6 +3709,7 @@ sre,GET /v1/facility/checkin-qr,setup:edit,deny-401
 sre,GET /v1/files/{id},clinical:view,deny-401
 sre,GET /v1/front-desk/exceptions,queue:view,deny-401
 sre,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
+sre,GET /v1/identity/staff-registrations,staff:view,deny-401
 sre,GET /v1/inbox/assignees,inbox:view,deny-401
 sre,GET /v1/inbox/canned-replies,inbox:view,deny-401
 sre,GET /v1/inbox/messages/{messageId}/media,inbox:view,deny-401
@@ -3776,6 +3853,7 @@ sre,GET /v1/pharmacy/stock-takes,pharmacy:view,deny-401
 sre,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,deny-401
 sre,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,deny-401
 sre,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
+sre,GET /v1/pharmacy/sync/conflicts,pharmacy:edit,deny-401
 sre,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-401
 sre,GET /v1/pharmacy/verification/refusals,clinical:view,deny-401
 sre,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-401
@@ -3788,6 +3866,7 @@ sre,GET /v1/platform/billing/discounts,billing_revenue:view,deny-403
 sre,GET /v1/platform/billing/subscriptions,billing_revenue:view,deny-403
 sre,GET /v1/platform/compliance-flags,compliance_flags:edit,deny-403
 sre,GET /v1/platform/deletion-certificates/{id},tenant_detail:view,deny-403
+sre,GET /v1/platform/identity/registrations,practitioner_registry:edit,deny-403
 sre,GET /v1/platform/maintenance-windows,platform_health:view,allow
 sre,GET /v1/platform/plans,pricing_packaging:view,deny-403
 sre,GET /v1/platform/plans/{id}/versions,pricing_packaging:view,deny-403
@@ -3902,6 +3981,8 @@ sre,GET /v1/setup/trial,setup:view,deny-401
 sre,GET /v1/setup/whatsapp-templates,setup:view,deny-401
 sre,GET /v1/setup/white-glove,setup:view,deny-401
 sre,GET /v1/slot-types,queue:view,deny-401
+sre,GET /v1/specialty/ayu/formulations,specialty_ayu:view,deny-401
+sre,GET /v1/specialty/ayu/patients/{patientId}/panchakarma,specialty_ayu:view,deny-401
 sre,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-401
 sre,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-401
 sre,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-401
@@ -3937,6 +4018,7 @@ sre,GET /v1/staff/{id},staff:view,deny-401
 sre,GET /v1/staff/{id}/clinical-licence,staff:view,deny-401
 sre,GET /v1/staff/{staffId}/specialty-profiles,staff:view,deny-401
 sre,GET /v1/support-access/requests,compliance:view,deny-401
+sre,GET /v1/teleconsult/settings,setup:view,deny-401
 sre,GET /v1/training/completions,staff:view,deny-401
 sre,GET /v1/waitlist,queue:view,deny-401
 sre,PATCH /v1/clinical/allergies/{id},clinical:edit,deny-401
@@ -3977,6 +4059,7 @@ sre,PATCH /v1/setup/policies/{key},setup:edit,deny-401
 sre,PATCH /v1/setup/profile,setup:edit,deny-401
 sre,PATCH /v1/setup/recall-rules/{id},setup:edit,deny-401
 sre,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-401
+sre,PATCH /v1/specialty/ayu/formulations/{id},specialty_ayu:edit,deny-401
 sre,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-401
 sre,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-401
 sre,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-401
@@ -4074,6 +4157,8 @@ sre,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
 sre,POST /v1/identity/persons/link,patients:edit,deny-401
 sre,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 sre,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
+sre,POST /v1/identity/practitioners/backfill,staff:edit,deny-401
+sre,POST /v1/identity/registrations/{id}/verify,staff:edit,deny-401
 sre,POST /v1/inbox/canned-replies,inbox:edit,deny-401
 sre,POST /v1/inbox/messages/{id}/sms,inbox:edit,deny-401
 sre,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,deny-401
@@ -4152,10 +4237,12 @@ sre,POST /v1/packages/sell,packages:create,deny-401
 sre,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 sre,POST /v1/packages/{id}/activate,packages:edit,deny-401
 sre,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
+sre,POST /v1/packages/{id}/sell-on-whatsapp,packages:edit,deny-401
 sre,POST /v1/patients,patients:create,deny-401
 sre,POST /v1/patients/brand-links,patients:create,deny-401
 sre,POST /v1/patients/desk-tasks/{id}/done,patients:edit,deny-401
 sre,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-401
+sre,POST /v1/patients/id-documents/verify,patients:create,deny-401
 sre,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-401
 sre,POST /v1/patients/{id}/abha/verify,patients:edit,deny-401
 sre,POST /v1/patients/{id}/complete-in-chat,patients:edit,deny-401
@@ -4203,6 +4290,7 @@ sre,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-401
 sre,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-401
 sre,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
 sre,POST /v1/pharmacy/sync/bills,pharmacy:dispense&billing:create,deny-401
+sre,POST /v1/pharmacy/sync/conflicts/{id}/resolve,pharmacy:edit,deny-401
 sre,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-401
 sre,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-401
 sre,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-401
@@ -4213,6 +4301,7 @@ sre,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:approve,den
 sre,POST /v1/platform/billing/discounts/{id}/reject,billing_revenue:approve,deny-403
 sre,POST /v1/platform/billing/subscriptions/{tenantId},billing_revenue:edit,deny-403
 sre,POST /v1/platform/billing/subscriptions/{tenantId}/transitions,billing_revenue:edit,deny-403
+sre,POST /v1/platform/identity/registrations/{id}/verify,practitioner_registry:edit,deny-403
 sre,POST /v1/platform/maintenance-windows,platform_health:edit,deny-403
 sre,POST /v1/platform/plans,pricing_packaging:view,deny-403
 sre,POST /v1/platform/provisioning-jobs,onboarding_provisioning:view,deny-403
@@ -4276,6 +4365,8 @@ sre,POST /v1/setup/whatsapp-templates,setup:edit,deny-401
 sre,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-401
 sre,POST /v1/setup/white-glove,setup:edit,deny-401
 sre,POST /v1/slot-types,setup:edit,deny-401
+sre,POST /v1/specialty/ayu/formulations,specialty_ayu:edit,deny-401
+sre,POST /v1/specialty/ayu/panchakarma,specialty_ayu:edit,deny-401
 sre,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-401
 sre,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-401
 sre,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-401
@@ -4317,6 +4408,7 @@ sre,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy
 sre,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
 sre,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 sre,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
+sre,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 sre,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 sre,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 sre,PUT /v1/facility/checkin-config,setup:edit,deny-401
@@ -4365,17 +4457,20 @@ sre,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 sre,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
 sre,PUT /v1/setup/referral-program,setup:edit,deny-401
 sre,PUT /v1/setup/review-settings,setup:edit,deny-401
+sre,PUT /v1/specialty/ayu/panchakarma/{blockId}/days/{dayNo},specialty_ayu:edit,deny-401
 sre,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 sre,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 sre,PUT /v1/specialty/derm/patch-tests/{id}/readings/{hours},specialty_derm:edit,deny-401
 sre,PUT /v1/specialty/derm/visits/{queueEntryId}/body-map,specialty_derm:edit,deny-401
 sre,PUT /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:edit,deny-401
+sre,PUT /v1/specialty/patients/{patientId}/attributes/prakriti,specialty_ayu:edit,deny-401
 sre,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
 sre,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 sre,PUT /v1/specialty/registers/{registerId}/config,clinical:approve,deny-401
 sre,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 sre,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 sre,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
+sre,PUT /v1/teleconsult/settings,setup:edit,deny-401
 commercial,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
 commercial,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 commercial,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
@@ -4508,6 +4603,7 @@ commercial,GET /v1/facility/checkin-qr,setup:edit,deny-401
 commercial,GET /v1/files/{id},clinical:view,deny-401
 commercial,GET /v1/front-desk/exceptions,queue:view,deny-401
 commercial,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
+commercial,GET /v1/identity/staff-registrations,staff:view,deny-401
 commercial,GET /v1/inbox/assignees,inbox:view,deny-401
 commercial,GET /v1/inbox/canned-replies,inbox:view,deny-401
 commercial,GET /v1/inbox/messages/{messageId}/media,inbox:view,deny-401
@@ -4651,6 +4747,7 @@ commercial,GET /v1/pharmacy/stock-takes,pharmacy:view,deny-401
 commercial,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,deny-401
 commercial,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,deny-401
 commercial,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
+commercial,GET /v1/pharmacy/sync/conflicts,pharmacy:edit,deny-401
 commercial,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-401
 commercial,GET /v1/pharmacy/verification/refusals,clinical:view,deny-401
 commercial,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-401
@@ -4663,6 +4760,7 @@ commercial,GET /v1/platform/billing/discounts,billing_revenue:view,allow
 commercial,GET /v1/platform/billing/subscriptions,billing_revenue:view,allow
 commercial,GET /v1/platform/compliance-flags,compliance_flags:edit,deny-403
 commercial,GET /v1/platform/deletion-certificates/{id},tenant_detail:view,deny-403
+commercial,GET /v1/platform/identity/registrations,practitioner_registry:edit,deny-403
 commercial,GET /v1/platform/maintenance-windows,platform_health:view,deny-403
 commercial,GET /v1/platform/plans,pricing_packaging:view,deny-403
 commercial,GET /v1/platform/plans/{id}/versions,pricing_packaging:view,deny-403
@@ -4777,6 +4875,8 @@ commercial,GET /v1/setup/trial,setup:view,deny-401
 commercial,GET /v1/setup/whatsapp-templates,setup:view,deny-401
 commercial,GET /v1/setup/white-glove,setup:view,deny-401
 commercial,GET /v1/slot-types,queue:view,deny-401
+commercial,GET /v1/specialty/ayu/formulations,specialty_ayu:view,deny-401
+commercial,GET /v1/specialty/ayu/patients/{patientId}/panchakarma,specialty_ayu:view,deny-401
 commercial,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-401
 commercial,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-401
 commercial,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-401
@@ -4812,6 +4912,7 @@ commercial,GET /v1/staff/{id},staff:view,deny-401
 commercial,GET /v1/staff/{id}/clinical-licence,staff:view,deny-401
 commercial,GET /v1/staff/{staffId}/specialty-profiles,staff:view,deny-401
 commercial,GET /v1/support-access/requests,compliance:view,deny-401
+commercial,GET /v1/teleconsult/settings,setup:view,deny-401
 commercial,GET /v1/training/completions,staff:view,deny-401
 commercial,GET /v1/waitlist,queue:view,deny-401
 commercial,PATCH /v1/clinical/allergies/{id},clinical:edit,deny-401
@@ -4852,6 +4953,7 @@ commercial,PATCH /v1/setup/policies/{key},setup:edit,deny-401
 commercial,PATCH /v1/setup/profile,setup:edit,deny-401
 commercial,PATCH /v1/setup/recall-rules/{id},setup:edit,deny-401
 commercial,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-401
+commercial,PATCH /v1/specialty/ayu/formulations/{id},specialty_ayu:edit,deny-401
 commercial,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-401
 commercial,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-401
 commercial,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-401
@@ -4949,6 +5051,8 @@ commercial,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
 commercial,POST /v1/identity/persons/link,patients:edit,deny-401
 commercial,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 commercial,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
+commercial,POST /v1/identity/practitioners/backfill,staff:edit,deny-401
+commercial,POST /v1/identity/registrations/{id}/verify,staff:edit,deny-401
 commercial,POST /v1/inbox/canned-replies,inbox:edit,deny-401
 commercial,POST /v1/inbox/messages/{id}/sms,inbox:edit,deny-401
 commercial,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,deny-401
@@ -5027,10 +5131,12 @@ commercial,POST /v1/packages/sell,packages:create,deny-401
 commercial,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 commercial,POST /v1/packages/{id}/activate,packages:edit,deny-401
 commercial,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
+commercial,POST /v1/packages/{id}/sell-on-whatsapp,packages:edit,deny-401
 commercial,POST /v1/patients,patients:create,deny-401
 commercial,POST /v1/patients/brand-links,patients:create,deny-401
 commercial,POST /v1/patients/desk-tasks/{id}/done,patients:edit,deny-401
 commercial,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-401
+commercial,POST /v1/patients/id-documents/verify,patients:create,deny-401
 commercial,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-401
 commercial,POST /v1/patients/{id}/abha/verify,patients:edit,deny-401
 commercial,POST /v1/patients/{id}/complete-in-chat,patients:edit,deny-401
@@ -5078,6 +5184,7 @@ commercial,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-401
 commercial,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-401
 commercial,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
 commercial,POST /v1/pharmacy/sync/bills,pharmacy:dispense&billing:create,deny-401
+commercial,POST /v1/pharmacy/sync/conflicts/{id}/resolve,pharmacy:edit,deny-401
 commercial,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-401
 commercial,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-401
 commercial,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-401
@@ -5088,6 +5195,7 @@ commercial,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:appr
 commercial,POST /v1/platform/billing/discounts/{id}/reject,billing_revenue:approve,deny-403
 commercial,POST /v1/platform/billing/subscriptions/{tenantId},billing_revenue:edit,deny-403
 commercial,POST /v1/platform/billing/subscriptions/{tenantId}/transitions,billing_revenue:edit,deny-403
+commercial,POST /v1/platform/identity/registrations/{id}/verify,practitioner_registry:edit,deny-403
 commercial,POST /v1/platform/maintenance-windows,platform_health:edit,deny-403
 commercial,POST /v1/platform/plans,pricing_packaging:view,deny-403
 commercial,POST /v1/platform/provisioning-jobs,onboarding_provisioning:view,deny-403
@@ -5151,6 +5259,8 @@ commercial,POST /v1/setup/whatsapp-templates,setup:edit,deny-401
 commercial,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-401
 commercial,POST /v1/setup/white-glove,setup:edit,deny-401
 commercial,POST /v1/slot-types,setup:edit,deny-401
+commercial,POST /v1/specialty/ayu/formulations,specialty_ayu:edit,deny-401
+commercial,POST /v1/specialty/ayu/panchakarma,specialty_ayu:edit,deny-401
 commercial,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-401
 commercial,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-401
 commercial,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-401
@@ -5192,6 +5302,7 @@ commercial,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|p
 commercial,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
 commercial,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 commercial,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
+commercial,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 commercial,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 commercial,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 commercial,PUT /v1/facility/checkin-config,setup:edit,deny-401
@@ -5240,17 +5351,20 @@ commercial,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 commercial,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
 commercial,PUT /v1/setup/referral-program,setup:edit,deny-401
 commercial,PUT /v1/setup/review-settings,setup:edit,deny-401
+commercial,PUT /v1/specialty/ayu/panchakarma/{blockId}/days/{dayNo},specialty_ayu:edit,deny-401
 commercial,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 commercial,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 commercial,PUT /v1/specialty/derm/patch-tests/{id}/readings/{hours},specialty_derm:edit,deny-401
 commercial,PUT /v1/specialty/derm/visits/{queueEntryId}/body-map,specialty_derm:edit,deny-401
 commercial,PUT /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:edit,deny-401
+commercial,PUT /v1/specialty/patients/{patientId}/attributes/prakriti,specialty_ayu:edit,deny-401
 commercial,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
 commercial,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 commercial,PUT /v1/specialty/registers/{registerId}/config,clinical:approve,deny-401
 commercial,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 commercial,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 commercial,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
+commercial,PUT /v1/teleconsult/settings,setup:edit,deny-401
 compliance_dpo,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
 compliance_dpo,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 compliance_dpo,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
@@ -5383,6 +5497,7 @@ compliance_dpo,GET /v1/facility/checkin-qr,setup:edit,deny-401
 compliance_dpo,GET /v1/files/{id},clinical:view,deny-401
 compliance_dpo,GET /v1/front-desk/exceptions,queue:view,deny-401
 compliance_dpo,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
+compliance_dpo,GET /v1/identity/staff-registrations,staff:view,deny-401
 compliance_dpo,GET /v1/inbox/assignees,inbox:view,deny-401
 compliance_dpo,GET /v1/inbox/canned-replies,inbox:view,deny-401
 compliance_dpo,GET /v1/inbox/messages/{messageId}/media,inbox:view,deny-401
@@ -5526,6 +5641,7 @@ compliance_dpo,GET /v1/pharmacy/stock-takes,pharmacy:view,deny-401
 compliance_dpo,GET /v1/pharmacy/stock-takes/{id},pharmacy:view,deny-401
 compliance_dpo,GET /v1/pharmacy/supplier-returns/{id},pharmacy:view,deny-401
 compliance_dpo,GET /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
+compliance_dpo,GET /v1/pharmacy/sync/conflicts,pharmacy:edit,deny-401
 compliance_dpo,GET /v1/pharmacy/sync/snapshot,pharmacy:dispense,deny-401
 compliance_dpo,GET /v1/pharmacy/verification/refusals,clinical:view,deny-401
 compliance_dpo,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-401
@@ -5538,6 +5654,7 @@ compliance_dpo,GET /v1/platform/billing/discounts,billing_revenue:view,deny-403
 compliance_dpo,GET /v1/platform/billing/subscriptions,billing_revenue:view,deny-403
 compliance_dpo,GET /v1/platform/compliance-flags,compliance_flags:edit,allow
 compliance_dpo,GET /v1/platform/deletion-certificates/{id},tenant_detail:view,allow
+compliance_dpo,GET /v1/platform/identity/registrations,practitioner_registry:edit,deny-403
 compliance_dpo,GET /v1/platform/maintenance-windows,platform_health:view,deny-403
 compliance_dpo,GET /v1/platform/plans,pricing_packaging:view,deny-403
 compliance_dpo,GET /v1/platform/plans/{id}/versions,pricing_packaging:view,deny-403
@@ -5652,6 +5769,8 @@ compliance_dpo,GET /v1/setup/trial,setup:view,deny-401
 compliance_dpo,GET /v1/setup/whatsapp-templates,setup:view,deny-401
 compliance_dpo,GET /v1/setup/white-glove,setup:view,deny-401
 compliance_dpo,GET /v1/slot-types,queue:view,deny-401
+compliance_dpo,GET /v1/specialty/ayu/formulations,specialty_ayu:view,deny-401
+compliance_dpo,GET /v1/specialty/ayu/patients/{patientId}/panchakarma,specialty_ayu:view,deny-401
 compliance_dpo,GET /v1/specialty/dental/la-lots,specialty_dental:edit,deny-401
 compliance_dpo,GET /v1/specialty/dental/lab-work,specialty_dental:view,deny-401
 compliance_dpo,GET /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:view,deny-401
@@ -5687,6 +5806,7 @@ compliance_dpo,GET /v1/staff/{id},staff:view,deny-401
 compliance_dpo,GET /v1/staff/{id}/clinical-licence,staff:view,deny-401
 compliance_dpo,GET /v1/staff/{staffId}/specialty-profiles,staff:view,deny-401
 compliance_dpo,GET /v1/support-access/requests,compliance:view,deny-401
+compliance_dpo,GET /v1/teleconsult/settings,setup:view,deny-401
 compliance_dpo,GET /v1/training/completions,staff:view,deny-401
 compliance_dpo,GET /v1/waitlist,queue:view,deny-401
 compliance_dpo,PATCH /v1/clinical/allergies/{id},clinical:edit,deny-401
@@ -5727,6 +5847,7 @@ compliance_dpo,PATCH /v1/setup/policies/{key},setup:edit,deny-401
 compliance_dpo,PATCH /v1/setup/profile,setup:edit,deny-401
 compliance_dpo,PATCH /v1/setup/recall-rules/{id},setup:edit,deny-401
 compliance_dpo,PATCH /v1/setup/whatsapp-templates/{id},setup:edit,deny-401
+compliance_dpo,PATCH /v1/specialty/ayu/formulations/{id},specialty_ayu:edit,deny-401
 compliance_dpo,PATCH /v1/specialty/dental/patients/{patientId}/chart/supernumerary/{id},specialty_dental:edit,deny-401
 compliance_dpo,PATCH /v1/specialty/dental/patients/{patientId}/chart/{toothNumber},specialty_dental:edit,deny-401
 compliance_dpo,PATCH /v1/specialty/dental/plans/{planId}/stages/{stageId},specialty_dental:edit,deny-401
@@ -5824,6 +5945,8 @@ compliance_dpo,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
 compliance_dpo,POST /v1/identity/persons/link,patients:edit,deny-401
 compliance_dpo,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 compliance_dpo,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
+compliance_dpo,POST /v1/identity/practitioners/backfill,staff:edit,deny-401
+compliance_dpo,POST /v1/identity/registrations/{id}/verify,staff:edit,deny-401
 compliance_dpo,POST /v1/inbox/canned-replies,inbox:edit,deny-401
 compliance_dpo,POST /v1/inbox/messages/{id}/sms,inbox:edit,deny-401
 compliance_dpo,POST /v1/inbox/messages/{messageId}/attach-to-visit,inbox:edit,deny-401
@@ -5902,10 +6025,12 @@ compliance_dpo,POST /v1/packages/sell,packages:create,deny-401
 compliance_dpo,POST /v1/packages/transfers/{id}/confirm,packages:edit,deny-401
 compliance_dpo,POST /v1/packages/{id}/activate,packages:edit,deny-401
 compliance_dpo,POST /v1/packages/{id}/deactivate,packages:edit,deny-401
+compliance_dpo,POST /v1/packages/{id}/sell-on-whatsapp,packages:edit,deny-401
 compliance_dpo,POST /v1/patients,patients:create,deny-401
 compliance_dpo,POST /v1/patients/brand-links,patients:create,deny-401
 compliance_dpo,POST /v1/patients/desk-tasks/{id}/done,patients:edit,deny-401
 compliance_dpo,POST /v1/patients/duplicate-suggestions/{id}/dismiss,patients:delete,deny-401
+compliance_dpo,POST /v1/patients/id-documents/verify,patients:create,deny-401
 compliance_dpo,POST /v1/patients/merges/{mergeId}/undo,patients:delete,deny-401
 compliance_dpo,POST /v1/patients/{id}/abha/verify,patients:edit,deny-401
 compliance_dpo,POST /v1/patients/{id}/complete-in-chat,patients:edit,deny-401
@@ -5953,6 +6078,7 @@ compliance_dpo,POST /v1/pharmacy/supplier-payments,pharmacy:payables,deny-401
 compliance_dpo,POST /v1/pharmacy/supplier-returns,pharmacy:edit,deny-401
 compliance_dpo,POST /v1/pharmacy/suppliers,pharmacy:purchase,deny-401
 compliance_dpo,POST /v1/pharmacy/sync/bills,pharmacy:dispense&billing:create,deny-401
+compliance_dpo,POST /v1/pharmacy/sync/conflicts/{id}/resolve,pharmacy:edit,deny-401
 compliance_dpo,POST /v1/pharmacy/worklist/{id}/claim,pharmacy:dispense,deny-401
 compliance_dpo,POST /v1/pharmacy/worklist/{id}/counselling,pharmacy:dispense,deny-401
 compliance_dpo,POST /v1/pharmacy/worklist/{id}/verification,pharmacy:verify,deny-401
@@ -5963,6 +6089,7 @@ compliance_dpo,POST /v1/platform/billing/discounts/{id}/approve,billing_revenue:
 compliance_dpo,POST /v1/platform/billing/discounts/{id}/reject,billing_revenue:approve,deny-403
 compliance_dpo,POST /v1/platform/billing/subscriptions/{tenantId},billing_revenue:edit,deny-403
 compliance_dpo,POST /v1/platform/billing/subscriptions/{tenantId}/transitions,billing_revenue:edit,deny-403
+compliance_dpo,POST /v1/platform/identity/registrations/{id}/verify,practitioner_registry:edit,deny-403
 compliance_dpo,POST /v1/platform/maintenance-windows,platform_health:edit,deny-403
 compliance_dpo,POST /v1/platform/plans,pricing_packaging:view,deny-403
 compliance_dpo,POST /v1/platform/provisioning-jobs,onboarding_provisioning:view,deny-403
@@ -6026,6 +6153,8 @@ compliance_dpo,POST /v1/setup/whatsapp-templates,setup:edit,deny-401
 compliance_dpo,POST /v1/setup/whatsapp-templates:lint,setup:edit,deny-401
 compliance_dpo,POST /v1/setup/white-glove,setup:edit,deny-401
 compliance_dpo,POST /v1/slot-types,setup:edit,deny-401
+compliance_dpo,POST /v1/specialty/ayu/formulations,specialty_ayu:edit,deny-401
+compliance_dpo,POST /v1/specialty/ayu/panchakarma,specialty_ayu:edit,deny-401
 compliance_dpo,POST /v1/specialty/dental/patients/{patientId}/chair-notes,specialty_dental:edit,deny-401
 compliance_dpo,POST /v1/specialty/dental/patients/{patientId}/chart/supernumerary,specialty_dental:edit,deny-401
 compliance_dpo,POST /v1/specialty/dental/patients/{patientId}/images,specialty_dental:edit,deny-401
@@ -6067,6 +6196,7 @@ compliance_dpo,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:ed
 compliance_dpo,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
 compliance_dpo,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 compliance_dpo,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
+compliance_dpo,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 compliance_dpo,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 compliance_dpo,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 compliance_dpo,PUT /v1/facility/checkin-config,setup:edit,deny-401
@@ -6115,14 +6245,17 @@ compliance_dpo,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/referral-program,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/review-settings,setup:edit,deny-401
+compliance_dpo,PUT /v1/specialty/ayu/panchakarma/{blockId}/days/{dayNo},specialty_ayu:edit,deny-401
 compliance_dpo,PUT /v1/specialty/dental/settings,setup:edit,deny-401
 compliance_dpo,PUT /v1/specialty/dental/settings/my-presets,specialty_dental:edit,deny-401
 compliance_dpo,PUT /v1/specialty/derm/patch-tests/{id}/readings/{hours},specialty_derm:edit,deny-401
 compliance_dpo,PUT /v1/specialty/derm/visits/{queueEntryId}/body-map,specialty_derm:edit,deny-401
 compliance_dpo,PUT /v1/specialty/ent/visits/{queueEntryId}/audiogram,specialty_ent:edit,deny-401
+compliance_dpo,PUT /v1/specialty/patients/{patientId}/attributes/prakriti,specialty_ayu:edit,deny-401
 compliance_dpo,PUT /v1/specialty/ped/patients/{patientId}/vaccine-schedule/{doseCode}/skip,specialty_ped:edit,deny-401
 compliance_dpo,PUT /v1/specialty/ped/visits/{queueEntryId}/milestones,specialty_ped:edit,deny-401
 compliance_dpo,PUT /v1/specialty/registers/{registerId}/config,clinical:approve,deny-401
 compliance_dpo,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 compliance_dpo,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 compliance_dpo,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
+compliance_dpo,PUT /v1/teleconsult/settings,setup:edit,deny-401

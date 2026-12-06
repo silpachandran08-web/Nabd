@@ -714,6 +714,37 @@ paths:
       tags:
       - platform
       x-required-permission: authenticated
+  /internal/v1/package-orders:
+    post:
+      operationId: InternalPackageOrderController_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PackageOrderCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PackageOrderCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - packages
+      x-required-permission: authenticated
   /internal/v1/patients/{patientRef}/referral-code:
     get:
       operationId: InternalReferralController_code
@@ -3192,6 +3223,80 @@ paths:
       tags:
       - queue
       x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/teleconsult/appointments:
+    post:
+      operationId: InternalTeleconsultController_book
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InternalTeleconsultBookRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/teleconsult/doctors:
+    get:
+      operationId: InternalTeleconsultController_doctors
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: authenticated
   /internal/v1/tenants/{tid}/waitlist:
     post:
       operationId: InternalWaitlistController_join
@@ -3313,6 +3418,43 @@ paths:
           description: Error (RFC 7807)
       tags:
       - queue
+      x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/whatsapp-packages:
+    get:
+      operationId: InternalPackageOrderController_catalogue
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: patientRef
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WhatsappPackageCatalogue"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - packages
       x-required-permission: authenticated
   /v1/abha/enrol:
     post:
@@ -13039,6 +13181,50 @@ paths:
       - queue
       x-required-permission: "hasAuthority('queue:edit') and (authentication.name\
         \ == #id.toString() or hasAuthority('setup:edit'))"
+  /v1/doctors/{id}/teleconsult:
+    put:
+      operationId: TeleconsultController_putDoctor
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeleconsultDoctorRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TeleconsultDoctorView"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: setup:edit
   /v1/doctors/{id}/working-hours:
     get:
       operationId: ScheduleController_listWorkingHours
@@ -14291,6 +14477,230 @@ paths:
       tags:
       - identity
       x-required-permission: patients:edit
+  /v1/identity/practitioners:
+    post:
+      operationId: PractitionerRegistrationController_link
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PractitionerLinkRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PractitionerLinked"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - identity
+      x-required-permission: isAuthenticated()
+  /v1/identity/practitioners/backfill:
+    post:
+      operationId: PractitionerRegistrationController_backfill
+      parameters:
+      - in: query
+        name: dryRun
+        required: false
+        schema:
+          type: boolean
+          default: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PractitionerBackfillResult"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - identity
+      x-required-permission: staff:edit
+  /v1/identity/practitioners/{id}/registrations:
+    post:
+      operationId: PractitionerRegistrationController_add
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PractitionerRegistrationRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PractitionerRegistrationAdded"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - identity
+      x-required-permission: isAuthenticated()
+  /v1/identity/registrations/{id}/verify:
+    post:
+      operationId: PractitionerRegistrationController_verify
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PractitionerRegistrationVerifyRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PractitionerRegistrationVerified"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - identity
+      x-required-permission: staff:edit
+  /v1/identity/staff-registrations:
+    get:
+      operationId: PractitionerRegistrationController_staffRegistrations
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffPractitionerRegistrations"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - identity
+      x-required-permission: staff:view
   /v1/inbox/assignees:
     get:
       operationId: InboxController_assignees
@@ -22193,6 +22603,46 @@ paths:
       tags:
       - packages
       x-required-permission: packages:edit
+  /v1/packages/{id}/sell-on-whatsapp:
+    post:
+      operationId: PackageWhatsappController_set
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SellOnWhatsappRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - packages
+      x-required-permission: packages:edit
   /v1/patients:
     get:
       operationId: PatientBatchController_summaries
@@ -22849,6 +23299,43 @@ paths:
       tags:
       - patient
       x-required-permission: patients:view
+  /v1/patients/id-documents/verify:
+    post:
+      operationId: PatientController_verifyIdDocument
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdDocumentVerifyRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/IdDocumentVerifyResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: patients:create
   /v1/patients/merges:
     get:
       operationId: PatientController_recentMerges
@@ -28215,6 +28702,99 @@ paths:
       tags:
       - pharmacy
       x-required-permission: hasAuthority('pharmacy:dispense') and hasAuthority('billing:create')
+  /v1/pharmacy/sync/conflicts:
+    get:
+      operationId: SyncConflictController_list
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SyncConflictPage"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:edit
+  /v1/pharmacy/sync/conflicts/{id}/resolve:
+    post:
+      operationId: SyncConflictController_resolve
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncConflictResolveRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SyncConflict"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:edit
   /v1/pharmacy/sync/snapshot:
     get:
       operationId: PharmacyController_snapshot
@@ -29718,6 +30298,110 @@ paths:
       tags:
       - organization
       x-required-permission: tenant_detail:view
+  /v1/platform/identity/registrations:
+    get:
+      operationId: PractitionerReviewController_queue
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PractitionerReviewItem"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: practitioner_registry:edit
+  /v1/platform/identity/registrations/{id}/verify:
+    post:
+      operationId: PractitionerReviewController_verify
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PractitionerReviewRequest"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PractitionerReviewDecision"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: practitioner_registry:edit
   /v1/platform/kill-switches/{code}:
     put:
       operationId: FeatureSwitchController_global
@@ -39654,6 +40338,251 @@ paths:
       tags:
       - queue
       x-required-permission: setup:edit
+  /v1/specialty/ayu/formulations:
+    get:
+      operationId: AyuController_formulations
+      parameters:
+      - in: query
+        name: includeInactive
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AyuFormulationList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_ayu:view
+    post:
+      operationId: AyuController_createFormulation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AyuFormulationRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AyuFormulation"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_ayu:edit
+  /v1/specialty/ayu/formulations/{id}:
+    patch:
+      operationId: AyuController_updateFormulation
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AyuFormulationPatch"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AyuFormulation"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_ayu:edit
+  /v1/specialty/ayu/panchakarma:
+    post:
+      operationId: AyuController_startBlock
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PanchakarmaBlockRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PanchakarmaBlock"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_ayu:edit
+  /v1/specialty/ayu/panchakarma/{blockId}/days/{dayNo}:
+    put:
+      operationId: AyuController_markDay
+      parameters:
+      - in: path
+        name: blockId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: dayNo
+        required: true
+        schema:
+          type: integer
+          format: int32
+          maximum: 21
+          minimum: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PanchakarmaDayRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PanchakarmaBlock"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_ayu:edit
+  /v1/specialty/ayu/patients/{patientId}/panchakarma:
+    get:
+      operationId: AyuController_blocks
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PanchakarmaBlockList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_ayu:view
   /v1/specialty/dental/la-lots:
     get:
       operationId: DentalCaseController_laLots
@@ -41653,6 +42582,50 @@ paths:
       tags:
       - specialty
       x-required-permission: isAuthenticated()
+  /v1/specialty/patients/{patientId}/attributes/prakriti:
+    put:
+      operationId: AyuController_savePrakriti
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrakritiRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PrakritiResult"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_ayu:edit
   /v1/specialty/patients/{patientId}/attributes/{key}:
     put:
       operationId: SpecialtyFieldsController_saveAttribute
@@ -43461,6 +44434,73 @@ paths:
       tags:
       - platform
       x-required-permission: authenticated
+  /v1/teleconsult/settings:
+    get:
+      operationId: TeleconsultController_settings
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TeleconsultSettingsView"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: setup:view
+    put:
+      operationId: TeleconsultController_setSwitch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeleconsultSwitchRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TeleconsultSettingsView"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: setup:edit
   /v1/training/completions:
     get:
       operationId: TrainingController_roster
@@ -44761,6 +45801,9 @@ components:
           format: date-time
         expectedRange:
           type: string
+        holdExpiresAt:
+          type: string
+          format: date-time
         id:
           type: string
           format: uuid
@@ -44790,6 +45833,8 @@ components:
           type: string
           format: date-time
         status:
+          type: string
+        visitClass:
           type: string
     AppointmentWriteRequest:
       type: object
@@ -45106,6 +46151,70 @@ components:
             $ref: "#/components/schemas/AuditTrailItem"
         nextCursor:
           type: string
+    AyuFormulation:
+      type: object
+      properties:
+        active:
+          type: boolean
+        classicalRef:
+          type: string
+        form:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - active
+      - form
+      - id
+      - name
+    AyuFormulationList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AyuFormulation"
+      required:
+      - items
+    AyuFormulationPatch:
+      type: object
+      properties:
+        active:
+          type: boolean
+        classicalRef:
+          type: string
+          maxLength: 200
+          minLength: 0
+        form:
+          type: string
+          maxLength: 40
+          minLength: 1
+        name:
+          type: string
+          maxLength: 120
+          minLength: 1
+    AyuFormulationRequest:
+      type: object
+      properties:
+        classicalRef:
+          type: string
+          maxLength: 200
+          minLength: 0
+        form:
+          type: string
+          description: "e.g. churna, vati, kashayam"
+          maxLength: 40
+          minLength: 1
+        name:
+          type: string
+          maxLength: 120
+          minLength: 1
+      required:
+      - form
+      - name
     Batch:
       type: object
       properties:
@@ -52371,6 +53480,46 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Member"
+    IdDocumentCardData:
+      type: object
+      properties:
+        payload:
+          type: string
+          maxLength: 4000
+          minLength: 0
+        signature:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - payload
+      - signature
+    IdDocumentVerifyRequest:
+      type: object
+      properties:
+        cardData:
+          $ref: "#/components/schemas/IdDocumentCardData"
+        number:
+          type: string
+          maxLength: 32
+          minLength: 0
+        type:
+          type: string
+          minLength: 1
+          pattern: emirates_id
+      required:
+      - number
+      - type
+    IdDocumentVerifyResponse:
+      type: object
+      properties:
+        duplicateOf:
+          type: string
+          format: uuid
+        normalised:
+          type: string
+        valid:
+          type: boolean
     ImportColumn:
       type: object
       properties:
@@ -53129,6 +54278,26 @@ components:
         tokensLeft:
           type: integer
           format: int32
+    InternalTeleconsultBookRequest:
+      type: object
+      properties:
+        actedByRef:
+          type: string
+          maxLength: 64
+          minLength: 0
+        doctorId:
+          type: string
+          format: uuid
+        patientRef:
+          type: string
+          minLength: 1
+        startTime:
+          type: string
+          format: date-time
+      required:
+      - doctorId
+      - patientRef
+      - startTime
     InternalVisitStatus:
       type: object
       properties:
@@ -57381,6 +58550,9 @@ components:
     OfflineBillLine:
       type: object
       properties:
+        batchId:
+          type: string
+          format: uuid
         chargeCode:
           type: string
           maxLength: 60
@@ -57396,6 +58568,10 @@ components:
           type: string
           maxLength: 200
           minLength: 0
+        unitPrice:
+          type: number
+          exclusiveMinimum: false
+          minimum: 0
       required:
       - chargeCode
     OfflineBillPayment:
@@ -58270,6 +59446,34 @@ components:
           type: number
         unitListPrice:
           type: number
+    PackageOrderCreateRequest:
+      type: object
+      properties:
+        packageId:
+          type: string
+          format: uuid
+        patientRef:
+          type: string
+          maxLength: 64
+          minLength: 0
+        tenantId:
+          type: string
+          format: uuid
+      required:
+      - packageId
+      - patientRef
+      - tenantId
+    PackageOrderCreated:
+      type: object
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        orderId:
+          type: string
+          format: uuid
+        paymentLinkUrl:
+          type: string
     PackageResponse:
       type: object
       properties:
@@ -58472,6 +59676,128 @@ components:
           format: int32
         nextCursor:
           type: string
+    PanchakarmaBlock:
+      type: object
+      properties:
+        attendedCount:
+          type: integer
+          format: int32
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/PanchakarmaDay"
+        daysRemaining:
+          type: integer
+          format: int32
+          description: "Days after the last attended day: totalDays minus the highest\
+            \ attended day number"
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        nextReminderOn:
+          type: string
+          format: date
+          description: The day the next-day reminder is due (clinic date); null when
+            nothing is left or nothing was attended yet
+        packageInstanceItemId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        startDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - active
+          - completed
+          - cancelled
+        totalDays:
+          type: integer
+          format: int32
+      required:
+      - attendedCount
+      - days
+      - daysRemaining
+      - id
+      - name
+      - patientId
+      - startDate
+      - status
+      - totalDays
+    PanchakarmaBlockList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PanchakarmaBlock"
+      required:
+      - items
+    PanchakarmaBlockRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 1
+        packageInstanceItemId:
+          type: string
+          format: uuid
+          description: A package item the patient bought; each attended day redeems
+            one session
+        patientId:
+          type: string
+          format: uuid
+        queueEntryId:
+          type: string
+          format: uuid
+        startDate:
+          type: string
+          format: date
+          description: Clinic date of day 1; default today
+        totalDays:
+          type: integer
+          format: int32
+          enum:
+          - 7
+          - 14
+          - 21
+      required:
+      - name
+      - patientId
+      - totalDays
+    PanchakarmaDay:
+      type: object
+      properties:
+        attended:
+          type: boolean
+        dayNo:
+          type: integer
+          format: int32
+        markedAt:
+          type: string
+          format: date-time
+        therapistNote:
+          type: string
+      required:
+      - attended
+      - dayNo
+    PanchakarmaDayRequest:
+      type: object
+      properties:
+        attended:
+          type: boolean
+        therapistNote:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - attended
     PaperRx:
       type: object
       properties:
@@ -58749,6 +60075,9 @@ components:
         nationalId:
           type: string
           writeOnly: true
+        nationalIdType:
+          type: string
+          writeOnly: true
         phone:
           type: string
           writeOnly: true
@@ -58910,6 +60239,9 @@ components:
           minLength: 1
         nationalId:
           type: string
+        nationalIdType:
+          type: string
+          pattern: emirates_id
         note:
           type: string
           maxLength: 500
@@ -61538,6 +62870,212 @@ components:
           minLength: 1
       required:
       - value
+    PractitionerBackfillResult:
+      type: object
+      properties:
+        dryRun:
+          type: boolean
+        practitioners:
+          type: integer
+          format: int32
+        registrations:
+          type: integer
+          format: int32
+        skipped:
+          type: integer
+          format: int32
+        staffScanned:
+          type: integer
+          format: int32
+    PractitionerLinkRequest:
+      type: object
+      properties:
+        staffId:
+          type: string
+          format: uuid
+      required:
+      - staffId
+    PractitionerLinked:
+      type: object
+      properties:
+        practitionerId:
+          type: string
+          format: uuid
+        staffId:
+          type: string
+          format: uuid
+    PractitionerRegistrationAdded:
+      type: object
+      properties:
+        practitionerId:
+          type: string
+          format: uuid
+        registrationId:
+          type: string
+          format: uuid
+        status:
+          type: string
+    PractitionerRegistrationRequest:
+      type: object
+      properties:
+        documentRef:
+          type: string
+          format: uuid
+        number:
+          type: string
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9@._/ -]{0,59}$"
+        registry:
+          type: string
+          minLength: 1
+          pattern: NMC|STATE_MC|HPR|DHA|DOH_AD|MOHAP|SCFHS|QCHP
+        specialty:
+          type: string
+          maxLength: 80
+          minLength: 1
+        validFrom:
+          type: string
+          format: date
+        validUntil:
+          type: string
+          format: date
+      required:
+      - number
+      - registry
+    PractitionerRegistrationVerified:
+      type: object
+      properties:
+        method:
+          type: string
+        registrationId:
+          type: string
+          format: uuid
+        verifiedAt:
+          type: string
+          format: date-time
+    PractitionerRegistrationVerifyRequest:
+      type: object
+      properties:
+        method:
+          type: string
+          minLength: 1
+          pattern: REGISTRY_API|DOCUMENT_REVIEW
+        note:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - method
+    PractitionerRegistrationView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        numberHint:
+          type: string
+        registry:
+          type: string
+        specialty:
+          type: string
+        state:
+          type: string
+        validFrom:
+          type: string
+          format: date
+        validUntil:
+          type: string
+          format: date
+        verificationMethod:
+          type: string
+        verifiedAt:
+          type: string
+          format: date-time
+    PractitionerReviewDecision:
+      type: object
+      properties:
+        changed:
+          type: boolean
+        method:
+          type: string
+        registrationId:
+          type: string
+          format: uuid
+        registry:
+          type: string
+        tenantId:
+          type: string
+          format: uuid
+        verifiedAt:
+          type: string
+          format: date-time
+    PractitionerReviewItem:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        documentRef:
+          type: string
+          format: uuid
+        number:
+          type: string
+        region:
+          type: string
+        registrationId:
+          type: string
+          format: uuid
+        registry:
+          type: string
+        specialty:
+          type: string
+        validFrom:
+          type: string
+          format: date
+        validUntil:
+          type: string
+          format: date
+    PractitionerReviewRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 200
+          minLength: 0
+    PrakritiRequest:
+      type: object
+      properties:
+        answers:
+          type: array
+          description: "One entry per questionnaire answer: V, P or K"
+          items:
+            type: string
+            description: "One entry per questionnaire answer: V, P or K"
+            pattern: "[VPK]"
+          maxItems: 100
+          minItems: 0
+        result:
+          $ref: "#/components/schemas/PrakritiResult"
+      required:
+      - answers
+    PrakritiResult:
+      type: object
+      description: Optional; refused (422) when it differs from the mix the answers
+        give
+      properties:
+        kapha:
+          type: integer
+          format: int32
+        pitta:
+          type: integer
+          format: int32
+        vata:
+          type: integer
+          format: int32
+      required:
+      - kapha
+      - pitta
+      - vata
     PregnancyEventResponse:
       type: object
       properties:
@@ -61646,8 +63184,17 @@ components:
           type: string
         frequency:
           type: string
+        herbal:
+          $ref: "#/components/schemas/RxHerbalLine"
         instructions:
           type: string
+        lineKind:
+          type: string
+          enum:
+          - allopathic
+          - homeopathic
+          - ayurvedic
+          pattern: allopathic|homeopathic|ayurvedic
         noSubstitution:
           type: boolean
         overrides:
@@ -61667,6 +63214,8 @@ components:
           format: int32
           maximum: 5
           minimum: 0
+        remedy:
+          $ref: "#/components/schemas/RxRemedyLine"
         route:
           type: string
           maxLength: 40
@@ -61710,12 +63259,16 @@ components:
           type: string
         genericName:
           type: string
+        herbal:
+          $ref: "#/components/schemas/RxHerbalLineResponse"
         id:
           type: string
           format: uuid
         instructions:
           type: string
         interactionCheck:
+          type: string
+        lineKind:
           type: string
         noSubstitution:
           type: boolean
@@ -61728,6 +63281,8 @@ components:
         refills:
           type: integer
           format: int32
+        remedy:
+          $ref: "#/components/schemas/RxRemedyLine"
         route:
           type: string
         sigPattern:
@@ -64488,6 +66043,44 @@ components:
           type: string
         reasonLabel:
           type: string
+    RxHerbalLine:
+      type: object
+      properties:
+        anupana:
+          type: string
+          maxLength: 80
+          minLength: 0
+        dose:
+          type: string
+          maxLength: 80
+          minLength: 0
+        duration:
+          type: string
+          maxLength: 80
+          minLength: 0
+        formulationId:
+          type: string
+          format: uuid
+        timing:
+          type: string
+          maxLength: 80
+          minLength: 0
+    RxHerbalLineResponse:
+      type: object
+      properties:
+        anupana:
+          type: string
+        dose:
+          type: string
+        duration:
+          type: string
+        formulationId:
+          type: string
+          format: uuid
+        formulationName:
+          type: string
+        timing:
+          type: string
     RxLineResponse:
       type: object
       properties:
@@ -64669,6 +66262,25 @@ components:
           type: string
         label:
           type: string
+    RxRemedyLine:
+      type: object
+      properties:
+        form:
+          type: string
+          maxLength: 40
+          minLength: 0
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        potency:
+          type: string
+          maxLength: 20
+          minLength: 0
+        repetition:
+          type: string
+          maxLength: 200
+          minLength: 0
     RxRevokeRequest:
       type: object
       properties:
@@ -65201,6 +66813,13 @@ components:
         doctorId:
           type: string
           format: uuid
+    SellOnWhatsappRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+      required:
+      - enabled
     SellPackageRequest:
       type: object
       properties:
@@ -66464,6 +68083,19 @@ components:
           format: uuid
         staffName:
           type: string
+    StaffPractitionerRegistrations:
+      type: object
+      properties:
+        practitionerId:
+          type: string
+          format: uuid
+        registrations:
+          type: array
+          items:
+            $ref: "#/components/schemas/PractitionerRegistrationView"
+        staffId:
+          type: string
+          format: uuid
     StaffResponse:
       type: object
       properties:
@@ -67485,6 +69117,73 @@ components:
         windowStartedAt:
           type: string
           format: date-time
+    SyncConflict:
+      type: object
+      properties:
+        details:
+          type: object
+          additionalProperties:
+            type: object
+        dueAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        invoiceId:
+          type: string
+          format: uuid
+        invoiceNumber:
+          type: string
+        overdue:
+          type: boolean
+        raisedAt:
+          type: string
+          format: date-time
+        resolution:
+          type: string
+        resolutionNote:
+          type: string
+        resolvedAt:
+          type: string
+          format: date-time
+        resolvedBy:
+          type: string
+          format: uuid
+        severity:
+          type: string
+        status:
+          type: string
+        suggestedAction:
+          type: string
+        type:
+          type: string
+    SyncConflictPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyncConflict"
+        nextCursor:
+          type: string
+        openCount:
+          type: integer
+          format: int32
+    SyncConflictResolveRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 500
+          minLength: 3
+        resolution:
+          type: string
+          minLength: 1
+          pattern: counted|acknowledged|attested|other
+      required:
+      - note
+      - resolution
     Target:
       type: object
       properties:
@@ -67577,6 +69276,62 @@ components:
         zeroRatedMinor:
           type: integer
           format: int64
+    TeleconsultDoctorRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        feeChargeCode:
+          type: string
+          maxLength: 40
+          minLength: 0
+        slotMinutes:
+          type: integer
+          format: int32
+          maximum: 120
+          minimum: 5
+    TeleconsultDoctorView:
+      type: object
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        enabled:
+          type: boolean
+        feeAmount:
+          type: number
+        feeChargeCode:
+          type: string
+        name:
+          type: string
+        slotMinutes:
+          type: integer
+          format: int32
+    TeleconsultSettingsView:
+      type: object
+      properties:
+        ackVersion:
+          type: string
+        acknowledgedAt:
+          type: string
+          format: date-time
+        doctors:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeleconsultDoctorView"
+        enabled:
+          type: boolean
+        entitled:
+          type: boolean
+        requiredAckVersion:
+          type: string
+    TeleconsultSwitchRequest:
+      type: object
+      properties:
+        acknowledged:
+          type: boolean
+        enabled:
+          type: boolean
     TemplateCreated:
       type: object
       properties:
@@ -69111,6 +70866,31 @@ components:
       - code
       - phoneNumberId
       - wabaId
+    WhatsappPackageCatalogue:
+      type: object
+      properties:
+        lastOrderExpired:
+          type: boolean
+        packages:
+          type: array
+          items:
+            $ref: "#/components/schemas/WhatsappPackageOffer"
+    WhatsappPackageOffer:
+      type: object
+      properties:
+        currency:
+          type: string
+        name:
+          type: string
+        packageId:
+          type: string
+          format: uuid
+        priceMinor:
+          type: integer
+          format: int64
+        savingMinor:
+          type: integer
+          format: int64
     Window:
       type: object
       properties:
