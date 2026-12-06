@@ -1,3 +1,4 @@
+SET lock_timeout = '5s';
 -- W17 CI: the append-only/immutable delete triggers of PHL-046 (lab_sample_events) and FIN-033 (payout statements, lines,
 -- adjustments) must stand aside for clinic erasure (ADM-016, V3420/V3920/V4120 pattern), or the erasure saga fails on them.
 -- Insert/update guards are untouched; the delete guard is split out so only it carries the WHEN clause.
