@@ -345,7 +345,16 @@ class ProvisioningStepRunner {
             // retry after a later step failed — this clinic's own staff invite already went out and
             // was already revealed once, but the owner-account invite above still needed evaluating
             // (a second clinic for an already-activated owner correctly sends nothing at all).
-            return new StepResult(null, ownerAccountInviteToken, emails);
+            // OPS-012: a resend after a failed SMTP send re-issues the still-pending staff invite (a retry never reveals the old token)
+            String renewed = staffService.renewPendingInvite(tenantId, job.ownerEmail()).orElse(null);
+            if (renewed != null) {
+                emails.add(new Email(job.ownerEmail(), "You're invited to " + job.tenantName() + " on Nabd",
+                        "Hi " + job.ownerName() + ",\n\n" +
+                                "Your clinic \"" + job.tenantName() + "\" is ready on Nabd.\n\n" +
+                                "Set your PIN and sign in here (link expires in 72 hours):\n" + frontendBaseUrl + "/accept-invite/" + renewed + "\n\n" +
+                                "If you weren't expecting this, you can ignore this email.", "owner invite"));
+            }
+            return new StepResult(renewed, ownerAccountInviteToken, emails);
         }
         UUID roleId = repo.findBuiltInRoleId(tenantId)
                 .orElseThrow(() -> new IllegalStateException("verify_invite_owner ran before seed_masters created the Owner role"));

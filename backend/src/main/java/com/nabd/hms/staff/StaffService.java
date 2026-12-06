@@ -135,6 +135,18 @@ public class StaffService {
         return new StaffInviteResponse(toResponse(row), rawToken, id, expiresAt);
     }
 
+    /** OPS-012: provisioning re-sends the owner invite email after a failed SMTP send. Only a still-pending invite gets a
+     * new 72 h token (the old one stops working); an accepted or missing one yields nothing. */
+    @Transactional
+    public java.util.Optional<String> renewPendingInvite(UUID tenantId, String email) {
+        tenantContext.set(tenantId);
+        String raw = OpaqueTokens.generate();
+        return staffRepo.findByEmail(tenantId, email.toLowerCase())
+                .filter(r -> "invited".equals(r.status()))
+                .filter(r -> staffRepo.renewInvite(tenantId, r.id(), OpaqueTokens.sha256Hex(raw), Instant.now(clock).plus(72, ChronoUnit.HOURS)) == 1)
+                .map(r -> raw);
+    }
+
     @Transactional
     public StaffResponse get(UUID tenantId, UUID id) {
         tenantContext.set(tenantId);

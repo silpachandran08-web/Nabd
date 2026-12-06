@@ -124,7 +124,11 @@ public class ProvisioningService {
         }
         JobStep next = repo.findNextIncompleteStep(jobId).orElse(null);
         if (next == null) {
-            return toResponse(jobId); // every step already done
+            // OPS-012: "retryable" - a finished job whose invite email failed re-runs that (idempotent) step to send it again
+            next = repo.requeueStepWithUnsentEmail(jobId).orElse(null);
+            if (next == null) {
+                return toResponse(jobId); // every step already done
+            }
         }
 
         if (!repo.claimStep(next.id())) {

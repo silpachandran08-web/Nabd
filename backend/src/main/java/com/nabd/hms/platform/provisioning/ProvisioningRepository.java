@@ -280,6 +280,14 @@ class ProvisioningRepository {
         jdbc.update("UPDATE master.provisioning_job_steps SET error_detail = ? WHERE id = ?", note, stepId);
     }
 
+    /** OPS-012: a done step carrying an "email not sent" note goes back to 'failed' so advance() claims and re-runs it. */
+    Optional<JobStep> requeueStepWithUnsentEmail(UUID jobId) {
+        return jdbc.query(
+                "UPDATE master.provisioning_job_steps SET status = 'failed' WHERE job_id = ? AND status = 'done' AND error_detail LIKE '%email not sent%' " +
+                        "RETURNING id, job_id, step_name, step_order, status, started_at, completed_at, error_detail",
+                stepMapper(), jobId).stream().findFirst();
+    }
+
     void markStepRolledBack(UUID stepId) {
         jdbc.update("UPDATE master.provisioning_job_steps SET status = 'rolled_back' WHERE id = ?", stepId);
     }
