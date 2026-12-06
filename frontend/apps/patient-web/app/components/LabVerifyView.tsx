@@ -33,7 +33,7 @@ export default function LabVerifyView({ code, messages, locale }: { code: string
       {phase.kind === "ok" && (
         <section className={styles.card}>
           <p className={styles[phase.v.superseded ? "warn" : "ok"]} role="status" data-status={phase.v.superseded ? "superseded" : "current"}>
-            {phase.v.superseded ? t("lvSuperseded", { n: phase.v.latestVersion }) : t("lvGenuine", { clinic: phase.v.clinicName })}
+            {phase.v.superseded ? t("lvSuperseded", { n: String(phase.v.latestVersion) }) : t("lvGenuine", { clinic: phase.v.clinicName })}
           </p>
           <dl className={styles.dl}>
             <dt>{t("lvClinic")}</dt><dd><bdi>{phase.v.clinicName}</bdi></dd>

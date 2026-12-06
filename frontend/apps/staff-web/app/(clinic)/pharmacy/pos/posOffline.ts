@@ -82,7 +82,7 @@ export function offlineBlock(copy: LocalCopy, item: SnapItem, today: string): Bl
 export function copyRows(copy: LocalCopy, today: string) {
   const tracked = Object.keys(copy.batches).length > 0;
   return Object.values(copy.items).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)).map((i) => ({
-    id: i.id, code: i.code, name: i.name, generic: i.generic, gtin: i.gtin, price: copy.prices[i.id]?.price ?? 0, class: i.class, isRx: i.isRx,
+    id: i.id, code: i.code, name: i.name, generic: i.generic ?? undefined, gtin: i.gtin ?? undefined, price: copy.prices[i.id]?.price ?? 0, class: i.class, isRx: i.isRx,
     onHand: tracked ? sellableBatches(copy, i.id, today).reduce((n, b) => n + b.qtyOnHand, 0) : i.onHand,
   }));
 }

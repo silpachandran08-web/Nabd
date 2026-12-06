@@ -193,7 +193,8 @@ class ReminderFlowTest extends EdgeTestBase {
                 ? new String[]{"200", "{\"items\":[{\"code\":\"weather\",\"label\":\"Weather\",\"requiresNote\":false},{\"code\":\"other\",\"label\":\"Other\",\"requiresNote\":true}]}"} : base.apply(line, body);
         tapAction(act("cancel"));
         List<String> titles = new java.util.ArrayList<>();
-        last().path("rows").forEach(r -> titles.add(r.path("title").asString()));
+        var choices = last().has("rows") ? last().path("rows") : last().path("buttons"); // three or fewer go as buttons, more as a list
+        choices.forEach(r -> titles.add(r.path("title").asString()));
         assertEquals(List.of("Weather", "Other"), titles);
         assertTrue(UP.coreLog.stream().anyMatch(l -> l.startsWith("GET /reason-codes?kind=cancel")));
         tapTitle("Weather");

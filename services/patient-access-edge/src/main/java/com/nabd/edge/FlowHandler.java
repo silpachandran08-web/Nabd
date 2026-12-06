@@ -32,6 +32,7 @@ public interface FlowHandler {
             "pkg", // COM-044: the package instance id being booked ('none' = a regular visit)
             "appointmentId", "patientRef", "flow",
             "sex", "consentId",
+            "wiRef", "wiName", "docs", // ACC-033: walk-in check-in: opaque patientRef, first name and the clinic's doctor ids/names offered
             "mdType", // COM-051: access | correction | erasure, set when a privacy request starts
             "caregiverRef", "memRel", "memName", "memDob", "memPhone", "otpChal", "otpHash", "otpTry"); // IDC-010 add-a-member flow // ACC-043: the answers so far (name is firstName, the date of birth is never kept), the consent record id
 
