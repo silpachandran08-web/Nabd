@@ -128,7 +128,8 @@ public class LabCriticalService {
 
     private void raiseNow(UUID staffId, String ip, UUID resultId, UUID orderId, UUID patientId) {
         UUID tenantId = tenantContext.current();
-        Instant now = clock.now();
+        // Postgres keeps microseconds and rounds: a nanosecond clock (Linux) stored next_step_at just after "now" and the in-app step 1 was not run at once
+        Instant now = clock.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
         UUID doctor = orders.find(tenantId, orderId, false).map(LabOrderRepository.OrderRow::orderingDoctorId).orElse(null);
         UUID id = repo.insert(tenantId, resultId, orderId, patientId, doctor, staffId, now);
         if (id == null) return; // already open for this result

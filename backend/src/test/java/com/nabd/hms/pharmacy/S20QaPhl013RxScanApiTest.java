@@ -179,6 +179,9 @@ class S20QaPhl013RxScanApiTest extends ApiTestBase {
         sign(a, qe, new Object[]{"Qb drug", 2});
         String qr = (String) header(a, qe).get("qrPayload");
         String phB = pharmacist(b);
+        // PHL-034: published to the exchange, B sees the manifest (clinic, medicines), never the patient; unpublished it is "other-tenant" with no content
+        assertThat(verified(phB, qr)).containsEntry("status", "valid");
+        su().update("DELETE FROM rx_network_manifests WHERE issuer_tenant_id = ?", a.t());
         assertNoContent(verified(phB, qr), "other-tenant");
         // the same payload with the tenant field rewritten to B: the signature no longer matches, still no content
         String[] f = qr.split("\\.", -1);
@@ -193,7 +196,7 @@ class S20QaPhl013RxScanApiTest extends ApiTestBase {
         String spoof = RxQr.encode(new RxQr.Claims(b.t(), UUID.fromString((String) header(a, qe).get("prescriptionId")), Instant.now().minusSeconds(60), null, kid, "REG-1"), keys);
         assertNoContent(verified(phB, spoof), "not-found");
         assertThat(su().queryForObject("SELECT count(*) FROM rx_verifications WHERE tenant_id = ?", Integer.class, a.t())).as("nothing audited in A").isZero();
-        assertThat(scans(b)).isEqualTo(4);
+        assertThat(scans(b)).isEqualTo(5); // the published scan of A's QR (valid, PHL-034) plus the four refused ones
     }
 
     private String signedVisit(Clinic b) {

@@ -27,6 +27,7 @@ public class OfflineBillController {
     }
 
     @PostMapping("/v1/pharmacy/sync/bills")
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
     @PreAuthorize("hasAuthority('pharmacy:dispense') and hasAuthority('billing:create')")
     public OfflineBillDtos.Response sync(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody OfflineBillDtos.Request req, HttpServletRequest http) {
         List<String> permissions = jwt.getClaimAsStringList("permissions"); // taking money needs the grant of POST /invoices/{id}/payments

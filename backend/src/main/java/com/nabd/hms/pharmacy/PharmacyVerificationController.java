@@ -49,6 +49,7 @@ public class PharmacyVerificationController {
 
     /** The calling prescriber's in-app list of lines a pharmacist refused. */
     @GetMapping("/verification/refusals")
+    @RequiresPharmacyMode(PharmacyMode.EXTERNAL) // the prescriber's own list, any mode
     @PreAuthorize("hasAuthority('clinical:view')")
     public List<VerificationDtos.Refusal> refusals(@AuthenticationPrincipal Jwt jwt) {
         return service.refusals(UUID.fromString(jwt.getSubject()));
