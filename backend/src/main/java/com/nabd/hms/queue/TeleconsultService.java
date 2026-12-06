@@ -222,7 +222,7 @@ class TeleconsultService implements TeleconsultPayments {
             offer = deposits.offerFee(tid, h.appointmentId(), h.patientId(), h.feeMinor(), h.holdUntil()).orElse(null);
         } catch (RuntimeException e) {
             release(tid, h.appointmentId());
-            log.warn("teleconsult payment link failed; hold released: {}", e.getClass().getName());
+            log.warn("teleconsult payment link failed; hold released: {}", e.getClass().getName()); // log-phi-ok: exception class and appointment id
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "payment-unavailable", "Payment unavailable", "The payment link could not be made. Please try again in a moment.");
         }
         if (offer == null) {
@@ -333,7 +333,7 @@ class TeleconsultService implements TeleconsultPayments {
                     repo.markConfirmNotified(tid, v.appointmentId(), clock.now(), url.isPresent());
                 });
             } catch (RuntimeException e) { // e.g. TEMPLATE_NOT_SENDABLE or no consent: record it and stop retrying this visit
-                log.warn("teleconsult confirmation not sent for {}: {}", v.appointmentId(), e.getClass().getName());
+                log.warn("teleconsult confirmation not sent for {}: {}", v.appointmentId(), e.getClass().getName()); // log-phi-ok: exception class and appointment id
                 scope.run(tid, () -> {
                     audit.record(tid, "system", null, "Teleconsult", "System", null, "teleconsult.notice_not_sent", "appointment", v.appointmentId(), null, Map.of("notice", "confirmed"));
                     repo.markConfirmNotified(tid, v.appointmentId(), clock.now(), false);
@@ -351,7 +351,7 @@ class TeleconsultService implements TeleconsultPayments {
                     repo.markExpiredNotified(tid, v.appointmentId(), clock.now());
                 });
             } catch (RuntimeException e) {
-                log.warn("teleconsult expiry notice not sent for {}: {}", v.appointmentId(), e.getClass().getName());
+                log.warn("teleconsult expiry notice not sent for {}: {}", v.appointmentId(), e.getClass().getName()); // log-phi-ok: exception class and appointment id
                 scope.run(tid, () -> {
                     audit.record(tid, "system", null, "Teleconsult", "System", null, "teleconsult.notice_not_sent", "appointment", v.appointmentId(), null, Map.of("notice", "expired"));
                     repo.markExpiredNotified(tid, v.appointmentId(), clock.now());
