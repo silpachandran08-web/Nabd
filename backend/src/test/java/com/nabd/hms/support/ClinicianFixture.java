@@ -18,8 +18,9 @@ public final class ClinicianFixture {
     }
 
     public static void license(UUID tenantId, UUID staffId) {
+        // the reg no suffix has its digits mapped to letters, so a random uuid can never spell a year a test forbids (e.g. 1970)
         new JdbcTemplate(ApiTestBase.superuserDataSource()).update(
                 "UPDATE staff SET is_clinician = true, professional_registration_no = coalesce(professional_registration_no, "
-                        + "'TEST REG ' || left(id::text, 8)) WHERE tenant_id = ? AND id = ?", tenantId, staffId);
+                        + "'TEST REG ' || translate(left(id::text, 8), '0123456789', 'ghijklmnop')) WHERE tenant_id = ? AND id = ?", tenantId, staffId);
     }
 }

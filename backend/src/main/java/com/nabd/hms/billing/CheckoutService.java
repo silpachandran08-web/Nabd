@@ -674,7 +674,16 @@ public class CheckoutService {
      */
     @Transactional
     public InvoiceResponse recordPayment(UUID tenantId, UUID invoiceId, UUID staffId, PaymentRequest req, String idempotencyKey) {
-        tenantContext.set(tenantId);
+        tenantContext.set(tenantId); // the baselined call site (TenancyRulesTest); recordPaymentWithId runs inside a bound tenant
+        return recordPaymentWithId(tenantId, invoiceId, staffId, req, idempotencyKey).invoice();
+    }
+
+    /** The invoice after the payment and the id of the payment row just inserted (null when an Idempotency-Key replay inserted none). */
+    public record Recorded(InvoiceResponse invoice, UUID paymentId) {
+    }
+
+    @Transactional
+    public Recorded recordPaymentWithId(UUID tenantId, UUID invoiceId, UUID staffId, PaymentRequest req, String idempotencyKey) {
         dayClose.requireTodayOpen(tenantId);
         InvoiceRow invoice = repo.lockInvoice(tenantId, invoiceId).orElseThrow(ApiException::notFound);
         if (idempotencyKey != null) {
@@ -684,7 +693,7 @@ public class CheckoutService {
                     throw new ApiException(HttpStatus.CONFLICT, "idempotency-key-reused", "Idempotency key reused",
                             "That Idempotency-Key was already used for a different invoice.");
                 }
-                return toInvoiceResponse(tenantId, invoice);
+                return new Recorded(toInvoiceResponse(tenantId, invoice), null);
             }
         }
         if (InvoiceStatus.CLOSED.contains(invoice.status())) {
@@ -721,7 +730,7 @@ public class CheckoutService {
                     "status", "paid"));
         }
         log.info("payment recorded on invoice {} by {}: {} {} (tenant {})", invoiceId, staffId, req.amount(), req.method(), tenantId);
-        return toInvoiceResponse(tenantId, repo.findInvoice(tenantId, invoiceId).orElseThrow());
+        return new Recorded(toInvoiceResponse(tenantId, repo.findInvoice(tenantId, invoiceId).orElseThrow()), paymentId);
     }
 
     /**

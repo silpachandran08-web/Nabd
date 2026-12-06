@@ -24,13 +24,6 @@ class ReferralSourceRepository {
         this.jdbc = jdbc;
     }
 
-    /** The market flag lives in master (platform table, no RLS). Absent row = off. */
-    boolean flagOn(String regionCode, String flag) {
-        if (regionCode == null) return false;
-        return jdbc.queryForList("SELECT enabled FROM master.market_compliance_flags WHERE region_code = ? AND flag_code = ?", Boolean.class, regionCode, flag)
-                .stream().anyMatch(Boolean.TRUE::equals);
-    }
-
     List<Referrals.Source> sources(UUID tenantId) {
         return jdbc.query("SELECT id, kind, name, external_doctor_ref, active FROM referral_sources WHERE tenant_id = ? AND active ORDER BY kind, name, id",
                 (rs, n) -> new Referrals.Source(rs.getObject("id", UUID.class), rs.getString("kind"), rs.getString("name"), rs.getString("external_doctor_ref"),

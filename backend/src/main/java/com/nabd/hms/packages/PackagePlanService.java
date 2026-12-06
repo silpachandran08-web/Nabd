@@ -120,8 +120,8 @@ class PackagePlanService {
                     next == null ? "Every instalment is already paid." : "Instalment " + next.seq() + " is the next one to collect.");
         }
         BigDecimal amount = new Money(target.amountMinor(), Currency.getInstance(plan.currency())).amount();
-        checkout.recordPayment(tenantId, instance.invoiceId(), staffId, new PaymentRequest(req.method(), amount, blankToNull(req.reference())));
-        UUID paymentId = plans.latestPayment(tenantId, instance.invoiceId());
+        UUID paymentId = checkout.recordPaymentWithId(tenantId, instance.invoiceId(), staffId,
+                new PaymentRequest(req.method(), amount, blankToNull(req.reference())), null).paymentId();
         if (!plans.markPaid(tenantId, target.id(), paymentId)) {
             throw new ApiException(HttpStatus.CONFLICT, "instalment-already-paid", "Already paid", "This instalment was already collected.");
         }
