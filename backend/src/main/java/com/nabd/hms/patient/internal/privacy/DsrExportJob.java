@@ -70,7 +70,7 @@ public class DsrExportJob {
                 tenantScope.run(tenant, () -> exports.build(c));
                 done++;
             } catch (RuntimeException e) {
-                log.warn("privacy request {} of clinic {} not delivered ({})", c.id(), tenant, e.getClass().getSimpleName());
+                log.warn("privacy request {} of clinic {} not delivered ({})", c.id(), tenant, e.getClass().getSimpleName()); // log-phi-ok: exception class name
                 tenantScope.run(tenant, () -> exports.failed(c, DsrExportService.describe(e)));
             }
         }

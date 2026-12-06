@@ -115,7 +115,7 @@ class ClinicalIntelligenceClient {
             Thread.currentThread().interrupt();
             return Optional.empty();
         } catch (RuntimeException e) {
-            log.warn("reason=cds_unavailable: {}", e.getClass().getSimpleName()); // class only: nothing from the request
+            log.warn("reason=cds_unavailable: {}", e.getClass().getSimpleName()); // class only: nothing from the request // log-phi-ok: exception class name
             return Optional.empty();
         }
     }

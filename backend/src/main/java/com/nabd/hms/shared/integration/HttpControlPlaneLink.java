@@ -57,7 +57,7 @@ class HttpControlPlaneLink implements ControlPlaneLink {
         try {
             return http.get().uri("/internal/v1/ops/fleet").headers(h -> h.setBearerAuth(token)).retrieve().body(Map.class);
         } catch (RuntimeException e) {
-            log.warn("control plane fleet call failed: {}", e.getClass().getSimpleName());
+            log.warn("control plane fleet call failed: {}", e.getClass().getSimpleName()); // log-phi-ok: exception class name
             return null;
         }
     }
@@ -87,10 +87,10 @@ class HttpControlPlaneLink implements ControlPlaneLink {
             } catch (RuntimeException e) {
                 boolean final4xx = e instanceof HttpStatusCodeException h && h.getStatusCode().is4xxClientError() && h.getStatusCode().value() != 429;
                 if (final4xx || n >= backoff.size()) {
-                    log.warn("login route registration failed: {}", e.getClass().getSimpleName());
+                    log.warn("login route registration failed: {}", e.getClass().getSimpleName()); // log-phi-ok: exception class name
                     return;
                 }
-                log.info("login route registration will be retried: {}", e.getClass().getSimpleName());
+                log.info("login route registration will be retried: {}", e.getClass().getSimpleName()); // log-phi-ok: exception class name
                 CompletableFuture.delayedExecutor(backoff.get(n).toMillis(), TimeUnit.MILLISECONDS).execute(() -> attempt(identifier, region, n + 1));
             }
         });

@@ -513,10 +513,10 @@ class BookingFlowTest extends BookingTestBase {
 
     @Test
     void anAdultWhoAcceptedTheProxyLinkIsListedByNameAndAgeAndBooksInOneTap() {
-        Clinic c = clinic("Whiskey2", "Asia/Kolkata", FakeUpstreams.member("ref-pri", "Priya", 42, "proxy"), FakeUpstreams.member("ref-kid", "Kid", 3, "dependent"));
+        Clinic c = clinic("Whiskey2", "Asia/Kolkata", FakeUpstreams.member("ref-pri", "Meera", 42, "proxy"), FakeUpstreams.member("ref-kid", "Kid", 3, "dependent"));
         say(c, "Hi"); tap(c, "Book");
-        assertEquals(List.of("Me", "Priya (42)", "Kid (3)", "Add a child", "Someone else"), titles());
-        tap(c, "Priya (42)");
+        assertEquals(List.of("Me", "Meera (42)", "Kid (3)", "Add a child", "Someone else"), titles());
+        tap(c, "Meera (42)");
         assertTrue(text().contains("Which day"), text());
     }
 

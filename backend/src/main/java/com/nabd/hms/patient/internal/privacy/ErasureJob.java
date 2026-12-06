@@ -48,7 +48,7 @@ public class ErasureJob {
             try {
                 done += runFor(tenant, now);
             } catch (RuntimeException e) {
-                log.warn("erasure pass of clinic {} failed ({})", tenant, e.getClass().getSimpleName());
+                log.warn("erasure pass of clinic {} failed ({})", tenant, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
         }
         return done;
@@ -63,7 +63,7 @@ public class ErasureJob {
                     done++;
                 }
             } catch (RuntimeException e) {
-                log.warn("erasure {} of clinic {} not finished ({})", id, tenant, e.getClass().getSimpleName());
+                log.warn("erasure {} of clinic {} not finished ({})", id, tenant, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
         }
         return done;
@@ -80,7 +80,7 @@ public class ErasureJob {
                     return false; // a hold appeared
                 }
             } catch (RuntimeException e) {
-                log.warn("erasure {} module {} failed ({})", id, module, e.getClass().getSimpleName());
+                log.warn("erasure {} module {} failed ({})", id, module, e.getClass().getSimpleName()); // log-phi-ok: exception class name
                 tenantScope.run(tenant, () -> erasure.stepFailed(id, module, e, now));
             }
         }
@@ -89,7 +89,7 @@ public class ErasureJob {
         } catch (ErasureService.StepFailure e) {
             tenantScope.run(tenant, () -> erasure.stepFailed(id, e.module, e, now));
         } catch (RuntimeException e) {
-            log.warn("erasure {} final step failed ({})", id, e.getClass().getSimpleName());
+            log.warn("erasure {} final step failed ({})", id, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             tenantScope.run(tenant, () -> erasure.stepFailed(id, ErasureService.LAST_MODULE, e, now));
         }
         return false;

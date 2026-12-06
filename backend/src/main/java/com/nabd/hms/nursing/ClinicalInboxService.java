@@ -162,7 +162,7 @@ public class ClinicalInboxService implements com.nabd.hms.nursing.api.CheckinInb
         try { // the patient is told in the same session window; a closed window or a Gateway outage never undoes the forward
             comms.sendText(t, staff, item.conversationRef(), DOCTOR_NOTICE, "inbox-forward-" + id);
         } catch (RuntimeException e) {
-            log.warn("doctor notice not sent for inbox item {}: {}", id, e.getClass().getSimpleName());
+            log.warn("doctor notice not sent for inbox item {}: {}", id, e.getClass().getSimpleName()); // log-phi-ok: exception class name
         }
         return Map.of("taskId", id);
     }

@@ -99,7 +99,7 @@ class DataExportController {
             try {
                 tenantScope.run(UUID.fromString(jwt.getClaimAsString("tenantId")), () -> service.denied(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), reason));
             } catch (RuntimeException e) {
-                log.warn("export denial not audited ({})", e.getClass().getSimpleName());
+                log.warn("export denial not audited ({})", e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
         }
         ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "You do not have permission to do this.");

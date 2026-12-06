@@ -62,7 +62,7 @@ class BranchProvisioningWorker {
                 }
             }
         } catch (RuntimeException e) {
-            log.warn("provisioning job {} stopped: {}", jobId, e.getClass().getSimpleName());
+            log.warn("provisioning job {} stopped: {}", jobId, e.getClass().getSimpleName()); // log-phi-ok: exception class name
         }
     }
 }

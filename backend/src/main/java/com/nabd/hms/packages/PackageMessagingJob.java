@@ -43,7 +43,7 @@ public class PackageMessagingJob {
             try {
                 n += tenantScope.run(tenantId, service::runDue);
             } catch (RuntimeException e) {
-                log.warn("package messaging failed for tenant {} ({}); the next run retries", tenantId, e.getClass().getSimpleName());
+                log.warn("package messaging failed for tenant {} ({}); the next run retries", tenantId, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
         }
         return n;

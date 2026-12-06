@@ -600,7 +600,6 @@ schemas:
       billable: operational
       search_text: operational
     visit_diagnoses:  # CLN-012
-      sensitivity: phi
       id: operational
       tenant_id: operational
       queue_entry_id: operational

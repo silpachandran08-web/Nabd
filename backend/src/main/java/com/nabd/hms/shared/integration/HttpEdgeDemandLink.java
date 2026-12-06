@@ -35,7 +35,7 @@ class HttpEdgeDemandLink implements EdgeDemandLink {
             return http.get().uri("/internal/v1/aggregator/demand?from={f}&to={t}", from.toString(), to.toString())
                     .headers(h -> h.setBearerAuth(token)).retrieve().body(Map.class);
         } catch (RuntimeException e) {
-            log.warn("edge demand call failed: {}", e.getClass().getSimpleName());
+            log.warn("edge demand call failed: {}", e.getClass().getSimpleName()); // log-phi-ok: exception class name
             return null;
         }
     }
