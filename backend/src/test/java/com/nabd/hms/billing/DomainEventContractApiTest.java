@@ -423,6 +423,9 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("engagement.referral.qualified.v1"); // COM-059: Com059ReferralApiTest
         expected.remove("billing.membership.enrolled.v1"); // FIN-031: Fin031MembershipApiTest
         expected.remove("identity.person.linked.v1"); // IDC-033: Idc033PersonLinkApiTest
+        expected.remove("consent.artefact.requested.v1"); // IDC-040: Idc040ConsentApiTest
+        expected.remove("consent.artefact.activated.v1"); // IDC-040: Idc040ConsentApiTest
+        expected.remove("consent.artefact.narrowed.v1"); // IDC-040: Idc040ConsentApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content

@@ -122,6 +122,12 @@ public enum DomainEventType {
     PATIENT_GUARDIAN_HANDOVER_COMPLETED("patient.guardian.handover_completed.v1", "core/patient"),
     /** IDC-033: a clinic patient was linked to a Nabd Person (L1 by OTP, or raised to L2 by a verified ABHA). Ids and the assurance level only. */
     IDENTITY_PERSON_LINKED("identity.person.linked.v1", "core/identity"),
+    /** IDC-040: a facility asked for a patient's consent to read her records (ids and the public reference only). Consumers: comms-gateway (asks the patient), core.realtime. */
+    CONSENT_ARTEFACT_REQUESTED("consent.artefact.requested.v1", "core/consent"),
+    /** IDC-040: both approvals are in and the artefact was signed; it now permits access until validUntil. Consumers: comms-gateway, core.realtime. */
+    CONSENT_ARTEFACT_ACTIVATED("consent.artefact.activated.v1", "core/consent"),
+    /** IDC-040: the providing facility narrowed the categories (never widened); the patient is told. Consumer: comms-gateway. */
+    CONSENT_ARTEFACT_NARROWED("consent.artefact.narrowed.v1", "core/consent"),
     ORGANIZATION_EXPORT_READY("organization.export.ready.v1", "core/organization"),
     TEMPLATE_STATUS_CHANGED("comms.template.status_changed.v1", "core/messaging"),
     MEDIA_ATTACHED("comms.media.attached.v1", "core/messaging"), // COM-033: published by the Comms Gateway, ids only

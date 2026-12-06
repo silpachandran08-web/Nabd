@@ -18,7 +18,7 @@ log_fields:
   message: operational
   stack_trace: operational
 
-# the consent schema does not exist yet (T-249); its columns must be tagged here when it is created. identity: IDC-033.
+# identity: IDC-033, consent: IDC-040 (T-249).
 schemas:
   public:
     administration_orders:
@@ -4763,3 +4763,65 @@ schemas:
       facility_name: operational
       assurance: operational
       linked_at: operational
+  consent:  # IDC-040: the consent plane (db/consent/migrations V1); categories and purpose say what kind of record is shared, so they take the phi tier
+    public_ref_counters:
+      region: operational
+      year: operational
+      last_value: operational
+    consent_artefacts:
+      id: operational
+      public_ref: operational
+      region: operational
+      person_id: pii
+      requesting_tenant_id: operational
+      providing_tenant_id: operational
+      purpose_code: phi
+      categories: phi
+      status: operational
+      break_glass: operational
+      review_due_at: operational
+      storage_mode: operational
+      data_erase_at: operational
+      max_access_count: operational
+      access_count: operational
+      body: phi
+      body_hash: operational
+      signature_jws: operational
+      signing_kid: operational
+      requested_by: operational
+      valid_until: operational
+      created_at: operational
+      updated_at: operational
+      activated_at: operational
+      closed_at: operational
+    consent_approvals:
+      id: operational
+      artefact_id: operational
+      capacity: operational
+      decision: operational
+      channel: operational
+      approver_ref: pii
+      approved_body_hash: operational
+      approved_categories: phi
+      decided_at: operational
+    consent_events:
+      artefact_id: operational
+      seq: operational
+      event_type: operational
+      from_status: operational
+      to_status: operational
+      actor_type: operational
+      actor_ref: pii
+      detail: phi
+      created_at: operational
+      prev_hash: operational
+      row_hash: operational
+    access_log:
+      artefact_id: operational
+      seq: operational
+      accessor_tenant_id: operational
+      accessor_ref: pii
+      detail: phi
+      created_at: operational
+      prev_hash: operational
+      row_hash: operational

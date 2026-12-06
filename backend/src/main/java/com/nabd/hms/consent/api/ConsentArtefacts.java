@@ -1,0 +1,46 @@
+package com.nabd.hms.consent.api;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * IDC-040: the consent artefact lifecycle (doc 07 s3): REQUESTED, PATIENT_APPROVED, DOCTOR_APPROVED, ACTIVE, EXPIRED | REVOKED, plus DENIED and
+ * CANCELLED. The request, approval, activation and revocation endpoints belong to IDC-041..052; they call this. Every method acts for the
+ * caller's facility (the tenant already bound by the request) and only on an artefact that facility is a party to, else 404. An
+ * illegal transition is 409 'illegal-transition'; widening is 422 'widening-forbidden'. Never widening, never re-opening a closed artefact.
+ */
+public interface ConsentArtefacts {
+
+    /** The requesting facility is the caller's. {@code categories} are opaque tokens (a-z0-9_.-): this layer does not fix a vocabulary. */
+    record RequestCmd(UUID personId, UUID providingTenantId, String purposeCode, List<String> categories, Instant validUntil, boolean breakGlass,
+                      Instant reviewDueAt, String storageMode, Instant dataEraseAt, Integer maxAccessCount) {
+    }
+
+    record Created(UUID id, String publicRef, String bodyHash) {
+    }
+
+    record Activated(String publicRef, Instant validUntil, String signatureJws, String kid) {
+    }
+
+    Created request(UUID staffId, RequestCmd cmd);
+
+    /** capacity PATIENT or DOCTOR; the doctor's approval is the providing facility's. Returns the new status. */
+    String approve(UUID id, String capacity, UUID approverRef, String channel, String bodyHash);
+
+    String deny(UUID id, String capacity, UUID approverRef, String channel);
+
+    String cancel(UUID id, UUID staffId);
+
+    /** The providing facility narrows the categories; the body is re-hashed and the patient is notified (consent.artefact.narrowed.v1). Returns the new body hash. */
+    String narrow(UUID id, UUID staffId, List<String> categories);
+
+    Activated activate(UUID id);
+
+    String revoke(UUID id, String actorType, UUID actorRef);
+
+    String expire(UUID id);
+
+    /** One disclosure under the artefact (access_log + consent_events); returns the new access count. */
+    int recordAccess(UUID id, UUID actorRef);
+}

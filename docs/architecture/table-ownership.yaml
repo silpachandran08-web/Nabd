@@ -53,6 +53,12 @@ modules:
     # the SECURITY DEFINER functions exchange_rx_* (V4940), which take the caller's tenant from the session and never widen RLS.
     owns: [care_team_members, department_visibility_overrides, facility_access_policies, rx_dispense_claims, rx_network_manifests, sensitive_category_rules]
     reads: [departments, queue_entries, staff, tenants]
+  consent:
+    # IDC-040: the consent plane (consent schema, nabd_consent_owner owns it, nabd_exchange reads and calls the transition functions only).
+    # Rows change only through the SECURITY DEFINER functions consent.request/approve/deny/cancel/narrow/activate/revoke/expire/record_access
+    # (db/consent/migrations V2), called by consent.ConsentArtefactService; no SQL write reaches these tables from any module.
+    owns: [access_log, consent_approvals, consent_artefacts, consent_events, public_ref_counters]
+    reads: []
   iam:
     # PLT-033 (doc06 §4.4): staff, roles, sessions, login_attempts, delegations, break-glass. Java packages auth and staff
     # are this module until they move under com.nabd.hms.iam; other modules look staff up via iam.api.ActorDirectory
