@@ -22,8 +22,11 @@ public final class OfflineBillDtos {
     private OfflineBillDtos() {
     }
 
+    /** @param unitPrice PHL-037: the price the device showed (null = not sent); a difference from the price list is reported as a conflict, the bill is priced by the server;
+     *  @param batchId PHL-037: the batch the counter picked on the device (null = not sent); an expired one is reported as a conflict */
     @Schema(name = "OfflineBillLine")
-    public record Line(@NotBlank @Size(max = 60) String chargeCode, @Min(1) int quantity, UUID prescriptionItemId, @Size(max = 200) String scheduleAckReason) {
+    public record Line(@NotBlank @Size(max = 60) String chargeCode, @Min(1) int quantity, UUID prescriptionItemId, @Size(max = 200) String scheduleAckReason,
+                       @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal unitPrice, UUID batchId) {
     }
 
     @Schema(name = "OfflineBillPayment")

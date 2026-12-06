@@ -116,12 +116,13 @@ class S17QaPhl036ApiTest extends ApiTestBase {
             Future<ResponseEntity<Map>> f2 = pool.submit(() -> sync(c.token(), "D2", List.of(bill(c, "D2", 1, 1))));
             List<Object> st = new ArrayList<>();
             for (ResponseEntity<Map> r : List.of(f1.get(), f2.get())) st.add(results(r).get(0).get("status"));
-            assertThat(st).as("exactly one sale of the last unit").containsExactlyInAnyOrder("created", "conflict");
+            assertThat(st).as("PHL-037: both sales happened, the second one is an oversold conflict for review").containsExactly("created", "created");
         } finally {
             pool.shutdownNow();
         }
         assertThat(stock(c)).isZero();
-        assertThat(invoices(c)).isEqualTo(1);
+        assertThat(invoices(c)).isEqualTo(2);
+        assertThat(su().queryForObject("SELECT count(*) FROM sync_conflicts WHERE tenant_id = ? AND type = 'oversold'", Integer.class, c.t())).isEqualTo(1);
     }
 
     // ---- S36-03: a retry from a different device id is not billed twice ----
@@ -144,23 +145,24 @@ class S17QaPhl036ApiTest extends ApiTestBase {
     void secondBillOfABatchCannotOversell() {
         Clinic c = clinic(10, false);
         List<Map<String, Object>> r = results(sync(c.token(), "D1", List.of(bill(c, "D1", 1, 6), bill(c, "D1", 2, 6))));
-        assertThat(r).extracting(x -> x.get("status")).containsExactly("created", "conflict");
-        assertThat(r.get(1).get("error")).isEqualTo("insufficient-stock");
-        assertThat(stock(c)).isEqualTo(4);
-        assertThat(invoices(c)).isEqualTo(1);
+        assertThat(r).extracting(x -> x.get("status")).containsExactly("created", "created"); // PHL-037: the bill stands, stock stops at 0, 2 units go to review
+        assertThat(stock(c)).isZero();
+        assertThat(invoices(c)).isEqualTo(2);
+        assertThat(su().queryForObject("SELECT (details->>'totalShort')::int FROM sync_conflicts WHERE tenant_id = ? AND type = 'oversold'", Integer.class, c.t())).isEqualTo(2);
     }
 
-    // ---- S36-06/07: the Rx gate cannot be bypassed from the offline path ----
+    // ---- S36-06/07 (PHL-037): an Rx-only item without a valid link is no longer refused offline: the sale stands and a high-priority rx_unlinked conflict is raised ----
     @Test
-    void anRxOnlyItemNeedsALinkedPrescriptionItem() {
+    void anRxOnlyItemWithoutAValidLinkStandsAndRaisesAnRxUnlinkedConflict() {
         Clinic c = clinic(10, true);
         List<Map<String, Object>> r = results(sync(c.token(), "D1", List.of(bill(c, "D1", 1, 1))));
-        assertThat(r.get(0).get("status")).as("Rx item without a prescription: %s", r.get(0)).isEqualTo("conflict");
+        assertThat(r.get(0).get("status")).as("%s", r.get(0)).isEqualTo("created");
         Map<String, Object> forged = bill(c, "D1", 2, 1);
         forged.put("lines", List.of(Map.of("chargeCode", c.code(), "quantity", 1, "prescriptionItemId", UUID.randomUUID().toString())));
-        assertThat(results(sync(c.token(), "D1", List.of(forged))).get(0).get("status")).as("unknown prescription item").isEqualTo("conflict");
-        assertThat(invoices(c)).isZero();
-        assertThat(stock(c)).isEqualTo(10);
+        assertThat(results(sync(c.token(), "D1", List.of(forged))).get(0).get("status")).as("unknown prescription item").isEqualTo("created");
+        assertThat(invoices(c)).isEqualTo(2);
+        assertThat(stock(c)).isEqualTo(8);
+        assertThat(su().queryForObject("SELECT count(*) FROM sync_conflicts WHERE tenant_id = ? AND type = 'rx_unlinked' AND severity = 'high'", Integer.class, c.t())).isEqualTo(2);
     }
 
     // ---- S36-04: the same client id in another clinic is that clinic's own bill (covered by Phl036); here B cannot use A's invoice ----
@@ -170,9 +172,10 @@ class S17QaPhl036ApiTest extends ApiTestBase {
         UUID foreignItem = su().queryForList("SELECT id FROM prescription_items LIMIT 1", UUID.class).stream().findFirst().orElse(UUID.randomUUID());
         Map<String, Object> x = bill(b, "D1", 1, 1);
         x.put("lines", List.of(Map.of("chargeCode", b.code(), "quantity", 1, "prescriptionItemId", foreignItem.toString())));
-        assertThat(results(sync(b.token(), "D1", List.of(x))).get(0).get("status")).isEqualTo("conflict");
-        assertThat(invoices(b)).isZero();
+        assertThat(results(sync(b.token(), "D1", List.of(x))).get(0).get("status")).isEqualTo("created"); // PHL-037: the foreign line is "no valid link": flagged, never used
+        assertThat(su().queryForObject("SELECT count(*) FROM sync_conflicts WHERE tenant_id = ? AND type = 'rx_unlinked'", Integer.class, b.t())).isEqualTo(1);
         assertThat(invoices(a)).isZero();
+        assertThat(su().queryForObject("SELECT count(*) FROM sync_conflicts WHERE tenant_id = ?", Integer.class, a.t())).isZero();
     }
 
     // ---- S36-08: a device clock far in the future or past must not date a GST invoice ----
