@@ -6,20 +6,14 @@
 import { useEffect, useState } from "react";
 import styles from "./patients.module.css";
 import { api, ApiError } from "../../lib/api";
+import { bridgeFetch } from "../../lib/deskBridge";
 import { FieldError, type FormErrors } from "../../lib/formErrors";
 import { formatEmiratesId, normaliseEmiratesId, parseEmiratesCard, type EmiratesCardFill } from "@nabd/domain";
 
-const BRIDGE = process.env.NEXT_PUBLIC_EID_BRIDGE_URL ?? "http://127.0.0.1:47811";
 const READ_TIMEOUT_MS = 3000;
 
 export interface SignedCard { payload: string; signature: string }
 type Bridge = "checking" | "absent" | "ready" | "reading";
-
-async function bridgeFetch<T>(path: string, ms: number): Promise<T> {
-  const r = await fetch(`${BRIDGE}${path}`, { signal: AbortSignal.timeout(ms), cache: "no-store" });
-  if (!r.ok) throw new Error("bridge");
-  return (await r.json()) as T;
-}
 
 export default function EmiratesIdField({ value, onChange, onCard, fe, onOpenExisting }: {
   value: string; onChange: (v: string) => void; onCard: (fill: EmiratesCardFill, signed: SignedCard) => void;

@@ -103,7 +103,7 @@ export function pillState(copy: LocalCopy | null, s: { syncing: boolean; lastFai
 export const saleDay = (today: string, syncDay: string): string => (today > syncDay ? today : syncDay);
 
 /**
- * PHL-038: what an offline bill may take. Cash, or "UPI - verify later" (the customer's UPI reference is required and the bill stays due until
+ * PHL-038: what an offline bill may take. Cash, or "UPI - verify later" (the payer's UPI reference is required and the bill stays due until
  * the money is confirmed). Card and confirmed UPI are shown disabled: nothing offline can confirm them. The server refuses any other method.
  */
 export type OfflineMethod = { method: "cash" | "upi_unverified" | "card"; enabled: boolean; needsReference: boolean };
