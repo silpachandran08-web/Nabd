@@ -266,7 +266,8 @@ export const isActive = (i: NavItem, path: string | null, tab: string | null): b
  * mount and fetch yet). unverified: that answer failed: fail-closed, the module cannot be confirmed. blocked: no grant, or module off. */
 export type RouteGateState = { kind: "open"; readOnly?: { code: string; exportUntil: string } } | { kind: "wait" | "unverified" | "blocked"; item: NavItem };
 export function counterRouteState(role: RoleContext, input: NavInput, path: string | null, settled: boolean, tab: string | null = null): RouteGateState {
-  const item = COUNTER_ROLES.includes(role) || role === "solo" ? NAV[role].find((i) => isActive(i, path, tab)) : undefined;
+  // FEF-058/019: owner and doctor direct URLs go through the same gate (module-off or grant-less screen shows no-access, never fetches).
+  const item = COUNTER_ROLES.includes(role) || role === "solo" || role === "owner" || role === "doctor" ? NAV[role].find((i) => isActive(i, path, tab)) : undefined;
   if (!item) return { kind: "open" };
   if (!item.perms.every((p) => input.perms.includes(p))) return { kind: "blocked", item };
   const moduleGated = !!(item.planned || item.modules || NAV_MODULES[item.href.split("?")[0]]);
