@@ -206,6 +206,8 @@ class VisitSummaryApiTest extends ApiTestBase {
         String token = loginAndGetAccessToken(doc);
         String p = registerPatient(token, "Plan Pia", "+919991100005", "female");
         completedVisit(token, p, doc.id(), "Dx", "PlanDrug");
+        su.execute("ANALYZE prescriptions"); // fresh tables in a shared CI database have no statistics yet; plan from real ones, not defaults
+        su.execute("ANALYZE prescription_items");
         // a handful of rows only: force index use so the test proves the index covers the lookup and is chosen over a sort
         List<String> plan = inTenantTx(tenant.id(), () -> {
             jdbc.execute("SET LOCAL jit = off");

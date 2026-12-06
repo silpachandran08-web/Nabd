@@ -269,6 +269,20 @@ class Ops045WhatsAppChaosApiTest extends ChaosProviderTestBase {
 
     // ---- DB failover during an outbox batch (emulated) ----
 
+    /** The kill leaves dead connections in the shared pool; each failed borrow evicts one, so probe until the pool is clean for the tests that follow. */
+    private void drainKilledConnections() throws InterruptedException {
+        int clean = 0;
+        for (int i = 0; i < 100 && clean < 20; i++) {
+            try {
+                jdbc.queryForObject("SELECT 1", Integer.class);
+                clean++;
+            } catch (RuntimeException dead) {
+                clean = 0;
+                Thread.sleep(20);
+            }
+        }
+    }
+
     @Test
     void connectionsKilledMidBatchLoseNothingAndDuplicateOnlyInsideTheCrashWindow() throws Exception {
         SeededTenant t = seedTenant();
@@ -281,6 +295,9 @@ class Ops045WhatsAppChaosApiTest extends ChaosProviderTestBase {
             while (!stop.get()) {
                 try {
                     Thread.sleep(2000);
+                    if (stop.get()) {
+                        break; // no kill after the test body is done: it would leave dead connections for the next test
+                    }
                     su().queryForList("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = current_database() AND usename = ? AND pid <> pg_backend_pid()", appRole);
                 } catch (Exception ignored) {
                     // the point of the thread
@@ -302,6 +319,7 @@ class Ops045WhatsAppChaosApiTest extends ChaosProviderTestBase {
         } finally {
             stop.set(true);
             kill2.join();
+            drainKilledConnections();
         }
         assertThat(unfinished(t)).as("everything finished after the failovers").isZero();
         Map<String, Integer> sends = STUB.sends("fail-");
