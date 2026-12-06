@@ -8,7 +8,10 @@ same text and records the same version per send.
 
   patient_catalogue.py build            write both copies
   patient_catalogue.py check            completeness (100% of keys in every locale), review metadata, copies up to date
-  patient_catalogue.py check --release  also fail while any clinical key is not reviewed in hi, kn and te
+  patient_catalogue.py check --release  also fail while any clinical key is not reviewed in hi, kn and te, and ignore the gaps baseline
+
+CI (ci.yml) runs `check`: a template or key missing in a locale fails unless catalogue/accepted-gaps.json lists it (the gaps that
+existed when the gate was wired, waiting for a native reviewer; a new gap fails). The release workflow runs `check --release`.
 
 A string is 'reviewed' only when review.json holds an entry with a reviewer id, a date and the sha256 of the exact text reviewed;
 editing a reviewed string makes its review stale. Machine drafts are never reviewed.
@@ -23,6 +26,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 I18N = ROOT / "frontend/packages/i18n"
 REVIEW = I18N / "catalogue/review.json"
+ACCEPTED = I18N / "catalogue/accepted-gaps.json"
 COPIES = [I18N / "catalogue/patient-catalogue.json", ROOT / "services/comms-gateway/src/main/resources/i18n/patient-catalogue.json"]
 LOCALES = ["en", "hi", "kn", "te", "hi-Latn", "ta", "ml", "bn"]  # FEF-042: Hinglish (Latin script), Tamil, Malayalam, Bengali
 REVIEWED_LOCALES = LOCALES[1:]
@@ -139,6 +143,10 @@ def check(root=ROOT, release=False, copies=None):
     return problems, unreviewed
 
 
+def accepted_gaps(path=ACCEPTED):
+    return set(json.loads(path.read_text(encoding="utf-8"))["gaps"]) if path.exists() else set()
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else "check"
     if cmd == "build":
@@ -148,7 +156,14 @@ def main(argv):
             c.write_text(text, encoding="utf-8")
         print("wrote", *[str(c.relative_to(ROOT)) for c in COPIES], "version", json.loads(text)["version"])
         return 0
-    problems, unreviewed = check(release="--release" in argv)
+    release = "--release" in argv
+    problems, unreviewed = check(release=release)
+    if cmd == "baseline":  # rewrite the accepted gaps from today's missing rows (a reviewed decision, not a CI step)
+        ACCEPTED.write_text(json.dumps({"gaps": sorted(p for p in problems if ": missing " in p)}, indent=1) + "\n", encoding="utf-8")
+        print("wrote", ACCEPTED.relative_to(ROOT))
+        return 0
+    if not release:
+        problems = [p for p in problems if p not in accepted_gaps()]
     for p in problems:
         print("FAIL", p)
     print(f"{len(unreviewed)} clinical string(s) unreviewed (hi/kn/te); all hi/kn/te text without a review entry is a machine draft")

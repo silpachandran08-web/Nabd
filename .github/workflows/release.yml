@@ -33,6 +33,15 @@ jobs:
           echo "run_id=$id" >> "$GITHUB_OUTPUT"
           [ "$conclusion" = success ] || { echo "a red or missing nightly journey run blocks the release tag"; exit 1; }
 
+  # FEF-041: a release tag needs every clinical string reviewed by a native-speaking clinician in hi, kn and te
+  # (frontend/packages/i18n/catalogue/review.json) and no accepted catalogue gap.
+  i18n-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/ci/patient_catalogue.py check --release
+
   safety-report:
     needs: journey-gate
     runs-on: ubuntu-latest
@@ -103,8 +112,8 @@ jobs:
       - run: echo "CSO approved release ${{ github.ref_name }} (${{ github.sha }})"
 
   release-gate:
-    needs: [journey-gate, safety-report, safety-paths, cso-approval]
-    if: always() && needs.journey-gate.result == 'success' && needs.safety-report.result == 'success' && (needs.cso-approval.result == 'success' || (needs.cso-approval.result == 'skipped' && needs.safety-paths.outputs.changed == 'false'))
+    needs: [journey-gate, i18n-gate, safety-report, safety-paths, cso-approval]
+    if: always() && needs.journey-gate.result == 'success' && needs.i18n-gate.result == 'success' && needs.safety-report.result == 'success' && (needs.cso-approval.result == 'success' || (needs.cso-approval.result == 'skipped' && needs.safety-paths.outputs.changed == 'false'))
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

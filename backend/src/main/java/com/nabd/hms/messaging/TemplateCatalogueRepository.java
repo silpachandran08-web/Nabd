@@ -61,6 +61,24 @@ class TemplateCatalogueRepository {
                 """, tenantId, e.key(), metaName, e.language(), e.category(), header, e.body(), params, e.key(), e.version(), e.purpose());
     }
 
+    /** FEF-041: catalogue rows added after a clinic instantiated its starter set (a new key, or a language filled in later), in the
+     * languages the clinic already has. A row the clinic removed or replaced (same key, or an active template of the same name) is left alone. */
+    int topUp(UUID tenantId, String slug) {
+        return jdbc.update("""
+                INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count,
+                                                status, catalogue_key, catalogue_version, purpose)
+                SELECT ?, c.key, ? || '_' || c.key || '_' || c.language, c.language, c.category, h.header_text, c.body,
+                       (SELECT count(*) FROM regexp_matches(c.body, '\\{\\{\\d+\\}\\}', 'g'))::int, 'queued', c.key, c.version, c.purpose
+                  FROM (SELECT DISTINCT ON (key, language) * FROM template_catalogue ORDER BY key, language, version DESC) c
+                  JOIN (SELECT DISTINCT language FROM whatsapp_templates WHERE tenant_id = ? AND catalogue_key IS NOT NULL) l ON l.language = c.language
+                 CROSS JOIN LATERAL (SELECT header_text FROM whatsapp_templates WHERE tenant_id = ? AND catalogue_key IS NOT NULL
+                                      ORDER BY created_at DESC LIMIT 1) h
+                 WHERE NOT EXISTS (SELECT 1 FROM whatsapp_templates w WHERE w.tenant_id = ? AND w.language = c.language
+                                      AND (w.catalogue_key = c.key OR (w.name = c.key AND w.active)))
+                ON CONFLICT DO NOTHING
+                """, tenantId, slug, tenantId, tenantId, tenantId);
+    }
+
     /** Cross-tenant on purpose (SECURITY DEFINER, V1881): which tenants have templates waiting. */
     List<UUID> dueTenants(int limit) {
         return jdbc.queryForList("SELECT due_catalogue_template_tenants(?)", UUID.class, limit);

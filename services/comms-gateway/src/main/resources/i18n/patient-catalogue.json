@@ -5355,6 +5355,18 @@
     "category": "UTILITY"
    }
   },
+  "photo_followup_due": {
+   "en": {
+    "body": "Hello, your clinic would like a follow-up photo from you. Please send it through this secure link: {{1}} The link works once and expires in 48 hours. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   }
+  },
+  "photo_followup_visit_due": {
+   "en": {
+    "body": "Hello, your clinic would like to see you for a follow-up. Please contact the clinic to book a visit. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   }
+  },
   "queue_paused": {
    "bn": {
     "body": "ডাক্তার কিছুক্ষণের জন্য নেই; আমরা আপনাকে জানাব।",
@@ -5682,5 +5694,5 @@
    }
   }
  },
- "version": "b8cd22ce9cb4"
+ "version": "890b2ef6be74"
 }

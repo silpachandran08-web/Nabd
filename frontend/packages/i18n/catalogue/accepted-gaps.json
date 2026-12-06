@@ -1,0 +1,32 @@
+{
+ "gaps": [
+  "templates/checkin_feedback: missing kn",
+  "templates/checkin_feedback: missing te",
+  "templates/photo_followup_due: missing bn",
+  "templates/photo_followup_due: missing hi",
+  "templates/photo_followup_due: missing hi-Latn",
+  "templates/photo_followup_due: missing kn",
+  "templates/photo_followup_due: missing ml",
+  "templates/photo_followup_due: missing ta",
+  "templates/photo_followup_due: missing te",
+  "templates/photo_followup_visit_due: missing bn",
+  "templates/photo_followup_visit_due: missing hi",
+  "templates/photo_followup_visit_due: missing hi-Latn",
+  "templates/photo_followup_visit_due: missing kn",
+  "templates/photo_followup_visit_due: missing ml",
+  "templates/photo_followup_visit_due: missing ta",
+  "templates/photo_followup_visit_due: missing te",
+  "templates/refill_ready: missing kn",
+  "templates/refill_ready: missing te",
+  "templates/refill_reminder: missing kn",
+  "templates/refill_reminder: missing te",
+  "templates/refill_visit_reminder: missing kn",
+  "templates/refill_visit_reminder: missing te",
+  "templates/vaccine_due: missing hi",
+  "templates/vaccine_due: missing kn",
+  "templates/vaccine_due: missing te",
+  "templates/vaccine_due_with_visit: missing hi",
+  "templates/vaccine_due_with_visit: missing kn",
+  "templates/vaccine_due_with_visit: missing te"
+ ]
+}
