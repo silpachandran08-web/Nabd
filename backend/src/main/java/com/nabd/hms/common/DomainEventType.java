@@ -128,6 +128,8 @@ public enum DomainEventType {
     /** COM-046: a patient pressed "Not well" on the day-after check-in. Ids only. */
     ENGAGEMENT_CHECKIN_NOT_WELL("engagement.checkin.not_well.v1", "core/engagement"),
     ENGAGEMENT_FEEDBACK_RECEIVED("engagement.feedback.received.v1", "core/engagement"),
+    /** COM-059: a referred patient's first visit was paid and the referrer's reward was decided (ids, reward type and credit only). Billing issues the credit. */
+    ENGAGEMENT_REFERRAL_QUALIFIED("engagement.referral.qualified.v1", "core/engagement"),
     SPECIALTY_PROFILE_ASSIGNED("specialty.profile.assigned.v1", "core/specialty"),
     /** COM-025: a patient's notification preferences changed (desk PUT or the WhatsApp Settings menu). Ids and version only. */
     PATIENT_NOTIFICATION_PREFERENCES_CHANGED("patient.notification_preferences.changed.v1", "core/patient"),

@@ -26,6 +26,9 @@ public interface StaffLicenceSync {
 
     Optional<Contact> contact(UUID staffId);
 
+    /** COM-059: true when an active staff member of the clinic carries this phone (E.164 as stored); staff never earn or trigger referral rewards. */
+    boolean isStaffPhone(String phone);
+
     /** Active owners of the clinic (built-in role holders), for owner-only notices. */
     List<Contact> owners();
 }

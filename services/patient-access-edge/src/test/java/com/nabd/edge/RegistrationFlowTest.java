@@ -25,6 +25,7 @@ class RegistrationFlowTest extends EdgeTestBase {
     @Autowired RegistrationFlow reg;
     @Autowired RegistrationFlow.Start start;
     @Autowired ObjectMapper json;
+    @Autowired ReferralCaptures captures;
 
     /** "METHOD path body" of every Core call this test class cares about, in order. */
     final List<String> calls = new CopyOnWriteArrayList<>();
@@ -77,6 +78,8 @@ class RegistrationFlowTest extends EdgeTestBase {
 
     @AfterEach
     void unhook() { // the fakes are shared with the other Edge tests
+        UP.referralHook = null;
+        UP.referralLog.clear();
         UP.coreFirst = null;
         UP.commsHook = null;
     }
@@ -226,5 +229,38 @@ class RegistrationFlowTest extends EdgeTestBase {
         engine.open(t, "whatsapp", "hash-r8", c -> start.handle(c, null), "seed-" + FakeUpstreams.id());
         assertEquals("CONSENT_CARE", state(t));
         assertNull(superuser().queryForObject("select context->>'patientRef' from conversations where tenant_id = ?::uuid", String.class, t.toString()));
+    }
+
+    // COM-059: the code from the friend's first message is relayed once the patient exists, then forgotten
+    @Test
+    void aCapturedReferralCodeIsRecordedAtCoreWhenRegistrationCompletes_andTheCaptureIsForgotten() {
+        UP.referralLog.clear();
+        UUID t = untilDob("hash-ref1");
+        captures.save(t, "hash-ref1", "ABC2345");
+        String wamid = send(t, "hash-ref1", "25-03-1990", null);
+        assertEquals("CHOOSING_DOCTOR", state(t));
+        assertEquals(1, UP.referralLog.size(), String.valueOf(UP.referralLog));
+        String line = UP.referralLog.get(0);
+        assertTrue(line.startsWith("POST /referrals/attributions") && line.contains("\"code\":\"ABC2345\"") && line.contains("\"newPatientRef\":\"pref-1\"") && line.endsWith("key=ref-" + wamid), line);
+        assertEquals(0, superuser().queryForObject("select count(*) from referral_captures where tenant_id = ?::uuid", Integer.class, t.toString()));
+    }
+
+    @Test
+    void coreRefusingTheReferralNeverBlocksTheRegistration() {
+        UP.referralHook = (line, body) -> new String[]{"422", "{\"code\":\"SELF_REFERRAL\"}"};
+        UUID t = untilDob("hash-ref2");
+        captures.save(t, "hash-ref2", "ABC2345");
+        send(t, "hash-ref2", "25-03-1990", null);
+        assertEquals("CHOOSING_DOCTOR", state(t));
+        assertEquals(1, calls.stream().filter(x -> x.startsWith("CREATE")).count());
+    }
+
+    @Test
+    void noCapturedCodeMeansNoReferralCall() {
+        UP.referralLog.clear();
+        UUID t = untilDob("hash-ref3");
+        send(t, "hash-ref3", "25-03-1990", null);
+        assertEquals("CHOOSING_DOCTOR", state(t));
+        assertTrue(UP.referralLog.isEmpty());
     }
 }

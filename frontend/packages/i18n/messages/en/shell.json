@@ -1629,5 +1629,56 @@
     "announced": "Planned maintenance on {start}. Nabd will be unavailable until {end}.",
     "imminent": "Planned maintenance starts at {start} and ends about {end}. Please finish what you are doing and save your work.",
     "inProgress": "Planned maintenance is under way until about {end}. Some actions may fail."
+  },
+  "referral": {
+    "title": "Referral rewards",
+    "hint": "Each patient gets a personal code to share. When a friend's first visit is paid, the patient earns the clinic credit you set here. There are no cash payouts to anyone.",
+    "loading": "Loading referral rewards",
+    "loadFailed": "Could not load the referral rewards.",
+    "saveFailed": "Could not save the referral settings.",
+    "saved": "Referral settings saved.",
+    "ksaNote": "In Saudi Arabia, healthcare promotions may need an advertising permit. The programme stays off until you confirm you hold one.",
+    "permitConfirm": "I confirm the clinic holds the advertising permit that applies to this programme",
+    "programme": "Programme",
+    "on": "On",
+    "off": "Off",
+    "enable": "Run the referral programme",
+    "choose": "Choose a reward",
+    "rewardType": "Reward",
+    "type": {
+      "discount": "Discount on the next visit",
+      "addon": "Free add-on",
+      "wallet_credit": "Wallet credit"
+    },
+    "amount": "Credit ({currency})",
+    "addon": "Add-on charge code",
+    "cap": "Rewards per patient each month",
+    "expiry": "Reward expires after (days)",
+    "save": "Save",
+    "problem": {
+      "type": "Choose the reward before turning the programme on.",
+      "amount": "Enter the credit as an amount above zero.",
+      "addon": "Enter the charge code of the free add-on.",
+      "cap": "The monthly cap is 1 to 50.",
+      "expiry": "The reward expires after 1 to 365 days.",
+      "permit": "Confirm the advertising permit to turn the programme on."
+    },
+    "table": "Referrers",
+    "none": "No referrals yet.",
+    "unknown": "Unknown patient",
+    "col": {
+      "referrer": "Referrer",
+      "code": "Code",
+      "status": "Status",
+      "date": "Referred on"
+    },
+    "status": {
+      "pending": "Waiting for a paid first visit",
+      "qualified": "Reward being issued",
+      "rewarded": "Reward issued",
+      "rejected": "Rejected",
+      "capped": "Capped",
+      "monthlyCapReached": "Monthly cap reached"
+    }
   }
 }

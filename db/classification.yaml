@@ -1237,6 +1237,8 @@ schemas:
       forfeit_invoice_id: operational
       created_at: operational
       updated_at: operational
+      expires_at: operational
+      source_ref: operational
     gateway_refunds:
       id: operational
       tenant_id: operational
@@ -3280,6 +3282,30 @@ schemas:
       gating_ack_at: operational
       updated_by: operational
       updated_at: operational
+      referral_enabled: operational
+      referral_reward_type: operational
+      referral_amount_minor: financial
+      referral_addon_charge_code: operational
+      referral_monthly_cap: operational
+      referral_expiry_days: operational
+      referral_permit_ack_at: operational
+    referral_codes:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      code: operational
+      created_at: operational
+    referral_attributions:
+      id: operational
+      tenant_id: operational
+      code_id: operational
+      referred_patient_id: pii
+      status: operational
+      first_encounter_id: operational
+      reward_ref: operational
+      qualified_at: operational
+      rewarded_at: operational
+      created_at: operational
     offline_bill_receipts:
       tenant_id: operational
       client_id: operational

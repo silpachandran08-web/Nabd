@@ -277,8 +277,8 @@ public class CheckoutService {
             long use = Math.min(balance, adv.heldMinor());
             if (use <= 0) return;
             String key = "adv-" + adv.id() + "-" + adv.appliedMinor();
-            recordPayment(tenantId, invoiceId, staffId, new PaymentRequest("upi", new Money(use, java.util.Currency.getInstance(adv.currency())).amount(),
-                    adv.gatewayRef()), key);
+            recordPayment(tenantId, invoiceId, staffId, new PaymentRequest("referral_reward".equals(adv.source()) ? "other" : "upi", // COM-059: clinic credit moved no money through UPI
+                    new Money(use, java.util.Currency.getInstance(adv.currency())).amount(), adv.gatewayRef()), key);
             advances.tagPayment(tenantId, key, adv.provider(), adv.gatewayRef());
             long applied = adv.appliedMinor() + use;
             advances.applied(adv.id(), applied, applied >= adv.amountMinor() ? "applied" : "held", clock.now());

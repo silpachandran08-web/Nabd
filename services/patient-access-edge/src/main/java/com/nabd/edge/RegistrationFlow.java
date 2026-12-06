@@ -41,12 +41,14 @@ public class RegistrationFlow {
     private final CoreClient core;
     private final CommsClient comms;
     private final Clock clock;
+    private final ReferralCaptures referrals;
 
-    RegistrationFlow(ConsentFlow consent, CoreClient core, CommsClient comms, Clock clock) {
+    RegistrationFlow(ConsentFlow consent, CoreClient core, CommsClient comms, Clock clock, ReferralCaptures referrals) {
         this.consent = consent;
         this.core = core;
         this.comms = comms;
         this.clock = clock;
+        this.referrals = referrals;
     }
 
     /** For the booking flow (ACC-040): an unknown number starts here. Shows the notice and asks for consent before any health question. */
@@ -194,6 +196,7 @@ public class RegistrationFlow {
             if (r.patientRef() == null) { // a likely duplicate (the desk sees the suggestion) or a refusal: nothing was created
                 return talkToClinic("We could not complete your registration here. Please tap below and the clinic will help you.");
             }
+            flow.referrals.recordFor(c.tenantId(), c.contactHash(), r.patientRef(), "ref-" + m.messageId()); // COM-059: same key on a re-run, so it is recorded once
             Map<String, String> ctx = new HashMap<>();
             ctx.put("lang", c.context().getOrDefault("lang", ConsentCopy.DEFAULT));
             ctx.put("patientRef", r.patientRef());

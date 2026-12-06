@@ -46,6 +46,13 @@ class StaffLicenceSyncJdbc implements StaffLicenceSync {
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
+    public boolean isStaffPhone(String phone) {
+        return phone != null && Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM staff WHERE tenant_id = app_tenant_id() AND mobile_phone = ? AND status = 'active')", Boolean.class, phone));
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public List<Contact> owners() {
         return jdbc.query("SELECT s.id, s.name, s.mobile_phone FROM staff s JOIN roles r ON r.id = s.role_id " +
                         "WHERE s.tenant_id = app_tenant_id() AND r.built_in = true AND s.status = 'active' ORDER BY s.created_at",

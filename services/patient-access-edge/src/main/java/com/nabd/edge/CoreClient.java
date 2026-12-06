@@ -485,6 +485,37 @@ public class CoreClient {
         }
     }
 
+    /** COM-059: the patient's referral code; link is null when the clinic has no WhatsApp number on file. */
+    public record ReferralCode(String code, String link) {
+    }
+
+    /** The patient's code, created on first ask; null when the clinic runs no referral programme (403) or Core does not know the patient (404). */
+    public ReferralCode referralCode(UUID tenantId, String patientRef) {
+        try {
+            JsonNode n = json.readTree(http.get(base + "/internal/v1/patients/" + java.net.URLEncoder.encode(patientRef, java.nio.charset.StandardCharsets.UTF_8)
+                    + "/referral-code?tenantId=" + tenantId));
+            String link = n.path("link").asString("");
+            return new ReferralCode(n.path("code").asString(""), link.isEmpty() ? null : link);
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status == 403 || e.status == 404) {
+                return null;
+            }
+            throw e;
+        }
+    }
+
+    /** COM-059: a new patient arrived with a friend's code. Core's refusals (unknown code, self-referral, staff, programme off) are not the patient's business: they are swallowed. */
+    public void recordReferral(UUID tenantId, String code, String newPatientRef, String idempotencyKey) {
+        try {
+            http.post(base + "/internal/v1/referrals/attributions", json.writeValueAsString(java.util.Map.of("tenantId", tenantId.toString(), "code", code, "newPatientRef", newPatientRef)),
+                    idempotencyKey);
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status != 403 && e.status != 404 && e.status != 422) {
+                throw e;
+            }
+        }
+    }
+
     /** ACC-007: one entry of the clinic's coded reason list, labelled in the asked language (English when it has none). */
     public record ReasonCode(String code, String label, boolean requiresNote) {
     }

@@ -43,6 +43,9 @@ final class FakeUpstreams {
     /** ACC-041/044: a test may script Core. (METHOD + " " + path?query, body) -> {status, json}, or null to fall through. */
     volatile java.util.function.BiFunction<String, String, String[]> coreHook;
     final List<String> coreLog = new CopyOnWriteArrayList<>();
+    /** COM-059: calls to /internal/v1/patients/... and /internal/v1/referrals/..., and the scripted answer of a test (null = 200 {}). */
+    final List<String> referralLog = new CopyOnWriteArrayList<>();
+    volatile java.util.function.BiFunction<String, String, String[]> referralHook;
     final HttpServer core;
     final HttpServer comms;
     /** ACC-043: a test may answer first (return true when it did); the defaults above stay for every other test. */
@@ -69,6 +72,17 @@ final class FakeUpstreams {
     FakeUpstreams() {
         try {
             core = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            // COM-059: the two Core paths that do not sit under /internal/v1/tenants/ (patient referral code, referral attribution)
+            for (String prefix : new String[]{"/internal/v1/patients/", "/internal/v1/referrals/"}) {
+                core.createContext(prefix, ex -> {
+                    String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                    String line = ex.getRequestMethod() + " " + ex.getRequestURI().getPath().replaceFirst("^/internal/v1", "") + (ex.getRequestURI().getQuery() == null ? "" : "?" + ex.getRequestURI().getQuery());
+                    referralLog.add(line + " " + body + " key=" + ex.getRequestHeaders().getFirst("Idempotency-Key"));
+                    var hook = referralHook;
+                    String[] scripted = hook == null ? null : hook.apply(line, body);
+                    reply(ex, scripted == null ? 200 : Integer.parseInt(scripted[0]), scripted == null ? "{}" : scripted[1]);
+                });
+            }
             core.createContext("/internal/v1/tenants/", ex -> {
                 if (coreFirst != null && coreFirst.handle(ex)) {
                     return;

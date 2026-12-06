@@ -517,6 +517,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("specialty.patch_test.applied.v1"); // CLN-049: Cln049DermPatchBodyMapApiTest
         expected.remove("specialty.photo_followup.due.v1"); // CLN-049: Cln049DermPatchBodyMapApiTest
         expected.remove("engagement.feedback.received.v1"); // COM-057: Com057FeedbackApiTest
+        expected.remove("engagement.referral.qualified.v1"); // COM-059: Com059ReferralApiTest
         assertThat(seen).isEqualTo(expected);
 
         String all = inTenantTx(t, () -> jdbc.queryForObject("SELECT string_agg(envelope::text, ' ') FROM outbox_cloudevents WHERE tenant_id = ?", String.class, t));
