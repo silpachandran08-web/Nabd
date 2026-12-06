@@ -102,7 +102,7 @@ class Cln058VideoFlowTest extends BookingTestBase {
     void noVideoOptionWhenTheClinicDoesNotOfferIt() {
         Clinic c = clinic("{\"items\":[]}");
         say(c, "Hi");
-        assertEquals(List.of("Book", "My appointment", "My records", "Family", "Talk to clinic"), titles());
+        assertEquals(List.of("Book", "My appointment", "My records", "Family", "Packages", "Talk to clinic"), titles());
         assertFalse(titles().contains("Video consultation"));
     }
 
@@ -112,7 +112,7 @@ class Cln058VideoFlowTest extends BookingTestBase {
         Clinic c = clinic("{\"items\":[]}");
         UP.coreHook = (line, body) -> line.startsWith("GET /teleconsult/doctors") ? new String[]{"500", "{}"} : null;
         say(c, "Hi");
-        assertEquals(5, titles().size());
+        assertEquals(6, titles().size());
         assertFalse(titles().contains("Video consultation"));
     }
 
@@ -121,7 +121,7 @@ class Cln058VideoFlowTest extends BookingTestBase {
     void videoSlotShowsTheFeeThenSendsThePaymentLinkWithTheHold() {
         Clinic c = clinic(ONE_DOCTOR);
         say(c, "Hi");
-        assertEquals(List.of("Book", "Video consultation", "My appointment", "My records", "Family", "Talk to clinic"), titles());
+        assertEquals(List.of("Book", "Video consultation", "My appointment", "My records", "Family", "Packages", "Talk to clinic"), titles());
         tap(c, "Video consultation");
         tap(c, "Me");
         assertTrue(text().contains("Which day"), text());
