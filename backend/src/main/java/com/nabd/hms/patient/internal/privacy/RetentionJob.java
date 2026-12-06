@@ -49,11 +49,11 @@ public class RetentionJob {
                 tenantScope.run(tenant, () -> retention.runFor(now));
             } catch (RuntimeException e) {
                 failed++;
-                log.warn("retention pass of clinic {} failed ({})", tenant, e.getClass().getSimpleName());
+                log.warn("retention pass of clinic {} failed ({})", tenant, e.getClass().getSimpleName()); // log-phi-ok: exception class name
                 try {
                     tenantScope.run(tenant, () -> jdbc.update("INSERT INTO retention_runs (tenant_id, run_at, errors) VALUES (?,?,1)", tenant, Timestamp.from(now)));
                 } catch (RuntimeException e2) {
-                    log.warn("retention failure of clinic {} not recorded ({})", tenant, e2.getClass().getSimpleName());
+                    log.warn("retention failure of clinic {} not recorded ({})", tenant, e2.getClass().getSimpleName()); // log-phi-ok: exception class name
                 }
             }
         }

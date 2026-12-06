@@ -111,7 +111,7 @@ public class ReadReplica implements AutoCloseable {
             lagSeconds = lag == null ? Double.POSITIVE_INFINITY : Math.max(0, lag);
         } catch (RuntimeException e) {
             lagSeconds = Double.POSITIVE_INFINITY;
-            log.warn("read replica lag probe failed, reads stay on the primary: {}", e.getClass().getSimpleName());
+            log.warn("read replica lag probe failed, reads stay on the primary: {}", e.getClass().getSimpleName()); // log-phi-ok: exception class name
         }
     }
 

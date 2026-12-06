@@ -116,7 +116,7 @@ class CareFanoutService {
             return;
         }
         if (!notifications.sendable(purpose, "en")) { // no approved template in this clinic: nothing to send, retrying will not help
-            log.info("care fan-out {} skipped: no approved template", purpose.code());
+            log.info("care fan-out {} skipped: no approved template", purpose.code()); // log-phi-ok: purpose enum code
             return;
         }
         String firstName = jdbc.queryForObject("SELECT split_part(name, ' ', 1) FROM patients WHERE id = ?", String.class, patient);

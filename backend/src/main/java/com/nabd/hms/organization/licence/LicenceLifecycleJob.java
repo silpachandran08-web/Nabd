@@ -50,7 +50,7 @@ public class LicenceLifecycleJob {
                 });
                 n++;
             } catch (RuntimeException e) {
-                log.warn("licence lifecycle failed for tenant {} ({}); the next run retries", tenantId, e.getClass().getSimpleName());
+                log.warn("licence lifecycle failed for tenant {} ({}); the next run retries", tenantId, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
         }
         return n;

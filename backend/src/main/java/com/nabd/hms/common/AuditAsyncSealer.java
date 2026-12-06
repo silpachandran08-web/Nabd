@@ -52,7 +52,7 @@ public class AuditAsyncSealer {
         try {
             sealPending();
         } catch (RuntimeException e) {
-            log.warn("audit async sealer failed: {} sqlState={}", e.getClass().getSimpleName(), sqlState(e)); // never e.getMessage(): the server DETAIL carries the row (PHI) // rows stay parked and the next poll retries; the gauges page via the alert
+            log.warn("audit async sealer failed: {} sqlState={}", e.getClass().getSimpleName(), sqlState(e)); // never e.getMessage(): the server DETAIL carries the row (PHI) // rows stay parked and the next poll retries; the gauges page via the alert // log-phi-ok: exception class name
         }
     }
 

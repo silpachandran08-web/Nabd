@@ -52,7 +52,7 @@ public class CatalogueTopUpJob {
         try {
             return tenantScope.run(id, () -> repo.topUp(id, slug));
         } catch (RuntimeException e) {
-            log.warn("catalogue top-up failed for tenant {} ({})", id, e.getClass().getSimpleName());
+            log.warn("catalogue top-up failed for tenant {} ({})", id, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             return 0;
         }
     }

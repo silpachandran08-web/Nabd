@@ -151,7 +151,7 @@ public class NotificationService implements NotificationPort {
         }
         String chosen = prefs == null || prefs.language() == null ? "en" : prefs.language();
         if (!"en".equals(chosen) && templates.findByName(tenantId, purpose.templateKey(), chosen).filter(WhatsAppTemplateRepository.Template::queueable).isEmpty()) {
-            log.info("template language fallback: {} has no approved '{}' version in this clinic, English is used", purpose.code(), chosen);
+            log.info("template language fallback: {} has no approved '{}' version in this clinic, English is used", purpose.code(), chosen); // log-phi-ok: purpose enum code
             return "en";
         }
         return chosen;

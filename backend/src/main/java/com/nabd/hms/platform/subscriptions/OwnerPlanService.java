@@ -230,7 +230,7 @@ public class OwnerPlanService implements PlanAccount {
                 entitlementEvents.changed(c.tenantId(), List.of("plan"));
                 applied++;
             } catch (RuntimeException e) {
-                log.warn("plan change {} for tenant {} not applied: {}", c.id(), c.tenantId(), e.getClass().getSimpleName());
+                log.warn("plan change {} for tenant {} not applied: {}", c.id(), c.tenantId(), e.getClass().getSimpleName()); // log-phi-ok: exception class name
                 if (!moved) unclaim(c); // the claim committed 'applied'; the move rolled back, so the next run must retry it
             }
         }
@@ -259,7 +259,7 @@ public class OwnerPlanService implements PlanAccount {
         try {
             tenantScope.run(c.tenantId(), () -> repo.unclaim(c.tenantId(), c.id()));
         } catch (RuntimeException e) {
-            log.warn("plan change {} for tenant {} not put back to scheduled: {}", c.id(), c.tenantId(), e.getClass().getSimpleName());
+            log.warn("plan change {} for tenant {} not put back to scheduled: {}", c.id(), c.tenantId(), e.getClass().getSimpleName()); // log-phi-ok: exception class name
         }
     }
 

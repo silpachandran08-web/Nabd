@@ -85,7 +85,7 @@ class AbdmShareService {
         try {
             out = scope.run(tenant, () -> process(requestId, counter, profile));
         } catch (RuntimeException e) { // identifiers only: the cause may hold profile values
-            log.warn("abdm share failed for tenant {} ({}); answered see-desk", tenant, e.getClass().getSimpleName());
+            log.warn("abdm share failed for tenant {} ({}); answered see-desk", tenant, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             out = scope.run(tenant, () -> record(requestId, null, null, null, "unavailable"));
         }
         if (!out.replay()) {
@@ -99,7 +99,7 @@ class AbdmShareService {
         try {
             gateway.respond(requestId, token);
         } catch (RuntimeException e) {
-            log.warn("abdm share answer not delivered ({})", e.getClass().getSimpleName()); // the desk still sees the token
+            log.warn("abdm share answer not delivered ({})", e.getClass().getSimpleName()); // the desk still sees the token // log-phi-ok: exception class name
         }
     }
 

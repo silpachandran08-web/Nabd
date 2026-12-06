@@ -99,7 +99,7 @@ public class DataExportJob {
             String key = service.store(tenant, job.id(), archive);
             ready = tenantScope.run(tenant, () -> service.finish(job, manifest, sha, bytes, files, key));
         } catch (IOException | RuntimeException e) {
-            log.warn("export {} failed for tenant {} ({})", job.id(), tenant, e.getClass().getSimpleName());
+            log.warn("export {} failed for tenant {} ({})", job.id(), tenant, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             tenantScope.run(tenant, () -> service.fail(job.id()));
             return false;
         } finally {
@@ -117,7 +117,7 @@ public class DataExportJob {
                         "Your clinic data export is ready. Open this link and confirm with the code sent to your mobile. It works for 72 hours and 3 downloads:\n\n"
                                 + service.downloadUrl(ready.token()));
             } catch (RuntimeException e) {
-                log.warn("export {} email not sent ({})", job.id(), e.getClass().getSimpleName());
+                log.warn("export {} email not sent ({})", job.id(), e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
         }
         return true;

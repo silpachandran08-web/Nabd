@@ -137,7 +137,7 @@ class BookingRequestService {
                 deposits.offer(tid, (UUID) routed.get("appointmentId"), patient[0]).ifPresent(d -> routed.put("deposit",
                         Map.of("intentId", d.intentId(), "url", d.url(), "amountMinor", d.amountMinor(), "currency", d.currency())));
             } catch (RuntimeException e) {
-                log.warn("booking deposit link not created: {}", e.getClass().getSimpleName());
+                log.warn("booking deposit link not created: {}", e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
         }
         return routed;
