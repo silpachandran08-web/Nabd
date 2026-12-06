@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -57,9 +56,9 @@ class RxPurchaseReportRepository {
     }
 
     /** Counts only: the SQL never selects a patient, a prescription or a staff id into the result. */
-    Aggregate aggregate(UUID tenantId, LocalDate from, LocalDate to) {
-        Timestamp lo = Timestamp.from(from.atStartOfDay().toInstant(ZoneOffset.UTC));
-        Timestamp hi = Timestamp.from(to.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC));
+    Aggregate aggregate(UUID tenantId, LocalDate from, LocalDate to, java.time.ZoneId zone) {
+        Timestamp lo = Timestamp.from(from.atStartOfDay(zone).toInstant());
+        Timestamp hi = Timestamp.from(to.plusDays(1).atStartOfDay(zone).toInstant());
         return jdbc.queryForObject("SELECT count(*), count(*) FILTER (WHERE bought = 'all'), count(*) FILTER (WHERE bought = 'some'), count(*) FILTER (WHERE bought = 'none'), "
                         + "count(*) FILTER (WHERE where_kind = 'this_clinic'), count(*) FILTER (WHERE where_kind = 'other_pharmacy'), "
                         + "count(*) FILTER (WHERE where_kind = 'online'), count(*) FILTER (WHERE where_kind = 'unknown') "

@@ -6,7 +6,6 @@ import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.DomainEventType;
 import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.OpaqueTokens;
-import com.nabd.hms.common.WhatsAppOtpSender;
 import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.packages.PackageModels.InstanceItemRow;
 import com.nabd.hms.packages.PackageModels.InstanceRow;
@@ -14,8 +13,6 @@ import com.nabd.hms.packages.PackageTransferRepository.Transfer;
 import com.nabd.hms.packages.dto.PackageTransferDtos.ConfirmResponse;
 import com.nabd.hms.packages.dto.PackageTransferDtos.TransferResponse;
 import com.nabd.hms.patient.api.FamilyLinks;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +35,6 @@ import java.util.UUID;
 @Service
 public class PackageTransferService {
 
-    private static final Logger log = LoggerFactory.getLogger(PackageTransferService.class);
     private static final Duration OTP_TTL = Duration.ofMinutes(5);
     private static final int MAX_ATTEMPTS = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -47,19 +43,19 @@ public class PackageTransferService {
     private final PackageTransferRepository transfers;
     private final PackagePlanRepository plans;
     private final FamilyLinks family;
-    private final WhatsAppOtpSender sender;
+    private final PackageTransferOtpSender otp;
     private final ClinicClock clock;
     private final ActorDirectory actors;
     private final AuditService audit;
     private final EventPublisher events;
 
     PackageTransferService(PackageRepository repo, PackageTransferRepository transfers, PackagePlanRepository plans, FamilyLinks family,
-                           WhatsAppOtpSender sender, ClinicClock clock, ActorDirectory actors, AuditService audit, EventPublisher events) {
+                           PackageTransferOtpSender otp, ClinicClock clock, ActorDirectory actors, AuditService audit, EventPublisher events) {
         this.repo = repo;
         this.transfers = transfers;
         this.plans = plans;
         this.family = family;
-        this.sender = sender;
+        this.otp = otp;
         this.clock = clock;
         this.actors = actors;
         this.audit = audit;
@@ -94,13 +90,7 @@ public class PackageTransferService {
         Instant expires = clock.now().plus(OTP_TTL);
         transfers.insert(transferId, tenantId, instanceId, instance.patientId(), recipientId, hash(transferId, code), expires, staffId);
         record(tenantId, staffId, "packages.transfer_requested", instanceId, null, Map.of("transferId", transferId, "toPatientId", recipientId));
-        try {
-            // shortcut: sent inside the request transaction so a failed send leaves no open transfer; move after commit if the gateway gets slow
-            sender.send(phone, code);
-        } catch (RuntimeException e) {
-            log.warn("package transfer code delivery failed");
-            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "otp-send-failed", "Code not sent", "We could not send the code. Try again in a moment.");
-        }
+        otp.sendAfterCommit(phone, code);
         return new TransferResponse(transferId, mask(phone));
     }
 

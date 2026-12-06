@@ -60,7 +60,7 @@ class InternalAggregatorProfileController {
                     (rs, i) -> new Double[] {rs.getBigDecimal(1) == null ? null : rs.getBigDecimal(1).doubleValue(), rs.getBigDecimal(2) == null ? null : rs.getBigDecimal(2).doubleValue()}, tid)
                     .stream().findFirst().orElse(new Double[] {null, null});
             var hidden = staffSync.hiddenFromOnlineBooking(); // ADM-032: a lapsed licence is not offered in the aggregator either
-            var today = clock.today(tid);
+            var today = clock.clinicDate(tid);
             Instant now = clock.now();
             var doctors = directory.doctors(tid, null, null, null).stream().filter(d -> !hidden.contains(d.id())).map(d ->
                     new Doctor(d.id(), d.displayName(), d.specialty(), d.languages(), waitMinutes(d.id(), today, now))).toList();

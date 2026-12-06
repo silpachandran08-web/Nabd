@@ -50,14 +50,14 @@ public class ClinicalInboxController {
     @PostMapping("/{id}/reply")
     @PreAuthorize("hasAuthority('nursing:edit')")
     public ResponseEntity<Map<String, Object>> reply(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id,
-                                                     @RequestHeader(value = "Idempotency-Key", required = false) String key, @RequestBody ReplyRequest body) {
+                                                     @RequestHeader(value = "Idempotency-Key", required = false) String key, @jakarta.validation.Valid @RequestBody ReplyRequest body) {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(service.reply(tenantId, id, staff, RequestMeta.clientIp(http), body.templateId(), body.text(), key));
     }
 
     @Idempotent
     @PostMapping("/{id}/forward")
     @PreAuthorize("hasAuthority('nursing:edit')")
-    public Map<String, Object> forward(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @RequestBody ForwardRequest body) {
+    public Map<String, Object> forward(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @jakarta.validation.Valid @RequestBody ForwardRequest body) {
         if (body.doctorId() == null) throw new com.nabd.hms.common.ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "doctorId is required.");
         return service.forward(tenantId, id, staff, RequestMeta.clientIp(http), body.doctorId());
     }
@@ -71,7 +71,7 @@ public class ClinicalInboxController {
     @Idempotent
     @PutMapping("/rules")
     @PreAuthorize("hasAuthority('clinical:approve')")
-    public ClinicalInboxService.RulesView saveRules(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @RequestBody ClinicalInboxService.RulesView body) {
+    public ClinicalInboxService.RulesView saveRules(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @jakarta.validation.Valid @RequestBody ClinicalInboxService.RulesView body) {
         return service.saveRules(tenantId, staff, RequestMeta.clientIp(http), body);
     }
 }

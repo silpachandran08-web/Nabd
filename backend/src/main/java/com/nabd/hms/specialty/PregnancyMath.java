@@ -31,12 +31,15 @@ final class PregnancyMath {
     private static final List<AncVisit> IN_SCHEDULE = List.of(
             new AncVisit("ANC1", 0, 12), new AncVisit("ANC2", 14, 26), new AncVisit("ANC3", 28, 34), new AncVisit("ANC4", 36, 40));
 
+    private static final java.util.Map<String, String> VERSIONS = java.util.Map.of("IN", IN_VERSION);
+    private static final java.util.Map<String, List<AncVisit>> SCHEDULES = java.util.Map.of("IN", IN_SCHEDULE);
+
     static String scheduleVersion(String region) {
-        return "IN".equals(region) ? IN_VERSION : null;
+        return VERSIONS.get(region);
     }
 
     static List<AncVisit> schedule(String region) {
-        return "IN".equals(region) ? IN_SCHEDULE : List.of();
+        return SCHEDULES.getOrDefault(region, List.of());
     }
 
     private PregnancyMath() {

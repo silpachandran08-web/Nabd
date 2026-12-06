@@ -41,6 +41,7 @@ public class RxPurchaseReportController {
 
     /** askable false (no consent / nothing signed): the desk shows no question. */
     @org.springframework.transaction.annotation.Transactional
+    @com.nabd.hms.shared.phiread.PhiRead("rx_purchase_question")
     @GetMapping("/v1/clinical/patients/{patientId}/purchase-question")
     @PreAuthorize("hasAnyAuthority('queue:edit', 'clinical:edit')")
     public RxPurchaseDtos.Question question(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID patientId) {

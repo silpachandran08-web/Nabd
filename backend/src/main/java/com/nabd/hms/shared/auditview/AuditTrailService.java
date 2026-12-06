@@ -1,6 +1,7 @@
 package com.nabd.hms.shared.auditview;
 
 import com.nabd.hms.common.ApiException;
+import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.AuditService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -9,10 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
-import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,10 +37,10 @@ public class AuditTrailService {
 
     private final AuditTrailRepository repo;
     private final AuditService audit;
-    private final Clock clock;
+    private final ClinicClock clock;
     private final ObjectMapper json;
 
-    AuditTrailService(AuditTrailRepository repo, AuditService audit, Clock clock, ObjectMapper json) {
+    AuditTrailService(AuditTrailRepository repo, AuditService audit, ClinicClock clock, ObjectMapper json) {
         this.repo = repo;
         this.audit = audit;
         this.clock = clock;
@@ -56,7 +55,7 @@ public class AuditTrailService {
         Page page = page(tenant(caller), f, cursor, limit);
         if (cursor == null || cursor.isBlank()) { // one audit row per search, not per scrolled page
             audit.record(tenant(caller), "staff", actor(caller), caller.getClaimAsString("staffName"), caller.getClaimAsString("roleName"), ip,
-                    "audit.searched", "audit_log", null, null, filterMap(resolve(f)));
+                    "audit.searched", "audit_log", null, null, filterMap(resolve(tenant(caller), f)));
         }
         return page;
     }
@@ -70,7 +69,7 @@ public class AuditTrailService {
         Page page = page(tenant, new Filters(patientId, null, "all", null, from, to), cursor, limit);
         if (cursor == null || cursor.isBlank()) {
             audit.record(tenant, "staff", actor(caller), caller.getClaimAsString("staffName"), caller.getClaimAsString("roleName"), ip,
-                    "audit.patient_history_viewed", "patient", patientId, null, filterMap(resolve(new Filters(patientId, null, "all", null, from, to))));
+                    "audit.patient_history_viewed", "patient", patientId, null, filterMap(resolve(tenant, new Filters(patientId, null, "all", null, from, to))));
         }
         return page;
     }
@@ -84,7 +83,7 @@ public class AuditTrailService {
         if (repo.exportsLastHour(tenant) >= MAX_EXPORTS_PER_HOUR) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "rate-limited", "Too many exports", "Up to " + MAX_EXPORTS_PER_HOUR + " audit exports an hour. Try again later.");
         }
-        Filters r = resolve(f);
+        Filters r = resolve(tenant, f);
         List<AuditTrailRepository.Row> rows = repo.search(query(tenant, r, null), MAX_EXPORT_ROWS + 1);
         if (rows.size() > MAX_EXPORT_ROWS) {
             throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "too-many-rows", "Too many rows", "An export holds up to " + MAX_EXPORT_ROWS + " rows. Narrow the dates or filters.",
@@ -115,7 +114,7 @@ public class AuditTrailService {
         if (limit < 1 || limit > 100) {
             throw bad("limit is 1 to 100.");
         }
-        List<AuditTrailRepository.Row> rows = repo.search(query(tenant, resolve(f), cursor), limit + 1);
+        List<AuditTrailRepository.Row> rows = repo.search(query(tenant, resolve(tenant, f), cursor), limit + 1);
         String next = null;
         if (rows.size() > limit) {
             rows = rows.subList(0, limit);
@@ -126,17 +125,17 @@ public class AuditTrailService {
     }
 
     /** Defaults the window (the last 30 days) and enforces 13 months at most; kind to all. */
-    private Filters resolve(Filters f) {
+    private Filters resolve(UUID tenant, Filters f) {
         String kind = f.kind() == null ? "all" : f.kind();
         if (!List.of("all", "write", "read").contains(kind)) {
             throw bad("kind is write, read or all.");
         }
-        Instant to = f.to() == null ? clock.instant() : f.to();
+        Instant to = f.to() == null ? clock.now() : f.to();
         Instant from = f.from() == null ? to.minus(DEFAULT_WINDOW) : f.from();
         if (!from.isBefore(to)) {
             throw bad("from must be before to.");
         }
-        if (to.isAfter(from.atOffset(ZoneOffset.UTC).plusMonths(13).toInstant())) {
+        if (to.isAfter(from.atZone(clock.zone(tenant)).plusMonths(13).toInstant())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "range-too-large", "Range too large", "Pick a period of 13 months or less.", Map.of("code", "RANGE_TOO_LARGE"));
         }
         String action = f.action() == null || f.action().isBlank() ? null : f.action().strip();

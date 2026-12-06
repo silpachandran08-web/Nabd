@@ -118,7 +118,7 @@ public class InboxController {
     /** Marks the thread read up to a message (body {upToMessageId}). Reading is not an edit, so inbox:view is enough. */
     @PostMapping("/threads/{id}/read")
     @PreAuthorize("hasAuthority('inbox:view')")
-    public ResponseEntity<Void> read(@CurrentTenant UUID tenant, @PathVariable UUID id, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<Void> read(@CurrentTenant UUID tenant, @PathVariable UUID id, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         comms.call(HttpMethod.POST, "/threads/" + id + "/read", tenant, null, null, only(body, "upToMessageId"), ANY);
         return ResponseEntity.noContent().build();
     }
@@ -154,7 +154,7 @@ public class InboxController {
     @PostMapping("/threads/{id}/replies")
     @PreAuthorize("hasAuthority('inbox:edit')")
     public ResponseEntity<Object> reply(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id,
-                                        @RequestHeader(value = "Idempotency-Key", required = false) String key, @RequestBody Map<String, Object> body) {
+                                        @RequestHeader(value = "Idempotency-Key", required = false) String key, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         Object out = comms.call(HttpMethod.POST, "/threads/" + id + "/replies", tenant, staff, key, only(body, "text", "overrideClinical"), ANY);
         audited(tenant, staff, http, "inbox.reply", id, Map.of("textSha256", sha256(body.get("text")), "overrideClinical", Boolean.TRUE.equals(body.get("overrideClinical"))));
         return ResponseEntity.status(HttpStatus.CREATED).body(out);
@@ -164,7 +164,7 @@ public class InboxController {
     @PostMapping("/threads/{id}/template-sends")
     @PreAuthorize("hasAuthority('inbox:edit')")
     public ResponseEntity<Object> templateSend(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id,
-                                               @RequestHeader(value = "Idempotency-Key", required = false) String key, @RequestBody Map<String, Object> body) {
+                                               @RequestHeader(value = "Idempotency-Key", required = false) String key, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         Object out = comms.call(HttpMethod.POST, "/threads/" + id + "/template-sends", tenant, staff, key, only(body, "templateId", "params"), ANY);
         audited(tenant, staff, http, "inbox.template_send", id, Map.of("templateId", String.valueOf(body.get("templateId"))));
         return ResponseEntity.status(HttpStatus.CREATED).body(out);
@@ -172,7 +172,7 @@ public class InboxController {
 
     @PostMapping("/threads/{id}/assign")
     @PreAuthorize("hasAuthority('inbox:edit')")
-    public Object assign(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @RequestBody Map<String, Object> body) {
+    public Object assign(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         UUID assignee = body.get("staffId") instanceof String sid ? parse(sid) : null;
         if (assignee == null || tenantScope.run(tenant, () -> actors.listActiveWithEdit(tenant, "inbox")).stream().noneMatch(a -> a.id().equals(assignee))) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "assignee-not-eligible", "ASSIGNEE_NOT_ELIGIBLE", "Assignee must be an active staff member who can act in the inbox");
@@ -184,7 +184,7 @@ public class InboxController {
 
     @PostMapping("/threads/{id}/mode")
     @PreAuthorize("hasAuthority('inbox:edit')")
-    public Object mode(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @RequestBody Map<String, Object> body) {
+    public Object mode(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         Object out = comms.call(HttpMethod.POST, "/threads/" + id + "/mode", tenant, staff, null, only(body, "mode"), ANY);
         audited(tenant, staff, http, "inbox.mode", id, Map.of("mode", String.valueOf(body.get("mode"))));
         return out;
@@ -192,7 +192,7 @@ public class InboxController {
 
     @PostMapping("/threads/{id}/clinical")
     @PreAuthorize("hasAuthority('inbox:edit')")
-    public Object clinical(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @RequestBody Map<String, Object> body) {
+    public Object clinical(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         Object out = comms.call(HttpMethod.POST, "/threads/" + id + "/clinical", tenant, staff, null, only(body, "clinical"), ANY);
         audited(tenant, staff, http, "inbox.clinical_tag", id, Map.of("clinical", Boolean.TRUE.equals(body.get("clinical"))));
         return out;
@@ -200,7 +200,7 @@ public class InboxController {
 
     @PostMapping("/threads/{id}/notes")
     @PreAuthorize("hasAuthority('inbox:edit')")
-    public ResponseEntity<Object> addNote(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<Object> addNote(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         Object out = comms.call(HttpMethod.POST, "/threads/" + id + "/notes", tenant, staff, null, only(body, "outcome", "note"), ANY);
         audited(tenant, staff, http, "inbox.note", id, Map.of("outcome", String.valueOf(body.get("outcome")), "noteSha256", sha256(body.get("note"))));
         return ResponseEntity.status(HttpStatus.CREATED).body(out);
@@ -209,7 +209,7 @@ public class InboxController {
     /** Links the thread to one of the patients its phone matches (reception picks when a phone is shared by a family). */
     @PutMapping("/threads/{id}/patient")
     @PreAuthorize("hasAuthority('inbox:edit')")
-    public ResponseEntity<Void> pickPatient(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<Void> pickPatient(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         comms.call(HttpMethod.PUT, "/threads/" + id + "/patient", tenant, null, null, only(body, "patientRef"), ANY);
         audited(tenant, staff, http, "inbox.patient_linked", id, Map.of("patientRef", String.valueOf(body.get("patientRef"))));
         return ResponseEntity.noContent().build();
@@ -217,7 +217,7 @@ public class InboxController {
 
     @PostMapping("/canned-replies")
     @PreAuthorize("hasAuthority('inbox:edit')")
-    public ResponseEntity<Object> createCanned(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<Object> createCanned(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http, @jakarta.validation.Valid @RequestBody Map<String, Object> body) {
         Object out = comms.call(HttpMethod.POST, "/canned-replies", tenant, staff, null, only(body, "title", "body", "language"), ANY);
         audited(tenant, staff, http, "inbox.canned_reply_created", null, Map.of("language", String.valueOf(body.get("language"))));
         return ResponseEntity.status(HttpStatus.CREATED).body(out);
@@ -262,7 +262,7 @@ public class InboxController {
     @PostMapping("/messages/{messageId}/attach-to-visit")
     @PreAuthorize("hasAuthority('inbox:edit')")
     public ResponseEntity<AttachToVisitResponse> attachToVisit(@CurrentTenant UUID tenant, @CurrentStaff UUID staff, HttpServletRequest http,
-                                                               @PathVariable UUID messageId, @RequestBody AttachToVisitRequest body) {
+                                                               @PathVariable UUID messageId, @jakarta.validation.Valid @RequestBody AttachToVisitRequest body) {
         if (body == null || body.encounterId() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "inbox-encounter-required", "Visit required", "Choose the visit to attach to.");
         }

@@ -70,15 +70,9 @@ public class VaccineScheduleService implements VaccineDoseLink {
         this.refs = refs;
     }
 
-    /** The clinic's market for the reference data; null where no schedule exists (the calendar is then empty). */
+    /** The clinic's market for the reference data is its region code (V5231); a market with no live version has an empty calendar. */
     static String market(String regionCode) {
-        if (regionCode == null) return null;
-        return switch (regionCode) {
-            case "IN" -> "IN";
-            case "SA" -> "KSA";
-            case "AE" -> "UAE";
-            default -> null;
-        };
+        return regionCode;
     }
 
     @Transactional
@@ -87,14 +81,18 @@ public class VaccineScheduleService implements VaccineDoseLink {
         return new Schedule(version, load(patientId));
     }
 
+    private Integer liveVersion(String market) {
+        return market == null ? null : jdbc.queryForObject("SELECT max(version) FROM vaccine_schedule_versions WHERE market = ? AND activated_at <= now()",
+                Integer.class, market); // max() of no rows is one null row
+    }
+
     /** Recomputes the child's open doses; returns the live schedule version, or null when the market has none. */
     private Integer sync(UUID patientId) {
         UUID t = tenant.current();
         LocalDate dob = jdbc.queryForList("SELECT dob FROM patients WHERE tenant_id = ? AND id = ?", LocalDate.class, t, patientId).stream().findFirst()
                 .orElseThrow(ApiException::notFound);
         String market = market(clock.region(t));
-        Integer version = market == null ? null : jdbc.queryForObject("SELECT max(version) FROM vaccine_schedule_versions WHERE market = ? AND activated_at <= now()",
-                Integer.class, market); // max() of no rows is one null row
+        Integer version = liveVersion(market);
         if (version == null) return null;
         LocalDate today = clock.clinicDate(t);
         Map<String, Map<String, Object>> have = new HashMap<>();
@@ -230,7 +228,7 @@ public class VaccineScheduleService implements VaccineDoseLink {
 
     /** AC4: a child whose calendar nobody has opened has no dose rows yet; seed the under-18s (the house age of majority) so they are reminded too; sync() is a no-op when the market has no live version. */
     private void seedUnsynced(UUID t, LocalDate today) {
-        if (market(clock.region(t)) == null) return;
+        if (liveVersion(market(clock.region(t))) == null) return;
         // shortcut: 200 new children per run, the job runs often; raise if a clinic onboards a large backlog of children at once
         for (UUID p : jdbc.queryForList("SELECT p.id FROM patients p WHERE p.tenant_id = ? AND p.dob IS NOT NULL AND p.dob >= ? " +
                 "AND NOT EXISTS (SELECT 1 FROM child_vaccine_doses c WHERE c.tenant_id = p.tenant_id AND c.patient_id = p.id) ORDER BY p.dob DESC LIMIT 200",

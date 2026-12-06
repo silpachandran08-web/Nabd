@@ -37,7 +37,7 @@ public class NursingTaskController {
     @Idempotent
     @PostMapping
     @PreAuthorize("hasAnyAuthority('nursing:create','clinical:edit')")
-    public ResponseEntity<Map<String, Object>> create(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @RequestBody NursingTaskService.CreateRequest body) {
+    public ResponseEntity<Map<String, Object>> create(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @jakarta.validation.Valid @RequestBody NursingTaskService.CreateRequest body) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(tenantId, staff, RequestMeta.clientIp(http), body));
     }
 
@@ -51,14 +51,14 @@ public class NursingTaskController {
     @Idempotent
     @PostMapping("/{id}/complete")
     @PreAuthorize("hasAuthority('nursing:edit')")
-    public Map<String, Object> complete(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @RequestBody(required = false) CompleteRequest body) {
+    public Map<String, Object> complete(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @jakarta.validation.Valid @RequestBody(required = false) CompleteRequest body) {
         return service.complete(tenantId, staff, RequestMeta.clientIp(http), id, body == null ? null : body.note());
     }
 
     @Idempotent
     @PostMapping("/{id}/decline")
     @PreAuthorize("hasAuthority('nursing:edit')")
-    public Map<String, Object> decline(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @RequestBody DeclineRequest body) {
+    public Map<String, Object> decline(@CurrentTenant UUID tenantId, @CurrentStaff UUID staff, HttpServletRequest http, @PathVariable UUID id, @jakarta.validation.Valid @RequestBody DeclineRequest body) {
         return service.decline(tenantId, staff, RequestMeta.clientIp(http), id, body.reason());
     }
 

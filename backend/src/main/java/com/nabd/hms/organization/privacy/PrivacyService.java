@@ -26,7 +26,7 @@ import java.util.UUID;
 @Service
 public class PrivacyService {
 
-    /** The markets whose privacy law (DPDP India, PDPL KSA) requires a named grievance contact. */
+    /** The markets whose privacy law (DPDP India, PDPL Saudi Arabia) requires a named grievance contact. */
     static final Set<String> GRIEVANCE_REQUIRED = Set.of("IN", "SA");
 
     public record Metrics(double consentCoveragePct, int openDsr, int overdueDsr, int pendingBtgReviews, int noticeReackBacklog, boolean grievanceContactMissing) {

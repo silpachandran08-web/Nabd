@@ -3,7 +3,6 @@ package com.nabd.hms.lab;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ClinicClock;
-import com.nabd.hms.common.EmailSender;
 import com.nabd.hms.common.OpaqueTokens;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.iam.api.ActorDirectory;
@@ -17,14 +16,10 @@ import com.nabd.hms.shared.FileStore;
 import com.nabd.hms.shared.notify.NotificationPort;
 import com.nabd.hms.shared.notify.NotificationPurpose;
 import com.nabd.hms.shared.notify.NotificationRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.security.MessageDigest;
@@ -50,25 +45,24 @@ import java.util.UUID;
 public class LabReferralService {
 
     static final Duration LINK_TTL = Duration.ofDays(7);
-    private static final Logger log = LoggerFactory.getLogger(LabReferralService.class);
     private static final int MAX_DAYS = 366;
 
     private final LabReferralRepository repo;
     private final FileStore files;
     private final NotificationPort notifications;
-    private final EmailSender email;
+    private final LabReferralMailer mailer;
     private final TenantContext tenantContext;
     private final ClinicClock clock;
     private final AuditService audit;
     private final ActorDirectory actors;
     private final String apiBase;
 
-    LabReferralService(LabReferralRepository repo, FileStore files, NotificationPort notifications, EmailSender email, TenantContext tenantContext,
+    LabReferralService(LabReferralRepository repo, FileStore files, NotificationPort notifications, LabReferralMailer mailer, TenantContext tenantContext,
                        ClinicClock clock, AuditService audit, ActorDirectory actors, @Value("${app.api-base-url:http://localhost:8080}") String apiBase) {
         this.repo = repo;
         this.files = files;
         this.notifications = notifications;
-        this.email = email;
+        this.mailer = mailer;
         this.tenantContext = tenantContext;
         this.clock = clock;
         this.audit = audit;
@@ -98,7 +92,7 @@ public class LabReferralService {
             notifications.request(new NotificationRequest(NotificationPurpose.LAB_REFERRER_REPORT, "lab_report", r.id(), null, phone, "en",
                     List.of(link), null, null, null, "lab-referrer:" + r.id()));
         } else {
-            sendEmailAfterCommit(mail, "A lab report is ready", "A lab report for a patient you referred is ready. Open it here (valid " + LINK_TTL.toDays()
+            mailer.sendAfterCommit(mail, "A lab report is ready", "A lab report for a patient you referred is ready. Open it here (valid " + LINK_TTL.toDays()
                     + " days):\n" + link + "\n");
         }
         record(tenantId, staffId, ip, "lab.referrer_report_shared", r.id(), Map.of("channel", channel, "version", r.version(), "referringDoctorId", t.doctorId()));
@@ -108,20 +102,6 @@ public class LabReferralService {
     /** A newer version replaced the report: the doctor's links to the old one end. */
     void revokeForOrder(UUID tenantId, UUID orderId) {
         repo.revokeForOrder(tenantId, orderId);
-    }
-
-    /** Best effort: a mail failure is logged, never undoes the release. */
-    private void sendEmailAfterCommit(String to, String subject, String body) {
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                try {
-                    email.send(to, subject, body);
-                } catch (RuntimeException e) {
-                    log.warn("PHL-058 referrer report email was not delivered: {}", e.toString());
-                }
-            }
-        });
     }
 
     // ------------------------------------------------------------------ the public link

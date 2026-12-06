@@ -57,7 +57,7 @@ class DemoSeedRepository {
     }
 
     /** Today's queue: the first patients, spread over the doctors, tokens numbered per doctor from 1. */
-    int insertQueue(UUID tenantId, List<UUID> doctors) {
+    int insertQueue(UUID tenantId, List<UUID> doctors, java.time.LocalDate day) {
         List<UUID> patients = jdbc.query("SELECT id FROM patients WHERE tenant_id = ? AND is_synthetic ORDER BY name LIMIT ?",
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, QUEUE_STATUSES.size() * 2);
         UUID department = jdbc.query("SELECT id FROM departments WHERE tenant_id = ? ORDER BY created_at LIMIT 1",
@@ -66,8 +66,8 @@ class DemoSeedRepository {
         for (int i = 0; i < patients.size(); i++) {
             int d = i % doctors.size();
             jdbc.update("INSERT INTO queue_entries (id, tenant_id, patient_id, doctor_id, department_id, queue_date, token_number, source, status) " +
-                            "VALUES (?,?,?,?,?,CURRENT_DATE,?,'walk_in',?)",
-                    com.nabd.hms.shared.UuidV7.next(), tenantId, patients.get(i), doctors.get(d), department, ++token[d], QUEUE_STATUSES.get(i % QUEUE_STATUSES.size()));
+                            "VALUES (?,?,?,?,?,?,?,'walk_in',?)",
+                    com.nabd.hms.shared.UuidV7.next(), tenantId, patients.get(i), doctors.get(d), department, day, ++token[d], QUEUE_STATUSES.get(i % QUEUE_STATUSES.size()));
         }
         return patients.size();
     }

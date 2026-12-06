@@ -109,6 +109,6 @@ public class RxPurchaseReportService {
         if (lo.isAfter(hi)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Invalid period", "from must not be after to.");
         }
-        return repo.aggregate(t, lo, hi);
+        return repo.aggregate(t, lo, hi, clock.zone(t));
     }
 }

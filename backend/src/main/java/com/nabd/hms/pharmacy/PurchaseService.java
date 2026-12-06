@@ -4,7 +4,6 @@ import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.DomainEventType;
-import com.nabd.hms.common.EmailSender;
 import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.OpaqueTokens;
 import com.nabd.hms.common.TenantContext;
@@ -14,15 +13,11 @@ import com.nabd.hms.pharmacy.dto.PurchaseDtos;
 import com.nabd.hms.shared.notify.NotificationPort;
 import com.nabd.hms.shared.notify.NotificationPurpose;
 import com.nabd.hms.shared.notify.NotificationRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -46,7 +41,6 @@ import java.util.UUID;
 public class PurchaseService {
 
     static final int WINDOW_DAYS = 30;
-    private static final Logger log = LoggerFactory.getLogger(PurchaseService.class);
     /** The supplier's document link works this long after sending. */
     static final Duration LINK_TTL = Duration.ofDays(30);
 
@@ -56,15 +50,15 @@ public class PurchaseService {
     private final AuditService audit;
     private final ActorDirectory actors;
     private final NotificationPort notifications;
-    private final EmailSender email;
+    private final PurchaseOrderMailer mailer;
     private final EventPublisher events;
     private final String apiBase;
 
     PurchaseService(PurchaseRepository repo, TenantContext tenant, ClinicClock clock, AuditService audit, ActorDirectory actors,
-                    NotificationPort notifications, EmailSender email, EventPublisher events,
+                    NotificationPort notifications, PurchaseOrderMailer mailer, EventPublisher events,
                     @Value("${app.api-base-url:http://localhost:8080}") String apiBase) {
         this.notifications = notifications;
-        this.email = email;
+        this.mailer = mailer;
         this.events = events;
         this.apiBase = apiBase.replaceAll("/+$", "");
         this.repo = repo;
@@ -245,31 +239,17 @@ public class PurchaseService {
         String token = OpaqueTokens.generate();
         String link = apiBase + "/v1/public/purchase-orders/" + t + "." + token + "/pdf";
         String label = po.poNumber() != null ? po.poNumber() : id.toString().substring(0, 8);
-        repo.markSent(t, id, staffId, channel, OpaqueTokens.sha256Hex(token), Instant.now().plus(LINK_TTL));
+        repo.markSent(t, id, staffId, channel, OpaqueTokens.sha256Hex(token), clock.now().plus(LINK_TTL));
         if ("whatsapp".equals(channel)) {
             notifications.request(new NotificationRequest(NotificationPurpose.PURCHASE_ORDER_SENT, "purchase_order", id, null, phone, "en",
                     List.of(label, link), null, null, null, "po-sent:" + id));
         } else {
-            sendEmailAfterCommit(mail, "Purchase order " + label, "Please find purchase order " + label + " here (valid 30 days):\n" + link + "\n");
+            mailer.sendAfterCommit(mail, "Purchase order " + label, "Please find purchase order " + label + " here (valid 30 days):\n" + link + "\n");
         }
         record(t, staffId, ip, "pharmacy.purchase_order_sent", "purchase_order", id, Map.of("from", status, "to", "sent", "channel", channel, "poNumber", label));
         events.publish(t, DomainEventType.PHARMACY_PURCHASE_ORDER_SENT, id,
                 Map.of("purchaseOrderId", id, "supplierId", s.id(), "channel", channel, "lineCount", po.lines().size()));
         return repo.order(t, id).orElseThrow();
-    }
-
-    /** Best effort: a mail failure is logged, never rolls the send back (the PO is sent; staff can read the link channel in the audit). */
-    private void sendEmailAfterCommit(String to, String subject, String body) {
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                try {
-                    email.send(to, subject, body);
-                } catch (RuntimeException e) {
-                    log.warn("purchase order email was not delivered: {}", e.toString());
-                }
-            }
-        });
     }
 
     @Transactional
