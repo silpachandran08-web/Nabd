@@ -39,6 +39,12 @@ public class IdentityPersons {
     public record FacilityLink(String facilityName) {
     }
 
+    /** IDC-044: the clinic patient this Person is linked to at one clinic (the custodian's own record), if any. */
+    public Optional<UUID> patientAt(String region, UUID personId, UUID tenantId) {
+        return plane().jdbc().queryForList("SELECT patient_id FROM identity.person_links WHERE region = ? AND person_id = ? AND tenant_id = ?", UUID.class, region, personId, tenantId)
+                .stream().findFirst();
+    }
+
     /** IDC-054: one clinic record of a Person who has not opted out of the chain directory. */
     public record Peer(UUID personId, UUID tenantId, UUID patientId, byte[] nameEnc) {
     }

@@ -23,6 +23,11 @@ public interface ConsentArtefacts {
     record Activated(String publicRef, Instant validUntil, String signatureJws, String kid) {
     }
 
+    /** IDC-044: the artefact as it stands now, for the providing facility's adapter to re-check before it discloses (PEP 2). */
+    record Standing(UUID id, String publicRef, String region, UUID personId, UUID requestingTenantId, UUID providingTenantId, String status,
+                    List<String> categories, Instant validUntil, Integer maxAccessCount, int accessCount) {
+    }
+
     Created request(UUID staffId, RequestCmd cmd);
 
     /** capacity PATIENT or DOCTOR; the doctor's approval is the providing facility's. Returns the new status. */
@@ -43,4 +48,7 @@ public interface ConsentArtefacts {
 
     /** One disclosure under the artefact (access_log + consent_events); returns the new access count. */
     int recordAccess(UUID id, UUID actorRef);
+
+    /** The artefact's current standing; 404 unless the caller's facility is a party. Reads only, writes nothing. */
+    Standing standing(UUID id);
 }

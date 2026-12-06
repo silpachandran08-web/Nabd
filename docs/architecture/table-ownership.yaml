@@ -54,7 +54,10 @@ modules:
     # IDC-054: the chain directory owns no table either: the V5250 functions exchange_chain_directory_state / _read answer for the caller's own brand and
     # region (they read tenants, brands, patients, consents, audit_log and write phi_read_log); the Person candidates come from identity.api.ChainDirectoryPeers.
     owns: [care_team_members, department_visibility_overrides, facility_access_policies, rx_dispense_claims, rx_network_manifests, sensitive_category_rules]
-    reads: [departments, queue_entries, staff, tenants]
+    # IDC-044: the consent-scoped record adapter reads the providing facility's clinical tables on its own nabd_exchange_reader connection (SELECT only,
+    # one tenant per transaction, V5340): exchange.reader.ClinicalRecordReader. These reads are named by the story itself (doc 07 s5.2); the
+    # architecture review still has to accept them as reads of the owners' tables.
+    reads: [chronic_conditions, clinical_documents, clinical_notes, departments, lab_order_items, lab_orders, lab_reports, lab_results, lab_tests, note_amendments, patient_allergies, patients, prescription_items, prescriptions, queue_entries, staff, tenants, vitals]
   consent:
     # IDC-040: the consent plane (consent schema, nabd_consent_owner owns it, nabd_exchange reads and calls the transition functions only).
     # Rows change only through the SECURITY DEFINER functions consent.request/approve/deny/cancel/narrow/activate/revoke/expire/record_access

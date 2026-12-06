@@ -126,7 +126,9 @@ class TenancyRulesTest {
 
     static final java.util.regex.Pattern RAW_TENANT_GUC = java.util.regex.Pattern.compile(
             "(?i)set_config\\s*\\(\\s*'app\\.(tenant_id|visible_tenant_ids)'|\\bset\\s+(local\\s+|session\\s+)?app\\.(tenant_id|visible_tenant_ids)\\s*(=|to\\b)");
-    static final Set<String> GUC_WRITERS = Set.of("com/nabd/hms/common/TenantContext.java", "com/nabd/hms/common/RepositoryTransactionGuard.java");
+    // IDC-044: ExchangeReaderDb binds the PROVIDING facility on its own nabd_exchange_reader pool (not the tenant DataSource, no TenantContext in that thread); it never writes the widening settings
+    static final Set<String> GUC_WRITERS = Set.of("com/nabd/hms/common/TenantContext.java", "com/nabd/hms/common/RepositoryTransactionGuard.java",
+            "com/nabd/hms/exchange/reader/ExchangeReaderDb.java");
 
     /** Source files (relative to root) that write a tenant GUC outside the tenancy core. */
     static Set<String> rawTenantGucWriters(Path root) throws IOException {

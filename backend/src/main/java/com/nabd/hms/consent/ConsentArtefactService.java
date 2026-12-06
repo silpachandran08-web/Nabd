@@ -215,6 +215,14 @@ public class ConsentArtefactService implements ConsentArtefacts {
         return store.recordAccess(tenant, id, actorRef, clock.now());
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Standing standing(UUID id) {
+        ConsentStore.Row r = party(tenantContext.current(), id);
+        return new Standing(r.id(), r.publicRef(), r.region(), r.personId(), r.requestingTenantId(), r.providingTenantId(), r.status(), r.categories(),
+                r.validUntil(), r.maxAccessCount(), r.accessCount());
+    }
+
     public record Detail(ConsentStore.Row row, List<ConsentStore.ApprovalRow> approvals, UUID tenant) {
     }
 
