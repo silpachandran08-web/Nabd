@@ -136,8 +136,8 @@ def db_columns(url):
     q = ("SELECT n.nspname||'.'||k.relname||'.'||a.attname FROM pg_attribute a JOIN pg_class k ON k.oid = a.attrelid "
          "JOIN pg_namespace n ON n.oid = k.relnamespace WHERE k.relkind IN ('r','p') AND NOT k.relispartition "
          f"AND a.attnum > 0 AND NOT a.attisdropped AND n.nspname IN ({','.join(repr(s) for s in SCHEMAS)}) "
-         # Flyway's own bookkeeping table (not product data; CI's migrate-check.sh creates it): see DOC#tagging-columns
-         "AND NOT (n.nspname = 'public' AND k.relname = 'flyway_schema_history')")
+         # Flyway's own bookkeeping table in every schema (public, identity, consent; not product data; CI's migrate-check.sh creates it): see DOC#tagging-columns
+         "AND k.relname <> 'flyway_schema_history'")
     return set(subprocess.run(["psql", url, "-Atc", q], capture_output=True, text=True, check=True).stdout.split())
 
 

@@ -316,10 +316,9 @@ class ScheduleRepository {
      * closes out any still-active one first, so the unique active-per-doctor index never fires. */
     UUID announceDelay(UUID tenantId, UUID doctorId, int delayMinutes, String reason, String reasonCode, boolean broadcast,
                        UUID announcedBy, java.time.LocalDate clinicDate, Instant expiresAt) {
-        // A concurrent announcement for the same doctor loses (409); sequential ones still supersede.
-        // Also lost if another announcement was inserted after this transaction began (shortcut: requests staggered beyond a txn are indistinguishable from fast sequential supersedes, which must stay 201).
+        // ACC-024: one active delay per doctor. After taking the lock, an active (uncleared, unexpired) delay committed by a racing request means this one loses (409).
         if (!Boolean.TRUE.equals(jdbc.queryForObject("SELECT pg_try_advisory_xact_lock(hashtext(?))", Boolean.class, "doctor-delay:" + doctorId))
-                || Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM doctor_delays WHERE doctor_id = ? AND cleared_at IS NULL AND announced_at >= transaction_timestamp())", Boolean.class, doctorId))) {
+                || Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM doctor_delays WHERE doctor_id = ? AND cleared_at IS NULL AND expires_at > clock_timestamp())", Boolean.class, doctorId))) {
             throw new DuplicateKeyException("delay announcement in flight");
         }
         clearActiveDelay(tenantId, doctorId, announcedBy);

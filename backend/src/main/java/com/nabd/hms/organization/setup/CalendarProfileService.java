@@ -111,6 +111,12 @@ public class CalendarProfileService implements CalendarProfiles {
         repo.seed(tenantId, repo.regionDefault(region));
     }
 
+    @Override
+    @Transactional
+    public void deleteFor(UUID tenantId) {
+        repo.delete(tenantId);
+    }
+
     private static int byWeek(String a, String b) {
         return DayOfWeek.valueOf(a.toUpperCase(Locale.ROOT)).compareTo(DayOfWeek.valueOf(b.toUpperCase(Locale.ROOT)));
     }

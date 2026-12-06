@@ -61,14 +61,15 @@ class TerritoryRepository {
     record RegionMrr(long mrrCents, String currency) {
     }
 
-    Map<String, RegionMrr> mrrByRegion() {
+    /** region -> currency -> MRR; the caller picks the region's own currency so another currency's row never replaces it. */
+    Map<String, Map<String, RegionMrr>> mrrByRegion() {
         return jdbc.query(
                 "SELECT t.region_code AS region, s.currency, sum(s.mrr_cents) AS mrr FROM tenants t " +
                         "JOIN master.subscriptions s ON s.tenant_id = t.id GROUP BY t.region_code, s.currency",
                 rs -> {
-                    Map<String, RegionMrr> out = new java.util.HashMap<>();
+                    Map<String, Map<String, RegionMrr>> out = new java.util.HashMap<>();
                     while (rs.next()) {
-                        out.put(rs.getString("region"), new RegionMrr(rs.getLong("mrr"), rs.getString("currency")));
+                        out.computeIfAbsent(rs.getString("region"), k -> new java.util.HashMap<>()).put(rs.getString("currency"), new RegionMrr(rs.getLong("mrr"), rs.getString("currency")));
                     }
                     return out;
                 });

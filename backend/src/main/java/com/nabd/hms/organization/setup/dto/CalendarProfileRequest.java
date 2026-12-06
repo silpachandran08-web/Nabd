@@ -10,7 +10,7 @@ import java.util.List;
 
 /** ADM-029: weekendDays are full lowercase English day names (at most three); fridayBreak is the Jumu'ah window, absent for none. */
 @Schema(name = "CalendarProfileRequest")
-public record CalendarProfileRequest(@NotNull @Size(max = 3) List<@Pattern(regexp = "^(?i)(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$") String> weekendDays,
+public record CalendarProfileRequest(@NotNull @Size(max = 3) List<@Pattern(regexp = "^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$", flags = Pattern.Flag.CASE_INSENSITIVE) String> weekendDays,
                                      @Valid FridayBreak fridayBreak,
                                      @NotNull Boolean showHijri) {
 

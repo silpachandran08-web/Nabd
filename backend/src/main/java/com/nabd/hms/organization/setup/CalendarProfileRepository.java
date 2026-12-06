@@ -47,4 +47,8 @@ class CalendarProfileRepository {
         jdbc.update("INSERT INTO calendar_profiles (tenant_id, weekend_days, friday_break, show_hijri) VALUES (?, ?::text[], CASE WHEN ?::text IS NULL THEN NULL ELSE jsonb_build_object('from', ?::text, 'to', ?::text) END, ?) ON CONFLICT (tenant_id) DO NOTHING",
                 tenantId, d.weekendDays().toArray(new String[0]), d.breakFrom(), d.breakFrom(), d.breakTo(), d.showHijri());
     }
+
+    void delete(UUID tenantId) {
+        jdbc.update("DELETE FROM calendar_profiles WHERE tenant_id = ?", tenantId);
+    }
 }
