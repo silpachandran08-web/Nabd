@@ -281,7 +281,8 @@
       "ipd": "Inpatient care",
       "patient_app": "Patient app",
       "ai_safety": "AI safety checks",
-      "own_whatsapp_number": "Your own WhatsApp number"
+      "own_whatsapp_number": "Your own WhatsApp number",
+      "teleconsult": "Video consultations"
     }
   },
   "whiteGlove": {

@@ -77,6 +77,13 @@ class ChargeCatalogueService implements ChargeCatalogue {
         return out;
     }
 
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public java.util.Optional<Charge> activeByCode(String code) {
+        return repo.findActiveChargeByCode(tenantContext.current(), code)
+                .map(c -> new Charge(c.id(), c.code(), c.name(), c.baseAmount(), c.taxCode(), c.active()));
+    }
+
     private static ApiException duplicate(String code) {
         return new ApiException(HttpStatus.CONFLICT, "duplicate-code", "Code exists",
                 "The price list already has the code " + code + ".", Map.of("code", "DUPLICATE_CODE", "chargeCode", code));

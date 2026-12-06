@@ -67,11 +67,14 @@ public class PaymentIntentService {
     private final GatewayRefundService gatewayRefunds; // FIN-021
     private final GatewayRefundRepository advances; // FIN-021
     private final EventPublisher events;
+    private final com.nabd.hms.shared.booking.TeleconsultPayments teleconsults; // CLN-058
 
     PaymentIntentService(List<PaymentGatewayPort> gateways, PaymentIntentRepository repo, CheckoutRepository checkoutRepo,
                          CheckoutService checkout, TenantContext tenantContext, TenantScope scope, ClinicClock clock,
                          RegionRules regions, GuardianLookup guardians, NotificationPort notifications, AuditService audit,
-                         GatewayRefundService gatewayRefunds, GatewayRefundRepository advances, EventPublisher events) {
+                         GatewayRefundService gatewayRefunds, GatewayRefundRepository advances, EventPublisher events,
+                         com.nabd.hms.shared.booking.TeleconsultPayments teleconsults) {
+        this.teleconsults = teleconsults;
         this.events = events;
         this.gatewayRefunds = gatewayRefunds;
         this.advances = advances;
@@ -238,6 +241,7 @@ public class PaymentIntentService {
             repo.markPaid(intentId, clock.now(), gatewayRef, null);
             audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.deposit_paid", "appointment", appointmentId,
                     null, Map.of("intentId", intentId, "advanceId", String.valueOf(advanceId), "amountMinor", in.amountMinor()));
+            if (appointmentId != null) teleconsults.paid(tenantId, appointmentId); // CLN-058: a no-op unless this is a held video slot
             return true;
         }
         String key = "gw-" + intentId;

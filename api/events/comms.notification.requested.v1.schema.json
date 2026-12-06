@@ -46,6 +46,9 @@
         "rx_balance_ready",
         "deposit_refunded",
         "estimate_ready",
+        "teleconsult_confirmed",
+        "teleconsult_join",
+        "teleconsult_hold_expired",
         "checkin_feedback"
       ]
     },

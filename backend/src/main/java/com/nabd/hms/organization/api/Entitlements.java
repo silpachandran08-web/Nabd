@@ -1,6 +1,7 @@
 package com.nabd.hms.organization.api;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.Optional;
 
 /**
@@ -13,6 +14,9 @@ public interface Entitlements {
 
     /** True when the module may be used now: in the plan (or switched on) and not killed. */
     boolean has(String module);
+
+    /** CLN-058: the same answer for a named clinic, for the patient-edge service identity and jobs that have no clinic session. */
+    boolean hasFor(UUID tenantId, String module);
 
     /** True when a kill switch (global or for this clinic) is active for the feature: the answer is 503 FEATURE_DISABLED. */
     boolean killed(String feature);

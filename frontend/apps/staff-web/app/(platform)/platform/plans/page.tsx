@@ -24,7 +24,7 @@ type Plan = {
 };
 
 // ADM-034: the closed module list (server: PlanEntitlements.MODULES).
-const MODULES = ["queue_eta", "whatsapp_booking", "emr_erx", "billing", "pharmacy_external", "pharmacy_inhouse", "lab", "packages", "branded_site", "hr", "insurance", "ipd", "patient_app", "ai_safety", "own_whatsapp_number"];
+const MODULES = ["queue_eta", "whatsapp_booking", "emr_erx", "billing", "pharmacy_external", "pharmacy_inhouse", "lab", "packages", "branded_site", "hr", "insurance", "ipd", "patient_app", "ai_safety", "own_whatsapp_number", "teleconsult"];
 
 const emptyForm = { code: "", name: "", monthlyPrice: "", currency: "INR", seatLimit: "", active: true, pricingBasis: "per_clinic", branchLimit: "", modules: [] as string[] };
 

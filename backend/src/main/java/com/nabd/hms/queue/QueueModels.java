@@ -61,7 +61,7 @@ final class QueueModels {
                            Instant endTime, String status, Instant createdAt, boolean isFollowUp, String cancelReason,
                            String decisionSource, String channel, String bookingKind, Integer sessionToken,
                            String cancelReasonCode, Instant noShowAt, UUID noShowMarkedBy, UUID lateArrivalQueueEntryId, Instant patientConfirmedAt,
-                           String confirmationState) {
+                           String confirmationState, String visitClass, Instant holdExpiresAt) {
     }
 
     /** NB-116: a follow-up appointment that was missed — no_show, or scheduled 15+ days past its start. */

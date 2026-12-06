@@ -150,6 +150,15 @@ class SetupRepository {
                 chargeMapper(), tenantId, ids.toArray(new UUID[0]));
     }
 
+    /** CLN-058: the active head with this code (a doctor's teleconsult fee is a charge code). */
+    Optional<ChargeHeadRow> findActiveChargeByCode(UUID tenantId, String code) {
+        return jdbc.query(
+                "SELECT id, code, name, category, base_amount, follow_up_amount, emergency_amount, tax_code, " +
+                        "tax_rate_percent, doctor_override, active, effective_from, effective_to, display_order " +
+                        "FROM charge_catalogue WHERE tenant_id = ? AND code = ? AND active",
+                chargeMapper(), tenantId, code).stream().findFirst();
+    }
+
     /** PHL-041: those of the given codes the price master already has. */
     java.util.Set<String> chargeCodesIn(UUID tenantId, java.util.Collection<String> codes) {
         return new java.util.HashSet<>(jdbc.queryForList("SELECT code FROM charge_catalogue WHERE tenant_id = ? AND code = ANY (?)",
