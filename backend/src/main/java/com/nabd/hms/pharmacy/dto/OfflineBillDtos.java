@@ -30,7 +30,7 @@ public final class OfflineBillDtos {
     }
 
     @Schema(name = "OfflineBillPayment")
-    public record Payment(@NotNull @Pattern(regexp = "cash|card|upi|other") String method,
+    public record Payment(@NotNull @Pattern(regexp = "cash|card|upi|other|upi_unverified") String method,
                           @NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal amount, @Size(max = 100) String reference) {
     }
 

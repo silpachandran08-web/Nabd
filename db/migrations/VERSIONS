@@ -412,3 +412,4 @@ V5360 PLT-055 AE clinical retention seed: 25-year period and floor on clinical_o
 V5370 COM-047 visit_intake_submissions (patient-reported pre-visit answers, sealed)
 V5371 COM-047 visit_intake_settings, visit_intake_offers (per-clinic switch, single-use Flow token)
 V5372 COM-047 visit_intake_offer template, en
+V5380 PHL-038 invoice_pending_payments (offline UPI verify-later claims), controlled_register_entries.recorded_late/occurred_at (auto-w21-s6)

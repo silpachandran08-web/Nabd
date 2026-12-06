@@ -27,6 +27,10 @@ import java.util.UUID;
 @Transactional
 class OfflineBillWriter {
 
+    private static final java.util.Set<String> OFFLINE_METHODS = java.util.Set.of("cash", "upi_unverified");
+    /** the controlled-drug registers (not Schedule H1/X or the semi-controlled ones) */
+    private static final java.util.Set<String> OFFLINE_BLOCKED_REGISTERS = java.util.Set.of("IN_NDPS", "SA_CONTROLLED", "AE_CD", "QA_CD");
+
     private final OfflineBillRepository repo;
     private final DispenseInvoicing invoicing;
     private final TenantContext tenant;
@@ -35,9 +39,11 @@ class OfflineBillWriter {
     private final ActorDirectory actors;
     private final ClinicClock clock;
     private final SyncConflictService conflicts;
+    private final ControlledRegisterRepository registers;
 
     OfflineBillWriter(OfflineBillRepository repo, DispenseInvoicing invoicing, TenantContext tenant, EventPublisher events, AuditService audit, ActorDirectory actors, ClinicClock clock,
-                      SyncConflictService conflicts) {
+                      SyncConflictService conflicts, ControlledRegisterRepository registers) {
+        this.registers = registers;
         this.conflicts = conflicts;
         this.repo = repo;
         this.invoicing = invoicing;
@@ -68,13 +74,30 @@ class OfflineBillWriter {
             throw new ApiException(HttpStatus.BAD_REQUEST, "created-at-implausible", "Bill time implausible",
                     "The bill time is in the future or more than 90 days old; check the device clock.");
         }
+        // PHL-038: money the device cannot confirm is never booked as collected, and a controlled drug is never sold on a queued bill
+        for (OfflineBillDtos.Payment p : bill.payments() == null ? List.<OfflineBillDtos.Payment>of() : bill.payments()) {
+            if (!OFFLINE_METHODS.contains(p.method())) {
+                throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "offline-payment-method", "Payment method not allowed offline",
+                        "Offline bills take cash or 'UPI - verify later' only; card and confirmed UPI need the network.");
+            }
+            if ("upi_unverified".equals(p.method()) && (p.reference() == null || p.reference().isBlank())) {
+                throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "offline-upi-reference-required", "UPI reference required",
+                        "A 'UPI - verify later' payment needs the customer's UPI reference.");
+            }
+        }
+        for (OfflineBillDtos.Line l : bill.lines()) {
+            if (registers.registerTypeOfCode(t, l.chargeCode()).filter(OFFLINE_BLOCKED_REGISTERS::contains).isPresent()) {
+                throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "offline-controlled-item", "Controlled item cannot be sold offline",
+                        "A controlled drug cannot be sold on an offline bill; sell it with the network.");
+            }
+        }
         List<DispenseInvoicing.Line> lines = bill.lines().stream()
                 .map(l -> new DispenseInvoicing.Line(l.chargeCode(), l.quantity(), l.prescriptionItemId(), l.scheduleAckReason())).toList();
         List<DispenseInvoicing.Payment> pay = bill.payments() == null ? List.of() : bill.payments().stream()
                 .map(p -> new DispenseInvoicing.Payment(p.method(), p.amount(), p.reference())).toList();
         DispenseInvoicing.Issued issued;
         List<OfflineGateRelax.Finding> gate;
-        OfflineGateRelax.begin(); // PHL-037: an Rx finding on a bill that already happened is recorded, not refused
+        OfflineGateRelax.begin(bill.createdAt()); // PHL-037: an Rx finding on a bill that already happened is recorded, not refused
         try {
             issued = invoicing.invoiceOffline(staffId, ip, lines, pay, deviceId, bill.provisionalNo(), bill.createdAt());
         } finally {
