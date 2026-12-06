@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:identity.person.linked.v1",
+  "title": "identity.person.linked.v1",
+  "description": "A clinic patient was linked to a Nabd Person (IDC-033): L1 when she answered a WhatsApp OTP, L2 once a verified ABHA is attached (published again when a linked Person is raised to L2). Subject = the patient. Ids and the assurance level only. Consumers core.patient, core.consent: log-only handlers until they exist.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tenantId", "region", "personId", "patientId", "assurance", "version"],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "region": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "personId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "patientId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "assurance": {
+      "type": "string",
+      "enum": ["L1", "L2"]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "region": "IN",
+      "personId": "22222222-2222-4222-8222-222222222222",
+      "patientId": "33333333-3333-4333-8333-333333333333",
+      "assurance": "L1",
+      "version": 1
+    }
+  ]
+}

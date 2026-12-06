@@ -23,4 +23,7 @@ public interface SignedRxLines {
 
     /** The visit's signed prescription in the caller's tenant; empty for a draft or none. */
     java.util.Optional<Signed> signed(UUID queueEntryId);
+
+    /** CLN-010: true when the visit has a prescription with medicines that is still a draft (not signed), so closing the visit must wait. */
+    boolean hasUnsignedDraft(UUID queueEntryId);
 }

@@ -101,9 +101,14 @@ class PhiReadCapture implements ResponseBodyAdvice<Object> {
             out.add(own);
             return out;
         }
+        out.addAll(family(body));
+        if (!out.isEmpty()) {
+            return out;
+        }
         Iterable<?> items = body instanceof Iterable<?> it ? it : firstList(body);
         if (items != null) {
             for (Object item : items) {
+                out.addAll(family(item));
                 for (String k : key.split(",")) { // ACC-030: "a.patientId,b.patientId" = several patients per item
                     UUID id = component(item, k);
                     if (id != null) {
@@ -113,6 +118,18 @@ class PhiReadCapture implements ResponseBodyAdvice<Object> {
             }
         }
         return out;
+    }
+
+    /** COM-030: a family-linked thread has no patientRef; its read is a read of every {familyPatientRefs} member. */
+    private static List<UUID> family(Object o) {
+        if (o != null && o.getClass().isRecord()) {
+            for (RecordComponent c : o.getClass().getRecordComponents()) {
+                if (c.getName().equals("familyPatientRefs") && read(c, o) instanceof List<?> l) {
+                    return l.stream().filter(UUID.class::isInstance).map(UUID.class::cast).toList();
+                }
+            }
+        }
+        return List.of();
     }
 
     private static UUID component(Object o, String name) {

@@ -4,6 +4,7 @@ import com.nabd.hms.clinical.dental.dto.DentalCaseDtos.ChairNoteItem;
 import com.nabd.hms.clinical.dental.dto.DentalCaseDtos.ChairNoteRequest;
 import com.nabd.hms.clinical.dental.dto.DentalCaseDtos.ImageItem;
 import com.nabd.hms.clinical.dental.dto.DentalCaseDtos.ImageRequest;
+import com.nabd.hms.clinical.api.UsableLots;
 import com.nabd.hms.clinical.dental.dto.DentalCaseDtos.LaLot;
 import com.nabd.hms.clinical.dental.dto.DentalCaseDtos.Preset;
 import com.nabd.hms.clinical.dental.dto.DentalCaseDtos.SettingsResponse;
@@ -47,14 +48,16 @@ public class DentalCaseService {
     private final ActorDirectory actors;
     private final ClinicClock clock;
     private final ObjectMapper json;
+    private final UsableLots lots;
 
-    DentalCaseService(DentalCaseRepository repo, FileStore files, AuditService audit, ActorDirectory actors, ClinicClock clock, ObjectMapper json) {
+    DentalCaseService(DentalCaseRepository repo, FileStore files, AuditService audit, ActorDirectory actors, ClinicClock clock, ObjectMapper json, UsableLots lots) {
         this.repo = repo;
         this.files = files;
         this.audit = audit;
         this.actors = actors;
         this.clock = clock;
         this.json = json;
+        this.lots = lots;
     }
 
     /** FDI permanent teeth: quadrant 1-4, position 1-8. */
@@ -143,12 +146,12 @@ public class DentalCaseService {
             if (!preset.la()) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "LA_NOT_EXPECTED", "No anaesthetic on this phrase", "Only an anaesthetic phrase records a drug and lot.");
             }
-            LaLot l = repo.usableLot(tenantId, clock.today(tenantId), req.laBatch().drugId(), req.laBatch().lot().strip())
+            UsableLots.Lot l = lots.find(tenantId, clock.today(tenantId), req.laBatch().drugId(), req.laBatch().lot().strip())
                     .orElseThrow(() -> new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "LA_LOT_UNKNOWN", "Lot not usable",
                             "This lot is not in pharmacy stock, is used up or has expired. Pick another lot.", Map.of("code", "LA_LOT_UNKNOWN")));
-            drugId = l.drugId();
-            lot = l.lot();
-            text = text + " · " + l.drugName() + " · lot " + l.lot();
+            drugId = l.itemId();
+            lot = l.batchNo();
+            text = text + " · " + l.itemName() + " · lot " + l.batchNo();
         }
         UUID id = repo.insertNote(tenantId, patientId, req.queueEntryId(), req.tooth(), preset.code(), text, drugId, lot, staffId);
         Map<String, Object> after = new LinkedHashMap<>(Map.of("tooth", req.tooth(), "presetCode", preset.code()));
@@ -166,7 +169,8 @@ public class DentalCaseService {
     public List<LaLot> laLots(UUID tenantId, String query) {
         String q = query == null ? "" : query.strip();
         if (q.length() > 60) throw new ApiException(HttpStatus.BAD_REQUEST, "invalid-query", "Invalid query", "q is at most 60 characters.");
-        return q.length() < 2 ? List.of() : repo.usableLots(tenantId, clock.today(tenantId), q, 20);
+        return q.length() < 2 ? List.of() : lots.search(tenantId, clock.today(tenantId), q, 20).stream()
+                .map(l -> new LaLot(l.itemId(), l.itemName(), l.batchNo(), l.expiryDate())).toList();
     }
 
     private List<Integer> teeth(List<Integer> in) {

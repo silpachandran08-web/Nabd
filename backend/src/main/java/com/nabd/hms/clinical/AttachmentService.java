@@ -32,6 +32,11 @@ class AttachmentService {
 
     @Transactional
     UUID attach(UUID visitId, UUID fileId, String kind, String note, UUID staffId, String ip) {
+        return attach(visitId, fileId, kind, note, staffId, ip, null);
+    }
+
+    @Transactional
+    UUID attach(UUID visitId, UUID fileId, String kind, String note, UUID staffId, String ip, java.time.Instant receivedAt) {
         UUID tenantId = tenantContext.current();
         UUID patientId = repo.visitPatient(tenantId, visitId).orElseThrow(ApiException::notFound);
         FileStore.FileInfo f = files.info(fileId).orElseThrow(ApiException::notFound);
@@ -40,7 +45,7 @@ class AttachmentService {
         }
         UUID id;
         try {
-            id = repo.insert(tenantId, visitId, patientId, fileId, kind, note, staffId);
+            id = repo.insert(tenantId, visitId, patientId, fileId, kind, note, staffId, receivedAt);
         } catch (org.springframework.dao.DuplicateKeyException e) {
             throw new ApiException(HttpStatus.CONFLICT, "FILE_NOT_AVAILABLE", "File not available", "The file is already attached to this visit.");
         }
@@ -53,6 +58,6 @@ class AttachmentService {
     @Transactional
     java.util.List<AttachmentController.Item> list(UUID visitId) {
         return repo.list(tenantContext.current(), visitId).stream().map(r -> new AttachmentController.Item(r.id(), r.patientId(), r.fileId(), r.kind(), r.note(),
-                r.createdAt(), files.info(r.fileId()).map(FileStore.FileInfo::contentType).orElse(null))).toList();
+                r.createdAt(), files.info(r.fileId()).map(FileStore.FileInfo::contentType).orElse(null), r.receivedAt())).toList();
     }
 }

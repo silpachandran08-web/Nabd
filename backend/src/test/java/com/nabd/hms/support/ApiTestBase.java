@@ -161,6 +161,33 @@ public abstract class ApiTestBase {
         // OPS-025: the test driver is not one of the app's clients; observed, its literal paths (/v1/queue/<uuid>/status) land in
         // the shared context's /actuator/prometheus as http_client_requests uri labels.
         http.getRestTemplate().setObservationRegistry(io.micrometer.observation.ObservationRegistry.NOOP);
+        http.getRestTemplate().setInterceptors(java.util.List.of(this::fillExpectedStatus));
+    }
+
+    private static final java.util.regex.Pattern QUEUE_STATUS_PATH = java.util.regex.Pattern.compile("/v1/queue/([0-9a-f-]{36})/status$");
+
+    /** ACC-002: PATCH /queue/{id}/status requires expectedStatus. Suites that only drive a visit along its flow get the row's current
+     * status filled in (what a screen that just read it would send); a request carrying X-Test-Raw is sent untouched. */
+    private org.springframework.http.client.ClientHttpResponse fillExpectedStatus(org.springframework.http.HttpRequest request, byte[] body,
+            org.springframework.http.client.ClientHttpRequestExecution next) throws java.io.IOException {
+        var m = QUEUE_STATUS_PATH.matcher(request.getURI().getPath());
+        if (request.getMethod() == HttpMethod.PATCH && m.find() && request.getHeaders().getFirst("X-Test-Raw") == null && body.length > 0) {
+            var json = objectMapper.readTree(body);
+            if (json.isObject() && !json.has("expectedStatus")) {
+                try (Connection su = superuserConnection(); var st = su.prepareStatement("SELECT status FROM queue_entries WHERE id = ?::uuid")) {
+                    st.setString(1, m.group(1));
+                    try (var rs = st.executeQuery()) {
+                        if (rs.next()) {
+                            ((tools.jackson.databind.node.ObjectNode) json).put("expectedStatus", rs.getString(1));
+                            body = objectMapper.writeValueAsBytes(json);
+                        }
+                    }
+                } catch (SQLException e) {
+                    throw new java.io.IOException(e);
+                }
+            }
+        }
+        return next.execute(request, body);
     }
 
     /** Tests call OutboxDispatcher.poll() (one batch, oldest first) and no background poll runs, so rows
@@ -339,16 +366,49 @@ public abstract class ApiTestBase {
     /** POST /auth/break-glass/activate with a freshly minted break_glass step-up token; extra headers (e.g. X-Forwarded-For) optional. */
     @SuppressWarnings("unchecked")
     protected ResponseEntity<Map> activateBreakGlass(String accessToken, String reasonText, HttpHeaders extra) {
+        return activateBreakGlass(accessToken, reasonText, extra, null);
+    }
+
+    /** IDC-030: a grant names ONE patient; a null patientId seeds a throwaway patient in the caller's clinic. */
+    protected UUID seedBreakGlassPatient(String accessToken) {
+        try {
+            Map<String, Object> c = objectMapper.readValue(java.util.Base64.getUrlDecoder().decode(accessToken.split("\\.")[1]), Map.class);
+            UUID tenant = UUID.fromString((String) c.get("tenantId"));
+            UUID patient = UUID.randomUUID();
+            inTenantTx(tenant, () -> jdbc.update("INSERT INTO patients (id, tenant_id, name, phone, dob, gender) VALUES (?,?,?,?,?,?)",
+                    patient, tenant, "Bg Patient", "+9190" + (10000000 + (int) (Math.random() * 89999999)), java.sql.Date.valueOf("1980-01-01"), "other"));
+            return patient;
+        } catch (tools.jackson.core.JacksonException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** A freshly minted step-up token (purpose break_glass) for the caller of accessToken; also used to review a grant. */
+    protected String breakGlassStepUp(String accessToken) {
+        return stepUpToken(accessToken, "break_glass");
+    }
+
+    /** A step-up token (purpose "step_up") as the generic X-Step-Up-Token gate expects it. */
+    protected String stepUpToken(String accessToken, String purpose) {
         try {
             Map<String, Object> c = objectMapper.readValue(java.util.Base64.getUrlDecoder().decode(accessToken.split("\\.")[1]), Map.class);
             java.time.Instant now = java.time.Instant.now();
             org.springframework.security.oauth2.jwt.JwtClaimsSet.Builder b = org.springframework.security.oauth2.jwt.JwtClaimsSet.builder()
-                    .issuer("https://api.nabd.health").issuedAt(now).expiresAt(now.plusSeconds(300))
-                    .subject((String) c.get("sub")).claim("purpose", "break_glass").claim("sid", c.get("sid"));
+                    .issuer("https://api.nabd.health").issuedAt(now).expiresAt(now.plusSeconds(300)).id(java.util.UUID.randomUUID().toString())
+                    .subject((String) c.get("sub")).claim("purpose", purpose).claim("sid", c.get("sid"));
             com.nabd.hms.shared.security.TokenType.STEP_UP.stamp(b, com.nabd.hms.shared.security.Audience.STEP_UP);
-            String stepUp = bgStepUpEncoder.encode(org.springframework.security.oauth2.jwt.JwtEncoderParameters.from(b.build())).getTokenValue();
+            return bgStepUpEncoder.encode(org.springframework.security.oauth2.jwt.JwtEncoderParameters.from(b.build())).getTokenValue();
+        } catch (tools.jackson.core.JacksonException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    protected ResponseEntity<Map> activateBreakGlass(String accessToken, String reasonText, HttpHeaders extra, UUID patientId) {
+        UUID patient = patientId != null ? patientId : seedBreakGlassPatient(accessToken);
+        try {
+            String stepUp = breakGlassStepUp(accessToken);
             HttpEntity<String> req = authedJsonBodyWithHeader(accessToken, "X-Step-Up-Token", stepUp,
-                    Map.of("reasonCode", "unconscious_patient", "reasonText", reasonText));
+                    Map.of("reasonCode", "unconscious_patient", "reasonText", reasonText, "patientId", patient.toString()));
             if (extra != null) {
                 HttpHeaders h = new HttpHeaders();
                 h.putAll(req.getHeaders());
@@ -432,7 +492,78 @@ public abstract class ApiTestBase {
     }
 
     protected <T> ResponseEntity<T> exchange(String path, HttpMethod method, HttpEntity<?> entity, Class<T> responseType) {
+        if (method == HttpMethod.POST && "/v1/pharmacy/dispenses".equals(path) && entity.getBody() instanceof String json) {
+            if (autoVerifyDispense) {
+                verifyBeforeDispense(entity.getHeaders(), json);
+            }
+            counselBeforeDispense(entity.getHeaders(), json);
+        }
         return http.exchange(url(path), method, entity, responseType);
+    }
+
+    /** PHL-017: POST /v1/pharmacy/dispenses is gated by the pharmacist's verification. Tests of other pharmacy stories do not care, so by default
+     *  their dispense calls are preceded by a best-effort verification of the same lines (override with a reason where an alert needs one).
+     *  The PHL-017 tests set this false and verify (or not) themselves. */
+    protected boolean autoVerifyDispense = true;
+
+    /** CLN-025: a dispense needs the claimant's counselling sign-off. Tests of other stories get it recorded before their dispense call;
+     *  the CLN-025 tests set this false and sign off (or not) themselves. Best effort: a failure is the dispense call's own to report. */
+    protected boolean autoCounselDispense = true;
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void counselBeforeDispense(HttpHeaders sent, String json) {
+        if (!autoCounselDispense) {
+            return;
+        }
+        try {
+            Object entry = objectMapper.readValue(json, Map.class).get("worklistEntryId");
+            if (entry != null) {
+                HttpHeaders h = new HttpHeaders();
+                h.set("Authorization", sent.getFirst("Authorization"));
+                http.exchange(url("/v1/pharmacy/worklist/" + entry + "/counselling"), HttpMethod.POST, new HttpEntity<>(h), Map.class);
+            }
+        } catch (Exception ignored) {
+            // the dispense itself answers
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void verifyBeforeDispense(HttpHeaders sent, String json) {
+        try {
+            Map body = objectMapper.readValue(json, Map.class);
+            Object entry = body.get("worklistEntryId");
+            if (entry == null || !(body.get("lines") instanceof java.util.List<?> lines)) {
+                return;
+            }
+            java.util.List<Map<String, Object>> checked = new java.util.ArrayList<>();
+            for (Object o : lines) {
+                Map l = (Map) o;
+                if (l.get("itemId") != null && l.get("notDispensedReason") == null) {
+                    checked.add(Map.of("lineRef", l.get("prescriptionItemId"), "itemId", l.get("itemId")));
+                }
+            }
+            HttpHeaders h = new HttpHeaders();
+            h.setContentType(MediaType.APPLICATION_JSON);
+            h.set("Authorization", sent.getFirst("Authorization"));
+            Map alerts = http.exchange(url("/v1/pharmacy/worklist/" + entry + "/verification/check"), HttpMethod.POST,
+                    new HttpEntity<>(writeJson(Map.of("lines", checked)), h), Map.class).getBody();
+            java.util.Set<Object> needing = new java.util.HashSet<>();
+            if (alerts != null) {
+                for (Object a : (java.util.List) alerts.get("alerts")) {
+                    if (Boolean.TRUE.equals(((Map) a).get("requiresDecision"))) needing.add(((Map) a).get("lineRef"));
+                }
+            }
+            java.util.List<Map<String, Object>> decisions = new java.util.ArrayList<>();
+            for (Map<String, Object> c : checked) {
+                decisions.add(needing.contains(c.get("lineRef")) ? Map.of("lineRef", c.get("lineRef"), "itemId", c.get("itemId"), "decision", "override", "reason", "test override")
+                        : Map.of("lineRef", c.get("lineRef"), "itemId", c.get("itemId"), "decision", "ok"));
+            }
+            h.set("Idempotency-Key", UUID.randomUUID().toString());
+            http.exchange(url("/v1/pharmacy/worklist/" + entry + "/verification"), HttpMethod.POST,
+                    new HttpEntity<>(writeJson(Map.of("lineDecisions", decisions)), h), Map.class);
+        } catch (RuntimeException e) {
+            // best effort: the dispense that follows shows the real error
+        }
     }
 
     /** Same RFC 6238 algorithm as TotpService.generate() — kept independent rather than reaching into a package-private method. */

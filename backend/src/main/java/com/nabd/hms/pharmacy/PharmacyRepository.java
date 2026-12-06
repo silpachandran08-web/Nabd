@@ -182,6 +182,74 @@ class PharmacyRepository {
                         rs.getBoolean("is_rx"), rs.getInt("stock_qty")), tenantId);
     }
 
+    /** PHL-035: the highest change_seq of the three synced tables (0 when none): the cursor a snapshot is cut at. */
+    long maxChangeSeq(UUID tenantId) {
+        Long v = jdbc.queryForObject("SELECT greatest((SELECT max(change_seq) FROM charge_catalogue WHERE tenant_id = ?), " +
+                "(SELECT max(change_seq) FROM pharmacy_item_profiles WHERE tenant_id = ?), (SELECT max(change_seq) FROM stock_batches WHERE tenant_id = ?))",
+                Long.class, tenantId, tenantId, tenantId);
+        return v == null ? 0 : v;
+    }
+
+    private static final String SELLABLE = "c.active AND COALESCE(p.in_house, true)";
+    private static final String ITEM_FROM = " FROM charge_catalogue c LEFT JOIN pharmacy_item_profiles p ON p.item_id = c.id AND p.tenant_id = c.tenant_id " +
+            "WHERE c.tenant_id = ? AND c.stock_qty IS NOT NULL AND ";
+    /** Full (since = 0): every row up to the cursor, NULL seq included. Delta: rows changed in (since, seq]. */
+    private static String window(String a, String b, boolean full) {
+        return full ? "(" + a + " IS NULL OR " + a + " <= ?)" + (b == null ? "" : " AND (" + b + " IS NULL OR " + b + " <= ?)")
+                : "((" + a + " > ? AND " + a + " <= ?)" + (b == null ? "" : " OR (" + b + " > ? AND " + b + " <= ?)") + ")";
+    }
+    private static Object[] bounds(boolean two, boolean full, long since, long seq, UUID tenantId) {
+        java.util.List<Object> o = new java.util.ArrayList<>();
+        o.add(tenantId);
+        for (int i = 0; i < (two ? 2 : 1); i++) { if (!full) o.add(since); o.add(seq); }
+        return o.toArray();
+    }
+
+    /** PHL-035: sellable items (identity and schedule class) changed in the window. Same sellable rule as {@link #itemIndex}. */
+    List<com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse.Item> snapshotItems(UUID tenantId, long since, long seq) {
+        boolean full = since == 0;
+        return jdbc.query("SELECT c.id, c.code, c.name, p.generic_name, p.gtin, COALESCE(p.schedule_class, 'OTC') AS schedule_class, " +
+                "COALESCE(c.is_rx, false) AS is_rx, c.stock_qty" + ITEM_FROM + SELLABLE + " AND " +
+                (full ? window("c.change_seq", "p.change_seq", true) : window("c.change_seq", "p.change_seq", false)) + " ORDER BY c.name, c.id",
+                (rs, i) -> new com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse.Item(rs.getString("id"), rs.getString("code"), rs.getString("name"),
+                        rs.getString("generic_name"), rs.getString("gtin"), rs.getString("schedule_class"), rs.getBoolean("is_rx"), rs.getInt("stock_qty")),
+                bounds(true, full, since, seq, tenantId));
+    }
+
+    List<com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse.Price> snapshotPrices(UUID tenantId, long since, long seq) {
+        boolean full = since == 0;
+        return jdbc.query("SELECT c.id, c.base_amount, p.mrp, c.tax_rate_percent, c.tax_category, COALESCE(p.price_inclusive_of_tax, c.tax_inclusive) AS incl, " +
+                "COALESCE(p.zero_rated, false) AS zero_rated, COALESCE(p.hsn_code, c.hsn_code) AS hsn, c.effective_from, c.effective_to" +
+                ITEM_FROM + SELLABLE + " AND " + window("c.change_seq", "p.change_seq", full) + " ORDER BY c.id",
+                (rs, i) -> new com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse.Price(rs.getString("id"), rs.getBigDecimal("base_amount"),
+                        rs.getBigDecimal("mrp"), rs.getBigDecimal("tax_rate_percent"), rs.getString("tax_category"), rs.getBoolean("incl"),
+                        rs.getBoolean("zero_rated"), rs.getString("hsn"), rs.getObject("effective_from", java.time.LocalDate.class),
+                        rs.getObject("effective_to", java.time.LocalDate.class)), bounds(true, full, since, seq, tenantId));
+    }
+
+    /** Delta only: items changed in the window that are no longer sellable (deactivated, buy-outside, no longer stocked). */
+    List<String> snapshotItemDeletes(UUID tenantId, long since, long seq) {
+        return jdbc.queryForList("SELECT c.id::text FROM charge_catalogue c LEFT JOIN pharmacy_item_profiles p ON p.item_id = c.id AND p.tenant_id = c.tenant_id " +
+                "WHERE c.tenant_id = ? AND (c.stock_qty IS NULL OR NOT (" + SELLABLE + ")) AND " + window("c.change_seq", "p.change_seq", false) + " ORDER BY c.id",
+                String.class, bounds(true, false, since, seq, tenantId));
+    }
+
+    /** Active batches with stock (all of them when full, changed ones in a delta). Expired ones ARE sent: the device refuses them by its own date. */
+    List<com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse.Batch> snapshotBatches(UUID tenantId, long since, long seq) {
+        boolean full = since == 0;
+        return jdbc.query("SELECT id, item_id, batch_no, expiry_date, mrp, qty_on_hand, status FROM stock_batches WHERE tenant_id = ? AND status = 'active' " +
+                "AND qty_on_hand > 0 AND " + window("change_seq", null, full) + " ORDER BY item_id, expiry_date NULLS LAST, id",
+                (rs, i) -> new com.nabd.hms.pharmacy.dto.PharmacySnapshotResponse.Batch(rs.getString("id"), rs.getString("item_id"), rs.getString("batch_no"),
+                        rs.getObject("expiry_date", java.time.LocalDate.class), rs.getBigDecimal("mrp"), rs.getInt("qty_on_hand"), rs.getString("status")),
+                bounds(false, full, since, seq, tenantId));
+    }
+
+    /** Delta only: batches changed in the window that can no longer be sold (quarantined, written off, returned, sold out). */
+    List<String> snapshotBatchDeletes(UUID tenantId, long since, long seq) {
+        return jdbc.queryForList("SELECT id::text FROM stock_batches WHERE tenant_id = ? AND (status <> 'active' OR qty_on_hand <= 0) AND " +
+                window("change_seq", null, false) + " ORDER BY id", String.class, bounds(false, false, since, seq, tenantId));
+    }
+
     List<RuleRow> rulesForMarket(String market) {
         return jdbc.query("SELECT schedule_class, label, requires_rx, register_type, duplicate_rx_copy, retention_years, " +
                         "refill_self_serve_allowed, drug_master_flag, dispense_ack_required, pharmacist_warning FROM pharmacy_schedule_rules WHERE market = ? ORDER BY schedule_class <> 'OTC', schedule_class",
@@ -228,16 +296,19 @@ class PharmacyRepository {
         catalogue.patchItem(tenantId, id, active, drugId);
     }
 
-    List<StockMovementRow> listMovements(UUID tenantId, UUID itemId) {
+    /** Newest first, keyset on seq (assigned under the item lock, so it is the movement order); the caller passes limit + 1. */
+    List<StockMovementRow> listMovements(UUID tenantId, UUID itemId, Long beforeSeq, int limit) {
         return jdbc.query(
-                "SELECT m.id, m.kind, m.delta, m.qty_before, m.qty_after, m.reason, m.actor_id, s.name AS actor_name, m.occurred_at " +
-                        "FROM pharmacy_stock_movements m LEFT JOIN staff s ON s.id = m.actor_id " +
-                        "WHERE m.tenant_id = ? AND m.item_id = ? ORDER BY m.seq DESC LIMIT 200",
-                (rs, i) -> new StockMovementRow(UUID.fromString(rs.getString("id")), rs.getString("kind"), rs.getInt("delta"),
-                        rs.getInt("qty_before"), rs.getInt("qty_after"), rs.getString("reason"),
-                        rs.getString("actor_id") == null ? null : UUID.fromString(rs.getString("actor_id")),
-                        rs.getString("actor_name"), rs.getTimestamp("occurred_at").toInstant()),
-                tenantId, itemId);
+                "SELECT m.id, m.seq, m.kind, m.delta, m.qty_before, m.qty_after, m.reason, m.actor_id, s.name AS actor_name, m.occurred_at, " +
+                        "m.batch_id, b.batch_no, COALESCE(m.source_type, CASE WHEN m.invoice_id IS NOT NULL THEN 'invoice' END) AS source_type, " +
+                        "COALESCE(m.source_id, m.invoice_id) AS source_id " +
+                        "FROM pharmacy_stock_movements m LEFT JOIN staff s ON s.id = m.actor_id LEFT JOIN stock_batches b ON b.id = m.batch_id " +
+                        "WHERE m.tenant_id = ? AND m.item_id = ? AND (?::bigint IS NULL OR m.seq < ?::bigint) ORDER BY m.seq DESC LIMIT ?",
+                (rs, i) -> new StockMovementRow(rs.getObject("id", UUID.class), rs.getLong("seq"), rs.getString("kind"), rs.getInt("delta"),
+                        rs.getInt("qty_before"), rs.getInt("qty_after"), rs.getString("reason"), rs.getObject("actor_id", UUID.class),
+                        rs.getString("actor_name"), rs.getTimestamp("occurred_at").toInstant(), rs.getObject("batch_id", UUID.class),
+                        rs.getString("batch_no"), rs.getString("source_type"), rs.getObject("source_id", UUID.class)),
+                tenantId, itemId, beforeSeq, beforeSeq, limit);
     }
 
     UUID insertItem(UUID tenantId, String code, PharmacyItemWriteRequest req) {

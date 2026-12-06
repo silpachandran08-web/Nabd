@@ -43,6 +43,9 @@ final class FakeUpstreams {
     /** ACC-041/044: a test may script Core. (METHOD + " " + path?query, body) -> {status, json}, or null to fall through. */
     volatile java.util.function.BiFunction<String, String, String[]> coreHook;
     final List<String> coreLog = new CopyOnWriteArrayList<>();
+    /** COM-059: calls to /internal/v1/patients/... and /internal/v1/referrals/..., and the scripted answer of a test (null = 200 {}). */
+    final List<String> referralLog = new CopyOnWriteArrayList<>();
+    volatile java.util.function.BiFunction<String, String, String[]> referralHook;
     final HttpServer core;
     final HttpServer comms;
     /** ACC-043: a test may answer first (return true when it did); the defaults above stay for every other test. */
@@ -56,12 +59,30 @@ final class FakeUpstreams {
     final List<String> reverifyReports = new CopyOnWriteArrayList<>();
     final Map<String, String> dobOnFile = new ConcurrentHashMap<>();
 
+    /** ACC-047: slug -> Core's /internal/v1/sites/{slug} JSON (absent = 404); sms: the OTP texts Comms was asked to send ("tenant|body"). */
+    final Map<String, String> sites = new ConcurrentHashMap<>();
+    final List<String> sms = new CopyOnWriteArrayList<>();
+
+    /** ACC-049: tenant -> Core's /internal/v1/tenants/{tid}/aggregator-profile JSON (absent = not listed). */
+    final Map<String, String> aggProfiles = new ConcurrentHashMap<>();
+
     volatile Hook coreFirst;
     volatile Hook commsHook;
 
     FakeUpstreams() {
         try {
             core = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            // COM-059: the two Core paths that do not sit under /internal/v1/tenants/ (patient referral code, referral attribution)
+            for (String prefix : new String[]{"/internal/v1/patients/", "/internal/v1/referrals/"}) {
+                core.createContext(prefix, ex -> {
+                    String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                    String line = ex.getRequestMethod() + " " + ex.getRequestURI().getPath().replaceFirst("^/internal/v1", "") + (ex.getRequestURI().getQuery() == null ? "" : "?" + ex.getRequestURI().getQuery());
+                    referralLog.add(line + " " + body + " key=" + ex.getRequestHeaders().getFirst("Idempotency-Key"));
+                    var hook = referralHook;
+                    String[] scripted = hook == null ? null : hook.apply(line, body);
+                    reply(ex, scripted == null ? 200 : Integer.parseInt(scripted[0]), scripted == null ? "{}" : scripted[1]);
+                });
+            }
             core.createContext("/internal/v1/tenants/", ex -> {
                 if (coreFirst != null && coreFirst.handle(ex)) {
                     return;
@@ -77,6 +98,12 @@ final class FakeUpstreams {
                         reply(ex, Integer.parseInt(scripted[0]), scripted[1]);
                         return;
                     }
+                }
+                if (path0.endsWith("/reason-codes")) { // ACC-007: the platform cancel list; a test hook may answer differently
+                    reply(ex, 200, "{\"items\":[{\"code\":\"schedule_clash\",\"label\":\"Schedule clash\",\"requiresNote\":false},{\"code\":\"illness\",\"label\":\"Illness\",\"requiresNote\":false},"
+                            + "{\"code\":\"cost\",\"label\":\"Cost\",\"requiresNote\":false},{\"code\":\"transport\",\"label\":\"Transport\",\"requiresNote\":false},"
+                            + "{\"code\":\"clinic_initiated\",\"label\":\"Clinic rescheduled\",\"requiresNote\":false},{\"code\":\"other\",\"label\":\"Other reason\",\"requiresNote\":true}]}");
+                    return;
                 }
                 if (path0.endsWith("/privacy-notice/current")) {
                     reply(ex, 200, "{\"version\":\"" + noticeVersion + "\",\"language\":\"x\",\"path\":\"/v1/public/notices/clinic/" + noticeVersion + "?lang=x\"}");
@@ -101,6 +128,10 @@ final class FakeUpstreams {
                 corePaths.add(path0);
                 String[] seg = path0.split("/");
                 String tenant = seg.length > 4 ? seg[4] : "";
+                if (path0.endsWith("/aggregator-profile")) {
+                    reply(ex, 200, aggProfiles.getOrDefault(tenant, "{\"listed\":false,\"doctors\":[]}"));
+                    return;
+                }
                 if (path0.endsWith("/booking-profile")) {
                     reply(ex, 200, profiles.getOrDefault(tenant, profiles.getOrDefault("*",
                             "{\"clinicName\":\"Test Clinic\",\"timeZone\":\"Asia/Kolkata\",\"doctors\":[]}")));
@@ -193,7 +224,15 @@ final class FakeUpstreams {
                 String slots = slotsByDoctor.getOrDefault(doctor, "[]");
                 reply(ex, 200, "{\"doctors\":[{\"doctorId\":\"" + doctor + "\",\"sessions\":[{\"id\":\"s1\",\"mode\":\"slots\",\"slots\":" + slots + "}]}],\"v\":1}");
             });
+            core.createContext("/internal/v1/sites/", ex -> {
+                String site = sites.get(ex.getRequestURI().getPath().substring("/internal/v1/sites/".length()));
+                reply(ex, site == null ? 404 : 200, site == null ? "{}" : site);
+            });
             comms = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            comms.createContext("/internal/v1/sms/messages", ex -> {
+                sms.add(ex.getRequestHeaders().getFirst("X-Tenant-Id") + "|" + new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                reply(ex, 202, "{}");
+            });
             comms.createContext("/internal/v1/tenants/", ex -> {
                 if (commsHook != null && commsHook.handle(ex)) {
                     return;

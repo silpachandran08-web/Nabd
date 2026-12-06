@@ -253,7 +253,7 @@ class Adm002DpaGateApiTest extends ApiTestBase {
                     throw new IllegalStateException(e);
                 }
             }).toList();
-            assertThat(inserting).extracting(p -> p.getFileName().toString()).containsExactlyInAnyOrder("PatientRepository.java", "PatientDirectoryJdbc.java", "ProxyService.java", "ChatMemberService.java"); // ADM-012: the import path, gated inside createImported; E7/E8: family and chat members, gated at the top of the method
+            assertThat(inserting).extracting(p -> p.getFileName().toString()).containsExactlyInAnyOrder("PatientRepository.java", "PatientDirectoryJdbc.java", "ProxyService.java", "ChatMemberService.java", "DemoSeedRepository.java"); // ADM-003: the trial demo seed writes only is_synthetic rows; ADM-012: the import path, gated inside createImported; E7/E8: family and chat members, gated at the top of the method
             for (String gated : List.of("patient/proxy/ProxyService.java", "patient/internal/ChatMemberService.java")) {
                 assertThat(Files.readString(Path.of("src/main/java/com/nabd/hms", gated))).contains("dataGate.requireRealData()");
             }

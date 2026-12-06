@@ -25,20 +25,20 @@ export default function ShiftsTab() {
         <form onSubmit={addShift}>
           <div className={styles.row}>
             <div className={styles.field}>
-              <label className={styles.label}>Staff</label>
-              <select className={styles.select} value={newShift.staffId ?? ""} onChange={(e) => setNewShift({ ...newShift, staffId: e.target.value })}>
+              <label htmlFor="page-f1" className={styles.label}>Staff</label>
+              <select id="page-f1" className={styles.select} value={newShift.staffId ?? ""} onChange={(e) => setNewShift({ ...newShift, staffId: e.target.value })}>
                 <option value="">—</option>
                 {staff.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.roleName})</option>)}
               </select>
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Effective from</label>
-              <input className={styles.input} type="date" value={newShift.effectiveFrom ?? ""} onChange={(e) => setNewShift({ ...newShift, effectiveFrom: e.target.value })} />
+              <label htmlFor="page-f2" className={styles.label}>Effective from</label>
+              <input id="page-f2" className={styles.input} type="date" value={newShift.effectiveFrom ?? ""} onChange={(e) => setNewShift({ ...newShift, effectiveFrom: e.target.value })} />
             </div>
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Pattern JSON</label>
-            <textarea className={styles.textarea} value={newShift.patternJson} onChange={(e) => setNewShift({ ...newShift, patternJson: e.target.value })} />
+            <label htmlFor="page-f3" className={styles.label}>Pattern JSON</label>
+            <textarea id="page-f3" className={styles.textarea} value={newShift.patternJson} onChange={(e) => setNewShift({ ...newShift, patternJson: e.target.value })} />
           </div>
           <div className={styles.actions}>
             <button className={styles.btnPrimary} type="submit">Add shift</button>

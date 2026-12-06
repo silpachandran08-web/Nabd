@@ -228,7 +228,7 @@ class Phl013RxVerificationApiTest extends ApiTestBase {
         }
         ResponseEntity<Map> bill = exchange("/v1/billing/checkout/" + qe, HttpMethod.POST, authedJsonBody(c.token(), Map.of("lineItems", List.of(
                 Map.of("chargeCode", code, "quantity", 4, "prescriptionItemId", rx.get(0))))), Map.class);
-        assertThat(bill.getStatusCode()).as("%s", bill.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(bill.getStatusCode()).as("%s", bill.getBody()).isEqualTo(HttpStatus.CREATED);
 
         Map<String, Object> v = verified(pharmacist(c), qr);
         assertThat(v).containsEntry("status", "dispensed");
@@ -247,7 +247,14 @@ class Phl013RxVerificationApiTest extends ApiTestBase {
         String qe = visit(a);
         sign(a, qe, new Object[]{"Xq drug", 2});
         String qr = (String) printHeader(a, qe).get("qrPayload");
-        Map<String, Object> v = verified(pharmacist(b), qr);
+        String phB = pharmacist(b);
+        // PHL-034: a published Rx of another clinic is answered from the exchange manifest (clinic and medicines, never the patient)
+        Map<String, Object> net = verified(phB, qr);
+        assertThat(net).containsEntry("status", "valid");
+        assertThat(String.valueOf(net)).contains(a.t().toString()).doesNotContain("patient");
+        // not published to the exchange (here: the manifest is gone): "not from this clinic", no content
+        su().update("DELETE FROM rx_network_manifests WHERE issuer_tenant_id = ?", a.t());
+        Map<String, Object> v = verified(phB, qr);
         assertThat(v).containsEntry("status", "invalid").containsEntry("reason", "other-tenant").containsEntry("prescriptionId", null).containsEntry("prescriber", null);
         assertThat(scans(b, "invalid")).isEqualTo(1);
         assertThat(scans(a, "invalid")).isZero();

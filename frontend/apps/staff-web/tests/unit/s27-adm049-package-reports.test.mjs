@@ -20,7 +20,7 @@ test("the package report holds four tabs, whichever of them is open; other repor
   assert.deepEqual(tabsOf(def("takings"), REPORT_CATALOG), []);
   // the library list keeps one entry for the four
   const listed = REPORT_CATALOG.filter((r) => !r.tabOf).map((r) => r.key);
-  assert.equal(listed.length, 10);
+  assert.equal(listed.length, 12);
   assert.ok(listed.includes("package-liability"));
   for (const key of TABS.slice(1)) assert.ok(!listed.includes(key), key);
 });

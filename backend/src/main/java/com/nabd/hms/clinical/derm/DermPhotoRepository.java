@@ -18,7 +18,7 @@ class DermPhotoRepository {
     }
 
     record PhotoRow(UUID id, UUID queueEntryId, LocalDate visitDate, UUID uploadId, String siteJson, String note, Instant takenAt,
-                    String consentScope) {
+                    String consentScope, String source) {
     }
 
     private final JdbcTemplate jdbc;
@@ -68,16 +68,22 @@ class DermPhotoRepository {
                 tenantId, patientId, queueEntryId, uploadId, siteJson, note, Timestamp.from(at), consentId, by);
     }
 
+    UUID insertPatientPhoto(UUID tenantId, UUID patientId, UUID uploadId, String siteJson, UUID consentId, Instant at) {
+        return jdbc.queryForObject("INSERT INTO clinical_photos (tenant_id, patient_id, queue_entry_id, upload_id, site, taken_at, consent_id, created_by, source) "
+                        + "VALUES (?,?,NULL,?,?::jsonb,?,?,NULL,'patient_submitted') RETURNING id", UUID.class,
+                tenantId, patientId, uploadId, siteJson, Timestamp.from(at), consentId);
+    }
+
     /** Visible photos, oldest first; region filters on site->>'region' when given. */
     List<PhotoRow> visible(UUID tenantId, UUID patientId, String region) {
-        return jdbc.query("SELECT p.id, p.queue_entry_id, q.queue_date, p.upload_id, p.site::text, p.note, p.taken_at, c.scope "
+        return jdbc.query("SELECT p.id, p.queue_entry_id, q.queue_date, p.upload_id, p.site::text, p.note, p.taken_at, c.scope, p.source "
                         + "FROM clinical_photos p JOIN photo_consents c ON c.tenant_id = p.tenant_id AND c.id = p.consent_id "
                         + "LEFT JOIN queue_entries q ON q.tenant_id = p.tenant_id AND q.id = p.queue_entry_id "
                         + "WHERE p.tenant_id = ? AND p.patient_id = ? AND p.hidden_at IS NULL AND (?::text IS NULL OR p.site->>'region' = ?) "
                         + "ORDER BY p.taken_at, p.id",
                 (rs, i) -> new PhotoRow(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class),
                         rs.getObject(3, LocalDate.class), rs.getObject(4, UUID.class), rs.getString(5), rs.getString(6),
-                        rs.getTimestamp(7).toInstant(), rs.getString(8)), tenantId, patientId, region, region);
+                        rs.getTimestamp(7).toInstant(), rs.getString(8), rs.getString(9)), tenantId, patientId, region, region);
     }
 
     int hiddenCount(UUID tenantId, UUID patientId) {

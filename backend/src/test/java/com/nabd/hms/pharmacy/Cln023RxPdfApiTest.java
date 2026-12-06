@@ -243,7 +243,7 @@ class Cln023RxPdfApiTest extends ApiTestBase {
         }
         ResponseEntity<Map> bill = exchange("/v1/billing/checkout/" + qe, HttpMethod.POST, authedJsonBody(c.token(), Map.of("lineItems", List.of(
                 Map.of("chargeCode", code, "quantity", 4, "prescriptionItemId", rx.get(0))))), Map.class);
-        assertThat(bill.getStatusCode()).as("%s", bill.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(bill.getStatusCode()).as("%s", bill.getBody()).isEqualTo(HttpStatus.CREATED);
         publicRx.resetLimits();
         ResponseEntity<Map> v = publicVerify(token);
         assertThat(v.getBody()).containsEntry("status", "dispensed");

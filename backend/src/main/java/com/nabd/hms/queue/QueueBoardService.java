@@ -35,7 +35,8 @@ class QueueBoardService {
     }
 
     @Schema(name = "QueueBoardDoctor")
-    record Doctor(UUID doctorId, String name, String state, Integer delayMinutes, Integer nowServing, List<Entry> entries) {
+    record Doctor(UUID doctorId, String name, String state, Integer delayMinutes, Integer nowServing, List<Entry> entries,
+                  List<String> reservedWalkInTimes) {
     }
 
     @Schema(name = "QueueBoard")
@@ -101,9 +102,18 @@ class QueueBoardService {
                 entries.add(new Entry(e.id(), e.patientId(), e.token(), e.previousToken(), DisplayNames.firstNameLastInitial(e.patientName()),
                         e.mrn(), e.status(), waiting ? ++position : 0, e.p50At(), e.p80At(), e.priority(), flags, e.allergy(), e.vitals()));
             }
-            out.add(new Doctor(d.id(), d.name(), states.getOrDefault(d.id(), "out"), delays.get(d.id()), nowServing, entries));
+            out.add(new Doctor(d.id(), d.name(), states.getOrDefault(d.id(), "out"), delays.get(d.id()), nowServing, entries, reservedTimes(d.id(), day)));
         }
         return new Board(clock.now().toEpochMilli(), day, out);
+    }
+
+    /** ACC-012: the grid times (HH:mm, clinic time) the doctor's sessions of that day hold back for walk-ins; the board marks them. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    List<String> reservedTimes(UUID doctorId, LocalDate day) {
+        return scheduleRepo.findForDay(doctorId, day.getDayOfWeek().getValue() % 7).stream()
+                .filter(wh -> wh.effectiveFrom() == null || !wh.effectiveFrom().isAfter(day))
+                .flatMap(wh -> scheduleRepo.reservedMinutes(wh.id()).stream())
+                .sorted().distinct().map(m -> String.format("%02d:%02d", (m / 60) % 24, m % 60)).toList();
     }
 
     @Transactional

@@ -174,6 +174,11 @@ class S23QaCln023RxDocumentApiTest extends ApiTestBase {
         String token = (String) header(a.token(), qe).get("qrPayload");
         Clinic b = clinic();
         String ph = token(b, "Pharmacist", false, new ModuleGrant("pharmacy", true, true, true, false, false, false, false));
+        // PHL-034: once published to the exchange another clinic sees the manifest but never the patient; unpublished it learns nothing
+        ResponseEntity<Map> net = exchange("/v1/pharmacy/rx-verifications", HttpMethod.POST, authedJsonBody(ph, Map.of("qrPayload", "http://localhost:3810/rx/" + token)), Map.class);
+        assertThat(net.getBody()).isNotNull();
+        assertThat(String.valueOf(net.getBody())).doesNotContain("Scan Other");
+        su().update("DELETE FROM rx_network_manifests WHERE issuer_tenant_id = ?", a.t());
         ResponseEntity<Map> scan = exchange("/v1/pharmacy/rx-verifications", HttpMethod.POST, authedJsonBody(ph, Map.of("qrPayload", "http://localhost:3810/rx/" + token)), Map.class);
         System.out.println("C23-A04 cross-clinic scan=" + scan.getStatusCode() + " " + scan.getBody());
         assertThat(scan.getBody()).isNotNull();

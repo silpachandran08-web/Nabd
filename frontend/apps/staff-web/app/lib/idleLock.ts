@@ -1,6 +1,8 @@
 // FEF-005: screen-lock state that survives reload and is shared between tabs.
 import { clearDrafts } from "../components/consult/draftStore.ts";
 import { clearDrugIndex } from "./drugIndex.ts";
+import { clearPosCopy } from "../(clinic)/pharmacy/pos/posCopyStore.ts";
+import { clearOutbox } from "../(clinic)/arrivals/offline/offlineStore.ts";
 
 export const LOCK_KEY = "nabd_locked_at";
 export const LOCK_CHANNEL = "nabd-lock";
@@ -58,5 +60,7 @@ export function onLockMessage(cb: (locked: boolean) => void): () => void {
 export async function clearLocalSessionData(): Promise<void> {
   try { sessionStorage.removeItem(LOCK_KEY); localStorage.removeItem(LOCK_KEY); } catch { /* ignore */ }
   await clearDrafts();
+  await clearPosCopy(); // PHL-035: the counter's offline copy of items, batches and prices goes with the session
+  await clearOutbox(); // ACC-034: the desk's offline outbox and cached bookings are sealed with the session key and go with it
   await clearDrugIndex(); // CLN-020: the per-doctor drug index is deleted with the session (T-029)
 }

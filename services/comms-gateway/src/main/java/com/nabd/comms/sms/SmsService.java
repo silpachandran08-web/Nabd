@@ -40,7 +40,12 @@ import java.util.regex.Pattern;
  */
 public class SmsService {
 
-    public record SendRequest(String to, String text, UUID patientRef, UUID requestId) {}
+    /** subjectIsMinor (IDC-008): Core's verdict on the patient the message is about, evaluated at send time; null = unknown, never stored here. */
+    public record SendRequest(String to, String text, UUID patientRef, UUID requestId, Boolean subjectIsMinor) {
+        public SendRequest(String to, String text, UUID patientRef, UUID requestId) {
+            this(to, text, patientRef, requestId, null);
+        }
+    }
 
     public record Sent(UUID messageId, String status) {}
 
@@ -159,7 +164,7 @@ public class SmsService {
                 case "promotional" -> SendGate.Category.MARKETING;
                 default -> SendGate.Category.UTILITY;
             };
-            var decision = gate.check(new SendGate.Request(tenant, r.patientRef(), id, cat, false, null, null));
+            var decision = gate.check(new SendGate.Request(tenant, r.patientRef(), id, cat, false, null, null, Boolean.TRUE.equals(r.subjectIsMinor())));
             String status = decision.allowed() ? "sending" : "blocked";
             Timestamp now = Timestamp.from(clock.instant());
             jdbc.update("""

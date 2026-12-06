@@ -29,6 +29,8 @@ async function loadKey(): Promise<CryptoKey> {
   return crypto.subtle.importKey("raw", raw, ALGO, false, ["encrypt", "decrypt"]);
 }
 const getKey = () => (key ??= loadKey());
+/** PHL-035: the offline counter copy is sealed with the same per-session key (gone with the tab and on sign-out). */
+export const sessionCryptoKey = getKey;
 /** Drafts that were found but could not be decrypted since the last call (key lost: new tab). */
 export function takeLostDrafts(): number { const n = lost; lost = 0; return n; }
 

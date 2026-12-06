@@ -36,4 +36,10 @@ public interface ProxyAccess {
      *         BOOK_ONLY, 403 not-a-proxy when there is no relation
      */
     void requireRecords(UUID actorPatientId, UUID subjectPatientId);
+
+    /**
+     * IDC-010: the caregiver added an adult who has their own phone in the chat: a pending proxy and the consent invite (IDC-009: link
+     * to the member's own number, seven days, single use). Call inside the tenant transaction. 422 invite-not-sent when the link could not be sent.
+     */
+    void inviteAdultMember(UUID caregiverPatientId, UUID memberPatientId, String relation, String serviceId);
 }

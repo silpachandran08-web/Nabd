@@ -4,7 +4,7 @@ import type { QueueBoardDoctor, QueueBoardEntry } from "@nabd/api-client/generat
 // The wire shapes come from the generated client; these only mark the fields the server always sends as present.
 type Need<T, K extends keyof T> = Omit<T, K> & Required<Pick<T, K>>;
 export type BoardEntry = Need<QueueBoardEntry, "id" | "patientId" | "token" | "displayName" | "stage" | "position" | "priority" | "flags">;
-export type BoardDoctor = Need<Omit<QueueBoardDoctor, "entries">, "doctorId" | "name" | "state"> & { entries: BoardEntry[] };
+export type BoardDoctor = Need<Omit<QueueBoardDoctor, "entries">, "doctorId" | "name" | "state"> & { entries: BoardEntry[]; reservedWalkInTimes?: string[] }; // ACC-012: HH:mm grid times held for walk-ins
 export type Board = { v: number; date: string; doctors: BoardDoctor[] };
 
 /** Reassign is allowed only before the consult starts; the server checks again (409 STALE_STATUS). */

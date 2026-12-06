@@ -14,7 +14,8 @@ final class ProvisioningModels {
                String ownerEmail, String ownerName, String ownerMobile, String brandName, String status, String path,
                UUID createdTenantId, UUID createdOwnerId, UUID createdBrandId,
                boolean ownerNewlyCreated, boolean brandNewlyCreated,
-               Instant approvedAt, UUID approvedBy, Branch branch, String edition) {
+               Instant approvedAt, UUID approvedBy, Branch branch, String edition,
+               String origin, String demoSpecialty, UUID trialSignupId) {
 
         /** PLT-022: started by an owner to add a branch; requestedBy (an operator) is null for these. */
         boolean isBranch() {
@@ -29,6 +30,11 @@ final class ProvisioningModels {
         /** PHL-056: a lab-only tenant; never an add-branch job. */
         boolean lab() {
             return branch == null && "lab".equals(edition);
+        }
+
+        /** ADM-003: a self-serve trial; its job also loads the synthetic demo clinic (seed_demo). */
+        boolean isTrial() {
+            return trialSignupId != null;
         }
 
         boolean isGatedAndUnapproved() {

@@ -76,6 +76,8 @@ public class CheckoutService {
     private final DiscountApprovalService approvals; // FIN-018
     private final PayerSplitService payerSplit; // FIN-036
     private final GatewayRefundRepository advances; // FIN-021
+    private final com.nabd.hms.billing.einvoice.EinvoiceService einvoices; // FIN-011
+    private final EstimateBilling estimates; // FIN-030
 
     CheckoutService(CheckoutRepository repo, TenantContext tenantContext,
                      OrganizationConfig departmentService, ClinicClock clock, DayCloseService dayClose,
@@ -83,7 +85,10 @@ public class CheckoutService {
                      EventPublisher eventPublisher, BillingPricing pricing, com.nabd.hms.pharmacy.RxGate rxGate, ActorDirectory actors,
                      com.nabd.hms.organization.api.RegionRules regions, SeriesAllocator series,
                      com.nabd.hms.billing.tax.TaxService tax, PaymentActedBy paymentActedBy, com.nabd.hms.organization.api.ClinicPolicies policies,
-                     DiscountApprovalService approvals, PayerSplitService payerSplit, GatewayRefundRepository advances) {
+                     DiscountApprovalService approvals, PayerSplitService payerSplit, GatewayRefundRepository advances,
+                     com.nabd.hms.billing.einvoice.EinvoiceService einvoices, EstimateBilling estimates) {
+        this.estimates = estimates;
+        this.einvoices = einvoices;
         this.payerSplit = payerSplit;
         this.advances = advances;
         this.approvals = approvals;
@@ -184,6 +189,7 @@ public class CheckoutService {
 
         ConsultationTier.Context tierCtx = tierContext(tenantId, queueEntryId, ctx);
         if (req.discountOrZero().signum() > 0 || !req.discountsOrEmpty().isEmpty()) BillingPricing.requireDiscountRight(canDiscount);
+        requireEstimateItems(req.lineItems(), ctx.patientId());
         List<LineItemInput> lineItems = pricing.resolveLines(tenantId, req.lineItems(), tierCtx, canDiscount, false, staffId);
         rxGate.check(tenantId, ctx.patientId(), rxLines(lineItems), staffId, ip); // PHL-001: before anything is written
         Optional<InvoiceRow> existing = repo.findInvoiceByQueueEntry(tenantId, queueEntryId);
@@ -203,6 +209,11 @@ public class CheckoutService {
             repo.insertDiscounts(tenantId, invoiceId, t.newDiscounts(), staffId, approvalId);
             if (approvalId != null) approvals.markUsed(tenantId, approvalId, invoiceId);
             auditPricing(tenantId, staffId, ip, invoiceId, lineItems, t.newDiscounts(), BigDecimal.ZERO);
+            String issuedCurrency = currencyFor(tenantId);
+            eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.INVOICE_ISSUED, invoiceId, java.util.Map.of(
+                    "invoiceId", invoiceId, "visitId", queueEntryId, "totalMinor", Money.of(t.total(), issuedCurrency).amountMinor(),
+                    "discountMinor", Money.of(t.discount(), issuedCurrency).amountMinor(), "currency", issuedCurrency,
+                    "hasOverrides", lineItems.stream().anyMatch(li -> li.overrideReasonCode() != null))); // FIN-003
             log.info("invoice {} created for queue entry {} by {} (tenant {}, total {})",
                     invoiceId, queueEntryId, staffId, tenantId, t.total());
         } else {
@@ -228,6 +239,7 @@ public class CheckoutService {
             log.info("invoice {} extended at queue entry {} by {} (tenant {}, new total {})",
                     invoiceId, queueEntryId, staffId, tenantId, t.total());
         }
+        estimates.linkToInvoice(invoiceId, req.lineItems()); // FIN-030: "From estimate EST-0012" items are tied to their bill lines
         payerSplit.apply(tenantId, queueEntryId, invoiceId); // FIN-036: nothing happens unless the visit is insured
         applyAdvances(tenantId, invoiceId, ctx.patientId(), staffId); // FIN-021: a held booking deposit pays first
         repo.markProceduresBilled(tenantId, queueEntryId); // NB-146: whatever wasn't already billed at this visit never will be pending again
@@ -244,6 +256,7 @@ public class CheckoutService {
             eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.INVOICE_SETTLED, invoiceId, java.util.Map.of(
                     "invoiceId", invoiceId, "visitId", queueEntryId, "settledAt", clock.now(), "settledBy", staffId));
             visitCommands.completeVisit(tenantId, staffId, queueEntryId, ctx.queueStatus());
+            einvoices.onIssued(invoiceId); // FIN-011: the bill is final here; an interim stop may still add lines
         } else {
             visitCommands.advanceAfterBilling(tenantId, staffId, queueEntryId, ctx.queueStatus(), nextStatus);
         }
@@ -264,8 +277,8 @@ public class CheckoutService {
             long use = Math.min(balance, adv.heldMinor());
             if (use <= 0) return;
             String key = "adv-" + adv.id() + "-" + adv.appliedMinor();
-            recordPayment(tenantId, invoiceId, staffId, new PaymentRequest("upi", new Money(use, java.util.Currency.getInstance(adv.currency())).amount(),
-                    adv.gatewayRef()), key);
+            recordPayment(tenantId, invoiceId, staffId, new PaymentRequest("referral_reward".equals(adv.source()) ? "other" : "upi", // COM-059: clinic credit moved no money through UPI
+                    new Money(use, java.util.Currency.getInstance(adv.currency())).amount(), adv.gatewayRef()), key);
             advances.tagPayment(tenantId, key, adv.provider(), adv.gatewayRef());
             long applied = adv.appliedMinor() + use;
             advances.applied(adv.id(), applied, applied >= adv.amountMinor() ? "applied" : "held", clock.now());
@@ -411,6 +424,7 @@ public class CheckoutService {
         if (approvalId != null) approvals.markUsed(tenantId, approvalId, invoiceId);
         if (!trusted) auditPricing(tenantId, staffId, ip, invoiceId, items, t.newDiscounts(), BigDecimal.ZERO);
         if (!trusted) counterSale.accept(invoiceId);
+        einvoices.onIssued(invoiceId); // FIN-011
         log.info("{} invoice {} created by {} (tenant {}, total {})", kind, invoiceId, staffId, tenantId, t.total());
 
         return toInvoiceResponse(tenantId, repo.findInvoice(tenantId, invoiceId).orElseThrow());
@@ -556,6 +570,19 @@ public class CheckoutService {
                     "These discounts are within the owner's threshold; check out directly.", java.util.Map.of("code", "APPROVAL_NOT_NEEDED"));
         }
         return approvals.create(staffId, ip, body.invoiceDraftId(), existing.map(InvoiceRow::id).orElse(null), r, req);
+    }
+
+    /** FIN-030: an estimate item is billed once, for its own patient, and the line's code must be the item's code. */
+    private void requireEstimateItems(List<com.nabd.hms.billing.dto.LineItemRequest> lines, UUID patientId) {
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        for (var l : lines) {
+            if (l.estimateItemId() == null) continue;
+            var item = estimates.requireBillable(l.estimateItemId(), patientId);
+            if (!seen.add(l.estimateItemId()) || !item.chargeCode().equals(l.chargeCode()) || item.quantity() != l.quantity()) {
+                throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "estimate-item-mismatch", "Estimate item does not match",
+                        "The line must be the estimate item's charge and quantity, billed once.", java.util.Map.of("code", "ESTIMATE_ITEM_MISMATCH"));
+            }
+        }
     }
 
     /** FIN-008: tax for a draft cart, nothing stored. Same path as checkout, so the quote is the bill. */

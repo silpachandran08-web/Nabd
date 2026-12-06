@@ -120,7 +120,7 @@ class BookingFlowTest extends BookingTestBase {
         Clinic c = clinic("Alpha", "Asia/Kolkata", FakeUpstreams.member("ref-aarav", "Aarav", 6, "dependent"), FakeUpstreams.member("ref-meera", "Meera", 4, "dependent"));
         int taps = 0;
         say(c, "Hi");                                   // the opening message is free text, not a booking tap
-        assertEquals(List.of("Book", "My appointment", "My records", "Talk to clinic"), titles());
+        assertEquals(List.of("Book", "My appointment", "My records", "Family", "Talk to clinic"), titles());
         tap(c, "Book"); taps++;
         assertEquals(List.of("Me", "Aarav (6)", "Meera (4)", "Add a child", "Someone else"), titles());
         assertTrue(last().has("rows"), "more than 3 options go out as a list message");
@@ -172,7 +172,7 @@ class BookingFlowTest extends BookingTestBase {
             long t0 = System.nanoTime();
             say(c, "Hi");
             millis.add((System.nanoTime() - t0) / 1_000_000);
-            assertEquals(List.of("Book", "My appointment", "My records", "Talk to clinic"), titles());
+            assertEquals(List.of("Book", "My appointment", "My records", "Family", "Talk to clinic"), titles());
             assertTrue(text().contains("Gamma"));
         }
         Collections.sort(millis);
@@ -288,7 +288,7 @@ class BookingFlowTest extends BookingTestBase {
         say(c, "Hi"); tap(c, "Book");
         superuser().update("update conversations set expires_at = now() - interval '1 minute' where tenant_id = ?::uuid", c.tenant().toString());
         say(c, "Hello");
-        assertEquals(List.of("Book", "My appointment", "My records", "Talk to clinic"), titles());
+        assertEquals(List.of("Book", "My appointment", "My records", "Family", "Talk to clinic"), titles());
     }
 
     // ---- criterion 8: two unrecognised messages hand over --------------------------------------------------------------------------
@@ -298,7 +298,7 @@ class BookingFlowTest extends BookingTestBase {
         Clinic c = clinic("Mike", "Asia/Kolkata");
         say(c, "Hi");
         say(c, "what are your fees");
-        assertEquals(List.of("Book", "My appointment", "My records", "Talk to clinic"), titles(), "first miss: the question again");
+        assertEquals(List.of("Book", "My appointment", "My records", "Family", "Talk to clinic"), titles(), "first miss: the question again");
         assertEquals("MENU", state(c));
         say(c, "hello?");
         assertEquals("HANDOFF", state(c));
@@ -309,7 +309,7 @@ class BookingFlowTest extends BookingTestBase {
         assertEquals(n, UP.sent.size(), "silent while staff hold the thread");
         assertTrue(handoff.handBack(c.tenant(), "whatsapp", c.hash()));
         say(c, "Hi");
-        assertEquals(List.of("Book", "My appointment", "My records", "Talk to clinic"), titles());
+        assertEquals(List.of("Book", "My appointment", "My records", "Family", "Talk to clinic"), titles());
     }
 
     @Test
@@ -320,15 +320,15 @@ class BookingFlowTest extends BookingTestBase {
     }
 
     @Test
-    void talkToClinicHandsOverAtOnceAndAnUnknownNumberDoes() {
+    void talkToClinicHandsOverAtOnceAndAnUnknownNumberStartsConsentAndRegistration() {
         Clinic c = clinic("Oscar", "Asia/Kolkata");
         say(c, "Hi"); tap(c, "Talk to clinic");
         assertEquals("HANDOFF", state(c));
         Clinic u = clinic("Papa", "Asia/Kolkata");
         UP.households.remove(u.hash());
         say(u, "Hi"); tap(u, "Book");
-        assertTrue(text().contains("could not find this number"), text());
-        assertEquals("HANDOFF", state(u));
+        assertTrue(text().contains("privacy notice"), text()); // IDC-005: consent before any health question, not a handoff
+        assertEquals("CONSENT_CARE", state(u));
     }
 
     // ---- criterion 9: emergency -------------------------------------------------------------------------------------------------------
@@ -506,7 +506,18 @@ class BookingFlowTest extends BookingTestBase {
         assertTrue(UP.sent.stream().noneMatch(s -> s.contains("Sibling")));
         tap(c, "Someone else");
         assertTrue(text().contains("their own consent"), text());
-        assertEquals(List.of("Talk to clinic"), titles());
+        assertEquals(List.of("Send consent link", "Talk to clinic"), titles());   // ACC-042 / IDC-010: the bot offers the consent invite
+        tap(c, "Send consent link");
+        assertTrue(text().contains("Who would you like to add?"), text());
+    }
+
+    @Test
+    void anAdultWhoAcceptedTheProxyLinkIsListedByNameAndAgeAndBooksInOneTap() {
+        Clinic c = clinic("Whiskey2", "Asia/Kolkata", FakeUpstreams.member("ref-pri", "Priya", 42, "proxy"), FakeUpstreams.member("ref-kid", "Kid", 3, "dependent"));
+        say(c, "Hi"); tap(c, "Book");
+        assertEquals(List.of("Me", "Priya (42)", "Kid (3)", "Add a child", "Someone else"), titles());
+        tap(c, "Priya (42)");
+        assertTrue(text().contains("Which day"), text());
     }
 
     @Test

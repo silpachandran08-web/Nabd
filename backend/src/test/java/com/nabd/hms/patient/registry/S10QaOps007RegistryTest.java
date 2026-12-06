@@ -262,8 +262,6 @@ class S10QaOps007RegistryTest extends ApiTestBase {
     }
 
     @Test
-    // known defect (OPS-007): registry projection drift metric is not exported yet
-    @Tag("known-defect-OPS-007")
     void ac3_driftMetricIsExportedAsRegistryProjectionDriftRows() throws Exception {
         Ctx c = ctx();
         newPatient(c, "Metric One", "+919800099010", "1985-01-01");

@@ -115,7 +115,7 @@ abstract class RbacMatrixTestBase extends ApiTestBase {
         for (Row r : rows) {
             if (!r.plane().equals(plane)) continue;
             Set<String> p = out.computeIfAbsent(r.role(), k -> new TreeSet<>());
-            r.actions().forEach(a -> p.add(r.module() + ":" + a));
+            r.actions().forEach(a -> p.add(a.contains(":") ? a : r.module() + ":" + a)); // "module:action" = a derived permission of another module (FIN-033 payouts)
         }
         return out;
     }

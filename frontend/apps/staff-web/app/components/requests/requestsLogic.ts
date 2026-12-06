@@ -10,6 +10,10 @@ export const REASON_LABEL: Record<string, string> = {
 };
 export const reasonLabel = (code: string | null | undefined): string => (code && REASON_LABEL[code]) || "Needs review";
 
+/** ACC-046: a sibling group is one card; "Group of 2: accepting or declining applies to both" (null for a single booking). */
+export const groupNote = (groupSize: number | null | undefined): string | null =>
+  groupSize && groupSize > 1 ? `Group of ${groupSize}: accepting or declining applies to all ${groupSize} bookings` : null;
+
 /** Coded decline reasons (ACC-007 will supply the clinic's list; these are administrative, never clinical). */
 export const DECLINE_REASONS: { code: string; label: string }[] = [
   { code: "doctor_unavailable", label: "Doctor not available" },

@@ -41,7 +41,7 @@ class NotificationPreferencesController {
     }
 
     @Schema(name = "NotificationPreferencesRequest")
-    record PrefsRequest(@Pattern(regexp = "en|hi|ar|kn|te") @Schema(description = "null = the clinic default (English)") String language,
+    record PrefsRequest(@Pattern(regexp = "en|hi|ar|kn|te|hi-Latn|ta|ml|bn") @Schema(description = "null = the clinic default (English)") String language,
                         @NotNull @Pattern(regexp = "whatsapp|sms|email") String channel,
                         @Valid Categories categories,
                         @Valid QuietHours quietHours,

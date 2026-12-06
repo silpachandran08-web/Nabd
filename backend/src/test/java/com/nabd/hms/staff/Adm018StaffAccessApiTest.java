@@ -130,6 +130,8 @@ class Adm018StaffAccessApiTest extends ApiTestBase {
         assertThat(http.exchange(url("/v1/staff/" + rec.id() + "/suspend"), HttpMethod.POST, new HttpEntity<>("{\"reason\":\"left the clinic\"}", h), Void.class).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
 
         assertThat(exchange("/v1/queue", HttpMethod.GET, authed(recToken), String.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        // the catalogue event iam.staff.suspended.v1 is emitted by the suspend action (contract tests list this test as its owner)
+        assertThat(inTenantTx(t.id(), () -> jdbc.queryForObject("SELECT count(*) FROM outbox_events WHERE event_type = 'iam.staff.suspended.v1' AND aggregate_id = ?", Integer.class, rec.id()))).isEqualTo(1);
         assertThat((System.nanoTime() - start) / 1_000_000_000L).isLessThan(60);
     }
 }

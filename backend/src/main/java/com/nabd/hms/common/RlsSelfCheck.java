@@ -25,6 +25,9 @@ public class RlsSelfCheck implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(RlsSelfCheck.class);
 
+    /** Every schema but the system ones: a table in a future schema must not escape the check. */
+    private static final String USER_SCHEMAS = "n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg\\_%'";
+
     private final JdbcTemplate jdbc;
 
     public RlsSelfCheck(JdbcTemplate jdbc) {
@@ -51,14 +54,14 @@ public class RlsSelfCheck implements ApplicationRunner {
         List<String> owned = jdbc.queryForList(
                 "SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace " +
                         "WHERE c.relkind IN ('r','p') AND c.relowner = (SELECT oid FROM pg_roles WHERE rolname = current_user) " +
-                        "AND n.nspname IN ('public','master') ORDER BY 1", String.class);
+                        "AND " + USER_SCHEMAS + " ORDER BY 1", String.class);
         if (!owned.isEmpty()) {
             out.add("the app role owns tables (owners ignore RLS unless forced; run Flyway as nabd_migrator): " + owned);
         }
         List<String> unforced = jdbc.queryForList(
                 "SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace " +
                         "JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = 'tenant_id' AND NOT a.attisdropped " +
-                        "WHERE c.relkind IN ('r','p') AND n.nspname IN ('public','master') " +
+                        "WHERE c.relkind IN ('r','p') AND " + USER_SCHEMAS + " " +
                         "AND NOT (c.relrowsecurity AND c.relforcerowsecurity) ORDER BY 1", String.class)
                 .stream().filter(t -> !exempt.contains(t)).collect(Collectors.toList());
         if (!unforced.isEmpty()) {

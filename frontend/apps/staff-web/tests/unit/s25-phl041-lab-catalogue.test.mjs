@@ -23,7 +23,7 @@ test("AC1: without the lab module the lab role has no lab nav and a direct URL i
   assert.equal(nav.counterRouteState("lab", { perms, owner: false, ent: ent(true) }, "/lab/catalog", true).kind, "open");
   assert.ok(!nav.itemVisible(nav.findItem("lab-catalog"), ["patients:view"], ent(true)), "no lab:view, no item");
   // an owner (no lab shell) opening the URL goes through the same item gate on the page
-  assert.match(src("(clinic)/lab/catalog/page.tsx"), /<PlannedScreen id="lab-catalog"><LabCatalogue \/><\/PlannedScreen>/);
+  assert.match(src("(clinic)/lab/catalog/page.tsx"), /<PlannedScreen id="lab-catalog"><LabCatalogue \/>(?:<LabQc \/>)?<\/PlannedScreen>/);
 });
 
 test("the screen: controls that change the catalogue are absent without lab:catalogue; loading, empty and error states exist", () => {

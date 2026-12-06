@@ -112,15 +112,26 @@ public class AlertTierService {
         return Map.of("version", t.version(), "tiers", tiers, "reasons", reasons);
     }
 
+    /** CLN-034: every (kind, severity) whose tier differs from the version it replaces, as "kind:severity" -> [before, after]. */
+    static List<Map<String, String>> changes(Tiers before, List<TierRow> rows) {
+        return rows.stream().map(r -> Map.of("rule", r.kind() + ":" + r.severity(), "before", before.tier(r.kind(), r.severity(), false),
+                "after", r.tier())).filter(m -> !m.get("before").equals(m.get("after"))).toList();
+    }
+
     /** The CSO activation: one new version for the region, active at once, superseding the previous one. */
-    public Map<String, Object> activate(String region, List<TierRow> rows, String csoAckRef, UUID operatorId, String ip) {
+    public Map<String, Object> activate(String region, List<TierRow> rows, String csoAckRef, String reason, UUID operatorId, String ip) {
+        if (reason == null || reason.isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "A reason for the activation is required.");
+        }
+        Tiers before = forRegion(region);
         String json = mapper.writeValueAsString(rows);
         Map<String, Object> r = jdbc.queryForMap("SELECT * FROM alert_tier_activate(?, ?::jsonb, ?, ?)", region, json, csoAckRef,
                 operatorId == null ? null : operatorId.toString());
         String outcome = (String) r.get("outcome");
         switch (outcome) {
             case "activated" -> platformAudit.record(null, operatorId, ip, "alert_tiers.version_activated", "alert_tier_version",
-                    (UUID) r.get("version_id"), Map.of("region", region, "version", r.get("version"), "csoAckRef", csoAckRef.trim(), "rows", rows.size()));
+                    (UUID) r.get("version_id"), Map.of("region", region, "version", r.get("version"), "csoAckRef", csoAckRef.trim(), "rows", rows.size(),
+                            "reason", reason.trim(), "changes", changes(before, rows)));
             case "cso_required" -> throw new ApiException(HttpStatus.CONFLICT, "CSO_ACK_REQUIRED", "CSO acknowledgement required",
                     "An alert tier version is clinical content; send csoAckRef.");
             case "below_floor" -> throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "TIER_BELOW_FLOOR", "Tier below the safety floor",

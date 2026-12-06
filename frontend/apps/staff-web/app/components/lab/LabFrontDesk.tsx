@@ -31,6 +31,7 @@ export default function LabFrontDesk() {
   const [patient, setPatient] = useState<Match | null>(null);
   const [fresh, setFresh] = useState<NewPatient | null>(null);
   const [refText, setRefText] = useState("");
+  const [shareRef, setShareRef] = useState(false);
   const [refId, setRefId] = useState<string | null>(null);
   const [refHits, setRefHits] = useState<Hit[]>([]);
   const [find, setFind] = useState("");
@@ -77,7 +78,7 @@ export default function LabFrontDesk() {
   if (!canRegister) return <main><EmptyState icon="shield" title={t("noAccess")} /></main>;
 
   const state: DeskState = {
-    patientId: patient?.id ?? null, newPatient: patient ? null : fresh, referrerId: refId, referrerName: refText, picks, method, reference, pay: true,
+    patientId: patient?.id ?? null, newPatient: patient ? null : fresh, referrerId: refId, referrerName: refText, picks, method, reference, pay: true, shareWithReferrer: shareRef,
   };
   const dup = duplicates(picks);
   const stop = blocker(state);
@@ -108,7 +109,7 @@ export default function LabFrontDesk() {
   }
 
   function reset() {
-    setPhone(""); setMatches(null); setPatient(null); setFresh(null); setRefText(""); setRefId(null); setRefHits([]); setFind(""); setPicks([]);
+    setPhone(""); setMatches(null); setPatient(null); setFresh(null); setRefText(""); setShareRef(false); setRefId(null); setRefHits([]); setFind(""); setPicks([]);
     setReference(""); setError(null); setAskSamePerson(false); setPlaced(null);
     setTimeout(() => phoneRef.current?.focus(), 0);
   }
@@ -189,6 +190,9 @@ export default function LabFrontDesk() {
           </div>
         )}
         <p className={lab.sub}>{t("referrerNote")}</p>
+        {(refId || refText.trim()) && (
+          <label className={lab.sub}><input type="checkbox" checked={shareRef} onChange={(e) => setShareRef(e.target.checked)} /> {t("shareWithReferrer")}</label>
+        )}
       </section>
 
       <section aria-labelledby="lfd-tests">

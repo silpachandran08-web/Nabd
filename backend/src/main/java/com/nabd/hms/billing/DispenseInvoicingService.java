@@ -18,10 +18,20 @@ class DispenseInvoicingService implements DispenseInvoicing {
 
     private final CheckoutService checkout;
     private final TenantContext tenant;
+    private final CheckoutRepository repo;
 
-    DispenseInvoicingService(CheckoutService checkout, TenantContext tenant) {
+    DispenseInvoicingService(CheckoutService checkout, TenantContext tenant, CheckoutRepository repo) {
         this.checkout = checkout;
+        this.repo = repo;
         this.tenant = tenant;
+    }
+
+    @Override
+    public Issued invoiceOffline(java.util.UUID staffId, String ip, List<Line> lines, List<Payment> payments, String deviceId, String provisionalNo,
+                                 java.time.Instant soldAt) {
+        Issued issued = invoice(staffId, ip, lines, payments);
+        repo.stampOffline(tenant.current(), issued.invoiceId(), provisionalNo, soldAt, deviceId);
+        return issued;
     }
 
     @Override

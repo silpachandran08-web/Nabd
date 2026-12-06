@@ -163,12 +163,16 @@ class Phl002ScheduleClassApiTest extends ApiTestBase {
                 c.tenant().id());
         List<Long> ms = new ArrayList<>();
         List<Map<String, Object>> body = null;
+        ResponseEntity<List> last = null;
         for (int i = 0; i < 21; i++) {
             long t0 = System.nanoTime();
-            body = exchange("/v1/pharmacy/items?class=IN_H1", HttpMethod.GET, authed(c.token()), List.class).getBody();
+            last = exchange("/v1/pharmacy/items?class=IN_H1", HttpMethod.GET, authed(c.token()), List.class);
+            body = last.getBody();
             ms.add((System.nanoTime() - t0) / 1_000_000);
         }
-        assertThat(body).hasSize(1000).allSatisfy(m -> assertThat(m).containsEntry("scheduleClass", "IN_H1"));
+        // PLT-027: a bare array is cut to 500 rows without a limit; the filter still matched all 1000 (X-Total-Count)
+        assertThat(last.getHeaders().getFirst("X-Total-Count")).isEqualTo("1000");
+        assertThat(body).hasSize(500).allSatisfy(m -> assertThat(m).containsEntry("scheduleClass", "IN_H1"));
         java.util.Collections.sort(ms);
         long p95 = ms.get((int) Math.ceil(ms.size() * 0.95) - 1);
         System.out.println("PHL-002 filter p95 ms over 5000 items: " + p95);
@@ -186,7 +190,7 @@ class Phl002ScheduleClassApiTest extends ApiTestBase {
         ResponseEntity<Map> r = exchange("/v1/billing/checkout/" + entry, HttpMethod.POST, authedJsonBody(c.token(), Map.of("lineItems", List.of(
                 Map.of("chargeCode", item.get("code"), "chargeName", item.get("name"), "category", "Pharmacy", "quantity", 1,
                         "unitPrice", 50.00, "taxRatePercent", 0)))), Map.class);
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return (String) r.getBody().get("id");
     }
 

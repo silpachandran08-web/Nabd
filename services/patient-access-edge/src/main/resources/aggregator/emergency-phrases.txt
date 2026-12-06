@@ -1,0 +1,46 @@
+# ACC-051 DRAFT emergency phrases (lower case, one per line, "lang|phrase"). NEEDS CLINICAL SIGN-OFF per language before go-live.
+# Deliberately errs towards redirecting: a false redirect shows emergency numbers, a miss would not.
+en|chest pain
+en|heart attack
+en|can't breathe
+en|cannot breathe
+en|difficulty breathing
+en|not breathing
+en|unconscious
+en|severe bleeding
+en|bleeding heavily
+en|stroke
+en|seizure
+en|overdose
+en|poison
+en|suicide
+en|want to die
+en|emergency
+en|ambulance
+en|choking
+hi|सीने में दर्द
+hi|दिल का दौरा
+hi|सांस नहीं
+hi|सांस लेने में तकलीफ
+hi|बेहोश
+hi|बहुत खून
+hi|आपातकाल
+hi|एम्बुलेंस
+kn|ಎದೆ ನೋವು
+kn|ಹೃದಯಾಘಾತ
+kn|ಉಸಿರಾಡಲು
+kn|ಪ್ರಜ್ಞೆ ತಪ್ಪ
+kn|ತುರ್ತು
+te|ఛాతీ నొప్పి
+te|గుండెపోటు
+te|శ్వాస తీసుకోలేక
+te|స్పృహ కోల్పో
+te|అత్యవసర
+ar|ألم في الصدر
+ar|نوبة قلبية
+ar|لا أستطيع التنفس
+ar|صعوبة في التنفس
+ar|فاقد الوعي
+ar|نزيف شديد
+ar|طوارئ
+ar|إسعاف

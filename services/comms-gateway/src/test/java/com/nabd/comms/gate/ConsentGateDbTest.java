@@ -73,6 +73,17 @@ class ConsentGateDbTest {
     }
 
     @Test
+    void idc008CoresSubjectIsMinorVerdictRefusesPromotionalSendsWithoutADob() {
+        SendGate g = gate(at("2026-06-01T10:00:00Z"));
+        UUID p = UUID.randomUUID();
+        tx.executeWithoutResult(s -> store.apply(tenant, p, "marketing", true, 1));
+        var minor = new Request(tenant, p, null, Category.MARKETING, false, null, ZoneId.of("UTC"), true);
+        assertThat(check(g, minor).reason()).isEqualTo("minor-subject");
+        assertThat(check(g, new Request(tenant, p, null, Category.UTILITY, true, null, ZoneId.of("UTC"), true)).reason()).as("recall-promo").isEqualTo("minor-subject");
+        assertThat(check(g, new Request(tenant, p, null, Category.UTILITY, false, null, ZoneId.of("UTC"), true)).reason()).as("care messages are not marketing").isEqualTo("no-messaging-consent");
+    }
+
+    @Test
     void marketingIsRefusedWithoutConsentAndTheRefusalIsRecordedAndCounted() {
         SendGate g = gate(at("2026-06-01T10:00:00Z"));
         UUID p = UUID.randomUUID();

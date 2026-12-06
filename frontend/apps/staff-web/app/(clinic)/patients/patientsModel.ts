@@ -12,7 +12,7 @@ export type PatientDetail = PatientSummary & Full<Pick<PatientDetailResponse, "i
   "guardianId" | "guardianName" | "guardianConsentGrantedAt" | "lastVisit"> & Pick<PatientDetailResponse, "dobYearOnly" | "paperNote">; // ADM-014
 // GET /clinical/patients/{id}/allergies/status. "not_assessed" (nobody asked) is NOT "none_documented".
 export type AllergyStatus = Full<AllergyStatusResponse, "documentedByName" | "documentedAt"> & { state: "recorded" | "none_documented" | "not_assessed" };
-export type Allergy = Full<Pick<AllergyResponse, "id" | "substance" | "severity" | "active">> & Pick<AllergyResponse, "category" | "recordedByName" | "recordedAt" | "deactivatedReason" | "deactivatedAt" | "deactivatedByName"> & { reaction: string | null };
+export type Allergy = Full<Pick<AllergyResponse, "id" | "substance" | "severity" | "active">> & Pick<AllergyResponse, "category" | "recordedByName" | "recordedAt" | "deactivatedReason" | "deactivatedAt" | "deactivatedByName"> & { reaction: string | null; sensitivity?: string[] };
 export const ALLERGY_CATEGORIES = [
   { id: "drug", label: "Drug / medicine" }, { id: "food", label: "Food" },
   { id: "environmental", label: "Environmental" }, { id: "other", label: "Other" },

@@ -59,7 +59,7 @@ class LabValidationQcTest {
         when(qc.status(eq(tenantId), anyCollection())).thenReturn(Map.of(testId, LabQcGate.FAILED));
 
         LabValidationService service = new LabValidationService(repo, mock(LabResultRepository.class), mock(LabResultService.class), samples, orders, qc,
-                signOff, tenant, mock(ActorDirectory.class), mock(AuditService.class), events);
+                signOff, tenant, mock(ActorDirectory.class), mock(AuditService.class), events, mock(LabReportService.class), mock(LabCriticalService.class));
         ApiException e = catchThrowableOfType(() -> service.validate(pathologist, "127.0.0.1", sampleId,
                 new ValidationRequest(List.of(resultId), null, "0000")), ApiException.class);
 
@@ -72,6 +72,6 @@ class LabValidationQcTest {
 
     @Test
     void withoutQcRunsTheGateBlocksNothing() {
-        assertThat(new LabQcGate().status(UUID.randomUUID(), List.of(UUID.randomUUID()))).isEmpty();
+        assertThat(new LabQcGate(mock(LabQcRepository.class)).status(UUID.randomUUID(), List.of(UUID.randomUUID()))).isEmpty();
     }
 }

@@ -17,6 +17,7 @@ class BillingPatientData implements PatientDataExporter {
     @Override
     public List<Table> tables() {
         Table invoices = Table.of("invoices").retain("tax");
+        Table estimates = Table.of("estimates").retain("tax");
         return List.of(invoices,
                 Table.child("invoice_line_items", "invoice_id", invoices).retain("tax"),
                 Table.child("invoice_discounts", "invoice_id", invoices).retain("tax"),
@@ -26,6 +27,8 @@ class BillingPatientData implements PatientDataExporter {
                 Table.child("invoice_write_offs", "invoice_id", invoices).retain("tax"),
                 Table.of("patient_advances").omit("gateway_ref").retain("tax"),
                 Table.of("claim_packs").retain("tax"),
+                estimates,
+                Table.child("estimate_items", "estimate_id", estimates).retain("tax"),
                 Table.of("dues_reminders").omit("message_ref").delete());
     }
 }

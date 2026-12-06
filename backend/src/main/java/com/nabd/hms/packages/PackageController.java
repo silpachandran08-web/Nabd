@@ -9,6 +9,7 @@ import com.nabd.hms.packages.dto.LiabilityResponse;
 import com.nabd.hms.packages.dto.PackageResponse;
 import com.nabd.hms.packages.dto.PackageSettingsResponse;
 import com.nabd.hms.packages.dto.PackageSettingsWriteRequest;
+import com.nabd.hms.packages.dto.PackageTransferDtos;
 import com.nabd.hms.packages.dto.PackageWriteRequest;
 import com.nabd.hms.packages.dto.RefundPreviewResponse;
 import com.nabd.hms.packages.dto.RefundRequestRequest;
@@ -36,8 +37,16 @@ public class PackageController {
 
     private final PackageCatalogueService catalogueService;
     private final PackageInstanceService instanceService;
+    private final PackagePlanService planService;
 
-    PackageController(PackageCatalogueService catalogueService, PackageInstanceService instanceService) {
+    private final PackageTransferService transferService;
+    private final PackageChangeService changeService;
+
+    PackageController(PackageCatalogueService catalogueService, PackageInstanceService instanceService, PackagePlanService planService,
+                      PackageTransferService transferService, PackageChangeService changeService) {
+        this.transferService = transferService;
+        this.changeService = changeService;
+        this.planService = planService;
         this.catalogueService = catalogueService;
         this.instanceService = instanceService;
     }
@@ -104,6 +113,24 @@ public class PackageController {
     @PreAuthorize("hasAuthority('packages:create')")
     public InstanceResponse sell(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody SellPackageRequest req) {
         return instanceService.sell(tenantId, staffId, req);
+    }
+
+    /** FIN-026: the patient agrees the instalment schedule (desk, or the patient-edge relay with channel 'whatsapp'). */
+    @com.nabd.hms.shared.Idempotent
+    @PostMapping("/instances/{id}/plan/agree")
+    @PreAuthorize("hasAuthority('packages:create')")
+    public java.util.Map<String, Object> agreePlan(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @PathVariable UUID id,
+                                                   @Valid @RequestBody com.nabd.hms.packages.dto.PaymentPlanRequests.Agree req) {
+        return planService.agree(tenantId, staffId, id, req);
+    }
+
+    /** FIN-026: collect instalment {seq} (in order), by any method. */
+    @com.nabd.hms.shared.Idempotent
+    @PostMapping("/instances/{id}/plan/instalments/{seq}/pay")
+    @PreAuthorize("hasAuthority('packages:create')")
+    public com.nabd.hms.packages.dto.PaymentPlanResponse payInstalment(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId,
+            @PathVariable UUID id, @PathVariable int seq, @Valid @RequestBody com.nabd.hms.packages.dto.PaymentPlanRequests.PayInstalment req) {
+        return planService.payInstalment(tenantId, staffId, id, seq, req);
     }
 
     @GetMapping("/instances")
@@ -190,5 +217,48 @@ public class PackageController {
     @PreAuthorize("hasAuthority('packages:view')")
     public LiabilityResponse liability(@CurrentTenant UUID tenantId) {
         return instanceService.liability(tenantId);
+    }
+
+    /** FIN-029: ask to move the remaining sessions to a family member; the holder's code goes to the holder's own number. */
+    @com.nabd.hms.shared.Idempotent
+    @PostMapping("/instances/{id}/transfers")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('packages:edit')")
+    public PackageTransferDtos.TransferResponse requestTransfer(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId,
+            @PathVariable UUID id, @Valid @RequestBody PackageTransferDtos.TransferRequest req) {
+        return transferService.request(tenantId, staffId, id, req.recipientPatientId());
+    }
+
+    /** FIN-029: the holder's code completes the transfer (single use). */
+    @com.nabd.hms.shared.Idempotent
+    @PostMapping("/transfers/{id}/confirm")
+    @PreAuthorize("hasAuthority('packages:edit')")
+    public PackageTransferDtos.ConfirmResponse confirmTransfer(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId,
+            @PathVariable UUID id, @Valid @RequestBody PackageTransferDtos.ConfirmRequest req) {
+        return transferService.confirm(tenantId, staffId, id, req.otp());
+    }
+
+    /** FIN-029: the holder's linked family, for the recipient picker. */
+    @GetMapping("/instances/{id}/transfer-candidates")
+    @PreAuthorize("hasAuthority('packages:view')")
+    public List<com.nabd.hms.patient.api.FamilyLinks.Member> transferCandidates(@CurrentTenant UUID tenantId, @PathVariable UUID id) {
+        return transferService.candidates(tenantId, id);
+    }
+
+    /** FIN-029: upgrade or downgrade to another package, crediting the unused sessions. */
+    @com.nabd.hms.shared.Idempotent
+    @PostMapping("/instances/{id}/change")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('packages:create')")
+    public PackageTransferDtos.ChangeResponse change(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId,
+            @PathVariable UUID id, @Valid @RequestBody PackageTransferDtos.ChangeRequest req) {
+        return changeService.change(tenantId, staffId, id, req);
+    }
+
+    /** FIN-029: the credit preview shown before a change is confirmed. */
+    @GetMapping("/instances/{id}/change-preview")
+    @PreAuthorize("hasAuthority('packages:create')")
+    public PackageTransferDtos.ChangePreview changePreview(@CurrentTenant UUID tenantId, @PathVariable UUID id, @RequestParam UUID targetPackageId) {
+        return changeService.preview(tenantId, id, targetPackageId);
     }
 }

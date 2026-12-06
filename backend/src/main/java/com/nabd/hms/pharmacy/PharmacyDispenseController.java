@@ -50,6 +50,14 @@ public class PharmacyDispenseController {
         return service.dispense(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), req);
     }
 
+    /** PHL-016: stocked equivalents (same ingredients, strength, form; never a controlled class) of an item, or of the drug master product given. */
+    @GetMapping("/v1/pharmacy/items/{id}/equivalents")
+    @RequiresPharmacyMode(PharmacyMode.IN_HOUSE)
+    @PreAuthorize("hasAuthority('pharmacy:dispense')")
+    public java.util.List<DispenseDtos.Equivalent> equivalents(@PathVariable UUID id, @RequestParam(required = false) String drugMasterId) {
+        return service.equivalents(id, drugMasterId);
+    }
+
     @GetMapping("/v1/pharmacy/dispenses/{id}")
     @RequiresPharmacyMode(PharmacyMode.EXTERNAL)
     @PreAuthorize("hasAuthority('pharmacy:view')")

@@ -222,7 +222,7 @@ class Fin036InsuranceApiTest extends S10QaBillingSupport {
 
         // the coverage row exists, but the clinic has no insurance now: the bill is an ordinary one
         ResponseEntity<Map> inv = checkout(e.token(), v[0], List.of(line("SVC", 2)));
-        assertThat(inv.getStatusCode()).as("%s", inv.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(inv.getStatusCode()).as("%s", inv.getBody()).isEqualTo(HttpStatus.CREATED);
         assertThat(inv.getBody()).doesNotContainKey("insurance");
         assertThat(num(inv.getBody().get("balanceDue"))).isEqualTo(1000.0);
 
@@ -271,7 +271,7 @@ class Fin036InsuranceApiTest extends S10QaBillingSupport {
         assertThat(count(e, "SELECT count(*) FROM visit_coverages WHERE visit_id = ? AND mode = 'self_pay' AND policy_id IS NULL", UUID.fromString(selfPay))).isEqualTo(1);
         for (String visit : List.of(noDecision, selfPay)) {
             ResponseEntity<Map> inv = checkout(e.token(), visit, List.of(line("SVC", 1), line("XRAY", 1)));
-            assertThat(inv.getStatusCode()).as("%s", inv.getBody()).isEqualTo(HttpStatus.OK);
+            assertThat(inv.getStatusCode()).as("%s", inv.getBody()).isEqualTo(HttpStatus.CREATED);
             assertThat(inv.getBody()).as("no insurance key at all").doesNotContainKey("insurance");
             assertThat(num(inv.getBody().get("total"))).isEqualTo(1700.0);
             assertThat(num(inv.getBody().get("balanceDue"))).isEqualTo(1700.0);
@@ -298,7 +298,7 @@ class Fin036InsuranceApiTest extends S10QaBillingSupport {
         Env e = clinic();
         String[] v = insuredVisit(e, 20);
         ResponseEntity<Map> inv = checkout(e.token(), v[0], List.of(line("SVC", 1), line("XRAY", 1)));
-        assertThat(inv.getStatusCode()).as("%s", inv.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(inv.getStatusCode()).as("%s", inv.getBody()).isEqualTo(HttpStatus.CREATED);
         String id = (String) inv.getBody().get("id");
         assertThat(num(inv.getBody().get("total"))).as("the invoice is still the full value").isEqualTo(1700.0);
         Map<String, Object> ins = insurance(inv);
@@ -339,7 +339,7 @@ class Fin036InsuranceApiTest extends S10QaBillingSupport {
 
         // the event carries ids and the mode only; the coverage is audited
         String ev = inTenantTx(e.tenant().id(), () -> jdbc.queryForObject("SELECT payload::text FROM outbox_events WHERE tenant_id = ? " +
-                "AND event_type = 'insurance.coverage.set.v1' AND aggregate_id = ?", String.class, e.tenant().id(), UUID.fromString(v[0])));
+                "AND event_type = 'billing.insurance.coverage_set.v1' AND aggregate_id = ?", String.class, e.tenant().id(), UUID.fromString(v[0])));
         assertThat(ev).contains("\"mode\": \"insured\"").contains(v[0]).doesNotContain("policy").doesNotContain("member");
         assertThat(count(e, "SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'insurance.coverage_set' AND entity_id = ?",
                 e.tenant().id(), UUID.fromString(v[0]))).isEqualTo(1);
@@ -364,7 +364,7 @@ class Fin036InsuranceApiTest extends S10QaBillingSupport {
         for (String pct : List.of("33.33", "12.5", "0.01", "99.99", "66.67")) {
             String[] v = insuredVisit(e, pct);
             ResponseEntity<Map> inv = checkout(e.token(), v[0], List.of(line("T18", 3), line("T12", 7), line("T5I", 1), line("TEX", 1), line("SVC", 1)));
-            assertThat(inv.getStatusCode()).as(pct + " %s", inv.getBody()).isEqualTo(HttpStatus.OK);
+            assertThat(inv.getStatusCode()).as(pct + " %s", inv.getBody()).isEqualTo(HttpStatus.CREATED);
             String id = (String) inv.getBody().get("id");
             assertThat(num(inv.getBody().get("tax"))).as("GST was charged").isPositive();
             assertSplitInvariant(e, id);
@@ -410,14 +410,14 @@ class Fin036InsuranceApiTest extends S10QaBillingSupport {
         assertThat(cover(e.token(), visit, "insured", policy(e, patient, "12.5")).getStatusCode()).isEqualTo(HttpStatus.OK);
 
         ResponseEntity<Map> first = checkout(e.token(), visit, List.of(line("CONS", 1)));
-        assertThat(first.getStatusCode()).as("%s", first.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(first.getStatusCode()).as("%s", first.getBody()).isEqualTo(HttpStatus.CREATED);
         String id = (String) first.getBody().get("id");
         assertThat(num(first.getBody().get("balanceDue"))).isEqualTo(50.0); // 12.5% of 400
         assertThat(pay(e.token(), id, "cash", 50).getBody().get("status")).isEqualTo("paid");
 
         move(e, visit, "vitals_done", "in_consult", "checkout_pending");
         ResponseEntity<Map> ext = checkout(e.token(), visit, List.of(line("XRAY", 1)));
-        assertThat(ext.getStatusCode()).as("%s", ext.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(ext.getStatusCode()).as("%s", ext.getBody()).isEqualTo(HttpStatus.CREATED);
         assertThat(ext.getBody().get("id")).isEqualTo(id);
         assertThat(num(ext.getBody().get("total"))).isEqualTo(1600.0);
         assertThat(num(insurance(ext).get("payerShare"))).isEqualTo(1400.0);

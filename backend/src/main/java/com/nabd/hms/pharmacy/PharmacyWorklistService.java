@@ -193,6 +193,26 @@ public class PharmacyWorklistService implements RxValidity {
         throw new ApiException(HttpStatus.CONFLICT, "not-claimable", "Cannot be started", "This prescription is " + e.status().replace('_', ' ') + ".");
     }
 
+    /** CLN-025: the claimant pharmacist counselled the patient on this prescription; dispensing needs it (409 counselling-required). Idempotent. */
+    public WorklistDtos.Entry counsel(UUID id, UUID staffId, String ip) {
+        UUID t = tenant.current();
+        if (repo.counsel(t, id, staffId)) {
+            ActorDirectory.Actor actor = actors.findActor(t, staffId).orElseThrow(() -> ApiException.notFound(NOT_FOUND));
+            audit.record(t, "staff", staffId, actor.name(), actor.role(), ip, "pharmacy.counselling_signed", "pharmacy_worklist_entry", id, null,
+                    Map.of("entryId", id.toString()));
+            return entry(t, id);
+        }
+        PharmacyWorklistRepository.EntryRow e = repo.find(t, id).orElseThrow(() -> ApiException.notFound(NOT_FOUND));
+        if ("in_progress".equals(e.status()) && staffId.equals(e.claimedBy())) {
+            return view(t, List.of(e)).get(0); // already signed off
+        }
+        throw new ApiException(HttpStatus.CONFLICT, "entry-not-claimed", "Not claimed by you", "Start this prescription (claim it) before the counselling sign-off.");
+    }
+
+    boolean counselled(UUID id) {
+        return repo.counselled(tenant.current(), id);
+    }
+
     /** Checkout billed these prescription lines (same transaction): the entries holding them move to partially_dispensed or dispensed. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void onDispensed(Collection<UUID> prescriptionItemIds) {

@@ -51,7 +51,9 @@ public class DoctorSessionService {
             }
             case "pause" -> {
                 if (open.isEmpty() || !"in".equals(open.get().state())) throw invalid(open.map(s -> s.state()).orElse("out"), action);
-                repo.pause(tenantId, open.get().id(), now, reasonCode);
+                UUID pauseId = repo.pause(tenantId, open.get().id(), now, reasonCode);
+                events.publish(tenantId, DomainEventType.QUEUE_PAUSED, doctorId, // ACC-024: the private reason code never leaves Core
+                        Map.of("doctorId", doctorId, "clinicDate", day.toString(), "pauseId", pauseId));
             }
             case "resume" -> {
                 if (open.isEmpty() || !"paused".equals(open.get().state())) throw invalid(open.map(s -> s.state()).orElse("out"), action);

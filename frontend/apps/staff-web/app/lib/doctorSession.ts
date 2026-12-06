@@ -2,6 +2,8 @@
 export type SessionState = "in" | "paused" | "out";
 export type SessionAction = "start" | "pause" | "resume" | "end";
 export const EXTEND_MINUTES = [5, 10, 15] as const;
+/** ACC-024: the delay ladder, two taps from desk or phone. */
+export const LATE_MINUTES = [15, 30, 45, 60] as const;
 
 /** What a doctor can tap in each state; anything else is absent, not disabled. */
 export function sessionActions(state: SessionState): { action: SessionAction; label: string }[] {

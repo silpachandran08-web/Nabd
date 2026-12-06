@@ -317,8 +317,8 @@ export default function DepartmentsPage() {
           <form className={styles.modal} onClick={(e) => e.stopPropagation()} onSubmit={submitBuilder}>
             <h2 className={styles.modalTitle}>{builder.mode === "create" ? "New department" : "Edit department"}</h2>
             <div className={styles.field}>
-              <label className={styles.label}>Name</label>
-              <input className={styles.input} value={builder.name} onChange={(e) => setBuilder({ ...builder, name: e.target.value })} />
+              <label htmlFor="page-f1" className={styles.label}>Name</label>
+              <input id="page-f1" className={styles.input} value={builder.name} onChange={(e) => setBuilder({ ...builder, name: e.target.value })} />
             </div>
             {builder.mode === "edit" && (
               <label className={styles.checkboxRow}>

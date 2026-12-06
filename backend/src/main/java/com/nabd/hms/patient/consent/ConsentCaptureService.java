@@ -40,8 +40,8 @@ import java.util.UUID;
 @Transactional
 class ConsentCaptureService {
 
-    private static final Map<String, String> TYPE = Map.of("processing", "data_processing", "messaging", "messaging", "marketing", "marketing");
-    private static final String[] PURPOSES = {"processing", "messaging", "marketing"};
+    private static final Map<String, String> TYPE = Map.of("processing", "data_processing", "messaging", "messaging", "marketing", "marketing", "adherence", "adherence_aid");
+    private static final String[] PURPOSES = {"processing", "messaging", "marketing", "adherence"};
 
     private final JdbcTemplate jdbc;
     private final TenantContext tenantContext;

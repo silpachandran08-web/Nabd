@@ -92,6 +92,38 @@ class Idc028SensitivityApiTest extends ApiTestBase {
     }
 
     @Test
+    void conditionsCarryAStructuredIcdCodeThatDecidesTheFloorNotTheFreeText() {
+        Visit v = visit(null, "6");
+        String path = "/v1/clinical/patients/" + v.patientId() + "/conditions";
+        ResponseEntity<Map> coded = exchange(path, HttpMethod.POST,
+                authedJsonBody(v.token(), Map.of("condition", "Viral illness", "icd10Code", "b20")), Map.class);
+        assertThat(coded.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(coded.getBody().get("icd10Code")).isEqualTo("B20");
+        assertThat(stored(v.tenant().id(), "chronic_conditions", (String) coded.getBody().get("id"))).containsExactly("hiv_sti");
+        // a code typed into the text does not label a condition whose structured code says otherwise
+        ResponseEntity<Map> other = exchange(path, HttpMethod.POST,
+                authedJsonBody(v.token(), Map.of("condition", "Hypertension (not B20)", "icd10Code", "I10")), Map.class);
+        assertThat(stored(v.tenant().id(), "chronic_conditions", (String) other.getBody().get("id"))).isEmpty();
+        // not an ICD-10 shape: refused, nothing stored
+        assertThat(exchange(path, HttpMethod.POST, authedJsonBody(v.token(), Map.of("condition", "x", "icd10Code", "HIV")), Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void anAllergyShowsItsLabelsAndTheAuthorCanUnmarkThem() {
+        Visit v = visit(null, "7");
+        ResponseEntity<Map> add = exchange("/v1/clinical/patients/" + v.patientId() + "/allergies", HttpMethod.POST,
+                authedJsonBody(v.token(), Map.of("substance", "Penicillin", "severity", "mild")), Map.class);
+        assertThat(add.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        String id = (String) add.getBody().get("id");
+        assertThat(mark(v.token(), "allergies", id, List.of("genetic")).getBody().get("sensitivity")).isEqualTo(List.of("genetic"));
+        List<Map> list = exchange("/v1/clinical/patients/" + v.patientId() + "/allergies", HttpMethod.GET, authed(v.token()), List.class).getBody();
+        assertThat(list.get(0).get("sensitivity")).isEqualTo(List.of("genetic"));
+        assertThat(mark(v.token(), "allergies", id, List.of()).getBody().get("sensitivity")).isEqualTo(List.of());
+        assertThat(stored(v.tenant().id(), "patient_allergies", id)).isEmpty();
+    }
+
+    @Test
     void ac3_theAuthorsMarkIsStoredAuditedIdempotentAndCannotRemoveTheFloor() {
         Visit v = visit("psychiatry", "3");
         ResponseEntity<Map> first = mark(v.token(), "notes", v.noteId(), List.of("sexual_violence"));

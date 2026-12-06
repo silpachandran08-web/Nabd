@@ -87,6 +87,25 @@ class Acc042DependantApiTest extends ApiTestBase {
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'patient.dependant_added_via_edge'", Integer.class, c.tenant().id())).isEqualTo(1);
     }
 
+    /** ACC-042 criterion 3 + IDC-009: an adult is listed only once the proxy link is accepted; a sibling sharing the number, a pending or a revoked link is not. */
+    @Test
+    void anAdultIsInTheHouseholdOnlyAfterAcceptingTheProxyLink() throws Exception {
+        Clinic c = clinic("acc042-proxy");
+        String otherPhone = "+9197" + String.format("%08d", Math.abs("acc042-proxy-x".hashCode()) % 100000000);
+        assertThat(exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.staffToken(), Map.of("name", "Priya Rao", "phone", otherPhone, "dob", "1985-06-07", "gender", "female")), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        UUID asha = su().queryForObject("SELECT id FROM patients WHERE tenant_id = ? AND name = 'Asha Rao'", UUID.class, c.tenant().id());
+        UUID priya = su().queryForObject("SELECT id FROM patients WHERE tenant_id = ? AND name = 'Priya Rao'", UUID.class, c.tenant().id());
+        assertThat(members(c)).extracting(m -> m.get("firstName")).containsExactly("Asha");
+        su().update("INSERT INTO patient_proxies (tenant_id, proxy_patient_id, subject_patient_id, relation, status) VALUES (?,?,?,'spouse','pending')", c.tenant().id(), asha, priya);
+        assertThat(members(c)).as("pending link: not listed").extracting(m -> m.get("firstName")).containsExactly("Asha");
+        su().update("UPDATE patient_proxies SET status = 'active', scope = 'BOOK_ONLY', accepted_at = now() WHERE tenant_id = ?", c.tenant().id());
+        Map<String, Object> listed = members(c).stream().filter(m -> "Priya".equals(m.get("firstName"))).findFirst().orElseThrow();
+        assertThat(listed).containsEntry("relation", "proxy").containsEntry("isGuardian", false).doesNotContainKey("dob").doesNotContainKey("name");
+        su().update("UPDATE patient_proxies SET status = 'revoked', revoked_at = now(), revoked_by = 'patient' WHERE tenant_id = ?", c.tenant().id());
+        assertThat(members(c)).as("revoked link: gone at once").extracting(m -> m.get("firstName")).containsExactly("Asha");
+    }
+
     @Test
     void anAdultDobIsRefusedNotAMinorAndAnUnknownPhoneIs404() throws Exception {
         Clinic c = clinic("acc042-refuse");
@@ -157,5 +176,16 @@ class Acc042DependantApiTest extends ApiTestBase {
         assertThat((List<Map<String, Object>>) r.getBody().get("doctors")).extracting(d -> d.get("tenantId")).containsExactly(a.tenant().id().toString()); // COM-016: the Edge guard checks it
         assertThat(exchange(b.base() + "/booking-profile", HttpMethod.GET, authed(a.edgeToken()), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat((List<?>) exchange(b.base() + "/booking-profile", HttpMethod.GET, authed(b.edgeToken()), Map.class).getBody().get("doctors")).isEmpty();
+    }
+
+    /** ADM-032: a doctor hidden for a lapsed licence is not in the Edge's doctor list (aggregator and WhatsApp read it). */
+    @Test
+    void bookingProfileOmitsADoctorHiddenForALapsedLicence() throws Exception {
+        Clinic a = clinic("adm032-pa");
+        assertThat(exchange("/v1/doctors/" + a.doctor().id() + "/working-hours", HttpMethod.POST, authedJsonBody(a.staffToken(), Map.of(
+                "dayOfWeek", 1, "startTime", "09:00:00", "endTime", "12:00:00", "slotMinutes", 15)), Map.class).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat((List<?>) exchange(a.base() + "/booking-profile", HttpMethod.GET, authed(a.edgeToken()), Map.class).getBody().get("doctors")).hasSize(1);
+        new org.springframework.jdbc.core.JdbcTemplate(superuserDataSource()).update("UPDATE staff SET bookable_online = false WHERE id = ?", a.doctor().id());
+        assertThat((List<?>) exchange(a.base() + "/booking-profile", HttpMethod.GET, authed(a.edgeToken()), Map.class).getBody().get("doctors")).isEmpty();
     }
 }
