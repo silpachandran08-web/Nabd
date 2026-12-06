@@ -185,6 +185,11 @@ public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
                     // CLN-024: the line's own validity from signing, and its refills when it has any
                     i.validityDays() == null ? null : "Valid until " + DAY.format(h.signedAt().plus(java.time.Duration.ofDays(i.validityDays())).atZone(zone)),
                     i.refillsAllowed() == 0 ? null : "Refills: " + i.refillsAllowed());
+            AyushLines.Printed ayush = AyushLines.printed(i.lineKind(), i.drugName(), i.remedyJson(), i.herbalJson()); // CLN-057
+            if (ayush != null) {
+                meds.add(RxPdf.medicine(ayush.name(), null, ayush.details(), i.instructions(), genericFirst).in(i.dispenseHere()));
+                continue;
+            }
             meds.add(RxPdf.medicine(i.drugName(), i.brandName(), details, i.instructions(), genericFirst).in(i.dispenseHere()));
         }
         String reg = h.signerRegistrationNo() == null || h.signerRegistrationNo().isBlank() ? null : h.signerRegistrationNo();

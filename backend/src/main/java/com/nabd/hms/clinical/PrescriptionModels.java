@@ -22,7 +22,9 @@ final class PrescriptionModels {
                                 // CLN-024: requested (draft) or applied (signed) validity days, null = class default / none; refills after the first dispense
                                 Integer validityDays, int refillsAllowed,
                                 // PHL-016: the prescriber forbids a pharmacist substitution (set on the draft, final once signed)
-                                boolean noSubstitution) {
+                                boolean noSubstitution,
+                                // CLN-057: line_kind plus the remedy / herbal JSON text (null for the other kinds)
+                                String lineKind, String remedyJson, String herbalJson) {
     }
 
     /** DOC-033: tenant-scoped drug name suggestion (see DrugSuggestionResponse). */

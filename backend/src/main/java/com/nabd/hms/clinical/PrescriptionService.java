@@ -11,6 +11,7 @@ import com.nabd.hms.clinical.dto.FavouriteRxSetResponse;
 import com.nabd.hms.clinical.dto.FavouriteRxSetUpdateRequest;
 import com.nabd.hms.clinical.dto.PrescriptionItemRequest;
 import com.nabd.hms.clinical.dto.PrescriptionItemResponse;
+import com.nabd.hms.clinical.dto.RxHerbalLineResponse;
 import com.nabd.hms.clinical.dto.PrescriptionResponse;
 import com.nabd.hms.clinical.dto.RxDecisionView;
 import com.nabd.hms.clinical.dto.RxLineValidityResponse;
@@ -102,14 +103,16 @@ public class PrescriptionService {
 
     private final SensitivityLabeler labeler;
     private final PrescriptionRoutingService routing;
+    private final AyushLines ayush;
 
     PrescriptionService(PrescriptionRepository repo, AllergyRepository allergyRepo, VitalsRepository vitalsRepo,
                          AuditService auditService, TenantContext tenantContext, ClinicClock clock, ObjectMapper objectMapper,
                          SafetyDictionaryService dictionaries, ClinicalAuthority clinicalAuthority, EventPublisher eventPublisher, ActorDirectory actors,
                          DrugCoding coding, RxSafetyService safety, RxDocumentService rxDocuments, PrescriptionPrintRepository printRepo,
                          RxValidityRules validity, RxInteractionChecker interactions, AlertTierService alertTiers, SensitivityLabeler labeler,
-                         PrescriptionRoutingService routing) {
+                         PrescriptionRoutingService routing, AyushLines ayush) {
         this.routing = routing;
+        this.ayush = ayush;
         this.labeler = labeler;
         this.interactions = interactions;
         this.alertTiers = alertTiers;
@@ -219,7 +222,11 @@ public class PrescriptionService {
         List<PrescriptionItemRow> rows = new ArrayList<>();
         List<StoredDecision> kept = new ArrayList<>();
         int lineNo = 0;
-        for (PrescriptionItemRequest item : items) {
+        for (PrescriptionItemRequest asSent : items) {
+            // CLN-057: an AYUSH line is validated against its kind and takes the remedy / formulation name as its drugName
+            AyushLines.Resolved line = ayush.resolve(tenantId, asSent);
+            boolean isAyush = AyushLines.isAyush(line.lineKind());
+            PrescriptionItemRequest item = isAyush ? withName(asSent, line.drugName()) : asSent;
             List<StoredDecision> decisions = new ArrayList<>();
             // CLN-021: a drug master id must exist (404 DRUG_NOT_FOUND); its ingredients and classes join the text checks.
             String drugId = blankToNull(item.drugId());
@@ -229,8 +236,11 @@ public class PrescriptionService {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "invalid-override-match", "Name the warning",
                         "A decision on an interaction or duplicate-therapy warning must name the warning it is for.");
             }
-            List<RxSafetyService.Finding> findings = new ArrayList<>(safety.checkLine(item.drugName(), item.brandName(), codes, allergies, profile, dict, today));
+            List<RxSafetyService.Finding> findings = new ArrayList<>(safety.checkLine(item.drugName(), isAyush ? line.extraAllergyText() : item.brandName(), codes, allergies, profile, dict, today));
             findings.addAll(cross.get(lineNo++));
+            if (isAyush) {
+                findings.removeIf(f -> !RxSafetyChecks.KIND_ALLERGY.equals(f.kind())); // CLN-057: allopathic rules skipped, the allergy text match stays
+            }
             for (RxSafetyService.Finding d : findings.stream().map(tiers::apply).toList()) {
                 if (!d.requiresDecision()) {
                     continue;
@@ -277,7 +287,8 @@ public class PrescriptionService {
                     item.duration(), item.instructions(), allergyLabel(decisions), 0, toJson(decisions),
                     blankToNull(item.brandName()), blankToNull(item.sigPattern()), blankToNull(item.route()),
                     item.quantity(), blankToNull(item.quantityUnit()), drugId, null,
-                    fixed ? null : item.validityDays(), fixed ? 0 : applied.refills(), Boolean.TRUE.equals(item.noSubstitution())));
+                    fixed ? null : item.validityDays(), fixed ? 0 : applied.refills(), Boolean.TRUE.equals(item.noSubstitution()),
+                    line.lineKind(), line.remedyJson(), line.herbalJson()));
         }
         // A decision that no longer applies (drug changed or removed, warning gone) is withdrawn on the record, not dropped silently.
         for (PrescriptionItemRow old : existing) {
@@ -535,7 +546,7 @@ public class PrescriptionService {
         List<PrescriptionItemRequest> items = repo.findItems(tenantId, last.id()).stream()
                 .map(i -> new PrescriptionItemRequest(i.drugName(), i.dosage(), i.frequency(), i.duration(),
                         i.instructions(), null, i.brandName(), i.sigPattern(), i.route(), i.quantity(), i.quantityUnit(), i.drugId(),
-                        null, null, i.noSubstitution()))
+                        null, null, i.noSubstitution(), i.lineKind(), AyushLines.remedy(i.remedyJson()), herbalRequest(i.herbalJson())))
                 .toList();
         PrescriptionResponse result = upsert(tenantId, queueEntryId, callerStaffId, callerCanApprove, ipAddress, items);
         ActorDirectory.Actor actor = actors.findActor(tenantId, callerStaffId).orElseThrow(ApiException::notFound);
@@ -779,8 +790,13 @@ public class PrescriptionService {
                     String pregnancyWarning = null;
                     String controlledWarning = null;
                     DrugCoding.Codes codes = coding.codes(i.drugId()).orElse(null);
-                    List<RxSafetyService.Finding> findings = new ArrayList<>(safety.checkLine(i.drugName(), i.brandName(), codes, allergies, profile, dict, today));
+                    boolean ayushLine = AyushLines.isAyush(i.lineKind());
+                    RxHerbalLineResponse herbal = AyushLines.herbal(i.herbalJson());
+                    List<RxSafetyService.Finding> findings = new ArrayList<>(safety.checkLine(i.drugName(), ayushLine ? (herbal == null ? null : herbal.anupana()) : i.brandName(), codes, allergies, profile, dict, today));
                     findings.addAll(cross.findings().get(lineIndex));
+                    if (ayushLine) {
+                        findings.removeIf(f -> !RxSafetyChecks.KIND_ALLERGY.equals(f.kind())); // CLN-057
+                    }
                     for (RxSafetyService.Finding d : findings.stream().map(tiers::apply).toList()) {
                         StoredDecision held = !d.requiresDecision() ? null : stored.stream()
                                 .filter(s -> s.kind().equals(d.kind()) && RxSafetyService.sameMatch(s.matched(), d.matched())
@@ -823,8 +839,8 @@ public class PrescriptionService {
                             pregnancyWarning, controlledWarning, warnings, i.brandName(), i.sigPattern(), i.route(),
                             i.quantity(), i.quantityUnit(), i.drugId(), i.drugId() != null, i.genericName(),
                             i.validityDays(), i.refillsAllowed(), lineValidity,
-                            cross.kb() == null ? null : cross.checked().get(lineIndex) ? "checked" : "not_checked",
-                            i.noSubstitution());
+                            ayushLine ? "not_applicable" : cross.kb() == null ? null : cross.checked().get(lineIndex) ? "checked" : "not_checked",
+                            i.noSubstitution(), i.lineKind() == null ? AyushLines.ALLOPATHIC : i.lineKind(), AyushLines.remedy(i.remedyJson()), herbal);
                 })
                 .toList();
         String signedByName = p.signedBy() == null ? null : actors.findActor(tenantId, p.signedBy()).map(ActorDirectory.Actor::name).orElse(null);
@@ -832,6 +848,18 @@ public class PrescriptionService {
                 p.createdAt(), p.signedAt(), items, unresolved[0], readAllergySnapshot(p.allergySnapshotJson()), flat,
                 p.safetyDictionaryVersion(), p.signedBy(), p.signedByRegistrationNo(), signedByName, p.revokedAt(), cross.kb(),
                 p.cdsSource(), readRuleVersions(p.cdsRuleVersionsJson()));
+    }
+
+    /** CLN-057: the request line with the remedy / formulation name as its drugName. */
+    private static PrescriptionItemRequest withName(PrescriptionItemRequest r, String drugName) {
+        return new PrescriptionItemRequest(drugName, r.dosage(), r.frequency(), r.duration(), r.instructions(), r.overrides(), r.brandName(),
+                r.sigPattern(), r.route(), r.quantity(), r.quantityUnit(), r.drugId(), r.validityDays(), r.refills(), r.noSubstitution(),
+                r.lineKind(), r.remedy(), r.herbal());
+    }
+
+    private static com.nabd.hms.clinical.dto.RxHerbalLine herbalRequest(String json) {
+        RxHerbalLineResponse h = AyushLines.herbal(json);
+        return h == null ? null : new com.nabd.hms.clinical.dto.RxHerbalLine(h.formulationId(), h.dose(), h.anupana(), h.timing(), h.duration());
     }
 
     /** CLN-032: how a line is named to the prescriber in a finding on another line: the brand when there is one. */

@@ -17,6 +17,7 @@ class SpecialtyPatientData implements PatientDataExporter {
     @Override
     public List<Table> tables() {
         Table episodes = Table.of("pregnancy_episodes").retain("clinical"); // CLN-056
+        Table blocks = Table.of("panchakarma_blocks").retain("clinical");
         return List.of(Table.of("specialty_observations").retain("clinical"),
                 Table.of("specialty_patient_attributes").retain("clinical"),
                 Table.of("specialty_patient_attribute_events").retain("clinical"),
@@ -25,6 +26,7 @@ class SpecialtyPatientData implements PatientDataExporter {
                 Table.of("growth_watch").retain("clinical"), Table.of("milestone_records").retain("clinical"), // W17 CI: declared by no module
                 Table.of("immobilisations").retain("clinical"),
                 Table.of("audiograms").retain("clinical"), Table.of("visit_media").retain("clinical"), // CLN-054
+                blocks, Table.child("panchakarma_days", "block_id", blocks).retain("clinical"), // CLN-057
                 episodes, Table.child("anc_schedule_items", "episode_id", episodes).retain("clinical"));
     }
 }
