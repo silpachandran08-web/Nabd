@@ -620,6 +620,14 @@ schemas:
       latitude: operational
       longitude: operational
       updated_at: operational
+    calendar_profiles:
+      tenant_id: operational
+      weekend_days: operational
+      friday_break: operational
+      show_hijri: operational
+      hijri_variant: operational
+      profile_version: operational
+      updated_at: operational
     holiday_templates:
       code: operational
       market: operational
@@ -3574,6 +3582,9 @@ schemas:
       einvoice_scheme: operational
       prayer_method: operational
       prayer_windows_default: operational
+      weekend_days: operational
+      show_hijri_default: operational
+      friday_break_default: operational
     price_templates:
       id: operational
       specialty: operational

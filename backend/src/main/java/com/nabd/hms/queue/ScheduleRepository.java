@@ -28,7 +28,11 @@ class ScheduleRepository {
 
     private final com.nabd.hms.common.TenantSettingsPort tenantSettings; // PLT-036: tenants is written by platform only
 
-    ScheduleRepository(JdbcTemplate jdbc, ClinicClock clock, com.nabd.hms.common.TenantSettingsPort tenantSettings) {
+    private final com.nabd.hms.organization.api.CalendarProfiles calendarProfiles; // ADM-029: weekend and Friday break
+
+    ScheduleRepository(JdbcTemplate jdbc, ClinicClock clock, com.nabd.hms.common.TenantSettingsPort tenantSettings,
+                       com.nabd.hms.organization.api.CalendarProfiles calendarProfiles) {
+        this.calendarProfiles = calendarProfiles;
         this.tenantSettings = tenantSettings;
         this.jdbc = jdbc;
         this.clock = clock;
@@ -38,6 +42,9 @@ class ScheduleRepository {
      * scheduling ever consulted it — a holiday blocked nothing. recurring=true matches by
      * month+day across any year (e.g. a fixed public holiday); non-recurring matches the exact date. */
     boolean isClinicHoliday(UUID tenantId, LocalDate date) {
+        if (calendarProfiles.isWeekend(tenantId, date)) { // ADM-029: the clinic's own weekend, read live (no cache)
+            return true;
+        }
         Boolean exists = jdbc.queryForObject(
                 "SELECT EXISTS(SELECT 1 FROM clinic_holidays WHERE tenant_id = ? AND effect = 'closed' AND (" + // ADM-028: short and open days are not closed
                         "  (NOT recurring AND holiday_date = ?) OR " +
@@ -172,10 +179,14 @@ class ScheduleRepository {
     /** ACC-005: part-day leave windows on a clinic date, as [startSecond, endSecond) from the date's local midnight. */
     List<int[]> partialLeaves(UUID tenantId, UUID doctorId, LocalDate date) {
         int dayStartSecond = clock.dayStartMinute(tenantId) * 60;
-        return jdbc.query(
+        List<int[]> out = new java.util.ArrayList<>(jdbc.query(
                 "SELECT id, doctor_id, date_from, date_to, reason, start_time, end_time FROM doctor_leave " +
                         "WHERE doctor_id = ? AND ? BETWEEN date_from AND date_to AND start_time IS NOT NULL",
-                leaveMapper(), doctorId, Date.valueOf(date)).stream().map(l -> l.window(dayStartSecond)).toList();
+                leaveMapper(), doctorId, Date.valueOf(date)).stream().map(l -> l.window(dayStartSecond)).toList());
+        if (date.getDayOfWeek() == java.time.DayOfWeek.FRIDAY) { // ADM-029: the Jumu'ah break hides the slots it touches, like a part-day leave
+            calendarProfiles.fridayBreak(tenantId).ifPresent(b -> out.add(QueueModels.leaveWindow(b[0], b[1], dayStartSecond)));
+        }
+        return out;
     }
 
     /** The slot [startSecond, startSecond + slotSeconds) touches a leave window. */

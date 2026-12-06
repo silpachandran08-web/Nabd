@@ -2287,6 +2287,24 @@ paths:
         "200": { description: "Saved", content: { application/json: { schema: { $ref: "#/components/schemas/QuietHours" } } } }
         "422": { description: "Problem `out-of-range`: same start and end", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 
+  /setup/calendar/profile:
+    get:
+      tags: [Setup]
+      summary: "ADM-029 - the clinic's weekend, Friday (Jumu'ah) break and Hijri display; the region's defaults (saved=false) until the clinic saves its own"
+      x-required-permission: setup:view
+      responses:
+        "200": { description: "Profile", content: { application/json: { schema: { $ref: "#/components/schemas/CalendarProfile" } } } }
+    put:
+      tags: [Setup]
+      summary: "ADM-029 - save the weekend (at most three full day names), the Friday break and Hijri display (audited). Slot generation stops offering weekend days and break slots on the next request; publishes organization.calendar.changed.v1 (weekendDays, profileVersion) only when something changed. Needs an Idempotency-Key. Hijri is Umm al-Qura; a moon-sighting month can differ by one day."
+      x-required-permission: setup:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CalendarProfileWrite" } } }
+      responses:
+        "200": { description: "Saved", content: { application/json: { schema: { $ref: "#/components/schemas/CalendarProfile" } } } }
+        "422": { description: "Problem `out-of-range`: the Friday break must start before it ends", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+
   /setup/messaging-settings:
     get:
       tags: [Setup]
@@ -11362,6 +11380,24 @@ components:
         enabled: { type: boolean }
         from: { type: string, example: "21:00" }
         to: { type: string, example: "09:00" }
+
+    CalendarProfile:
+      type: object
+      required: [weekendDays, showHijri, hijriVariant, profileVersion, saved]
+      properties:
+        weekendDays: { type: array, items: { type: string, enum: [monday, tuesday, wednesday, thursday, friday, saturday, sunday] }, maxItems: 3 }
+        fridayBreak: { type: object, nullable: true, required: [from, to], properties: { from: { type: string, example: "11:30" }, to: { type: string, example: "13:30" } } }
+        showHijri: { type: boolean }
+        hijriVariant: { type: string, enum: [umm_al_qura] }
+        profileVersion: { type: integer, description: "0 until the clinic saves; +1 per change" }
+        saved: { type: boolean, description: "false = the region's defaults" }
+    CalendarProfileWrite:
+      type: object
+      required: [weekendDays, showHijri]
+      properties:
+        weekendDays: { type: array, items: { type: string }, maxItems: 3, description: "Full English day names, any case" }
+        fridayBreak: { type: object, nullable: true, required: [from, to], properties: { from: { type: string, example: "11:30" }, to: { type: string, example: "13:30" } } }
+        showHijri: { type: boolean }
 
     ClinicHolidayWrite:
       type: object

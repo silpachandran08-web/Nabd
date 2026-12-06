@@ -388,3 +388,4 @@ V5160 CLN-049
 V5161 CLN-049
 V5170 COM-059 referral codes, attributions, referral settings on engagement_settings, patient_advances expiry and source_ref (auto-w18-s3)
 V5190 IDC-033
+V5260 ADM-029 calendar_profiles, regions weekend/hijri defaults (auto-w19-s6)

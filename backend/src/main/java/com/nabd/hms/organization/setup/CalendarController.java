@@ -2,6 +2,8 @@ package com.nabd.hms.organization.setup;
 
 import com.nabd.hms.organization.setup.dto.ApplyTemplateRequest;
 import com.nabd.hms.organization.setup.dto.ApplyTemplateResponse;
+import com.nabd.hms.organization.setup.dto.CalendarProfileRequest;
+import com.nabd.hms.organization.setup.dto.CalendarProfileResponse;
 import com.nabd.hms.organization.setup.dto.ClinicHolidayResponse;
 import com.nabd.hms.organization.setup.dto.HolidayEffectRequest;
 import com.nabd.hms.organization.setup.dto.HolidayTemplateResponse;
@@ -25,15 +27,31 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
-/** ADM-028: holiday templates, a holiday's effect and quiet hours. */
+/** ADM-028: holiday templates, a holiday's effect and quiet hours. ADM-029: the weekend and Hijri profile. */
 @RestController
 @RequestMapping("/v1/setup")
 public class CalendarController {
 
     private final CalendarService service;
+    private final CalendarProfileService profiles;
 
-    CalendarController(CalendarService service) {
+    CalendarController(CalendarService service, CalendarProfileService profiles) {
         this.service = service;
+        this.profiles = profiles;
+    }
+
+    /** ADM-029: weekend, Friday break and Hijri display; the region's defaults until the clinic saves its own. */
+    @GetMapping("/calendar/profile")
+    @PreAuthorize("hasAuthority('setup:view')")
+    public CalendarProfileResponse profile() {
+        return profiles.get();
+    }
+
+    @Idempotent
+    @PutMapping("/calendar/profile")
+    @PreAuthorize("hasAuthority('setup:edit')")
+    public CalendarProfileResponse putProfile(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CalendarProfileRequest req) {
+        return profiles.put(UUID.fromString(jwt.getSubject()), req);
     }
 
     @GetMapping("/calendar/templates")
