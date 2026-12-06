@@ -16,6 +16,7 @@ import InvoiceActions from "../../../components/checkout/InvoiceActions";
 import TenderRows from "../../../components/checkout/TenderRows";
 import { filled, tenderError, tenderTotalMinor, toMinor, type Tender } from "../../../components/checkout/tender";
 import { api, ApiError, errorText, intentKeys } from "../../../lib/api";
+import { PaymentRecoveryBanner, usePaymentRecovery } from "../../../components/checkout/usePaymentRecovery";
 import type { Charge, CheckoutContext, FlowStep, Invoice, LineItem } from "@nabd/api-client/types";
 import { usePriceReasons } from "../../../components/checkout/priceReasons";
 import ApprovalBanner from "../../../components/checkout/ApprovalBanner";
@@ -92,6 +93,7 @@ export default function CheckoutPage() {
 
   const [tenders, setTenders] = useState<Tender[]>([{ id: 1, method: "cash", amount: "" }]);
   const [recording, setRecording] = useState(false);
+  const { phase: payPhase, pay } = usePaymentRecovery(invoice, setInvoice);
   const busyLock = useRef(false); // synchronous guard: a double-click must never start a second bill or payment
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
@@ -321,6 +323,24 @@ export default function CheckoutPage() {
     try { await fn(); } finally { busyLock.current = false; }
   }
 
+  // FEF-008: one payment through recordPayment (key, timeout, status check). Null = stopped, message already shown.
+  async function payOne(inv: Invoice, method: string, amountMinor: number): Promise<Invoice | null> {
+    const out = await pay({ invoiceId: inv.id, method, amountMinor, slot: inv.payments.length });
+    switch (out.kind) {
+      case "recorded": return out.invoice as unknown as Invoice;
+      case "notRecorded": setInvoice(out.invoice as unknown as Invoice); return null; // banner offers the retry
+      case "rejected": {
+        setPaymentError(out.message || tr("paymentFailed"));
+        const r = await api.get<Invoice>(`/billing/checkout/${queueEntryId}/invoice`).catch(() => null); // FIN-001: refresh the balance shown
+        if (r) setInvoice(r);
+        return null;
+      }
+      case "unknown": setPaymentError(tr("paymentUnknown")); return null;
+      case "offline": setPaymentError(tr("offline")); return null;
+      default: return null;
+    }
+  }
+
   // REC-044 split tender: rows are recorded one at a time and a recorded row is blanked, so a retry
   // after a failure can only send what has not been recorded yet. Amounts are never adjusted for
   // the cashier: anything over the balance due stops the run with a message.
@@ -335,35 +355,8 @@ export default function CheckoutPage() {
           setPaymentError(tr("overBalance"));
           return;
         }
-        const before = inv.payments.length;
-        let next: Invoice;
-        try {
-          const body = { method: row.method, amount: amt / 100 };
-          next = await api.post<Invoice>(`/billing/invoices/${inv.id}/payments`, body, { idempotencyKey: keys.current.get(`pay:${inv.id}`, body) });
-          keys.current.done(`pay:${inv.id}`);
-        } catch (e) {
-          if (e instanceof ApiError) {
-            setPaymentError(e.detail || tr("paymentFailed"));
-            if (e.status === 422) { // FIN-001: overpayment names the balance; refresh the one shown
-              const r = await api.get<Invoice>(`/billing/checkout/${queueEntryId}/invoice`).catch(() => null);
-              if (r) setInvoice(r);
-            }
-            return;
-          }
-          // Outcome unknown: read the invoice back instead of guessing, so a payment that landed is never re-sent.
-          const r = await api.get<Invoice>(`/billing/checkout/${queueEntryId}/invoice`).catch(() => null);
-          if (!r) {
-            setPaymentError(tr("paymentUnknown"));
-            return;
-          }
-          next = r;
-          if (next.payments.length <= before) {
-            setInvoice(next);
-            setPaymentError(tr("paymentNotThrough"));
-            return;
-          }
-          keys.current.done(`pay:${inv.id}`);
-        }
+        const next = await payOne(inv, row.method, amt);
+        if (!next) return;
         setInvoice(next);
         inv = next;
         setTenders((prev) => prev.map((t) => (t.id === row.id ? { ...t, amount: "" } : t)));
@@ -685,6 +678,10 @@ export default function CheckoutPage() {
               <>
                 <TenderRows rows={tenders} onChange={setTenders} region={region} balanceMinor={Math.round(invoice.balanceDue * 100)} disabled={creating || recording} />
                 {paymentError && <div className={styles.errorState}>{paymentError}</div>}
+                <PaymentRecoveryBanner phase={payPhase} disabled={recording} onRetry={(p) => once(async () => {
+                  setPaymentError(null); setRecording(true);
+                  try { const n = await payOne(invoice, p.method, p.amountMinor); if (n) { setInvoice(n); setTenders((prev) => prev.map((t) => (t.method === p.method && toMinor(t.amount) === p.amountMinor ? { ...t, amount: "" } : t))); } } finally { setRecording(false); }
+                })} />
                 <button className={styles.recordBtn} onClick={collectOnInvoice} disabled={creating || recording || tenderTotalMinor(tenders) === 0}>
                   {recording ? tr("recording") : tr("collectAmount", { amount: formatMoney(tenderTotalMinor(tenders) / 100, invoice.currency) })}
                 </button>

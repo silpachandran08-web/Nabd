@@ -19,6 +19,7 @@ import ScheduleAckDialog from "../../../components/checkout/ScheduleAckDialog";
 import { ackRefusedCode } from "../../../components/checkout/scheduleAck";
 import { useQuote, ZERO_TOTALS } from "../../../lib/quote";
 import { api, ApiError, errorText, intentKeys } from "../../../lib/api";
+import { PaymentRecoveryBanner, usePaymentRecovery } from "../../../components/checkout/usePaymentRecovery";
 import { usePriceReasons } from "../../../components/checkout/priceReasons";
 import ApprovalBanner from "../../../components/checkout/ApprovalBanner";
 import ReturnDialog from "../../../components/checkout/ReturnDialog";
@@ -79,6 +80,7 @@ function OtcCheckoutInner() {
   const [method, setMethod] = useState("cash");
   const [amount, setAmount] = useState("");
   const [recording, setRecording] = useState(false);
+  const { phase: payPhase, pay } = usePaymentRecovery(invoice, setInvoice);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const keys = useRef(intentKeys()); // Idempotency-Key per user intent: reused when the same sale/payment is re-sent
@@ -216,12 +218,12 @@ function OtcCheckoutInner() {
     }
     setRecording(true);
     try {
-      const body = { method, amount: amt };
-      setInvoice(await api.post<Invoice>(`/billing/invoices/${invoice.id}/payments`, body, { idempotencyKey: keys.current.get(`pay:${invoice.id}`, body) }));
-      keys.current.done(`pay:${invoice.id}`);
-      setAmount("");
-    } catch (e) {
-      setPaymentError(e instanceof ApiError ? e.detail || tv("paymentFailed") : errorText(e, ""));
+      const out = await pay({ invoiceId: invoice.id, method, amountMinor: Math.round(amt * 100), slot: invoice.payments.length });
+      if (out.kind === "recorded" || out.kind === "notRecorded") setInvoice(out.invoice as unknown as Invoice);
+      if (out.kind === "recorded") setAmount("");
+      else if (out.kind === "rejected") setPaymentError(out.message || tv("paymentFailed"));
+      else if (out.kind === "unknown") setPaymentError(tv("paymentUnknown"));
+      else if (out.kind === "offline") setPaymentError(tv("offline"));
     } finally {
       setRecording(false);
     }
@@ -309,6 +311,11 @@ function OtcCheckoutInner() {
                 <input className={styles.discountInput} style={{ width: "100%", marginBottom: "8px" }} type="number" step="0.01"
                   placeholder={tr("amount")} value={amount} onChange={(e) => setAmount(e.target.value)} />
                 {paymentError && <div className={styles.errorState}>{paymentError}</div>}
+                <PaymentRecoveryBanner phase={payPhase} disabled={recording} onRetry={async (p) => {
+                  if (!invoice) return;
+                  setRecording(true);
+                  try { const o = await pay({ invoiceId: invoice.id, method: p.method, amountMinor: p.amountMinor, slot: invoice.payments.length }); if (o.kind === "recorded") setInvoice(o.invoice as unknown as Invoice); } finally { setRecording(false); }
+                }} />
                 <button className={styles.recordBtn} type="submit" disabled={recording}>{recording ? tv("recording") : tr("recordPayment")}</button>
               </form>
             )}
