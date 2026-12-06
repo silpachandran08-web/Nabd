@@ -130,6 +130,10 @@
       "label": "WhatsApp प्रेषक",
       "short": "प्रेषक"
     },
+    "aggregator": {
+      "label": "एग्रीगेटर मांग",
+      "short": "मांग"
+    },
     "alertTiers": {
       "label": "अलर्ट स्तर",
       "short": "अलर्ट"

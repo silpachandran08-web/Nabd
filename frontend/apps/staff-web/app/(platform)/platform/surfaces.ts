@@ -24,6 +24,7 @@ export const PLATFORM_NAV: NavItem[] = [
   { id: "tenants", href: "/platform/fleet", label: "Clinics", short: "Clinics", icon: "building", perms: ["clinics_fleet:view"], owner: CP },
   { id: "onboard", href: "/platform/provisioning", label: "Onboarding", short: "Onboard", icon: "plusSquare", perms: ["onboarding_provisioning:view"], owner: CP },
   { id: "regions", href: "/platform/territories", label: "Territories", short: "Territories", icon: "globe", perms: ["territories:view"], owner: CP },
+  { id: "aggregator", href: "/platform/aggregator", label: "Aggregator demand", short: "Demand", icon: "chart", perms: ["aggregator_demand:view"], owner: "Patient Edge" }, // ACC-054
   // No screen or API yet: absent until a module for it is entitled (the operator session carries none today).
   { id: "health", href: "/platform/health", label: "Platform health", short: "Health", icon: "pulse", perms: ["platform_health:view"], owner: "Data & Infra", planned: { module: ["platform_health"] } },
   { id: "support", href: "/platform/support", label: "Support tickets", short: "Tickets", icon: "lifebuoy", perms: ["support_tickets:view"], owner: CP },

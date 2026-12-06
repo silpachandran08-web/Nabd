@@ -24,6 +24,15 @@ final class SpecialtyKeywords {
     private SpecialtyKeywords() {
     }
 
+    /** ACC-054: the reviewed stem a specialty text contains (e.g. "Dermatology" -> "dermat"), else the lower-cased text, so demand and coverage share one key. */
+    static String key(String specialty) {
+        if (specialty == null || specialty.isBlank()) {
+            return "any";
+        }
+        String t = specialty.toLowerCase(Locale.ROOT).trim();
+        return STEMS.values().stream().filter(t::contains).findFirst().orElse(t.length() > 40 ? t.substring(0, 40) : t);
+    }
+
     /** The specialty stem for a free-text query, or null when it names no reviewed specialty. */
     static String stem(String q) {
         if (q == null) {

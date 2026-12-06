@@ -59,6 +59,7 @@ abstract class EdgeTestBase {
         r.add("edge.core-url", UP::coreUrl);
         r.add("edge.comms-url", UP::commsUrl);
         r.add("edge.button-key", () -> BUTTON_KEY);
+        r.add("edge.demand-token", () -> "test-demand-token");
         r.add("edge.ip-per-min", () -> "30");
         r.add("edge.aggregator.debounce-seconds", () -> "1");
         r.add("edge.aggregator.sweep-ms", () -> "200");

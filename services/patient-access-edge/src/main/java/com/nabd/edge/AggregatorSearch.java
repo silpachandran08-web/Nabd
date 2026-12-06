@@ -32,10 +32,12 @@ class AggregatorSearch {
 
     private final TenantTx tx;
     private final EdgeProperties props;
+    private final DemandRollup demand;
 
-    AggregatorSearch(TenantTx tx, EdgeProperties props) {
+    AggregatorSearch(TenantTx tx, EdgeProperties props, DemandRollup demand) {
         this.tx = tx;
         this.props = props;
+        this.demand = demand;
     }
 
     @GetMapping("/public/v1/search")
@@ -108,7 +110,10 @@ class AggregatorSearch {
         if (radiusKm != null) args.add(radiusKm);
         args.add(limit + 1);
         args.add(offset);
+        // ACC-054: the first page of a valid search is logged without identity (stem, language, geohash-5, result count); never q or the position
+        String logged = specialty != null ? specialty : stem;
         if (unmapped) {
+            if (offset == 0) demand.log(null, lang, lat, lng, 0);
             return ok(List.of(), null, null);
         }
         List<Map<String, Object>> rows = tx.search(jdbc -> jdbc.query(sql, (rs, i) -> {
@@ -126,6 +131,7 @@ class AggregatorSearch {
             m.put("distanceKm", rs.wasNull() ? null : Math.round(dk * 10) / 10.0);
             return m;
         }, args.toArray()));
+        if (offset == 0) demand.log(logged, lang, lat, lng, rows.size());
         String next = null;
         if (rows.size() > limit) {
             rows = rows.subList(0, limit);
