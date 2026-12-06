@@ -42,6 +42,7 @@
         "package_session_nudge",
         "package_expiry",
         "package_grace",
+        "package_winback",
         "lab_fasting",
         "rx_balance_ready",
         "deposit_refunded",
