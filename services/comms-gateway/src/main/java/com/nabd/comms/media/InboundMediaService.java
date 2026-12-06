@@ -37,6 +37,12 @@ public class InboundMediaService {
 
     public record Content(String mime, byte[] bytes) {}
 
+    /** COM-047: the id to hand to Core when the outcome is STORED (null otherwise). */
+    public record Uploaded(Outcome outcome, UUID mediaRef) {}
+
+    /** The file types a Flow photo picker can send. */
+    public static final Set<String> FLOW_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final FieldCrypto crypto;
@@ -97,6 +103,29 @@ public class InboundMediaService {
                     key, (long) d.bytes().length, Timestamp.from(clock.instant()), mediaRef);
         });
         return Outcome.STORED;
+    }
+
+    /**
+     * COM-047: a photo the patient attached in the pre-visit Flow, already downloaded and decrypted by the Edge. The same checks as
+     * {@link #ingest}: type allow-list, size, magic bytes, antivirus; clean bytes are stored encrypted, anything else is dropped.
+     */
+    public Uploaded ingestUpload(UUID tenantId, byte[] bytes, String declaredMime) {
+        String mime = normalise(declaredMime);
+        if (mime == null || !FLOW_TYPES.contains(mime) || bytes == null || bytes.length == 0 || bytes.length > MAX_BYTES || !sniffs(mime, bytes)) {
+            return new Uploaded(Outcome.UNSUPPORTED, null);
+        }
+        if (scanner.infected(bytes)) {
+            return new Uploaded(Outcome.QUARANTINED, null); // bytes are dropped, never stored
+        }
+        UUID ref = UUID.randomUUID();
+        String key = "tenant/" + tenantId + "/" + ref;
+        store.put(key, crypto.encrypt(bytes));
+        tx.executeWithoutResult(s -> {
+            bind(tenantId);
+            jdbc.update("INSERT INTO inbound_media (id, tenant_id, mime, size_bytes, object_key, scan_status, downloaded_at, source) VALUES (?,?,?,?,?,'clean',?,'flow')",
+                    ref, tenantId, mime, (long) bytes.length, key, Timestamp.from(clock.instant()));
+        });
+        return new Uploaded(Outcome.STORED, ref);
     }
 
     /** The message's media for Core (which has checked inbox:view or inbox:edit); empty fields when there is none. */

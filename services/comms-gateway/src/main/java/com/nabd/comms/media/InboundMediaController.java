@@ -57,6 +57,14 @@ public class InboundMediaController {
         return media.markAttached(tenant, messageId, body.encounterId(), body.documentId());
     }
 
+    /** COM-047: the Edge hands over one decrypted Flow photo (raw bytes; the type in the mime parameter). Always 200: the outcome says what happened. */
+    @PostMapping(value = "/flow-media", consumes = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    InboundMediaService.Uploaded flowMedia(@RequestHeader(value = "X-Internal-Token", required = false) String t, @RequestHeader("X-Tenant-Id") UUID tenant,
+                                           @org.springframework.web.bind.annotation.RequestParam String mime, @RequestBody byte[] bytes) {
+        auth(t);
+        return media.ingestUpload(tenant, bytes, mime);
+    }
+
     private void auth(String presented) {
         if (token.length == 0 || presented == null || !MessageDigest.isEqual(token, presented.getBytes(StandardCharsets.UTF_8))) {
             throw new InboxException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED");

@@ -43,13 +43,20 @@ public class MetaCloudProvider implements Provider {
         Map<String, Object> template = new LinkedHashMap<>();
         template.put("name", r.templateName());
         template.put("language", Map.of("code", r.language() == null ? "en" : r.language()));
+        List<Object> components = new ArrayList<>();
         if (r.params() != null && !r.params().isEmpty()) {
             List<Map<String, String>> ps = new ArrayList<>();
             r.params().forEach(p -> ps.add(Map.of("type", "text", "text", p)));
-            List<Object> components = new ArrayList<>(List.of(Map.of("type", "body", "parameters", ps)));
+            components.add(Map.of("type", "body", "parameters", ps));
             if (r.copyCodeButton()) { // COM-009: an AUTHENTICATION template's copy-code button is a url button that repeats the code
                 components.add(Map.of("type", "button", "sub_type", "url", "index", "0", "parameters", List.of(Map.of("type", "text", "text", r.params().get(0)))));
             }
+        }
+        if (r.flowToken() != null) { // COM-047: the Flow button of the pre-visit form carries the single-use token the Edge's endpoint will see
+            components.add(Map.of("type", "button", "sub_type", "flow", "index", "0",
+                    "parameters", List.of(Map.of("type", "action", "action", Map.of("flow_token", r.flowToken())))));
+        }
+        if (!components.isEmpty()) {
             template.put("components", components);
         }
         Map<String, Object> body = Map.of("messaging_product", "whatsapp", "to", digits(r.to()), "type", "template", "template", template);

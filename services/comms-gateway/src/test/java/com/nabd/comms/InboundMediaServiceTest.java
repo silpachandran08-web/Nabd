@@ -182,4 +182,38 @@ class InboundMediaServiceTest {
         UUID plain = inbox.recordInbound(tenant, SENDER, "+919811112222", new InboxService.Inbound("wamid." + UUID.randomUUID(), "text", "hello", null, null, null, NOW)).inboundId();
         assertThatThrownBy(() -> media.infoForMessage(tenant, plain)).hasMessage("NO_MEDIA");
     }
+
+    static byte[] jpeg(String tail) {
+        byte[] head = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 16};
+        byte[] t = tail.getBytes(StandardCharsets.ISO_8859_1);
+        byte[] out = Arrays.copyOf(head, head.length + t.length);
+        System.arraycopy(t, 0, out, head.length, t.length);
+        return out;
+    }
+
+    @Test
+    void aFlowPhotoIsScannedStoredEncryptedAndReadableOnlyByItsClinic() {
+        UUID tenant = UUID.randomUUID();
+        byte[] photo = jpeg("insurance-card-bytes-that-are-phi");
+        var up = media.ingestUpload(tenant, photo, "image/jpeg");
+        assertThat(up.outcome()).isEqualTo(Outcome.STORED);
+        String key = su.queryForObject("SELECT object_key FROM inbound_media WHERE id = ?", String.class, up.mediaRef());
+        assertThat(key).startsWith("tenant/" + tenant + "/");
+        assertThat(new String(objects.get(key), StandardCharsets.ISO_8859_1)).doesNotContain("insurance-card");
+        assertThat(su.queryForObject("SELECT source || scan_status FROM inbound_media WHERE id = ?", String.class, up.mediaRef())).isEqualTo("flowclean");
+        assertThat(media.content(tenant, up.mediaRef()).bytes()).isEqualTo(photo);
+        assertThatThrownBy(() -> media.content(UUID.randomUUID(), up.mediaRef())).hasMessage("MEDIA_UNAVAILABLE");
+    }
+
+    @Test
+    void aFlowPhotoThatIsInfectedOrNotAnImageOrEmptyIsDroppedWithoutARow() {
+        UUID tenant = UUID.randomUUID();
+        int before = su.queryForObject("SELECT count(*) FROM inbound_media WHERE tenant_id = ?", Integer.class, tenant);
+        assertThat(media.ingestUpload(tenant, jpeg("X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"), "image/jpeg").outcome()).isEqualTo(Outcome.QUARANTINED);
+        assertThat(media.ingestUpload(tenant, "MZ-not-an-image-at-all".getBytes(StandardCharsets.ISO_8859_1), "image/jpeg").outcome()).isEqualTo(Outcome.UNSUPPORTED);
+        assertThat(media.ingestUpload(tenant, ogg("audio"), "audio/ogg").outcome()).as("a Flow photo is an image only").isEqualTo(Outcome.UNSUPPORTED);
+        assertThat(media.ingestUpload(tenant, new byte[0], "image/jpeg").outcome()).isEqualTo(Outcome.UNSUPPORTED);
+        assertThat(media.ingestUpload(tenant, jpeg("x".repeat(20)), null).outcome()).isEqualTo(Outcome.UNSUPPORTED);
+        assertThat(su.queryForObject("SELECT count(*) FROM inbound_media WHERE tenant_id = ?", Integer.class, tenant)).isEqualTo(before);
+    }
 }

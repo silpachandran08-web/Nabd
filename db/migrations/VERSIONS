@@ -409,3 +409,6 @@ V5330 ADM-053 campaign_links, appointments.source_tag, queue_entries.source_tag 
 V5340 IDC-044 nabd_exchange_reader SELECT grants on the clinical tables (role created by infra/db/bootstrap-exchange-reader-role.sql; no table or column) (auto-w21-s2)
 V5350 HOS-002 hospital_module_settings (per facility hospital module mode off/native/partner; control-plane V52-V53 unused) (auto-w21-s3)
 V5360 PLT-055 AE clinical retention seed: 25-year period and floor on clinical_opd/clinical_inpatient, unconfirmed (auto-w21-s4)
+V5370 COM-047 visit_intake_submissions (patient-reported pre-visit answers, sealed)
+V5371 COM-047 visit_intake_settings, visit_intake_offers (per-clinic switch, single-use Flow token)
+V5372 COM-047 visit_intake_offer template, en

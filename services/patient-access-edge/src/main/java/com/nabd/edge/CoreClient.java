@@ -818,4 +818,28 @@ public class CoreClient {
         return new AggProfile(n.path("listed").asBoolean(false), n.path("clinicName").asString(""), n.path("timeZone").asString("UTC"),
                 n.hasNonNull("latitude") ? n.path("latitude").asDouble() : null, n.hasNonNull("longitude") ? n.path("longitude").asDouble() : null, docs, n.path("bookingSlug").asString(null));
     }
+
+    /** COM-047: whether the Flow token still opens the pre-visit form (unknown, used and expired tokens are all false). */
+    public boolean intakeOpen(UUID tenantId, String token) {
+        java.util.Map<String, Object> m = java.util.Map.of("tenantId", tenantId.toString(), "token", token);
+        return json.readTree(http.post(base + "/internal/v1/intake-offers/check", json.writeValueAsString(m))).path("valid").asBoolean(false);
+    }
+
+    /** COM-047: Core stores the answers as patient-reported. False = the token no longer opens a form (409 INTAKE_LINK_INVALID); any other failure is thrown. */
+    public boolean submitIntake(UUID tenantId, String token, java.util.Map<String, Object> answers, java.util.List<String> mediaRefs) {
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("tenantId", tenantId.toString());
+        m.put("token", token);
+        m.put("answers", answers);
+        m.put("mediaRefs", mediaRefs);
+        try {
+            http.post(base + "/internal/v1/intake-submissions", json.writeValueAsString(m));
+            return true;
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status == 409 && e.body.contains("INTAKE_LINK_INVALID")) {
+                return false;
+            }
+            throw e;
+        }
+    }
 }

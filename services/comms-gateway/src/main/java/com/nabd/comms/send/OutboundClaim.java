@@ -48,7 +48,7 @@ public class OutboundClaim {
             String phoneNumberId = jdbc.queryForObject("SELECT phone_number_id FROM sender_accounts WHERE id = ?", String.class, senderId);
             byte[] paramsEnc = (byte[]) row.get(0)[3];
             List<String> params = paramsEnc == null ? List.of() : JSON.readValue(crypto.decrypt(paramsEnc), new TypeReference<List<String>>() { });
-            return new Provider.OutboundRequest(it.messageId(), phoneNumberId, crypto.decrypt((byte[]) row.get(0)[0]), (String) row.get(0)[1], (String) row.get(0)[2], params,
+            return Provider.OutboundRequest.of(it.messageId(), phoneNumberId, crypto.decrypt((byte[]) row.get(0)[0]), (String) row.get(0)[1], (String) row.get(0)[2], params,
                     "OTP".equalsIgnoreCase((String) row.get(0)[4]) && params.size() == 1);
         });
     }

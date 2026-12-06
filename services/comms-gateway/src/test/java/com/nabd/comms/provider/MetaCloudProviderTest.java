@@ -114,4 +114,23 @@ class MetaCloudProviderTest {
         assertThat(body.get()).contains("\"type\":\"button\"", "\"sub_type\":\"url\"", "\"index\":\"0\"");
         assertThat(body.get().split("123456", -1)).hasSize(3); // body parameter and button parameter
     }
+
+    @Test
+    void theIntakeOfferCarriesTheFlowTokenInTheFlowButtonNotInTheText() {
+        status = 200;
+        answer = "{\"messages\":[{\"id\":\"wamid.FLOW\"}]}";
+        var stored = List.of("Asha", "Dr Rao", "tenant.sealed-token");
+
+        var r = Provider.OutboundRequest.of(UUID.randomUUID(), "12345", "+919876543210", "visit_intake_offer", "en", stored, false);
+        assertThat(r.params()).containsExactly("Asha", "Dr Rao");
+        assertThat(r.flowToken()).isEqualTo("tenant.sealed-token");
+        provider().send(r);
+
+        assertThat(body.get()).contains("\"sub_type\":\"flow\"", "\"flow_token\":\"tenant.sealed-token\"", "\"type\":\"action\"");
+        assertThat(body.get().split("tenant.sealed-token", -1)).as("the token appears once, in the button").hasSize(2);
+        // any other template keeps every stored value in the body
+        var other = Provider.OutboundRequest.of(UUID.randomUUID(), "12345", "+919876543210", "appt_reminder_24h", "en", stored, false);
+        assertThat(other.params()).hasSize(3);
+        assertThat(other.flowToken()).isNull();
+    }
 }
