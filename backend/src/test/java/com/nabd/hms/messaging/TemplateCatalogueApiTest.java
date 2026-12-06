@@ -166,13 +166,14 @@ class TemplateCatalogueApiTest extends ApiTestBase {
 
     @Test
     void aClinicThatInstantiatedEarlierGetsRowsTheCatalogueGainedLater_andOnlyInItsOwnLanguages_andOnlyOnce() { // FEF-041
+        org.springframework.jdbc.core.JdbcTemplate su = new org.springframework.jdbc.core.JdbcTemplate(superuserDataSource());
         SeededTenant t = seedTenant();
         SeededTenant empty = seedTenant(); // never instantiated: the top-up leaves it alone
         inTenantTx(t.id(), () -> jdbc.update("INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count, status, catalogue_key, catalogue_version, purpose) "
                 + "VALUES (?, 'old_one', ?, 'en', 'UTILITY', 'Clinic', 'Hello there.', 0, 'approved', 'old_one', 1, 'p')", t.id(), "m_" + UUID.randomUUID().toString().replace("-", "")));
         String key = "w19_" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
         for (String lang : List.of("en", "hi")) {
-            jdbc.update("INSERT INTO template_catalogue (key, language, category, body, example_values, slot_types, purpose) VALUES (?, ?, 'UTILITY', 'Hello {{1}}, your visit is confirmed.', ARRAY['Asha']::text[], ARRAY['patient_first_name']::text[], 'p')", key, lang);
+            su.update("INSERT INTO template_catalogue (key, language, category, body, example_values, slot_types, purpose) VALUES (?, ?, 'UTILITY', 'Hello {{1}}, your visit is confirmed.', ARRAY['Asha']::text[], ARRAY['patient_first_name']::text[], 'p')", key, lang);
         }
         topUp.runOnce();
         List<Map<String, Object>> rows = inTenantTx(t.id(), () -> jdbc.queryForList("SELECT language, status, header_text, param_count FROM whatsapp_templates WHERE catalogue_key = ?", key));
@@ -181,5 +182,7 @@ class TemplateCatalogueApiTest extends ApiTestBase {
         assertThat(inTenantTx(empty.id(), () -> jdbc.queryForObject("SELECT count(*) FROM whatsapp_templates", Integer.class))).isZero();
         topUp.runOnce();
         assertThat(inTenantTx(t.id(), () -> jdbc.queryForObject("SELECT count(*) FROM whatsapp_templates WHERE catalogue_key = ?", Integer.class, key))).isEqualTo(1);
+        su.update("DELETE FROM whatsapp_templates WHERE catalogue_key = ?", key); // shared database: leave no queued row for the submission tests
+        su.update("DELETE FROM template_catalogue WHERE key = ?", key);
     }
 }
