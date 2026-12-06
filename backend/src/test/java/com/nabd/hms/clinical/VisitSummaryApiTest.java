@@ -208,14 +208,23 @@ class VisitSummaryApiTest extends ApiTestBase {
         completedVisit(token, p, doc.id(), "Dx", "PlanDrug");
         su.execute("ANALYZE prescriptions"); // fresh tables in a shared CI database have no statistics yet; plan from real ones, not defaults
         su.execute("ANALYZE prescription_items");
-        // a handful of rows only: force index use so the test proves the index covers the lookup and is chosen over a sort
-        List<String> plan = inTenantTx(tenant.id(), () -> {
-            jdbc.execute("SET LOCAL jit = off");
-            jdbc.execute("SET LOCAL enable_seqscan = off");
-            return jdbc.queryForList("EXPLAIN SELECT i.drug_name FROM prescription_items i JOIN (SELECT id, signed_at FROM prescriptions "
-                    + "WHERE tenant_id = ?::uuid AND patient_id = ?::uuid AND status = 'signed' ORDER BY signed_at DESC LIMIT 3) r ON r.id = i.prescription_id "
-                    + "WHERE i.tenant_id = ?::uuid ORDER BY r.signed_at DESC, i.display_order LIMIT 60", String.class, tenant.id().toString(), p, tenant.id().toString());
-        });
-        assertThat(String.join("\n", plan)).contains("idx_prescription_items_summary");
+        // idx_prescription_items_prescription (older, single column) costs the same as the summary index for a one-prescription lookup, so on a tiny table the planner
+        // ties and may take either. Hide it inside a rolled-back tx: the summary index must then serve the lookup (tenant_id + prescription_id, display_order).
+        String plan;
+        try (var c = superuserConnection(); var st = c.createStatement()) {
+            c.setAutoCommit(false);
+            st.execute("SET LOCAL lock_timeout = '5s'");
+            st.execute("DROP INDEX idx_prescription_items_prescription");
+            st.execute("SET LOCAL jit = off");
+            st.execute("SET LOCAL enable_seqscan = off");
+            StringBuilder sb = new StringBuilder();
+            try (var rs = st.executeQuery("EXPLAIN SELECT i.drug_name FROM prescription_items i JOIN (SELECT id, signed_at FROM prescriptions "
+                    + "WHERE tenant_id = '" + tenant.id() + "' AND patient_id = '" + p + "' AND status = 'signed' ORDER BY signed_at DESC LIMIT 3) r ON r.id = i.prescription_id "
+                    + "WHERE i.tenant_id = '" + tenant.id() + "' ORDER BY r.signed_at DESC, i.display_order LIMIT 60")) {
+                while (rs.next()) sb.append(rs.getString(1)).append('\n');
+            } finally { c.rollback(); }
+            plan = sb.toString();
+        } catch (java.sql.SQLException e) { throw new IllegalStateException(e); }
+        assertThat(plan).contains("idx_prescription_items_summary");
     }
 }

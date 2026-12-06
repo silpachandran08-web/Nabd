@@ -31,7 +31,7 @@ class TemplateCatalogueApiTest extends ApiTestBase {
     void everyCatalogueTemplatePassesPhiLintMetaRulesAndRendersWithNoVariableLeft() {
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT key, language, category, body, example_values, slot_types FROM template_catalogue ORDER BY key, language");
-        assertThat(rows).hasSize(232); // COM-047: visit_intake_offer en; CLN-058: teleconsult_confirmed + teleconsult_join + teleconsult_hold_expired (en only); CLN-049: photo_followup_due + photo_followup_visit_due (en only); FEF-042: all 30 keys in hi-Latn, ta, ml, bn (+120); FIN-030: estimate_ready en/hi/kn/te; FIN-021: deposit_refunded en/hi/kn/te; PHL-015: rx_balance_ready; COM-043: appt_nudge; COM-044: package_session_nudge, package_grace; FEF-041: kn/te for those three and hi/kn/te for queue_paused; PHL-043: lab_fasting
+        assertThat(rows).hasSize(256); // V5390 (FEF-042): +24 = six later templates x 4 languages; COM-047: visit_intake_offer en; CLN-058: teleconsult_confirmed + teleconsult_join + teleconsult_hold_expired (en only); CLN-049: photo_followup_due + photo_followup_visit_due (en only); FEF-042: all 30 keys in hi-Latn, ta, ml, bn (+120); FIN-030: estimate_ready en/hi/kn/te; FIN-021: deposit_refunded en/hi/kn/te; PHL-015: rx_balance_ready; COM-043: appt_nudge; COM-044: package_session_nudge, package_grace; FEF-041: kn/te for those three and hi/kn/te for queue_paused; PHL-043: lab_fasting
         assertThat(rows.stream().map(r -> r.get("key")).distinct()).hasSize(36);
         assertThat(rows.stream().map(r -> r.get("language")).distinct()).containsExactlyInAnyOrder("en", "hi", "kn", "te", "hi-Latn", "ta", "ml", "bn");
         for (Map<String, Object> r : rows) {
