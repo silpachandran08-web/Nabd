@@ -250,7 +250,7 @@ class Phl012WorklistApiTest extends ApiTestBase {
 
         toCheckout(c, qe);
         ResponseEntity<Map> bill = checkout(c, qe, new Object[]{code(c, inStock), 3, rx.get(0)});
-        assertThat(bill.getStatusCode()).as("%s", bill.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(bill.getStatusCode()).as("%s", bill.getBody()).isEqualTo(HttpStatus.CREATED);
         Map<String, Object> e = items(c.token(), "").get(0);
         assertThat(e).containsEntry("status", "partially_dispensed");
         lines = (List<Map<String, Object>>) e.get("lines");

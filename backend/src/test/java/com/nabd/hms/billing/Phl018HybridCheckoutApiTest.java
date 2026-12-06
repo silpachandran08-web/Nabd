@@ -122,7 +122,7 @@ class Phl018HybridCheckoutApiTest extends ApiTestBase {
         bill.add(new HashMap<>(Map.of("chargeCode", "CONS18", "quantity", 1)));
         for (Map<String, Object> l : lines) bill.add(line((String) l.get("chargeCode"), (Integer) l.get("qty"), (String) l.get("prescriptionItemId"), null));
         ResponseEntity<Map> inv = collect(c, qe, bill);
-        assertThat(inv.getStatusCode()).as("%s", inv.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(inv.getStatusCode()).as("%s", inv.getBody()).isEqualTo(HttpStatus.CREATED);
         List<Map<String, Object>> invLines = (List<Map<String, Object>>) inv.getBody().get("lineItems");
         assertThat(invLines).hasSize(3);
         assertThat(invLines.get(1).get("taxes")).as("per-line tax on the medicine line").isNotNull();
@@ -155,7 +155,7 @@ class Phl018HybridCheckoutApiTest extends ApiTestBase {
         assertThat(count(c, "SELECT count(*) FROM invoices")).isZero();
 
         ResponseEntity<Map> ok = collect(c, qe, List.of(line((String) a.get("code"), 2, rx, "Shelf count not updated")));
-        assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.CREATED);
         assertThat(stock(c, a.get("id"))).isZero();
         assertThat(count(c, "SELECT count(*) FROM pharmacy_stock_movements WHERE item_id = ?::uuid AND kind = 'dispense'", a.get("id"))).isZero();
         assertThat(count(c, "SELECT count(*) FROM stock_discrepancies WHERE item_id = ?::uuid AND qty = 2 AND reason = 'Shelf count not updated' " +
@@ -177,7 +177,7 @@ class Phl018HybridCheckoutApiTest extends ApiTestBase {
         String rx = prescribe(c, qe, new Object[]{"Sf drug part", 3}).get(0);
         toCheckout(c, qe);
         ResponseEntity<Map> ok = collect(c, qe, List.of(line((String) a.get("code"), 3, rx, "Delivery not booked in")));
-        assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.CREATED);
         assertThat(stock(c, a.get("id"))).isZero();
         assertThat(count(c, "SELECT count(*) FROM pharmacy_stock_movements WHERE item_id = ?::uuid AND kind = 'dispense' AND delta = -1", a.get("id"))).isEqualTo(1);
         assertThat(count(c, "SELECT count(*) FROM stock_discrepancies WHERE item_id = ?::uuid AND qty = 2", a.get("id"))).isEqualTo(1);
@@ -190,7 +190,7 @@ class Phl018HybridCheckoutApiTest extends ApiTestBase {
         String qe = visit(c);
         String rx = prescribe(c, qe, new Object[]{"Sf drug fine", 3}).get(0);
         toCheckout(c, qe);
-        assertThat(collect(c, qe, List.of(line((String) a.get("code"), 3, rx, "just in case"))).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(collect(c, qe, List.of(line((String) a.get("code"), 3, rx, "just in case"))).getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(stock(c, a.get("id"))).isEqualTo(2);
         assertThat(count(c, "SELECT count(*) FROM stock_discrepancies")).isZero();
     }
@@ -218,7 +218,7 @@ class Phl018HybridCheckoutApiTest extends ApiTestBase {
         String qe = visit(a);
         String rx = prescribe(a, qe, new Object[]{"Iso drug", 1}).get(0);
         toCheckout(a, qe);
-        assertThat(collect(a, qe, List.of(line((String) it.get("code"), 1, rx, "iso"))).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(collect(a, qe, List.of(line((String) it.get("code"), 1, rx, "iso"))).getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(count(a, "SELECT count(*) FROM stock_discrepancies")).isEqualTo(1);
         assertThat(count(b, "SELECT count(*) FROM stock_discrepancies")).isZero();
         assertThat(count(b, "SELECT count(*) FROM dispenses")).isZero();

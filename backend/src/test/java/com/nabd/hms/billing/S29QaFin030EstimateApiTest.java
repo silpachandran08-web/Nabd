@@ -266,7 +266,7 @@ class S29QaFin030EstimateApiTest extends ApiTestBase {
 
         Map<String, Object> ok = new HashMap<>(Map.of("chargeCode", "CONS", "quantity", 2, "estimateItemId", cons.get("estimateItemId")));
         ResponseEntity<Map> billed = bill(e, entry, ok);
-        assertThat(billed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(billed.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Map<?, ?> l = (Map<?, ?>) ((List<?>) billed.getBody().get("lineItems")).get(0);
         assertThat(((Number) l.get("unitPrice")).doubleValue()).isEqualTo(400.0);
 
