@@ -58,15 +58,17 @@ class Ops067AuditAsyncSealerApiTest extends ApiTestBase {
         assertThat(chained(t, "ops067.async")).as("not in the chain until sealed").isZero();
         assertThat(su().queryForObject("SELECT verify_audit_chain(?)", Long.class, t)).isNull();
 
-        AuditAsyncSealer sealer = new AuditAsyncSealer(jdbc, meters);
+        // own registry: the gauges are strongly held, so a shared one would keep answering with the first sealer a test built
+        var ownMeters = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        AuditAsyncSealer sealer = new AuditAsyncSealer(jdbc, ownMeters);
         assertThat(sealer.sealPending()).isGreaterThanOrEqualTo(5); // other tenants' parked rows in a shared DB may add to it
 
         assertThat(parked(t)).isZero();
         assertThat(chained(t, "ops067.async")).isEqualTo(5);
         assertThat(su().queryForObject("SELECT verify_audit_chain(?)", Long.class, t)).as("chain intact").isNull();
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND prev_hash IS NOT NULL", Integer.class, t)).isEqualTo(5);
-        assertThat(meters.find("audit.pending.rows").gauge().value()).isZero();
-        assertThat(meters.find("audit.pending.oldest.seconds").gauge()).isNotNull();
+        assertThat(ownMeters.find("audit.pending.rows").gauge().value()).isZero();
+        assertThat(ownMeters.find("audit.pending.oldest.seconds").gauge()).isNotNull();
     }
 
     @Test
