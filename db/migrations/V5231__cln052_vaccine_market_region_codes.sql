@@ -8,6 +8,7 @@ UPDATE vaccine_schedule_versions SET market = 'SA' WHERE market = 'KSA';
 UPDATE vaccine_schedule_versions SET market = 'AE' WHERE market = 'UAE';
 UPDATE vaccine_schedule_definitions SET market = 'SA' WHERE market = 'KSA';
 UPDATE vaccine_schedule_definitions SET market = 'AE' WHERE market = 'UAE';
-ALTER TABLE vaccine_schedule_versions ADD CONSTRAINT vaccine_schedule_versions_market_check CHECK (market IN ('IN', 'SA', 'AE'));
+ALTER TABLE vaccine_schedule_versions ADD CONSTRAINT vaccine_schedule_versions_market_check CHECK (market IN ('IN', 'SA', 'AE')) NOT VALID;
+ALTER TABLE vaccine_schedule_versions VALIDATE CONSTRAINT vaccine_schedule_versions_market_check;
 ALTER TABLE vaccine_schedule_definitions ADD CONSTRAINT vaccine_schedule_definitions_market_version_fkey
   FOREIGN KEY (market, version) REFERENCES vaccine_schedule_versions (market, version);
