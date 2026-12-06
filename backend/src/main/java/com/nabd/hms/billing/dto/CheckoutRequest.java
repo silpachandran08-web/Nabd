@@ -25,8 +25,15 @@ public record CheckoutRequest(
         @Valid List<DiscountRequest> discounts,
         String buyerGstin,
         java.util.UUID discountApprovalId,
-        @Valid @jakarta.validation.constraints.Size(max = 4) List<PaymentRequest> payments
+        @Valid @jakarta.validation.constraints.Size(max = 4) List<PaymentRequest> payments,
+        java.util.UUID customerId
 ) {
+    /** PHL-033: customerId (counter sale only) binds the sale to a light pharmacy customer so it shows in their last purchases. */
+    public CheckoutRequest(List<LineItemRequest> lineItems, BigDecimal discount, List<DiscountRequest> discounts, String buyerGstin,
+                           java.util.UUID discountApprovalId, List<PaymentRequest> payments) {
+        this(lineItems, discount, discounts, buyerGstin, discountApprovalId, payments, null);
+    }
+
     public CheckoutRequest(List<LineItemRequest> lineItems, BigDecimal discount) {
         this(lineItems, discount, null, null, null, null);
     }

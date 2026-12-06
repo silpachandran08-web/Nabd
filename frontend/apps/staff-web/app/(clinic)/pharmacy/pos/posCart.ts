@@ -36,7 +36,7 @@ export const tenderSettles = (rows: Tender[], totalMinor: number): boolean =>
   totalMinor > 0 && tenderError(rows, totalMinor) === null && tenderTotalMinor(rows) === totalMinor;
 
 /** `tenders` omitted = a bill without payments (a role that cannot record payments). */
-export function saleBody(cart: CartLine[], tenders?: Tender[]) {
+export function saleBody(cart: CartLine[], tenders?: Tender[], customerId?: string) {
   return {
     lineItems: cart.map((l) => ({
       chargeCode: l.item.code, quantity: l.qty,
@@ -44,6 +44,7 @@ export function saleBody(cart: CartLine[], tenders?: Tender[]) {
       ...(l.paperRxLineId ? { paperRxLineId: l.paperRxLineId } : {}),
       ...(l.ackReason ? { scheduleAckReason: l.ackReason } : {}),
     })),
+    ...(customerId ? { customerId } : {}), // PHL-033: the sale shows in this customer's last purchases
     ...(tenders ? { payments: filled(tenders).map((t) => ({ method: t.method, amount: (toMinor(t.amount) ?? 0) / 100 })) } : {}),
   };
 }

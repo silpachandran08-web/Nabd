@@ -307,7 +307,10 @@ public class CheckoutService {
     @Transactional
     public InvoiceResponse counterSale(UUID tenantId, UUID staffId, boolean canDiscount, String ip, CheckoutRequest req, boolean otcEvent) {
         requireOtcAvailable(tenantId);
-        InvoiceResponse inv = settle(tenantId, staffId, standaloneInvoice(tenantId, staffId, null, req, "OTC", canDiscount, false, ip), req);
+        if (req.customerId() != null && repo.findPatientName(tenantId, req.customerId()).isEmpty()) { // PHL-033: only this clinic's customer; the FK alone would take another clinic's id
+            throw new ApiException(HttpStatus.NOT_FOUND, "customer-not-found", "Customer not found", "The customer on this sale is not on this clinic's list.");
+        }
+        InvoiceResponse inv = settle(tenantId, staffId, standaloneInvoice(tenantId, staffId, req.customerId(), req, "OTC", canDiscount, false, ip), req);
         if (otcEvent) eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.PHARMACY_OTC_SALE_COMPLETED, inv.id(), java.util.Map.of(
                 "invoiceId", inv.id(), "lineCount", inv.lineItems().size(),
                 "totalMinor", Money.of(inv.total(), inv.currency()).amountMinor(), "currency", inv.currency()));

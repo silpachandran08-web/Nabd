@@ -2340,6 +2340,18 @@ schemas:
       created_by: operational
       created_at: operational
       updated_at: operational
+    outside_prescribers:
+      id: operational
+      tenant_id: operational
+      name: pii
+      reg_no: pii
+      council: operational
+      clinic_name: operational
+      phone: pii
+      seen_count: operational
+      last_seen_at: operational
+      created_at: operational
+      updated_at: operational
     paper_prescription_lines:
       id: operational
       tenant_id: operational
@@ -2467,6 +2479,7 @@ schemas:
       pseudonymous_ref: pii  # PLT-048: shown instead of the name after an erasure; derived from the ids, no personal data
       brand_directory_opt_out: pii  # PLT-024: the patient's choice not to be found from sibling branches
       registration_source: operational
+      customer_consent_basis: operational  # PHL-033: lawful basis stated at the pharmacy counter
       profile_completed_at: operational
       chat_completion_requested_at: operational
       email: pii
