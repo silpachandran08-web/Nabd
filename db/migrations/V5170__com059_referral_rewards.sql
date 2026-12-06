@@ -63,6 +63,7 @@ ALTER TABLE patient_advances DROP CONSTRAINT IF EXISTS patient_advances_source_c
 ALTER TABLE patient_advances ADD CONSTRAINT patient_advances_source_check
   CHECK (source IN ('deposit', 'overpayment', 'package_credit', 'membership', 'referral_reward')) NOT VALID;
 ALTER TABLE patient_advances VALIDATE CONSTRAINT patient_advances_source_check;
+-- migration-lint: allow MIG-001 patient_advances is a small table created in V3990 (deposits only); CONCURRENTLY cannot run inside Flyway's transaction
 CREATE UNIQUE INDEX IF NOT EXISTS uq_patient_advances_source_ref ON patient_advances (tenant_id, source_ref) WHERE source_ref IS NOT NULL;
 
 SELECT nabd_adopt_definer_functions();
