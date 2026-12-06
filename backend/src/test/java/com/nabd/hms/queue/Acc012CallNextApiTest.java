@@ -202,6 +202,19 @@ class Acc012CallNextApiTest extends ApiTestBase {
     }
 
     @Test
+    void theBoardMarksTheReservedWalkInTimesOfEachDoctorForTheDay() {
+        Ctx c = ctx();
+        assertThat(hours(c, c.today, Map.of("startTime", "09:00:00", "endTime", "13:00:00", "reservedWalkInTimes", List.of("11:00:00", "11:15:00"))).getStatusCode())
+                .isEqualTo(HttpStatus.CREATED);
+        Map board = exchange("/v1/queue/board", HttpMethod.GET, authed(c.token), Map.class).getBody();
+        Map doc = (Map) ((List) board.get("doctors")).stream().filter(d -> c.doctor.id().toString().equals(((Map) d).get("doctorId"))).findFirst().orElseThrow();
+        assertThat(doc.get("reservedWalkInTimes")).isEqualTo(List.of("11:00", "11:15"));
+        // a day with no reserved slots lists none
+        assertThat(((Map) ((List) exchange("/v1/queue/board?date=" + c.today.plusDays(1), HttpMethod.GET, authed(c.token), Map.class).getBody().get("doctors")).stream()
+                .filter(d -> c.doctor.id().toString().equals(((Map) d).get("doctorId"))).findFirst().orElse(Map.of("reservedWalkInTimes", List.of()))).get("reservedWalkInTimes")).isEqualTo(List.of());
+    }
+
+    @Test
     void reservedWalkInSlotIsNeverOfferedAndRefusedToBookings() {
         Ctx c = ctx();
         LocalDate d = c.today.plusDays(2);

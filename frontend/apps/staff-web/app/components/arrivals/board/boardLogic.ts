@@ -45,7 +45,7 @@ export function countsOf(rows: { status: string }[]): Record<string, number> {
 
 /** REC-023: every active doctor stays on the rail; the busiest first, idle ones sink (stable for equal counts). */
 export function doctorQueuesOf<S extends { id: string }>(
-  staff: S[], rows: { doctorId?: string; status: string }[], estimates: Record<string, number | undefined>, delays: Record<string, { delayMinutes?: number; reason?: string } | null>,
+  staff: S[], rows: { doctorId?: string; status: string }[], estimates: Record<string, number | undefined>, delays: Record<string, { delayId?: string; delayMinutes?: number; reason?: string } | null>,
 ) {
   return staff
     .map((s) => ({ ...s, waiting: rows.filter((r) => r.doctorId === s.id && bucketOf(r.status) === "waiting").length, estimatedMinutes: estimates[s.id], delay: delays[s.id] ?? null }))

@@ -38,6 +38,8 @@ class SseFanoutConsumer implements EventConsumer {
     private static final java.util.Map<String, Route> ROUTES;
     static {
         java.util.Map<String, Route> all = new java.util.HashMap<>(BASE_ROUTES);
+        Route doctorStatus = new Route(List.of(RealtimeTopic.DOCTOR_STATUS), "doctorId"); // ACC-024: ids and minutes only
+        for (String t : List.of("scheduling.doctor_delay.announced.v1", "scheduling.doctor_delay.cleared.v1", "scheduling.queue.paused.v1")) all.put(t, doctorStatus);
         all.put("scheduling.appointment.no_show.v1", new Route(List.of(RealtimeTopic.REQUESTS), "appointmentId"));
         all.put("scheduling.appointment.confirmed.v1", new Route(List.of(RealtimeTopic.REQUESTS, RealtimeTopic.QUEUE), "appointmentId")); // COM-043: confirmed-by-patient chip
         Route inbox = new Route(List.of(RealtimeTopic.INBOX), "threadId"); // COM-030/032: ids only; the open inbox then re-reads

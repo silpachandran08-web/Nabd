@@ -72,8 +72,24 @@ class JdbcPatientRefs implements PatientRefs {
                         rs.getObject("guardian_id", UUID.class), rs.getBoolean("is_guardian")),
                 tenant, phoneHash, tenant, phoneHash, tenant);
         // IDC-012 / ACC-042: a dependant who turned 18, or a minor whose guardian link was revoked, is not part of the list
-        return rows.stream().filter(r -> (r.guardianId() != null) == (Period.between(r.dob(), today).getYears() < 18)).map(r -> new HouseholdMember(refFor(r.id()), firstName(r.name()), band(Period.between(r.dob(), today).getYears()),
-                r.isGuardian() ? "guardian" : r.guardianId() != null ? "dependent" : "self", r.isGuardian(), Period.between(r.dob(), today).getYears())).toList();
+        List<HouseholdMember> out = new java.util.ArrayList<>(rows.stream().filter(r -> (r.guardianId() != null) == (Period.between(r.dob(), today).getYears() < 18)).map(r -> new HouseholdMember(refFor(r.id()), firstName(r.name()), band(Period.between(r.dob(), today).getYears()),
+                r.isGuardian() ? "guardian" : r.guardianId() != null ? "dependent" : "self", r.isGuardian(), Period.between(r.dob(), today).getYears())).toList());
+        // ACC-042 / IDC-009: an adult who ACCEPTED the proxy link of someone on this phone is listed as "proxy"; a pending or revoked link, or an adult who merely shares the number, is not
+        List<Row> proxied = jdbc.query("""
+                SELECT s.id, s.name, s.dob FROM patient_proxies pp
+                JOIN patients p ON p.tenant_id = pp.tenant_id AND p.id = pp.proxy_patient_id
+                JOIN patients s ON s.tenant_id = pp.tenant_id AND s.id = pp.subject_patient_id
+                WHERE pp.tenant_id = ? AND pp.status = 'active' AND p.status = 'active' AND s.status = 'active' AND s.guardian_id IS NULL AND %s
+                ORDER BY s.dob, s.id LIMIT 10""".formatted(match.formatted("p")),
+                (rs, i) -> new Row(rs.getObject("id", UUID.class), rs.getString("name"), rs.getDate("dob").toLocalDate(), null, false), tenant, phoneHash);
+        for (Row r : proxied) {
+            String ref = refFor(r.id());
+            int years = Period.between(r.dob(), today).getYears();
+            if (years >= 18 && out.stream().noneMatch(m -> m.patientRef().equals(ref))) {
+                out.add(new HouseholdMember(ref, firstName(r.name()), band(years), "proxy", false, years));
+            }
+        }
+        return out;
     }
 
     private static String firstName(String name) {

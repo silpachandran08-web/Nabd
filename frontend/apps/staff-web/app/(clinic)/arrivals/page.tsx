@@ -149,7 +149,8 @@ function ArrivalsPageInner() {
             <div>
               <ExceptionsRail compact />
               <SideColumn doctors={a.doctorQueues} rosterFailed={a.rosterFailed} onRetryRoster={() => void a.refetchRoster()} callbacks={a.callbackList} grants={grants}
-                onAnnounce={(doctorId) => setDlg({ k: "delay", doctorId })} onClear={(id) => void clearDelay(id)} />
+                onAnnounce={(doctorId) => setDlg({ k: "delay", doctorId })} onClear={(id) => void clearDelay(id)}
+                onReplies={(doctorId, delayId) => setDlg({ k: "delayReplies", doctorId, delayId })} />
             </div>
           </div>
         </>

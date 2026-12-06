@@ -38,10 +38,11 @@ class DoctorSessionRepository {
                 tenantId, doctorId, Date.valueOf(day)).stream().findFirst();
     }
 
-    void pause(UUID tenantId, UUID sessionId, Instant at, String reasonCode) {
+    /** @return the id of the new pause row (the aggregate of scheduling.queue.paused.v1) */
+    UUID pause(UUID tenantId, UUID sessionId, Instant at, String reasonCode) {
         jdbc.update("UPDATE doctor_sessions SET state = 'paused' WHERE tenant_id = ? AND id = ?", tenantId, sessionId);
-        jdbc.update("INSERT INTO doctor_session_pauses (tenant_id, session_id, paused_at, reason_code) VALUES (?,?,?,?)",
-                tenantId, sessionId, Timestamp.from(at), reasonCode);
+        return jdbc.queryForObject("INSERT INTO doctor_session_pauses (tenant_id, session_id, paused_at, reason_code) VALUES (?,?,?,?) RETURNING id",
+                UUID.class, tenantId, sessionId, Timestamp.from(at), reasonCode);
     }
 
     void resume(UUID tenantId, UUID sessionId, Instant at) {

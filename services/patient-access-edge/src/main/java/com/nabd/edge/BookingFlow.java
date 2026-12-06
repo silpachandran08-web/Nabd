@@ -235,7 +235,7 @@ class BookingFlow {
         static Family of(List<CoreClient.Member> members, boolean verified) {
             CoreClient.Member me = members.stream().filter(m -> m.years() >= 18).findFirst().orElse(members.isEmpty() ? null : members.get(0));
             List<CoreClient.Member> kids = !verified ? List.of()
-                    : members.stream().filter(m -> m != me && m.years() < 18 && "dependent".equals(m.relation())).limit(ROWS - 3).toList();
+                    : members.stream().filter(m -> m != me && (m.years() < 18 && "dependent".equals(m.relation()) || "proxy".equals(m.relation()))).limit(ROWS - 3).toList(); // proxy = an adult who accepted the link (IDC-009)
             return new Family(me, kids, verified);
         }
 
@@ -281,7 +281,8 @@ class BookingFlow {
             return new Outcome(State.CHILD_NAME, ctx, BookingCopy.t(lang(ctx), "child.name"));
         }
         if ("who_other".equals(a)) {
-            return new Outcome(State.MENU, ctx, BookingCopy.t(lang(ctx), "other.info"), List.of(new Button("menu:talk", BookingCopy.t(lang(ctx), "menu.talk"))));
+            return new Outcome(State.MENU, ctx, BookingCopy.t(lang(ctx), "other.info"), List.of(new Button(FamilyFlow.ADD, BookingCopy.t(lang(ctx), "who.invite")), // ACC-042: IDC-010 sends them a consent link
+                    new Button("menu:talk", BookingCopy.t(lang(ctx), "menu.talk"))));
         }
         if (a == null || !a.startsWith("who:")) {
             return null;
