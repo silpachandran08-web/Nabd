@@ -65,5 +65,38 @@
       "saveError": "The listing could not be changed.",
       "ownerOnly": "Only the clinic owner can change the listing."
     }
+  },
+  "teleconsult": {
+    "title": "Video consultations",
+    "intro": "Let patients book a video consultation on WhatsApp and pay in the chat. The slot is held for 15 minutes; once paid, the patient gets a confirmation and the joining link 10 minutes before. Off until you switch it on.",
+    "ack": "I have read and accept the telemedicine obligations for my region (practitioner registration, consent, record keeping and the video partner's terms).",
+    "switchOn": "Switch on video consultations",
+    "switchOff": "Switch off video consultations",
+    "switchedOn": "Saved. Video consultation is on; enable it for each doctor below.",
+    "switchedOff": "Saved. Patients no longer see the video option.",
+    "loading": "Loading video consultation settings",
+    "loadError": "Could not load the video consultation settings.",
+    "saveError": "Could not save the video consultation settings.",
+    "doctorSaved": "Saved.",
+    "noDoctors": "No doctor has working hours yet. Add a schedule first.",
+    "offerVideo": "Offer video consultations",
+    "feeCharge": "Fee (price-list item)",
+    "chooseCharge": "Choose a price-list item",
+    "minutes": "Visit length (minutes)",
+    "save": "Save",
+    "problem": {
+      "fee": "Choose the price-list item that is this doctor's video fee.",
+      "minutes": "A video consultation lasts from 5 to 120 minutes."
+    },
+    "visitsTitle": "Video visits",
+    "visitsSubtitle": "Today's video consultations, with your other visits in My Day.",
+    "refresh": "Refresh",
+    "visitsError": "Could not load today's video visits.",
+    "visitsEmpty": "No video visits today.",
+    "visitsEmptyHint": "Booked and awaiting-payment video slots appear here.",
+    "videoLabel": "Video consultation",
+    "patient": "Patient",
+    "awaitingPayment": "Awaiting payment",
+    "booked": "Booked"
   }
 }

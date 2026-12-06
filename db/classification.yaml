@@ -44,6 +44,8 @@ schemas:
       refuse_reason: phi
       recorded_at: operational
     appointments:
+      class: operational  # CLN-058: ambulatory | teleconsult
+      hold_expires_at: operational  # CLN-058: payment hold of a video slot
       slot_type_code: operational
       booking_group_id: operational
       acted_by_patient_id: pii
@@ -628,6 +630,37 @@ schemas:
       hijri_variant: operational
       profile_version: operational
       updated_at: operational
+    tenant_teleconsult_settings:
+      tenant_id: operational
+      enabled: operational
+      acknowledged_by: operational
+      acknowledged_at: operational
+      ack_version: operational
+      updated_at: operational
+    doctor_teleconsult_settings:
+      tenant_id: operational
+      staff_id: operational
+      enabled: operational
+      fee_charge_code: operational
+      slot_minutes: operational
+      updated_by: operational
+      updated_at: operational
+    teleconsult_visits:
+      tenant_id: operational
+      appointment_id: operational
+      patient_id: pii
+      doctor_id: operational
+      starts_at: operational
+      fee_minor: operational
+      currency: operational
+      intent_id: operational
+      state: operational
+      paid_at: operational
+      released_at: operational
+      confirm_notified_at: operational
+      join_requested_at: operational
+      expired_notified_at: operational
+      created_at: operational
     holiday_templates:
       code: operational
       market: operational

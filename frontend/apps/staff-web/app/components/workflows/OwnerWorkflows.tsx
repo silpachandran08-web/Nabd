@@ -21,6 +21,7 @@ import { SOAP, type ClinicalSettings, type NoteSection } from "../../lib/smartPh
 import { formatMoney, minorToDecimal } from "@nabd/i18n";
 import { getIdentity, isOwner } from "../../lib/session";
 import { depositProblem, depositWording } from "../../lib/refundToSource";
+import TeleconsultCard from "./TeleconsultCard"; // CLN-058
 
 type Current = { published: { version: number; config: BookingPolicy; publishedAt?: string } | null; draft: { config: BookingPolicy; updatedAt?: string } | null };
 type Change = { pointer: string; before?: unknown; after?: unknown };
@@ -252,6 +253,7 @@ function Rules() {
 
       <Can permission="setup:edit"><ClinicalDefaults /></Can>
       <Can permission="setup:edit">{isOwner() && <BookingDeposit />}</Can>
+      <Can permission="setup:edit">{isOwner() && <TeleconsultCard />}</Can>
 
       <div className={styles.card}>
         <h2 className={styles.cardTitle}>Version history</h2>

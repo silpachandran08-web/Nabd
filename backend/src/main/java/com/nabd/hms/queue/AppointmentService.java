@@ -208,6 +208,23 @@ public class AppointmentService {
         return toResponse(repo.findById(tenantId, id).orElseThrow());
     }
 
+    /**
+     * CLN-058: the payment hold of a video slot ran out (or staff cancelled it): the slot is free again. A no-op unless the appointment is
+     * still scheduled. No message here: the patient notice is a separate job step, so a missing template cannot undo the release.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the caller's tx
+    void releaseHold(UUID tenantId, UUID id) {
+        AppointmentRow current = repo.findById(tenantId, id).orElse(null);
+        if (current == null || !"scheduled".equals(current.status())) {
+            return;
+        }
+        repo.cancel(tenantId, id, "video consultation payment hold expired");
+        notifications.cancelBySubject("appointment", id, com.nabd.hms.shared.notify.CancelReason.SUBJECT_CHANGED);
+        published(tenantId, DomainEventType.APPOINTMENT_CANCELLED, id, current.doctorId(), current.startTime(), "cancelled",
+                Map.of("by", "system", "reasonCode", "other", "cancelledAt", clock.now()));
+        waitlistService.onSlotFreed(tenantId, current.doctorId(), current.startTime());
+    }
+
     /** ACC-006: the old booking after the patient took an offered alternative. No notice: the patient just chose the new time. */
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the caller's tx
     void cancelClinicInitiated(UUID tenantId, AppointmentRow current, UUID newAppointmentId) {
@@ -353,7 +370,7 @@ public class AppointmentService {
     private AppointmentResponse toResponse(AppointmentRow row, boolean packageSession) {
         return new AppointmentResponse(row.id(), row.patientId(), row.doctorId(), row.startTime(), row.endTime(),
                 row.status(), row.isFollowUp(), row.cancelReason(), row.decisionSource(), row.channel(), row.bookingKind(), row.sessionToken(), expectedRange(row),
-                row.cancelReasonCode(), row.noShowAt(), row.noShowMarkedBy(), row.lateArrivalQueueEntryId(), row.patientConfirmedAt(), row.confirmationState(), packageSession);
+                row.cancelReasonCode(), row.noShowAt(), row.noShowMarkedBy(), row.lateArrivalQueueEntryId(), row.patientConfirmedAt(), row.confirmationState(), packageSession, row.visitClass(), row.holdExpiresAt());
     }
 
     /** ACC-011: a token booking shows an expected range from the average consult time, never a fixed time. */

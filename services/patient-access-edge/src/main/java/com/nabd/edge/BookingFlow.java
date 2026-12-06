@@ -209,17 +209,36 @@ class BookingFlow {
         Map<String, String> keep = new HashMap<>();
         keep.put("lang", l);
         return new Outcome(State.MENU, keep, BookingCopy.t(l, "menu", content(c).profile().clinicName()),
-                List.of(new Button("menu:book", BookingCopy.t(l, "menu.book")), new Button("menu:mine", BookingCopy.t(l, "menu.mine")),
-                        new Button(RecordsFlow.BUTTON, BookingCopy.t(l, "menu.records")), // COM-050: a fourth option, so the menu is a list message
-                        new Button(FamilyFlow.BUTTON, BookingCopy.t(l, "menu.family")), // IDC-013: add a person, or remove someone's access
-                        new Button(PackagesFlow.BUTTON, BookingCopy.t(l, "menu.packages")), // COM-045: treatment packages sold on WhatsApp
-                        new Button("menu:talk", BookingCopy.t(l, "menu.talk"))));
+                menuButtons(c, l));
+    }
+
+    /** CLN-058: the video option is listed only when Core says this clinic offers it (plan, owner switch, at least one enabled doctor). */
+    private List<Button> menuButtons(Conversation c, String l) {
+        List<Button> b = new ArrayList<>(List.of(new Button("menu:book", BookingCopy.t(l, "menu.book"))));
+        if (!core.teleconsultDoctors(c.tenantId()).isEmpty()) {
+            b.add(new Button("menu:video", BookingCopy.t(l, "menu.video")));
+        }
+        b.addAll(List.of(new Button("menu:mine", BookingCopy.t(l, "menu.mine")),
+                new Button(RecordsFlow.BUTTON, BookingCopy.t(l, "menu.records")), // COM-050: a fourth option, so the menu is a list message
+                new Button(FamilyFlow.BUTTON, BookingCopy.t(l, "menu.family")), // IDC-013: add a person, or remove someone's access
+                new Button(PackagesFlow.BUTTON, BookingCopy.t(l, "menu.packages")), // COM-045: treatment packages sold on WhatsApp
+                new Button("menu:talk", BookingCopy.t(l, "menu.talk"))));
+        return b;
+    }
+
+    private static boolean video(Map<String, String> ctx) {
+        return "video".equals(ctx.get("mode"));
     }
 
     private Outcome menu(Conversation c, Message m) {
         String a = m.buttonAction();
         if ("menu:book".equals(a)) {
             return beginBooking(c, new HashMap<>(c.context()));
+        }
+        if ("menu:video".equals(a) && !core.teleconsultDoctors(c.tenantId()).isEmpty()) { // CLN-058: a stale button after the clinic switched video off falls through to a miss
+            Map<String, String> ctx = new HashMap<>(c.context());
+            ctx.put("mode", "video");
+            return beginBooking(c, ctx);
         }
         if ("menu:talk".equals(a) || "menu:mine".equals(a)) { // "My appointment" belongs to ACC-041; reception answers until it lands
             meters.counter("edge_handoff_total", "reason", "requested").increment();
@@ -369,7 +388,7 @@ class BookingFlow {
 
     /** COM-044: with a package of sessions left the patient picks 'Book session N of M' (or a regular visit) first. */
     private Outcome afterWho(Conversation c, Map<String, String> ctx) {
-        if (ctx.get("pkg") == null) {
+        if (ctx.get("pkg") == null && !video(ctx)) { // a video visit is never a package session
             List<CoreClient.PackageSession> pk = packages(c, ctx);
             if (!pk.isEmpty()) {
                 String l = lang(ctx);
@@ -407,6 +426,10 @@ class BookingFlow {
     /** The clinic's bookable doctors; for a package session only its eligible ones (none listed = any doctor). */
     private List<CoreClient.Doctor> doctors(Conversation c, Map<String, String> ctx) {
         List<CoreClient.Doctor> all = content(c).profile().doctors(); // COM-016: tenant-bound content only
+        if (video(ctx)) { // CLN-058: only doctors who offer video, and only while Core still says so
+            var tele = core.teleconsultDoctors(c.tenantId()).stream().map(CoreClient.TeleDoctor::id).toList();
+            return all.stream().filter(d -> tele.contains(d.id())).toList();
+        }
         String pkg = ctx.get("pkg");
         if (pkg == null || "none".equals(pkg)) {
             return all;
@@ -530,6 +553,11 @@ class BookingFlow {
     private Outcome askConfirm(Conversation c, Map<String, String> ctx) {
         String l = lang(ctx);
         Instant slot = Instant.parse(ctx.get("slotStart"));
+        if (video(ctx)) { // CLN-058: the fee is stated before the patient confirms
+            String fee = core.teleconsultDoctors(c.tenantId()).stream().filter(d -> d.id().toString().equals(ctx.get("doctorId"))).findFirst().map(CoreClient.TeleDoctor::fee).orElse("");
+            return new Outcome(State.CONFIRMING, ctx, BookingCopy.t(l, "video.card", doctorName(c, ctx), dateLabel(c, ctx, slot), timeLabel(c, ctx, slot), content(c).profile().clinicName(), fee),
+                    List.of(new Button("confirm", BookingCopy.t(l, "confirm")), new Button("change", BookingCopy.t(l, "change"))));
+        }
         return new Outcome(State.CONFIRMING, ctx, BookingCopy.t(l, "card", doctorName(c, ctx), dateLabel(c, ctx, slot), timeLabel(c, ctx, slot), content(c).profile().clinicName()),
                 List.of(new Button("confirm", BookingCopy.t(l, "confirm")), new Button("change", BookingCopy.t(l, "change"))));
     }
@@ -553,6 +581,9 @@ class BookingFlow {
         Instant slot = Instant.parse(ctx.get("slotStart"));
         // One key per (conversation, doctor, slot, person): a second tap, a retry after a timeout or a re-run all replay the first answer.
         String key = key(c, "book", doctor.toString(), slot.toString(), ctx.get("who"), ctx.getOrDefault("pkg", "none"));
+        if (video(ctx)) {
+            return confirmVideo(c, ctx, key, doctor, slot);
+        }
         List<String> flags = ctx.containsKey("urgent") ? List.of("red_flag") : List.of();
         CoreClient.Booking b;
         try {
@@ -583,6 +614,37 @@ class BookingFlow {
         }
         long minutes = b.slaDueAt() == null ? 10 : Math.max(1, (Duration.between(clock.instant(), b.slaDueAt()).getSeconds() + 59) / 60);
         return new Outcome(State.DONE, done, BookingCopy.t(l, "done.requested", doctorName(c, ctx), when, at, minutes));
+    }
+
+    /** CLN-058: hold the video slot and hand the patient the fee link. The visit is booked when Core sees the payment; the patient is messaged then (or when the 15-minute hold ends). */
+    private Outcome confirmVideo(Conversation c, Map<String, String> ctx, String key, UUID doctor, Instant slot) {
+        String l = lang(ctx);
+        CoreClient.TeleBooking t;
+        try {
+            try {
+                t = core.bookTeleconsult(c.tenantId(), key, ctx.get("who"), doctor, slot, actor(c, ctx.get("who")));
+            } catch (IllegalStateException first) { // a timeout is not a refusal: the same Idempotency-Key replays the stored answer
+                meters.counter("edge_book_retry_total").increment();
+                t = core.bookTeleconsult(c.tenantId(), key, ctx.get("who"), doctor, slot, actor(c, ctx.get("who")));
+            }
+        } catch (CoreClient.SlotTaken e) {
+            meters.counter("edge_book_conflict_total").increment();
+            holds.release(c.tenantId(), c.id());
+            return alternatives(c, ctx, slot);
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status / 100 == 4 && e.status != 429) { // video not offered any more, or no payment gateway: reception takes over
+                holds.release(c.tenantId(), c.id());
+                return handoff(c, "fail");
+            }
+            return checking(c, ctx);
+        } catch (IllegalStateException e) {
+            return checking(c, ctx);
+        }
+        holds.release(c.tenantId(), c.id());
+        Map<String, String> done = new HashMap<>();
+        done.put("lang", l);
+        long minutes = Math.max(1, (Duration.between(clock.instant(), t.holdExpiresAt()).getSeconds() + 59) / 60);
+        return new Outcome(State.DONE, done, BookingCopy.t(l, "video.pay", t.pay().amount(), minutes, t.pay().url()));
     }
 
     /** A timeout is not a refusal: ask Core again with the same Idempotency-Key (it answers from the stored result) before saying anything. */

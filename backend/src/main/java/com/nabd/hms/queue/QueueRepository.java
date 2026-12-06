@@ -110,10 +110,12 @@ class QueueRepository {
                 String presentingComplaint, String paymentMode, String transferReason, String transferReasonNote, Instant createdAt) {
         UUID id = com.nabd.hms.shared.UuidV7.next();
         jdbc.update("INSERT INTO queue_entries (id, tenant_id, appointment_id, patient_id, doctor_id, department_id, " +
-                        "parent_queue_entry_id, encounter_id, queue_date, token_number, source, status, presenting_complaint, payment_mode, transfer_reason, transfer_reason_note, created_at) " +
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", // PLT-028: created_at from the injected clock, so session-time checks see the same "now"
+                        "parent_queue_entry_id, encounter_id, queue_date, token_number, source, status, presenting_complaint, payment_mode, transfer_reason, transfer_reason_note, created_at, class) " +
+                        // PLT-028: created_at from the injected clock, so session-time checks see the same "now". CLN-058: a video appointment's visit is class teleconsult
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, COALESCE((SELECT a.class FROM appointments a WHERE a.tenant_id = ? AND a.id = ?), 'ambulatory'))",
                 id, tenantId, appointmentId, patientId, doctorId, departmentId, parentQueueEntryId, encounterId,
-                Date.valueOf(queueDate), tokenNumber, source, status, presentingComplaint, paymentMode, transferReason, transferReasonNote, Timestamp.from(createdAt));
+                Date.valueOf(queueDate), tokenNumber, source, status, presentingComplaint, paymentMode, transferReason, transferReasonNote, Timestamp.from(createdAt),
+                tenantId, appointmentId);
         return id;
     }
 

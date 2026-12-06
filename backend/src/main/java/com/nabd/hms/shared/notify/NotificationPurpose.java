@@ -118,7 +118,13 @@ public enum NotificationPurpose {
     /** PLT-060: planned maintenance, sent to each active owner at least 24 h ahead (staff recipient); 3 params: the clinic-local start date, start time and end time. No patient data. The clinic's template is a Meta approval (external). */
     MAINTENANCE_NOTICE("maintenance_notice", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** PHL-058: a referring doctor's patient report is ready (a business contact; the patient's consent was taken at registration and is checked before); 1 param: the link. NO patient, NO value, NO test name. The clinic's template is a Meta approval (external). */
-    LAB_REFERRER_REPORT("lab_referrer_report", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
+    LAB_REFERRER_REPORT("lab_referrer_report", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** CLN-058: a paid video consultation is booked; 2 params: the date and the time (clinic time). No name, no doctor, no reason. */
+    TELECONSULT_CONFIRMED("teleconsult_confirmed", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** CLN-058: the joining link, requested only after payment and sent 10 minutes before the start; 2 params: the time and the link. */
+    TELECONSULT_JOIN("teleconsult_join", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** CLN-058: the unpaid video slot was released after the 15-minute hold; no params. */
+    TELECONSULT_HOLD_EXPIRED("teleconsult_hold_expired", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS);
 
     private final String code;
     private final ConsentClass consentClass;

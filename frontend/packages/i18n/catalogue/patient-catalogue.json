@@ -5649,6 +5649,24 @@
     "category": "UTILITY"
    }
   },
+  "teleconsult_confirmed": {
+   "en": {
+    "body": "Hello, your video consultation is booked for {{1}} at {{2}}. We will send the joining link 10 minutes before. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   }
+  },
+  "teleconsult_hold_expired": {
+   "en": {
+    "body": "Hello, we did not receive the payment in time, so the video consultation slot was released. You can book again at any time. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   }
+  },
+  "teleconsult_join": {
+   "en": {
+    "body": "Hello, your video consultation starts at {{1}}. Please join here: {{2}} The link is for you only. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   }
+  },
   "vaccine_due": {
    "bn": {
     "body": "নমস্কার, আপনার সন্তানের নির্ধারিত টিকার তারিখ {{1}}। ভিজিট বুক করতে ক্লিনিকে যোগাযোগ করুন। কোনও প্রশ্ন থাকলে ক্লিনিকে যোগাযোগ করুন।",
@@ -5694,5 +5712,5 @@
    }
   }
  },
- "version": "890b2ef6be74"
+ "version": "af8a7238e88f"
 }

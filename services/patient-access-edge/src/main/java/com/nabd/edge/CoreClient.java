@@ -302,6 +302,56 @@ public class CoreClient {
         }
     }
 
+    /** CLN-058: a doctor who offers prepaid video consultations, with the fee in minor units and the visit length. */
+    public record TeleDoctor(UUID id, long feeMinor, String currency, int slotMinutes) {
+        /** Major units and the currency code, e.g. "400.00 INR". */
+        public String fee() {
+            return new Deposit("", feeMinor, currency).amount();
+        }
+    }
+
+    /** CLN-058: empty when the clinic does not offer video (plan, owner switch, no doctor): the bot then shows no video option. A Core outage also reads as empty. */
+    public java.util.List<TeleDoctor> teleconsultDoctors(UUID tenantId) {
+        java.util.List<TeleDoctor> out = new java.util.ArrayList<>();
+        try {
+            for (JsonNode d : json.readTree(http.get(base + "/internal/v1/tenants/" + tenantId + "/teleconsult/doctors")).path("items")) {
+                out.add(new TeleDoctor(UUID.fromString(d.path("doctorId").asString("")), d.path("feeMinor").asLong(0), d.path("currency").asString(""), d.path("slotMinutes").asInt(0)));
+            }
+        } catch (RuntimeException e) {
+            return java.util.List.of();
+        }
+        return out;
+    }
+
+    /** CLN-058: the 15-minute hold of a video slot and the fee link; the visit is booked only when the link is paid. */
+    public record TeleBooking(UUID appointmentId, java.time.Instant holdExpiresAt, Deposit pay) {
+    }
+
+    /** Same Idempotency-Key = same answer. @throws SlotTaken on 409 SLOT_TAKEN; 409 TELECONSULT_NOT_OFFERED / GATEWAY_NOT_CONNECTED and any other refusal are an {@link Http.UpstreamStatusException}. */
+    public TeleBooking bookTeleconsult(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, String actedByRef) {
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("patientRef", patientRef);
+        m.put("doctorId", doctorId.toString());
+        m.put("startTime", slot.toString());
+        if (actedByRef != null) {
+            m.put("actedByRef", actedByRef);
+        }
+        try {
+            JsonNode n = json.readTree(http.post(base + "/internal/v1/tenants/" + tenantId + "/teleconsult/appointments", json.writeValueAsString(m), idempotencyKey));
+            String url = n.path("paymentUrl").asString("");
+            if (!url.startsWith("https://")) {
+                throw new IllegalStateException("no payment link"); // Core always sends one; anything else is not a result we can show
+            }
+            return new TeleBooking(UUID.fromString(n.path("appointmentId").asString()), java.time.Instant.parse(n.path("holdExpiresAt").asString()),
+                    new Deposit(url, n.path("amountMinor").asLong(0), n.path("currency").asString("")));
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status == 409 && e.body.contains("SLOT_TAKEN")) {
+                throw new SlotTaken();
+            }
+            throw e;
+        }
+    }
+
     public static final class SlotTaken extends RuntimeException {
         SlotTaken() {
             super("slot taken", null, false, false);
