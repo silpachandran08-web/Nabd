@@ -406,3 +406,4 @@ V5300 IDC-037 staff.practitioner_ref (identity plane V4 practitioners and regist
 V5310 ACC-036 patients.national_id_type, national_id_hash (keyed hash for Emirates ID duplicate detection) (auto-w20-s5)
 V5320 PHL-037 sync_conflicts (offline sync review inbox) (auto-w20-s6)
 V5330 ADM-053 campaign_links, appointments.source_tag, queue_entries.source_tag + source 'campaign' (auto-w21-s1)
+V5340 IDC-044 nabd_exchange_reader SELECT grants on the clinical tables (role created by infra/db/bootstrap-exchange-reader-role.sql; no table or column) (auto-w21-s2)

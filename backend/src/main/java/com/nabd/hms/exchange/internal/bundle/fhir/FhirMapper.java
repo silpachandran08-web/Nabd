@@ -68,7 +68,7 @@ public final class FhirMapper {
     public static List<ObjectNode> map(Consult c) {
         List<ObjectNode> out = new ArrayList<>();
         List<RxLine> lines = c.prescription() == null ? List.of() : c.prescription().lines();
-        out.add(composition(c, lines));
+        if (c.note() != null) out.add(composition(c, lines)); // IDC-044: a prescription-only disclosure has no note and so no Composition
         out.add(patient(c.facility(), c.patient()));
         out.add(encounter(c));
         out.add(organization(c.facility()));
