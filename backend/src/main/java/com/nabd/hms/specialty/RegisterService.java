@@ -35,6 +35,7 @@ import java.util.UUID;
  * pass turns a review that is {@value #OVERDUE_GRACE_DAYS} days late (the story's rule) into one recall and one event per enrolment.
  */
 @Service
+@Transactional // private helpers (register, item) call RegisterRepository; every public entry already opens its own (TenancyRulesTest)
 public class RegisterService {
 
     static final int OVERDUE_GRACE_DAYS = 14;

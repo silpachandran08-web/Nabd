@@ -7,6 +7,7 @@ import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.specialty.api.RegisterLink;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -20,6 +21,7 @@ import java.util.UUID;
 
 /** CLN-046: the clinical module's link to the chronic registers (targets for flags, next-review roll-forward, auto-enrolment, glucose unit rule). */
 @Service
+@Transactional // every method reaches RegisterRepository; joins the caller's transaction (TenancyRulesTest)
 class RegisterLinkImpl implements RegisterLink {
 
     static final String MODULE = "specialty_gp";
@@ -47,6 +49,7 @@ class RegisterLinkImpl implements RegisterLink {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Map<UUID, Map<String, Object>> targetsFor(UUID tenantId, Collection<UUID> patientIds) {
         Map<UUID, Map<String, Object>> out = new HashMap<>();
         if (patientIds.isEmpty()) {
