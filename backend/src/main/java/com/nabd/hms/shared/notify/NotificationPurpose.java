@@ -77,6 +77,10 @@ public enum NotificationPurpose {
     VACCINE_DUE("vaccine_due", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** CLN-052 (PED-02): the same with a booked visit within 3 days: ONE message; 2 params: the due date, the visit date. */
     VACCINE_DUE_WITH_VISIT("vaccine_due_with_visit", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** CLN-049: the patient is asked to send a follow-up photo; 1 param: the one-time secure upload link (valid 48 hours). PHI-free: no name, site or condition. */
+    PHOTO_FOLLOWUP_DUE("photo_followup_due", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** CLN-049: the patient is asked to book a follow-up visit; no params. */
+    PHOTO_FOLLOWUP_VISIT_DUE("photo_followup_visit_due", ConsentClass.MESSAGING, Priority.REMINDER, ChannelPolicy.WHATSAPP_THEN_SMS),
     OTP("otp", ConsentClass.NONE, Priority.OTP, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PLT-012: owner alert (staff recipient, no patient consent). */
     EMERGENCY_ACCESS_USED("emergency_access_used", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),

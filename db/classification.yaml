@@ -478,6 +478,7 @@ schemas:
       consent_id: operational
       hidden_at: phi
       created_by: operational
+      source: operational
     photo_consents:
       id: operational
       tenant_id: operational
@@ -3927,6 +3928,54 @@ schemas:
       next_due_on: phi
       performed_by: operational
       performed_at: operational
+    patch_tests:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      series_code: phi
+      allergens: phi
+      applied_at: phi
+      readings: phi
+      reading_requests: operational
+      status: phi
+      created_by: operational
+      created_at: operational
+    body_map_marks:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      n: operational
+      view: phi
+      x: phi
+      y: phi
+      morphology: phi
+      note: phi
+      recorded_by: operational
+      recorded_at: operational
+    photo_followups:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      interval_days: phi
+      mode: phi
+      next_due_on: phi
+      status: phi
+      reminded_at: operational
+      reminder_attempts: operational
+      last_received_on: phi
+      created_by: operational
+      created_at: operational
+      updated_at: operational
+    photo_upload_links:
+      id: operational
+      tenant_id: operational
+      followup_id: operational
+      token_hash: operational  # sha-256 of the link token
+      expires_at: operational
+      used_at: operational
+      created_at: operational
     specialty_observations:
       id: operational
       tenant_id: operational
