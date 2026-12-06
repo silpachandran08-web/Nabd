@@ -118,6 +118,10 @@ app:
   control-plane:
     base-url: ${CONTROL_PLANE_URL:}
     token: ${CONTROL_PLANE_TOKEN:}
+  # ACC-054: this cell's Patient Access Edge, read for the aggregator demand report. Blank = none (the console shows the report as unavailable).
+  edge:
+    base-url: ${EDGE_URL:}
+    token: ${EDGE_DEMAND_TOKEN:}
   master-cutover-check:
     # PLT-061: boot guard for after the Control Plane cut-over. OFF by default (the platform package still writes
     # master.* from Core today); switch ON with true once the writers have moved to the Control Plane. Core then
@@ -214,6 +218,7 @@ app:
     providers:
       comms-gateway: { connect-timeout-ms: 1000, read-timeout-ms: 2000 } # COM-009: OTP budget 3 s
       control-plane: { connect-timeout-ms: 500, read-timeout-ms: 3000 } # PLT-063: fleet view waits for the slowest cell (2 s) plus a margin
+      edge: { connect-timeout-ms: 500, read-timeout-ms: 4000 } # ACC-054: one aggregate query
       abdm: { connect-timeout-ms: 2000, read-timeout-ms: 8000 } # IDC-017: ABHA at the desk, 8 s then a graceful skip (503 abdm-unavailable)
   # IDC-016 ABDM bridge (DEC-33: off per clinic by default). Endpoints only; the bridge credentials live in the regional secret
   # store (platform secrets abdm-client-id / abdm-client-secret). Blank base-url or lookup template = "not configured" (503).

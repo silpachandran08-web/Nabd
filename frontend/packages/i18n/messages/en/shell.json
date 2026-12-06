@@ -130,6 +130,10 @@
       "label": "WhatsApp Senders",
       "short": "Senders"
     },
+    "aggregator": {
+      "label": "Aggregator demand",
+      "short": "Demand"
+    },
     "alertTiers": {
       "label": "Alert tiers",
       "short": "Alerts"

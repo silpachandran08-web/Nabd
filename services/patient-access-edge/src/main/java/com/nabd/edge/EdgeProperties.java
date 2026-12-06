@@ -11,6 +11,8 @@ public record EdgeProperties(
         @DefaultValue("") String coreToken,
         @DefaultValue("") String commsUrl,
         @DefaultValue("") String commsToken,
+        /** ACC-054: bearer token Core presents to read the demand rollup (/internal/v1/aggregator/demand). Empty = the endpoint always answers 401. */
+        @DefaultValue("") String demandToken,
         /** Base64, at least 32 bytes; shared with the Comms Gateway (COM-011 token scheme). Empty = every button tap is refused. */
         @DefaultValue("") String buttonKey,
         /** Acceptance criterion: 20 messages/min per phone (the NFR text says 30; the stricter acceptance value wins). */
