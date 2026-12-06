@@ -30,6 +30,8 @@ export type AdministrationOrderRequest = { dose: string; drugName: string; queue
 export type AdministrationOrderResponse = { createdAt?: string; dose?: string; drugName?: string; id?: string; orderedByName?: string; patientId?: string; patientName?: string; queueEntryId?: string; recordedAt?: string; recordedByName?: string; refuseReason?: string; route?: string; site?: string; status?: string; witnessedByName?: string; };
 export type AffectedAppointment = { alternatives?: Array<string>; appointmentId?: string; channelConsent?: boolean; offerStatus?: string; patientId?: string; patientRef?: string; start?: string; };
 export type AffectedAppointmentList = { items?: Array<AffectedAppointment>; };
+export type AggregatorDemandReport = { edgeAvailable?: boolean; from?: string; region?: string; rows?: Array<AggregatorDemandRow>; to?: string; };
+export type AggregatorDemandRow = { area?: string; listedClinics?: number; searches?: number; specialty?: string; unmatched?: number; };
 export type AggregatorListing = { changedAt?: string; effectiveBy?: string; listed?: boolean; };
 export type AggregatorListingRequest = { listed: boolean; };
 export type Agree = { channel: string; evidenceRef?: string; };
@@ -305,16 +307,35 @@ export type DepartmentVisibilityRequest = { cells: Array<DepartmentVisibilityCel
 export type DepartmentWorkflowRequest = { templateCode: string; toggles?: Record<string, boolean>; };
 export type DepartmentWorkflowResponse = { availableTemplates?: Array<WorkflowTemplateResponse>; resolvedSteps?: Array<string>; templateCode?: string; toggles?: Record<string, boolean>; };
 export type DepartmentWriteRequest = { active?: boolean; name: string; };
-export type DermPhoto = { consentBadge: "record_only" | "record_and_teaching"; id: string; note?: string | null; queueEntryId: string; site: DermPhotoSite; takenAt: string; url: string; urlExpiresAt: string; visitDate?: string | null; };
+export type DermBodyMap = { current?: DermVisitMarks; previous?: DermVisitMarks; };
+export type DermBodyMapRequest = { marks: Array<DermBodyMark>; };
+export type DermBodyMark = { morphology: string; n?: number; note?: string; view: string; x?: number; y?: number; };
+export type DermBodyMarkView = { morphology?: string; n?: number; note?: string; view?: string; x?: number; y?: number; };
+export type DermDayReading = { dueAt?: string; hours?: number; label?: string; patchTestId?: string; patientId?: string; patientName?: string; requestId?: string; };
+export type DermMyDay = { patchTestReadings?: Array<DermDayReading>; photosDue?: Array<DermPhotoDue>; };
+export type DermPatchTest = { allergens?: Array<DermPatchTestAllergenView>; appliedAt?: string; due48?: string; due72?: string; id?: string; queueEntryId?: string; readings?: Array<DermReadingResult>; seriesCode?: string; status?: string; };
+export type DermPatchTestAllergen = { allergenCode: string; position?: number; };
+export type DermPatchTestAllergenView = { allergenCode?: string; position?: number; };
+export type DermPatchTestCreated = { patchTestId: string; readingRequests: Array<string>; };
+export type DermPatchTestRequest = { allergens: Array<DermPatchTestAllergen>; appliedAt?: string; patientId: string; queueEntryId: string; seriesCode: string; };
+export type DermPhoto = { consentBadge: "record_only" | "record_and_teaching"; id: string; note?: string | null; queueEntryId: string; site: DermPhotoSite; source: "staff" | "patient_submitted"; takenAt: string; url: string; urlExpiresAt: string; visitDate?: string | null; };
 export type DermPhotoConsent = { consentId: string; recordedAt: string; scope: "record_only" | "record_and_teaching"; signerKind: string; status: string; } | null;
 export type DermPhotoConsentCreated = { consentId: string; };
 export type DermPhotoConsentRequest = { scope: string; signatureSvg?: string; signerKind: string; };
 export type DermPhotoConsentWithdrawn = { photosHidden: number; };
 export type DermPhotoCreateRequest = { note?: string; queueEntryId: string; site: DermPhotoSite; uploadId: string; };
 export type DermPhotoCreated = { photoId: string; };
+export type DermPhotoDue = { daysOverdue?: number; dueOn?: string; followupId?: string; mode?: string; patientId?: string; patientName?: string; };
+export type DermPhotoFollowupCreated = { followupId: string; };
+export type DermPhotoFollowupRequest = { intervalDays?: number; mode: string; };
 export type DermPhotoSite = { mapPointId?: string; region: string; side: string; };
 export type DermPhotoSiteGroup = { photos: Array<DermPhoto>; site: DermPhotoSite; };
 export type DermPhotoTimeline = { consent?: DermPhotoConsent; hiddenCount: number; sites: Array<DermPhotoSiteGroup>; };
+export type DermReadingGradeRequest = { grade: string; position?: number; };
+export type DermReadingGradeRow = { allergenCode?: string; grade?: string; offerAllergyRegister?: boolean; position?: number; };
+export type DermReadingRequest = { grades: Array<DermReadingGradeRequest>; };
+export type DermReadingResult = { complete?: boolean; grades?: Array<DermReadingGradeRow>; hours?: number; recordedAt?: string; };
+export type DermVisitMarks = { marks?: Array<DermBodyMarkView>; queueEntryId?: string; visitDate?: string; };
 export type DeskExceptionActionResponse = { id?: string; status?: string; };
 export type DeskExceptionItem = { actions?: Array<string>; createdAt?: string; id?: string; kind?: string; params?: Record<string, Record<string, unknown>>; refId?: string; refType?: string; severity?: string; summary?: string; };
 export type DeskExceptionPage = { items?: Array<DeskExceptionItem>; nextCursor?: string; };
@@ -539,6 +560,7 @@ export type InternalBookingProfile = { clinicName?: string; doctors?: Array<Inte
 export type InternalBookingRequest = { actedByRef?: string; channel: string; doctorId: string; group?: boolean; note?: string; packageInstanceId?: string; patientRef: string; slotStart: string; triageFlags?: Array<string>; visitType?: string; };
 export type InternalBrandedSite = { allowedEmbedOrigins?: Array<string>; clinicName?: string; doctors?: Array<BrandedSiteDoctor>; introText?: string; languages?: Array<string>; logoUrl?: string; tenantId?: string; theme?: Record<string, string>; timeZone?: string; };
 export type InternalConsentWithdrawal = { phoneHash: string; purpose: string; };
+export type InternalDermPhotoUpload = { uploadId: string; };
 export type InternalDoctorSessions = { doctorId?: string; sessions?: Array<InternalSession>; };
 export type InternalDsrRequestCreate = { details?: string; personRef: string; phoneHash: string; type: string; };
 export type InternalEtaResponse = { display?: Record<string, Record<string, unknown>>; p50At?: string; p80At?: string; position?: number; v?: number; };
@@ -708,6 +730,8 @@ export type LotRequest = { expiry?: string; lotNo: string; material: string; tar
 export type LotView = { expiry?: string; id?: string; lotNo?: string; material?: string; targets?: Array<Target>; };
 export type Match = { birthYear?: number; branchLabel?: string; displayName?: string; sex?: string; sourcePatientRef?: string; sourceTenantId?: string; };
 export type MeEntitlements = { edition?: string; killedFeatures?: Array<string>; modules?: Array<ModuleState>; readOnlyModules?: Array<ReadOnlyModule>; seatLimit?: number; tenantStatus?: string; };
+export type MePerson = { facilities?: Array<MePersonFacility>; name?: string; personRef?: string; relation?: string; };
+export type MePersonFacility = { name?: string; };
 export type Member = { age?: number; displayName?: string; guardianId?: string; lastVisitAt?: string; patientId?: string; relation?: string; sex?: string; };
 export type MergeRequest = { duplicatePatientId: string; };
 export type MessageItem = { at?: string; author?: string; authorStaffRef?: string; channel?: string; direction?: string; id?: string; mediaMime?: string; mediaRef?: string; mediaStatus?: string; status?: string; templateName?: string; text?: string; };
@@ -880,6 +904,13 @@ export type PayoutStatementSummary = { adjustmentsMinor?: number; approvedAt?: s
 export type PayrollExportRowResponse = { days?: number; hours?: number; notes?: string; role?: string; salary?: number; staffId?: string; staffName?: string; };
 export type PendingChange = { direction?: string; effectiveAt?: string; id?: string; toPlanCode?: string; };
 export type PendingReferral = { createdAt?: string; patientId?: string; patientName?: string; referralId?: string; toDepartmentId?: string; toDepartmentName?: string; toDoctorId?: string; urgency?: string; };
+export type PersonLinkOtpRequest = { patientId: string; };
+export type PersonLinkOtpResponse = { expiresAt?: string; otpChallengeId?: string; };
+export type PersonLinkRequest = { confirmPersonId?: string; consent: boolean; otp: string; otpChallengeId: string; patientId: string; tenantId: string; };
+export type PersonLinkResponse = { assurance?: string; personRef?: string; };
+export type PersonLinkStatus = { assurance?: string; linked?: boolean; verifiedIds?: Array<string>; };
+export type PersonVerifyRequest = { abhaTxnRef: string; method: string; };
+export type PersonVerifyResponse = { assurance?: string; };
 export type PharmacyCapabilitiesResponse = { features?: Array<string>; mode?: string; };
 export type PharmacyDispense = { dispensedAt?: string; dispensedBy?: string; id?: string; invoiceId?: string; lines?: Array<PharmacyDispenseViewLine>; patientId?: string; prescriberId?: string; prescriberName?: string; prescriptionId?: string; source?: string; status?: string; verifiedAt?: string; verifiedBy?: string; worklistEntryId?: string; };
 export type PharmacyDispenseBatch = { batchId?: string; batchNo?: string; expiryDate?: string; qty?: number; warning?: string; };
@@ -988,7 +1019,7 @@ export type PrescriptionAllergySnapshotResponse = { allergies?: Array<Allergy>; 
 export type PrescriptionItemRequest = { brandName?: string; dosage?: string; drugId?: string; drugName: string; duration?: string; frequency?: string; instructions?: string; noSubstitution?: boolean; overrides?: Array<RxWarningDecision>; quantity?: number; quantityUnit?: string; refills?: number; route?: string; sigPattern?: string; validityDays?: number; };
 export type PrescriptionItemResponse = { allergyOverrideReason?: string; allergyWarning?: string; brandName?: string; coded?: boolean; controlledSubstanceWarning?: string; displayOrder?: number; dosage?: string; drugId?: string; drugName?: string; duration?: string; frequency?: string; genericName?: string; id?: string; instructions?: string; interactionCheck?: string; noSubstitution?: boolean; pregnancyWarning?: string; quantity?: number; quantityUnit?: string; refills?: number; route?: string; sigPattern?: string; validity?: RxLineValidityResponse; validityDays?: number; warnings?: Array<RxWarningResponse>; };
 export type PrescriptionPrintHeaderResponse = { clinicName?: string; clinicPhone?: string; clinicRegion?: string; genericFirst?: boolean; prescriberId?: string; prescriberName?: string; prescriptionId?: string; professionalRegistrationNo?: string; qrPayload?: string; qrSvg?: string; registrationCouncil?: string; revokeReason?: string; revokedAt?: string; signedAt?: string; validUntil?: string; };
-export type PrescriptionResponse = { allergySnapshot?: PrescriptionAllergySnapshotResponse; createdAt?: string; doctorId?: string; id?: string; interactionKb?: string; items?: Array<PrescriptionItemResponse>; patientId?: string; queueEntryId?: string; revokedAt?: string; safetyDictionaryVersion?: string; signedAt?: string; signedBy?: string; signedByName?: string; signedByRegistrationNo?: string; status?: string; unresolvedWarnings?: number; warnings?: Array<PrescriptionWarningResponse>; };
+export type PrescriptionResponse = { allergySnapshot?: PrescriptionAllergySnapshotResponse; cdsRuleVersions?: Record<string, string>; cdsSource?: string; createdAt?: string; doctorId?: string; id?: string; interactionKb?: string; items?: Array<PrescriptionItemResponse>; patientId?: string; queueEntryId?: string; revokedAt?: string; safetyDictionaryVersion?: string; signedAt?: string; signedBy?: string; signedByName?: string; signedByRegistrationNo?: string; status?: string; unresolvedWarnings?: number; warnings?: Array<PrescriptionWarningResponse>; };
 export type PrescriptionUpsertRequest = { items: Array<PrescriptionItemRequest>; };
 export type PrescriptionWarningResponse = { itemIndex?: number; kind?: string; message?: string; severity?: string; };
 export type Preview = { baseMinor?: number; taxMinor?: number; taxableMinor?: number; taxes?: Array<Component>; };
@@ -1028,7 +1059,7 @@ export type QuarantineLineRequest = { batchId: string; qty?: number; };
 export type QuarantinedBatch = { batchId?: string; batchNo?: string; controlled?: boolean; expiryDate?: string; itemId?: string; itemName?: string; purchaseRate?: number; qtyOnHand?: number; status?: string; supplierId?: string; value?: number; };
 export type Question = { answers?: Array<Answer>; id?: string; text?: string; };
 export type QueueBoard = { date?: string; doctors?: Array<QueueBoardDoctor>; v?: number; };
-export type QueueBoardDoctor = { delayMinutes?: number; doctorId?: string; entries?: Array<QueueBoardEntry>; name?: string; nowServing?: number; state?: string; };
+export type QueueBoardDoctor = { delayMinutes?: number; doctorId?: string; entries?: Array<QueueBoardEntry>; name?: string; nowServing?: number; reservedWalkInTimes?: Array<string>; state?: string; };
 export type QueueBoardEntry = { allergyFlag?: boolean; displayName?: string; flags?: Array<string>; id?: string; mrn?: string; p50At?: string; p80At?: string; patientId?: string; position?: number; previousToken?: number; priority?: boolean; stage?: string; token?: number; vitalsRecorded?: boolean; };
 export type QueueEntryResponse = { ageYears?: number; appointmentId?: string; appointmentStatus?: string; createdAt?: string; currentStage?: string; departmentId?: string; doctorId?: string; doctorName?: string; encounterClass?: string; encounterId?: string; expectedRange?: string; gender?: string; id?: string; orderReason?: string; parentQueueEntryId?: string; patientId?: string; paymentMode?: string; position?: number; presentingComplaint?: string; priority?: boolean; priorityAcknowledgedAt?: string; priorityAcknowledgedBy?: string; priorityFlaggedAt?: string; priorityFlaggedBy?: string; priorityReason?: string; queueDate?: string; source?: string; status?: string; tokenNumber?: number; transferReason?: string; transferReasonNote?: string; visitType?: string; waitMinutes?: number; workflowDefinitionId?: string; };
 export type QueueFacilitySettingsRequest = { etaDisplayMode: string; };
@@ -1061,14 +1092,21 @@ export type RecoveryVerifyRequest = { challengeToken: string; recoveryCode: stri
 export type RecoveryVerifyResponse = { accessToken?: string; expiresIn?: number; refreshToken?: string; remainingCodes?: number; };
 export type RedactionPreview = { description?: string; redactionCount?: number; subject?: string; };
 export type Redemption = { sessionsRedeemed?: number; sessionsSold?: number; };
+export type ReferralAttributionRequest = { code: string; newPatientRef: string; tenantId: string; };
+export type ReferralAttributionResponse = { attributionId?: string; };
+export type ReferralCodeResponse = { code?: string; link?: string; };
 export type ReferralFeeRule = { fixedMinor?: number; percent?: number; referrerId?: string; };
 export type ReferralFeeRuleList = { items: Array<ReferralFeeRule>; };
 export type ReferralFeeRuleRequest = { fixedMinor?: number; percent?: number; };
 export type ReferralIn = { document?: DocumentResponse; fromQueueEntryId?: string; reason?: string; referralId?: string; urgency?: string; };
+export type ReferralProgramSettingsRequest = { addonChargeCode?: string; advertisingPermitAcknowledged?: boolean; amountMinor?: number; enabled?: boolean; expiryDays?: number; monthlyCap?: number; rewardType?: string; };
+export type ReferralProgramSettingsResponse = { addonChargeCode?: string; advertisingPermitAcknowledgedAt?: string; advertisingPermitRequired?: boolean; amountMinor?: number; currency?: string; enabled?: boolean; expiryDays?: number; minorUnits?: number; monthlyCap?: number; rewardType?: string; rewardTypes?: Array<string>; };
 export type ReferralReport = { items: Array<ReferralReportItem>; };
 export type ReferralReportItem = { feeMinor?: number; referrerId?: string; referrerName?: string; revenueMinor?: number; source: string; visits?: number; };
 export type ReferralRequest = { reason: string; toDepartmentId: string; toDoctorId?: string; urgency?: string; when: string; };
 export type ReferralResponse = { bookingRequestId?: string; doctorId?: string; documentId?: string; newQueueEntryId?: string; referralId?: string; tokenNumber?: number; };
+export type ReferralRewardRow = { attributionId?: string; code?: string; createdAt?: string; qualifiedAt?: string; reason?: string; referrerName?: string; status?: string; };
+export type ReferralRewardsPage = { items?: Array<ReferralRewardRow>; total?: number; };
 export type ReferralSource = { active?: boolean; externalDoctorRef?: string; id: string; kind: string; name: string; };
 export type ReferralSourceList = { items: Array<ReferralSource>; };
 export type ReferralSourceRequest = { referralSourceId?: string; };
@@ -1445,7 +1483,9 @@ export type Operations = {
   InternalFeedbackController_record: { method: "post"; path: "/internal/v1/feedback"; permission: "authenticated"; pathParams: never; query: never; body: FeedbackRecordRequest; response: FeedbackRecordResponse };
   NotificationClaimController_claim: { method: "get"; path: "/internal/v1/notification-requests/{id}"; permission: "public"; pathParams: { id: string; }; query: never; body: never; response: NotificationClaim };
   InternalOpsController_summary: { method: "get"; path: "/internal/v1/ops/summary"; permission: "authenticated"; pathParams: never; query: never; body: never; response: OpsSummary };
+  InternalReferralController_code: { method: "get"; path: "/internal/v1/patients/{patientRef}/referral-code"; permission: "authenticated"; pathParams: { patientRef: string; }; query: { tenantId: string; }; body: never; response: ReferralCodeResponse };
   InternalRecipientsController_recipients: { method: "get"; path: "/internal/v1/patients/{ref}/recipients"; permission: "public"; pathParams: { ref: string; }; query: { tenantId: string; class: string; limit?: number; offset?: number; }; body: never; response: Array<CareRecipient> };
+  InternalReferralController_attribute: { method: "post"; path: "/internal/v1/referrals/attributions"; permission: "authenticated"; pathParams: never; query: never; body: ReferralAttributionRequest; response: ReferralAttributionResponse };
   SafetyDictionaryController_listSafetyDictionaryVersions: { method: "get"; path: "/internal/v1/safety-dictionaries/{region}/versions"; permission: "safety_content:edit"; pathParams: { region: string; }; query: { limit?: number; offset?: number; }; body: never; response: Array<Record<string, Record<string, unknown>>> };
   SafetyDictionaryController_uploadSafetyDictionaryVersion: { method: "post"; path: "/internal/v1/safety-dictionaries/{region}/versions"; permission: "safety_content:edit"; pathParams: { region: string; }; query: never; body: SafetyDictionaryBundle; response: Record<string, Record<string, unknown>> };
   SafetyDictionaryController_activateSafetyDictionaryVersion: { method: "post"; path: "/internal/v1/safety-dictionaries/{region}/versions/{versionId}/activate"; permission: "safety_content:edit"; pathParams: { region: string; versionId: string; }; query: never; body: ActivateRequest; response: Record<string, Record<string, unknown>> };
@@ -1466,6 +1506,7 @@ export type Operations = {
   InternalCheckInController_checkIn: { method: "post"; path: "/internal/v1/tenants/{tid}/check-ins"; permission: "authenticated"; pathParams: { tid: string; }; query: never; body: SelfCheckInRequest; response: SelfCheckInResponse };
   InternalCheckInController_context: { method: "get"; path: "/internal/v1/tenants/{tid}/check-ins/context"; permission: "authenticated"; pathParams: { tid: string; }; query: { phoneHash?: string; }; body: never; response: SelfCheckInContext };
   InternalTenantCommandController_compensate: { method: "post"; path: "/internal/v1/tenants/{tid}/compensations/{step}"; permission: "authenticated"; pathParams: { tid: string; step: string; }; query: never; body: never; response: Record<string, Record<string, unknown>> };
+  InternalDermPhotoController_accept: { method: "post"; path: "/internal/v1/tenants/{tid}/derm-photo-links/{token}/uploads"; permission: "authenticated"; pathParams: { tid: string; token: string; }; query: never; body: InternalDermPhotoUpload; response: Record<string, Record<string, unknown>> };
   InternalEstimateController_approve: { method: "post"; path: "/internal/v1/tenants/{tid}/estimates/{number}/approve"; permission: "authenticated"; pathParams: { tid: string; number: string; }; query: never; body: EstimateApproveRequest; response: ApproveResponse };
   EtaController_one: { method: "get"; path: "/internal/v1/tenants/{tid}/eta/appointments/{appointmentId}"; permission: "authenticated"; pathParams: { tid: string; appointmentId: string; }; query: never; body: never; response: InternalEtaResponse };
   InternalFamilyController_members: { method: "get"; path: "/internal/v1/tenants/{tid}/family/members"; permission: "authenticated"; pathParams: { tid: string; }; query: { caregiverRef: string; }; body: never; response: FamilyMemberList };
@@ -1481,6 +1522,7 @@ export type Operations = {
   InternalPhoneReverificationController_state: { method: "get"; path: "/internal/v1/tenants/{tid}/households/{phoneHash}/reverification"; permission: "authenticated"; pathParams: { tid: string; phoneHash: string; }; query: never; body: never; response: PhoneReverificationState };
   InternalPhoneReverificationController_report: { method: "post"; path: "/internal/v1/tenants/{tid}/households/{phoneHash}/reverification"; permission: "authenticated"; pathParams: { tid: string; phoneHash: string; }; query: never; body: PhoneReverificationStep; response: void };
   InternalPhoneReverificationController_check: { method: "post"; path: "/internal/v1/tenants/{tid}/households/{phoneHash}/reverification/check"; permission: "authenticated"; pathParams: { tid: string; phoneHash: string; }; query: never; body: PhoneSecondFactorRequest; response: PhoneSecondFactorResponse };
+  InternalPersonController_persons: { method: "get"; path: "/internal/v1/tenants/{tid}/identity/me/persons"; permission: "authenticated"; pathParams: { tid: string; }; query: { patientRef: string; limit?: number; offset?: number; }; body: never; response: Array<MePerson> };
   InternalTenantCommandController_lifecycle: { method: "post"; path: "/internal/v1/tenants/{tid}/lifecycle"; permission: "authenticated"; pathParams: { tid: string; }; query: never; body: CellLifecycleRequest; response: Record<string, Record<string, unknown>> };
   InternalMyAppointmentsController_list: { method: "get"; path: "/internal/v1/tenants/{tid}/my-appointments/{phoneHash}"; permission: "authenticated"; pathParams: { tid: string; phoneHash: string; }; query: { scope?: string; }; body: never; response: InternalMyAppointmentList };
   ChatRegistrationController_create: { method: "post"; path: "/internal/v1/tenants/{tid}/patients"; permission: "authenticated"; pathParams: { tid: string; }; query: never; body: ChatPatientCreate; response: ChatPatientRef };
@@ -1752,6 +1794,10 @@ export type Operations = {
   AttachmentController_downloadUrl: { method: "post"; path: "/v1/files/{id}/download-url"; permission: "clinical:view"; pathParams: { id: string; }; query: never; body: never; response: FileDownloadUrlResponse };
   DeskExceptionController_list: { method: "get"; path: "/v1/front-desk/exceptions"; permission: "queue:view"; pathParams: never; query: { kind?: string; cursor?: string; limit?: number; }; body: never; response: DeskExceptionPage };
   DeskExceptionController_act: { method: "post"; path: "/v1/front-desk/exceptions/{id}/{action}"; permission: "queue:edit"; pathParams: { id: string; action: string; }; query: never; body: ActionRequest; response: DeskExceptionActionResponse };
+  PersonLinkController_link: { method: "post"; path: "/v1/identity/persons/link"; permission: "patients:edit"; pathParams: never; query: never; body: PersonLinkRequest; response: PersonLinkResponse };
+  PersonLinkController_otp: { method: "post"; path: "/v1/identity/persons/link/otp"; permission: "patients:edit"; pathParams: never; query: never; body: PersonLinkOtpRequest; response: PersonLinkOtpResponse };
+  PersonLinkController_status: { method: "get"; path: "/v1/identity/persons/{ref}/link-status"; permission: "patients:view"; pathParams: { ref: string; }; query: never; body: never; response: PersonLinkStatus };
+  PersonLinkController_verify: { method: "post"; path: "/v1/identity/persons/{ref}/verify"; permission: "patients:edit"; pathParams: { ref: string; }; query: never; body: PersonVerifyRequest; response: PersonVerifyResponse };
   InboxController_assignees: { method: "get"; path: "/v1/inbox/assignees"; permission: "inbox:view"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<Assignee> };
   InboxController_canned: { method: "get"; path: "/v1/inbox/canned-replies"; permission: "inbox:view"; pathParams: never; query: { language?: string; }; body: never; response: Record<string, unknown> };
   InboxController_createCanned: { method: "post"; path: "/v1/inbox/canned-replies"; permission: "inbox:edit"; pathParams: never; query: never; body: Record<string, Record<string, unknown>>; response: Record<string, unknown> };
@@ -2083,6 +2129,7 @@ export type Operations = {
   PlanCatalogueController_catalogue: { method: "get"; path: "/v1/plans/catalogue"; permission: "public"; pathParams: never; query: { market?: string; limit?: number; offset?: number; }; body: never; response: Array<PlanCatalogueEntry> };
   ActivationController_funnel: { method: "get"; path: "/v1/platform/activation/funnel"; permission: "onboarding:view"; pathParams: never; query: { from?: string; to?: string; market?: string; specialty?: string; }; body: never; response: Funnel };
   ActivationController_stuck: { method: "get"; path: "/v1/platform/activation/stuck"; permission: "onboarding:view"; pathParams: never; query: { hours?: number; cursor?: string; limit?: number; }; body: never; response: StuckPage };
+  AggregatorDemandController_demand: { method: "get"; path: "/v1/platform/aggregator/demand"; permission: "aggregator_demand:view"; pathParams: never; query: { from?: string; to?: string; region?: string; }; body: never; response: AggregatorDemandReport };
   AuditSearchController_search: { method: "get"; path: "/v1/platform/audit-log"; permission: "audit_compliance:view"; pathParams: never; query: { tenantId?: string; action?: string; entityType?: string; createdAfter?: string; createdBefore?: string; actorId?: string; actorType?: string; actorRole?: string; actorName?: string; limit?: number; cursor?: string; includeValues?: boolean; reason?: string; }; body: never; response: AuditLogPage };
   AuditSearchController_export: { method: "get"; path: "/v1/platform/audit-log/export"; permission: "audit_compliance:view"; pathParams: never; query: { tenantId?: string; action?: string; entityType?: string; createdAfter?: string; createdBefore?: string; actorId?: string; actorType?: string; actorRole?: string; actorName?: string; includeValues?: boolean; reason?: string; }; body: never; response: string };
   PlatformAuthController_login: { method: "post"; path: "/v1/platform/auth/login"; permission: "public"; pathParams: never; query: never; body: OperatorLoginRequest; response: Record<string, unknown> };
@@ -2320,6 +2367,9 @@ export type Operations = {
   RecallRuleController_list: { method: "get"; path: "/v1/setup/recall-rules"; permission: "setup:view"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<RecallRuleResponse> };
   RecallRuleController_create: { method: "post"; path: "/v1/setup/recall-rules"; permission: "setup:edit"; pathParams: never; query: never; body: RecallRuleRequest; response: RecallRuleResponse };
   RecallRuleController_update: { method: "patch"; path: "/v1/setup/recall-rules/{id}"; permission: "setup:edit"; pathParams: { id: string; }; query: never; body: RecallRuleRequest; response: RecallRuleResponse };
+  ReferralProgramController_get: { method: "get"; path: "/v1/setup/referral-program"; permission: "setup:view"; pathParams: never; query: never; body: never; response: ReferralProgramSettingsResponse };
+  ReferralProgramController_put: { method: "put"; path: "/v1/setup/referral-program"; permission: "setup:edit"; pathParams: never; query: never; body: ReferralProgramSettingsRequest; response: ReferralProgramSettingsResponse };
+  ReferralProgramController_rewards: { method: "get"; path: "/v1/setup/referral-program/rewards"; permission: "setup:view"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: ReferralRewardsPage };
   ReviewSettingsController_get: { method: "get"; path: "/v1/setup/review-settings"; permission: "setup:view"; pathParams: never; query: never; body: never; response: ReviewSettingsResponse };
   ReviewSettingsController_put: { method: "put"; path: "/v1/setup/review-settings"; permission: "setup:edit"; pathParams: never; query: never; body: ReviewSettingsRequest; response: ReviewSettingsResponse };
   SetupController_shifts: { method: "get"; path: "/v1/setup/shifts"; permission: "setup:view"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<StaffShiftResponse> };
@@ -2359,10 +2409,17 @@ export type Operations = {
   DentalCaseController_settings: { method: "get"; path: "/v1/specialty/dental/settings"; permission: "specialty_dental:view"; pathParams: never; query: never; body: never; response: DentalSettingsResponse };
   DentalCaseController_updateSettings: { method: "put"; path: "/v1/specialty/dental/settings"; permission: "setup:edit"; pathParams: never; query: never; body: DentalSettingsRequest; response: DentalSettingsResponse };
   DentalCaseController_updateMyPresets: { method: "put"; path: "/v1/specialty/dental/settings/my-presets"; permission: "specialty_dental:edit"; pathParams: never; query: never; body: DentalMyPresetsRequest; response: DentalSettingsResponse };
+  DermController_myDay: { method: "get"; path: "/v1/specialty/derm/my-day"; permission: "specialty_derm:view"; pathParams: never; query: never; body: never; response: DermMyDay };
+  DermController_apply: { method: "post"; path: "/v1/specialty/derm/patch-tests"; permission: "specialty_derm:edit"; pathParams: never; query: never; body: DermPatchTestRequest; response: DermPatchTestCreated };
+  DermController_reading: { method: "put"; path: "/v1/specialty/derm/patch-tests/{id}/readings/{hours}"; permission: "specialty_derm:edit"; pathParams: { id: string; hours: string; }; query: never; body: DermReadingRequest; response: DermReadingResult };
+  DermController_patchTests: { method: "get"; path: "/v1/specialty/derm/patients/{patientId}/patch-tests"; permission: "specialty_derm:view"; pathParams: { patientId: string; }; query: { limit?: number; offset?: number; }; body: never; response: Array<DermPatchTest> };
   DermPhotoController_recordConsent: { method: "post"; path: "/v1/specialty/derm/patients/{patientId}/photo-consent"; permission: "specialty_derm:edit"; pathParams: { patientId: string; }; query: never; body: DermPhotoConsentRequest; response: DermPhotoConsentCreated };
   DermPhotoController_withdrawConsent: { method: "post"; path: "/v1/specialty/derm/patients/{patientId}/photo-consent/withdraw"; permission: "specialty_derm:edit"; pathParams: { patientId: string; }; query: never; body: never; response: DermPhotoConsentWithdrawn };
+  DermController_followup: { method: "post"; path: "/v1/specialty/derm/patients/{patientId}/photo-followups"; permission: "specialty_derm:edit"; pathParams: { patientId: string; }; query: never; body: DermPhotoFollowupRequest; response: DermPhotoFollowupCreated };
   DermPhotoController_timeline: { method: "get"; path: "/v1/specialty/derm/patients/{patientId}/photos"; permission: "specialty_derm:view"; pathParams: { patientId: string; }; query: { site?: string; }; body: never; response: DermPhotoTimeline };
   DermPhotoController_addPhoto: { method: "post"; path: "/v1/specialty/derm/patients/{patientId}/photos"; permission: "specialty_derm:edit"; pathParams: { patientId: string; }; query: never; body: DermPhotoCreateRequest; response: DermPhotoCreated };
+  DermController_bodyMap: { method: "get"; path: "/v1/specialty/derm/visits/{queueEntryId}/body-map"; permission: "specialty_derm:view"; pathParams: { queueEntryId: string; }; query: never; body: never; response: DermBodyMap };
+  DermController_saveBodyMap: { method: "put"; path: "/v1/specialty/derm/visits/{queueEntryId}/body-map"; permission: "specialty_derm:edit"; pathParams: { queueEntryId: string; }; query: never; body: DermBodyMapRequest; response: DermBodyMap };
   EntController_pendingConsents: { method: "get"; path: "/v1/specialty/ent/pending-consents"; permission: "specialty_ent:view"; pathParams: never; query: never; body: never; response: EntPendingConsentList };
   EntController_audiogram: { method: "get"; path: "/v1/specialty/ent/visits/{queueEntryId}/audiogram"; permission: "specialty_ent:view"; pathParams: { queueEntryId: string; }; query: never; body: never; response: EntAudiogram };
   EntController_saveAudiogram: { method: "put"; path: "/v1/specialty/ent/visits/{queueEntryId}/audiogram"; permission: "specialty_ent:edit"; pathParams: { queueEntryId: string; }; query: never; body: EntAudiogramRequest; response: SpecialtySaved };
@@ -2439,6 +2496,7 @@ export type OperationId = keyof Operations;
 
 /** Every authority an operation requires (x-required-permission; `a | b` and SpEL are split). FEF-014: can() takes this. */
 export type Permission =
+  | "aggregator_demand:view"
   | "audit_compliance:view"
   | "billing:approve"
   | "billing:create"

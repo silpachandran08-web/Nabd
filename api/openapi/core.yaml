@@ -714,6 +714,43 @@ paths:
       tags:
       - platform
       x-required-permission: authenticated
+  /internal/v1/patients/{patientRef}/referral-code:
+    get:
+      operationId: InternalReferralController_code
+      parameters:
+      - in: path
+        name: patientRef
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: tenantId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReferralCodeResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: authenticated
   /internal/v1/patients/{ref}/recipients:
     get:
       operationId: InternalRecipientsController_recipients
@@ -784,6 +821,37 @@ paths:
       tags:
       - patient
       x-required-permission: public
+  /internal/v1/referrals/attributions:
+    post:
+      operationId: InternalReferralController_attribute
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferralAttributionRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReferralAttributionResponse"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: authenticated
   /internal/v1/safety-dictionaries/{region}/versions:
     get:
       operationId: SafetyDictionaryController_listSafetyDictionaryVersions
@@ -1661,6 +1729,52 @@ paths:
       tags:
       - platform
       x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/derm-photo-links/{token}/uploads:
+    post:
+      operationId: InternalDermPhotoController_accept
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{20,100}$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InternalDermPhotoUpload"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: authenticated
   /internal/v1/tenants/{tid}/estimates/{number}/approve:
     post:
       operationId: InternalEstimateController_approve
@@ -2274,6 +2388,72 @@ paths:
           description: Error (RFC 7807)
       tags:
       - patient
+      x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/identity/me/persons:
+    get:
+      operationId: InternalPersonController_persons
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: patientRef
+        required: true
+        schema:
+          type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MePerson"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - identity
       x-required-permission: authenticated
   /internal/v1/tenants/{tid}/lifecycle:
     post:
@@ -13739,6 +13919,160 @@ paths:
       tags:
       - queue
       x-required-permission: queue:edit
+  /v1/identity/persons/link:
+    post:
+      operationId: PersonLinkController_link
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonLinkRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PersonLinkResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - identity
+      x-required-permission: patients:edit
+  /v1/identity/persons/link/otp:
+    post:
+      operationId: PersonLinkController_otp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonLinkOtpRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PersonLinkOtpResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - identity
+      x-required-permission: patients:edit
+  /v1/identity/persons/{ref}/link-status:
+    get:
+      operationId: PersonLinkController_status
+      parameters:
+      - in: path
+        name: ref
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PersonLinkStatus"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - identity
+      x-required-permission: patients:view
+  /v1/identity/persons/{ref}/verify:
+    post:
+      operationId: PersonLinkController_verify
+      parameters:
+      - in: path
+        name: ref
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonVerifyRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PersonVerifyResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - identity
+      x-required-permission: patients:edit
   /v1/inbox/assignees:
     get:
       operationId: InboxController_assignees
@@ -27796,6 +28130,53 @@ paths:
       tags:
       - platform
       x-required-permission: onboarding:view
+  /v1/platform/aggregator/demand:
+    get:
+      operationId: AggregatorDemandController_demand
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: region
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AggregatorDemandReport"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: aggregator_demand:view
   /v1/platform/audit-log:
     get:
       operationId: AuditSearchController_search
@@ -37562,6 +37943,119 @@ paths:
       tags:
       - engagement
       x-required-permission: setup:edit
+  /v1/setup/referral-program:
+    get:
+      operationId: ReferralProgramController_get
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReferralProgramSettingsResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: setup:view
+    put:
+      operationId: ReferralProgramController_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferralProgramSettingsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReferralProgramSettingsResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: setup:edit
+  /v1/setup/referral-program/rewards:
+    get:
+      operationId: ReferralProgramController_rewards
+      parameters:
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      - in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReferralRewardsPage"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: setup:view
   /v1/setup/review-settings:
     get:
       operationId: ReviewSettingsController_get
@@ -39268,6 +39762,191 @@ paths:
       tags:
       - clinical
       x-required-permission: specialty_dental:edit
+  /v1/specialty/derm/my-day:
+    get:
+      operationId: DermController_myDay
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DermMyDay"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_derm:view
+  /v1/specialty/derm/patch-tests:
+    post:
+      operationId: DermController_apply
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DermPatchTestRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DermPatchTestCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_derm:edit
+  /v1/specialty/derm/patch-tests/{id}/readings/{hours}:
+    put:
+      operationId: DermController_reading
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: hours
+        required: true
+        schema:
+          type: string
+          pattern: 48|72
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DermReadingRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DermReadingResult"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_derm:edit
+  /v1/specialty/derm/patients/{patientId}/patch-tests:
+    get:
+      operationId: DermController_patchTests
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DermPatchTest"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_derm:view
   /v1/specialty/derm/patients/{patientId}/photo-consent:
     post:
       operationId: DermPhotoController_recordConsent
@@ -39349,6 +40028,50 @@ paths:
           description: Error (RFC 7807)
       tags:
       - clinical
+      x-required-permission: specialty_derm:edit
+  /v1/specialty/derm/patients/{patientId}/photo-followups:
+    post:
+      operationId: DermController_followup
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DermPhotoFollowupRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DermPhotoFollowupCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
       x-required-permission: specialty_derm:edit
   /v1/specialty/derm/patients/{patientId}/photos:
     get:
@@ -39436,6 +40159,87 @@ paths:
           description: Error (RFC 7807)
       tags:
       - clinical
+      x-required-permission: specialty_derm:edit
+  /v1/specialty/derm/visits/{queueEntryId}/body-map:
+    get:
+      operationId: DermController_bodyMap
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DermBodyMap"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
+      x-required-permission: specialty_derm:view
+    put:
+      operationId: DermController_saveBodyMap
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DermBodyMapRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DermBodyMap"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - specialty
       x-required-permission: specialty_derm:edit
   /v1/specialty/ent/pending-consents:
     get:
@@ -42761,6 +43565,37 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AffectedAppointment"
+    AggregatorDemandReport:
+      type: object
+      properties:
+        edgeAvailable:
+          type: boolean
+        from:
+          type: string
+        region:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregatorDemandRow"
+        to:
+          type: string
+    AggregatorDemandRow:
+      type: object
+      properties:
+        area:
+          type: string
+        listedClinics:
+          type: integer
+          format: int64
+        searches:
+          type: integer
+          format: int64
+        specialty:
+          type: string
+        unmatched:
+          type: integer
+          format: int64
     AggregatorListing:
       type: object
       properties:
@@ -46985,6 +47820,204 @@ components:
           minLength: 1
       required:
       - name
+    DermBodyMap:
+      type: object
+      properties:
+        current:
+          $ref: "#/components/schemas/DermVisitMarks"
+        previous:
+          $ref: "#/components/schemas/DermVisitMarks"
+    DermBodyMapRequest:
+      type: object
+      properties:
+        marks:
+          type: array
+          items:
+            $ref: "#/components/schemas/DermBodyMark"
+          maxItems: 99
+          minItems: 0
+      required:
+      - marks
+    DermBodyMark:
+      type: object
+      properties:
+        morphology:
+          type: string
+          maxLength: 60
+          minLength: 0
+        "n":
+          type: integer
+          format: int32
+          maximum: 99
+          minimum: 1
+        note:
+          type: string
+          maxLength: 500
+          minLength: 0
+        view:
+          type: string
+          pattern: front|back
+        x:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+        "y":
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+      required:
+      - morphology
+      - view
+    DermBodyMarkView:
+      type: object
+      properties:
+        morphology:
+          type: string
+        "n":
+          type: integer
+          format: int32
+        note:
+          type: string
+        view:
+          type: string
+        x:
+          type: number
+          format: double
+        "y":
+          type: number
+          format: double
+    DermDayReading:
+      type: object
+      properties:
+        dueAt:
+          type: string
+          format: date-time
+        hours:
+          type: integer
+          format: int32
+        label:
+          type: string
+        patchTestId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        requestId:
+          type: string
+          format: uuid
+    DermMyDay:
+      type: object
+      properties:
+        patchTestReadings:
+          type: array
+          items:
+            $ref: "#/components/schemas/DermDayReading"
+        photosDue:
+          type: array
+          items:
+            $ref: "#/components/schemas/DermPhotoDue"
+    DermPatchTest:
+      type: object
+      properties:
+        allergens:
+          type: array
+          items:
+            $ref: "#/components/schemas/DermPatchTestAllergenView"
+        appliedAt:
+          type: string
+          format: date-time
+        due48:
+          type: string
+          format: date-time
+        due72:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        queueEntryId:
+          type: string
+          format: uuid
+        readings:
+          type: array
+          items:
+            $ref: "#/components/schemas/DermReadingResult"
+        seriesCode:
+          type: string
+        status:
+          type: string
+    DermPatchTestAllergen:
+      type: object
+      properties:
+        allergenCode:
+          type: string
+          minLength: 1
+          pattern: "^[A-Za-z0-9_.-]{1,40}$"
+        position:
+          type: integer
+          format: int32
+          maximum: 100
+          minimum: 1
+      required:
+      - allergenCode
+    DermPatchTestAllergenView:
+      type: object
+      properties:
+        allergenCode:
+          type: string
+        position:
+          type: integer
+          format: int32
+    DermPatchTestCreated:
+      type: object
+      properties:
+        patchTestId:
+          type: string
+          format: uuid
+        readingRequests:
+          type: array
+          description: "The 48 h and 72 h reading requests (held bookings for reception),\
+            \ in that order"
+          items:
+            type: string
+            format: uuid
+            description: "The 48 h and 72 h reading requests (held bookings for reception),\
+              \ in that order"
+      required:
+      - patchTestId
+      - readingRequests
+    DermPatchTestRequest:
+      type: object
+      properties:
+        allergens:
+          type: array
+          items:
+            $ref: "#/components/schemas/DermPatchTestAllergen"
+          maxItems: 100
+          minItems: 1
+        appliedAt:
+          type: string
+          format: date-time
+        patientId:
+          type: string
+          format: uuid
+        queueEntryId:
+          type: string
+          format: uuid
+        seriesCode:
+          type: string
+          minLength: 1
+          pattern: "^[A-Za-z0-9_.-]{1,40}$"
+      required:
+      - allergens
+      - patientId
+      - queueEntryId
+      - seriesCode
     DermPhoto:
       type: object
       description: Oldest first
@@ -47006,6 +48039,13 @@ components:
           format: uuid
         site:
           $ref: "#/components/schemas/DermPhotoSite"
+        source:
+          type: string
+          description: "Who took it: staff, or patient_submitted (sent by the patient\
+            \ through a follow-up link)"
+          enum:
+          - staff
+          - patient_submitted
         takenAt:
           type: string
           format: date-time
@@ -47024,6 +48064,7 @@ components:
       - id
       - queueEntryId
       - site
+      - source
       - takenAt
       - url
       - urlExpiresAt
@@ -47115,6 +48156,46 @@ components:
           format: uuid
       required:
       - photoId
+    DermPhotoDue:
+      type: object
+      properties:
+        daysOverdue:
+          type: integer
+          format: int64
+        dueOn:
+          type: string
+          format: date
+        followupId:
+          type: string
+          format: uuid
+        mode:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+    DermPhotoFollowupCreated:
+      type: object
+      properties:
+        followupId:
+          type: string
+          format: uuid
+      required:
+      - followupId
+    DermPhotoFollowupRequest:
+      type: object
+      properties:
+        intervalDays:
+          type: integer
+          format: int32
+          maximum: 365
+          minimum: 1
+        mode:
+          type: string
+          pattern: visit|send_photo
+      required:
+      - mode
     DermPhotoSite:
       type: object
       properties:
@@ -47159,6 +48240,71 @@ components:
       required:
       - hiddenCount
       - sites
+    DermReadingGradeRequest:
+      type: object
+      properties:
+        grade:
+          type: string
+          maxLength: 3
+          minLength: 0
+        position:
+          type: integer
+          format: int32
+          maximum: 100
+          minimum: 1
+      required:
+      - grade
+    DermReadingGradeRow:
+      type: object
+      properties:
+        allergenCode:
+          type: string
+        grade:
+          type: string
+        offerAllergyRegister:
+          type: boolean
+        position:
+          type: integer
+          format: int32
+    DermReadingRequest:
+      type: object
+      properties:
+        grades:
+          type: array
+          items:
+            $ref: "#/components/schemas/DermReadingGradeRequest"
+          maxItems: 100
+          minItems: 1
+      required:
+      - grades
+    DermReadingResult:
+      type: object
+      properties:
+        complete:
+          type: boolean
+        grades:
+          type: array
+          items:
+            $ref: "#/components/schemas/DermReadingGradeRow"
+        hours:
+          type: integer
+          format: int32
+        recordedAt:
+          type: string
+          format: date-time
+    DermVisitMarks:
+      type: object
+      properties:
+        marks:
+          type: array
+          items:
+            $ref: "#/components/schemas/DermBodyMarkView"
+        queueEntryId:
+          type: string
+          format: uuid
+        visitDate:
+          type: string
+          format: date
     DeskExceptionActionResponse:
       type: object
       properties:
@@ -50899,6 +52045,14 @@ components:
       required:
       - phoneHash
       - purpose
+    InternalDermPhotoUpload:
+      type: object
+      properties:
+        uploadId:
+          type: string
+          format: uuid
+      required:
+      - uploadId
     InternalDoctorSessions:
       type: object
       properties:
@@ -54229,6 +55383,24 @@ components:
           format: int32
         tenantStatus:
           type: string
+    MePerson:
+      type: object
+      properties:
+        facilities:
+          type: array
+          items:
+            $ref: "#/components/schemas/MePersonFacility"
+        name:
+          type: string
+        personRef:
+          type: string
+        relation:
+          type: string
+    MePersonFacility:
+      type: object
+      properties:
+        name:
+          type: string
     Member:
       type: object
       properties:
@@ -57086,6 +58258,88 @@ components:
           format: uuid
         urgency:
           type: string
+    PersonLinkOtpRequest:
+      type: object
+      properties:
+        patientId:
+          type: string
+          format: uuid
+      required:
+      - patientId
+    PersonLinkOtpResponse:
+      type: object
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        otpChallengeId:
+          type: string
+    PersonLinkRequest:
+      type: object
+      properties:
+        confirmPersonId:
+          type: string
+          format: uuid
+        consent:
+          type: boolean
+        otp:
+          type: string
+          minLength: 1
+          pattern: "^\\d{6}$"
+        otpChallengeId:
+          type: string
+          minLength: 1
+          pattern: "^[A-Za-z0-9_-]{16,64}$"
+        patientId:
+          type: string
+          format: uuid
+        tenantId:
+          type: string
+          format: uuid
+      required:
+      - consent
+      - otp
+      - otpChallengeId
+      - patientId
+      - tenantId
+    PersonLinkResponse:
+      type: object
+      properties:
+        assurance:
+          type: string
+        personRef:
+          type: string
+    PersonLinkStatus:
+      type: object
+      properties:
+        assurance:
+          type: string
+        linked:
+          type: boolean
+        verifiedIds:
+          type: array
+          items:
+            type: string
+    PersonVerifyRequest:
+      type: object
+      properties:
+        abhaTxnRef:
+          type: string
+          maxLength: 100
+          minLength: 0
+          pattern: "^[A-Za-z0-9_.:-]{4,100}$"
+        method:
+          type: string
+          minLength: 1
+          pattern: abha
+      required:
+      - abhaTxnRef
+      - method
+    PersonVerifyResponse:
+      type: object
+      properties:
+        assurance:
+          type: string
     PharmacyCapabilitiesResponse:
       type: object
       properties:
@@ -59337,6 +60591,12 @@ components:
       properties:
         allergySnapshot:
           $ref: "#/components/schemas/PrescriptionAllergySnapshotResponse"
+        cdsRuleVersions:
+          type: object
+          additionalProperties:
+            type: string
+        cdsSource:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -60043,6 +61303,10 @@ components:
         nowServing:
           type: integer
           format: int32
+        reservedWalkInTimes:
+          type: array
+          items:
+            type: string
         state:
           type: string
     QueueBoardEntry:
@@ -60613,6 +61877,37 @@ components:
         sessionsSold:
           type: integer
           format: int64
+    ReferralAttributionRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 12
+          minLength: 0
+        newPatientRef:
+          type: string
+          maxLength: 80
+          minLength: 0
+        tenantId:
+          type: string
+          format: uuid
+      required:
+      - code
+      - newPatientRef
+      - tenantId
+    ReferralAttributionResponse:
+      type: object
+      properties:
+        attributionId:
+          type: string
+          format: uuid
+    ReferralCodeResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        link:
+          type: string
     ReferralFeeRule:
       type: object
       properties:
@@ -60656,6 +61951,62 @@ components:
           format: uuid
         urgency:
           type: string
+    ReferralProgramSettingsRequest:
+      type: object
+      properties:
+        addonChargeCode:
+          type: string
+          maxLength: 40
+          minLength: 0
+        advertisingPermitAcknowledged:
+          type: boolean
+        amountMinor:
+          type: integer
+          format: int64
+        enabled:
+          type: boolean
+        expiryDays:
+          type: integer
+          format: int32
+        monthlyCap:
+          type: integer
+          format: int32
+        rewardType:
+          type: string
+          maxLength: 30
+          minLength: 0
+    ReferralProgramSettingsResponse:
+      type: object
+      properties:
+        addonChargeCode:
+          type: string
+        advertisingPermitAcknowledgedAt:
+          type: string
+          format: date-time
+        advertisingPermitRequired:
+          type: boolean
+        amountMinor:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        enabled:
+          type: boolean
+        expiryDays:
+          type: integer
+          format: int32
+        minorUnits:
+          type: integer
+          format: int32
+        monthlyCap:
+          type: integer
+          format: int32
+        rewardType:
+          type: string
+        rewardTypes:
+          type: array
+          items:
+            type: string
     ReferralReport:
       type: object
       properties:
@@ -60728,6 +62079,36 @@ components:
           type: string
           format: uuid
         tokenNumber:
+          type: integer
+          format: int32
+    ReferralRewardRow:
+      type: object
+      properties:
+        attributionId:
+          type: string
+          format: uuid
+        code:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        qualifiedAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        referrerName:
+          type: string
+        status:
+          type: string
+    ReferralRewardsPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReferralRewardRow"
+        total:
           type: integer
           format: int32
     ReferralSource:
