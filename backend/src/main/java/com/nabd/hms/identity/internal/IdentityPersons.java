@@ -39,6 +39,10 @@ public class IdentityPersons {
     public record FacilityLink(String facilityName) {
     }
 
+    /** IDC-054: one clinic record of a Person who has not opted out of the chain directory. */
+    public record Peer(UUID personId, UUID tenantId, UUID patientId, byte[] nameEnc) {
+    }
+
     public record Listed(UUID personId, byte[] nameEnc, String relation, List<String> facilities) {
     }
 
@@ -60,6 +64,38 @@ public class IdentityPersons {
     public Optional<UUID> linkedPerson(String region, UUID tenantId, UUID patientId) {
         return plane().jdbc().queryForList("SELECT person_id FROM identity.person_links WHERE region = ? AND tenant_id = ? AND patient_id = ?", UUID.class, region, tenantId, patientId)
                 .stream().findFirst();
+    }
+
+    /**
+     * IDC-054: clinic records (other than the caller's own clinic) of the Persons on the login account with this mobile. A Person who opted
+     * out of the chain directory is never returned. Which of the clinics are siblings is decided by the tenant plane, not here.
+     */
+    public List<Peer> peersByMobile(String region, UUID callerTenant, String mobileBlindIndex, int limit) {
+        return plane().jdbc().query("""
+                SELECT p.id, l.tenant_id, l.patient_id, p.name_enc FROM identity.login_accounts a
+                JOIN identity.login_account_persons ap ON ap.login_account_id = a.id
+                JOIN identity.persons p ON p.id = ap.person_id AND p.region = ? AND NOT p.chain_directory_opt_out
+                JOIN identity.person_links l ON l.person_id = p.id AND l.region = ? AND l.tenant_id <> ?
+                WHERE a.region = ? AND a.mobile_blind_index = ? ORDER BY l.linked_at, l.id LIMIT ?""",
+                (rs, i) -> new Peer(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getObject(3, UUID.class), rs.getBytes(4)),
+                region, region, callerTenant, region, mobileBlindIndex, limit);
+    }
+
+    /** IDC-054: the same by date of birth (a keyed hash); the caller narrows by name after unsealing. */
+    public List<Peer> peersByDob(String region, UUID callerTenant, String dobBlindIndex, int limit) {
+        return plane().jdbc().query("""
+                SELECT p.id, l.tenant_id, l.patient_id, p.name_enc FROM identity.persons p
+                JOIN identity.person_links l ON l.person_id = p.id AND l.region = ? AND l.tenant_id <> ?
+                WHERE p.region = ? AND p.dob_blind_index = ? AND NOT p.chain_directory_opt_out ORDER BY l.linked_at, l.id LIMIT ?""",
+                (rs, i) -> new Peer(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getObject(3, UUID.class), rs.getBytes(4)),
+                region, callerTenant, region, dobBlindIndex, limit);
+    }
+
+    /** IDC-054: the patient's choice for her Person. False when the patient is not linked to a Person. */
+    public boolean setChainDirectoryOptOut(String region, UUID tenantId, UUID patientId, boolean optOut) {
+        return linkedPerson(region, tenantId, patientId)
+                .map(person -> plane().jdbc().update("UPDATE identity.persons SET chain_directory_opt_out = ? WHERE id = ? AND region = ?", optOut, person, region) > 0)
+                .orElse(false);
     }
 
     /** Same login account (proven by OTP), same date of birth, and not yet linked at this clinic. Nothing fuzzy: equality on two keyed hashes. */

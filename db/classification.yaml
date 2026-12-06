@@ -4738,6 +4738,7 @@ schemas:
       name_enc: pii
       dob_blind_index: pii
       created_at: operational
+      chain_directory_opt_out: operational  # IDC-054 (db/identity/migrations/V3): the patient's choice
     login_account_persons:
       login_account_id: operational
       person_id: operational

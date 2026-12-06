@@ -426,6 +426,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("consent.artefact.requested.v1"); // IDC-040: Idc040ConsentApiTest
         expected.remove("consent.artefact.activated.v1"); // IDC-040: Idc040ConsentApiTest
         expected.remove("consent.artefact.narrowed.v1"); // IDC-040: Idc040ConsentApiTest
+        expected.remove("exchange.chain_directory.looked_up.v1"); // IDC-054: Idc054ChainDirectoryApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content

@@ -388,6 +388,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("organization.tenant.status_changed.v1"); // ADM-020: operator-plane lifecycle move, Adm020LifecycleApiTest
         expected.remove("exchange.break_glass.opened.v1"); // IDC-030: Idc030BreakGlassV2ApiTest
         expected.remove("exchange.break_glass.reviewed.v1"); // IDC-030: Idc030BreakGlassV2ApiTest
+        expected.remove("exchange.chain_directory.looked_up.v1"); // IDC-054: Idc054ChainDirectoryApiTest
         expected.remove("organization.branch.created.v1"); // PLT-022: Plt022OwnerBranchApiTest
         expected.remove("iam.branch.switched.v1"); // PLT-023: Plt023BranchSwitchApiTest
         expected.remove(DomainEventType.NOTIFICATION_REQUESTED.type());
