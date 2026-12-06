@@ -119,7 +119,7 @@ class BookingRequestService {
     // ---- ACC-009: a booking from a patient channel ------------------------------------------------------------------------
 
     Map<String, Object> route(UUID tid, ServiceIdentity edge, String patientRef, UUID doctorId, Instant slotStart, String visitType, String channel,
-                              List<String> triageFlags, boolean group, String note, UUID packageInstanceId, String actedByRef) {
+                              List<String> triageFlags, boolean group, String note, UUID packageInstanceId, String actedByRef, String campaignTag) {
         if (!CHANNELS.contains(channel)) throw invalid("channel must be one of " + String.join(", ", CHANNELS) + ".");
         if (visitType != null && !VISIT_TYPES.contains(visitType)) throw invalid("visitType must be new, follow_up, procedure or tele.");
         List<String> flags = triageFlags == null ? List.of() : triageFlags;
@@ -129,7 +129,7 @@ class BookingRequestService {
         if (note != null && note.length() > 280) throw invalid("note: at most 280 characters.");
         UUID[] patient = new UUID[1];
         Map<String, Object> routed = tenantScope.run(tid, () -> routeOne(tid, edge, patientRef, doctorId, slotStart, visitType, channel, flags, group, note,
-                packageInstanceId, actedByRef, null, null, patient));
+                packageInstanceId, actedByRef, null, null, patient, campaignTag));
         // FIN-021: after commit (the gateway is called outside any transaction). A failure never undoes the booking.
         // shortcut: a held (REQUESTED) booking gets no deposit link, even once accepted; add one on accept if clinics ask.
         if ("CONFIRMED".equals(routed.get("status")) && DEPOSIT_CHANNELS.contains(channel)) {
@@ -147,7 +147,7 @@ class BookingRequestService {
     @Transactional(propagation = Propagation.MANDATORY)
     private Map<String, Object> routeOne(UUID tid, ServiceIdentity edge, String patientRef, UUID doctorId, Instant slotStart, String visitType, String channel,
                                          List<String> flags, boolean group, String note, UUID packageInstanceId, String actedByRef, UUID groupId,
-                                         BookingDecision.Outcome preset, UUID[] patientOut) {
+                                         BookingDecision.Outcome preset, UUID[] patientOut, String campaignTag) {
         UUID patientId = patientRefs.patientIdFor(patientRef).orElseThrow(BookingRequestService::notOwner);
         patientOut[0] = patientId;
         var by = actedByRef == null ? null : proxy.resolve(actedByRef, patientId); // IDC-011
@@ -179,6 +179,9 @@ class BookingRequestService {
         }
         if (packageInstanceId != null) {
             packageSessions.linkAppointment(patientId, packageInstanceId, id);
+        }
+        if (campaignTag != null) { // ADM-053: an unknown tag is ignored (the booking is a normal one), never refused
+            repo.stampSourceTag(tid, id, campaignTag);
         }
         if (by != null) {
             appointmentRepo.stampActedBy(tid, id, by.patientId(), by.relation());
@@ -240,7 +243,7 @@ class BookingRequestService {
                 List<Map<String, Object>> booked = new ArrayList<>();
                 for (GroupMember m : members) {
                     Map<String, Object> one = routeOne(tid, edge, m.patientRef(), doctorId, m.slotStart(), null, channel, List.of(), true, null, null, actedByRef,
-                            groupId, o, new UUID[1]);
+                            groupId, o, new UUID[1], null);
                     booked.add(Map.of("appointmentId", one.get("appointmentId"), "patientRef", m.patientRef(), "startTime", m.slotStart()));
                 }
                 audit.record(tid, "system", null, InternalSchedulingService.ACTOR, edge.serviceId(), null, "booking.group_created", "appointment",

@@ -173,7 +173,8 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
         // ACC-011: a token booking is issued its reserved number if still free, else the next one
         int token = reservedToken != null && !repo.tokenTaken(tenantId, req.doctorId(), today, reservedToken)
                 ? reservedToken : repo.nextTokenNumber(tenantId, req.doctorId(), today);
-        String source = req.source() == null ? "walk_in" : req.source();
+        String campaignTag = req.appointmentId() == null ? null : repo.appointmentSourceTag(tenantId, req.appointmentId()); // ADM-053
+        String source = campaignTag != null ? "campaign" : req.source() == null ? "walk_in" : req.source();
         // encounterId null -> a fresh visit, defaulted to this row's own id by the DB trigger (V43).
         UUID id;
         try {
@@ -185,6 +186,9 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
                         "This appointment has already been checked in.", java.util.Map.of("code", "ALREADY_CHECKED_IN")); // DB backstop of the lock; tx is aborted, no lookup
             }
             throw e;
+        }
+        if (campaignTag != null) {
+            repo.stampSourceTag(tenantId, id, campaignTag);
         }
         if (offline != null) {
             repo.stampOffline(tenantId, id, offline.deviceId(), offline.provisionalToken(), offline.opId(), offline.clientTime()); // unique per (device, token, op): a second replay of the op hits the index

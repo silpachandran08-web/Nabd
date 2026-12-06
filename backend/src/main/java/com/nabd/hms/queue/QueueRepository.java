@@ -119,6 +119,17 @@ class QueueRepository {
         return id;
     }
 
+    /** ADM-053: the campaign tag the appointment was booked through, null for a normal booking. */
+    String appointmentSourceTag(UUID tenantId, UUID appointmentId) {
+        return jdbc.queryForList("SELECT source_tag FROM appointments WHERE tenant_id = ? AND id = ?", String.class, tenantId, appointmentId)
+                .stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** ADM-053: the visit's source is 'campaign' (set on insert) and carries the link's tag. */
+    void stampSourceTag(UUID tenantId, UUID id, String tag) {
+        jdbc.update("UPDATE queue_entries SET source_tag = ? WHERE tenant_id = ? AND id = ?", tag, tenantId, id);
+    }
+
     /** ACC-034: the offline desk's device and provisional token (unique per device) on the entry its check-in replay made. */
     void stampOffline(UUID tenantId, UUID id, String deviceId, String provisionalToken, String opId, Instant clientTime) {
         jdbc.update("UPDATE queue_entries SET offline_device_id = ?, provisional_token = ?, offline_op_id = ?, offline_created_at = ? WHERE tenant_id = ? AND id = ?",

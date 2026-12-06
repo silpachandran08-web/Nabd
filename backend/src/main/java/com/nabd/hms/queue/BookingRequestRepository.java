@@ -67,6 +67,12 @@ class BookingRequestRepository {
         return id;
     }
 
+    /** ADM-053: the booking came through this campaign link. Only a tag the clinic created sticks (case-insensitive, stored as created); any other leaves the column null. */
+    void stampSourceTag(UUID tenantId, UUID appointmentId, String tag) {
+        jdbc.update("UPDATE appointments SET source_tag = (SELECT c.tag FROM campaign_links c WHERE c.tenant_id = ? AND lower(c.tag) = lower(?)) WHERE tenant_id = ? AND id = ?",
+                tenantId, tag, tenantId, appointmentId);
+    }
+
     void insertDetails(UUID tenantId, UUID appointmentId, String reason, List<String> flags, String note, Instant slaDueAt) {
         jdbc.update("INSERT INTO booking_request_details (appointment_id, tenant_id, review_reason, triage_flags, patient_note, sla_due_at) VALUES (?,?,?,?::text[],?,?)",
                 appointmentId, tenantId, reason, textArray(flags), note, Timestamp.from(slaDueAt));

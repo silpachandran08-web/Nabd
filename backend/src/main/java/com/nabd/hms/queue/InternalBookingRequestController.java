@@ -32,7 +32,9 @@ class InternalBookingRequestController {
                         /* COM-044: book the next session of this package (the Edge's 'Book session N of M'); null = a regular visit */
                         UUID packageInstanceId,
                         /* IDC-011: the caregiver or guardian who booked; 403 not-a-proxy without a live relation */
-                        @Size(max = 64) String actedByRef) {
+                        @Size(max = 64) String actedByRef,
+                        /* ADM-053: the campaign tag of the wa.me link the patient came through; unknown tags are ignored */
+                        @Size(max = 24) String campaignTag) {
     }
 
     @Schema(name = "InternalBookingOfferChoice")
@@ -59,7 +61,7 @@ class InternalBookingRequestController {
     ResponseEntity<Map<String, Object>> route(@PathVariable UUID tid, @Valid @RequestBody RouteRequest req) {
         ServiceIdentity edge = caller(tid);
         return ResponseEntity.status(HttpStatus.CREATED).body(service.route(tid, edge, req.patientRef(), req.doctorId(), req.slotStart(), req.visitType(),
-                req.channel(), req.triageFlags(), Boolean.TRUE.equals(req.group()), req.note(), req.packageInstanceId(), req.actedByRef()));
+                req.channel(), req.triageFlags(), Boolean.TRUE.equals(req.group()), req.note(), req.packageInstanceId(), req.actedByRef(), req.campaignTag()));
     }
 
     @Idempotent

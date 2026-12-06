@@ -44,6 +44,7 @@ schemas:
       refuse_reason: phi
       recorded_at: operational
     appointments:
+      source_tag: operational  # ADM-053: campaign link tag the booking came through
       class: operational  # CLN-058: ambulatory | teleconsult
       hold_expires_at: operational  # CLN-058: payment hold of a video slot
       slot_type_code: operational
@@ -3444,6 +3445,15 @@ schemas:
       created_offline_at: operational
       received_at: operational
       received_by: operational
+    campaign_links:  # ADM-053
+      id: operational
+      tenant_id: operational
+      channel: operational
+      tag: operational
+      promo_code: operational
+      url: operational  # wa.me link with the tag only, no patient data
+      created_by: operational
+      created_at: operational
     sync_conflicts:  # PHL-037
       id: operational
       seq: operational
@@ -3635,6 +3645,7 @@ schemas:
       last_event_id: operational
       updated_at: operational
     queue_entries:
+      source_tag: operational  # ADM-053: campaign link tag (no patient data)
       referral_source_id: operational
       provisional_token: operational
       offline_device_id: operational

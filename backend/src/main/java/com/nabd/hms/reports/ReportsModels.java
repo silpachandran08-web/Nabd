@@ -9,7 +9,7 @@ final class ReportsModels {
     private ReportsModels() {
     }
 
-    record SourceCount(String source, long visitCount, BigDecimal revenue) {
+    record SourceCount(String source, String sourceTag, long visitCount, BigDecimal revenue) {
     }
 
     record StaffCollectionRow(UUID staffId, String staffName, BigDecimal collected, long paymentCount,
