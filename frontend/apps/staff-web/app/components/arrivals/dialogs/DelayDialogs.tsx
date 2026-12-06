@@ -13,15 +13,16 @@ import { prefix } from "../../../lib/query";
 import { failText } from "../failText";
 import type { Staff } from "../types";
 
-const DELAY_PRESETS = [15, 30, 60, 120, 240]; // ACC-001: the server accepts 1..240
+const DELAY_PRESETS = [15, 30, 45, 60, 120, 240]; // ACC-024 ladder 15/30/45/60 in two taps; the server accepts 1..240
 
-export function DelayForm({ doctor, waiting, onClose }: { doctor?: Staff; waiting: number; onClose: () => void }) {
+export function DelayForm({ doctor, waiting, onClose, onSeeReplies }: { doctor?: Staff; waiting: number; onClose: () => void; onSeeReplies?: (delayId: string) => void }) {
   const qc = useQueryClient();
   const t = useTranslations("arrivals");
   const [minutes, setMinutes] = useState("15");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [told, setTold] = useState<{ delayId?: string; recipients: number } | null>(null); // ACC-024: shown after the broadcast
   const mins = Number(minutes);
   const valid = minutes.trim() !== "" && Number.isInteger(mins) && mins >= 1 && mins <= 240;
 
@@ -30,24 +31,38 @@ export function DelayForm({ doctor, waiting, onClose }: { doctor?: Staff; waitin
     if (!doctor) return;
     setBusy(true);
     try {
+      let sent: DoctorDelayResponse | undefined;
       try {
-        await api.post(`/doctors/${doctor.id}/delay`, { delayMinutes: mins, reason: reason || null, broadcast: true });
+        sent = await api.post<DoctorDelayResponse>(`/doctors/${doctor.id}/delay`, { delayMinutes: mins, reason: reason || null, broadcast: true });
       } catch (err) {
         // ACC-024: one delay at a time; a second tap changes the active one.
         if (!(err instanceof ApiError && err.status === 409)) throw err;
         const rows = await api.get<DoctorDelayResponse[]>(`/doctors/${doctor.id}/delay`);
         const active = rows.find((r) => r.active);
         if (!active?.delayId) throw err;
-        await api.patch(`/doctors/${doctor.id}/delay/${active.delayId}`, { minutes: mins });
+        sent = await api.patch<DoctorDelayResponse>(`/doctors/${doctor.id}/delay/${active.delayId}`, { minutes: mins });
       }
       void qc.invalidateQueries({ queryKey: prefix("doctor-delay") });
       void qc.invalidateQueries({ queryKey: prefix("wait-estimate") });
-      onClose();
+      if (onSeeReplies) setTold({ delayId: sent?.delayId, recipients: sent?.recipients ?? 0 });
+      else onClose();
     } catch (err) {
       setError(failText(err, t("delay.fail"), t("page.denied")));
     } finally {
       setBusy(false);
     }
+  }
+
+  if (told) {
+    return (
+      <Dialog title={t("delay.title", { name: doctor?.name ?? "" })} onClose={onClose}>
+        <p role="status" data-testid="delay-told">{t("delay.told", { count: told.recipients })}</p>
+        <div className={styles.modalActions}>
+          {told.delayId && onSeeReplies && <button type="button" className={styles.cancelBtn} onClick={() => onSeeReplies(told.delayId as string)}>{t("delay.seeReplies")}</button>}
+          <button type="button" className={styles.submitBtn} onClick={onClose}>{t("delay.done")}</button>
+        </div>
+      </Dialog>
+    );
   }
 
   return (

@@ -113,7 +113,8 @@
     "callbacks": "फ़ॉलो-अप कॉलबैक सूची",
     "missed": "छूटा",
     "overdue": "देर हो चुकी",
-    "followUpWas": "फ़ॉलो-अप की तारीख़ {date} थी"
+    "followUpWas": "फ़ॉलो-अप की तारीख़ {date} थी",
+    "delayReplies": "Replies"
   },
   "dialog": {
     "cancel": "रद्द करें",
@@ -188,7 +189,32 @@
     "announcing": "घोषणा हो रही है…",
     "announce": "देरी की घोषणा करें",
     "fail": "देरी की घोषणा नहीं हो सकी।",
-    "pickTitle": "देरी सूचित करें — डॉक्टर चुनें"
+    "pickTitle": "देरी सूचित करें — डॉक्टर चुनें",
+    "told": "{count, plural, =0 {Announced. No patient needed a message.} one {Announced. # patient was told.} other {Announced. # patients were told.}}",
+    "seeReplies": "See replies",
+    "done": "Done",
+    "replies": {
+      "title": "Replies — {name}",
+      "loading": "Loading replies",
+      "loadFail": "Couldn't load the replies.",
+      "emptyTitle": "Nobody has been messaged yet",
+      "emptyHint": "Patients booked for the rest of the session who have agreed to messages are told here.",
+      "counts": "{told} told, {replied} replied, {held} held (messaged in the last 20 minutes), {noConsent} not messaged (no consent).",
+      "close": "Close",
+      "reply": {
+        "ok": "OK",
+        "reschedule": "Wants to reschedule",
+        "cancel": "Wants to cancel"
+      },
+      "status": {
+        "queued": "Message queued",
+        "sent": "Message sent",
+        "delivered": "Delivered",
+        "held": "Held (messaged recently)",
+        "skipped_no_consent": "Not messaged (no consent)",
+        "failed": "Message failed"
+      }
+    }
   },
   "move": {
     "title": "कतार बदलें",
@@ -363,7 +389,8 @@
     "loading": "डॉक्टर बोर्ड लोड हो रहा है",
     "loadFail": "डॉक्टर बोर्ड लोड नहीं हो सका।",
     "emptyTitle": "बोर्ड पर कोई डॉक्टर नहीं",
-    "emptyHint": "कार्य-समय वाले या आज मरीज़ वाले डॉक्टर यहाँ दिखते हैं।"
+    "emptyHint": "कार्य-समय वाले या आज मरीज़ वाले डॉक्टर यहाँ दिखते हैं।",
+    "reserved": "Held for walk-ins: {times}"
   },
   "offline": {
     "region": "ऑफ़लाइन चेक-इन",

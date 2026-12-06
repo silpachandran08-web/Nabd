@@ -113,7 +113,8 @@
     "callbacks": "Follow-up callback list",
     "missed": "Missed",
     "overdue": "Overdue",
-    "followUpWas": "Follow-up was {date}"
+    "followUpWas": "Follow-up was {date}",
+    "delayReplies": "Replies"
   },
   "dialog": {
     "cancel": "Cancel",
@@ -188,7 +189,32 @@
     "announcing": "Announcing…",
     "announce": "Announce delay",
     "fail": "Couldn't announce the delay.",
-    "pickTitle": "Notify delay — pick a doctor"
+    "pickTitle": "Notify delay — pick a doctor",
+    "told": "{count, plural, =0 {Announced. No patient needed a message.} one {Announced. # patient was told.} other {Announced. # patients were told.}}",
+    "seeReplies": "See replies",
+    "done": "Done",
+    "replies": {
+      "title": "Replies — {name}",
+      "loading": "Loading replies",
+      "loadFail": "Couldn't load the replies.",
+      "emptyTitle": "Nobody has been messaged yet",
+      "emptyHint": "Patients booked for the rest of the session who have agreed to messages are told here.",
+      "counts": "{told} told, {replied} replied, {held} held (messaged in the last 20 minutes), {noConsent} not messaged (no consent).",
+      "close": "Close",
+      "reply": {
+        "ok": "OK",
+        "reschedule": "Wants to reschedule",
+        "cancel": "Wants to cancel"
+      },
+      "status": {
+        "queued": "Message queued",
+        "sent": "Message sent",
+        "delivered": "Delivered",
+        "held": "Held (messaged recently)",
+        "skipped_no_consent": "Not messaged (no consent)",
+        "failed": "Message failed"
+      }
+    }
   },
   "move": {
     "title": "Move queue",
@@ -363,7 +389,8 @@
     "loading": "Loading the doctor board",
     "loadFail": "Couldn't load the doctor board.",
     "emptyTitle": "No doctors on the board",
-    "emptyHint": "Doctors with working hours or patients today appear here."
+    "emptyHint": "Doctors with working hours or patients today appear here.",
+    "reserved": "Held for walk-ins: {times}"
   },
   "offline": {
     "region": "Offline check-in",

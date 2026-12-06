@@ -244,4 +244,32 @@ class Acc024DelayBroadcastApiTest extends ApiTestBase {
         assertThat(exchange("/v1/doctors/" + a.doctor.id() + "/delay/" + delayId + "/responses", HttpMethod.GET, authed(b.token), Map.class).getStatusCode())
                 .isEqualTo(HttpStatus.NOT_FOUND);
     }
+
+    /** The outbox envelopes of one type for the tenant, as JSON text of their data. */
+    private List<String> events(Fx f, String type) {
+        return inTenantTx(f.tenant.id(), () -> jdbc.queryForList(
+                "SELECT envelope->'data'::text FROM outbox_cloudevents WHERE tenant_id = ? AND envelope->>'type' = ? ORDER BY id", String.class, f.tenant.id(), type))
+                .stream().map(j -> j.replaceAll("\\s", "")).toList(); // jsonb prints ": " between key and value
+    }
+
+    @Test
+    void announceChangeClearAndPauseRaiseTheFanOutEventsWithoutAnyReasonText() {
+        Fx f = fixture(2, 0);
+        ResponseEntity<Map> a = announce(f, Map.of("minutes", 30, "reasonCode", "running_late", "reason", "secret free text", "broadcast", false));
+        assertThat(a.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        List<String> announced = events(f, "scheduling.doctor_delay.announced.v1");
+        assertThat(announced).hasSize(1);
+        assertThat(announced.get(0)).contains("\"minutes\":30").contains("\"delayId\":\"" + a.getBody().get("delayId") + "\"").contains("\"clinicDate\"").contains("\"expiresAt\"")
+                .doesNotContain("secret").doesNotContain("running_late");
+        exchange("/v1/doctors/" + f.doctor.id() + "/delay/" + a.getBody().get("delayId"), HttpMethod.PATCH, authedJsonBody(f.token, Map.of("minutes", 45)), Map.class);
+        assertThat(events(f, "scheduling.doctor_delay.announced.v1")).hasSize(2).last().asString().contains("\"minutes\":45");
+        exchange("/v1/doctors/" + f.doctor.id() + "/delay/clear", HttpMethod.POST, authed(f.token), Void.class);
+        assertThat(events(f, "scheduling.doctor_delay.cleared.v1")).singleElement().asString().contains(String.valueOf(a.getBody().get("delayId")));
+
+        String base = "/v1/doctors/" + f.doctor.id() + "/session/";
+        exchange(base + "start", HttpMethod.POST, authedJsonBody(f.token, Map.of()), Map.class);
+        exchange(base + "pause", HttpMethod.POST, authedJsonBody(f.token, Map.of("reasonCode", "emergency")), Map.class);
+        UUID pauseId = inTenantTx(f.tenant.id(), () -> jdbc.queryForObject("SELECT id FROM doctor_session_pauses", UUID.class));
+        assertThat(events(f, "scheduling.queue.paused.v1")).singleElement().asString().contains(pauseId.toString()).contains("\"clinicDate\"").doesNotContain("emergency");
+    }
 }

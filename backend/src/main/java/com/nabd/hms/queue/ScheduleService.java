@@ -361,6 +361,7 @@ public class ScheduleService {
         DoctorDelayRow row = repo.findActiveDelay(doctorId, today, clock.now()).orElseThrow();
         auditDelay(tenantId, callerStaffId, "doctor_delay.announced", id, null, toDelayResponse(row, today));
         delayChanged(tenantId, doctorId, id, req.delayMinutes(), "active");
+        delayAnnounced(tenantId, doctorId, id, req.delayMinutes(), today, row.expiresAt());
         return toDelayResponse(row, today);
     }
 
@@ -375,6 +376,7 @@ public class ScheduleService {
         DoctorDelayRow row = repo.findActiveDelay(doctorId, today, clock.now()).orElseThrow();
         auditDelay(tenantId, callerStaffId, "doctor_delay.changed", delayId, toDelayResponse(before, today), toDelayResponse(row, today));
         delayChanged(tenantId, doctorId, delayId, minutes, "active");
+        delayAnnounced(tenantId, doctorId, delayId, minutes, today, row.expiresAt()); // new minutes = a fresh announcement for the fan-out
         return toDelayResponse(row, today);
     }
 
@@ -391,6 +393,14 @@ public class ScheduleService {
         log.info("doctor {} delay cleared by {}", doctorId, callerStaffId);
         auditDelay(tenantId, callerStaffId, "doctor_delay.cleared", active.id(), toDelayResponse(active, today), null);
         delayChanged(tenantId, doctorId, active.id(), 0, "cleared");
+        events.publish(tenantId, com.nabd.hms.common.DomainEventType.DOCTOR_DELAY_CLEARED, doctorId,
+                java.util.Map.of("doctorId", doctorId, "delayId", active.id()));
+    }
+
+    /** ACC-024: the fan-out contract (patient-edge, ETA engine, lobby display); ids, minutes and times only, never the reason text. */
+    private void delayAnnounced(UUID tenantId, UUID doctorId, UUID delayId, int minutes, LocalDate day, Instant expiresAt) {
+        events.publish(tenantId, com.nabd.hms.common.DomainEventType.DOCTOR_DELAY_ANNOUNCED, doctorId, java.util.Map.of(
+                "doctorId", doctorId, "clinicDate", day.toString(), "delayId", delayId, "minutes", minutes, "expiresAt", expiresAt.toString()));
     }
 
     /** OPS-015: the free-text reason stays out of the event. */

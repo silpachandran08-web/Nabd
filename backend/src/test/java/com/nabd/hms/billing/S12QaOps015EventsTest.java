@@ -66,6 +66,9 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
             Map.entry("visit.queue_entry.changed.v1", List.of("entryId", "doctorId", "queueDate", "status", "fromStatus?", "priority?")),
             Map.entry("visit.completed.v1", List.of("encounterId", "entryId", "doctorId", "queueDate", "status")),
             Map.entry("scheduling.doctor_delay.changed.v1", List.of("doctorId", "delayId", "delayMinutes", "status")),
+            Map.entry("scheduling.doctor_delay.announced.v1", List.of("doctorId", "clinicDate", "delayId", "minutes", "expiresAt")), // ACC-024
+            Map.entry("scheduling.doctor_delay.cleared.v1", List.of("doctorId", "delayId")),
+            Map.entry("scheduling.queue.paused.v1", List.of("doctorId", "clinicDate", "pauseId")),
             Map.entry("scheduling.doctor_status.changed.v1", List.of("doctorId", "status")),
             Map.entry("clinical.rx.signed.v1", List.of("prescriptionId", "queueEntryId", "signedBy", "status")),
             Map.entry("clinical.allergy.changed.v1", List.of("patientId", "allergyId?", "change", "status")),
@@ -330,11 +333,13 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         seen.addAll(types(evs));
 
         evs = eventsOf(t, () -> call(e, HttpMethod.POST, "/v1/doctors/" + doctor + "/delay", Map.of("delayMinutes", 25, "reason", "ward round overran")));
-        assertThat(types(evs)).containsExactly("scheduling.doctor_delay.changed.v1");
+        assertThat(types(evs)).containsExactly("scheduling.doctor_delay.changed.v1", "scheduling.doctor_delay.announced.v1");
         assertThat(data(evs.get(0))).containsEntry("delayMinutes", 25);
+        assertThat(data(evs.get(1))).containsEntry("minutes", 25).doesNotContainKey("reason");
+        seen.addAll(types(evs));
         evs = eventsOf(t, () -> assertThat(exchange("/v1/doctors/" + doctor + "/delay/clear", HttpMethod.POST, authed(e.token()), Void.class)
                 .getStatusCode().is2xxSuccessful()).isTrue());
-        assertThat(types(evs)).containsExactly("scheduling.doctor_delay.changed.v1");
+        assertThat(types(evs)).containsExactly("scheduling.doctor_delay.changed.v1", "scheduling.doctor_delay.cleared.v1");
         assertThat(data(evs.get(0))).containsEntry("delayMinutes", 0).containsEntry("status", "cleared");
         seen.addAll(types(evs));
 
@@ -489,6 +494,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("nursing.task.created.v1"); // CLN-017: Cln017NursingTaskApiTest
         expected.remove("nursing.task.escalated.v1"); // CLN-017: Cln017NursingTaskApiTest
         expected.remove("lab.qc.run_rejected.v1"); // PHL-054: Phl054LabQcApiTest
+        expected.remove("scheduling.queue.paused.v1");
         expected.remove("lab.send_out.dispatched.v1"); // PHL-055: Phl055LabSendOutApiTest
         expected.remove("engagement.recall.due.v1"); // COM-054: Com054RecallDueApiTest
         expected.remove("specialty.cast_removal.due.v1"); // CLN-055: Cln055OrthApiTest

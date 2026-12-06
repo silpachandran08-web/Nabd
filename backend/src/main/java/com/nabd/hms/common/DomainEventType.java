@@ -24,6 +24,12 @@ public enum DomainEventType {
     /** ACC-020: a station of a multi-station visit was completed and the next leg opened. Ids and the station position only. */
     VISIT_STATION_COMPLETED("visit.station.completed.v1", "core/visit"),
     DOCTOR_DELAY_CHANGED("scheduling.doctor_delay.changed.v1", "core/scheduling"),
+    /** ACC-024: a delay was announced or its minutes changed (ids, minutes, session end). Consumers: patient-edge fan-out, core.visit ETA engine, core.realtime. */
+    DOCTOR_DELAY_ANNOUNCED("scheduling.doctor_delay.announced.v1", "core/scheduling"),
+    /** ACC-024: a delay was cleared by the desk (a lapse at session end is time-based and has no event). */
+    DOCTOR_DELAY_CLEARED("scheduling.doctor_delay.cleared.v1", "core/scheduling"),
+    /** ACC-024: the doctor paused the queue; the reason code stays private. */
+    QUEUE_PAUSED("scheduling.queue.paused.v1", "core/scheduling"),
     DOCTOR_STATUS_CHANGED("scheduling.doctor_status.changed.v1", "core/scheduling"),
     RX_SIGNED("clinical.rx.signed.v1", "core/clinical"),
     RX_ALERT_DECIDED("clinical.rx_alert.decided.v1", "core/clinical"),

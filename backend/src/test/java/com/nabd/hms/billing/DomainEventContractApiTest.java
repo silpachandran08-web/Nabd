@@ -287,6 +287,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.THREAD_TAGGED_CLINICAL.type());
         expected.remove(DomainEventType.ORGANIZATION_IMPORT_COMPLETED.type()); // ADM-012: produced by the import worker, Adm012ImportApiTest
         expected.remove(DomainEventType.LAB_QC_RUN_REJECTED.type()); // PHL-054: produced by LabQcService, asserted in Phl054LabQcApiTest
+        expected.remove(DomainEventType.QUEUE_PAUSED.type()); // ACC-024: Acc024DelayBroadcastApiTest (announced and cleared are emitted by this test's delay flow)
         expected.remove(DomainEventType.DRUG_MASTER_VERSION_ACTIVATED.type()); // CLN-019: published on drug master activation (DrugMasterApiTest)
         expected.remove(DomainEventType.PLATFORM_MAINTENANCE_SCHEDULED.type()); // PLT-060: operator-plane producer, Plt060MaintenanceApiTest
         expected.remove(DomainEventType.PLATFORM_ENTITLEMENTS_CHANGED.type()); // PLT-059: operator-plane producer, Plt059EntitlementsApiTest
