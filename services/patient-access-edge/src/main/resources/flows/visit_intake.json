@@ -1,0 +1,110 @@
+{
+  "version": "7.2",
+  "data_api_version": "3.0",
+  "routing_model": { "INTAKE": [] },
+  "screens": [
+    {
+      "id": "INTAKE",
+      "title": "Before your visit",
+      "terminal": false,
+      "data": {
+        "error_message": { "type": "string", "__example__": "" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextBody", "text": "This short form is optional. It saves you from being asked again at the clinic. The clinic reads your answers as what you told us; it is not medical advice. If this is an emergency, do not use this form." },
+          { "type": "TextCaption", "text": "${data.error_message}" },
+          {
+            "type": "Form",
+            "name": "form",
+            "children": [
+              {
+                "type": "ChipsSelector",
+                "name": "reason_chips",
+                "label": "Reason for your visit",
+                "required": false,
+                "max-selected-items": 3,
+                "data-source": [
+                  { "id": "check_up", "title": "Check-up" },
+                  { "id": "follow_up", "title": "Follow-up" },
+                  { "id": "new_concern", "title": "New concern" },
+                  { "id": "report_review", "title": "Report review" },
+                  { "id": "other", "title": "Other" }
+                ]
+              },
+              { "type": "TextInput", "name": "reason_text", "label": "Anything to add (optional)", "input-type": "text", "required": false, "max-chars": 200 },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "has_allergies",
+                "label": "Do you have any known allergies?",
+                "required": true,
+                "data-source": [
+                  { "id": "yes", "title": "Yes" },
+                  { "id": "no", "title": "No" }
+                ]
+              },
+              { "type": "TextArea", "name": "allergies_text", "label": "Which allergies? One per line", "required": false, "max-length": 300 },
+              { "type": "TextArea", "name": "medicines", "label": "Medicines you take now (optional)", "required": false, "max-length": 500 },
+              {
+                "type": "PhotoPicker",
+                "name": "card",
+                "label": "Insurance or ID card photo (optional)",
+                "photo-source": "camera_gallery",
+                "min-uploaded-photos": 0,
+                "max-uploaded-photos": 1,
+                "max-file-size-kb": 10240
+              },
+              {
+                "type": "Footer",
+                "label": "Send to the clinic",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "reason_chips": "${form.reason_chips}",
+                    "reason_text": "${form.reason_text}",
+                    "has_allergies": "${form.has_allergies}",
+                    "allergies_text": "${form.allergies_text}",
+                    "medicines": "${form.medicines}",
+                    "card": "${form.card}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SUCCESS",
+      "title": "Thank you",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "extension_message_response": { "type": "object", "__example__": { "params": { "flow_token": "token" } } }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "Thank you" },
+          { "type": "TextBody", "text": "The clinic has your answers. They will check them with you at your visit." },
+          { "type": "Footer", "label": "Done", "on-click-action": { "name": "complete", "payload": { "flow_token": "${data.extension_message_response.params.flow_token}" } } }
+        ]
+      }
+    },
+    {
+      "id": "UNAVAILABLE",
+      "title": "Form closed",
+      "terminal": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "This form is no longer open" },
+          { "type": "TextBody", "text": "You can tell the clinic at the desk when you arrive." },
+          { "type": "Footer", "label": "Close", "on-click-action": { "name": "complete", "payload": {} } }
+        ]
+      }
+    }
+  ]
+}

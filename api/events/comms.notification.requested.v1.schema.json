@@ -49,7 +49,8 @@
         "teleconsult_confirmed",
         "teleconsult_join",
         "teleconsult_hold_expired",
-        "checkin_feedback"
+        "checkin_feedback",
+        "visit_intake_offer"
       ]
     },
     "priority": {

@@ -405,3 +405,6 @@ V5291 CLN-058 teleconsult_confirmed / teleconsult_join / teleconsult_hold_expire
 V5300 IDC-037 staff.practitioner_ref (identity plane V4 practitioners and registrations; control-plane V50-V51 unused) (auto-w20-s4)
 V5310 ACC-036 patients.national_id_type, national_id_hash (keyed hash for Emirates ID duplicate detection) (auto-w20-s5)
 V5320 PHL-037 sync_conflicts (offline sync review inbox) (auto-w20-s6)
+V5370 COM-047 visit_intake_submissions (patient-reported pre-visit answers, sealed)
+V5371 COM-047 visit_intake_settings, visit_intake_offers (per-clinic switch, single-use Flow token)
+V5372 COM-047 visit_intake_offer template, en

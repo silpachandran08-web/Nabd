@@ -28,6 +28,10 @@ edge:
   comms-url: ${EDGE_COMMS_URL:}
   comms-token: ${EDGE_COMMS_TOKEN:}
   button-key: ${EDGE_BUTTON_KEY:}
+  # COM-047: the pre-visit WhatsApp Flow endpoint POST /public/v1/flows/visit-intake exists only when BOTH are set (secret store, never in code):
+  #   edge.flow.private-key (EDGE_FLOW_PRIVATE_KEY: base64 PKCS#8 RSA private key whose public half is registered with Meta for the Flows endpoint)
+  #   edge.flow.app-secret (EDGE_FLOW_APP_SECRET: the Meta app secret that signs the calls, X-Hub-Signature-256)
+  # and optionally edge.flow.media-hosts (CDN host suffixes a Flow photo may be fetched from, default whatsapp.net,fbcdn.net). Not defaulted here on purpose: an empty value would switch the endpoint on.
   # ACC-045: a clinic without a clinic_rollout row is answered while true (cohort A); set false once every clinic has a row.
   rollout:
     default-enabled: ${EDGE_ROLLOUT_DEFAULT_ENABLED:true}

@@ -108,7 +108,7 @@ public class NotificationService implements NotificationPort {
                 .orElseThrow(() -> new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "template-not-sendable",
                         "Notification template not available",
                         "No approved template for " + purpose.code() + " in " + language + ".", Map.of("code", "TEMPLATE_NOT_SENDABLE")));
-        TemplateRules.checkParams(r.params(), template.paramCount());
+        TemplateRules.checkParams(r.params(), template.paramCount() + purpose.extraParams());
 
         String category = purpose.preferenceCategory();
         // COM-025: a kind of message the patient switched off is kept as 'blocked' and never sent (a caregiver's copy follows the patient's choice for them)
@@ -229,6 +229,10 @@ public class NotificationService implements NotificationPort {
                     Math.min(MAX_DEFER_SECONDS, Math.max(1, Duration.between(now, row.notBefore()).toSeconds())));
         }
         var purpose = NotificationPurpose.ofCode(row.purpose());
+        if (purpose.extraParams() > 0) { // COM-047: a Flow button needs the Comms Gateway; the in-process sender cannot carry it, so it never sends this
+            repo.move(tenantId, id, "cancelled");
+            return;
+        }
         if (purpose.consentClass() != ConsentClass.NONE && row.recipientPatientId() != null
                 && !repo.hasConsent(tenantId, row.recipientPatientId(), purpose.consentClass().consentType())) {
             repo.move(tenantId, id, "cancelled"); // withdrawn between request and send

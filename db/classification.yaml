@@ -3400,6 +3400,31 @@ schemas:
       disabled_visit_types: operational
       updated_by: operational
       updated_at: operational
+    visit_intake_submissions:
+      id: operational
+      tenant_id: operational
+      appointment_id: operational
+      patient_id: pii
+      answers_enc: phi
+      media_refs: phi
+      submitted_at: operational
+      reviewed_by: operational
+      reviewed_at: operational
+    visit_intake_settings:
+      tenant_id: operational
+      enabled: operational
+      updated_by: operational
+      updated_at: operational
+    visit_intake_offers:
+      id: operational
+      tenant_id: operational
+      appointment_id: operational
+      patient_id: pii
+      token_hash: operational
+      request_id: operational
+      expires_at: operational
+      consumed_at: operational
+      created_at: operational
     engagement_settings:
       tenant_id: operational
       google_review_url: operational

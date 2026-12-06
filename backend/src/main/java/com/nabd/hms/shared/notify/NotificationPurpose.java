@@ -124,7 +124,9 @@ public enum NotificationPurpose {
     /** CLN-058: the joining link, requested only after payment and sent 10 minutes before the start; 2 params: the time and the link. */
     TELECONSULT_JOIN("teleconsult_join", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** CLN-058: the unpaid video slot was released after the 15-minute hold; no params. */
-    TELECONSULT_HOLD_EXPIRED("teleconsult_hold_expired", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS);
+    TELECONSULT_HOLD_EXPIRED("teleconsult_hold_expired", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
+    /** COM-047: the optional pre-visit form after a booking; 2 template params (first name, doctor) plus ONE extra last value, the single-use Flow token, which goes to the Flow button, not the text. No health wording. */
+    VISIT_INTAKE_OFFER("visit_intake_offer", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
 
     private final String code;
     private final ConsentClass consentClass;
@@ -141,6 +143,9 @@ public enum NotificationPurpose {
     public String code() { return code; }
 
     public String templateKey() { return code; }
+
+    /** COM-047: values the caller passes beyond the template's {{n}} slots (a Flow button token the Comms Gateway puts in the button). */
+    public int extraParams() { return this == VISIT_INTAKE_OFFER ? 1 : 0; }
 
     public ConsentClass consentClass() { return consentClass; }
 

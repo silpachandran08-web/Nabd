@@ -78,4 +78,15 @@ public class CommsClient {
             throw e;
         }
     }
+
+    /** COM-047: the Gateway's answer for one Flow photo: STORED (mediaRef set), UNSUPPORTED or QUARANTINED. */
+    public record FlowUpload(String outcome, String mediaRef) {
+    }
+
+    public FlowUpload uploadFlowMedia(UUID tenantId, byte[] bytes, String mime) {
+        JsonNode n = json.readTree(http.postBytes(base + "/internal/v1/inbox/flow-media?mime=" + java.net.URLEncoder.encode(mime, java.nio.charset.StandardCharsets.UTF_8), bytes,
+                Map.of("X-Internal-Token", commsToken, "X-Tenant-Id", tenantId.toString())));
+        String ref = n.path("mediaRef").asString("");
+        return new FlowUpload(n.path("outcome").asString("UNSUPPORTED"), ref.isEmpty() ? null : ref);
+    }
 }

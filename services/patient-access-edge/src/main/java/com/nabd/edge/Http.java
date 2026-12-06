@@ -40,6 +40,13 @@ final class Http {
         return send(b.build());
     }
 
+    /** COM-047: raw bytes to the Comms Gateway's media intake (its own headers; the body is never logged). */
+    String postBytes(String url, byte[] body, java.util.Map<String, String> headers) {
+        HttpRequest.Builder b = builder(url).header("Content-Type", "application/octet-stream").POST(HttpRequest.BodyPublishers.ofByteArray(body));
+        headers.forEach(b::header);
+        return send(b.build());
+    }
+
     String patch(String url, String json, String idempotencyKey) {
         return send(builder(url).header("Content-Type", "application/json").header("Idempotency-Key", idempotencyKey)
                 .method("PATCH", HttpRequest.BodyPublishers.ofString(json)).build());

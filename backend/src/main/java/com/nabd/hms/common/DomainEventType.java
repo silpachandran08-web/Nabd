@@ -139,6 +139,8 @@ public enum DomainEventType {
     RECALL_DUE("engagement.recall.due.v1", "core/engagement"),
     /** COM-046: a patient pressed "Not well" on the day-after check-in. Ids only. */
     ENGAGEMENT_CHECKIN_NOT_WELL("engagement.checkin.not_well.v1", "core/engagement"),
+    /** COM-047: a patient submitted the optional pre-visit form (patient-reported, unreviewed). Ids only. */
+    ENGAGEMENT_INTAKE_SUBMITTED("engagement.intake.submitted.v1", "core/clinical"),
     ENGAGEMENT_FEEDBACK_RECEIVED("engagement.feedback.received.v1", "core/engagement"),
     /** COM-059: a referred patient's first visit was paid and the referrer's reward was decided (ids, reward type and credit only). Billing issues the credit. */
     ENGAGEMENT_REFERRAL_QUALIFIED("engagement.referral.qualified.v1", "core/engagement"),
