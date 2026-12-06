@@ -175,12 +175,13 @@ class TemplateCatalogueApiTest extends ApiTestBase {
         for (String lang : List.of("en", "hi")) {
             su.update("INSERT INTO template_catalogue (key, language, category, body, example_values, slot_types, purpose) VALUES (?, ?, 'UTILITY', 'Hello {{1}}, your visit is confirmed.', ARRAY['Asha']::text[], ARRAY['patient_first_name']::text[], 'p')", key, lang);
         }
-        topUp.runOnce();
+        topUp.runFor(t.id(), t.slug()); // this clinic only: a whole-database run would queue rows for every other test's clinic and starve the submission test
+        topUp.runFor(empty.id(), empty.slug());
         List<Map<String, Object>> rows = inTenantTx(t.id(), () -> jdbc.queryForList("SELECT language, status, header_text, param_count FROM whatsapp_templates WHERE catalogue_key = ?", key));
         assertThat(rows).hasSize(1); // en only: the clinic never had hi
         assertThat(rows.get(0)).containsEntry("language", "en").containsEntry("status", "queued").containsEntry("header_text", "Clinic").containsEntry("param_count", 1);
         assertThat(inTenantTx(empty.id(), () -> jdbc.queryForObject("SELECT count(*) FROM whatsapp_templates", Integer.class))).isZero();
-        topUp.runOnce();
+        topUp.runFor(t.id(), t.slug());
         assertThat(inTenantTx(t.id(), () -> jdbc.queryForObject("SELECT count(*) FROM whatsapp_templates WHERE catalogue_key = ?", Integer.class, key))).isEqualTo(1);
         su.update("DELETE FROM whatsapp_templates WHERE catalogue_key = ?", key); // shared database: leave no queued row for the submission tests
         su.update("DELETE FROM template_catalogue WHERE key = ?", key);

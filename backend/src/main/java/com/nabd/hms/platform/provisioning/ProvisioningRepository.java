@@ -280,10 +280,11 @@ class ProvisioningRepository {
         jdbc.update("UPDATE master.provisioning_job_steps SET error_detail = ? WHERE id = ?", note, stepId);
     }
 
-    /** OPS-012: a done step carrying an "email not sent" note goes back to 'failed' so advance() claims and re-runs it. */
+    /** OPS-012: a done step carrying an "email not sent" note goes back to 'failed' so advance() claims and re-runs it.
+     * The PLT-058 idempotency key is cleared too, else the re-run is skipped as "effect already committed"; the step is safe to repeat (it re-issues the pending invite). */
     Optional<JobStep> requeueStepWithUnsentEmail(UUID jobId) {
         return jdbc.query(
-                "UPDATE master.provisioning_job_steps SET status = 'failed' WHERE job_id = ? AND status = 'done' AND error_detail LIKE '%email not sent%' " +
+                "UPDATE master.provisioning_job_steps SET status = 'failed', effect_committed_at = NULL WHERE job_id = ? AND status = 'done' AND error_detail LIKE '%email not sent%' " +
                         "RETURNING id, job_id, step_name, step_order, status, started_at, completed_at, error_detail",
                 stepMapper(), jobId).stream().findFirst();
     }

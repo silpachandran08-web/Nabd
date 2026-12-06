@@ -41,14 +41,19 @@ public class CatalogueTopUpJob {
     public int runOnce() {
         int added = 0;
         for (var t : jdbc.queryForList("SELECT id, slug FROM tenants")) {
-            UUID id = (UUID) t.get("id");
-            String slug = String.valueOf(t.get("slug")).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
-            try {
-                added += tenantScope.run(id, () -> repo.topUp(id, slug));
-            } catch (RuntimeException e) {
-                log.warn("catalogue top-up failed for tenant {} ({})", id, e.getClass().getSimpleName());
-            }
+            added += runFor((UUID) t.get("id"), String.valueOf(t.get("slug")));
         }
         return added;
+    }
+
+    /** One clinic (a failure is logged, never thrown, so the others still run). @return template rows added. */
+    public int runFor(UUID id, String tenantSlug) {
+        String slug = tenantSlug.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+        try {
+            return tenantScope.run(id, () -> repo.topUp(id, slug));
+        } catch (RuntimeException e) {
+            log.warn("catalogue top-up failed for tenant {} ({})", id, e.getClass().getSimpleName());
+            return 0;
+        }
     }
 }
