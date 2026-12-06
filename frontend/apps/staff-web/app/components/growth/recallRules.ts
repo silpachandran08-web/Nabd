@@ -8,7 +8,7 @@ export type RecallRule = {
   intervalDays: number | null; callbackAfterDays: number; maxMessages: number; purpose: string; active: boolean;
 };
 export type Draft = { name: string; type: TriggerType; ref: string; intervalDays: string; callbackAfterDays: string; maxMessages: string };
-export type Problem = "name" | "ref" | "interval" | "callback" | "max";
+export type DraftProblem = "name" | "ref" | "interval" | "callback" | "max";
 
 export const EMPTY_DRAFT: Draft = { name: "", type: "charge", ref: "", intervalDays: "", callbackAfterDays: "7", maxMessages: "2" };
 
@@ -19,7 +19,7 @@ export const toDraft = (r: RecallRule): Draft => ({ name: r.name, type: r.trigge
 const whole = (s: string, lo: number, hi: number) => /^\d+$/.test(s.trim()) && +s >= lo && +s <= hi;
 
 /** The first rule the draft breaks (same limits as the server), or null. A charge rule needs a code and an interval; the others take their date from the register / calendar. */
-export function draftProblem(d: Draft): Problem | null {
+export function draftProblem(d: Draft): DraftProblem | null {
   if (d.name.trim().length < 1 || d.name.trim().length > 80) return "name";
   if (d.ref.trim().length > 64 || (d.type === "charge" && d.ref.trim() === "")) return "ref";
   if (d.type === "charge" ? !whole(d.intervalDays, 1, 730) : d.intervalDays.trim() !== "" && !whole(d.intervalDays, 1, 730)) return "interval";
