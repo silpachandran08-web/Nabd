@@ -326,7 +326,7 @@ public class WaitlistService {
         if ((doctorId == null) == (specialty == null)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "Give either doctorId or specialtyCode.");
         }
-        if (date.isBefore(clock.today(tenantId))) {
+        if (date.isBefore(clock.clinicDate(tenantId))) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "in-past", "Date in the past", "The waitlist day has already passed.", Map.of("code", "IN_PAST"));
         }
         if (windowStart != null && windowEnd != null && !windowStart.isBefore(windowEnd)) {

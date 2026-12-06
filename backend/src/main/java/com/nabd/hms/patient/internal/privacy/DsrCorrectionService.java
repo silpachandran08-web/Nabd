@@ -219,7 +219,7 @@ public class DsrCorrectionService {
         } catch (DateTimeParseException e) {
             throw bad("dob must be a date as yyyy-MM-dd.");
         }
-        if (d.isAfter(LocalDate.ofInstant(clock.now(), java.time.ZoneOffset.UTC)) || d.getYear() < 1900) {
+        if (d.isAfter(clock.clinicDate(tenantContext.current())) || d.getYear() < 1900) {
             throw bad("dob is not a plausible date.");
         }
         return Date.valueOf(d);

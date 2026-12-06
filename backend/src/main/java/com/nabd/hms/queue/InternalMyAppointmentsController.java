@@ -1,6 +1,7 @@
 package com.nabd.hms.queue;
 
 import com.nabd.hms.common.ApiException;
+import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.TenantScope;
 import com.nabd.hms.iam.api.InternalCaller;
 import com.nabd.hms.iam.api.ServiceIdentity;
@@ -40,11 +41,13 @@ class InternalMyAppointmentsController {
     private final TenantScope tenantScope;
     private final PatientRefs refs;
     private final AppointmentRepository appointments;
+    private final ClinicClock clock;
 
-    InternalMyAppointmentsController(TenantScope tenantScope, PatientRefs refs, AppointmentRepository appointments) {
+    InternalMyAppointmentsController(TenantScope tenantScope, PatientRefs refs, AppointmentRepository appointments, ClinicClock clock) {
         this.tenantScope = tenantScope;
         this.refs = refs;
         this.appointments = appointments;
+        this.clock = clock;
     }
 
     @GetMapping("/internal/v1/tenants/{tid}/my-appointments/{phoneHash}")
@@ -57,7 +60,7 @@ class InternalMyAppointmentsController {
             throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "phoneHash must be 64 lowercase hex characters and scope upcoming or past.");
         }
         boolean upcoming = scope.equals("upcoming");
-        Instant now = Instant.now();
+        Instant now = clock.now();
         Instant from = upcoming ? now : now.minus(5 * 366, ChronoUnit.DAYS);
         Instant to = upcoming ? now.plus(2 * 366, ChronoUnit.DAYS) : now;
         return tenantScope.run(tid, () -> {

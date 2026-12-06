@@ -20,9 +20,11 @@ import java.util.UUID;
 public class TrendsController {
 
     private final TrendsService service;
+    private final ClinicalReadScope scopes;
 
-    TrendsController(TrendsService service) {
+    TrendsController(TrendsService service, ClinicalReadScope scopes) {
         this.service = service;
+        this.scopes = scopes;
     }
 
     @PhiRead("patient_trends")
@@ -31,6 +33,7 @@ public class TrendsController {
     public TrendsService.Trends trends(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID patientId,
                                        @RequestParam(required = false) String measures,
                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from) {
+        scopes.requirePatient(scopes.resolve(jwt), patientId);
         return service.trends(jwt, patientId, measures, from);
     }
 }

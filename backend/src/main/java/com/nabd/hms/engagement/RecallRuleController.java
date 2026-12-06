@@ -39,13 +39,13 @@ public class RecallRuleController {
     @PostMapping(PATH)
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('setup:edit')")
-    public RecallRuleResponse create(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @RequestBody RecallRuleRequest req) {
+    public RecallRuleResponse create(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @jakarta.validation.Valid @RequestBody RecallRuleRequest req) {
         return service.create(tenantId, staffId, req);
     }
 
     @PatchMapping(PATH + "/{id}")
     @PreAuthorize("hasAuthority('setup:edit')")
-    public RecallRuleResponse update(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @PathVariable UUID id, @RequestBody RecallRuleRequest req) {
+    public RecallRuleResponse update(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @PathVariable UUID id, @jakarta.validation.Valid @RequestBody RecallRuleRequest req) {
         return service.update(tenantId, staffId, id, req);
     }
 }

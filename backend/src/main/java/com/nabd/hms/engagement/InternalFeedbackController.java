@@ -28,9 +28,14 @@ import java.util.UUID;
 @Validated
 class InternalFeedbackController {
 
+    /** Constraint group checked by hand after the token check (so @Valid, which runs the Default group, never turns an anonymous 401 into a 400). */
+    interface AfterToken {
+    }
+
     @Schema(name = "FeedbackRecordRequest")
-    record Request(@NotNull UUID tenantId, @NotNull UUID encounterId, @Min(0) @Max(10) int score, String category,
-                   @Size(max = FeedbackService.MAX_COMMENT) String comment, boolean wantsCallback) {
+    record Request(@NotNull(groups = AfterToken.class) UUID tenantId, @NotNull(groups = AfterToken.class) UUID encounterId,
+                   @Min(value = 0, groups = AfterToken.class) @Max(value = 10, groups = AfterToken.class) int score, String category,
+                   @Size(max = FeedbackService.MAX_COMMENT, groups = AfterToken.class) String comment, boolean wantsCallback) {
     }
 
     @Schema(name = "FeedbackRecordResponse")
@@ -51,12 +56,12 @@ class InternalFeedbackController {
     /** complaintRef is always null until COM-058 (complaints) exists: the callback wish is stored on the answer. */
     @PostMapping("/internal/v1/feedback")
     @ResponseStatus(HttpStatus.CREATED)
-    Response record(@RequestBody Request r, @RequestHeader(value = "X-Internal-Token", required = false) String presented) {
+    Response record(@jakarta.validation.Valid @RequestBody Request r, @RequestHeader(value = "X-Internal-Token", required = false) String presented) {
         if (token.length == 0 || presented == null || !MessageDigest.isEqual(token, presented.getBytes(StandardCharsets.UTF_8))) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized", "Unauthorized", "Internal service identity required.");
         }
         // validated after the token check so an anonymous caller always gets 401, never a 400 that leaks the schema
-        var violations = validator.validate(r);
+        var violations = validator.validate(r, AfterToken.class);
         if (!violations.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
                     violations.stream().map(v -> v.getPropertyPath() + ": " + v.getMessage()).sorted().collect(java.util.stream.Collectors.joining("; ")));

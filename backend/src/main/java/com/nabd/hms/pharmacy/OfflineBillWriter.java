@@ -2,6 +2,7 @@ package com.nabd.hms.pharmacy;
 
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
+import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.DomainEventType;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.common.EventPublisher;
@@ -32,14 +33,16 @@ class OfflineBillWriter {
     private final EventPublisher events;
     private final AuditService audit;
     private final ActorDirectory actors;
+    private final ClinicClock clock;
 
-    OfflineBillWriter(OfflineBillRepository repo, DispenseInvoicing invoicing, TenantContext tenant, EventPublisher events, AuditService audit, ActorDirectory actors) {
+    OfflineBillWriter(OfflineBillRepository repo, DispenseInvoicing invoicing, TenantContext tenant, EventPublisher events, AuditService audit, ActorDirectory actors, ClinicClock clock) {
         this.repo = repo;
         this.invoicing = invoicing;
         this.tenant = tenant;
         this.events = events;
         this.audit = audit;
         this.actors = actors;
+        this.clock = clock;
     }
 
     OfflineBillDtos.Result sync(UUID staffId, String ip, String deviceId, OfflineBillDtos.Bill bill) {
@@ -56,7 +59,7 @@ class OfflineBillWriter {
             throw new ApiException(HttpStatus.CONFLICT, "provisional-no-reused", "Provisional number reused", "Another bill of this device holds that number.");
         }
         // PHL-036: the device clock dates a GST invoice, so refuse a clearly wrong one (future beyond skew, or older than 90 days)
-        Instant now = Instant.now();
+        Instant now = clock.now();
         if (bill.createdAt() != null && (bill.createdAt().isAfter(now.plus(java.time.Duration.ofMinutes(10)))
                 || bill.createdAt().isBefore(now.minus(java.time.Duration.ofDays(90))))) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "created-at-implausible", "Bill time implausible",

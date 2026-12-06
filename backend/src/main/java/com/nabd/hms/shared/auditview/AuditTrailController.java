@@ -88,7 +88,7 @@ class AuditTrailController {
     @PostMapping("/exports")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @PreAuthorize("hasAuthority('compliance:export')")
-    ExportAccepted export(@AuthenticationPrincipal Jwt jwt, @RequestBody ExportRequest req, HttpServletRequest http) {
+    ExportAccepted export(@AuthenticationPrincipal Jwt jwt, @jakarta.validation.Valid @RequestBody ExportRequest req, HttpServletRequest http) {
         ExportFilters f = req.filters() == null ? new ExportFilters(null, null, null, null, null, null) : req.filters();
         return new ExportAccepted(service.export(jwt, new AuditTrailService.Filters(f.patientId(), f.actorId(), f.kind(), f.action(), f.from(), f.to()),
                 req.format(), RequestMeta.clientIp(http)));

@@ -20,7 +20,7 @@ import java.util.UUID;
  * branch to see another). Finalised = every invoice not void/cancelled, dated by clinic month; credit notes by their issue month.
  * Everything is minor units read from what the tax engine stored (invoice_line_taxes, credit_note_lines.taxes): nothing is recomputed,
  * no rate or rule lives here. No patient data is read.
- * shortcut: KSA "Saudi national 0%" is told apart from other nil lines only by tax_category; the nationality reason is not stored on a
+ * shortcut: Saudi Arabia "Saudi national 0%" is told apart from other nil lines only by tax_category; the nationality reason is not stored on a
  * line yet (DECISIONS_PENDING), so Saudi 0% lines show as zeroRated and non-Saudi 15% lines as their own rate row.
  */
 @Service

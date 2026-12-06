@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** IDC-025: a clinic in a market that requires a named grievance officer (India, KSA) cannot go live without one. */
+/** IDC-025: a clinic in a market that requires a named grievance officer (India, Saudi Arabia) cannot go live without one. */
 @Component
 class GrievanceContactGoLiveCheck implements GoLiveCheck {
 
