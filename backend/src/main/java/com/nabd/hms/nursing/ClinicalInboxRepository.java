@@ -15,6 +15,7 @@ import java.util.UUID;
 @Repository
 class ClinicalInboxRepository {
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "ClinicalInboxItem")
     record Item(UUID id, UUID patientId, UUID conversationRef, String rule, String priority, String status, Instant slaDueAt, Instant slaBreachedAt,
                 UUID answeredBy, Instant answeredAt, UUID forwardedTo, Instant createdAt, UUID encounterId) {}
 

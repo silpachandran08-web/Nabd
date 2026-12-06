@@ -1680,7 +1680,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ApproveRequest"
+              $ref: "#/components/schemas/EstimateApproveRequest"
         required: true
       responses:
         "200":
@@ -16462,7 +16462,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Item"
+                  $ref: "#/components/schemas/LabReportItem"
           description: OK
           headers:
             X-Result-Truncated:
@@ -17491,14 +17491,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PolicyRequest"
+              $ref: "#/components/schemas/LabReportPolicyRequest"
         required: true
       responses:
         "200":
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/PolicyRequest"
+                $ref: "#/components/schemas/LabReportPolicyRequest"
           description: OK
         "401":
           content:
@@ -25846,7 +25846,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Request"
+                  $ref: "#/components/schemas/RefillRequest"
           description: OK
           headers:
             X-Result-Truncated:
@@ -25894,7 +25894,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/Request"
+                $ref: "#/components/schemas/RefillRequest"
           description: OK
         "401":
           content:
@@ -25932,7 +25932,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/Request"
+                $ref: "#/components/schemas/RefillRequest"
           description: OK
         "401":
           content:
@@ -25970,7 +25970,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/Request"
+                $ref: "#/components/schemas/RefillRequest"
           description: OK
         "401":
           content:
@@ -33849,7 +33849,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/Summary"
+                $ref: "#/components/schemas/TaxSummary"
           description: OK
         "401":
           content:
@@ -43270,19 +43270,17 @@ components:
     ApproveRequest:
       type: object
       properties:
-        phoneHash:
+        approvedBy:
           type: string
-          minLength: 1
-          pattern: "[0-9a-f]{64}"
-        positions:
-          type: array
-          items:
-            type: integer
-            format: int32
-          maxItems: 50
-          minItems: 0
+          maxLength: 200
+          minLength: 0
+        csoApprovalRef:
+          type: string
+          maxLength: 200
+          minLength: 0
       required:
-      - phoneHash
+      - approvedBy
+      - csoApprovalRef
     ApproveResponse:
       type: object
       properties:
@@ -44267,13 +44265,24 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Item"
+    BreakGlassRemovedItem:
+      type: object
+      properties:
+        removedAt:
+          type: string
+          format: date-time
+        staffId:
+          type: string
+          format: uuid
+        staffName:
+          type: string
     BreakGlassRemovedResponse:
       type: object
       properties:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/Item"
+            $ref: "#/components/schemas/BreakGlassRemovedItem"
     BreakGlassResponse:
       type: object
       properties:
@@ -45192,11 +45201,11 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/Item"
+            $ref: "#/components/schemas/MilestoneItem"
         priorConcerns:
           type: array
           items:
-            $ref: "#/components/schemas/Item"
+            $ref: "#/components/schemas/MilestoneItem"
     Checkout:
       type: object
       properties:
@@ -48657,7 +48666,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/Item"
+            $ref: "#/components/schemas/EstimateItem"
         number:
           type: string
         patientId:
@@ -48686,6 +48695,59 @@ components:
         visitId:
           type: string
           format: uuid
+    EstimateApproveRequest:
+      type: object
+      properties:
+        phoneHash:
+          type: string
+          minLength: 1
+          pattern: "[0-9a-f]{64}"
+        positions:
+          type: array
+          items:
+            type: integer
+            format: int32
+          maxItems: 50
+          minItems: 0
+      required:
+      - phoneHash
+    EstimateItem:
+      type: object
+      properties:
+        approved:
+          type: boolean
+        bookingRequestId:
+          type: string
+          format: uuid
+        chargeCode:
+          type: string
+        description:
+          type: string
+        id:
+          type: string
+          format: uuid
+        invoiceLineId:
+          type: string
+          format: uuid
+        netMinor:
+          type: integer
+          format: int64
+        position:
+          type: integer
+          format: int32
+        quantity:
+          type: integer
+          format: int32
+        taxMinor:
+          type: integer
+          format: int64
+        taxes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tax"
+        totalMinor:
+          type: integer
+          format: int64
     EtaAccuracyItem:
       type: object
       properties:
@@ -50450,7 +50512,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/Item"
+            $ref: "#/components/schemas/LabReportItem"
         unread:
           type: integer
           format: int32
@@ -51290,13 +51352,13 @@ components:
     Item:
       type: object
       properties:
-        code:
+        classId:
           type: string
-        label:
-          type: object
-          additionalProperties:
-            type: object
-        status:
+        lang:
+          type: string
+        matchKind:
+          type: string
+        value:
           type: string
     Job:
       type: object
@@ -52375,6 +52437,53 @@ components:
           format: uuid
       required:
       - recollectionTaskId
+    LabReportItem:
+      type: object
+      properties:
+        acknowledged:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        critical:
+          type: boolean
+        dueAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        patientNotice:
+          type: string
+        releaseMode:
+          type: string
+        releasedAt:
+          type: string
+          format: date-time
+        sensitive:
+          type: boolean
+        status:
+          type: string
+        updated:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+    LabReportPolicyRequest:
+      type: object
+      properties:
+        autoRelease:
+          type: boolean
+        sensitive:
+          type: boolean
     LabResultCurrent:
       type: object
       properties:
@@ -53363,6 +53472,20 @@ components:
       - source
       - status
       - testCount
+    LastRun:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        deliveries:
+          type: integer
+          format: int32
+        failedDeliveries:
+          type: integer
+          format: int32
+        status:
+          type: string
     LateArrivalRequest:
       type: object
       properties:
@@ -54488,6 +54611,17 @@ components:
       required:
       - challengeId
       - code
+    MilestoneItem:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: object
+          additionalProperties:
+            type: object
+        status:
+          type: string
     MilestoneItemInput:
       type: object
       properties:
@@ -58051,6 +58185,26 @@ components:
         stockedItems:
           type: integer
           format: int32
+    PharmacySnapshotItem:
+      type: object
+      properties:
+        class:
+          type: string
+        code:
+          type: string
+        generic:
+          type: string
+        gtin:
+          type: string
+        id:
+          type: string
+        isRx:
+          type: boolean
+        name:
+          type: string
+        onHand:
+          type: integer
+          format: int32
     PharmacySnapshotResponse:
       type: object
       properties:
@@ -58065,7 +58219,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/Item"
+            $ref: "#/components/schemas/PharmacySnapshotItem"
         prices:
           type: array
           items:
@@ -58073,10 +58227,25 @@ components:
         rules:
           type: array
           items:
-            $ref: "#/components/schemas/Rule"
+            $ref: "#/components/schemas/PharmacySnapshotRule"
         seq:
           type: integer
           format: int64
+    PharmacySnapshotRule:
+      type: object
+      properties:
+        ackRequired:
+          type: boolean
+        class:
+          type: string
+        label:
+          type: string
+        pharmacistWarning:
+          type: boolean
+        register:
+          type: string
+        requiresRx:
+          type: boolean
     PharmacyStockAdjustmentRequest:
       type: object
       properties:
@@ -58865,10 +59034,43 @@ components:
     PolicyRequest:
       type: object
       properties:
-        autoRelease:
-          type: boolean
-        sensitive:
-          type: boolean
+        cardDocumentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 4
+          minItems: 0
+        memberId:
+          type: string
+          maxLength: 64
+          minLength: 0
+        payerId:
+          type: string
+          format: uuid
+        planId:
+          type: string
+          format: uuid
+        policyNumber:
+          type: string
+          maxLength: 64
+          minLength: 0
+        relationship:
+          type: string
+          pattern: self|spouse|child|parent|other
+        validFrom:
+          type: string
+          format: date
+        validTo:
+          type: string
+          format: date
+      required:
+      - memberId
+      - payerId
+      - policyNumber
+      - relationship
+      - validFrom
+      - validTo
     PolicyResponse:
       type: object
       properties:
@@ -60561,6 +60763,31 @@ components:
         referralSourceId:
           type: string
           format: uuid
+    RefillRequest:
+      type: object
+      properties:
+        approvedBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        dueOn:
+          type: string
+          format: date
+        id:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        scheduleId:
+          type: string
+          format: uuid
+        selfServe:
+          type: boolean
+        status:
+          type: string
     RefreshRequest:
       type: object
       properties:
@@ -61142,28 +61369,14 @@ components:
     Request:
       type: object
       properties:
-        approvedBy:
+        gstRate:
+          type: number
+        sacHsn:
           type: string
-          format: uuid
-        createdAt:
+        taxCategory:
           type: string
-          format: date-time
-        dueOn:
-          type: string
-          format: date
-        id:
-          type: string
-          format: uuid
-        patientId:
-          type: string
-          format: uuid
-        scheduleId:
-          type: string
-          format: uuid
-        selfServe:
+        taxInclusive:
           type: boolean
-        status:
-          type: string
     RequestGrantRequest:
       type: object
       properties:
@@ -61501,18 +61714,19 @@ components:
     Rule:
       type: object
       properties:
-        ackRequired:
-          type: boolean
-        class:
+        classId:
           type: string
-        label:
-          type: string
-        pharmacistWarning:
+        defaultDays:
+          type: integer
+          format: int32
+        fixed:
           type: boolean
-        register:
-          type: string
-        requiresRx:
-          type: boolean
+        maxDays:
+          type: integer
+          format: int32
+        maxRefills:
+          type: integer
+          format: int32
     RuleResponse:
       type: object
       properties:
@@ -64545,38 +64759,29 @@ components:
     Summary:
       type: object
       properties:
-        byRate:
-          type: array
-          items:
-            $ref: "#/components/schemas/RateRow"
-        creditNotes:
-          $ref: "#/components/schemas/CreditNotes"
-        currency:
-          type: string
-        exemptMinor:
-          type: integer
-          format: int64
-        invoiceCount:
+        dayOfMonth:
           type: integer
           format: int32
-        month:
-          type: string
-        outputTaxMinor:
+        dayOfWeek:
           type: integer
-          format: int64
-        seriesRanges:
-          type: array
-          items:
-            $ref: "#/components/schemas/SeriesRange"
-        taxRegistrationId:
+          format: int32
+        frequency:
+          type: string
+        lastRun:
+          $ref: "#/components/schemas/LastRun"
+        nextRunAt:
+          type: string
+          format: date-time
+        recipients:
+          type: integer
+          format: int32
+        reportId:
+          type: string
+        scheduleId:
           type: string
           format: uuid
-        taxableMinor:
-          type: integer
-          format: int64
-        zeroRatedMinor:
-          type: integer
-          format: int64
+        time:
+          type: string
     SummaryLine:
       type: object
       properties:
@@ -64763,6 +64968,41 @@ components:
           type: number
         type:
           type: string
+    TaxSummary:
+      type: object
+      properties:
+        byRate:
+          type: array
+          items:
+            $ref: "#/components/schemas/RateRow"
+        creditNotes:
+          $ref: "#/components/schemas/CreditNotes"
+        currency:
+          type: string
+        exemptMinor:
+          type: integer
+          format: int64
+        invoiceCount:
+          type: integer
+          format: int32
+        month:
+          type: string
+        outputTaxMinor:
+          type: integer
+          format: int64
+        seriesRanges:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeriesRange"
+        taxRegistrationId:
+          type: string
+          format: uuid
+        taxableMinor:
+          type: integer
+          format: int64
+        zeroRatedMinor:
+          type: integer
+          format: int64
     TemplateCreated:
       type: object
       properties:

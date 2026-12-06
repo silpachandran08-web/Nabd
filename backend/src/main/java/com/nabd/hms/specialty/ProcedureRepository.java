@@ -12,6 +12,7 @@ import java.util.UUID;
 @Repository
 class ProcedureRepository {
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "ProcedureItem")
     record Item(UUID id, String profileCode, String name, String chargeCode, String kind, String sessionFieldSetId, String preCare,
                 String postCare, String fluenceLimitsJson, boolean active) {
     }

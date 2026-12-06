@@ -8,6 +8,7 @@ import java.util.UUID;
 public interface DispenseSafety {
 
     /** ref = the caller's key for the line (the prescription item); drugId = the stocked item's drug master id (null = free text). */
+    @io.swagger.v3.oas.annotations.media.Schema(name = "DispenseSafetyItem")
     record Item(String ref, String drugName, String drugId) {
     }
 

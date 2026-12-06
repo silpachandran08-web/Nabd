@@ -20,6 +20,7 @@ class GynRepository {
                    Integer gravida, Integer para, List<String> riskFlags, String status, String outcome, LocalDate outcomeOn) {
     }
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "GynItem")
     record Item(UUID id, UUID episodeId, String code, LocalDate dueFrom, LocalDate dueTo, String status, LocalDate completedOn, UUID appointmentId) {
     }
 

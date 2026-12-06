@@ -35,6 +35,7 @@ public final class EstimateDtos {
     public record Tax(String type, BigDecimal rate, long amountMinor) {
     }
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "EstimateItem")
     public record Item(UUID id, int position, String chargeCode, String description, int quantity, long netMinor, List<Tax> taxes,
                        long taxMinor, long totalMinor, boolean approved, UUID bookingRequestId, UUID invoiceLineId) {
     }
@@ -48,6 +49,7 @@ public final class EstimateDtos {
     }
 
     /** What the Edge sends: the patient's phone hash and the item numbers (positions) they approve; empty or absent = all items. */
+    @io.swagger.v3.oas.annotations.media.Schema(name = "EstimateApproveRequest")
     public record ApproveRequest(@NotBlank @jakarta.validation.constraints.Pattern(regexp = "[0-9a-f]{64}") String phoneHash,
                                  @Size(max = 50) List<Integer> positions) {
     }

@@ -213,6 +213,7 @@ public class LabReportService {
         }
     }
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "LabReportItem")
     public record Item(UUID id, UUID orderId, UUID patientId, String patientName, int version, boolean updated, String status, boolean sensitive,
                        boolean critical, Instant createdAt, Instant releasedAt, String releaseMode, String patientNotice, Instant dueAt,
                        boolean acknowledged) {

@@ -37,6 +37,7 @@ public class RefillService {
     static final int LEAD_DAYS = 5;
     private static final Logger log = LoggerFactory.getLogger(RefillService.class);
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "RefillRequest")
     public record Request(UUID id, UUID patientId, UUID scheduleId, String status, boolean selfServe, UUID approvedBy, LocalDate dueOn, java.time.Instant createdAt) {
     }
 

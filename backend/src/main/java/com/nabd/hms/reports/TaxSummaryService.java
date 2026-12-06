@@ -38,6 +38,7 @@ public class TaxSummaryService {
     }
 
     /** Net values already have credit notes taken off. */
+    @io.swagger.v3.oas.annotations.media.Schema(name = "TaxSummary")
     public record Summary(String month, String currency, UUID taxRegistrationId, int invoiceCount,
                           long taxableMinor, long exemptMinor, long zeroRatedMinor, long outputTaxMinor,
                           List<RateRow> byRate, CreditNotes creditNotes, List<SeriesRange> seriesRanges) {

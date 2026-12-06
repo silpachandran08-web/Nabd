@@ -28,6 +28,7 @@ public class MilestoneService {
 
     private static final Set<String> STATUSES = Set.of("achieved", "not_yet", "concern");
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "MilestoneItem")
     public record Item(String code, Map<String, Object> label, String status) {
     }
 

@@ -21,6 +21,7 @@ import java.util.UUID;
 @Repository
 class AlertAnalyticsRepository {
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "AlertAnalyticsRule")
     record Rule(String ruleId, String kind, String severity, String tier, long shown, long overridden, long removed, long tenants,
                 Map<String, Long> reasons) {
     }

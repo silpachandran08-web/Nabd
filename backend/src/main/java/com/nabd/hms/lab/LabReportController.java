@@ -34,6 +34,7 @@ import java.util.UUID;
 @RestController
 public class LabReportController {
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "LabReportPolicyRequest")
     public record PolicyRequest(boolean sensitive, boolean autoRelease) {
     }
 
