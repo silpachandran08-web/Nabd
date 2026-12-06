@@ -75,7 +75,8 @@
     "noInvoice": "No invoice has been generated for this visit yet.",
     "quoteFailed": "Couldn't work out the tax for this bill. Try again.",
     "quoteLoading": "Working out the total…",
-    "billOfSupplyNote": "No tax is charged: this clinic issues a Bill of Supply because it is not registered for GST."
+    "billOfSupplyNote": "No tax is charged: this clinic issues a Bill of Supply because it is not registered for GST.",
+    "offline": "You are offline — payments cannot be queued"
   },
   "otc": {
     "surface": "Counter sale",
@@ -96,7 +97,8 @@
     "rxWait": "Link a signed prescription to every Rx item before checkout.",
     "generating": "Generating…",
     "paperRx": "Paper Rx",
-    "paperRxLinked": "Paper Rx: {doctor} · {qty} on the prescription"
+    "paperRxLinked": "Paper Rx: {doctor} · {qty} on the prescription",
+    "offline": "You are offline — payments cannot be queued"
   },
   "returns": {
     "noBill": "No bill with that number in this clinic.",
@@ -429,5 +431,11 @@
     "paid": "Paid. The invoice is updated.",
     "declined": "The payment did not go through. Create a new request.",
     "expired": "This request expired. Create a new one."
+  },
+  "payRecovery": {
+    "checking": "Checking payment status…",
+    "recorded": "Payment recorded",
+    "notRecorded": "Not recorded — retry",
+    "retry": "Retry"
   }
 }
