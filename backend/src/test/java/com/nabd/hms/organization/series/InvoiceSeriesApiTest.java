@@ -119,7 +119,7 @@ class InvoiceSeriesApiTest extends ApiTestBase {
 
         List<ResponseEntity<Map>> resps = parallel(50, i -> () -> checkout(token, entries.get(i)));
 
-        assertThat(resps).allSatisfy(r -> assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK));
+        assertThat(resps).allSatisfy(r -> assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CREATED));
         String prefix = "INV-" + currentFy(tenant) + "-";
         List<String> numbers = resps.stream().map(r -> (String) r.getBody().get("invoiceNumber")).sorted().toList();
         List<String> expected = new ArrayList<>();
