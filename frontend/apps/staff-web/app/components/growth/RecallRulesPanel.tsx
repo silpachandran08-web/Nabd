@@ -54,7 +54,7 @@ export default function RecallRulesPanel() {
         : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <thead><tr><th>{t("col.name")}</th><th>{t("col.trigger")}</th><th>{t("col.interval")}</th><th>{t("col.callback")}</th><th>{t("col.max")}</th><th>{t("col.status")}</th>{canEdit && <th />}</tr></thead>
+              <thead><tr><th scope="col">{t("col.name")}</th><th scope="col">{t("col.trigger")}</th><th scope="col">{t("col.interval")}</th><th scope="col">{t("col.callback")}</th><th scope="col">{t("col.max")}</th><th scope="col">{t("col.status")}</th>{canEdit && <th scope="col" />}</tr></thead>
               <tbody>
                 {rules.map((r) => (
                   <tr key={r.id}>

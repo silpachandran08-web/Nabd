@@ -21,7 +21,7 @@ export const EXCLUDED = {
   '/[...slug]': 'catch-all for unbuilt areas: one skeleton, already covered by the named built-later screens', '/owner/[...slug]': 'catch-all', '/platform/[...slug]': 'catch-all',
 };
 /** Dynamic segments -> the synthetic id the mocks answer for. */
-const PARAMS = { '[token]': 'vrtoken0000000000000001', '[linkId]': 'vrlink00000000000000001', '[id]': 'inv-1', '[code]': 'vrcode0000000000000001', '[tenantId]': 'tenant-1', '[queueEntryId]': '33333333-3333-4333-8333-333333333333' };
+const PARAMS = { '[token]': 'vrtoken0000000000000001', '[linkId]': 'vrlink00000000000000001', '[id]': 'inv-1', '[code]': 'vrcode0000000000000001', '[tenantId]': 'tenant-1', '[queueEntryId]': '33333333-3333-4333-8333-333333333333', '[slug]': 'vr-clinic', '[doctorId]': 'vr-doctor' };
 /** Screens a journey already has seeded mocks for (smoke/nightly.mjs): the snapshot reuses that journey's back end and role. */
 export const JOURNEY_OF = { '/arrivals': 'J2', '/schedule': 'J3', '/consult': 'J5', '/nursing': 'J8', '/checkout/[queueEntryId]': 'J9', '/checkout/otc': 'J10', '/packages': 'J12', '/billing': 'J13', '/platform/provisioning': 'J15' };
 const QUERY = { '/consult': '?entry=e1&step=reason' };

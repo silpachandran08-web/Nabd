@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { followQueue, meApi, MeError, type MyBooking, type QueueEntry, type ReasonCode } from "../lib/meApi";
+import { followQueue, meApi, MeError, type MyBooking, type MyQueueEntry, type ReasonCode } from "../lib/meApi";
 import { formatWhen, makeT, newKey } from "./util";
 import styles from "./linkflow.module.css";
 
@@ -18,7 +18,7 @@ export default function MyBookings({ slug, clinic, timeZone, messages, locale }:
   const [session, setSession] = useState("");
   const [scope, setScope] = useState<"upcoming" | "past">("upcoming");
   const [items, setItems] = useState<MyBooking[] | null>(null);
-  const [queue, setQueue] = useState<QueueEntry[] | null>(null);
+  const [queue, setQueue] = useState<MyQueueEntry[] | null>(null);
   const [live, setLive] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "alert"; text: string } | null>(null);

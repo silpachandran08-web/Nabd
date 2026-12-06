@@ -227,6 +227,10 @@
     "lab-catalog": {
       "label": "Test catalogue",
       "short": "Catalogue"
+    },
+    "lab-referrals": {
+      "label": "Referrals",
+      "short": "Referrals"
     }
   },
   "soloNav": {

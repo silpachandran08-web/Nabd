@@ -117,12 +117,12 @@ export default function LabQc() {
           {chart.points.length === 0 ? <p>No QC values in the last 30 days.</p> : chart.targets.map((t) => (
             <svg key={t.level} viewBox={`-40 -10 ${W + 60} ${H + 20}`} role="img" aria-label={`Levey-Jennings chart, level ${t.level}`} style={{ width: "100%", maxWidth: 720 }}>
               {SD_LINES.map((s) => (
-                <g key={s}><line x1={0} x2={W} y1={yOf(s, H)} y2={yOf(s, H)} stroke="var(--nb-border, #888)" strokeDasharray={s === 0 ? undefined : "4 4"} />
+                <g key={s}><line x1={0} x2={W} y1={yOf(s, H)} y2={yOf(s, H)} stroke="var(--nb-border-default)" strokeDasharray={s === 0 ? undefined : "4 4"} />
                   <text x={-6} y={yOf(s, H) + 4} textAnchor="end" fontSize={11} fill="currentColor">{s === 0 ? "mean" : `${s > 0 ? "+" : ""}${s}SD`}</text></g>
               ))}
               <polyline fill="none" stroke="currentColor" strokeWidth={1.5} points={chartModel(chart.points, t.level, W, H).map((p) => `${p.x},${p.y}`).join(" ")} />
               {chartModel(chart.points, t.level, W, H).map((p) => (
-                <circle key={p.runId} cx={p.x} cy={p.y} r={p.status === "accept" ? 4 : 6} fill={p.status === "reject" ? "var(--nb-danger, #d33)" : p.status === "warn" ? "var(--nb-warning, #e90)" : "currentColor"}>
+                <circle key={p.runId} cx={p.x} cy={p.y} r={p.status === "accept" ? 4 : 6} fill={p.status === "reject" ? "var(--nb-danger-500)" : p.status === "warn" ? "var(--nb-warn-500)" : "currentColor"}>
                   <title>{p.value}{p.rules.length ? ` (${p.rules.join(", ")})` : ""}</title></circle>
               ))}
             </svg>

@@ -227,6 +227,10 @@
     "lab-catalog": {
       "label": "जाँच सूची",
       "short": "सूची"
+    },
+    "lab-referrals": {
+      "label": "रेफ़रल",
+      "short": "रेफ़रल"
     }
   },
   "soloNav": {

@@ -53,7 +53,7 @@ export default function RecallCallbackList() {
         : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <thead><tr><th>{t("col.patient")}</th><th>{t("col.doctor")}</th><th>{t("col.reason")}</th><th>{t("col.due")}</th><th>{t("col.messages")}</th><th>{t("col.last")}</th><th /></tr></thead>
+              <thead><tr><th scope="col">{t("col.patient")}</th><th scope="col">{t("col.doctor")}</th><th scope="col">{t("col.reason")}</th><th scope="col">{t("col.due")}</th><th scope="col">{t("col.messages")}</th><th scope="col">{t("col.last")}</th><th scope="col" /></tr></thead>
               <tbody>
                 {items.map((i) => {
                   const tel = telHref(i.patient.phone);

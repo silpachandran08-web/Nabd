@@ -123,10 +123,12 @@ test("FEF-014 AC1: CI stage 5 runs the gate (blocking) for spec, generator and f
 // Consumers of the queue row / patient fields that the reception, nursing, consult and schedule screens read.
 const tokenConsumers = () => {
   const out = [];
-  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.tsx?$/.test(e.name) && /\.tokenNumber\b/.test(readFileSync(p, "utf8"))) out.push(p.slice(APP.length + 1)); } };
+  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.tsx?$/.test(e.name) && /(?<!styles)\.tokenNumber\b/.test(readFileSync(p, "utf8"))) out.push(p.slice(APP.length + 1)); } };
   walk(join(APP, "app"));
   // lib/api.ts reads tokenNumber off the ALREADY_CHECKED_IN problem extension, not a queue row.
-  return out.filter((p) => p !== "app/lib/api.ts").sort();
+  // ReferDialog reads ReferralResponse.tokenNumber (the new referral token), a different generated type from the queue row.
+  // `styles.tokenNumber` (a CSS-module class) is excluded by the regex above.
+  return out.filter((p) => p !== "app/lib/api.ts" && p !== "app/components/consult/referral/ReferDialog.tsx").sort();
 };
 
 test("FEF-014 AC2: renaming spec fields breaks compilation of EVERY consumer (QueueEntryResponse.tokenNumber/status, PatientDetailResponse.name, WaitEstimateResponse.estimatedMinutes)", { timeout: 300_000 }, () => {

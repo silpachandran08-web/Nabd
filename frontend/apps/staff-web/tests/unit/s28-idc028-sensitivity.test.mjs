@@ -58,7 +58,8 @@ test("IDC-028 unmark: clearing every category is allowed only when the record al
   assert.deepEqual(markRequest([], "Patient asked", ["genetic"]), { ok: true, body: { categories: [], reason: "Patient asked" } });
   assert.deepEqual(markRequest([], "Patient asked", []), { ok: false, error: "pickCategory" });
   assert.deepEqual(markRequest([], "abc", ["genetic"]), { ok: false, error: "reasonLength" });
-  assert.match(control, /markRequest\(selected, reason, load\.labels\)/);
+  // `labels` is load.labels narrowed to the ok state (load is not narrowed inside submit())
+  assert.match(control, /const labels = load\.labels;[\s\S]*markRequest\(selected, reason, labels\)/);
   for (const k of ["unmarkHint", "notAuthorRecord"]) assert.ok(messages[k], k);
 });
 

@@ -48,7 +48,7 @@ export default function RecallResultsPanel() {
         : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <thead><tr><th>{t(groupBy === "rule" ? "col.rule" : "col.doctor")}</th><th>{t("col.due")}</th><th>{t("col.messaged")}</th><th>{t("col.booked")}</th><th>{t("col.conversion")}</th><th>{t("col.revenue")}</th></tr></thead>
+              <thead><tr><th scope="col">{t(groupBy === "rule" ? "col.rule" : "col.doctor")}</th><th scope="col">{t("col.due")}</th><th scope="col">{t("col.messaged")}</th><th scope="col">{t("col.booked")}</th><th scope="col">{t("col.conversion")}</th><th scope="col">{t("col.revenue")}</th></tr></thead>
               <tbody>
                 {report.rows.map((r) => (
                   <tr key={r.key}>

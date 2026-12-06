@@ -14,7 +14,7 @@ export class MeError extends Error {
 
 export type MyBooking = { appointmentRef: string; patientRef: string; firstName: string; doctorId: string; doctorName: string; startTime: string; status: string };
 export type ReasonCode = { code: string; label: string; requiresNote: boolean };
-export type QueueEntry = { appointmentRef: string; position: number | null; rangeLabel: string | null };
+export type MyQueueEntry = { appointmentRef: string; position: number | null; rangeLabel: string | null };
 
 export function failureOf(status: number, code: string | null): MeFailure {
   if (status === 401) return code === "INVALID_CODE" ? "wrong_code" : "unauthenticated";
@@ -58,10 +58,10 @@ export const meApi = (f: Fetch = (...a) => fetch(...a)) => ({
 });
 
 /** Splits an SSE text buffer into complete `queue` events; returns what is left of the buffer. */
-export function parseSse(buffer: string): { events: { items: QueueEntry[]; v: number }[]; rest: string } {
+export function parseSse(buffer: string): { events: { items: MyQueueEntry[]; v: number }[]; rest: string } {
   const parts = buffer.split("\n\n");
   const rest = parts.pop() ?? "";
-  const events: { items: QueueEntry[]; v: number }[] = [];
+  const events: { items: MyQueueEntry[]; v: number }[] = [];
   for (const block of parts) {
     const data = block.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("");
     if (!data) continue; // a keep-alive comment
@@ -71,7 +71,7 @@ export function parseSse(buffer: string): { events: { items: QueueEntry[]; v: nu
 }
 
 /** The live queue: fetch streaming (EventSource cannot send the bearer header). Reconnects after a pause until stopped. */
-export function followQueue(session: string, onEntries: (e: QueueEntry[]) => void, onState: (live: boolean) => void, f: Fetch = (...a) => fetch(...a)): () => void {
+export function followQueue(session: string, onEntries: (e: MyQueueEntry[]) => void, onState: (live: boolean) => void, f: Fetch = (...a) => fetch(...a)): () => void {
   const ctl = new AbortController();
   (async () => {
     while (!ctl.signal.aborted) {
