@@ -46,7 +46,18 @@ class CdsRxSafetyService implements RxSafetyService {
                 if (run != null) {
                     run.remote(r.get().ruleVersions(), r.get().requestHash());
                 }
-                return r.get().findings();
+                // remote knowledge can have gaps (unknown drug, older KB): the in-process local rules always run too, so a local
+                // allergy, pregnancy or controlled-drug finding never disappears because the remote answered empty (CLN-035 gate #1)
+                if (run != null) {
+                    run.local(dict.label(), false);
+                }
+                List<Finding> merged = new ArrayList<>(r.get().findings());
+                for (Finding f : local.checkLine(drugName, brandName, codes, allergies, profile, dict, today)) {
+                    if (merged.stream().noneMatch(x -> x.kind().equals(f.kind()) && RxSafetyService.sameMatch(x.matched(), f.matched()))) {
+                        merged.add(f);
+                    }
+                }
+                return merged;
             }
         }
         if (run != null) {

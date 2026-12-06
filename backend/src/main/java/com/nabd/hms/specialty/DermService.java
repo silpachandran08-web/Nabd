@@ -329,7 +329,7 @@ public class DermService {
 
     /**
      * The scheduled pass for the bound tenant: each follow-up due today or earlier that was not yet reminded gets ONE message. 'send_photo'
-     * carries a fresh single-use upload link; a blocked request (no messaging consent) is tried again on the next run under a new key.
+     * carries a fresh single-use upload link; a blocked request (no messaging consent) is tried again under a new key after 24 h, at most 5 times.
      * Returns the number of reminders asked for. Needs the bound tenant (TenantScope).
      */
     @Transactional
@@ -338,7 +338,8 @@ public class DermService {
         LocalDate today = clock.clinicDate(t);
         int sent = 0;
         for (Map<String, Object> f : jdbc.queryForList("SELECT id, patient_id, mode, next_due_on, reminder_attempts FROM photo_followups WHERE tenant_id = ? AND status = 'active' " +
-                "AND next_due_on <= ? ORDER BY next_due_on, id LIMIT 200 FOR UPDATE SKIP LOCKED", t, today)) {
+                "AND next_due_on <= ? AND (reminder_attempts = 0 OR (reminder_attempts < 5 AND updated_at < now() - interval '24 hours')) " +
+                "ORDER BY next_due_on, id LIMIT 200 FOR UPDATE SKIP LOCKED", t, today)) {
             UUID id = (UUID) f.get("id");
             UUID patient = (UUID) f.get("patient_id");
             boolean photo = "send_photo".equals(f.get("mode"));

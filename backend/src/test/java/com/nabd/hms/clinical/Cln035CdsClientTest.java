@@ -114,12 +114,12 @@ class Cln035CdsClientTest {
         CdsRxSafetyService s = service(url());
         try (CdsRun run = CdsRun.begin()) {
             List<RxSafetyService.Finding> f = line(s, "Warfarin 5 mg");
-            assertThat(f).singleElement().satisfies(x -> {
+            assertThat(f).filteredOn(x -> "Avoid in pregnancy".equals(x.message())).singleElement().satisfies(x -> {
                 assertThat(x.kind()).isEqualTo("pregnancy");
                 assertThat(x.message()).isEqualTo("Avoid in pregnancy");
                 assertThat(x.requiresDecision()).isTrue(); // fail-safe: same as the local pregnancy rule
             });
-            assertThat(run.source()).isEqualTo("remote");
+            assertThat(run.source()).isEqualTo("mixed"); // local rules always run too
             assertThat(run.ruleVersions()).containsEntry("RX-PREG-1", "2.1").containsEntry("kb", "KB-2026-01");
             assertThat(run.requestHashes()).hasSize(1);
         }
@@ -178,6 +178,20 @@ class Cln035CdsClientTest {
             assertThat(run.source()).isEqualTo("local");
         }
         assertThat(hits.get()).isZero();
+    }
+
+    @Test
+    void aRemoteAnswerWithNoFindingsNeverHidesALocalSevereAllergy() {
+        answer = "{\"findings\":[],\"kbVersion\":\"KB-2026-01\"}"; // the remote KB does not know the drug
+        CdsRxSafetyService s = service(url());
+        AllergyRow coded = new AllergyRow(UUID.randomUUID(), UUID.randomUUID(), "Penicillin", "severe", "anaphylaxis", true, null, Instant.EPOCH,
+                "drug", null, null, null, null, null, false, "ING-PEN", null, List.of());
+        try (CdsRun run = CdsRun.begin()) {
+            List<RxSafetyService.Finding> f = s.checkLine("Moxclav 625", null, null, List.of(coded), null, SafetyDictionaryFixtures.IN, TODAY);
+            assertThat(hits.get()).isEqualTo(1);
+            assertThat(f).extracting(RxSafetyService.Finding::kind).contains("allergy");
+            assertThat(run.source()).isEqualTo("mixed");
+        }
     }
 
     @Test

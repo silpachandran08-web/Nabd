@@ -288,6 +288,20 @@ class Cln049DermPatchBodyMapApiTest extends ApiTestBase {
     }
 
     @Test
+    void aBlockedReminderBacksOffFor24HoursAndStopsAfterFiveAttempts() {
+        Clinic c = clinic();
+        UUID f = followup(c, 28, "send_photo");
+        enableReminders(c, "photo_followup_due", 1);
+        su().update("UPDATE photo_followups SET next_due_on = current_date - 1, reminder_attempts = 1, updated_at = now() WHERE id = ?", f);
+        job.runOnce(); // one attempt failed minutes ago: not retried on the next 30-minute pass
+        assertThat(su().queryForObject("SELECT count(*) FROM photo_upload_links WHERE followup_id = ?", Integer.class, f)).isZero();
+        su().update("UPDATE photo_followups SET reminder_attempts = 5, updated_at = now() - interval '2 days' WHERE id = ?", f);
+        job.runOnce(); // past the cap: never retried again
+        assertThat(su().queryForObject("SELECT count(*) FROM photo_upload_links WHERE followup_id = ?", Integer.class, f)).isZero();
+        assertThat(requested(c)).isEmpty();
+    }
+
+    @Test
     void patientUploadLandsAsPatientSubmittedAndTheLinkWorksOnce() {
         Clinic c = clinic();
         UUID f = followup(c, 28, "send_photo");
@@ -362,6 +376,9 @@ class Cln049DermPatchBodyMapApiTest extends ApiTestBase {
         job.runOnce();
         assertThat(su().queryForObject("SELECT status FROM photo_followups WHERE id = ?", String.class, f)).isEqualTo("active");
         inTenantTx(c.t().id(), () -> jdbc.update("INSERT INTO consents (tenant_id, patient_id, consent_type) VALUES (?, ?::uuid, 'messaging')", c.t().id(), c.patientId()));
+        job.runOnce();
+        assertThat(su().queryForObject("SELECT status FROM photo_followups WHERE id = ?", String.class, f)).as("backed off for 24 h").isEqualTo("active");
+        su().update("UPDATE photo_followups SET updated_at = now() - interval '25 hours' WHERE id = ?", f);
         job.runOnce();
         assertThat(su().queryForObject("SELECT status FROM photo_followups WHERE id = ?", String.class, f)).isEqualTo("due");
         assertThat(requested(c)).hasSize(1);

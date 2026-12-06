@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * IDC-033: the desk links a patient of this clinic to her Nabd identity. The clinic comes from the token (the body's tenantId must
+ * IDC-033: the desk links a patient of this clinic to their Nabd identity. The clinic comes from the token (the body's tenantId must
  * match it, never select another clinic); a wrong, expired, used or foreign code is one generic 401.
  */
 @RestController
@@ -91,14 +91,14 @@ class PersonLinkController {
     @PreAuthorize("hasAuthority('patients:edit')")
     LinkResponse link(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody LinkRequest req, HttpServletRequest http) {
         if (!Boolean.TRUE.equals(req.consent())) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "consent-required", "Consent needed", "The patient must agree to link her records before they are linked.");
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "consent-required", "Consent needed", "The patient must agree to link their records before they are linked.");
         }
         PersonLinkService.Result r = service.link(req.tenantId(), req.patientId(), req.otpChallengeId(), req.otp(), req.confirmPersonId(), UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
         return switch (r.kind()) {
             case LINKED -> new LinkResponse(r.personRef(), r.assurance());
             case OTP_INVALID -> throw new ApiException(HttpStatus.UNAUTHORIZED, "otp-invalid", "Code not valid", "The code is wrong or expired. Request a new one.");
             case CONFIRM_PERSON -> throw new ApiException(HttpStatus.CONFLICT, "confirm-person", "Confirm the identity",
-                    "This mobile number already has an identity with the same date of birth. Ask the patient whether it is her, then confirm it.",
+                    "This mobile number already has an identity with the same date of birth. Ask the patient whether it is them, then confirm it.",
                     java.util.Map.of("candidates", r.candidates().stream().map(c -> new CandidateDto(c.personId(), c.firstName(), c.facilities())).toList()));
         };
     }

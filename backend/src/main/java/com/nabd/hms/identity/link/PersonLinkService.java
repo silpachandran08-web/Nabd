@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * IDC-033: links a clinic patient to one Nabd Person. L1 = the patient answered a WhatsApp OTP sent to her registered number (the
+ * IDC-033: links a clinic patient to one Nabd Person. L1 = the patient answered a WhatsApp OTP sent to their registered number (the
  * challenge is bound to that patient and number, stored only as a keyed hash, single use and attempt-limited). L2 = a verified ABHA
  * is attached (IDC-017), after which the same ABHA at another clinic resolves to the same Person with no prompt. A mobile number
  * identifies a login account only: a second record on the same account is offered as "is this you?" and joined only when the
@@ -162,6 +162,8 @@ public class PersonLinkService {
         Map<String, Object> after = new LinkedHashMap<>();
         after.put("assurance", linked.assurance());
         after.put("personRef", linked.personRef());
+        after.put("consent", true); // the controller refuses without it; the audit row is the evidence (DPDP/PDPL)
+        after.put("consentPurpose", "identity_link");
         if (abha != null) {
             after.put("abhaLast4", abha.last4());
         }
@@ -172,7 +174,7 @@ public class PersonLinkService {
         return new Result(Kind.LINKED, linked.personRef(), linked.assurance(), List.of());
     }
 
-    /** L2: attaches the patient's verified ABHA (IDC-017) to the Person behind her clinic reference. */
+    /** L2: attaches the patient's verified ABHA (IDC-017) to the Person behind their clinic reference. */
     public String verifyAbha(String personRef, String abhaTxnRef, UUID staffId, String ip) {
         UUID tenant = tenantContext.current();
         UUID patient = subjects.findByPersonRef(personRef).orElseThrow(ApiException::notFound);
@@ -232,6 +234,7 @@ public class PersonLinkService {
     }
 
     private IdentityPersons.Abha abhaOf(String region, UUID patientId) {
+        // patient_identifiers.verified_via is NOT NULL and limited to ABDM methods, so every ABHA read here was ABDM-verified (gate #3)
         String number = healthIds.ofPatient(patientId).abhaNumber();
         if (number == null) {
             return null;

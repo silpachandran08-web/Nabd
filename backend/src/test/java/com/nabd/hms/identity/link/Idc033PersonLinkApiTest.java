@@ -194,6 +194,8 @@ class Idc033PersonLinkApiTest extends ApiTestBase {
         assertThat(SU.queryForObject("SELECT assurance FROM identity.persons WHERE id = ?", String.class, personOf(a, p))).isEqualTo("L1");
         assertThat(events(a)).isEqualTo(1);
         assertThat(inTenantTx(a.t().id(), () -> jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'identity.person_linked'", Long.class, a.t().id()))).isEqualTo(1L);
+        assertThat(inTenantTx(a.t().id(), () -> jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'identity.person_linked' AND after @> '{\"consent\": true}'::jsonb", Long.class, a.t().id())))
+                .as("the audit row carries the patient's consent").isEqualTo(1L);
         // stored sealed or hashed: the mobile, the name and the date of birth are nowhere in the identity schema in clear
         String dump = SU.queryForList("SELECT row_to_json(x)::text FROM identity.login_accounts x", String.class).toString()
                 + SU.queryForList("SELECT row_to_json(x)::text FROM identity.persons x", String.class)
