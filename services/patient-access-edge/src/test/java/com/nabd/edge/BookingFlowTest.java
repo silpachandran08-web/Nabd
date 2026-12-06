@@ -506,7 +506,18 @@ class BookingFlowTest extends BookingTestBase {
         assertTrue(UP.sent.stream().noneMatch(s -> s.contains("Sibling")));
         tap(c, "Someone else");
         assertTrue(text().contains("their own consent"), text());
-        assertEquals(List.of("Talk to clinic"), titles());
+        assertEquals(List.of("Send consent link", "Talk to clinic"), titles());   // ACC-042 / IDC-010: the bot offers the consent invite
+        tap(c, "Send consent link");
+        assertTrue(text().contains("Who would you like to add?"), text());
+    }
+
+    @Test
+    void anAdultWhoAcceptedTheProxyLinkIsListedByNameAndAgeAndBooksInOneTap() {
+        Clinic c = clinic("Whiskey2", "Asia/Kolkata", FakeUpstreams.member("ref-pri", "Priya", 42, "proxy"), FakeUpstreams.member("ref-kid", "Kid", 3, "dependent"));
+        say(c, "Hi"); tap(c, "Book");
+        assertEquals(List.of("Me", "Priya (42)", "Kid (3)", "Add a child", "Someone else"), titles());
+        tap(c, "Priya (42)");
+        assertTrue(text().contains("Which day"), text());
     }
 
     @Test

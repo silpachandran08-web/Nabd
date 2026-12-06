@@ -87,6 +87,25 @@ class Acc042DependantApiTest extends ApiTestBase {
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'patient.dependant_added_via_edge'", Integer.class, c.tenant().id())).isEqualTo(1);
     }
 
+    /** ACC-042 criterion 3 + IDC-009: an adult is listed only once the proxy link is accepted; a sibling sharing the number, a pending or a revoked link is not. */
+    @Test
+    void anAdultIsInTheHouseholdOnlyAfterAcceptingTheProxyLink() throws Exception {
+        Clinic c = clinic("acc042-proxy");
+        String otherPhone = "+9197" + String.format("%08d", Math.abs("acc042-proxy-x".hashCode()) % 100000000);
+        assertThat(exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.staffToken(), Map.of("name", "Priya Rao", "phone", otherPhone, "dob", "1985-06-07", "gender", "female")), Map.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        UUID asha = su().queryForObject("SELECT id FROM patients WHERE tenant_id = ? AND name = 'Asha Rao'", UUID.class, c.tenant().id());
+        UUID priya = su().queryForObject("SELECT id FROM patients WHERE tenant_id = ? AND name = 'Priya Rao'", UUID.class, c.tenant().id());
+        assertThat(members(c)).extracting(m -> m.get("firstName")).containsExactly("Asha");
+        su().update("INSERT INTO patient_proxies (tenant_id, proxy_patient_id, subject_patient_id, relation, status) VALUES (?,?,?,'spouse','pending')", c.tenant().id(), asha, priya);
+        assertThat(members(c)).as("pending link: not listed").extracting(m -> m.get("firstName")).containsExactly("Asha");
+        su().update("UPDATE patient_proxies SET status = 'active', scope = 'BOOK_ONLY', accepted_at = now() WHERE tenant_id = ?", c.tenant().id());
+        Map<String, Object> listed = members(c).stream().filter(m -> "Priya".equals(m.get("firstName"))).findFirst().orElseThrow();
+        assertThat(listed).containsEntry("relation", "proxy").containsEntry("isGuardian", false).doesNotContainKey("dob").doesNotContainKey("name");
+        su().update("UPDATE patient_proxies SET status = 'revoked', revoked_at = now(), revoked_by = 'patient' WHERE tenant_id = ?", c.tenant().id());
+        assertThat(members(c)).as("revoked link: gone at once").extracting(m -> m.get("firstName")).containsExactly("Asha");
+    }
+
     @Test
     void anAdultDobIsRefusedNotAMinorAndAnUnknownPhoneIs404() throws Exception {
         Clinic c = clinic("acc042-refuse");
