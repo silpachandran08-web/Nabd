@@ -60,4 +60,10 @@ class EmiratesIdsTest {
         assertThat(h).isNotEqualTo(s.prepare(UUID.randomUUID(), "emirates_id", "784199012345676").hash());
         assertThat(h).isNotEqualTo(new NationalIdSupport(null, "other", "").prepare(a, "emirates_id", "784199012345676").hash());
     }
+
+    @Test
+    void aMissingHashKeyFailsClosed() { // Opus M1: no unkeyed fallback
+        NationalIdSupport s = new NationalIdSupport(null, "", "");
+        assertThatThrownBy(() -> s.prepare(java.util.UUID.randomUUID(), "emirates_id", "784199012345676")).isInstanceOf(ApiException.class);
+    }
 }

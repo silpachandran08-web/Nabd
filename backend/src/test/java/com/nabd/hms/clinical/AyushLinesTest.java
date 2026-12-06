@@ -43,4 +43,11 @@ class AyushLinesTest {
         assertThat(AyushLines.isAyush("allopathic")).isFalse();
         assertThat(AyushLines.isAyush(null)).isFalse();
     }
+
+    @Test
+    void theAllergyTextIsOneCanonicalValueForCreateAndRecheck() { // Opus M2
+        assertThat(AyushLines.allergyText("  honey ")).isEqualTo("honey");
+        assertThat(AyushLines.allergyText("  ")).isNull();
+        assertThat(AyushLines.allergyText(null)).isNull();
+    }
 }

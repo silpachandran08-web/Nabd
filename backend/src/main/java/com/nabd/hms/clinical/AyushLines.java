@@ -103,10 +103,10 @@ class AyushLines {
                 m.put("formulationId", f.id().toString());
                 m.put("formulationName", f.name());
                 m.put("dose", h.dose().strip());
-                m.put("anupana", blank(h.anupana()) ? null : h.anupana().strip());
+                m.put("anupana", allergyText(h.anupana()));
                 m.put("timing", blank(h.timing()) ? null : h.timing().strip());
                 m.put("duration", h.duration().strip());
-                return new Resolved(AYURVEDIC, f.name(), null, JSON.writeValueAsString(m), blank(h.anupana()) ? null : h.anupana().strip());
+                return new Resolved(AYURVEDIC, f.name(), null, JSON.writeValueAsString(m), allergyText(h.anupana()));
             }
             default -> throw refuse(kind, List.of("lineKind"));
         }
@@ -115,6 +115,11 @@ class AyushLines {
     /** The stored remedy of a line, or null. */
     static RxRemedyLine remedy(String json) {
         return json == null ? null : JSON.readValue(json, RxRemedyLine.class);
+    }
+
+    /** CLN-057: the one allergy text of a herbal line (its anupana), for the create check and the later re-check alike. */
+    static String allergyText(String anupana) {
+        return blank(anupana) ? null : anupana.strip();
     }
 
     /** The stored herbal part of a line, or null. */

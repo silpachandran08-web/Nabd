@@ -127,6 +127,7 @@ public abstract class ApiTestBase {
         registry.add("spring.datasource.password", () -> APP_ROLE_PW);
         registry.add("spring.flyway.enabled", () -> "false"); // migrated as nabd_migrator above
         registry.add("app.crypto.key", () -> CRYPTO_KEY_B64);
+        registry.add("app.identity.blind-index-key", () -> "test-blind-index-key-0123456789abcdef"); // ACC-036: the ID hash fails closed without a key
         registry.add("app.kms.provider", () -> "local"); // PLT-045: software KMS double; provisioned tenants get their own DEK
         registry.add("app.kms.local-master-key", () -> Base64.getEncoder().encodeToString(new java.security.SecureRandom().generateSeed(32)));
         registry.add("app.internal.comms-token", () -> INTERNAL_COMMS_TOKEN); // COM-004 claim-check service token

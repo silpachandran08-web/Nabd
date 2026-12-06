@@ -209,7 +209,7 @@ public class RxGate {
 
     /** Records the refusal and throws 422, except for an offline bill's relaxed findings (PHL-037), which are noted and the caller goes on. */
     private void block(UUID tenantId, UUID staffId, String ip, Line l, String type, String title, String detail) {
-        if (OfflineGateRelax.collect(type, l.chargeCode(), l.prescriptionItemId(), l.paperRxLineId())) return;
+        if (!counter.isControlled(tenantId, l.catalogueId()) && OfflineGateRelax.collect(type, l.chargeCode(), l.prescriptionItemId(), l.paperRxLineId())) return;
         recorder.record(tenantId, staffId, ip, l.chargeCode(), l.catalogueId(), type);
         throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, type, title, detail, Map.of("chargeCode", l.chargeCode()));
     }

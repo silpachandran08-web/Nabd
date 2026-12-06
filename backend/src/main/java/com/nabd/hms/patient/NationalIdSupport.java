@@ -38,7 +38,7 @@ public class NationalIdSupport {
     private final byte[] bridgeKey;
 
     NationalIdSupport(JdbcTemplate jdbc,
-                      @Value("${app.identity.blind-index-key:${app.crypto.key:}}") String hashKey,
+                      @Value("${app.identity.blind-index-key:}") String hashKey,
                       @Value("${app.patient.eid-bridge-key:}") String bridgeKey) {
         this.jdbc = jdbc;
         this.hashKey = hashKey.getBytes(StandardCharsets.UTF_8);
@@ -106,7 +106,10 @@ public class NationalIdSupport {
     private String hash(UUID tenantId, String type, String number) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(hashKey.length == 0 ? new byte[]{0} : hashKey, "HmacSHA256"));
+            if (hashKey.length == 0) { // fail closed: no unkeyed hash of an ID that is brute-forceable
+                throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "identifier-key-not-configured", "Identifier key missing", "National ID checks are not configured.");
+            }
+            mac.init(new SecretKeySpec(hashKey, "HmacSHA256"));
             return HexFormat.of().formatHex(mac.doFinal((tenantId + "|" + type + "|" + number).getBytes(StandardCharsets.UTF_8)));
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("HmacSHA256 unavailable", e);

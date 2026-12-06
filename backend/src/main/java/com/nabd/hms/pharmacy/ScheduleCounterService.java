@@ -66,6 +66,15 @@ class ScheduleCounterService {
                 rules.stream().filter(RuleRow::pharmacistWarning).map(RuleRow::code).toList());
     }
 
+    /** PHL-037: a class with a register, a second confirmation or a pharmacist warning (X, H1, NDPS...) is never sold without its prescription link, offline or not. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean isControlled(UUID tenantId, UUID catalogueId) {
+        if (catalogueId == null) return false;
+        RuleRow rule = repo.rulesForMarket(repo.tenantMarket(tenantId)).stream()
+                .filter(r -> r.code().equals(repo.scheduleClassOf(tenantId, catalogueId).orElse("OTC"))).findFirst().orElse(null);
+        return rule != null && (rule.register() != null || rule.dispenseAckRequired() || rule.pharmacistWarning());
+    }
+
     /** Before anything is written: refuses a line whose class needs the second confirmation and carries no usable reason. */
     @Transactional(propagation = Propagation.MANDATORY)
     public Checked check(UUID tenantId, List<RxGate.CounterLine> lines, UUID staffId, String ip) {

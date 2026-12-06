@@ -179,6 +179,19 @@ class Phl037SyncConflictApiTest extends ApiTestBase {
         assertThat(otc.getBody().get("type").toString()).endsWith("rx-required");
     }
 
+    // Opus B1: a controlled class (register / second confirmation) is never relaxed offline: refused, no invoice, stock untouched
+    @Test
+    void b1_unlinkedControlledLineOnAnOfflineBillIsRefused() {
+        Clinic c = clinic(10, true);
+        Map item = exchange("/v1/pharmacy/items", HttpMethod.POST, authedJsonBody(c.token(), Map.of("name", "Controlled " + UUID.randomUUID().toString().substring(0, 6),
+                "isRx", true, "scheduleClass", "IN_X", "price", 100.00, "taxRatePercent", 0, "stockQty", 10)), Map.class).getBody();
+        Clinic x = new Clinic(c.tenant(), c.staff(), c.token(), (String) item.get("code"), (String) item.get("id"), true);
+        ResponseEntity<Map> r = exchange(SYNC, HttpMethod.POST, authedJsonBody(x.token(), Map.of("deviceId", "D1", "bills", List.of(bill(x, 9, Map.of(), 100.00)))), Map.class);
+        assertThat(r.getStatusCode().is2xxSuccessful() ? ((List<Map<String, Object>>) r.getBody().get("results")).get(0).get("status") : "refused").isNotEqualTo("created");
+        assertThat(su().queryForObject("SELECT count(*) FROM invoice_line_items WHERE tenant_id = ? AND rx_unlinked_offline", Integer.class, c.t())).isZero();
+        assertThat(stock(x)).isEqualTo(10);
+    }
+
     // an Rx line already fully dispensed elsewhere: the claim is refused (none booked), the bill stands, flagged
     @Test
     void rxAlreadyFullyDispensedStandsAndIsFlagged() {

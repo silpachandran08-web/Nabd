@@ -34,7 +34,9 @@ I = re.I | re.S
 # ---------- schema from migrations ----------
 def schema(root="."):
     """(all tables, tenant tables): tenant = public table with a tenant_id column, minus rls-exemptions.txt."""
+    # the identity and consent planes keep their own migration folders; their tables are owned in the same map
     files = sorted(glob.glob(f"{root}/{MIG}/V*__*.sql"), key=lambda p: int(re.match(r"V(\d+)", os.path.basename(p)).group(1)))
+    files += sorted(glob.glob(f"{root}/db/identity/migrations/V*__*.sql") + glob.glob(f"{root}/db/consent/migrations/V*__*.sql"))
     tables, tenant = set(), set()
     for f in files:
         sql = re.sub(r"--[^\n]*", " ", open(f).read())

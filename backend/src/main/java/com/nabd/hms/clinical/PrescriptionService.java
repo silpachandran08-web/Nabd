@@ -792,7 +792,7 @@ public class PrescriptionService {
                     DrugCoding.Codes codes = coding.codes(i.drugId()).orElse(null);
                     boolean ayushLine = AyushLines.isAyush(i.lineKind());
                     RxHerbalLineResponse herbal = AyushLines.herbal(i.herbalJson());
-                    List<RxSafetyService.Finding> findings = new ArrayList<>(safety.checkLine(i.drugName(), ayushLine ? (herbal == null ? null : herbal.anupana()) : i.brandName(), codes, allergies, profile, dict, today));
+                    List<RxSafetyService.Finding> findings = new ArrayList<>(safety.checkLine(i.drugName(), ayushLine ? (herbal == null ? null : AyushLines.allergyText(herbal.anupana())) : i.brandName(), codes, allergies, profile, dict, today));
                     findings.addAll(cross.findings().get(lineIndex));
                     if (ayushLine) {
                         findings.removeIf(f -> !RxSafetyChecks.KIND_ALLERGY.equals(f.kind())); // CLN-057
