@@ -18,7 +18,7 @@ log_fields:
   message: operational
   stack_trace: operational
 
-# identity and consent schemas do not exist yet (T-245, T-249); their columns must be tagged here when they are created.
+# the consent schema does not exist yet (T-249); its columns must be tagged here when it is created. identity: IDC-033.
 schemas:
   public:
     administration_orders:
@@ -2450,7 +2450,18 @@ schemas:
       archived: operational
       change_seq: operational
       updated_at: operational
+    person_link_challenges:  # IDC-033
+      id: operational
+      tenant_id: operational
+      patient_id: operational
+      phone_hash: pii
+      otp_hash: operational
+      attempts: operational
+      expires_at: operational
+      consumed_at: operational
+      created_at: operational
     patients:
+      person_ref: pii  # IDC-033: pairwise HMAC reference to a Nabd Person, differs per clinic
       erased_at: operational  # PLT-048
       restricted: operational  # PLT-048: clinical records kept under a retention period, access limited
       pseudonymous_ref: pii  # PLT-048: shown instead of the name after an erasure; derived from the ids, no personal data
@@ -4660,3 +4671,42 @@ schemas:
       reason: phi  # uncertain: the pharmacist's free text, may carry clinical content
       decided_by: operational
       decided_at: operational
+  identity:  # IDC-033: the Person graph (db/identity/migrations/V2); values are sealed or keyed hashes
+    login_accounts:
+      id: operational
+      region: operational
+      mobile_blind_index: pii
+      mobile_enc: pii
+      created_at: operational
+    persons:
+      id: operational
+      region: operational
+      assurance: operational
+      name_enc: pii
+      dob_blind_index: pii
+      created_at: operational
+    login_account_persons:
+      login_account_id: operational
+      person_id: operational
+      relation: operational
+      created_at: operational
+    person_identifiers:
+      id: operational
+      person_id: operational
+      region: operational
+      id_type: operational
+      blind_index: pii
+      value_enc: pii
+      last4: pii
+      verified_via: operational
+      verified_at: operational
+    person_links:
+      id: operational
+      person_id: operational
+      region: operational
+      tenant_id: operational
+      patient_id: operational
+      person_ref: pii
+      facility_name: operational
+      assurance: operational
+      linked_at: operational

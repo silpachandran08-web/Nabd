@@ -118,6 +118,8 @@ public enum DomainEventType {
     PATIENT_MEMBER_ADDED("patient.member.added.v1", "core/patient"),
     PATIENT_GUARDIAN_HANDOVER_DUE("patient.guardian.handover_due.v1", "core/patient"),
     PATIENT_GUARDIAN_HANDOVER_COMPLETED("patient.guardian.handover_completed.v1", "core/patient"),
+    /** IDC-033: a clinic patient was linked to a Nabd Person (L1 by OTP, or raised to L2 by a verified ABHA). Ids and the assurance level only. */
+    IDENTITY_PERSON_LINKED("identity.person.linked.v1", "core/identity"),
     ORGANIZATION_EXPORT_READY("organization.export.ready.v1", "core/organization"),
     TEMPLATE_STATUS_CHANGED("comms.template.status_changed.v1", "core/messaging"),
     MEDIA_ATTACHED("comms.media.attached.v1", "core/messaging"), // COM-033: published by the Comms Gateway, ids only
