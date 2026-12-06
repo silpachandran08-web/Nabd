@@ -99,6 +99,8 @@ class W10QaBSnapshotApiTest extends ApiTestBase {
         UUID ctrl = receive(c, x.get("id"), "X-1", 5, LocalDate.now().plusMonths(6));
         su().update("UPDATE stock_batches SET status = 'quarantined' WHERE id = ?", quar);
         su().update("UPDATE stock_batches SET qty_on_hand = 0 WHERE id = ?", zero);
+        // keep the item balance equal to its batches: the shared test database must stay consistent for the PHL-005 backfill sum check
+        su().update("UPDATE charge_catalogue SET stock_qty = (SELECT sum(qty_on_hand) FROM stock_batches WHERE item_id = charge_catalogue.id) WHERE id = ?::uuid", String.valueOf(otc.get("id")));
 
         Map full = snap(c, null);
         List<String> ids = batchIds(full);
