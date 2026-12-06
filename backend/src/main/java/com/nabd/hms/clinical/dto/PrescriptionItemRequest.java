@@ -1,11 +1,13 @@
 package com.nabd.hms.clinical.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -30,14 +32,18 @@ public record PrescriptionItemRequest(@NotBlank @Size(max = 200) String drugName
                                        @Min(1) @Max(365) Integer validityDays,
                                        @Min(0) @Max(5) Integer refills,
                                        // PHL-016 (optional, null = false): the prescriber forbids the pharmacist substituting this line
-                                       Boolean noSubstitution) {
+                                       Boolean noSubstitution,
+                                       // CLN-057: null = allopathic. homeopathic needs remedy; ayurvedic needs herbal; drugName is replaced by the remedy or
+                                       // formulation name on save. 422 LINE_KIND_FIELDS when the parts do not fit the kind.
+                                       @Pattern(regexp = "allopathic|homeopathic|ayurvedic") @Schema(allowableValues = {"allopathic", "homeopathic", "ayurvedic"}) String lineKind,
+                                       @Valid RxRemedyLine remedy, @Valid RxHerbalLine herbal) {
 
     /** Keeps the pre-CLN-024 shape (no validity or refills: the class default) compiling. */
     public PrescriptionItemRequest(String drugName, String dosage, String frequency, String duration, String instructions,
                                     List<RxWarningDecision> overrides, String brandName, String sigPattern, String route,
                                     BigDecimal quantity, String quantityUnit, String drugId) {
         this(drugName, dosage, frequency, duration, instructions, overrides, brandName, sigPattern, route, quantity, quantityUnit, drugId,
-                null, null, null);
+                null, null, null, null, null, null);
     }
 
     /** Keeps pre-DOC-033 call sites (favourite sets) compiling: no structured fields. */

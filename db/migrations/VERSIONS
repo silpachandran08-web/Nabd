@@ -394,3 +394,7 @@ V5232 FIN-031 membership plans, enrolments, members, usage, MEMBER discount reas
 V5240 IDC-040 consent plane lives in db/consent/migrations V1-V2 (own Flyway history, nabd_consent_owner); no core DDL used (auto-w19-s4)
 V5250 IDC-054 chain directory read/state functions (auto-w19-s5; identity plane V3 chain_directory_opt_out)
 V5260 ADM-029 calendar_profiles, regions weekend/hijri defaults (auto-w19-s6)
+V5270 CLN-057 prescription_items line_kind, remedy, herbal (auto-w20-s1)
+V5271 CLN-057 ayu_formulations (auto-w20-s1)
+V5272 CLN-057 HOM case sections and ayu_patient v2 prakriti field sets (auto-w20-s1)
+V5273 CLN-057 panchakarma_blocks, panchakarma_days (auto-w20-s1)

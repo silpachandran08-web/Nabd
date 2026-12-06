@@ -3009,6 +3009,9 @@ schemas:
       refills_allowed: phi
       no_substitution: phi
       dispense_here: operational
+      line_kind: phi
+      remedy: phi
+      herbal: phi
     prescription_signer_backfill:
       prescription_id: operational
       tenant_id: operational
@@ -4156,6 +4159,37 @@ schemas:
       thresholds: phi
       recorded_by: operational
       recorded_at: operational
+    ayu_formulations:
+      id: operational
+      tenant_id: operational
+      name: operational
+      classical_ref: operational
+      form: operational
+      active: operational
+      created_by: operational
+      created_at: operational
+      updated_at: operational
+    panchakarma_blocks:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      package_instance_item_id: operational
+      name: phi
+      total_days: phi
+      start_date: phi
+      status: phi
+      next_reminder_on: phi
+      created_by: operational
+      created_at: operational
+    panchakarma_days:
+      tenant_id: operational
+      block_id: operational
+      day_no: phi
+      attended: phi
+      therapist_note: phi
+      marked_by: operational
+      marked_at: phi
     specialty_patient_attributes:
       tenant_id: operational
       patient_id: pii
