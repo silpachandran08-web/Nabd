@@ -210,6 +210,8 @@ public enum DomainEventType {
     PHARMACY_OTC_SALE_COMPLETED("pharmacy.otc_sale.completed.v1", "core/pharmacy"),
     /** PHL-036: a bill made offline was synced into an invoice. Ids and the device-scoped provisional number only. */
     PHARMACY_OFFLINE_BILL_SYNCED("pharmacy.offline_bill.synced.v1", "core/pharmacy"),
+    /** PHL-037: a synced offline bill disagreed with the server (oversold, price changed, expired batch, Rx unlinked or already dispensed) and went to the review inbox. Ids, type and severity only. */
+    PHARMACY_SYNC_CONFLICT_RAISED("pharmacy.sync.conflict_raised.v1", "core/pharmacy"),
     /** PHL-009: a batch was taken off sale (by hand, by the nightly expiry pass or by a return into an expired batch). Ids and a reason code only. */
     PHARMACY_BATCH_QUARANTINED("pharmacy.batch.quarantined.v1", "core/pharmacy"),
     /** COM-015: produced by services/comms-gateway once per clinic and closed day: message counts and cost by channel and category. No PHI. */

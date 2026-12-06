@@ -132,10 +132,12 @@ class Phl036OfflineBillSyncApiTest extends ApiTestBase {
     @Test
     void aBillThatCannotBeBilledIsAConflictWritesNothingAndDoesNotStopTheOthers() {
         Clinic c = clinic(5);
-        List<Map<String, Object>> bills = List.of(bill(c, "D1", 1, 2, false), bill(c, "D1", 2, 50, false), bill(c, "D1", 3, 2, false));
+        Map<String, Object> unknown = bill(c, "D1", 2, 1, false); // PHL-037: a short shelf no longer refuses a bill (it becomes a review conflict); an item the price list does not know still does
+        unknown.put("lines", List.of(Map.of("chargeCode", "NO-SUCH-ITEM", "quantity", 1)));
+        List<Map<String, Object>> bills = List.of(bill(c, "D1", 1, 2, false), unknown, bill(c, "D1", 3, 2, false));
         List<Map<String, Object>> r = results(sync(c.token(), "D1", bills));
         assertThat(r).extracting(x -> x.get("status")).containsExactly("created", "conflict", "created");
-        assertThat(r.get(1).get("error")).isEqualTo("insufficient-stock");
+        assertThat(r.get(1).get("error")).isEqualTo("unknown-charge");
         assertThat(invoices(c)).isEqualTo(2);
         assertThat(stockOf(c)).isEqualTo(1);
         assertThat(su().queryForObject("SELECT count(*) FROM offline_bill_receipts WHERE tenant_id = ?", Integer.class, c.t())).isEqualTo(2);

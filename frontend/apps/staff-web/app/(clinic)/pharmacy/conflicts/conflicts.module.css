@@ -1,0 +1,22 @@
+/* PHL-037: offline-sync conflicts inbox. */
+.bar { display: flex; flex-wrap: wrap; gap: var(--nb-space-8); align-items: center; margin-block: var(--nb-space-12); }
+.count { font-size: 14px; color: var(--nb-text-secondary); }
+.btn { min-block-size: 44px; min-inline-size: 44px; padding-inline: var(--nb-space-16); border-radius: 999px; border: 1px solid var(--nb-border-subtle); background: var(--nb-surface-1); color: var(--nb-text-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btnPrimary { border-color: var(--nb-accent-fill); background: var(--nb-accent-fill); color: var(--nb-on-accent); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn:focus-visible, .input:focus-visible { outline: 2px solid var(--nb-accent-500); outline-offset: 2px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--nb-space-8); }
+.card { display: grid; gap: var(--nb-space-4); padding: var(--nb-space-12); border: 1px solid var(--nb-border-subtle); border-inline-start-width: 4px; border-radius: var(--nb-radius-md); background: var(--nb-surface-1); }
+.sev_high { border-inline-start-color: var(--nb-danger-500); }
+.sev_medium { border-inline-start-color: var(--nb-warn-500); }
+.sev_low { border-inline-start-color: var(--nb-border-strong, var(--nb-border-subtle)); }
+.head { display: flex; flex-wrap: wrap; gap: var(--nb-space-8); align-items: baseline; justify-content: space-between; }
+.title { font-weight: 600; }
+.meta { font-size: 13px; color: var(--nb-text-secondary); }
+.overdue { color: var(--nb-danger-500); font-weight: 600; }
+.action { font-size: 14px; }
+.form { display: grid; gap: var(--nb-space-8); }
+.form label { display: grid; gap: var(--nb-space-4); font-size: 13px; }
+.input { min-block-size: 44px; padding-inline: var(--nb-space-8); border: 1px solid var(--nb-border-subtle); border-radius: var(--nb-radius-md); font: inherit; background: var(--nb-surface-1); color: var(--nb-text-primary); }
+.err { color: var(--nb-danger-500); font-size: 13px; margin: 0; }
+.done { font-size: 13px; color: var(--nb-text-secondary); }

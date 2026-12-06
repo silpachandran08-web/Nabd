@@ -57,6 +57,7 @@ class SseFanoutConsumer implements EventConsumer {
         all.put("pharmacy.worklist.entry_created.v1", worklist);
         all.put("pharmacy.worklist.status_changed.v1", worklist);
         all.put("pharmacy.verification.line_refused.v1", new Route(List.of(RealtimeTopic.QUEUE), "prescriptionId")); // PHL-017: ids and a code only; the prescriber reads the refusal in the app
+        all.put("pharmacy.sync.conflict_raised.v1", new Route(List.of(RealtimeTopic.PHARMACY_SYNC), "conflictId")); // PHL-037: the open conflicts inbox
         all.put("lab.order.placed.v1", new Route(List.of(RealtimeTopic.LAB_WORKLIST), "orderId")); // PHL-043: a STAT order reaches the open lab worklist
         Route critical = new Route(List.of(RealtimeTopic.LAB_CRITICAL), "alertId"); // PHL-050: the doctor's red banner and the lab's countdown
         all.put("lab.critical_value.raised.v1", critical);

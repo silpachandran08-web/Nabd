@@ -1411,6 +1411,7 @@ schemas:
       sac_hsn: financial
       batch_id: operational
       paper_rx_line_id: operational
+      rx_unlinked_offline: operational  # PHL-037
       patient_share_minor: financial
       payer_share_minor: financial
     invoice_line_taxes:
@@ -3390,6 +3391,22 @@ schemas:
       created_offline_at: operational
       received_at: operational
       received_by: operational
+    sync_conflicts:  # PHL-037
+      id: operational
+      seq: operational
+      tenant_id: operational
+      invoice_id: operational
+      client_id: operational
+      type: operational
+      severity: operational
+      details: operational  # item codes, quantities and prices only, no patient fields
+      status: operational
+      raised_at: operational
+      due_at: operational
+      resolved_by: operational
+      resolved_at: operational
+      resolution: operational
+      resolution_note: operational  # the resolver's free text; the screen asks for no patient details
     feedback_responses:
       id: operational
       tenant_id: operational

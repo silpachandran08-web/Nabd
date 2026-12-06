@@ -34,8 +34,11 @@ class OfflineBillWriter {
     private final AuditService audit;
     private final ActorDirectory actors;
     private final ClinicClock clock;
+    private final SyncConflictService conflicts;
 
-    OfflineBillWriter(OfflineBillRepository repo, DispenseInvoicing invoicing, TenantContext tenant, EventPublisher events, AuditService audit, ActorDirectory actors, ClinicClock clock) {
+    OfflineBillWriter(OfflineBillRepository repo, DispenseInvoicing invoicing, TenantContext tenant, EventPublisher events, AuditService audit, ActorDirectory actors, ClinicClock clock,
+                      SyncConflictService conflicts) {
+        this.conflicts = conflicts;
         this.repo = repo;
         this.invoicing = invoicing;
         this.tenant = tenant;
@@ -69,13 +72,21 @@ class OfflineBillWriter {
                 .map(l -> new DispenseInvoicing.Line(l.chargeCode(), l.quantity(), l.prescriptionItemId(), l.scheduleAckReason())).toList();
         List<DispenseInvoicing.Payment> pay = bill.payments() == null ? List.of() : bill.payments().stream()
                 .map(p -> new DispenseInvoicing.Payment(p.method(), p.amount(), p.reference())).toList();
-        DispenseInvoicing.Issued issued = invoicing.invoiceOffline(staffId, ip, lines, pay, deviceId, bill.provisionalNo(), bill.createdAt());
+        DispenseInvoicing.Issued issued;
+        List<OfflineGateRelax.Finding> gate;
+        OfflineGateRelax.begin(); // PHL-037: an Rx finding on a bill that already happened is recorded, not refused
+        try {
+            issued = invoicing.invoiceOffline(staffId, ip, lines, pay, deviceId, bill.provisionalNo(), bill.createdAt());
+        } finally {
+            gate = OfflineGateRelax.end();
+        }
         repo.insert(t, bill.clientId(), deviceId, bill.provisionalNo(), issued.invoiceId(), bill.createdAt(), staffId);
         ActorDirectory.Actor actor = actors.findActor(t, staffId).orElseThrow(() -> ApiException.notFound("The seller was not found."));
         audit.record(t, "staff", staffId, actor.name(), actor.role(), ip, "pharmacy.offline_bill_synced", "invoice", issued.invoiceId(), null,
                 Map.of("provisionalNo", bill.provisionalNo(), "deviceId", deviceId, "lineCount", lines.size()));
         events.publish(t, DomainEventType.PHARMACY_OFFLINE_BILL_SYNCED, issued.invoiceId(), Map.of("invoiceId", issued.invoiceId(),
                 "provisionalNo", bill.provisionalNo(), "deviceId", deviceId));
+        conflicts.detect(staffId, ip, issued.invoiceId(), bill, gate); // PHL-037: differences go to the review inbox, the bill stands
         return new OfflineBillDtos.Result(bill.clientId(), "created", issued.invoiceNumber(), issued.invoiceId(), null);
     }
 }
