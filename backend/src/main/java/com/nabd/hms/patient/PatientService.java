@@ -12,6 +12,8 @@ import com.nabd.hms.common.StepUpVerifier;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.patient.dto.DuplicateCandidatesResponse;
 import com.nabd.hms.patient.dto.GuardianReviewResponse;
+import com.nabd.hms.patient.dto.IdDocumentVerifyRequest;
+import com.nabd.hms.patient.dto.IdDocumentVerifyResponse;
 import com.nabd.hms.patient.dto.MergeRequest;
 import com.nabd.hms.patient.dto.PageMeta;
 import com.nabd.hms.patient.dto.PatientDetailResponse;
@@ -58,11 +60,13 @@ public class PatientService {
     private final ActorDirectory actors;
     private final com.nabd.hms.organization.api.DataGatePort dataGate; // ADM-002
     private final com.nabd.hms.patient.internal.PhoneReverificationService reverifications; // COM-041
+    private final NationalIdSupport nationalIds; // ACC-036
 
     PatientService(PatientRepository repo, TenantContext tenantContext, FieldCipher cipher,
                     StepUpVerifier stepUpVerifier, StaffService staffService, AuditService auditService, ClinicClock clock,
                     com.nabd.hms.common.EventPublisher events, ActorDirectory actors, com.nabd.hms.organization.api.DataGatePort dataGate,
-                    com.nabd.hms.patient.internal.PhoneReverificationService reverifications) {
+                    com.nabd.hms.patient.internal.PhoneReverificationService reverifications, NationalIdSupport nationalIds) {
+        this.nationalIds = nationalIds;
         this.reverifications = reverifications;
         this.dataGate = dataGate;
         this.events = events;
@@ -266,9 +270,13 @@ public class PatientService {
         }
 
         UUID id = UUID.randomUUID();
-        byte[] nationalIdEnc = encryptOrNull(tenantId, id, req.nationalId());
+        NationalIdSupport.Prepared natId = prepareNationalId(tenantId, req.nationalIdType(), req.nationalId());
+        byte[] nationalIdEnc = encryptOrNull(tenantId, id, natId == null ? req.nationalId() : natId.number());
         repo.insert(id, tenantId, req.name(), phone, dob, req.gender(),
                 req.guardianId(), req.address(), nationalIdEnc, synthetic);
+        if (natId != null) {
+            repo.update(tenantId, id, Map.of("national_id_type", natId.type(), "national_id_hash", natId.hash())); // ACC-036
+        }
         if (Boolean.TRUE.equals(req.brandDirectoryOptOut())) {
             repo.update(tenantId, id, Map.of("brand_directory_opt_out", true)); // PLT-024: opted out before the row can ever be listed
         }
@@ -311,7 +319,7 @@ public class PatientService {
                     : "must be at most 120");
         }
         Object out = register(tenantId, staffId, new PatientWriteRequest(name.strip(), phone, LocalDate.of(thisYear - ageYears, 1, 1), gender,
-                null, null, null, confirmedNotDuplicate, null, false, null, null, null, null));
+                null, null, null, null, confirmedNotDuplicate, null, false, null, null, null, null));
         if (!(out instanceof PatientResponse created)) {
             throw new ApiException(HttpStatus.CONFLICT, "possible-duplicate-patient", "Patient may already exist",
                     "A patient with this phone and a similar name is already registered. Pick them from the phone matches, or confirm this is another person.");
@@ -398,6 +406,25 @@ public class PatientService {
             throw invalidField("yearOfBirth", "may be under 18: register with the full date of birth and a guardian");
         }
         return LocalDate.of(year, 1, 1);
+    }
+
+    /** ACC-036: null when no typed ID was sent (the value is stored as before); a validated Emirates ID otherwise. */
+    private NationalIdSupport.Prepared prepareNationalId(UUID tenantId, String type, String number) {
+        return type == null || number == null || number.isBlank() ? null : nationalIds.prepare(tenantId, type, number);
+    }
+
+    /** ACC-036: validates an ID document (and the signed card data, when sent) and reports another patient holding the same ID. */
+    @Transactional // writes the audit row, so not readOnly
+    public IdDocumentVerifyResponse verifyIdDocument(UUID tenantId, UUID callerStaffId, IdDocumentVerifyRequest req) {
+        requireVerifiedAndResolveScope(tenantId, callerStaffId);
+        NationalIdSupport.Prepared p = nationalIds.prepare(tenantId, req.type(), req.number());
+        if (req.cardData() != null) {
+            nationalIds.requireCardMatches(req.cardData().payload(), req.cardData().signature(), p.number());
+        }
+        UUID dup = nationalIds.duplicateOf(tenantId, p.hash(), null).orElse(null);
+        // no ID number in the audit row or the log
+        audit(tenantId, callerStaffId, "patient.id_document.verified", null, null, Map.of("type", req.type(), "fromCard", req.cardData() != null, "duplicate", dup != null));
+        return new IdDocumentVerifyResponse(true, p.number(), dup);
     }
 
     private static ApiException invalidField(String field, String message) {
@@ -498,7 +525,15 @@ public class PatientService {
             changes.put("guardian_review_kept_by", null);
         }
         if (req.has("address")) changes.put("address", req.address());
-        if (req.has("nationalId")) changes.put("national_id_enc", encryptOrNull(tenantId, id, req.nationalId()));
+        if (req.has("nationalIdType") && !req.has("nationalId")) {
+            throw invalidField("nationalIdType", "can only be sent together with nationalId");
+        }
+        if (req.has("nationalId")) {
+            NationalIdSupport.Prepared natId = prepareNationalId(tenantId, req.nationalIdType(), req.nationalId()); // ACC-036
+            changes.put("national_id_enc", encryptOrNull(tenantId, id, natId == null ? req.nationalId() : natId.number()));
+            changes.put("national_id_type", natId == null ? null : natId.type());
+            changes.put("national_id_hash", natId == null ? null : natId.hash()); // a changed or cleared ID never keeps the old hash
+        }
         repo.update(tenantId, id, changes);
         auditUpdate(tenantId, callerStaffId, id, before, req, changes.get("phone"), hadNationalId);
         if (changes.get("phone") != null && !Objects.equals(before.phone(), changes.get("phone"))) {

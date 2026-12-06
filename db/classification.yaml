@@ -2594,6 +2594,8 @@ schemas:
       guardian_id: pii
       address: pii
       national_id_enc: pii
+      national_id_type: operational  # ACC-036: which kind of ID national_id_enc holds
+      national_id_hash: pii  # ACC-036: keyed HMAC of the ID (no number); duplicate detection only
       status: operational
       merged_into_id: pii
       created_at: operational

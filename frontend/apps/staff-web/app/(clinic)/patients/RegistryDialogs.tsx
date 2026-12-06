@@ -16,6 +16,8 @@ import { can } from "../../lib/permissions";
 import ConsentBlock from "./ConsentBlock";
 import RegisterOptOut from "../../components/brandDirectory/RegisterOptOut";
 import AssistedConsent from "./AssistedConsent";
+import EmiratesIdField from "./EmiratesIdField";
+import { getIdentity } from "../../lib/session";
 import { buildCaptureBody, consentProblemText, NO_CONSENT, type ConsentState, type Toggles } from "../../lib/consentCapture";
 
 type Candidate = DuplicateCandidate;
@@ -67,6 +69,8 @@ export function RegisterDialog({ onClose, onRegistered, onOpenExisting }: {
   const [createdId, setCreatedId] = rs("createdId");
   const [qr, setQr] = rs("qr");
   const keys = useRef(intentKeys()); // one Idempotency-Key per registration intent, reused when the same request is re-sent
+
+  const eid = getIdentity()?.tenantRegion === "AE"; // ACC-036: UAE clinics get the Emirates ID field (card read + checksum); others keep the free-text ID
 
   const minor = !!form.dob && age(form.dob, clinicToday()) < 18;
 
@@ -123,7 +127,7 @@ export function RegisterDialog({ onClose, onRegistered, onOpenExisting }: {
     }
     const body = {
       name: form.name.trim(), phone: form.phone.trim(), dob: form.dob, gender: form.gender,
-      address: form.address.trim() || null, ...(form.nationalId.trim() ? { nationalId: form.nationalId.trim() } : {}), guardianId: minor ? guardian?.id ?? null : null,
+      address: form.address.trim() || null, ...(form.nationalId.trim() ? { nationalId: form.nationalId.trim(), ...(eid ? { nationalIdType: "emirates_id" } : {}) } : {}), guardianId: minor ? guardian?.id ?? null : null,
       ...(minor && guardian ? { guardianConsent: { confirmed: true, channel } } : {}),
       ...(confirmed ? { confirmedNotDuplicate: true } : {}),
       ...(form.brandOptOut ? { brandDirectoryOptOut: true } : {}),
@@ -212,10 +216,18 @@ export function RegisterDialog({ onClose, onRegistered, onOpenExisting }: {
             </div>
             <label className={styles.fieldLabel} htmlFor="reg-address">Address (optional)</label>
             <input id="reg-address" className={styles.input} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-            {/* shortcut: no format check (Aadhaar/Iqama rules are not in the contract), when the clinic region rules are agreed. Write-only: the API never returns it. */}
-            <label className={styles.fieldLabel} htmlFor="reg-national-id">National ID, Aadhaar or Iqama (optional)</label>
-            <input id="reg-national-id" className={styles.input} value={form.nationalId} autoComplete="off" {...fe.attrs("nationalId")} onChange={(e) => { fe.clearField("nationalId"); setForm({ ...form, nationalId: e.target.value }); }} />
-            <FieldError fe={fe} name="nationalId" className={styles.errorInline} />
+            {eid ? (
+              <EmiratesIdField value={form.nationalId} fe={fe} onOpenExisting={onOpenExisting}
+                onChange={(v) => setForm((f) => ({ ...f, nationalId: v }))}
+                onCard={(c) => setForm((f) => ({ ...f, name: c.name ?? f.name, dob: c.dob ?? f.dob, gender: c.gender ?? f.gender }))} />
+            ) : (
+              <>
+                {/* shortcut: no format check (Aadhaar/Iqama rules are not in the contract), when the clinic region rules are agreed. Write-only: the API never returns it. */}
+                <label className={styles.fieldLabel} htmlFor="reg-national-id">National ID, Aadhaar or Iqama (optional)</label>
+                <input id="reg-national-id" className={styles.input} value={form.nationalId} autoComplete="off" {...fe.attrs("nationalId")} onChange={(e) => { fe.clearField("nationalId"); setForm({ ...form, nationalId: e.target.value }); }} />
+                <FieldError fe={fe} name="nationalId" className={styles.errorInline} />
+              </>
+            )}
             <RegisterOptOut checked={form.brandOptOut} onChange={(v) => setForm({ ...form, brandOptOut: v })} />
             {minor && (
               <>

@@ -16,7 +16,7 @@ class PatientOwnData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        return List.of(Table.of("patients", "id").omit("national_id_enc", "name_search", "phone_digits", "phone_last10").deidentify(),
+        return List.of(Table.of("patients", "id").omit("national_id_enc", "national_id_hash", "name_search", "phone_digits", "phone_last10").deidentify(),
                 Table.of("consents", "patient_id", "guardian_patient_id").retain("consent"),
                 Table.of("patient_proxies", "subject_patient_id", "proxy_patient_id").omit("revoke_step_up_id").delete(),
                 Table.of("chat_added_members", "member_patient_id", "caregiver_patient_id").delete(),

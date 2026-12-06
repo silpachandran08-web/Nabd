@@ -11,5 +11,6 @@ export * from "./money.ts";
 export * from "./paymentMethods.ts";
 export * from "./rxSets.ts";
 export * from "./abha.ts";
+export * from "./emiratesId.ts";
 export * from "./licence.ts";
 export * from "./market.ts";
