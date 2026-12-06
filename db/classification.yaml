@@ -2976,6 +2976,8 @@ schemas:
       routing_choice: operational
       routing_recorded_by: operational
       routing_recorded_at: operational
+      cds_source: operational
+      cds_rule_versions: operational
     notice_templates:
       key: operational
       market: operational

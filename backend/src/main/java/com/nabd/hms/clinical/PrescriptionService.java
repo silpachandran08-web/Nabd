@@ -625,6 +625,14 @@ public class PrescriptionService {
     @Transactional
     public PrescriptionResponse sign(UUID tenantId, UUID queueEntryId, UUID callerStaffId, boolean callerCanApprove,
                                       String ipAddress) {
+        try (CdsRun cds = CdsRun.begin()) { // CLN-035: where this signing's safety checks came from, stamped on the row
+            return sign(tenantId, queueEntryId, callerStaffId, callerCanApprove, ipAddress, cds);
+        }
+    }
+
+    @Transactional // runs inside the caller's transaction (REQUIRED); marks the repository calls as transactional for TenancyRulesTest
+    private PrescriptionResponse sign(UUID tenantId, UUID queueEntryId, UUID callerStaffId, boolean callerCanApprove,
+                                      String ipAddress, CdsRun cds) {
         tenantContext.set(tenantId);
         QueueEntryOwner owner = repo.findQueueEntryOwner(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
         // V1-007 + CLN-005: the visit's doctor or a clinical:approve holder, who is also a registered clinician with an
@@ -668,7 +676,8 @@ public class PrescriptionService {
             repo.applyValidity(tenantId, i.id(), applied.days(), applied.refills());
         }
         routing.stampDispenseHere(tenantId, row.id()); // CLN-025: while the Rx is still a draft
-        if (repo.sign(tenantId, row.id(), toJson(snapshot), dict.label(), callerStaffId, licence.registrationNo()) == 0) {
+        if (repo.sign(tenantId, row.id(), toJson(snapshot), dict.label(), callerStaffId, licence.registrationNo(),
+                cds.source(), toJson(cds.ruleVersions())) == 0) {
             // Cannot happen while we hold the row lock on a draft; never write a "signed" audit row for a no-op.
             return toResponse(tenantId, repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound));
         }
@@ -698,6 +707,7 @@ public class PrescriptionService {
                         "signedByVisitDoctor", owner.doctorId().equals(callerStaffId), "licenceNo", licence.registrationNo(),
                         "allergySnapshotState", snapshot.state(), "allergySnapshotActiveCount", snapshot.allergies().size(),
                         "safetyDictionaryVersion", dict.label(),
+                        "cdsSource", cds.source(), "cdsRequestHashes", cds.requestHashes(),
                         // CLN-032: what the interaction check ran against; "not_checked" = no knowledge base was active
                         "interactionKb", current.interactionKb() == null ? "not_checked" : current.interactionKb()));
         Map<String, Object> event = new LinkedHashMap<>();
@@ -820,7 +830,8 @@ public class PrescriptionService {
         String signedByName = p.signedBy() == null ? null : actors.findActor(tenantId, p.signedBy()).map(ActorDirectory.Actor::name).orElse(null);
         return new PrescriptionResponse(p.id(), p.queueEntryId(), p.patientId(), p.doctorId(), p.status(),
                 p.createdAt(), p.signedAt(), items, unresolved[0], readAllergySnapshot(p.allergySnapshotJson()), flat,
-                p.safetyDictionaryVersion(), p.signedBy(), p.signedByRegistrationNo(), signedByName, p.revokedAt(), cross.kb());
+                p.safetyDictionaryVersion(), p.signedBy(), p.signedByRegistrationNo(), signedByName, p.revokedAt(), cross.kb(),
+                p.cdsSource(), readRuleVersions(p.cdsRuleVersionsJson()));
     }
 
     /** CLN-032: how a line is named to the prescriber in a finding on another line: the brand when there is one. */
@@ -873,6 +884,18 @@ public class PrescriptionService {
     }
 
     /** Null in, null out: a draft or a prescription signed before V79 has no snapshot and must stay distinguishable. */
+    /** CLN-035: the stored rule versions (rule id or "kb"/"localDictionary" to version); null on a draft and on a row signed before V5180. */
+    private Map<String, String> readRuleVersions(String json) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(json, new tools.jackson.core.type.TypeReference<java.util.TreeMap<String, String>>() { });
+        } catch (JacksonException e) {
+            throw new IllegalStateException("stored prescription rule versions are unreadable", e);
+        }
+    }
+
     private PrescriptionAllergySnapshotResponse readAllergySnapshot(String json) {
         if (json == null || json.isBlank()) {
             return null;
