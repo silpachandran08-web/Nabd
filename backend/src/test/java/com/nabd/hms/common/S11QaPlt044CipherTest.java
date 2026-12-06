@@ -145,7 +145,7 @@ class S11QaPlt044CipherTest extends ApiTestBase {
         // an earlier class may have finished a pass under this kid; start a fresh pass as an operator would after a restore
         su.update("UPDATE crypto_reencrypt_progress SET finished_at = NULL, last_id = NULL, rows_done = 0");
         CryptoReencryptJob job = new CryptoReencryptJob(jdbc, txManager, tenantContext, cipher, 500, false);
-        for (int i = 0; i < 200 && !job.run(50).finished(); i++) { /* resumable: keep stepping */ }
+        assertThat(job.run(Integer.MAX_VALUE).finished()).isTrue(); // one batch per tenant per column: a fixed step cap stops short on a suite-sized database (the last column, idempotency_keys, kept a legacy row)
         byte[] after = su.queryForObject("SELECT national_id_enc FROM patients WHERE id = ?::uuid", byte[].class, id);
         assertThat(after[0]).isEqualTo((byte) 1);
         assertThat(new String(cipher.decrypt(after, aad), StandardCharsets.UTF_8)).isEqualTo("424242424242");
