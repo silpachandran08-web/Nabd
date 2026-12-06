@@ -23,7 +23,7 @@ import ApprovalBanner from "../../../components/checkout/ApprovalBanner";
 import { bannerApproval, needsApproval, type DiscountApproval } from "../../../components/checkout/discountApproval";
 import { useQuote, ZERO_TOTALS } from "../../../lib/quote";
 import { useLiveRefresh } from "../../../lib/live";
-import { FieldError, useFormErrors } from "../../../lib/formErrors";
+import { ErrorSummary, FieldError, useFormErrors } from "../../../lib/formErrors";
 import { useFormValidation, useUnsavedGuard } from "../../../lib/formValidation";
 import { discountSchema } from "../../../lib/formSchemas";
 import TierControl from "../../../components/checkout/TierControl";
@@ -266,7 +266,7 @@ export default function CheckoutPage() {
 
   // Bills the visit (creates or extends the invoice). Returns the invoice, or null when it failed.
   async function billVisit(): Promise<Invoice | null> {
-    setCreateError(null);
+    setCreateError(null); fe.clear();
     // An invoice already existing means this is a later billing checkpoint appending to it (or
     // closing out with nothing further to charge) — only the very first billing checkpoint for a
     // visit requires at least one item.
@@ -299,6 +299,7 @@ export default function CheckoutPage() {
         await requestApproval(body);
         return null;
       }
+      if (e instanceof ApiError && e.status === 400 && e.errors.length > 0) { fe.fail(e, tr("invoiceFailed")); setCreateError(null); return null; } // FEF-033: server field errors, same fields
       // A server answer is a refusal; no answer (or a timeout) leaves the outcome unknown.
       setCreateError(e instanceof ApiError ? rxErrorMessage(e.problem) ?? stockErrorMessage(e.problem, e.detail || tr("invoiceFailed")) : tr("invoiceUnknown"));
       return null;
@@ -541,6 +542,7 @@ export default function CheckoutPage() {
         {waitingForRx.length > 0 && (
           <div className={styles.errorState} data-testid="rx-wait">{tr("rxWait")}</div>
         )}
+        <ErrorSummary fe={fe} className={styles.errorState} />
         {createError && <div className={styles.errorState} role="alert">{createError}</div>}
         {canPay && !invoice && (
           <>

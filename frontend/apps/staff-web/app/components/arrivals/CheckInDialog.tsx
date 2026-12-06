@@ -1,6 +1,6 @@
 "use client";
 
-import { FieldError, useFormErrors } from "../../lib/formErrors";
+import { ErrorSummary, FieldError, useFormErrors } from "../../lib/formErrors";
 import { useFormValidation, useUnsavedGuard } from "../../lib/formValidation";
 import { checkInSchema } from "../../lib/formSchemas";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -154,7 +154,7 @@ export function CheckInDialog({ patient, onClose, onDone, onCheckedIn }: {
     e.preventDefault();
     if (!booked && !v.submit(checkInSchema, { doctorId }, e.currentTarget)) return; // FEF-033
     setSaving(true);
-    setError(null);
+    setError(null); fe.clear();
     try {
       const intake = { presentingComplaint: complaint.trim() || null, paymentMode };
       const body = booked
@@ -169,6 +169,7 @@ export function CheckInDialog({ patient, onClose, onDone, onCheckedIn }: {
       setResult({ tokenNumber: entry.tokenNumber, patientName: patient.name, doctorId: dId, doctorName: dName, entryId: entry.id });
       onCheckedIn?.(entry.tokenNumber);
     } catch (e) {
+      if (e instanceof ApiError && e.status === 400 && e.errors.length > 0) { fe.fail(e, t("checkin.fail")); return; } // FEF-033: server field errors land on the same fields (finally still clears saving)
       // ACC-001: an appointment dated another clinic day is refused (409 appointment-not-today).
       setError(e instanceof ApiError && e.status === 409 && String(e.problem.type ?? "").endsWith("appointment-not-today") ? t("checkin.notToday") : errorText(e, t("checkin.fail")));
     } finally {
@@ -199,6 +200,7 @@ export function CheckInDialog({ patient, onClose, onDone, onCheckedIn }: {
           </>
         )}
         <CheckInIntakeFields complaint={complaint} onComplaint={setComplaint} paymentMode={paymentMode} onPaymentMode={setPaymentMode} region={region} />
+        <ErrorSummary fe={fe} className={styles.error} />
         {error && <div className={styles.error} role="alert">{error}</div>}
         <div className={styles.actions}>
           <button type="button" className={styles.secondaryBtn} onClick={onClose}>{t("dialog.cancel")}</button>
