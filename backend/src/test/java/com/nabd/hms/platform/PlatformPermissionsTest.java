@@ -26,8 +26,8 @@ class PlatformPermissionsTest {
                 .doesNotContain("billing_revenue:view", "pricing_packaging:view", "onboarding_provisioning:view")
                 .contains("command_centre:view", "clinics_fleet:view", "tenant_detail:view",
                         "support_tickets:view", "platform_health:view", "support_access:view",
-                        "support_access:request") // PLT-056
-                .hasSize(7);
+                        "support_access:request", "practitioner_registry:edit") // PLT-056, IDC-037
+                .hasSize(8);
     }
 
     @Test

@@ -84,4 +84,22 @@ class LicenceRepository {
     private static Set<Integer> ints(java.sql.Array a) throws java.sql.SQLException {
         return new HashSet<>(java.util.Arrays.asList((Integer[]) a.getArray()));
     }
+
+    /** IDC-037: the clinician entry of this holder with this number (expiry and id), if any. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    Optional<UUID> findClinician(UUID staffId, String number) {
+        return jdbc.query("SELECT id FROM licence_registry WHERE tenant_id = app_tenant_id() AND licence_type = 'clinician' AND holder_id = ? AND number = ?",
+                (rs, i) -> rs.getObject(1, UUID.class), staffId, number).stream().findFirst();
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    void setExpiry(UUID id, LocalDate expiry) {
+        jdbc.update("UPDATE licence_registry SET expiry_date = ?, updated_at = now() WHERE tenant_id = app_tenant_id() AND id = ?", Date.valueOf(expiry), id);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    void insertClinician(UUID staffId, String holderName, String number, String issuingBody, LocalDate expiry, String region) {
+        jdbc.update("INSERT INTO licence_registry (tenant_id, licence_type, holder_id, holder_name, number, issuing_body, expiry_date, region, status) "
+                + "VALUES (app_tenant_id(), 'clinician', ?, ?, ?, ?, ?, ?, 'valid')", staffId, holderName, number, issuingBody, Date.valueOf(expiry), region);
+    }
 }

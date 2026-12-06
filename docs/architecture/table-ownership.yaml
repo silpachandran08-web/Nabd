@@ -36,7 +36,7 @@ modules:
     # IDC-016 (ADR-08): national rails (ABDM). staff.hpr_id is written through iam, not here.
     # IDC-033: the Person graph (identity schema, nabd_identity only) and the OTP challenge of a link; patients.person_ref is written through
     # patient.api.PersonLinkSubjects, never by SQL from here.
-    owns: [abdm_share_requests, login_account_persons, login_accounts, patient_identifiers, person_identifiers, person_link_challenges, person_links, persons, tenant_integrations_abdm]
+    owns: [abdm_share_requests, login_account_persons, login_accounts, patient_identifiers, person_identifiers, person_link_challenges, person_links, persons, practitioner_registrations, practitioners, tenant_integrations_abdm]
     reads: []
   engagement:
     # COM-052: recall orders (the retention engine). Booking a follow-up reaches it through engagement.api.RecallBookings.
