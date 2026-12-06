@@ -55,7 +55,7 @@ export default function WhatsAppHealth() {
           <p className={styles.hint}>Last 24 hours: {s.blockRate24h == null ? "no sends yet" : pct(s.blockRate24h)} blocked. Line: {pct(s.throttleLine)}.</p>
           <h3 className={styles.label}>What happened</h3>
           {s.events.length === 0 ? <p className={styles.hint}>Nothing to report in the last 30 days.</p> : (
-            <ul>{s.events.map((e, i) => <li key={i}>{new Date(e.at).toLocaleDateString()} · {e.text}</li>)}</ul>
+            <ul>{s.events.map((e, i) => <li key={i}>{new Date(e.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} · {e.text}</li>)}</ul>
           )}
         </div>
       ))}
