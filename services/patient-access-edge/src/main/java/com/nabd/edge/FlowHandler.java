@@ -29,6 +29,7 @@ public interface FlowHandler {
     Set<String> CONTEXT_KEYS = Set.of("doctorId", "slotStart", "holdId", "firstName", "age", "step", "lang", "noticeVersion", "care", "cands", "ciChannel",
             /* ACC-040/042: who (opaque patientRef), day, misses (unrecognised messages in a row), urgent, cname/dob (child being added) */
             "who", "day", "misses", "urgent", "cname", "dob",
+            "mode", // CLN-058: "video" while a prepaid video consultation is being booked (no clinical content)
             "pkg", // COM-044: the package instance id being booked ('none' = a regular visit)
             "appointmentId", "patientRef", "flow",
             "sex", "consentId",
