@@ -186,6 +186,10 @@ class Cln024RxValidityApiTest extends ApiTestBase {
         Instant validUntil = Instant.parse((String) validity(rx, 0).get("validUntil"));
         assertThat(Duration.between(signedAt, validUntil)).isEqualTo(Duration.ofDays(5));
         assertThat(validity(rx, 0)).containsEntry("days", 5).containsEntry("refills", 0);
+        // CLN-035: the signed Rx records where its safety checks came from (no Clinical Intelligence service here: local) and the rule versions
+        assertThat(rx).containsEntry("cdsSource", "local").extracting("cdsRuleVersions").asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.MAP)
+                .containsKey("localDictionary");
+        assertThat(save(c, qe, line("Amoxicillin 500 mg")).getStatusCode().is4xxClientError()).as("signed: not editable").isTrue();
         assertThat(su().queryForObject("SELECT validity_days FROM prescription_items WHERE id = ?::uuid", Integer.class, item(rx, 0).get("id"))).isEqualTo(5);
 
         ZoneId zone = ZoneId.of(su().queryForObject("SELECT COALESCE(t.timezone, r.default_timezone) FROM tenants t LEFT JOIN regions r ON r.code = t.region_code " +

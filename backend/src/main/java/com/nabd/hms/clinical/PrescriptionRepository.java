@@ -53,6 +53,7 @@ class PrescriptionRepository {
     /** CLN-023: revoked_at comes from this module's prescription_rx_tokens (null = never issued or not revoked). */
     private static final String COLS = "id, tenant_id, queue_entry_id, patient_id, doctor_id, status, created_at, signed_at, allergy_snapshot, "
             + "safety_dictionary_version, signed_by, signed_by_registration_no, allergy_snapshot::text AS allergy_snapshot_json, "
+            + "cds_source, cds_rule_versions::text AS cds_rule_versions_json, "
             + "(SELECT t.revoked_at FROM prescription_rx_tokens t WHERE t.tenant_id = prescriptions.tenant_id "
             + "AND t.prescription_id = prescriptions.id) AS revoked_at";
 
@@ -180,12 +181,13 @@ class PrescriptionRepository {
      * DOC-R3: the allergy snapshot is written in the same UPDATE as the status flip. V51's trigger refuses any later
      * UPDATE of a signed row, so this is the only moment it can be written. */
     int sign(UUID tenantId, UUID prescriptionId, String allergySnapshotJson, String safetyDictionaryVersion,
-             UUID signedBy, String signedByRegistrationNo) {
+             UUID signedBy, String signedByRegistrationNo, String cdsSource, String cdsRuleVersionsJson) {
+        // CLN-035: cds_source / cds_rule_versions are written with the status flip, like the snapshot (V51 freezes the row after).
         // CLN-005: signer and the licence number it signed under are stored with the status flip (V1221 CHECK).
         return jdbc.update("UPDATE prescriptions SET status = 'signed', signed_at = now(), allergy_snapshot = ?::jsonb, " +
-                "safety_dictionary_version = ?, signed_by = ?, signed_by_registration_no = ? " +
+                "safety_dictionary_version = ?, signed_by = ?, signed_by_registration_no = ?, cds_source = ?, cds_rule_versions = ?::jsonb " +
                 "WHERE tenant_id = ? AND id = ? AND status = 'draft'",
-                allergySnapshotJson, safetyDictionaryVersion, signedBy, signedByRegistrationNo, tenantId, prescriptionId);
+                allergySnapshotJson, safetyDictionaryVersion, signedBy, signedByRegistrationNo, cdsSource, cdsRuleVersionsJson, tenantId, prescriptionId);
     }
 
     /** CLN-020 type-ahead. Three sources in one statement, in this order: (0) the regional drug master (prefix on every word
@@ -345,7 +347,8 @@ class PrescriptionRepository {
                 rs.getString("safety_dictionary_version"),
                 rs.getString("signed_by") == null ? null : UUID.fromString(rs.getString("signed_by")),
                 rs.getString("signed_by_registration_no"),
-                rs.getTimestamp("revoked_at") == null ? null : rs.getTimestamp("revoked_at").toInstant());
+                rs.getTimestamp("revoked_at") == null ? null : rs.getTimestamp("revoked_at").toInstant(),
+                rs.getString("cds_source"), rs.getString("cds_rule_versions_json"));
     }
 
     private RowMapper<PrescriptionItemRow> itemMapper() {
