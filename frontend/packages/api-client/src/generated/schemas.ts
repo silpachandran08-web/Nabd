@@ -590,6 +590,8 @@ export const HouseholdLanguageRequestSchema = z.object({ language: z.string() })
 export const HouseholdLanguageResultSchema = z.object({ changed: z.number().int().optional(), language: z.string().optional() });
 export const HouseholdMemberSchema = z.object({ age: z.string().optional(), firstName: z.string().optional(), isGuardian: z.boolean().optional(), patientRef: z.string().optional(), relation: z.string().optional(), years: z.number().int().optional() });
 export const HouseholdResponseSchema = z.object({ household: z.array(MemberSchema).optional() });
+export const Icd10SearchItemSchema = z.object({ code: z.string().optional(), favourite: z.boolean().optional(), title: z.string().optional() });
+export const Icd10SearchResponseSchema = z.object({ items: z.array(Icd10SearchItemSchema).optional(), source: z.string().optional(), version: z.string().optional() });
 export const IdDocumentCardDataSchema = z.object({ payload: z.string().min(0).max(4000), signature: z.string().min(0).max(200) });
 export const IdDocumentVerifyRequestSchema = z.object({ cardData: IdDocumentCardDataSchema.optional(), number: z.string().min(0).max(32), type: z.string().min(1) });
 export const IdDocumentVerifyResponseSchema = z.object({ duplicateOf: z.string().optional(), normalised: z.string().optional(), valid: z.boolean().optional() });
@@ -941,6 +943,8 @@ export const PackageTransferConfirmRequestSchema = z.object({ otp: z.string() })
 export const PackageTransferConfirmResponseSchema = z.object({ newHolderPatientId: z.string().optional() });
 export const PackageTransferRequestSchema = z.object({ recipientPatientId: z.string() });
 export const PackageTransferResponseSchema = z.object({ otpSentTo: z.string().optional(), transferId: z.string().optional() });
+export const PackageWinBackRequestSchema = z.object({ branch: z.string().optional(), from: z.string().optional(), to: z.string().optional() });
+export const PackageWinBackResponseSchema = z.object({ alreadyRequested: z.number().int().optional(), candidates: z.number().int().optional(), heldNoTemplate: z.number().int().optional(), requested: z.number().int().optional(), skippedNoConsent: z.number().int().optional(), skippedNoName: z.number().int().optional() });
 export const PackageWriteRequestSchema = z.object({ description: z.string().optional(), eligibleDoctorIds: z.array(z.string()).optional(), graceDays: z.number().int().gte(0).optional(), items: z.array(PackageItemInputSchema), name: z.string().min(1), packageType: z.string().optional(), price: z.number().gte(0), refundNote: z.string().optional(), speciality: z.string().optional(), taxInclusive: z.boolean().optional(), validityDays: z.number().int().gt(0).optional(), validityStarts: z.string().optional() });
 export const RedemptionSchema = z.object({ sessionsRedeemed: z.number().int().optional(), sessionsSold: z.number().int().optional() });
 export const SalesDaySchema = z.object({ amount: z.number().optional(), count: z.number().int().optional(), date: z.string().optional() });
@@ -1516,6 +1520,10 @@ export const VisitCompletePaymentSchema = z.object({ method: z.string() });
 export const VisitCompleteShareSchema = z.object({ receipt: z.boolean().optional(), rx: z.boolean().optional() });
 export const VisitCompleteRequestSchema = z.object({ followUp: VisitCompleteFollowUpSchema.optional(), payment: VisitCompletePaymentSchema, share: VisitCompleteShareSchema });
 export const VisitCompleteResponseSchema = z.object({ followUpSet: z.boolean().optional(), invoiceId: z.string().optional(), linkExpiresAt: z.string().optional(), paid: z.boolean().optional(), paymentLinkId: z.string().optional(), paymentUrl: z.string().optional(), qrPayload: z.string().optional(), receiptShared: z.boolean().optional(), rxShared: z.boolean().optional(), status: z.string().optional(), warnings: z.array(z.string()).optional() });
+export const VisitDiagnosisItemRequestSchema = z.object({ code: z.string().min(0).max(10), primary: z.boolean().optional(), qualifier: z.string().min(0).max(200).optional() });
+export const VisitDiagnosesRequestSchema = z.object({ items: z.array(VisitDiagnosisItemRequestSchema) });
+export const VisitDiagnosisItemSchema = z.object({ code: z.string().optional(), listVersion: z.string().optional(), primary: z.boolean().optional(), qualifier: z.string().optional(), title: z.string().optional() });
+export const VisitDiagnosesResponseSchema = z.object({ items: z.array(VisitDiagnosisItemSchema).optional(), summary: z.string().optional() });
 export const VisitIntakeAllergySchema = z.object({ index: z.number().int().optional(), status: z.string().optional(), substance: z.string().optional() });
 export const VisitIntakeAllergyConfirmRequestSchema = z.object({ category: z.string().optional(), reaction: z.string().min(0).max(500).optional(), severity: z.string().min(1) });
 export const VisitIntakeSettingsSchema = z.object({ enabled: z.boolean().optional() });
@@ -1771,6 +1779,9 @@ export const operationSchemas = {
   DrugMasterController_detail: { response: DrugDetailSchema },
   EncounterListController_list: { response: EncounterListPageSchema },
   CareTeamController_add: { body: CareTeamMemberRequestSchema, response: CareTeamMemberSchema },
+  DiagnosisController_star: {  },
+  DiagnosisController_unstar: {  },
+  DiagnosisController_search: { response: Icd10SearchResponseSchema },
   IntakeController_confirm: { body: VisitIntakeAllergyConfirmRequestSchema, response: AllergyResponseSchema },
   NoteTemplateController_list: { response: z.array(TemplateResponseSchema) },
   NoteTemplateController_create: { body: CreateRequestSchema, response: TemplateResponseSchema },
@@ -1825,6 +1836,7 @@ export const operationSchemas = {
   ClinicalSettingsController_patchMe: { body: z.record(z.string(), z.record(z.string(), z.unknown())), response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   SmartPhraseController_list: { response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   SmartPhraseController_put: { body: PutRequestSchema, response: PhraseSchema },
+  DiagnosisController_replace: { body: VisitDiagnosesRequestSchema, response: VisitDiagnosesResponseSchema },
   ClinicalDocumentController_listForVisit: { response: z.array(DocumentResponseSchema) },
   ClinicalDocumentController_create: { body: CreateRequestSchema, response: DocumentResponseSchema },
   ClinicalDocumentController_summaryPrefill: { response: SummaryPrefillResponseSchema },
@@ -2397,6 +2409,7 @@ export const operationSchemas = {
   ReportsController_overview: { response: OverviewResponseSchema },
   ReportsController_flowOverview: { response: FlowOverviewResponseSchema },
   ReportsController_packages: { response: PackagesReportResponseSchema },
+  PackageReportsController_winBack: { body: PackageWinBackRequestSchema, response: PackageWinBackResponseSchema },
   PharmacyReportController_attachRate: { response: AttachRateSchema },
   PharmacyReportController_sales: { response: SalesSchema },
   PharmacyReportController_valuation: { response: ValuationSchema },

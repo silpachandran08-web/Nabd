@@ -43,6 +43,7 @@ class ClinicalPatientData implements PatientDataExporter {
                 Table.of("dental_plans").retain("clinical"),
                 Table.of("visit_attachments").retain("clinical"),
                 Table.of("referrals").retain("clinical"), // W17 CI: declared by no module
+                Table.of("visit_diagnoses").retain("clinical"), // CLN-012: coded diagnoses of a visit; a clinical record, kept on erasure
                 Table.of("register_enrolments").retain("clinical"));
     }
 }
