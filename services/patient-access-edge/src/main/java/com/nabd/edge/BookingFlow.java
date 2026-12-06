@@ -212,6 +212,7 @@ class BookingFlow {
                 List.of(new Button("menu:book", BookingCopy.t(l, "menu.book")), new Button("menu:mine", BookingCopy.t(l, "menu.mine")),
                         new Button(RecordsFlow.BUTTON, BookingCopy.t(l, "menu.records")), // COM-050: a fourth option, so the menu is a list message
                         new Button(FamilyFlow.BUTTON, BookingCopy.t(l, "menu.family")), // IDC-013: add a person, or remove someone's access
+                        new Button(PackagesFlow.BUTTON, BookingCopy.t(l, "menu.packages")), // COM-045: treatment packages sold on WhatsApp
                         new Button("menu:talk", BookingCopy.t(l, "menu.talk"))));
     }
 

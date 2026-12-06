@@ -60,7 +60,7 @@ class Acc038CoreContractTest {
             ex.close();
         });
         server.start();
-        client = new CoreClient(new EdgeProperties("in", "http://127.0.0.1:" + server.getAddress().getPort(), "service-token-example", "", "", "", 20, 600, 30, 300, 2000,
+        client = new CoreClient(new EdgeProperties("in", "http://127.0.0.1:" + server.getAddress().getPort(), "service-token-example", "", "", "", "", 20, 600, 30, 300, 2000,
                 "edge-1", "", 120, List.of(), Map.of(), Map.of()), JSON);
     }
 

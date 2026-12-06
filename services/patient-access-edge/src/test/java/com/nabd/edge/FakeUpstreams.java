@@ -46,6 +46,9 @@ final class FakeUpstreams {
     /** COM-059: calls to /internal/v1/patients/... and /internal/v1/referrals/..., and the scripted answer of a test (null = 200 {}). */
     final List<String> referralLog = new CopyOnWriteArrayList<>();
     volatile java.util.function.BiFunction<String, String, String[]> referralHook;
+    /** COM-045: POST /internal/v1/package-orders ("body key=<Idempotency-Key>") and the scripted answer of a test (null = 201 with a link). */
+    final List<String> packageOrderLog = new CopyOnWriteArrayList<>();
+    volatile java.util.function.Function<String, String[]> packageOrderHook;
     final HttpServer core;
     final HttpServer comms;
     /** ACC-043: a test may answer first (return true when it did); the defaults above stay for every other test. */
@@ -83,6 +86,13 @@ final class FakeUpstreams {
                     reply(ex, scripted == null ? 200 : Integer.parseInt(scripted[0]), scripted == null ? "{}" : scripted[1]);
                 });
             }
+            core.createContext("/internal/v1/package-orders", ex -> {
+                String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                packageOrderLog.add(body + " key=" + ex.getRequestHeaders().getFirst("Idempotency-Key"));
+                var hook = packageOrderHook;
+                String[] scripted = hook == null ? null : hook.apply(body);
+                reply(ex, scripted == null ? 201 : Integer.parseInt(scripted[0]), scripted == null ? "{\"orderId\":\"o1\",\"paymentLinkUrl\":\"https://pay.example.test/l/abcdef123456\"}" : scripted[1]);
+            });
             core.createContext("/internal/v1/tenants/", ex -> {
                 if (coreFirst != null && coreFirst.handle(ex)) {
                     return;

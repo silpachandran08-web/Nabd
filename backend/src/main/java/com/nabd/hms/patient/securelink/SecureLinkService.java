@@ -244,6 +244,12 @@ public class SecureLinkService implements com.nabd.hms.patient.api.SecureDocumen
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
+    public boolean canReceiveLinks(UUID patientId) {
+        return recipient(patientId).isPresent() && processable(patientId);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public Optional<com.nabd.hms.patient.api.SecureDocumentLinks.CardLink> issueFileLink(UUID staffId, UUID fileId, UUID patientId) {
         Optional<String> firstName = recipient(patientId);
         if (firstName.isEmpty() || !processable(patientId)) {
