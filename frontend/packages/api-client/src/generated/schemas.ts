@@ -1877,7 +1877,6 @@ export const operationSchemas = {
   ScheduleController_updateWorkingHours: { body: WorkingHoursWriteRequestSchema, response: WorkingHoursResponseSchema },
   ScheduleController_deleteWorkingHours: {  },
   SlotTypeController_replaceRules: { body: RulesWriteSchema, response: z.array(RuleResponseSchema) },
-  Hos002ErPing_ping: { response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   RecallController_list: { response: z.array(RecallOrderResponseSchema) },
   RecallController_create: { body: RecallOrderRequestSchema, response: RecallOrderResponseSchema },
   JourneyController_journey: { response: JourneyViewSchema },

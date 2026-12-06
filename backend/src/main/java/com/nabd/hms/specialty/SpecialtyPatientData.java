@@ -25,6 +25,7 @@ class SpecialtyPatientData implements PatientDataExporter {
                 Table.of("child_vaccine_doses").retain("clinical"), // CLN-052
                 Table.of("growth_watch").retain("clinical"), Table.of("milestone_records").retain("clinical"), // W17 CI: declared by no module
                 Table.of("immobilisations").retain("clinical"),
+                Table.of("body_map_marks").retain("clinical"), Table.of("patch_tests").retain("clinical"), Table.of("photo_followups").retain("clinical"), // CLN-049 (W20: declared by no module)
                 Table.of("audiograms").retain("clinical"), Table.of("visit_media").retain("clinical"), // CLN-054
                 blocks, Table.child("panchakarma_days", "block_id", blocks).retain("clinical"), // CLN-057
                 episodes, Table.child("anc_schedule_items", "episode_id", episodes).retain("clinical"));

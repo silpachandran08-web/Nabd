@@ -335,7 +335,6 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
     http.put(`${baseUrl}/v1/doctors/:id/working-hours/:hoursId`, () => HttpResponse.json({"dayOfWeek":0,"effectiveFrom":"2026-01-01","endTime":"string","endsNextDay":false,"id":"00000000-0000-7000-8000-000000000000","label":"string","lateGraceMinutes":0,"maxPatients":0,"onlineCap":0,"reservedWalkInTimes":["string"],"sessionMode":"string","slotMinutes":0,"startTime":"string","walkInMode":"string","walkInRatio":0}, { status: 200 })), // ScheduleController_updateWorkingHours
     http.delete(`${baseUrl}/v1/doctors/:id/working-hours/:hoursId`, () => new HttpResponse(null, { status: 200 })), // ScheduleController_deleteWorkingHours
     http.put(`${baseUrl}/v1/doctors/:id/working-hours/:hoursId/slot-type-rules`, () => HttpResponse.json([{"fromMinute":0,"slotType":"string","toMinute":0}], { status: 200 })), // SlotTypeController_replaceRules
-    http.get(`${baseUrl}/v1/emergency/ping`, () => HttpResponse.json({}, { status: 200 })), // Hos002ErPing_ping
     http.get(`${baseUrl}/v1/encounters/:encounterId/recall-orders`, () => HttpResponse.json([{"bookedAppointmentId":"00000000-0000-7000-8000-000000000000","dueDate":"2026-01-01","intervalDays":0,"reasonCode":"string","recallId":"00000000-0000-7000-8000-000000000000","status":"string"}], { status: 200 })), // RecallController_list
     http.post(`${baseUrl}/v1/encounters/:encounterId/recall-orders`, () => HttpResponse.json({"bookedAppointmentId":"00000000-0000-7000-8000-000000000000","dueDate":"2026-01-01","intervalDays":0,"reasonCode":"string","recallId":"00000000-0000-7000-8000-000000000000","status":"string"}, { status: 201 })), // RecallController_create
     http.get(`${baseUrl}/v1/encounters/:id/journey`, () => HttpResponse.json({"completeP50At":"2026-01-01T00:00:00Z","completeP80At":"2026-01-01T00:00:00Z","stations":[{"kind":"string","name":"string","optional":false,"p50At":"2026-01-01T00:00:00Z","p80At":"2026-01-01T00:00:00Z","seq":0,"status":"string"}]}, { status: 200 })), // JourneyController_journey
@@ -1094,4 +1093,4 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
   ];
 }
 
-export const operationCount = 1080;
+export const operationCount = 1079;

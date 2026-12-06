@@ -17,7 +17,7 @@ class PackagesPatientData implements PatientDataExporter {
     @Override
     public List<Table> tables() {
         Table instances = Table.of("package_instances").retain("tax");
-        return List.of(instances,
+        return List.of(instances, Table.of("package_orders").retain("tax"), // COM-045 (W20: declared by no module)
                 Table.child("package_instance_items", "instance_id", instances).retain("tax"),
                 Table.child("package_instance_events", "instance_id", instances).retain("tax"),
                 Table.child("package_refunds", "instance_id", instances).retain("tax"),

@@ -25,7 +25,7 @@ class Phl038OfflinePaymentsApiTest extends ApiTestBase {
     private static final AtomicInteger PHONE = new AtomicInteger(3800000);
     private static final String SYNC = "/v1/pharmacy/sync/bills";
 
-    private record Clinic(SeededTenant tenant, String token) {
+    private record Clinic(SeededTenant tenant, String token, SeededStaff staff) {
         UUID t() {
             return tenant.id();
         }
@@ -35,12 +35,16 @@ class Phl038OfflinePaymentsApiTest extends ApiTestBase {
         return new JdbcTemplate(superuserDataSource());
     }
 
+    private static String phone() {
+        return "+9196" + String.format("%08d", PHONE.incrementAndGet());
+    }
+
     private Clinic clinic() {
         SeededTenant t = seedTenant();
         SeededStaff staff = ClinicianFixture.licensed(seedStaff(t, seedFullAccessRole(t.id()), "own" + t.id() + "@p38.test", "+9196" + String.format("%08d", PHONE.incrementAndGet()), false));
         String token = loginAndGetAccessToken(staff);
         assertThat(exchange("/v1/pharmacy/settings", HttpMethod.PATCH, authedJsonBody(token, Map.of("mode", "hybrid", "reason", "PHL-038 test")), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
-        return new Clinic(t, token);
+        return new Clinic(t, token, staff);
     }
 
     private String item(Clinic c, boolean rx, String scheduleClass) {
@@ -151,7 +155,18 @@ class Phl038OfflinePaymentsApiTest extends ApiTestBase {
         Clinic c = clinic();
         String code = item(c, true, "IN_H1");
         Instant soldAt = Instant.now().minusSeconds(2 * 3600).truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
-        Map<String, Object> r = sync(c, bill(code, 1, soldAt, pay("cash", 100.00, null)));
+        // PHL-037 gate: a controlled class is never sold offline without a signed Rx link, so the bill carries one
+        String patient = (String) exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.token(), Map.of("name", "H1 Patient", "phone", phone(),
+                "dob", "1970-01-01", "gender", "female")), Map.class).getBody().get("id");
+        String qe = (String) exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(c.token(), Map.of(
+                "patientId", patient, "doctorId", c.staff().id().toString())), Map.class).getBody().get("id");
+        ResponseEntity<Map> saved = exchange("/v1/clinical/prescriptions/" + qe, HttpMethod.PATCH, authedJsonBody(c.token(), Map.of("items", List.of(Map.of(
+                "drugName", "H1 item", "dosage", "1 tab", "frequency", "BD", "duration", "5 days", "quantity", 2, "quantityUnit", "tablets")))), Map.class);
+        String rxItem = (String) ((Map<?, ?>) ((List<?>) saved.getBody().get("items")).get(0)).get("id");
+        assertThat(exchange("/v1/clinical/prescriptions/" + qe + "/sign", HttpMethod.POST, authed(c.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> b = bill(code, 1, soldAt, pay("cash", 100.00, null));
+        b.put("lines", List.of(new HashMap<>(Map.of("chargeCode", code, "quantity", 1, "scheduleAckReason", "Checked", "prescriptionItemId", rxItem))));
+        Map<String, Object> r = sync(c, b);
         assertThat(r.get("status")).as("%s", r).isEqualTo("created");
         Map<String, Object> e = su().queryForMap("SELECT recorded_late, occurred_at, recorded_at FROM controlled_register_entries WHERE tenant_id = ? AND register_type = 'IN_H1'", c.t());
         assertThat(e).containsEntry("recorded_late", true);

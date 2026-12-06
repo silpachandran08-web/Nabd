@@ -19,6 +19,7 @@ class QueuePatientData implements PatientDataExporter {
         return List.of(Table.of("appointments", "patient_id", "acted_by_patient_id").omit("session_token").retain("clinical"),
                 Table.of("queue_entries", "patient_id", "acted_by_patient_id").retain("clinical"),
                 Table.of("waitlist_entries").delete(),
+                Table.of("teleconsult_visits").retain("clinical"), // CLN-058 (W20: declared by no module)
                 Table.of("treatment_requests").delete(),
                 Table.of("delay_broadcast_recipients").omit("message_ref").delete());
     }

@@ -17,6 +17,7 @@ class IdentityPatientData implements PatientDataExporter {
     @Override
     public List<Table> tables() {
         return List.of(Table.of("patient_identifiers").omit("blind_index").delete(), // value_enc is binary and never exported; last4 is
-                Table.of("abdm_share_requests").retain("consent"));
+                Table.of("abdm_share_requests").retain("consent"),
+                Table.of("person_link_challenges").omit("phone_hash", "otp_hash").delete()); // IDC-033 (W20: declared by no module)
     }
 }

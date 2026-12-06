@@ -19,7 +19,8 @@ class ClinicalPatientData implements PatientDataExporter {
         // only signed notes, signed prescriptions and issued documents leave the clinic: a draft is not part of the record yet
         Table notes = Table.of("clinical_notes").where("t.status = 'signed'").retain("clinical");
         Table rx = Table.of("prescriptions").where("t.status = 'signed'").retain("clinical");
-        return List.of(notes,
+        return List.of(Table.of("visit_intake_submissions").omit("answers_enc").delete(), Table.of("visit_intake_offers").delete(), // COM-047 (patient-reported answers; confirmed allergies live in the register)
+                notes,
                 Table.child("note_amendments", "note_id", notes).retain("clinical"),
                 rx,
                 Table.child("prescription_items", "prescription_id", rx).retain("clinical"),
