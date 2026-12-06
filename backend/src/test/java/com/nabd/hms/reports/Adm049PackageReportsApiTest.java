@@ -266,6 +266,57 @@ class Adm049PackageReportsApiTest extends ApiTestBase {
                 .isEqualTo(HttpStatus.FORBIDDEN);
     }
 
+    private ResponseEntity<Map> winBack(String token, Map<String, Object> body) {
+        return exchange("/v1/reports/packages/win-back", HttpMethod.POST, authedJsonBody(token, body), Map.class);
+    }
+
+    private int winBackRequests(Clinic c) {
+        return inTenantTx(c.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM notification_requests WHERE purpose = 'package_winback' AND status <> 'blocked'", Integer.class));
+    }
+
+    @Test
+    void ac3_sendWinBackQueuesOneMessageToEachConsentedPatientOnlyAndRepeatingSendsNothingNew() {
+        Clinic c = clinic();
+        String laser = pkg(c, "Laser Three", 3);
+        String asha = patient(c, "Asha Rao"), ravi = patient(c, "Ravi Iyer");
+        LocalDate first = today.withDayOfMonth(1).minusMonths(1), last = today.withDayOfMonth(1).minusDays(1);
+        validUntil(sell(c, asha, laser, 0), first.plusDays(3));
+        validUntil(sell(c, ravi, laser, 0), first.plusDays(5));
+        consent(c, asha, "data_processing");
+        consent(c, asha, "messaging");
+        consent(c, asha, "marketing");
+        consent(c, ravi, "data_processing");
+        consent(c, ravi, "messaging"); // care messages only: not a win-back target
+        Map<String, Object> body = Map.of("from", first.toString(), "to", last.toString());
+
+        // no approved template yet: the consented patient is held, nothing is queued
+        ResponseEntity<Map> held = winBack(c.token(), body);
+        assertThat(held.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(held.getBody()).containsEntry("candidates", 2).containsEntry("heldNoTemplate", 1).containsEntry("skippedNoConsent", 1).containsEntry("requested", 0);
+        assertThat(winBackRequests(c)).isZero();
+
+        inTenantTx(c.tenant().id(), () -> jdbc.update("""
+                INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count, status)
+                VALUES (?, 'package_winback', ?, 'en', 'MARKETING', 'Clinic', 'Hello {{1}}, you still have unused package sessions. Reply to book.', 1, 'approved')
+                """, c.tenant().id(), "m_" + UUID.randomUUID().toString().replace("-", "")));
+        ResponseEntity<Map> sent = winBack(c.token(), body);
+        assertThat(sent.getBody()).containsEntry("candidates", 2).containsEntry("requested", 1).containsEntry("skippedNoConsent", 1).containsEntry("alreadyRequested", 0);
+        assertThat(winBackRequests(c)).isEqualTo(1);
+        assertThat(winBack(c.token(), body).getBody()).containsEntry("requested", 0).containsEntry("alreadyRequested", 1).containsEntry("skippedNoConsent", 1);
+        assertThat(winBackRequests(c)).as("repeat call is idempotent").isEqualTo(1);
+        String audit = inTenantTx(c.tenant().id(), () -> jdbc.queryForObject("SELECT after::text FROM audit_log WHERE action = 'package_winback.requested' ORDER BY created_at DESC LIMIT 1", String.class));
+        assertThat(audit).contains("\"alreadyRequested\": 1").doesNotContain("Asha");
+
+        // gates: reports:view alone, and another clinic's branch, are refused; another clinic's patients are never reached
+        String viewer = loginWithGrants(c, "Viewer", new ModuleGrant("reports", true, false, false, false, false, false, false),
+                new ModuleGrant("packages", true, false, false, false, false, false, false));
+        assertThat(winBack(viewer, body).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        Clinic other = clinic();
+        assertThat(winBack(c.token(), Map.of("from", first.toString(), "to", last.toString(), "branch", other.tenant().id().toString())).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(winBack(other.token(), body).getBody()).containsEntry("candidates", 0).containsEntry("requested", 0);
+        assertThat(winBackRequests(other)).isZero();
+    }
+
     @Test
     void ac4_soldUsedAndLapsedCountsEqualThePackageLedgerExactly() {
         Clinic c = clinic();

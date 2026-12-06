@@ -68,7 +68,7 @@ class PackageReports {
 
     /** shortcut: reads the clinic's whole marketing audience, 1000 ids per query; ask the patient module for a "which of these ids"
      * lookup when a clinic's consented list makes this report slow. */
-    private Set<UUID> marketingAudience() {
+    Set<UUID> marketingAudience() {
         Set<UUID> all = new HashSet<>();
         UUID after = null;
         List<UUID> page;
@@ -169,7 +169,7 @@ class PackageReports {
                     "lostValue", v, "winBack", ok ? "marketing_consent" : "no_marketing_consent"));
         }
         String note = rows.isEmpty() ? null : reachable.size() + " of " + patients.size()
-                + " patients have marketing consent and may be sent a win-back message. Sending it from this screen is not available yet.";
+                + " patients have marketing consent and may be sent a win-back message. Send win-back messages the same patients only (POST /v1/reports/packages/win-back).";
         return new Part(List.of(new Kpi("lapsedSessions", "Sessions lapsed", lost, "count"), new Kpi("lapsedValue", "Value lapsed", value, "money"),
                 new Kpi("lapsedPatients", "Patients who lost sessions", (long) patients.size(), "count"),
                 new Kpi("winBackReach", "Of those, with marketing consent", (long) reachable.size(), "count")), null,
