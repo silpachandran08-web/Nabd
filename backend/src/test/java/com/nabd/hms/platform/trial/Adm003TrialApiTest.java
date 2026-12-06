@@ -191,7 +191,7 @@ class Adm003TrialApiTest extends ApiTestBase {
         assertThat(admin().queryForObject("SELECT count(*) FROM patients WHERE tenant_id = ? AND is_synthetic", Integer.class, tenant)).isEqualTo(120);
         assertThat(admin().queryForObject("SELECT count(*) FROM patients WHERE tenant_id = ? AND NOT is_synthetic", Integer.class, tenant)).isZero();
         assertThat(admin().queryForObject("SELECT count(*) FROM staff WHERE tenant_id = ? AND is_clinician AND email LIKE '%@demo.invalid'", Integer.class, tenant)).isEqualTo(3);
-        assertThat(admin().queryForObject("SELECT count(*) FROM queue_entries WHERE tenant_id = ? AND queue_date = CURRENT_DATE", Integer.class, tenant)).isPositive();
+        assertThat(admin().queryForObject("SELECT count(*) FROM queue_entries WHERE tenant_id = ? AND queue_date = (now() AT TIME ZONE 'Asia/Kolkata')::date", Integer.class, tenant)).isPositive(); // the seed uses the clinic-local day (IST), not the DB server date
         assertThat(admin().queryForObject("SELECT count(*) FROM master.provisioning_job_steps WHERE job_id = ? AND status = 'done'", Integer.class, job.get("id"))).isEqualTo(6);
         for (String type : List.of("provisioning.job.completed.v1", "provisioning.trial.started.v1")) {
             assertThat(admin().queryForObject("SELECT count(*) FROM outbox_events WHERE tenant_id = ? AND event_type = ?", Integer.class, tenant, type)).isEqualTo(1);

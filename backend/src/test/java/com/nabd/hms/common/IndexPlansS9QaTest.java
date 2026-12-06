@@ -131,7 +131,13 @@ class IndexPlansS9QaTest extends ApiTestBase {
         assertThat(idxBusy).as("p95 ms, tenant with rows").isLessThan(1.0);
         // the platform ledger (tenant_id IS NULL) head lookup from audit_log_chain()
         String plat = "SELECT row_hash FROM audit_log WHERE tenant_id IS NULL ORDER BY id DESC LIMIT 1 FOR UPDATE";
-        String pp = (String) run(T, plat)[0];
+        // audit_log_chain() is SECURITY DEFINER, so it reads the ledger without the app role's RLS qual (tenant_id = app.tenant_id), which would add an always-false
+        // equality the planner may prefer an unrelated tenant index for; plan it the way the trigger runs it
+        StringBuilder ppb = new StringBuilder();
+        try (Connection con = superuserConnection(); Statement st = con.createStatement(); ResultSet rs = st.executeQuery("EXPLAIN " + plat)) {
+            while (rs.next()) ppb.append(rs.getString(1)).append('\n');
+        }
+        String pp = ppb.toString();
         System.out.println("QA-OPS001 platform-ledger head plan: " + pp.replace('\n', ' '));
         // the months after the seeded one are empty (cost 0), so the planner rightly seq-scans them; the month holding the 100k rows must use the index
         String seeded = "audit_log_y" + java.time.format.DateTimeFormatter.ofPattern("yyyy'm'MM").format(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
