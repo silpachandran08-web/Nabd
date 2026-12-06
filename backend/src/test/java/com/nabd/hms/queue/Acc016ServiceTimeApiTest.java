@@ -43,8 +43,9 @@ class Acc016ServiceTimeApiTest extends ApiTestBase {
     /** Checks a patient in, walks to in_consult, backdates the start by `seconds`, then ends the consult. Returns the entry id. */
     private UUID consult(long seconds, String visitType) {
         ResponseEntity<Map> p = exchange("/v1/patients", HttpMethod.POST, authedJsonBody(token, Map.of(
-                "name", "St" + UUID.randomUUID().toString().substring(0, 5), "phone", "+91977" + (100000 + (int) (Math.random() * 899999)) + "0",
-                "dob", "1980-01-01", "gender", "male")), Map.class);
+                "name", UUID.randomUUID().toString().replace("-", "").substring(0, 12), "phone", "+91977" + String.format("%07d", Math.abs(UUID.randomUUID().getMostSignificantBits() % 10_000_000L)),
+                "dob", java.time.LocalDate.of(1960, 1, 1).plusDays(Math.floorMod(UUID.randomUUID().getLeastSignificantBits(), 15000L)).toString(), "gender", "male")), Map.class);
+        assertThat(p.getStatusCode()).as("patient create: " + p.getBody()).isEqualTo(HttpStatus.CREATED);
         ResponseEntity<Map> c = exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(token, Map.of(
                 "patientId", p.getBody().get("id"), "doctorId", doctor.id().toString())), Map.class);
         UUID entry = UUID.fromString((String) c.getBody().get("id"));

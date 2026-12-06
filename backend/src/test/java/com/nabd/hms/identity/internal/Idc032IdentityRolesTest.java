@@ -33,7 +33,7 @@ class Idc032IdentityRolesTest extends ApiTestBase {
                 .replace(":'identity_owner_pw'", "'" + OWNER_PW + "'").replace(":'identity_pw'", "'" + RUNTIME_PW + "'");
         su.execute(sql);
         int n = IdentityMigrateMain.migrate(suDs.getUrl(), "nabd_identity_owner", OWNER_PW, "filesystem:../db/identity/migrations");
-        assertThat(n).isEqualTo(2); // V1 schema and roles, V2 persons (IDC-033)
+        assertThat(n).isEqualTo(4); // V1 schema and roles, V2 persons (IDC-033), V3 chain_directory, V4 practitioners
         owner = new JdbcTemplate(dataSourceFor("nabd_identity_owner", OWNER_PW));
         runtime = new JdbcTemplate(dataSourceFor("nabd_identity", RUNTIME_PW));
     }

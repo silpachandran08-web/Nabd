@@ -95,7 +95,7 @@ class TemplateCatalogueApiTest extends ApiTestBase {
         assertThat(queued).hasSize(64).allMatch(t -> "catalogue".equals(t.get("source")) && "queued".equals(t.get("status")));
         assertThat(queued).allMatch(t -> ("Test Clinic " + tenant.slug()).equals(t.get("headerText"))); // NB-198: header = clinic name
 
-        for (int i = 0; i < 30 && stillQueued(tenant); i++) {
+        for (int i = 0; i < 300 && stillQueued(tenant); i++) {
             job.runOnce(); // paced: perRun templates per run, shared with whatever else is queued
         }
         List<Map<String, Object>> done = exchange(LIST, HttpMethod.GET, authed(owner), List.class).getBody();

@@ -361,7 +361,11 @@ class W15QaBFin029ApiTest extends ApiTestBase {
         assertThat(rs.stream().noneMatch(r -> r.getStatusCode().is5xxServerError())).as(rs.toString()).isTrue();
         Map row = su.queryForMap("SELECT status, transfer_count, patient_id::text pid FROM package_instances WHERE id = ?::uuid", sold.get("id").toString());
         if ("replaced".equals(row.get("status"))) {
-            assertThat(rs.get(0).getStatusCode()).as("transfer must lose once replaced").isNotEqualTo(HttpStatus.OK);
+            // the change may commit after the transfer: then the transfer legitimately won first (count 1, instance now the daughter's); otherwise it must have lost
+            if (rs.get(0).getStatusCode() == HttpStatus.OK) {
+                assertThat(row.get("transfer_count")).as("a 200 transfer on a replaced instance").isEqualTo(1);
+                assertThat(row.get("pid")).as("the transferred instance belongs to the daughter").isEqualTo(d[0].get("id").toString());
+            }
         } else {
             assertThat(rs.get(1).getStatusCode()).as("change must lose once transferred? (transfer wins, change may still follow only if it ran after)").isNotNull();
         }

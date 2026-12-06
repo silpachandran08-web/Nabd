@@ -100,7 +100,13 @@ class Ops006ChangeSeqBackfillApiTest extends ApiTestBase {
         inTenantTx(t.id(), () -> jdbc.update("UPDATE patients SET name = 'Old Patient B' WHERE id = ?", patient));
         assertThat(su().queryForObject("SELECT change_seq FROM patients WHERE id = ?", Long.class, patient)).isGreaterThan(seq);
 
-        // NOT NULL step: every table is clean in this database, so all nine finish and a NULL can no longer be written
+        // NOT NULL step: the DB is shared with other test classes that leave unnumbered rows (replica-role seeds), so number every other tenant's rows first
+        for (String tbl : TABLES) {
+            for (UUID other : su().queryForList("SELECT DISTINCT tenant_id FROM " + tbl + " WHERE change_seq IS NULL", UUID.class)) {
+                job.run(other);
+            }
+        }
+        // every table is now clean in this database, so all nine finish and a NULL can no longer be written
         String[] finalized = su().queryForObject("SELECT array_to_string(change_seq_finalize(), ',')", String.class).split(",");
         assertThat(finalized).containsExactlyInAnyOrderElementsOf(TABLES);
         assertThat(su().queryForObject("SELECT count(*) FROM pg_attribute WHERE attname = 'change_seq' AND attnotnull AND attrelid::regclass::text = ANY (?)", Integer.class,
