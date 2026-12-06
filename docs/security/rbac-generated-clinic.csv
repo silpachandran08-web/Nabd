@@ -78,6 +78,7 @@ owner,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:view,allo
 owner,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,allow
 owner,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,allow
 owner,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,allow
+owner,GET /v1/clinical/patients/{patientId}/intake,clinical:view,allow
 owner,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,allow
 owner,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,allow
 owner,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,allow
@@ -132,6 +133,7 @@ owner,GET /v1/facility/checkin-config,setup:edit,allow
 owner,GET /v1/facility/checkin-qr,setup:edit,allow
 owner,GET /v1/files/{id},clinical:view,allow
 owner,GET /v1/front-desk/exceptions,queue:view,allow
+owner,GET /v1/growth/links,setup:edit,allow
 owner,GET /v1/identity/persons/{ref}/link-status,patients:view,allow
 owner,GET /v1/identity/staff-registrations,staff:view,allow
 owner,GET /v1/inbox/assignees,inbox:view,allow
@@ -384,6 +386,7 @@ owner,GET /v1/setup/import-jobs,setup:view,allow
 owner,GET /v1/setup/import-jobs/{id},setup:edit,allow
 owner,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,allow
 owner,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,allow
+owner,GET /v1/setup/intake-settings,setup:view,allow
 owner,GET /v1/setup/licences,setup:view,allow
 owner,GET /v1/setup/messaging-settings,setup:view,allow
 owner,GET /v1/setup/offboarding,setup:export,allow
@@ -546,6 +549,7 @@ owner,POST /v1/break-glass/grants/{id}/review,compliance:approve,allow
 owner,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,allow
 owner,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-403
 owner,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-403
+owner,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-403
 owner,POST /v1/clinical/note-templates,clinical:edit,deny-403
 owner,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-403
 owner,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-403
@@ -578,6 +582,7 @@ owner,POST /v1/files/uploads,clinical:create,deny-403
 owner,POST /v1/files/uploads/{id}/complete,clinical:create,deny-403
 owner,POST /v1/files/{id}/download-url,clinical:view,allow
 owner,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
+owner,POST /v1/growth/links,setup:edit,allow
 owner,POST /v1/identity/persons/link,patients:edit,allow
 owner,POST /v1/identity/persons/link/otp,patients:edit,allow
 owner,POST /v1/identity/persons/{ref}/verify,patients:edit,allow
@@ -836,6 +841,7 @@ owner,PUT /v1/doctors/{id}/teleconsult,setup:edit,allow
 owner,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,allow
 owner,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,allow
 owner,PUT /v1/facility/checkin-config,setup:edit,allow
+owner,PUT /v1/hospital/modules/{module},setup:edit,allow
 owner,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 owner,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
 owner,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,allow
@@ -876,6 +882,7 @@ owner,PUT /v1/setup/calendar/quiet-hours,setup:edit,allow
 owner,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,allow
 owner,PUT /v1/setup/checklist/{step}/draft,setup:edit,allow
 owner,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,allow
+owner,PUT /v1/setup/intake-settings,setup:edit,allow
 owner,PUT /v1/setup/messaging-settings,setup:edit,allow
 owner,PUT /v1/setup/policies/booking_deposit,setup:edit,allow
 owner,PUT /v1/setup/policies/follow_up_window_days,setup:edit,allow
@@ -972,6 +979,7 @@ owner_doctor,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:vi
 owner_doctor,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,allow
 owner_doctor,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,allow
 owner_doctor,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,allow
+owner_doctor,GET /v1/clinical/patients/{patientId}/intake,clinical:view,allow
 owner_doctor,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,allow
 owner_doctor,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,allow
 owner_doctor,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,allow
@@ -1026,6 +1034,7 @@ owner_doctor,GET /v1/facility/checkin-config,setup:edit,allow
 owner_doctor,GET /v1/facility/checkin-qr,setup:edit,allow
 owner_doctor,GET /v1/files/{id},clinical:view,allow
 owner_doctor,GET /v1/front-desk/exceptions,queue:view,allow
+owner_doctor,GET /v1/growth/links,setup:edit,allow
 owner_doctor,GET /v1/identity/persons/{ref}/link-status,patients:view,allow
 owner_doctor,GET /v1/identity/staff-registrations,staff:view,allow
 owner_doctor,GET /v1/inbox/assignees,inbox:view,allow
@@ -1278,6 +1287,7 @@ owner_doctor,GET /v1/setup/import-jobs,setup:view,allow
 owner_doctor,GET /v1/setup/import-jobs/{id},setup:edit,allow
 owner_doctor,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,allow
 owner_doctor,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,allow
+owner_doctor,GET /v1/setup/intake-settings,setup:view,allow
 owner_doctor,GET /v1/setup/licences,setup:view,allow
 owner_doctor,GET /v1/setup/messaging-settings,setup:view,allow
 owner_doctor,GET /v1/setup/offboarding,setup:export,allow
@@ -1440,6 +1450,7 @@ owner_doctor,POST /v1/break-glass/grants/{id}/review,compliance:approve,allow
 owner_doctor,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,allow
 owner_doctor,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,allow
 owner_doctor,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,allow
+owner_doctor,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,allow
 owner_doctor,POST /v1/clinical/note-templates,clinical:edit,allow
 owner_doctor,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,allow
 owner_doctor,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,allow
@@ -1472,6 +1483,7 @@ owner_doctor,POST /v1/files/uploads,clinical:create,allow
 owner_doctor,POST /v1/files/uploads/{id}/complete,clinical:create,allow
 owner_doctor,POST /v1/files/{id}/download-url,clinical:view,allow
 owner_doctor,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
+owner_doctor,POST /v1/growth/links,setup:edit,allow
 owner_doctor,POST /v1/identity/persons/link,patients:edit,allow
 owner_doctor,POST /v1/identity/persons/link/otp,patients:edit,allow
 owner_doctor,POST /v1/identity/persons/{ref}/verify,patients:edit,allow
@@ -1730,6 +1742,7 @@ owner_doctor,PUT /v1/doctors/{id}/teleconsult,setup:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,allow
 owner_doctor,PUT /v1/facility/checkin-config,setup:edit,allow
+owner_doctor,PUT /v1/hospital/modules/{module},setup:edit,allow
 owner_doctor,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 owner_doctor,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
 owner_doctor,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,allow
@@ -1770,6 +1783,7 @@ owner_doctor,PUT /v1/setup/calendar/quiet-hours,setup:edit,allow
 owner_doctor,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,allow
 owner_doctor,PUT /v1/setup/checklist/{step}/draft,setup:edit,allow
 owner_doctor,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,allow
+owner_doctor,PUT /v1/setup/intake-settings,setup:edit,allow
 owner_doctor,PUT /v1/setup/messaging-settings,setup:edit,allow
 owner_doctor,PUT /v1/setup/policies/booking_deposit,setup:edit,allow
 owner_doctor,PUT /v1/setup/policies/follow_up_window_days,setup:edit,allow
@@ -1866,6 +1880,7 @@ doctor,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:view,all
 doctor,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,allow
 doctor,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,allow
 doctor,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,allow
+doctor,GET /v1/clinical/patients/{patientId}/intake,clinical:view,allow
 doctor,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,allow
 doctor,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,allow
 doctor,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,allow
@@ -1920,6 +1935,7 @@ doctor,GET /v1/facility/checkin-config,setup:edit,deny-403
 doctor,GET /v1/facility/checkin-qr,setup:edit,deny-403
 doctor,GET /v1/files/{id},clinical:view,allow
 doctor,GET /v1/front-desk/exceptions,queue:view,allow
+doctor,GET /v1/growth/links,setup:edit,deny-403
 doctor,GET /v1/identity/persons/{ref}/link-status,patients:view,allow
 doctor,GET /v1/identity/staff-registrations,staff:view,deny-403
 doctor,GET /v1/inbox/assignees,inbox:view,deny-403
@@ -2172,6 +2188,7 @@ doctor,GET /v1/setup/import-jobs,setup:view,deny-403
 doctor,GET /v1/setup/import-jobs/{id},setup:edit,deny-403
 doctor,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-403
 doctor,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-403
+doctor,GET /v1/setup/intake-settings,setup:view,deny-403
 doctor,GET /v1/setup/licences,setup:view,deny-403
 doctor,GET /v1/setup/messaging-settings,setup:view,deny-403
 doctor,GET /v1/setup/offboarding,setup:export,deny-403
@@ -2334,6 +2351,7 @@ doctor,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-403
 doctor,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-403
 doctor,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,allow
 doctor,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,allow
+doctor,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,allow
 doctor,POST /v1/clinical/note-templates,clinical:edit,allow
 doctor,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,allow
 doctor,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,allow
@@ -2366,6 +2384,7 @@ doctor,POST /v1/files/uploads,clinical:create,allow
 doctor,POST /v1/files/uploads/{id}/complete,clinical:create,allow
 doctor,POST /v1/files/{id}/download-url,clinical:view,allow
 doctor,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
+doctor,POST /v1/growth/links,setup:edit,deny-403
 doctor,POST /v1/identity/persons/link,patients:edit,allow
 doctor,POST /v1/identity/persons/link/otp,patients:edit,allow
 doctor,POST /v1/identity/persons/{ref}/verify,patients:edit,allow
@@ -2624,6 +2643,7 @@ doctor,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-403
 doctor,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
 doctor,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-403
 doctor,PUT /v1/facility/checkin-config,setup:edit,deny-403
+doctor,PUT /v1/hospital/modules/{module},setup:edit,deny-403
 doctor,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-403
 doctor,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-403
 doctor,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-403
@@ -2664,6 +2684,7 @@ doctor,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-403
 doctor,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 doctor,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
 doctor,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
+doctor,PUT /v1/setup/intake-settings,setup:edit,deny-403
 doctor,PUT /v1/setup/messaging-settings,setup:edit,deny-403
 doctor,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 doctor,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
@@ -2760,6 +2781,7 @@ nurse,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:view,allo
 nurse,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,allow
 nurse,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,allow
 nurse,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,allow
+nurse,GET /v1/clinical/patients/{patientId}/intake,clinical:view,allow
 nurse,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,allow
 nurse,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,allow
 nurse,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,allow
@@ -2814,6 +2836,7 @@ nurse,GET /v1/facility/checkin-config,setup:edit,deny-403
 nurse,GET /v1/facility/checkin-qr,setup:edit,deny-403
 nurse,GET /v1/files/{id},clinical:view,allow
 nurse,GET /v1/front-desk/exceptions,queue:view,allow
+nurse,GET /v1/growth/links,setup:edit,deny-403
 nurse,GET /v1/identity/persons/{ref}/link-status,patients:view,allow
 nurse,GET /v1/identity/staff-registrations,staff:view,deny-403
 nurse,GET /v1/inbox/assignees,inbox:view,deny-403
@@ -3066,6 +3089,7 @@ nurse,GET /v1/setup/import-jobs,setup:view,deny-403
 nurse,GET /v1/setup/import-jobs/{id},setup:edit,deny-403
 nurse,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-403
 nurse,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-403
+nurse,GET /v1/setup/intake-settings,setup:view,deny-403
 nurse,GET /v1/setup/licences,setup:view,deny-403
 nurse,GET /v1/setup/messaging-settings,setup:view,deny-403
 nurse,GET /v1/setup/offboarding,setup:export,deny-403
@@ -3228,6 +3252,7 @@ nurse,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-403
 nurse,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-403
 nurse,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,allow
 nurse,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,allow
+nurse,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,allow
 nurse,POST /v1/clinical/note-templates,clinical:edit,allow
 nurse,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,allow
 nurse,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,allow
@@ -3260,6 +3285,7 @@ nurse,POST /v1/files/uploads,clinical:create,allow
 nurse,POST /v1/files/uploads/{id}/complete,clinical:create,allow
 nurse,POST /v1/files/{id}/download-url,clinical:view,allow
 nurse,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
+nurse,POST /v1/growth/links,setup:edit,deny-403
 nurse,POST /v1/identity/persons/link,patients:edit,allow
 nurse,POST /v1/identity/persons/link/otp,patients:edit,allow
 nurse,POST /v1/identity/persons/{ref}/verify,patients:edit,allow
@@ -3518,6 +3544,7 @@ nurse,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-403
 nurse,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
 nurse,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-403
 nurse,PUT /v1/facility/checkin-config,setup:edit,deny-403
+nurse,PUT /v1/hospital/modules/{module},setup:edit,deny-403
 nurse,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-403
 nurse,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-403
 nurse,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-403
@@ -3558,6 +3585,7 @@ nurse,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-403
 nurse,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 nurse,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
 nurse,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
+nurse,PUT /v1/setup/intake-settings,setup:edit,deny-403
 nurse,PUT /v1/setup/messaging-settings,setup:edit,deny-403
 nurse,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 nurse,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
@@ -3654,6 +3682,7 @@ receptionist,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:vi
 receptionist,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,deny-403
 receptionist,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,deny-403
 receptionist,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,deny-403
+receptionist,GET /v1/clinical/patients/{patientId}/intake,clinical:view,deny-403
 receptionist,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,deny-403
 receptionist,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,deny-403
 receptionist,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,deny-403
@@ -3708,6 +3737,7 @@ receptionist,GET /v1/facility/checkin-config,setup:edit,deny-403
 receptionist,GET /v1/facility/checkin-qr,setup:edit,deny-403
 receptionist,GET /v1/files/{id},clinical:view,deny-403
 receptionist,GET /v1/front-desk/exceptions,queue:view,allow
+receptionist,GET /v1/growth/links,setup:edit,deny-403
 receptionist,GET /v1/identity/persons/{ref}/link-status,patients:view,allow
 receptionist,GET /v1/identity/staff-registrations,staff:view,deny-403
 receptionist,GET /v1/inbox/assignees,inbox:view,allow
@@ -3960,6 +3990,7 @@ receptionist,GET /v1/setup/import-jobs,setup:view,deny-403
 receptionist,GET /v1/setup/import-jobs/{id},setup:edit,deny-403
 receptionist,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-403
 receptionist,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-403
+receptionist,GET /v1/setup/intake-settings,setup:view,deny-403
 receptionist,GET /v1/setup/licences,setup:view,deny-403
 receptionist,GET /v1/setup/messaging-settings,setup:view,deny-403
 receptionist,GET /v1/setup/offboarding,setup:export,deny-403
@@ -4122,6 +4153,7 @@ receptionist,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-403
 receptionist,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-403
 receptionist,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-403
 receptionist,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-403
+receptionist,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-403
 receptionist,POST /v1/clinical/note-templates,clinical:edit,deny-403
 receptionist,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-403
 receptionist,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-403
@@ -4154,6 +4186,7 @@ receptionist,POST /v1/files/uploads,clinical:create,deny-403
 receptionist,POST /v1/files/uploads/{id}/complete,clinical:create,deny-403
 receptionist,POST /v1/files/{id}/download-url,clinical:view,deny-403
 receptionist,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
+receptionist,POST /v1/growth/links,setup:edit,deny-403
 receptionist,POST /v1/identity/persons/link,patients:edit,allow
 receptionist,POST /v1/identity/persons/link/otp,patients:edit,allow
 receptionist,POST /v1/identity/persons/{ref}/verify,patients:edit,allow
@@ -4412,6 +4445,7 @@ receptionist,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-403
 receptionist,PUT /v1/facility/checkin-config,setup:edit,deny-403
+receptionist,PUT /v1/hospital/modules/{module},setup:edit,deny-403
 receptionist,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 receptionist,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
 receptionist,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-403
@@ -4452,6 +4486,7 @@ receptionist,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-403
 receptionist,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 receptionist,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
 receptionist,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
+receptionist,PUT /v1/setup/intake-settings,setup:edit,deny-403
 receptionist,PUT /v1/setup/messaging-settings,setup:edit,deny-403
 receptionist,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 receptionist,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
@@ -4548,6 +4583,7 @@ frontdesk_vitals,GET /v1/clinical/patients/{patientId}/allergies/history,clinica
 frontdesk_vitals,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,allow
+frontdesk_vitals,GET /v1/clinical/patients/{patientId}/intake,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,allow
@@ -4602,6 +4638,7 @@ frontdesk_vitals,GET /v1/facility/checkin-config,setup:edit,deny-403
 frontdesk_vitals,GET /v1/facility/checkin-qr,setup:edit,deny-403
 frontdesk_vitals,GET /v1/files/{id},clinical:view,allow
 frontdesk_vitals,GET /v1/front-desk/exceptions,queue:view,allow
+frontdesk_vitals,GET /v1/growth/links,setup:edit,deny-403
 frontdesk_vitals,GET /v1/identity/persons/{ref}/link-status,patients:view,allow
 frontdesk_vitals,GET /v1/identity/staff-registrations,staff:view,deny-403
 frontdesk_vitals,GET /v1/inbox/assignees,inbox:view,allow
@@ -4854,6 +4891,7 @@ frontdesk_vitals,GET /v1/setup/import-jobs,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/import-jobs/{id},setup:edit,deny-403
 frontdesk_vitals,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-403
 frontdesk_vitals,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-403
+frontdesk_vitals,GET /v1/setup/intake-settings,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/licences,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/messaging-settings,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/offboarding,setup:export,deny-403
@@ -5016,6 +5054,7 @@ frontdesk_vitals,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny
 frontdesk_vitals,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-403
+frontdesk_vitals,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/note-templates,clinical:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-403
 frontdesk_vitals,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-403
@@ -5048,6 +5087,7 @@ frontdesk_vitals,POST /v1/files/uploads,clinical:create,allow
 frontdesk_vitals,POST /v1/files/uploads/{id}/complete,clinical:create,allow
 frontdesk_vitals,POST /v1/files/{id}/download-url,clinical:view,allow
 frontdesk_vitals,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,allow
+frontdesk_vitals,POST /v1/growth/links,setup:edit,deny-403
 frontdesk_vitals,POST /v1/identity/persons/link,patients:edit,allow
 frontdesk_vitals,POST /v1/identity/persons/link/otp,patients:edit,allow
 frontdesk_vitals,POST /v1/identity/persons/{ref}/verify,patients:edit,allow
@@ -5306,6 +5346,7 @@ frontdesk_vitals,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/facility/checkin-config,setup:edit,deny-403
+frontdesk_vitals,PUT /v1/hospital/modules/{module},setup:edit,deny-403
 frontdesk_vitals,PUT /v1/inbox/threads/{id}/patient,inbox:edit,allow
 frontdesk_vitals,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,allow
 frontdesk_vitals,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-403
@@ -5346,6 +5387,7 @@ frontdesk_vitals,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
+frontdesk_vitals,PUT /v1/setup/intake-settings,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/messaging-settings,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
@@ -5442,6 +5484,7 @@ lab_technician,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:
 lab_technician,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,deny-403
 lab_technician,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,deny-403
 lab_technician,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,deny-403
+lab_technician,GET /v1/clinical/patients/{patientId}/intake,clinical:view,deny-403
 lab_technician,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,deny-403
 lab_technician,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,deny-403
 lab_technician,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,deny-403
@@ -5496,6 +5539,7 @@ lab_technician,GET /v1/facility/checkin-config,setup:edit,deny-403
 lab_technician,GET /v1/facility/checkin-qr,setup:edit,deny-403
 lab_technician,GET /v1/files/{id},clinical:view,deny-403
 lab_technician,GET /v1/front-desk/exceptions,queue:view,deny-403
+lab_technician,GET /v1/growth/links,setup:edit,deny-403
 lab_technician,GET /v1/identity/persons/{ref}/link-status,patients:view,allow
 lab_technician,GET /v1/identity/staff-registrations,staff:view,deny-403
 lab_technician,GET /v1/inbox/assignees,inbox:view,deny-403
@@ -5748,6 +5792,7 @@ lab_technician,GET /v1/setup/import-jobs,setup:view,deny-403
 lab_technician,GET /v1/setup/import-jobs/{id},setup:edit,deny-403
 lab_technician,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-403
 lab_technician,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-403
+lab_technician,GET /v1/setup/intake-settings,setup:view,deny-403
 lab_technician,GET /v1/setup/licences,setup:view,deny-403
 lab_technician,GET /v1/setup/messaging-settings,setup:view,deny-403
 lab_technician,GET /v1/setup/offboarding,setup:export,deny-403
@@ -5910,6 +5955,7 @@ lab_technician,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-4
 lab_technician,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-403
 lab_technician,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-403
 lab_technician,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-403
+lab_technician,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-403
 lab_technician,POST /v1/clinical/note-templates,clinical:edit,deny-403
 lab_technician,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-403
 lab_technician,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-403
@@ -5942,6 +5988,7 @@ lab_technician,POST /v1/files/uploads,clinical:create,deny-403
 lab_technician,POST /v1/files/uploads/{id}/complete,clinical:create,deny-403
 lab_technician,POST /v1/files/{id}/download-url,clinical:view,deny-403
 lab_technician,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-403
+lab_technician,POST /v1/growth/links,setup:edit,deny-403
 lab_technician,POST /v1/identity/persons/link,patients:edit,deny-403
 lab_technician,POST /v1/identity/persons/link/otp,patients:edit,deny-403
 lab_technician,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-403
@@ -6200,6 +6247,7 @@ lab_technician,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-403
 lab_technician,PUT /v1/facility/checkin-config,setup:edit,deny-403
+lab_technician,PUT /v1/hospital/modules/{module},setup:edit,deny-403
 lab_technician,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-403
 lab_technician,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-403
 lab_technician,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-403
@@ -6240,6 +6288,7 @@ lab_technician,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-403
 lab_technician,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 lab_technician,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
 lab_technician,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-403
+lab_technician,PUT /v1/setup/intake-settings,setup:edit,deny-403
 lab_technician,PUT /v1/setup/messaging-settings,setup:edit,deny-403
 lab_technician,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-403
 lab_technician,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-403
