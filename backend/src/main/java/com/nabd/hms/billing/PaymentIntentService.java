@@ -67,11 +67,14 @@ public class PaymentIntentService {
     private final GatewayRefundService gatewayRefunds; // FIN-021
     private final GatewayRefundRepository advances; // FIN-021
     private final EventPublisher events;
+    private final org.springframework.beans.factory.ObjectProvider<com.nabd.hms.shared.payments.PackageOrderSettler> packageOrders; // COM-045
 
     PaymentIntentService(List<PaymentGatewayPort> gateways, PaymentIntentRepository repo, CheckoutRepository checkoutRepo,
                          CheckoutService checkout, TenantContext tenantContext, TenantScope scope, ClinicClock clock,
                          RegionRules regions, GuardianLookup guardians, NotificationPort notifications, AuditService audit,
-                         GatewayRefundService gatewayRefunds, GatewayRefundRepository advances, EventPublisher events) {
+                         GatewayRefundService gatewayRefunds, GatewayRefundRepository advances, EventPublisher events,
+                         org.springframework.beans.factory.ObjectProvider<com.nabd.hms.shared.payments.PackageOrderSettler> packageOrders) {
+        this.packageOrders = packageOrders;
         this.events = events;
         this.gatewayRefunds = gatewayRefunds;
         this.advances = advances;
@@ -230,6 +233,15 @@ public class PaymentIntentService {
         Intent in = repo.lock(intentId).orElseThrow();
         if ("paid".equals(in.status())) {
             return false;
+        }
+        if (in.invoiceId() == null && "package".equals(repo.purpose(intentId))) { // COM-045: the sale is made now, not when the link was created
+            UUID orderId = repo.purposeRef(intentId).orElseThrow();
+            packageOrders.getObject().settle(tenantId, intentId, orderId, in.amountMinor(), in.currency(), gatewayRef);
+            UUID paymentId = repo.tagPayment(tenantId, "gw-" + intentId, in.provider(), gatewayRef, intentId, in.payerKind(), in.payerRef());
+            repo.markPaid(intentId, clock.now(), gatewayRef, paymentId);
+            audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.package_order_paid", "package_order", orderId,
+                    null, Map.of("intentId", intentId, "paymentId", paymentId, "amountMinor", in.amountMinor()));
+            return true;
         }
         if (in.invoiceId() == null) { // FIN-021: a booking deposit is held as an advance until checkout, not paid into an invoice
             UUID appointmentId = repo.purposeRef(intentId).orElse(null);

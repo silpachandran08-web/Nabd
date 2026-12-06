@@ -2388,6 +2388,21 @@ schemas:
       created_by: operational
       created_at: operational
       updated_at: operational
+      sell_on_whatsapp: operational  # COM-045
+    package_orders:  # COM-045
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      package_id: operational
+      amount_minor: financial
+      currency: operational
+      payment_intent_id: operational
+      status: operational
+      package_instance_id: operational
+      invoice_link_sent_at: operational
+      created_at: operational
+      expires_at: operational
+      paid_at: operational
     outside_prescribers:
       id: operational
       tenant_id: operational

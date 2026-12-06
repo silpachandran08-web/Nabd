@@ -367,6 +367,53 @@ public class CoreClient {
         }
     }
 
+    /** COM-045: a package the clinic sells on WhatsApp; amounts in minor units of {@code currency}, savingMinor = sum of parts minus the price. */
+    public record PackageOffer(String packageId, String name, long priceMinor, String currency, long savingMinor) {
+        public String price() {
+            return new Deposit("", priceMinor, currency).amount();
+        }
+
+        public String saving() {
+            return new Deposit("", savingMinor, currency).amount();
+        }
+    }
+
+    public record PackageCatalogue(java.util.List<PackageOffer> offers, boolean lastOrderExpired) {
+    }
+
+    /** COM-045: the flagged packages for the member's chat (at most 10), and whether their last payment link expired unpaid. */
+    public PackageCatalogue packageCatalogue(UUID tenantId, String patientRef) {
+        JsonNode n = json.readTree(http.get(base + "/internal/v1/tenants/" + tenantId + "/whatsapp-packages?patientRef="
+                + java.net.URLEncoder.encode(patientRef, java.nio.charset.StandardCharsets.UTF_8)));
+        java.util.List<PackageOffer> out = new java.util.ArrayList<>();
+        for (JsonNode p : n.path("packages")) {
+            out.add(new PackageOffer(p.path("packageId").asString(""), p.path("name").asString(""), p.path("priceMinor").asLong(0), p.path("currency").asString(""),
+                    p.path("savingMinor").asLong(0)));
+        }
+        return new PackageCatalogue(out, n.path("lastOrderExpired").asBoolean(false));
+    }
+
+    /** COM-045: CREATED (url set), or the refusal Core named: NOT_SELLABLE_ON_WHATSAPP, PACKAGE_ALREADY_ACTIVE, GATEWAY_NOT_CONNECTED. Nothing is sold by this call. */
+    public record PackageOrder(String code, String url) {
+    }
+
+    public PackageOrder buyPackage(UUID tenantId, String patientRef, UUID packageId, String idempotencyKey) {
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("tenantId", tenantId.toString());
+        m.put("patientRef", patientRef);
+        m.put("packageId", packageId.toString());
+        try {
+            return new PackageOrder("CREATED", json.readTree(http.post(base + "/internal/v1/package-orders", json.writeValueAsString(m), idempotencyKey))
+                    .path("paymentLinkUrl").asString(""));
+        } catch (Http.UpstreamStatusException e) {
+            String code = e.status == 409 || e.status == 422 ? json.readTree(e.body).path("code").asString("") : "";
+            if (code.isEmpty()) {
+                throw e;
+            }
+            return new PackageOrder(code, null);
+        }
+    }
+
     /** ACC-047: a clinic's published booking page. tenantId and allowedOrigins stay inside the Edge (the public view omits them). */
     public record Site(UUID tenantId, String clinicName, String timeZone, String logoUrl, java.util.Map<String, String> theme, String introText,
                        java.util.List<String> languages, java.util.List<String> allowedOrigins, java.util.List<Doctor> doctors) {

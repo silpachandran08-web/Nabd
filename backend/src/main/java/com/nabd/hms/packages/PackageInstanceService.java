@@ -99,6 +99,11 @@ public class PackageInstanceService {
     /** FIN-029: settles the new invoice of a package change in place of the desk payment (credit applied, balance collected). */
     interface Settlement {
         void settle(UUID invoiceId, long totalMinor, String currency);
+
+        /** The 'payment_received' ledger note. */
+        default String note() {
+            return "credit from package change";
+        }
     }
 
     @Transactional
@@ -108,6 +113,12 @@ public class PackageInstanceService {
 
     @Transactional
     InstanceResponse sell(UUID tenantId, UUID staffId, SellPackageRequest req, Settlement settlement) {
+        return sell(tenantId, staffId, req, settlement, "desk");
+    }
+
+    /** COM-045: {@code channel} ('desk' or 'whatsapp') travels on billing.package.sold.v1 so the card and invoice go out the same way the patient bought. */
+    @Transactional
+    InstanceResponse sell(UUID tenantId, UUID staffId, SellPackageRequest req, Settlement settlement, String channel) {
         tenantContext.set(tenantId);
         PackageRow pkg = repo.findPackage(tenantId, req.packageId()).orElseThrow(ApiException::notFound);
         if (!"on_sale".equals(pkg.status())) {
@@ -220,10 +231,10 @@ public class PackageInstanceService {
         if (instalments) {
             plan.createForSale(tenantId, staffId, instanceId, Money.of(total, currency).amountMinor(), currency, req.instalments(), req.intervalDays());
         } else {
-            repo.insertEvent(tenantId, instanceId, "payment_received", settlement != null ? "credit from package change" : req.paymentMethod(), null, staffId);
+            repo.insertEvent(tenantId, instanceId, "payment_received", settlement != null ? settlement.note() : req.paymentMethod(), null, staffId);
         }
         repo.insertEvent(tenantId, instanceId, "invoice_issued", "GST invoice · " + invoiceNumber, null, staffId);
-        messaging.sold(tenantId, instanceId, req.patientId(), req.nudgeIntervalDays()); // COM-044: the card goes out from the event
+        messaging.sold(tenantId, instanceId, req.patientId(), req.nudgeIntervalDays(), channel); // COM-044: the card goes out from the event
 
         return detail(tenantId, instanceId);
     }

@@ -68,10 +68,18 @@ public class PackageMessagingService {
     /** In the sale's transaction: the doctor-set nudge interval, and the event whose consumer sends the card. */
     @Transactional
     public void sold(UUID tenantId, UUID instanceId, UUID patientId, Integer nudgeIntervalDays) {
+        sold(tenantId, instanceId, patientId, nudgeIntervalDays, "desk");
+    }
+
+    /** COM-045: {@code channel} is 'whatsapp' for a sale paid through the chat's link (the event then also asks for the invoice link); a desk sale omits it. */
+    @Transactional
+    public void sold(UUID tenantId, UUID instanceId, UUID patientId, Integer nudgeIntervalDays, String channel) {
         if (nudgeIntervalDays != null) {
             repo.setNudge(tenantId, instanceId, nudgeIntervalDays, clock.today(tenantId).plusDays(nudgeIntervalDays));
         }
-        events.publish(tenantId, DomainEventType.PACKAGE_SOLD, instanceId, Map.of("packageInstanceId", instanceId, "patientId", patientId));
+        events.publish(tenantId, DomainEventType.PACKAGE_SOLD, instanceId, "desk".equals(channel)
+                ? Map.of("packageInstanceId", instanceId, "patientId", patientId)
+                : Map.of("packageInstanceId", instanceId, "patientId", patientId, "channel", channel));
     }
 
     /** billing.package.sold.v1 consumer: the card message with a fresh secure link. Idempotent (one card event per instance). */

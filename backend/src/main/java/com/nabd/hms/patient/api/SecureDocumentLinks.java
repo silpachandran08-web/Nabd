@@ -29,4 +29,7 @@ public interface SecureDocumentLinks {
     /** FIN-030: like {@link #issuePackageCard} but for a stored file (document type document), sent to the patient only; the caller
      * sends the message. Empty when the patient has no phone, is not active or has no processing consent. */
     java.util.Optional<CardLink> issueFileLink(UUID staffId, UUID fileId, UUID patientId);
+
+    /** COM-045: true when the patient has a phone, is active and has processing consent, so a link can be issued to them. */
+    boolean canReceiveLinks(UUID patientId);
 }

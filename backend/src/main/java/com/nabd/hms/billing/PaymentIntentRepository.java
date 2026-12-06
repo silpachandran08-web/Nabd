@@ -54,6 +54,24 @@ class PaymentIntentRepository {
                 id, tenantId, appointmentId, kind, provider, orderId, amountMinor, currency, patientId, url, qr, Timestamp.from(expiresAt));
     }
 
+    /** COM-045: a package-order intent: no invoice (it is made when the link is paid), purpose_ref is the order, the payer is the patient. */
+    void insertPackage(UUID tenantId, UUID id, UUID orderId, String kind, String provider, String orderRef, long amountMinor, String currency,
+                       UUID patientId, String url, String qr, Instant expiresAt) {
+        jdbc.update("INSERT INTO payment_intents (id, tenant_id, purpose, purpose_ref, kind, provider, provider_order_id, amount_minor, currency, " +
+                        "payer_kind, payer_ref, url, qr_payload, expires_at) VALUES (?,?,'package',?,?,?,?,?,?,'patient',?,?,?,?)",
+                id, tenantId, orderId, kind, provider, orderRef, amountMinor, currency, patientId, url, qr, Timestamp.from(expiresAt));
+    }
+
+    String purpose(UUID id) {
+        return jdbc.queryForObject("SELECT purpose FROM payment_intents WHERE id = ?", String.class, id);
+    }
+
+    /** The newest intent of a package order. */
+    Optional<Intent> packageIntent(UUID orderId) {
+        return jdbc.query("SELECT " + COLS + " FROM payment_intents WHERE purpose = 'package' AND purpose_ref = ? ORDER BY created_at DESC LIMIT 1", INTENT, orderId)
+                .stream().findFirst();
+    }
+
     Optional<UUID> purposeRef(UUID id) {
         return jdbc.query("SELECT purpose_ref FROM payment_intents WHERE id = ?", (rs, i) -> rs.getObject("purpose_ref", UUID.class), id)
                 .stream().filter(java.util.Objects::nonNull).findFirst();
