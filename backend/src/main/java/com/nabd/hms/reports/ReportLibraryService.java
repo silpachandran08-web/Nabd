@@ -312,7 +312,7 @@ public class ReportLibraryService {
         boolean more = raw.size() > c.limit();
         List<Map<String, Object>> page = raw.subList(0, Math.min(raw.size(), c.limit()));
         String next = more ? enc(page.get(page.size() - 1).get("day").toString(), (UUID) page.get(page.size() - 1).get("id")) : null;
-        List<String> cats = sources.stream().limit(CHART_CATEGORIES).map(ReportsModels.SourceCount::source).toList();
+        List<String> cats = sources.stream().limit(CHART_CATEGORIES).map(x -> x.sourceTag() == null ? x.source() : x.source() + " " + x.sourceTag()).toList();
         Chart chart = sources.isEmpty() ? null : new Chart("bar", "Visits by source", false, cats,
                 List.of(new Series("visits", "Visits", sources.stream().limit(CHART_CATEGORIES).map(s -> BigDecimal.valueOf(s.visitCount())).toList())));
         return frame(c, List.of(new Kpi("visits", "Visits", visits, "count"), new Kpi("revenue", "Billed from these visits", revenue, "money"),

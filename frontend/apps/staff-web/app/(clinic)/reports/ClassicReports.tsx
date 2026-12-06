@@ -15,7 +15,7 @@ import { api, ApiError, reasonText } from "../../lib/api";
 
 // E20 Owner Insights, scoped to live queries (see ReportsController) — NB-229/230/231/232/233/234/235/236/237.
 // OWN-024: revenue / untaggedCount are additive (S3 contract); every new field is optional so an older backend still renders.
-type SourceRow = { source: string; visitCount: number; revenue?: number | null };
+type SourceRow = { source: string; sourceTag?: string | null; bookingCount?: number | null; visitCount: number; revenue?: number | null }; // ADM-053: a campaign row is per link tag
 // OWN-025: handledCount / discountCount / overrideCount are additive and optional for the same reason.
 type StaffRow = { staffId: string; staffName: string; collected: number; paymentCount: number; handledCount?: number | null; discountCount?: number | null; overrideCount?: number | null };
 type StaffPerformanceReport = { scopeNote: string; rows: StaffRow[] };
@@ -374,10 +374,10 @@ export default function ClassicReports() {
           <div className={styles.muted}>No visits recorded yet.</div>
         ) : (
           <div style={{ overflowX: "auto" }}><table className={styles.table}>
-            <thead><tr><th scope="col">Source</th><th scope="col">Visits</th><th scope="col">Revenue{m ? ` (${m.currency})` : ""}</th></tr></thead>
+            <thead><tr><th scope="col">Source</th><th scope="col">Tag</th><th scope="col">Bookings</th><th scope="col">Visits</th><th scope="col">Revenue{m ? ` (${m.currency})` : ""}</th></tr></thead>
             <tbody>
               {sources.map((s) => (
-                <tr key={s.source}><td>{s.source.replace("_", " ")}</td><td>{s.visitCount}</td>
+                <tr key={`${s.source}/${s.sourceTag ?? ""}`}><td>{s.source.replace("_", " ")}</td><td>{s.sourceTag ?? "—"}</td><td>{s.bookingCount ?? "—"}</td><td>{s.visitCount}</td>
                   <td>{typeof s.revenue === "number" ? money(s.revenue) : "—"}</td></tr>
               ))}
             </tbody>

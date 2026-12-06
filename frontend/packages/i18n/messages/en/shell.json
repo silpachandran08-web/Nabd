@@ -1684,5 +1684,35 @@
       "capped": "Capped",
       "monthlyCapReached": "Monthly cap reached"
     }
+  },
+  "campaignLinks": {
+    "title": "Campaign links",
+    "hint": "Create a WhatsApp link for each channel you promote on. Patients who book through it are counted under its tag in Reports, Sources. The link holds only the tag, never patient data.",
+    "loading": "Loading campaign links",
+    "loadFailed": "Could not load the campaign links.",
+    "createFailed": "Could not create the link.",
+    "created": "Link created.",
+    "copied": "Link copied.",
+    "copyFailed": "Could not copy the link. Select and copy it by hand.",
+    "channel": "Channel",
+    "tag": "Tag",
+    "promo": "Promo code (optional)",
+    "choose": "Choose a channel",
+    "create": "Create link",
+    "link": "Link",
+    "copy": "Copy link",
+    "empty": "No links yet",
+    "emptyHint": "Create the first link above.",
+    "channels": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "snapchat": "Snapchat",
+      "other": "Other"
+    },
+    "problem": {
+      "channel": "Choose a channel.",
+      "tag": "The tag is 2 to 24 letters, digits or hyphens.",
+      "promo": "The promo code is 3 to 20 letters or digits."
+    }
   }
 }

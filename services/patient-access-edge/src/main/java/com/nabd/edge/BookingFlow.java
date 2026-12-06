@@ -54,9 +54,11 @@ class BookingFlow {
     private final ContactLanguage languages;
     private final PhoneVerifications phones;
     private final RegistrationFlow registration;
+    private final CampaignCaptures campaigns;
 
     BookingFlow(CoreClient core, SlotHolds holds, ClinicContent.Provider contents, EdgeProperties props, MeterRegistry meters, Clock clock,
-                ContactLanguage languages, PhoneVerifications phones, RegistrationFlow registration) {
+                ContactLanguage languages, PhoneVerifications phones, RegistrationFlow registration, CampaignCaptures campaigns) {
+        this.campaigns = campaigns;
         this.registration = registration;
         this.languages = languages;
         this.phones = phones;
@@ -649,14 +651,20 @@ class BookingFlow {
 
     /** A timeout is not a refusal: ask Core again with the same Idempotency-Key (it answers from the stored result) before saying anything. */
     private CoreClient.Booking book(Conversation c, String key, String who, UUID doctor, Instant slot, List<String> flags, UUID pkg) {
+        String tag = campaigns.find(c.tenantId(), c.contactHash()).orElse(null); // ADM-053
+        CoreClient.Booking b;
         try {
-            return core.bookFor(c.tenantId(), key, who, doctor, slot, flags, pkg, actor(c, who));
+            b = core.bookFor(c.tenantId(), key, who, doctor, slot, flags, pkg, actor(c, who), tag);
         } catch (Http.UpstreamStatusException | CoreClient.SlotTaken e) {
             throw e;
         } catch (IllegalStateException first) {
             meters.counter("edge_book_retry_total").increment();
-            return core.bookFor(c.tenantId(), key, who, doctor, slot, flags, pkg, actor(c, who));
+            b = core.bookFor(c.tenantId(), key, who, doctor, slot, flags, pkg, actor(c, who), tag);
         }
+        if (tag != null) {
+            campaigns.forget(c.tenantId(), c.contactHash()); // the tag is for one booking
+        }
+        return b;
     }
 
     /** IDC-011: the phone owner acts for a household member; null when they book for themselves. */

@@ -378,17 +378,26 @@ public class CoreClient {
     /** IDC-011: booking for a household member; actedByRef (nullable) is the caregiver who is acting, checked and stamped by Core. */
     public Booking bookFor(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, java.util.List<String> triageFlags,
                            UUID packageInstanceId, String actedByRef) {
-        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, triageFlags, packageInstanceId, "whatsapp", actedByRef);
+        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, triageFlags, packageInstanceId, "whatsapp", actedByRef, null);
+    }
+
+    /** ADM-053: as above, with the campaign tag the patient came through (nullable; Core ignores a tag the clinic did not create). */
+    public Booking bookFor(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, java.util.List<String> triageFlags,
+                           UUID packageInstanceId, String actedByRef, String campaignTag) {
+        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, triageFlags, packageInstanceId, "whatsapp", actedByRef, campaignTag);
     }
 
     private Booking book(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, java.util.List<String> triageFlags,
                          UUID packageInstanceId, String channel) {
-        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, triageFlags, packageInstanceId, channel, null);
+        return book(tenantId, idempotencyKey, patientRef, doctorId, slot, triageFlags, packageInstanceId, channel, null, null);
     }
 
     private Booking book(UUID tenantId, String idempotencyKey, String patientRef, UUID doctorId, java.time.Instant slot, java.util.List<String> triageFlags,
-                         UUID packageInstanceId, String channel, String actedByRef) {
+                         UUID packageInstanceId, String channel, String actedByRef, String campaignTag) {
         java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        if (campaignTag != null) {
+            m.put("campaignTag", campaignTag);
+        }
         if (actedByRef != null) {
             m.put("actedByRef", actedByRef);
         }

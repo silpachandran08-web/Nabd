@@ -205,8 +205,17 @@ public class ReportsService {
     public List<SourceBreakdownResponse> sourceBreakdown(UUID tenantId, Range r) {
         tenantContext.set(tenantId);
         long untagged = repo.untaggedVisits(tenantId, r.from(), r.to());
-        return repo.sourceBreakdown(tenantId, r.from(), r.to()).stream()
-                .map(s -> new SourceBreakdownResponse(s.source(), s.visitCount(), s.revenue(), untagged)).toList();
+        ZoneId zone = clock.zone(tenantId);
+        java.util.Map<String, Long> bookings = new java.util.HashMap<>(repo.campaignBookings(tenantId,
+                r.from().atStartOfDay(zone).toInstant(), r.to().plusDays(1).atStartOfDay(zone).toInstant()));
+        List<SourceBreakdownResponse> rows = new java.util.ArrayList<>();
+        for (var s : repo.sourceBreakdown(tenantId, r.from(), r.to())) {
+            Long b = s.sourceTag() == null ? null : bookings.remove(s.sourceTag());
+            rows.add(new SourceBreakdownResponse(s.source(), s.sourceTag(), s.visitCount(), s.revenue(), untagged, s.sourceTag() == null ? null : b == null ? 0L : b));
+        }
+        // a tag with bookings but nobody attended yet still shows, with zero visits
+        bookings.forEach((tag, n) -> rows.add(new SourceBreakdownResponse("campaign", tag, 0, java.math.BigDecimal.ZERO, untagged, n)));
+        return rows;
     }
 
     /** NB-231: same row-scoping convention as NB-051 — "own_patients_only" staff see only their own row. */
@@ -304,9 +313,9 @@ public class ReportsService {
             case "sources" -> {
                 List<SourceBreakdownResponse> rows = sourceBreakdown(tenantId, period);
                 rowCount = rows.size();
-                StringBuilder sb = new StringBuilder("source,visitCount,revenue\n");
-                rows.forEach(r -> sb.append(csvField(r.source())).append(',').append(r.visitCount())
-                        .append(',').append(r.revenue()).append('\n'));
+                StringBuilder sb = new StringBuilder("source,visitCount,revenue,tag,bookingCount\n");
+                rows.forEach(r -> sb.append(csvField(r.source())).append(',').append(r.visitCount()).append(',').append(r.revenue())
+                        .append(',').append(csvField(r.sourceTag() == null ? "" : r.sourceTag())).append(',').append(r.bookingCount() == null ? "" : r.bookingCount()).append('\n'));
                 csv = sb.toString();
             }
             case "staff-performance" -> {

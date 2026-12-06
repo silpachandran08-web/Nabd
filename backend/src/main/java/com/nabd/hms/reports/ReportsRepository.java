@@ -155,12 +155,22 @@ class ReportsRepository {
     }
 
     // NB-230/NB-079: single-axis source, straight off queue_entries.source. OWN-024: revenue = invoice totals.
+    /** ADM-053: one row per source, and per tag for 'campaign' visits (source_tag is null for every other source). Visits = attendance. */
     List<SourceCount> sourceBreakdown(UUID tenantId, LocalDate from, LocalDate to) {
-        return jdbc.query("SELECT q.source, COUNT(*) AS visit_count, COALESCE(SUM(CASE WHEN i.status <> 'void' THEN i.total END), 0) AS revenue " +
+        return jdbc.query("SELECT q.source, q.source_tag, COUNT(*) AS visit_count, COALESCE(SUM(CASE WHEN i.status <> 'void' THEN i.total END), 0) AS revenue " +
                         "FROM queue_entries q LEFT JOIN invoices i ON i.queue_entry_id = q.id " +
-                        "WHERE q.tenant_id = ? AND q.queue_date BETWEEN ? AND ? GROUP BY q.source ORDER BY visit_count DESC",
-                (rs, i) -> new SourceCount(rs.getString("source"), rs.getLong("visit_count"), rs.getBigDecimal("revenue")),
+                        "WHERE q.tenant_id = ? AND q.queue_date BETWEEN ? AND ? GROUP BY q.source, q.source_tag ORDER BY visit_count DESC, q.source, q.source_tag",
+                (rs, i) -> new SourceCount(rs.getString("source"), rs.getString("source_tag"), rs.getLong("visit_count"), rs.getBigDecimal("revenue")),
                 tenantId, Date.valueOf(from), Date.valueOf(to));
+    }
+
+    /** ADM-053: bookings (appointments that are not cancelled) per campaign tag whose slot falls on a clinic day of the period. */
+    java.util.Map<String, Long> campaignBookings(UUID tenantId, java.time.Instant since, java.time.Instant until) {
+        java.util.Map<String, Long> out = new java.util.LinkedHashMap<>();
+        jdbc.query("SELECT source_tag, COUNT(*) AS n FROM appointments WHERE tenant_id = ? AND source_tag IS NOT NULL AND status <> 'cancelled' " +
+                        "AND start_time >= ? AND start_time < ? GROUP BY source_tag",
+                rs -> { out.put(rs.getString("source_tag"), rs.getLong("n")); }, tenantId, Timestamp.from(since), Timestamp.from(until));
+        return out;
     }
 
     // OWN-024: queue_entries.source is NOT NULL DEFAULT 'walk_in' (V24), so this is 0 until a nullable/unknown tag exists.
