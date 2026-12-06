@@ -179,6 +179,10 @@ public enum DomainEventType {
     /** CLN-046: a chronic-register enrolment is overdue for review by the grace period (the recall engine turns it into a recall). Ids only: never the condition or any reading. */
     SPECIALTY_REGISTER_REVIEW_OVERDUE("specialty.register.review_overdue.v1", "core/specialty"),
     SPECIALTY_VACCINE_DUE("specialty.vaccine.due.v1", "core/specialty"),
+    /** CLN-049: a patch test was applied; carries the due instants of its 48 h and 72 h readings (the reading requests were filed in the same transaction). Ids and instants only. */
+    SPECIALTY_PATCH_TEST_APPLIED("specialty.patch_test.applied.v1", "core/specialty"),
+    /** CLN-049: a patient's photo follow-up is due and the reminder was asked of the notification port. Ids only: never the interval, site or any name. */
+    SPECIALTY_PHOTO_FOLLOWUP_DUE("specialty.photo_followup.due.v1", "core/specialty"),
     /** CLN-055: a cast or splint was recorded with a planned removal date (the engagement recall list consumes it). Ids and the date only: never site, side or findings. */
     SPECIALTY_CAST_REMOVAL_DUE("specialty.cast_removal.due.v1", "core/specialty"),
     /** CLN-056: a pregnancy episode was started (ANC reminders consume it). Opaque patient ref and the working EDD only: never LMP, scan or risk flags. */

@@ -35,7 +35,7 @@ import java.util.UUID;
  * or audited: audit rows carry ids, scope and site only.
  */
 @Service
-public class DermPhotoService implements HiddenFiles {
+public class DermPhotoService implements HiddenFiles, com.nabd.hms.clinical.api.PatientPhotos {
 
     static final String PURPOSE = "clinical_photo";
 
@@ -48,9 +48,11 @@ public class DermPhotoService implements HiddenFiles {
     private final PatientRefs refs;
     private final ClinicClock clock;
     private final ObjectMapper json;
+    private final com.nabd.hms.common.TenantContext tenant;
 
     DermPhotoService(DermPhotoRepository repo, ClinicalReadScope scopes, FileStore files, AuditService audit, ActorDirectory actors,
-                     EventPublisher events, PatientRefs refs, ClinicClock clock, ObjectMapper json) {
+                     EventPublisher events, PatientRefs refs, ClinicClock clock, ObjectMapper json, com.nabd.hms.common.TenantContext tenant) {
+        this.tenant = tenant;
         this.repo = repo;
         this.scopes = scopes;
         this.files = files;
@@ -156,6 +158,30 @@ public class DermPhotoService implements HiddenFiles {
         return id;
     }
 
+    /** CLN-049: the patient's own photo from a follow-up link; no visit, no staff member, labelled patient-submitted in the timeline. */
+    @Override
+    @Transactional
+    public UUID addPatientSubmitted(UUID patientId, UUID uploadId) {
+        UUID tenantId = tenant.current();
+        var consent = repo.activeConsent(tenantId, patientId).orElseThrow(() -> new ApiException(HttpStatus.CONFLICT,
+                "photo-consent-required", "Photo consent required", "The clinic needs the patient's photo consent before it can file this photo.",
+                Map.of("code", "PHOTO_CONSENT_REQUIRED")));
+        var existing = repo.byUpload(tenantId, uploadId);
+        if (existing.isPresent()) {
+            if (existing.get()[1].equals(patientId)) return existing.get()[0];
+            throw notClean();
+        }
+        FileStore.FileInfo f = files.info(uploadId).orElseThrow(DermPhotoService::notClean);
+        if (!"available".equals(f.status()) || f.contentType() == null || !f.contentType().startsWith("image/") || !files.bind(uploadId, patientId, null)) {
+            throw notClean();
+        }
+        UUID id = repo.insertPatientPhoto(tenantId, patientId, uploadId, "{\"region\":\"unspecified\",\"side\":\"none\"}", consent.id(), clock.now());
+        audit.record(tenantId, "system", null, "patient upload link", "patient", null, "derm_photo.patient_submitted", "clinical_photos", id, null,
+                Map.of("patientId", patientId.toString(), "uploadId", uploadId.toString(), "consentId", consent.id().toString()));
+        events.publish(tenantId, DomainEventType.SPECIALTY_PHOTO_ADDED, id, Map.of("photoId", id, "patientRef", refs.refFor(patientId)));
+        return id;
+    }
+
     @Transactional(readOnly = true)
     DermPhotoController.Timeline timeline(ReadScope scope, UUID patientId, String region) {
         scopes.requirePatient(scope, patientId);
@@ -175,7 +201,7 @@ public class DermPhotoService implements HiddenFiles {
                 continue; // the file is no longer available (removed): the row stays, it just has nothing to show
             }
             bySite.computeIfAbsent(k, x -> new ArrayList<>()).add(new DermPhotoController.Photo(r.id(), r.takenAt(), r.queueEntryId(),
-                    r.visitDate(), site, r.note(), u.url(), u.expiresAt(), r.consentScope()));
+                    r.visitDate(), site, r.note(), u.url(), u.expiresAt(), r.consentScope(), r.source()));
         }
         List<DermPhotoController.SitePhotos> out = new ArrayList<>();
         bySite.forEach((k, photos) -> out.add(new DermPhotoController.SitePhotos(sites.get(k), photos)));

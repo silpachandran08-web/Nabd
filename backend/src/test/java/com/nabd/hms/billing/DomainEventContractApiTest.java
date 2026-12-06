@@ -418,6 +418,8 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("visit.checkin_attempt.failed.v1"); // ACC-033: Acc033SelfCheckInApiTest
         expected.remove("specialty.register.review_overdue.v1"); // CLN-046: Cln046RegistersApiTest
         expected.remove("engagement.feedback.received.v1"); // COM-057: Com057FeedbackApiTest
+        expected.remove("specialty.patch_test.applied.v1"); // CLN-049: Cln049DermPatchBodyMapApiTest
+        expected.remove("specialty.photo_followup.due.v1"); // CLN-049: Cln049DermPatchBodyMapApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content
