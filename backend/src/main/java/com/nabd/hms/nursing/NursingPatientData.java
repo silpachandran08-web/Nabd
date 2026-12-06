@@ -21,6 +21,8 @@ class NursingPatientData implements PatientDataExporter {
                 Table.child("administration_records", "order_id", orders).retain("clinical"),
                 Table.of("procedure_orders").retain("clinical"),
                 Table.of("procedure_consents").retain("consent"),
-                Table.of("vaccine_records").retain("clinical"));
+                Table.of("vaccine_records").retain("clinical"),
+                Table.of("nursing_tasks").retain("clinical"), // W17 CI: declared by no module
+                Table.of("clinical_inbox_items").retain("clinical"));
     }
 }

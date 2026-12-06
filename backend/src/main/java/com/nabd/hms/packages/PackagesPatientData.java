@@ -20,6 +20,7 @@ class PackagesPatientData implements PatientDataExporter {
         return List.of(instances,
                 Table.child("package_instance_items", "instance_id", instances).retain("tax"),
                 Table.child("package_instance_events", "instance_id", instances).retain("tax"),
-                Table.child("package_refunds", "instance_id", instances).retain("tax"));
+                Table.child("package_refunds", "instance_id", instances).retain("tax"),
+                Table.of("package_transfers", "from_patient_id", "to_patient_id").omit("otp_ref").retain("tax")); // W17 CI: declared by no module
     }
 }
