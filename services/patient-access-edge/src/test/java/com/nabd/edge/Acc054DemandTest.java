@@ -69,23 +69,24 @@ class Acc054DemandTest extends EdgeTestBase {
         events(day, 300, 300, "dent", DEL);
         events(day, 100, 0, null, null);
 
-        assertEquals(3, rollup.rollup(day));
+        assertEquals(4, rollup.rollup(day)); // the fourth row is coverage with no demand: dentistry in the Bengaluru cell
         List<Map<String, Object>> rows = rollup.report(day, day);
         Map<String, Object> derm = rows.stream().filter(r -> r.get("specialty").equals("dermat")).findFirst().orElseThrow();
         assertEquals(BLR, derm.get("area"));
         assertEquals(600L, derm.get("searches"));
         assertEquals(100L, derm.get("unmatched"));
         assertEquals(2L, derm.get("listedClinics"));
-        Map<String, Object> dent = rows.stream().filter(r -> r.get("specialty").equals("dent")).findFirst().orElseThrow();
+        Map<String, Object> dent = rows.stream().filter(r -> r.get("specialty").equals("dent") && r.get("area").equals(DEL)).findFirst().orElseThrow();
         assertEquals(DEL, dent.get("area"));
         assertEquals(300L, dent.get("unmatched"));
         assertEquals(0L, dent.get("listedClinics")); // demand with no clinic: where to recruit
         Map<String, Object> none = rows.stream().filter(r -> r.get("area").equals("none")).findFirst().orElseThrow();
         assertEquals(100L, none.get("searches"));
+        assertEquals(1L, rows.stream().filter(r -> r.get("specialty").equals("dent") && r.get("area").equals(BLR)).findFirst().orElseThrow().get("listedClinics"));
         assertEquals(1000L, rows.stream().mapToLong(r -> (Long) r.get("searches")).sum());
         assertEquals(dent.get("unmatched"), rows.get(0).get("unmatched")); // busiest unmatched first
         rollup.rollup(day); // idempotent
-        assertEquals(3, superuser().queryForObject("select count(*) from demand_rollup", Integer.class));
+        assertEquals(4, superuser().queryForObject("select count(*) from demand_rollup", Integer.class));
     }
 
     @Test
