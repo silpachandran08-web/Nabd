@@ -678,7 +678,6 @@ schemas:
       updated_by: operational
       updated_at: operational
     nursing_tasks:
-      sensitivity: phi
       id: operational
       tenant_id: operational
       patient_id: pii
@@ -715,7 +714,6 @@ schemas:
       created_at: operational
       updated_at: operational
     referrals:  # CLN-013: reason is the doctor's typed referral reason
-      sensitivity: phi
       id: operational
       tenant_id: operational
       patient_id: pii
