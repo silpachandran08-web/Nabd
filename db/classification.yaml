@@ -585,6 +585,40 @@ schemas:
       pdf_sha256: operational
       generated_by: operational
       created_at: operational
+    icd10_lists:  # CLN-012
+      list_version: operational
+      source: operational
+      regions: operational
+      active: operational
+      loaded_at: operational
+    icd10_codes:  # CLN-012
+      list_version: operational
+      code: operational
+      title: operational
+      synonyms: operational
+      chapter: operational
+      billable: operational
+      search_text: operational
+    visit_diagnoses:  # CLN-012
+      sensitivity: phi
+      id: operational
+      tenant_id: operational
+      queue_entry_id: operational
+      patient_id: pii
+      code: phi
+      list_version: operational
+      title: phi
+      is_primary: phi
+      qualifier: phi
+      position: operational
+      created_by: operational
+      created_at: operational
+    doctor_icd10_favourites:  # CLN-012
+      tenant_id: operational
+      doctor_id: operational
+      code: operational
+      uses: operational
+      last_used_at: operational
     chronic_conditions:
       sensitivity: phi
       id: operational

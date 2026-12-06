@@ -413,3 +413,5 @@ V5370 COM-047 visit_intake_submissions (patient-reported pre-visit answers, seal
 V5371 COM-047 visit_intake_settings, visit_intake_offers (per-clinic switch, single-use Flow token)
 V5372 COM-047 visit_intake_offer template, en
 V5380 PHL-038 invoice_pending_payments (offline UPI verify-later claims), controlled_register_entries.recorded_late/occurred_at (auto-w21-s6)
+V5381 CLN-012 icd10 regional reference lists and WHO seed (auto-blk2-cln012)
+V5382 CLN-012 visit_diagnoses and doctor_icd10_favourites (auto-blk2-cln012)

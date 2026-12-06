@@ -2,6 +2,7 @@
 # regenerate: mvn test -Dtest=RbacMatrixApiTest,OperatorMatrixApiTest -Drbac.write=true  (deny-401 = token of the other plane)
 role,operation,required_any_of,expected
 owner,DELETE /v1/billing/gateway-accounts/{id},setup:edit,allow
+owner,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-403
 owner,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-403
 owner,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-403
 owner,DELETE /v1/departments/{id},departments:delete,allow
@@ -69,6 +70,7 @@ owner,GET /v1/clinical/drugs/client-index,clinical:view,allow
 owner,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,allow
 owner,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,allow
 owner,GET /v1/clinical/encounters,clinical:view,allow
+owner,GET /v1/clinical/icd10/search,clinical:view,allow
 owner,GET /v1/clinical/note-templates,clinical:view,allow
 owner,GET /v1/clinical/notes/{queueEntryId},clinical:view,allow
 owner,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,allow
@@ -761,6 +763,7 @@ owner,POST /v1/queue/{id}/transfer,queue:edit,allow
 owner,POST /v1/reason-codes,setup:edit,allow
 owner,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 owner,POST /v1/referral-sources,queue:create,allow
+owner,POST /v1/reports/packages/win-back,reports:view&packages:edit,allow
 owner,POST /v1/reports/schedules,reports:export,allow
 owner,POST /v1/reports/{reportId}/exports,reports:export,allow
 owner,POST /v1/roles,staff:create,allow
@@ -830,11 +833,13 @@ owner,PUT /v1/billing/einvoice/settings,billing:approve,allow
 owner,PUT /v1/booking-page,setup:edit,allow
 owner,PUT /v1/booking-policy/draft,setup:edit,allow
 owner,PUT /v1/clinic/settings/day-start,setup:edit,allow
+owner,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-403
 owner,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 owner,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
 owner,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,allow
 owner,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,allow
 owner,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
+owner,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-403
 owner,PUT /v1/doctors/{id}/directory-profile,setup:edit,allow
 owner,PUT /v1/doctors/{id}/queue-settings,setup:edit,allow
 owner,PUT /v1/doctors/{id}/teleconsult,setup:edit,allow
@@ -903,6 +908,7 @@ owner,PUT /v1/staff/{id}/hpr,staff:edit,allow
 owner,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,allow
 owner,PUT /v1/teleconsult/settings,setup:edit,allow
 owner_doctor,DELETE /v1/billing/gateway-accounts/{id},setup:edit,allow
+owner_doctor,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,allow
 owner_doctor,DELETE /v1/clinical/note-templates/{id},clinical:edit,allow
 owner_doctor,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,allow
 owner_doctor,DELETE /v1/departments/{id},departments:delete,allow
@@ -970,6 +976,7 @@ owner_doctor,GET /v1/clinical/drugs/client-index,clinical:view,allow
 owner_doctor,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,allow
 owner_doctor,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,allow
 owner_doctor,GET /v1/clinical/encounters,clinical:view,allow
+owner_doctor,GET /v1/clinical/icd10/search,clinical:view,allow
 owner_doctor,GET /v1/clinical/note-templates,clinical:view,allow
 owner_doctor,GET /v1/clinical/notes/{queueEntryId},clinical:view,allow
 owner_doctor,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,allow
@@ -1662,6 +1669,7 @@ owner_doctor,POST /v1/queue/{id}/transfer,queue:edit,allow
 owner_doctor,POST /v1/reason-codes,setup:edit,allow
 owner_doctor,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 owner_doctor,POST /v1/referral-sources,queue:create,allow
+owner_doctor,POST /v1/reports/packages/win-back,reports:view&packages:edit,allow
 owner_doctor,POST /v1/reports/schedules,reports:export,allow
 owner_doctor,POST /v1/reports/{reportId}/exports,reports:export,allow
 owner_doctor,POST /v1/roles,staff:create,allow
@@ -1731,11 +1739,13 @@ owner_doctor,PUT /v1/billing/einvoice/settings,billing:approve,allow
 owner_doctor,PUT /v1/booking-page,setup:edit,allow
 owner_doctor,PUT /v1/booking-policy/draft,setup:edit,allow
 owner_doctor,PUT /v1/clinic/settings/day-start,setup:edit,allow
+owner_doctor,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,allow
 owner_doctor,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 owner_doctor,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
 owner_doctor,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,allow
 owner_doctor,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,allow
 owner_doctor,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
+owner_doctor,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/directory-profile,setup:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/queue-settings,setup:edit,allow
 owner_doctor,PUT /v1/doctors/{id}/teleconsult,setup:edit,allow
@@ -1804,6 +1814,7 @@ owner_doctor,PUT /v1/staff/{id}/hpr,staff:edit,allow
 owner_doctor,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,allow
 owner_doctor,PUT /v1/teleconsult/settings,setup:edit,allow
 doctor,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-403
+doctor,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,allow
 doctor,DELETE /v1/clinical/note-templates/{id},clinical:edit,allow
 doctor,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,allow
 doctor,DELETE /v1/departments/{id},departments:delete,deny-403
@@ -1871,6 +1882,7 @@ doctor,GET /v1/clinical/drugs/client-index,clinical:view,allow
 doctor,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,allow
 doctor,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,allow
 doctor,GET /v1/clinical/encounters,clinical:view,allow
+doctor,GET /v1/clinical/icd10/search,clinical:view,allow
 doctor,GET /v1/clinical/note-templates,clinical:view,allow
 doctor,GET /v1/clinical/notes/{queueEntryId},clinical:view,allow
 doctor,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,allow
@@ -2563,6 +2575,7 @@ doctor,POST /v1/queue/{id}/transfer,queue:edit,allow
 doctor,POST /v1/reason-codes,setup:edit,deny-403
 doctor,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 doctor,POST /v1/referral-sources,queue:create,deny-403
+doctor,POST /v1/reports/packages/win-back,reports:view&packages:edit,allow
 doctor,POST /v1/reports/schedules,reports:export,deny-403
 doctor,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 doctor,POST /v1/roles,staff:create,deny-403
@@ -2632,11 +2645,13 @@ doctor,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
 doctor,PUT /v1/booking-page,setup:edit,deny-403
 doctor,PUT /v1/booking-policy/draft,setup:edit,deny-403
 doctor,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
+doctor,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,allow
 doctor,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 doctor,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
 doctor,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,allow
 doctor,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,allow
 doctor,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
+doctor,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,allow
 doctor,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 doctor,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 doctor,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-403
@@ -2705,6 +2720,7 @@ doctor,PUT /v1/staff/{id}/hpr,staff:edit,deny-403
 doctor,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-403
 doctor,PUT /v1/teleconsult/settings,setup:edit,deny-403
 nurse,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-403
+nurse,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,allow
 nurse,DELETE /v1/clinical/note-templates/{id},clinical:edit,allow
 nurse,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,allow
 nurse,DELETE /v1/departments/{id},departments:delete,deny-403
@@ -2772,6 +2788,7 @@ nurse,GET /v1/clinical/drugs/client-index,clinical:view,allow
 nurse,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,allow
 nurse,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,allow
 nurse,GET /v1/clinical/encounters,clinical:view,allow
+nurse,GET /v1/clinical/icd10/search,clinical:view,allow
 nurse,GET /v1/clinical/note-templates,clinical:view,allow
 nurse,GET /v1/clinical/notes/{queueEntryId},clinical:view,allow
 nurse,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,allow
@@ -3464,6 +3481,7 @@ nurse,POST /v1/queue/{id}/transfer,queue:edit,allow
 nurse,POST /v1/reason-codes,setup:edit,deny-403
 nurse,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 nurse,POST /v1/referral-sources,queue:create,deny-403
+nurse,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-403
 nurse,POST /v1/reports/schedules,reports:export,deny-403
 nurse,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 nurse,POST /v1/roles,staff:create,deny-403
@@ -3533,11 +3551,13 @@ nurse,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
 nurse,PUT /v1/booking-page,setup:edit,deny-403
 nurse,PUT /v1/booking-policy/draft,setup:edit,deny-403
 nurse,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
+nurse,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,allow
 nurse,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,allow
 nurse,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,allow
 nurse,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,allow
 nurse,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,allow
 nurse,PUT /v1/clinical/smart-phrases/{code},clinical:edit,allow
+nurse,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,allow
 nurse,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 nurse,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 nurse,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-403
@@ -3606,6 +3626,7 @@ nurse,PUT /v1/staff/{id}/hpr,staff:edit,deny-403
 nurse,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-403
 nurse,PUT /v1/teleconsult/settings,setup:edit,deny-403
 receptionist,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-403
+receptionist,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-403
 receptionist,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-403
 receptionist,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-403
 receptionist,DELETE /v1/departments/{id},departments:delete,deny-403
@@ -3673,6 +3694,7 @@ receptionist,GET /v1/clinical/drugs/client-index,clinical:view,deny-403
 receptionist,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,deny-403
 receptionist,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,allow
 receptionist,GET /v1/clinical/encounters,clinical:view,deny-403
+receptionist,GET /v1/clinical/icd10/search,clinical:view,deny-403
 receptionist,GET /v1/clinical/note-templates,clinical:view,deny-403
 receptionist,GET /v1/clinical/notes/{queueEntryId},clinical:view,deny-403
 receptionist,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,deny-403
@@ -4365,6 +4387,7 @@ receptionist,POST /v1/queue/{id}/transfer,queue:edit,allow
 receptionist,POST /v1/reason-codes,setup:edit,deny-403
 receptionist,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 receptionist,POST /v1/referral-sources,queue:create,allow
+receptionist,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-403
 receptionist,POST /v1/reports/schedules,reports:export,deny-403
 receptionist,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 receptionist,POST /v1/roles,staff:create,deny-403
@@ -4434,11 +4457,13 @@ receptionist,PUT /v1/billing/einvoice/settings,billing:approve,allow
 receptionist,PUT /v1/booking-page,setup:edit,deny-403
 receptionist,PUT /v1/booking-policy/draft,setup:edit,deny-403
 receptionist,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
+receptionist,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-403
 receptionist,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 receptionist,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
 receptionist,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,allow
 receptionist,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-403
 receptionist,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
+receptionist,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 receptionist,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-403
@@ -4507,6 +4532,7 @@ receptionist,PUT /v1/staff/{id}/hpr,staff:edit,deny-403
 receptionist,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-403
 receptionist,PUT /v1/teleconsult/settings,setup:edit,deny-403
 frontdesk_vitals,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-403
+frontdesk_vitals,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-403
 frontdesk_vitals,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-403
 frontdesk_vitals,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-403
 frontdesk_vitals,DELETE /v1/departments/{id},departments:delete,deny-403
@@ -4574,6 +4600,7 @@ frontdesk_vitals,GET /v1/clinical/drugs/client-index,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,allow
 frontdesk_vitals,GET /v1/clinical/encounters,clinical:view,allow
+frontdesk_vitals,GET /v1/clinical/icd10/search,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/note-templates,clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/notes/{queueEntryId},clinical:view,allow
 frontdesk_vitals,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,allow
@@ -5266,6 +5293,7 @@ frontdesk_vitals,POST /v1/queue/{id}/transfer,queue:edit,allow
 frontdesk_vitals,POST /v1/reason-codes,setup:edit,deny-403
 frontdesk_vitals,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,allow
 frontdesk_vitals,POST /v1/referral-sources,queue:create,allow
+frontdesk_vitals,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-403
 frontdesk_vitals,POST /v1/reports/schedules,reports:export,deny-403
 frontdesk_vitals,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 frontdesk_vitals,POST /v1/roles,staff:create,deny-403
@@ -5335,11 +5363,13 @@ frontdesk_vitals,PUT /v1/billing/einvoice/settings,billing:approve,allow
 frontdesk_vitals,PUT /v1/booking-page,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/booking-policy/draft,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
+frontdesk_vitals,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,allow
 frontdesk_vitals,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-403
 frontdesk_vitals,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
+frontdesk_vitals,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-403
@@ -5408,6 +5438,7 @@ frontdesk_vitals,PUT /v1/staff/{id}/hpr,staff:edit,deny-403
 frontdesk_vitals,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-403
 frontdesk_vitals,PUT /v1/teleconsult/settings,setup:edit,deny-403
 lab_technician,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-403
+lab_technician,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-403
 lab_technician,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-403
 lab_technician,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-403
 lab_technician,DELETE /v1/departments/{id},departments:delete,deny-403
@@ -5475,6 +5506,7 @@ lab_technician,GET /v1/clinical/drugs/client-index,clinical:view,deny-403
 lab_technician,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,deny-403
 lab_technician,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,deny-403
 lab_technician,GET /v1/clinical/encounters,clinical:view,deny-403
+lab_technician,GET /v1/clinical/icd10/search,clinical:view,deny-403
 lab_technician,GET /v1/clinical/note-templates,clinical:view,deny-403
 lab_technician,GET /v1/clinical/notes/{queueEntryId},clinical:view,deny-403
 lab_technician,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,deny-403
@@ -6167,6 +6199,7 @@ lab_technician,POST /v1/queue/{id}/transfer,queue:edit,deny-403
 lab_technician,POST /v1/reason-codes,setup:edit,deny-403
 lab_technician,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,deny-403
 lab_technician,POST /v1/referral-sources,queue:create,deny-403
+lab_technician,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-403
 lab_technician,POST /v1/reports/schedules,reports:export,deny-403
 lab_technician,POST /v1/reports/{reportId}/exports,reports:export,deny-403
 lab_technician,POST /v1/roles,staff:create,deny-403
@@ -6236,11 +6269,13 @@ lab_technician,PUT /v1/billing/einvoice/settings,billing:approve,deny-403
 lab_technician,PUT /v1/booking-page,setup:edit,deny-403
 lab_technician,PUT /v1/booking-policy/draft,setup:edit,deny-403
 lab_technician,PUT /v1/clinic/settings/day-start,setup:edit,deny-403
+lab_technician,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-403
 lab_technician,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-403
 lab_technician,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-403
 lab_technician,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,deny-403
 lab_technician,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-403
 lab_technician,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-403
+lab_technician,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-403
 lab_technician,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-403

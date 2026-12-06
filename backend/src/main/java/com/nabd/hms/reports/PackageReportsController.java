@@ -3,12 +3,19 @@ package com.nabd.hms.reports;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.CurrentStaff;
 import com.nabd.hms.common.CurrentTenant;
+import com.nabd.hms.common.RequestMeta;
+import com.nabd.hms.reports.dto.PackageWinBackRequest;
+import com.nabd.hms.reports.dto.PackageWinBackResponse;
 import com.nabd.hms.reports.dto.ReportFrame;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,9 +33,19 @@ import java.util.UUID;
 public class PackageReportsController {
 
     private final ReportLibraryService service;
+    private final PackageWinBackService winBack;
 
-    PackageReportsController(ReportLibraryService service) {
+    PackageReportsController(ReportLibraryService service, PackageWinBackService winBack) {
         this.service = service;
+        this.winBack = winBack;
+    }
+
+    /** ADM-049 AC3: messages the marketing-consented patients of the expiry-loss window, once per lapsed package (repeating is safe). */
+    @PostMapping("/packages/win-back")
+    @PreAuthorize("hasAuthority('reports:view') and hasAuthority('packages:edit')")
+    public PackageWinBackResponse winBack(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody PackageWinBackRequest req,
+                                          HttpServletRequest http) {
+        return winBack.send(tenantId, staffId, RequestMeta.clientIp(http), req);
     }
 
     // Hidden from OpenAPI on purpose: springdoc would merge it into OWN-026's operation as a oneOf response, which changes that
