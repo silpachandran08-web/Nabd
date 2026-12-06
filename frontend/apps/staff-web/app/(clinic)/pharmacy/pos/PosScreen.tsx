@@ -29,6 +29,8 @@ import CameraScan, { cameraScanSupported } from "./CameraScan";
 import { buildIndex, byBarcode, searchIndex, type PosIndex, type PosItem } from "./posIndex";
 import { applySnapshot, copyRows, isStale, offlineBlock, pickFefo, pillState, saleDay, sellableBatches, sinceSeq, type LocalCopy, type Snapshot } from "./posOffline";
 import { readPosCopy, writePosCopy } from "./posCopyStore";
+import PosCustomer from "./PosCustomer";
+import { needsAddress, type Customer } from "./customerRules";
 import { addItem, batchLabels, needsRx, saleBody, setQty, tenderSettles, type CartLine } from "./posCart";
 import co from "../../checkout/checkout.module.css";
 import styles from "./pos.module.css";
@@ -51,6 +53,7 @@ export default function PosScreen() {
   const canView = can("billing:view"); // the quote (server total) and the receipt
   // payments sent with the sale need billing:edit and the server total; without either the bill is created unpaid
   const canPay = can("billing:edit") && canView;
+  const canCustomer = can("pharmacy:dispense"); // PHL-033: /pharmacy/customers needs it; the chip is absent otherwise
   const canPaperRx = can("pharmacy:dispense"); // PHL-020: every /pharmacy/paper-prescriptions call needs it; absent otherwise
 
   const [index, setIndex] = useState<PosIndex | null>(null);
@@ -69,6 +72,7 @@ export default function PosScreen() {
   const [batches, setBatches] = useState<Record<string, StockBatch[]>>({});
   const [linking, setLinking] = useState<string | null>(null);
   const [paperFor, setPaperFor] = useState<string | null>(null); // the line whose "Paper Rx" dialog is open
+  const [customer, setCustomer] = useState<Customer | null>(null); // PHL-033: the sale is anonymous until one is picked
   const [paying, setPaying] = useState(false);
   const [tenders, setTenders] = useState<Tender[] | null>(null); // null = untouched: cash for the full amount
   const [busy, setBusy] = useState(false);
@@ -199,6 +203,7 @@ export default function PosScreen() {
   const rows: Tender[] = tenders ?? [{ id: 1, method: "cash", amount: (totalMinor / 100).toFixed(2) }];
   const waitingRx = cart.some(needsRx);
   const waitingAck = !!rules && cart.some((l) => needsAck(l, rules)); // PHL-023
+  const waitingAddress = needsAddress(cart, customer); // PHL-033: an H1 item and a customer with no address on file
   const money = (minor: number | undefined) => formatMoney(minor ?? 0, currency, { minor: true });
 
   function add(item: PosItem) {
@@ -272,14 +277,14 @@ export default function PosScreen() {
   };
 
   async function completeSale() {
-    if (busy || offline || cart.length === 0 || waitingRx || waitingAck) return;
+    if (busy || offline || cart.length === 0 || waitingRx || waitingAck || waitingAddress) return;
     if (canPay && !tenderSettles(rows, totalMinor)) {
       setSaleError(totals ? t("tenderMismatch", { total: money(totalMinor) }) : t("totalPending"));
       return;
     }
     setBusy(true);
     setSaleError(null);
-    const body = saleBody(cart, canPay ? rows : undefined);
+    const body = saleBody(cart, canPay ? rows : undefined, customer?.patientId);
     try {
       const inv = await api.post<Invoice>("/billing/otc-checkout", body, { idempotencyKey: keys.current.get("sale", body) });
       keys.current.done("sale");
@@ -303,6 +308,7 @@ export default function PosScreen() {
 
   function newSale() {
     setInvoice(null);
+    setCustomer(null);
     setReceiptUrl(null);
     setReceiptFailed(false);
     setSaleError(null);
@@ -310,7 +316,7 @@ export default function PosScreen() {
   }
 
   function pay() {
-    if (invoice || offline || cart.length === 0 || waitingRx || waitingAck) return;
+    if (invoice || offline || cart.length === 0 || waitingRx || waitingAck || waitingAddress) return;
     if (paying || !canPay) void completeSale();
     else setPaying(true);
   }
@@ -421,6 +427,7 @@ export default function PosScreen() {
       {header}
       {loadError && <p className={co.errorState} role="alert">{loadError}</p>}
       {offline && <p className={co.errorState} role="status" data-testid="pos-offline">{t("offlineBanner", { time: syncedAt })}</p>}
+      {canCustomer && !offline && <PosCustomer customer={customer} onChange={setCustomer} needAddress={waitingAddress} disabled={busy} />}
       {/* PHL-023: stays for as long as the cart holds a line of a class that warns; the sale is not blocked, the server audits it */}
       {pharmacistWarning(cart, rules) && <p className={co.errorState} role="alert" data-testid="pos-no-pharmacist">{t("noPharmacist")}</p>}
       <div className={styles.layout}>
@@ -511,7 +518,7 @@ export default function PosScreen() {
           )}
           {paying && canPay && !totals && !quoteProblem && <p className={styles.hint} role="status">{t("totalPending")}</p>}
           {saleError && <p className={co.errorState} role="alert">{saleError}</p>}
-          {cart.length > 0 && !waitingRx && !waitingAck && !offline && (
+          {cart.length > 0 && !waitingRx && !waitingAck && !waitingAddress && !offline && (
             <button ref={payRef} type="button" className={co.checkoutBtn} aria-keyshortcuts="F9" disabled={busy} onClick={pay}>
               {busy ? t("selling") : !canPay ? t("createBill") : paying ? t("completeSale") : t("pay")} <kbd className={styles.kbd}>F9</kbd>
             </button>

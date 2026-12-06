@@ -1,0 +1,14 @@
+/* PHL-033: the counter's customer chip. Logical properties only (RTL), tokens only, 44 px touch targets. */
+.wrap { display: flex; flex-direction: column; gap: var(--nb-space-8); min-inline-size: 0; }
+.chip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nb-space-8); }
+.chipName { font-size: 13px; font-weight: 500; color: var(--nb-text-primary); }
+.meta { font-size: 12px; color: var(--nb-text-tertiary); }
+.notice { margin: 0; padding: var(--nb-space-8) var(--nb-space-12); border: 1px solid var(--nb-border-subtle); border-radius: var(--nb-radius-md); background: var(--nb-surface-2); font-size: 12px; color: var(--nb-text-secondary); }
+.panel { display: flex; flex-direction: column; gap: var(--nb-space-8); padding: var(--nb-space-12); border: 1px solid var(--nb-border-subtle); border-radius: var(--nb-radius-md); background: var(--nb-surface-1); }
+.input { min-block-size: 44px; padding-inline: var(--nb-space-12); border: 1px solid var(--nb-border-default); border-radius: var(--nb-radius-md); background: var(--nb-surface-2); color: var(--nb-text-primary); font: inherit; min-inline-size: 0; }
+.input:focus-visible { outline: 2px solid var(--nb-accent-500); outline-offset: 1px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nb-space-8); font-size: 13px; color: var(--nb-text-secondary); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.hit { inline-size: 100%; min-block-size: 44px; text-align: start; display: flex; flex-direction: column; gap: 2px; padding: var(--nb-space-8) var(--nb-space-12); border: 1px solid var(--nb-border-subtle); border-radius: var(--nb-radius-md); background: transparent; color: var(--nb-text-primary); font: inherit; cursor: pointer; }
+.hit:hover, .hit:focus-visible { border-color: var(--nb-accent-500); background: var(--nb-accent-tint); }
+.past { display: flex; flex-direction: column; gap: 2px; }

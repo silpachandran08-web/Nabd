@@ -40,6 +40,7 @@ public class PaperRxService {
     }
 
     private final PaperRxRepository repo;
+    private final OutsidePrescriberRepository directory;
     private final RxGateRepository bills;
     private final PharmacyRepository items;
     private final FileStore files;
@@ -48,9 +49,10 @@ public class PaperRxService {
     private final TenantContext tenant;
     private final ClinicClock clock;
 
-    PaperRxService(PaperRxRepository repo, RxGateRepository bills, PharmacyRepository items, FileStore files, AuditService audit,
+    PaperRxService(PaperRxRepository repo, OutsidePrescriberRepository directory, RxGateRepository bills, PharmacyRepository items, FileStore files, AuditService audit,
                    ActorDirectory actors, TenantContext tenant, ClinicClock clock) {
         this.repo = repo;
+        this.directory = directory;
         this.bills = bills;
         this.items = items;
         this.files = files;
@@ -117,6 +119,7 @@ public class PaperRxService {
             throw new ApiException(HttpStatus.CONFLICT, "document-already-used", "Photo already used",
                     "This photo is already attached to another paper prescription. Take a new photo.");
         }
+        directory.capture(t, req.prescriberName().trim(), PharmacyCustomerService.regKey(req.prescriberRegNo())); // PHL-033: the local prescriber directory builds itself
         List<PaperRxDtos.Line> lines = new ArrayList<>();
         for (PaperRxDtos.LineRequest l : req.lines()) {
             lines.add(new PaperRxDtos.Line(repo.insertLine(t, id, l), l.itemId(), l.itemId() == null ? l.drugText().trim() : null, l.qty()));
