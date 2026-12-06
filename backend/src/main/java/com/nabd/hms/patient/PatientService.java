@@ -255,7 +255,7 @@ public class PatientService {
         String phone = PhoneNumbers.require(req.phone(), repo.region(tenantId), "phone"); // ACC-028: valid for the clinic country, stored E.164
         List<MatchCandidateRow> candidates = Boolean.TRUE.equals(req.confirmedNotDuplicate())
                 ? List.of() // reviewed and confirmed distinct; the registry's Duplicate review flag still surfaces it
-                : repo.findDuplicateCandidates(tenantId, phone, req.name(), dob, 5);
+                : repo.findDuplicateCandidates(tenantId, phone, req.name(), dob, paper, 5);
         if (!candidates.isEmpty()) {
             // count only — candidate ids/names/phones are PHI, don't belong in an operational log
             log.info("patient registration blocked by {}: {} duplicate candidate(s) (tenant {})",
