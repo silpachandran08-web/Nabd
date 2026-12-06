@@ -145,4 +145,23 @@ class Ops010RollupsApiTest extends ApiTestBase {
             assertThat(t.readOnly()).as(m.getName()).isTrue();
         }
     }
+
+    /** AC1: 3 years of rollup rows, the overview range read stays under 300 ms at p95 (laptop budget; CI runs the same). */
+    @Test
+    void overviewOnThreeYearsOfHistoryHasP95UnderBudget() {
+        Flow f = paidVisit();
+        inTenantTx(f.tenant().id(), () -> jdbc.update("INSERT INTO tenant_daily_metrics (tenant_id, day, visits, completed, collected, billed, by_method) "
+                + "SELECT ?, d::date, 20, 18, 1000, 1200, '{\"cash\":1000}'::jsonb FROM generate_series(?::date - 1095, ?::date - 1, interval '1 day') d",
+                f.tenant().id(), java.sql.Date.valueOf(f.today()), java.sql.Date.valueOf(f.today())));
+        String url = "/v1/reports/overview?from=" + f.today().minusDays(365) + "&to=" + f.today();
+        exchange(url, HttpMethod.GET, authed(f.token()), String.class); // warm-up
+        java.util.List<Long> ms = new java.util.ArrayList<>();
+        for (int i = 0; i < 30; i++) {
+            long t0 = System.nanoTime();
+            assertThat(exchange(url, HttpMethod.GET, authed(f.token()), String.class).getStatusCode().value()).isEqualTo(200);
+            ms.add(java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0));
+        }
+        java.util.Collections.sort(ms);
+        assertThat(ms.get((int) Math.ceil(0.95 * ms.size()) - 1)).as("p95 ms").isLessThan(300L);
+    }
 }

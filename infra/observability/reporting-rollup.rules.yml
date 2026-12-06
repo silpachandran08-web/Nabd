@@ -1,0 +1,12 @@
+# OPS-010: a late event for a closed day (day_closes) is dropped from the rollup and counted by RollupProjector
+# (/actuator/prometheus: reporting_late_event_total). Wiring this file into Prometheus/Alertmanager is Needs external action.
+groups:
+  - name: nabd-reporting-rollups
+    rules:
+      - alert: NabdReportingLateEvent
+        expr: sum(increase(reporting_late_event_total[15m])) > 0
+        for: 0m
+        labels: { severity: ticket }
+        annotations:
+          summary: "An event arrived for an already closed day; the owner dashboard rollup was not changed. Reopen the day to recalculate."
+          runbook: docs/runbooks/reporting-late-event.md
