@@ -57,6 +57,7 @@ class ProvisioningStepRunner {
     private final com.nabd.hms.common.EventPublisher events;
     private final com.nabd.hms.organization.api.RegionRules regions;
     private final com.nabd.hms.organization.api.BranchSeriesSeeder branchSeries;
+    private final com.nabd.hms.organization.api.CalendarProfiles calendarProfiles;
     private final com.nabd.hms.common.tenantkey.TenantKeyService tenantKeys;
     private final com.nabd.hms.common.ConfigBundle configBundle;
     // PLT-036: owners, roles, staff and departments are written by their owning modules
@@ -75,7 +76,9 @@ class ProvisioningStepRunner {
                             com.nabd.hms.common.ProvisioningSeeds.Departments departmentSeeds,
                             com.nabd.hms.common.ProvisioningSeeds.Templates templateSeeds,
                             com.nabd.hms.pharmacy.api.PharmacyEdition pharmacyEdition,
-                            com.nabd.hms.organization.api.BranchSeriesSeeder branchSeries, DemoSeedService demoSeed, com.nabd.hms.common.TenantScope tenantScope) {
+                            com.nabd.hms.organization.api.BranchSeriesSeeder branchSeries, DemoSeedService demoSeed, com.nabd.hms.common.TenantScope tenantScope,
+                            com.nabd.hms.organization.api.CalendarProfiles calendarProfiles) {
+        this.calendarProfiles = calendarProfiles;
         this.demoSeed = demoSeed;
         this.tenantScope = tenantScope;
         this.branchSeries = branchSeries;
@@ -307,6 +310,7 @@ class ProvisioningStepRunner {
         departmentSeeds.seedDefault(tenantId);
         if (job.isBranch()) branchSeries.seed(tenantId, job.branch().code()); // PLT-025: BLR2-26-27-00001 for this branch only
         templateSeeds.seedStarters(tenantId); // CLN-044: one empty clinic starter per specialty profile
+        calendarProfiles.seedDefaults(tenantId, job.region()); // ADM-029: the region's weekend, Friday break and Hijri display
         if (job.pharmacy()) { // PHL-032: the pharmacy edition keeps stock in-house from day one and sells on the pharmacy plan
             pharmacyEdition.startInHouse(tenantId);
             repo.subscribeToPlan(tenantId, PHARMACY_PLAN, regions.region(job.region()).currency());

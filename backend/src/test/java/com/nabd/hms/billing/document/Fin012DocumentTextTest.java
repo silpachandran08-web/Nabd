@@ -41,6 +41,14 @@ class Fin012DocumentTextTest {
     }
 
     @Test
+    void adm029HijriDateFollowsTheGregorianOneOnlyWhenTheClinicShowsIt() { // Umm al-Qura, the clinic day of the invoice
+        var on = new InvoiceDocumentText.Supplier("Clinic", "29ABCDE1234F1Z5", "29", ZoneId.of("Asia/Kolkata"), List.of(), null, true);
+        List<String> t = InvoiceDocumentText.build(invoice("Invoice", null, false), on, "invoice", null, 90, List.of("999316"));
+        assertThat(t).contains("Date: 26-Oct-2026 13:30", "Hijri date: 15 Jumada I 1448 AH");
+        assertThat(String.join("\n", InvoiceDocumentText.build(invoice("Invoice", null, false), SUPPLIER, "invoice", null, 90, List.of("999316")))).doesNotContain("Hijri");
+    }
+
+    @Test
     void interStateUsesIgstAndTheBuyerStateAsPlaceOfSupply() {
         String all = String.join("\n", InvoiceDocumentText.build(invoice("Invoice", "07AAACB1234C1Z2", true), SUPPLIER, "invoice", null, 90, List.of("999316")));
         assertThat(all).contains("IGST 18% 90.00", "Buyer GSTIN: 07AAACB1234C1Z2", "Place of supply: 07").doesNotContain("CGST");

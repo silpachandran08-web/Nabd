@@ -4,3 +4,4 @@ export { formatPhone, normalizePhone } from "./phone.ts";
 export { minorDigits } from "./units.ts";
 export { getFormatContext, setFormatContext, intlTag, type DigitStyle, type FormatContext } from "./context.ts";
 export { amountInWords, integerInWords } from "./amountInWords.ts";
+export { formatHijri, formatDualDate } from "./dualDate.ts";

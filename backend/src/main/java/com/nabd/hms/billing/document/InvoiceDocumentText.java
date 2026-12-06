@@ -14,10 +14,15 @@ import java.util.List;
 final class InvoiceDocumentText {
 
     /** @param licenceLines PHL-021: drug licence numbers printed under the GSTIN of a pharmacy invoice (empty otherwise)
-     *  @param taxIdLine PHL-019: the tax identity line of a market without GST ("VAT No: ..."); null = the GSTIN line */
-    record Supplier(String legalName, String gstin, String stateCode, ZoneId zone, List<String> licenceLines, String taxIdLine) {
+     *  @param taxIdLine PHL-019: the tax identity line of a market without GST ("VAT No: ..."); null = the GSTIN line
+     *  @param hijri ADM-029: the clinic shows Hijri dates, so the date line is followed by the Umm al-Qura date */
+    record Supplier(String legalName, String gstin, String stateCode, ZoneId zone, List<String> licenceLines, String taxIdLine, boolean hijri) {
         Supplier(String legalName, String gstin, String stateCode, ZoneId zone) {
-            this(legalName, gstin, stateCode, zone, List.of(), null);
+            this(legalName, gstin, stateCode, zone, List.of(), null, false);
+        }
+
+        Supplier(String legalName, String gstin, String stateCode, ZoneId zone, List<String> licenceLines, String taxIdLine) {
+            this(legalName, gstin, stateCode, zone, licenceLines, taxIdLine, false);
         }
     }
 
@@ -46,6 +51,7 @@ final class InvoiceDocumentText {
         out.add("Invoice No: " + inv.invoiceNumber());
         if (receipt && receiptNo != null) out.add("Receipt No: " + receiptNo);
         out.add("Date: " + DATE.format(inv.createdAt().atZone(s.zone())));
+        if (s.hijri()) out.add("Hijri date: " + com.nabd.hms.common.HijriDates.hijri(inv.createdAt().atZone(s.zone()).toLocalDate(), java.util.Locale.ENGLISH));
         out.add("Patient: " + inv.patientName());
         String pos = inv.buyerGstin() != null && inv.buyerGstin().length() >= 2 ? inv.buyerGstin().substring(0, 2) : s.stateCode();
         if (inv.buyerGstin() != null) out.add("Buyer GSTIN: " + inv.buyerGstin());

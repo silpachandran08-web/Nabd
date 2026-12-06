@@ -4,6 +4,8 @@ import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.DomainEventType;
 import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
+import com.nabd.hms.organization.api.CalendarProfiles;
+import com.nabd.hms.patient.api.NotificationPreferences;
 import com.nabd.hms.patient.api.SecureDocumentLinks;
 import com.nabd.hms.queue.DeskExceptions;
 import com.nabd.hms.shared.notify.CancelReason;
@@ -16,9 +18,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,7 +38,6 @@ import static com.nabd.hms.packages.PackageModels.InstanceRow;
 public class PackageMessagingService {
 
     static final String SUBJECT = "package_instance";
-    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 
     private final PackageRepository packages;
     private final PackageMessagingRepository repo;
@@ -48,9 +47,14 @@ public class PackageMessagingService {
     private final EventPublisher events;
     private final ClinicClock clock;
     private final TenantContext tenantContext;
+    private final CalendarProfiles calendar;
+    private final NotificationPreferences prefs;
 
     PackageMessagingService(PackageRepository packages, PackageMessagingRepository repo, NotificationPort notifications, SecureDocumentLinks links,
-                            DeskExceptions desk, EventPublisher events, ClinicClock clock, TenantContext tenantContext) {
+                            DeskExceptions desk, EventPublisher events, ClinicClock clock, TenantContext tenantContext,
+                            CalendarProfiles calendar, NotificationPreferences prefs) {
+        this.calendar = calendar;
+        this.prefs = prefs;
         this.packages = packages;
         this.repo = repo;
         this.notifications = notifications;
@@ -109,7 +113,7 @@ public class PackageMessagingService {
         NotificationPurpose purpose = grace ? NotificationPurpose.PACKAGE_GRACE : NotificationPurpose.PACKAGE_EXPIRY;
         LocalDate shown = grace ? row.validityEnd().plusDays(row.graceDays()) : row.validityEnd();
         NotificationOutcome out = notifications.request(new NotificationRequest(purpose, SUBJECT, row.id(), row.patientId(), null,
-                null, List.of(firstName(row), DAY.format(shown)), null, null, null, "pkg-reminder:" + row.id() + ":" + tier + ":" + today));
+                null, List.of(firstName(row), day(tenantId, row, shown)), null, null, null, "pkg-reminder:" + row.id() + ":" + tier + ":" + today));
         packages.updateLastAlertTier(tenantId, row.id(), tier);
         record(tenantId, row, "expiry_warning_sent", tier + "-day reminder (desk)", staffId, out, purpose);
     }
@@ -129,14 +133,14 @@ public class PackageMessagingService {
             int tier = PackageInstanceService.currentAlertTier(row, today);
             if ("active".equals(status) && tier > 0 && (row.lastAlertTier() == null || row.lastAlertTier() > tier)) {
                 NotificationOutcome out = notifications.request(new NotificationRequest(NotificationPurpose.PACKAGE_EXPIRY, SUBJECT, id, row.patientId(), null,
-                        null, List.of(firstName(row), DAY.format(row.validityEnd())), null, null, null, "pkg-expiry:" + id + ":" + tier + ":" + row.validityEnd()));
+                        null, List.of(firstName(row), day(tenantId, row, row.validityEnd())), null, null, null, "pkg-expiry:" + id + ":" + tier + ":" + row.validityEnd()));
                 packages.updateLastAlertTier(tenantId, id, tier);
                 made += record(tenantId, row, "expiry_warning_sent", tier + "-day warning", null, out, NotificationPurpose.PACKAGE_EXPIRY);
             }
             if ("grace".equals(status)) {
                 LocalDate graceEnd = row.validityEnd().plusDays(row.graceDays());
                 NotificationOutcome out = notifications.request(new NotificationRequest(NotificationPurpose.PACKAGE_GRACE, SUBJECT, id, row.patientId(), null,
-                        null, List.of(firstName(row), DAY.format(graceEnd)), null, null, null, "pkg-grace:" + id + ":" + row.validityEnd()));
+                        null, List.of(firstName(row), day(tenantId, row, graceEnd)), null, null, null, "pkg-grace:" + id + ":" + row.validityEnd()));
                 made += record(tenantId, row, "grace_notice", "Grace period until " + graceEnd, null, out, NotificationPurpose.PACKAGE_GRACE);
             }
             LocalDate nudgeAt = repo.messaging(tenantId, id).map(PackageMessagingRepository.Messaging::nextNudgeAt).orElse(null);
@@ -199,6 +203,11 @@ public class PackageMessagingService {
             desk.open(tenantId, DeskExceptions.PACKAGE_NUDGE_BLOCKED, "warn", SUBJECT, row.id(), Map.of("reason", "no_consent", "purpose", purpose.code()));
         }
         return 1;
+    }
+
+    /** ADM-029: the date as the template param: Gregorian, plus Hijri when the clinic shows it, in the patient's language (Arabic or English). */
+    private String day(UUID tenantId, InstanceRow row, LocalDate date) {
+        return calendar.format(tenantId, date, prefs.of(row.patientId()).language());
     }
 
     private static String firstName(InstanceRow row) {
