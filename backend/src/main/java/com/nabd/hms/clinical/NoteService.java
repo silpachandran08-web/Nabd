@@ -46,10 +46,12 @@ public class NoteService {
 
     private final ActorDirectory actors;
     private final SensitivityLabeler labeler;
+    private final DiagnosisRepository diagnoses;
 
-    NoteService(NoteRepository repo, AuditService auditService, TenantContext tenantContext, EventPublisher events,
+    NoteService(DiagnosisRepository diagnoses, NoteRepository repo, AuditService auditService, TenantContext tenantContext, EventPublisher events,
                 ClinicalAuthority clinicalAuthority, ActorDirectory actors, SensitivityLabeler labeler) {
         this.labeler = labeler;
+        this.diagnoses = diagnoses;
         this.actors = actors;
         this.clinicalAuthority = clinicalAuthority;
         this.repo = repo;
@@ -69,8 +71,10 @@ public class NoteService {
         tenantContext.set(tenantId);
         QueueEntryOwner owner = repo.findQueueEntryOwner(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
 
+        // CLN-012: coded diagnoses own the summary; an autosave must not overwrite it with stale text
+        String coded = DiagnosisService.summary(diagnoses.visitRows(tenantId, queueEntryId));
         int updated = repo.upsert(tenantId, queueEntryId, owner.patientId(), owner.doctorId(),
-                req.subjective(), req.objective(), req.assessment(), req.plan(), req.diagnosis());
+                req.subjective(), req.objective(), req.assessment(), req.plan(), coded != null ? coded : req.diagnosis());
         // A fresh insert always affects a row; 0 only happens when a signed row already blocked the update.
         if (updated == 0) {
             throw noteSigned();

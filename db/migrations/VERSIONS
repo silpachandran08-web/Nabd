@@ -389,3 +389,5 @@ V5161 CLN-049
 V5170 COM-059 referral codes, attributions, referral settings on engagement_settings, patient_advances expiry and source_ref (auto-w18-s3)
 V5190 IDC-033
 V5231 CLN-052 vaccine market keyed by region code (auto-w17-ci)
+V5205 CLN-012 icd10 regional reference lists and WHO seed (auto-blk2-cln012)
+V5206 CLN-012 visit_diagnoses and doctor_icd10_favourites (auto-blk2-cln012)
