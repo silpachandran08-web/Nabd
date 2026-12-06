@@ -407,3 +407,4 @@ V5310 ACC-036 patients.national_id_type, national_id_hash (keyed hash for Emirat
 V5320 PHL-037 sync_conflicts (offline sync review inbox) (auto-w20-s6)
 V5330 ADM-053 campaign_links, appointments.source_tag, queue_entries.source_tag + source 'campaign' (auto-w21-s1)
 V5340 IDC-044 nabd_exchange_reader SELECT grants on the clinical tables (role created by infra/db/bootstrap-exchange-reader-role.sql; no table or column) (auto-w21-s2)
+V5350 HOS-002 hospital_module_settings (per facility hospital module mode off/native/partner; control-plane V52-V53 unused) (auto-w21-s3)

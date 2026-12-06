@@ -137,7 +137,8 @@ public class PlanService {
     private static List<String> validModules(List<String> modules) {
         if (modules == null) return List.of();
         for (String m : modules) {
-            if (!PlanEntitlements.MODULES.contains(m) && !PlanEntitlements.isSpecialty(m)) {
+            if (!PlanEntitlements.MODULES.contains(m) && !PlanEntitlements.isSpecialty(m)
+                    && !com.nabd.hms.organization.api.HospitalModules.isEntitlementCode(m)) { // HOS-002: hospital_<module>
                 throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "unknown-module", "UNKNOWN_MODULE", "Unknown module code.");
             }
         }

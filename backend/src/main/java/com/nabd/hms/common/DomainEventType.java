@@ -53,6 +53,8 @@ public enum DomainEventType {
     /** FIN-020: a payment link / QR was paid and the payment recorded (PaymentIntentService.applyPaid). Consumers: core.realtime, comms-gateway, core.reporting; none yet. */
     PAYMENT_INTENT_PAID("billing.payment_intent.paid.v1", "core/billing"),
     CONSENT_CHANGED("consent.changed.v1", "core/patient"),
+    /** HOS-002: the owner changed a hospital module between off, native and partner. Ids and mode codes only. Consumers: core.realtime, staff-web nav cache, core.worker partner adapters. */
+    HOSPITAL_MODULE_MODE_CHANGED("organization.hospital_module.mode_changed.v1", "core/organization"),
     ORGANIZATION_CONFIG_CHANGED("organization.config.changed.v1", "core/organization"),
     TENANT_REGION_PINNED("organization.tenant.region_pinned.v1", "core/organization"),
     /** PLT-062: the cell finished a Control Plane provisioning saga (go_live command). Consumer: control-plane/provisioning (marks the job cell-confirmed). */

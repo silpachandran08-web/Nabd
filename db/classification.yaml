@@ -3454,6 +3454,15 @@ schemas:
       url: operational  # wa.me link with the tag only, no patient data
       created_by: operational
       created_at: operational
+    hospital_module_settings:  # HOS-002
+      id: operational
+      tenant_id: operational
+      module: operational
+      mode: operational
+      partner_connection_id: operational
+      version: operational
+      updated_by: operational
+      updated_at: operational
     sync_conflicts:  # PHL-037
       id: operational
       seq: operational
