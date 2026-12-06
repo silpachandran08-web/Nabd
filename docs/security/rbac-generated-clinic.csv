@@ -122,6 +122,10 @@ owner,GET /v1/doctors/{id}/session,queue:view,allow
 owner,GET /v1/doctors/{id}/working-hours,queue:view,allow
 owner,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,allow
 owner,GET /v1/encounters/{id}/journey,queue:view,allow
+owner,GET /v1/exchange/chain-directory/persons,patients:create,allow
+owner,GET /v1/exchange/consents,clinical:view|compliance:view,allow
+owner,GET /v1/exchange/consents/{id},clinical:view|compliance:view,allow
+owner,GET /v1/exchange/fhir/Consent/{id},clinical:view|compliance:view,allow
 owner,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,allow
 owner,GET /v1/facility/checkin-attempts,queue:view,allow
 owner,GET /v1/facility/checkin-config,setup:edit,allow
@@ -173,6 +177,8 @@ owner,GET /v1/lab/tests/{id}/ranges,lab:view,allow
 owner,GET /v1/lab/validation,lab:validate,allow
 owner,GET /v1/lab/walk-ins/patients,lab:register,allow
 owner,GET /v1/lab/worklist,lab:view,allow
+owner,GET /v1/memberships/enrolments/{id}/usage,packages:view,allow
+owner,GET /v1/memberships/plans,packages:view,allow
 owner,GET /v1/nursing/activity/today,nursing:view,allow
 owner,GET /v1/nursing/administration-orders/today,nursing:view,allow
 owner,GET /v1/nursing/clinical-inbox,nursing:view,allow
@@ -234,6 +240,7 @@ owner,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,allow
 owner,GET /v1/pharmacy/alerts,pharmacy:view,allow
 owner,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
 owner,GET /v1/pharmacy/counter-rules,pharmacy:dispense,allow
+owner,GET /v1/pharmacy/customers,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/dispenses/proposal,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/dispenses/{id},pharmacy:view,allow
 owner,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
@@ -248,6 +255,7 @@ owner,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,allow
 owner,GET /v1/pharmacy/payables,pharmacy:payables,allow
 owner,GET /v1/pharmacy/payables/export,pharmacy:payables,allow
 owner,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,allow
+owner,GET /v1/pharmacy/prescribers,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,allow
 owner,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,allow
 owner,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,allow
@@ -353,6 +361,7 @@ owner,GET /v1/settings/privacy/access-policy,setup:edit,allow
 owner,GET /v1/settings/privacy/brand-directory,setup:view,allow
 owner,GET /v1/settings/privacy/metrics,setup:view,allow
 owner,GET /v1/settings/privacy/privacy-notice,setup:view,allow
+owner,GET /v1/setup/calendar/profile,setup:view,allow
 owner,GET /v1/setup/calendar/quiet-hours,setup:view,allow
 owner,GET /v1/setup/calendar/templates,setup:view,allow
 owner,GET /v1/setup/charges,setup:view,allow
@@ -450,8 +459,10 @@ owner,PATCH /v1/packages/settings,packages:edit,allow
 owner,PATCH /v1/packages/{id},packages:edit,allow
 owner,PATCH /v1/patients/{id},patients:edit,allow
 owner,PATCH /v1/pharmacy/batches/{id},pharmacy:edit,allow
+owner,PATCH /v1/pharmacy/customers/{id}/address,pharmacy:dispense,allow
 owner,PATCH /v1/pharmacy/items/{id},pharmacy:edit,allow
 owner,PATCH /v1/pharmacy/items/{id}/status,pharmacy:edit,allow
+owner,PATCH /v1/pharmacy/prescribers/{id},pharmacy:dispense,allow
 owner,PATCH /v1/pharmacy/settings,pharmacy:edit,allow
 owner,PATCH /v1/platform/plans/{id},pricing_packaging:view,deny-401
 owner,PATCH /v1/platform/tenants/{tenantId}/region,tenant_detail:edit,deny-401
@@ -603,6 +614,9 @@ owner,POST /v1/lab/send-outs/{id}/results,lab:result,allow
 owner,POST /v1/lab/setup/printer-test,lab:catalogue,allow
 owner,POST /v1/lab/tests,lab:catalogue,allow
 owner,POST /v1/lab/walk-ins,lab:register,allow
+owner,POST /v1/memberships/enrolments,packages:create,allow
+owner,POST /v1/memberships/plans,packages:create,allow
+owner,POST /v1/memberships/plans/{id}/on-sale,packages:edit,allow
 owner,POST /v1/nursing/administration-orders,nursing:create,allow
 owner,POST /v1/nursing/administration-orders/{id}/administer,nursing:edit,allow
 owner,POST /v1/nursing/administration-orders/{id}/refuse,nursing:edit,allow
@@ -658,6 +672,7 @@ owner,POST /v1/payouts/statements/{id}/approve,payouts:approve,allow
 owner,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,allow
 owner,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,allow
 owner,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,allow
+owner,POST /v1/pharmacy/customers,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/dispenses,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/items,pharmacy:edit,allow
 owner,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,allow
@@ -840,6 +855,7 @@ owner,PUT /v1/settings/privacy/department-visibility,setup:edit,allow
 owner,PUT /v1/settings/privacy/grievance-contact,setup:edit,allow
 owner,PUT /v1/settings/privacy/privacy-notice,setup:edit,allow
 owner,PUT /v1/settings/privacy/sensitive-categories,setup:edit,allow
+owner,PUT /v1/setup/calendar/profile,setup:edit,allow
 owner,PUT /v1/setup/calendar/quiet-hours,setup:edit,allow
 owner,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,allow
 owner,PUT /v1/setup/checklist/{step}/draft,setup:edit,allow
@@ -981,6 +997,10 @@ owner_doctor,GET /v1/doctors/{id}/session,queue:view,allow
 owner_doctor,GET /v1/doctors/{id}/working-hours,queue:view,allow
 owner_doctor,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,allow
 owner_doctor,GET /v1/encounters/{id}/journey,queue:view,allow
+owner_doctor,GET /v1/exchange/chain-directory/persons,patients:create,allow
+owner_doctor,GET /v1/exchange/consents,clinical:view|compliance:view,allow
+owner_doctor,GET /v1/exchange/consents/{id},clinical:view|compliance:view,allow
+owner_doctor,GET /v1/exchange/fhir/Consent/{id},clinical:view|compliance:view,allow
 owner_doctor,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,allow
 owner_doctor,GET /v1/facility/checkin-attempts,queue:view,allow
 owner_doctor,GET /v1/facility/checkin-config,setup:edit,allow
@@ -1032,6 +1052,8 @@ owner_doctor,GET /v1/lab/tests/{id}/ranges,lab:view,allow
 owner_doctor,GET /v1/lab/validation,lab:validate,allow
 owner_doctor,GET /v1/lab/walk-ins/patients,lab:register,allow
 owner_doctor,GET /v1/lab/worklist,lab:view,allow
+owner_doctor,GET /v1/memberships/enrolments/{id}/usage,packages:view,allow
+owner_doctor,GET /v1/memberships/plans,packages:view,allow
 owner_doctor,GET /v1/nursing/activity/today,nursing:view,allow
 owner_doctor,GET /v1/nursing/administration-orders/today,nursing:view,allow
 owner_doctor,GET /v1/nursing/clinical-inbox,nursing:view,allow
@@ -1093,6 +1115,7 @@ owner_doctor,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,allow
 owner_doctor,GET /v1/pharmacy/alerts,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/counter-rules,pharmacy:dispense,allow
+owner_doctor,GET /v1/pharmacy/customers,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/dispenses/proposal,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/dispenses/{id},pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
@@ -1107,6 +1130,7 @@ owner_doctor,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense
 owner_doctor,GET /v1/pharmacy/payables,pharmacy:payables,allow
 owner_doctor,GET /v1/pharmacy/payables/export,pharmacy:payables,allow
 owner_doctor,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,allow
+owner_doctor,GET /v1/pharmacy/prescribers,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,allow
 owner_doctor,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,allow
 owner_doctor,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,allow
@@ -1212,6 +1236,7 @@ owner_doctor,GET /v1/settings/privacy/access-policy,setup:edit,allow
 owner_doctor,GET /v1/settings/privacy/brand-directory,setup:view,allow
 owner_doctor,GET /v1/settings/privacy/metrics,setup:view,allow
 owner_doctor,GET /v1/settings/privacy/privacy-notice,setup:view,allow
+owner_doctor,GET /v1/setup/calendar/profile,setup:view,allow
 owner_doctor,GET /v1/setup/calendar/quiet-hours,setup:view,allow
 owner_doctor,GET /v1/setup/calendar/templates,setup:view,allow
 owner_doctor,GET /v1/setup/charges,setup:view,allow
@@ -1309,8 +1334,10 @@ owner_doctor,PATCH /v1/packages/settings,packages:edit,allow
 owner_doctor,PATCH /v1/packages/{id},packages:edit,allow
 owner_doctor,PATCH /v1/patients/{id},patients:edit,allow
 owner_doctor,PATCH /v1/pharmacy/batches/{id},pharmacy:edit,allow
+owner_doctor,PATCH /v1/pharmacy/customers/{id}/address,pharmacy:dispense,allow
 owner_doctor,PATCH /v1/pharmacy/items/{id},pharmacy:edit,allow
 owner_doctor,PATCH /v1/pharmacy/items/{id}/status,pharmacy:edit,allow
+owner_doctor,PATCH /v1/pharmacy/prescribers/{id},pharmacy:dispense,allow
 owner_doctor,PATCH /v1/pharmacy/settings,pharmacy:edit,allow
 owner_doctor,PATCH /v1/platform/plans/{id},pricing_packaging:view,deny-401
 owner_doctor,PATCH /v1/platform/tenants/{tenantId}/region,tenant_detail:edit,deny-401
@@ -1462,6 +1489,9 @@ owner_doctor,POST /v1/lab/send-outs/{id}/results,lab:result,allow
 owner_doctor,POST /v1/lab/setup/printer-test,lab:catalogue,allow
 owner_doctor,POST /v1/lab/tests,lab:catalogue,allow
 owner_doctor,POST /v1/lab/walk-ins,lab:register,allow
+owner_doctor,POST /v1/memberships/enrolments,packages:create,allow
+owner_doctor,POST /v1/memberships/plans,packages:create,allow
+owner_doctor,POST /v1/memberships/plans/{id}/on-sale,packages:edit,allow
 owner_doctor,POST /v1/nursing/administration-orders,nursing:create,allow
 owner_doctor,POST /v1/nursing/administration-orders/{id}/administer,nursing:edit,allow
 owner_doctor,POST /v1/nursing/administration-orders/{id}/refuse,nursing:edit,allow
@@ -1517,6 +1547,7 @@ owner_doctor,POST /v1/payouts/statements/{id}/approve,payouts:approve,allow
 owner_doctor,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,allow
+owner_doctor,POST /v1/pharmacy/customers,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/dispenses,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/items,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,allow
@@ -1699,6 +1730,7 @@ owner_doctor,PUT /v1/settings/privacy/department-visibility,setup:edit,allow
 owner_doctor,PUT /v1/settings/privacy/grievance-contact,setup:edit,allow
 owner_doctor,PUT /v1/settings/privacy/privacy-notice,setup:edit,allow
 owner_doctor,PUT /v1/settings/privacy/sensitive-categories,setup:edit,allow
+owner_doctor,PUT /v1/setup/calendar/profile,setup:edit,allow
 owner_doctor,PUT /v1/setup/calendar/quiet-hours,setup:edit,allow
 owner_doctor,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,allow
 owner_doctor,PUT /v1/setup/checklist/{step}/draft,setup:edit,allow
@@ -1840,6 +1872,10 @@ doctor,GET /v1/doctors/{id}/session,queue:view,allow
 doctor,GET /v1/doctors/{id}/working-hours,queue:view,allow
 doctor,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,allow
 doctor,GET /v1/encounters/{id}/journey,queue:view,allow
+doctor,GET /v1/exchange/chain-directory/persons,patients:create,allow
+doctor,GET /v1/exchange/consents,clinical:view|compliance:view,allow
+doctor,GET /v1/exchange/consents/{id},clinical:view|compliance:view,allow
+doctor,GET /v1/exchange/fhir/Consent/{id},clinical:view|compliance:view,allow
 doctor,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,deny-403
 doctor,GET /v1/facility/checkin-attempts,queue:view,allow
 doctor,GET /v1/facility/checkin-config,setup:edit,deny-403
@@ -1891,6 +1927,8 @@ doctor,GET /v1/lab/tests/{id}/ranges,lab:view,allow
 doctor,GET /v1/lab/validation,lab:validate,deny-403
 doctor,GET /v1/lab/walk-ins/patients,lab:register,deny-403
 doctor,GET /v1/lab/worklist,lab:view,allow
+doctor,GET /v1/memberships/enrolments/{id}/usage,packages:view,allow
+doctor,GET /v1/memberships/plans,packages:view,allow
 doctor,GET /v1/nursing/activity/today,nursing:view,allow
 doctor,GET /v1/nursing/administration-orders/today,nursing:view,allow
 doctor,GET /v1/nursing/clinical-inbox,nursing:view,allow
@@ -1952,6 +1990,7 @@ doctor,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,deny-403
 doctor,GET /v1/pharmacy/alerts,pharmacy:view,allow
 doctor,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
 doctor,GET /v1/pharmacy/counter-rules,pharmacy:dispense,deny-403
+doctor,GET /v1/pharmacy/customers,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/dispenses/proposal,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/dispenses/{id},pharmacy:view,allow
 doctor,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
@@ -1966,6 +2005,7 @@ doctor,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-
 doctor,GET /v1/pharmacy/payables,pharmacy:payables,deny-403
 doctor,GET /v1/pharmacy/payables/export,pharmacy:payables,deny-403
 doctor,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,deny-403
+doctor,GET /v1/pharmacy/prescribers,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 doctor,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 doctor,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
@@ -2071,6 +2111,7 @@ doctor,GET /v1/settings/privacy/access-policy,setup:edit,deny-403
 doctor,GET /v1/settings/privacy/brand-directory,setup:view,deny-403
 doctor,GET /v1/settings/privacy/metrics,setup:view,deny-403
 doctor,GET /v1/settings/privacy/privacy-notice,setup:view,deny-403
+doctor,GET /v1/setup/calendar/profile,setup:view,deny-403
 doctor,GET /v1/setup/calendar/quiet-hours,setup:view,deny-403
 doctor,GET /v1/setup/calendar/templates,setup:view,deny-403
 doctor,GET /v1/setup/charges,setup:view,deny-403
@@ -2168,8 +2209,10 @@ doctor,PATCH /v1/packages/settings,packages:edit,allow
 doctor,PATCH /v1/packages/{id},packages:edit,allow
 doctor,PATCH /v1/patients/{id},patients:edit,allow
 doctor,PATCH /v1/pharmacy/batches/{id},pharmacy:edit,deny-403
+doctor,PATCH /v1/pharmacy/customers/{id}/address,pharmacy:dispense,deny-403
 doctor,PATCH /v1/pharmacy/items/{id},pharmacy:edit,deny-403
 doctor,PATCH /v1/pharmacy/items/{id}/status,pharmacy:edit,deny-403
+doctor,PATCH /v1/pharmacy/prescribers/{id},pharmacy:dispense,deny-403
 doctor,PATCH /v1/pharmacy/settings,pharmacy:edit,deny-403
 doctor,PATCH /v1/platform/plans/{id},pricing_packaging:view,deny-401
 doctor,PATCH /v1/platform/tenants/{tenantId}/region,tenant_detail:edit,deny-401
@@ -2321,6 +2364,9 @@ doctor,POST /v1/lab/send-outs/{id}/results,lab:result,deny-403
 doctor,POST /v1/lab/setup/printer-test,lab:catalogue,deny-403
 doctor,POST /v1/lab/tests,lab:catalogue,deny-403
 doctor,POST /v1/lab/walk-ins,lab:register,deny-403
+doctor,POST /v1/memberships/enrolments,packages:create,allow
+doctor,POST /v1/memberships/plans,packages:create,allow
+doctor,POST /v1/memberships/plans/{id}/on-sale,packages:edit,allow
 doctor,POST /v1/nursing/administration-orders,nursing:create,allow
 doctor,POST /v1/nursing/administration-orders/{id}/administer,nursing:edit,deny-403
 doctor,POST /v1/nursing/administration-orders/{id}/refuse,nursing:edit,deny-403
@@ -2376,6 +2422,7 @@ doctor,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 doctor,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
+doctor,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
@@ -2558,6 +2605,7 @@ doctor,PUT /v1/settings/privacy/department-visibility,setup:edit,deny-403
 doctor,PUT /v1/settings/privacy/grievance-contact,setup:edit,deny-403
 doctor,PUT /v1/settings/privacy/privacy-notice,setup:edit,deny-403
 doctor,PUT /v1/settings/privacy/sensitive-categories,setup:edit,deny-403
+doctor,PUT /v1/setup/calendar/profile,setup:edit,deny-403
 doctor,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-403
 doctor,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 doctor,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
@@ -2699,6 +2747,10 @@ nurse,GET /v1/doctors/{id}/session,queue:view,allow
 nurse,GET /v1/doctors/{id}/working-hours,queue:view,allow
 nurse,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,allow
 nurse,GET /v1/encounters/{id}/journey,queue:view,allow
+nurse,GET /v1/exchange/chain-directory/persons,patients:create,deny-403
+nurse,GET /v1/exchange/consents,clinical:view|compliance:view,allow
+nurse,GET /v1/exchange/consents/{id},clinical:view|compliance:view,allow
+nurse,GET /v1/exchange/fhir/Consent/{id},clinical:view|compliance:view,allow
 nurse,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,deny-403
 nurse,GET /v1/facility/checkin-attempts,queue:view,allow
 nurse,GET /v1/facility/checkin-config,setup:edit,deny-403
@@ -2750,6 +2802,8 @@ nurse,GET /v1/lab/tests/{id}/ranges,lab:view,deny-403
 nurse,GET /v1/lab/validation,lab:validate,deny-403
 nurse,GET /v1/lab/walk-ins/patients,lab:register,deny-403
 nurse,GET /v1/lab/worklist,lab:view,deny-403
+nurse,GET /v1/memberships/enrolments/{id}/usage,packages:view,allow
+nurse,GET /v1/memberships/plans,packages:view,allow
 nurse,GET /v1/nursing/activity/today,nursing:view,allow
 nurse,GET /v1/nursing/administration-orders/today,nursing:view,allow
 nurse,GET /v1/nursing/clinical-inbox,nursing:view,allow
@@ -2811,6 +2865,7 @@ nurse,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,deny-403
 nurse,GET /v1/pharmacy/alerts,pharmacy:view,allow
 nurse,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
 nurse,GET /v1/pharmacy/counter-rules,pharmacy:dispense,deny-403
+nurse,GET /v1/pharmacy/customers,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/dispenses/proposal,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/dispenses/{id},pharmacy:view,allow
 nurse,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
@@ -2825,6 +2880,7 @@ nurse,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense,deny-4
 nurse,GET /v1/pharmacy/payables,pharmacy:payables,deny-403
 nurse,GET /v1/pharmacy/payables/export,pharmacy:payables,deny-403
 nurse,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,deny-403
+nurse,GET /v1/pharmacy/prescribers,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 nurse,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 nurse,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
@@ -2930,6 +2986,7 @@ nurse,GET /v1/settings/privacy/access-policy,setup:edit,deny-403
 nurse,GET /v1/settings/privacy/brand-directory,setup:view,deny-403
 nurse,GET /v1/settings/privacy/metrics,setup:view,deny-403
 nurse,GET /v1/settings/privacy/privacy-notice,setup:view,deny-403
+nurse,GET /v1/setup/calendar/profile,setup:view,deny-403
 nurse,GET /v1/setup/calendar/quiet-hours,setup:view,deny-403
 nurse,GET /v1/setup/calendar/templates,setup:view,deny-403
 nurse,GET /v1/setup/charges,setup:view,deny-403
@@ -3027,8 +3084,10 @@ nurse,PATCH /v1/packages/settings,packages:edit,allow
 nurse,PATCH /v1/packages/{id},packages:edit,allow
 nurse,PATCH /v1/patients/{id},patients:edit,allow
 nurse,PATCH /v1/pharmacy/batches/{id},pharmacy:edit,deny-403
+nurse,PATCH /v1/pharmacy/customers/{id}/address,pharmacy:dispense,deny-403
 nurse,PATCH /v1/pharmacy/items/{id},pharmacy:edit,deny-403
 nurse,PATCH /v1/pharmacy/items/{id}/status,pharmacy:edit,deny-403
+nurse,PATCH /v1/pharmacy/prescribers/{id},pharmacy:dispense,deny-403
 nurse,PATCH /v1/pharmacy/settings,pharmacy:edit,deny-403
 nurse,PATCH /v1/platform/plans/{id},pricing_packaging:view,deny-401
 nurse,PATCH /v1/platform/tenants/{tenantId}/region,tenant_detail:edit,deny-401
@@ -3180,6 +3239,9 @@ nurse,POST /v1/lab/send-outs/{id}/results,lab:result,deny-403
 nurse,POST /v1/lab/setup/printer-test,lab:catalogue,deny-403
 nurse,POST /v1/lab/tests,lab:catalogue,deny-403
 nurse,POST /v1/lab/walk-ins,lab:register,deny-403
+nurse,POST /v1/memberships/enrolments,packages:create,deny-403
+nurse,POST /v1/memberships/plans,packages:create,deny-403
+nurse,POST /v1/memberships/plans/{id}/on-sale,packages:edit,allow
 nurse,POST /v1/nursing/administration-orders,nursing:create,allow
 nurse,POST /v1/nursing/administration-orders/{id}/administer,nursing:edit,allow
 nurse,POST /v1/nursing/administration-orders/{id}/refuse,nursing:edit,allow
@@ -3235,6 +3297,7 @@ nurse,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 nurse,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
+nurse,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
@@ -3417,6 +3480,7 @@ nurse,PUT /v1/settings/privacy/department-visibility,setup:edit,deny-403
 nurse,PUT /v1/settings/privacy/grievance-contact,setup:edit,deny-403
 nurse,PUT /v1/settings/privacy/privacy-notice,setup:edit,deny-403
 nurse,PUT /v1/settings/privacy/sensitive-categories,setup:edit,deny-403
+nurse,PUT /v1/setup/calendar/profile,setup:edit,deny-403
 nurse,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-403
 nurse,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 nurse,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
@@ -3558,6 +3622,10 @@ receptionist,GET /v1/doctors/{id}/session,queue:view,allow
 receptionist,GET /v1/doctors/{id}/working-hours,queue:view,allow
 receptionist,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,deny-403
 receptionist,GET /v1/encounters/{id}/journey,queue:view,allow
+receptionist,GET /v1/exchange/chain-directory/persons,patients:create,allow
+receptionist,GET /v1/exchange/consents,clinical:view|compliance:view,deny-403
+receptionist,GET /v1/exchange/consents/{id},clinical:view|compliance:view,deny-403
+receptionist,GET /v1/exchange/fhir/Consent/{id},clinical:view|compliance:view,deny-403
 receptionist,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,deny-403
 receptionist,GET /v1/facility/checkin-attempts,queue:view,allow
 receptionist,GET /v1/facility/checkin-config,setup:edit,deny-403
@@ -3609,6 +3677,8 @@ receptionist,GET /v1/lab/tests/{id}/ranges,lab:view,deny-403
 receptionist,GET /v1/lab/validation,lab:validate,deny-403
 receptionist,GET /v1/lab/walk-ins/patients,lab:register,deny-403
 receptionist,GET /v1/lab/worklist,lab:view,deny-403
+receptionist,GET /v1/memberships/enrolments/{id}/usage,packages:view,allow
+receptionist,GET /v1/memberships/plans,packages:view,allow
 receptionist,GET /v1/nursing/activity/today,nursing:view,deny-403
 receptionist,GET /v1/nursing/administration-orders/today,nursing:view,deny-403
 receptionist,GET /v1/nursing/clinical-inbox,nursing:view,deny-403
@@ -3670,6 +3740,7 @@ receptionist,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,deny-403
 receptionist,GET /v1/pharmacy/alerts,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/counter-rules,pharmacy:dispense,deny-403
+receptionist,GET /v1/pharmacy/customers,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/dispenses/proposal,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/dispenses/{id},pharmacy:view,allow
 receptionist,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
@@ -3684,6 +3755,7 @@ receptionist,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispense
 receptionist,GET /v1/pharmacy/payables,pharmacy:payables,deny-403
 receptionist,GET /v1/pharmacy/payables/export,pharmacy:payables,deny-403
 receptionist,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,deny-403
+receptionist,GET /v1/pharmacy/prescribers,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 receptionist,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 receptionist,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
@@ -3789,6 +3861,7 @@ receptionist,GET /v1/settings/privacy/access-policy,setup:edit,deny-403
 receptionist,GET /v1/settings/privacy/brand-directory,setup:view,deny-403
 receptionist,GET /v1/settings/privacy/metrics,setup:view,deny-403
 receptionist,GET /v1/settings/privacy/privacy-notice,setup:view,deny-403
+receptionist,GET /v1/setup/calendar/profile,setup:view,deny-403
 receptionist,GET /v1/setup/calendar/quiet-hours,setup:view,deny-403
 receptionist,GET /v1/setup/calendar/templates,setup:view,deny-403
 receptionist,GET /v1/setup/charges,setup:view,deny-403
@@ -3886,8 +3959,10 @@ receptionist,PATCH /v1/packages/settings,packages:edit,deny-403
 receptionist,PATCH /v1/packages/{id},packages:edit,deny-403
 receptionist,PATCH /v1/patients/{id},patients:edit,allow
 receptionist,PATCH /v1/pharmacy/batches/{id},pharmacy:edit,deny-403
+receptionist,PATCH /v1/pharmacy/customers/{id}/address,pharmacy:dispense,deny-403
 receptionist,PATCH /v1/pharmacy/items/{id},pharmacy:edit,deny-403
 receptionist,PATCH /v1/pharmacy/items/{id}/status,pharmacy:edit,deny-403
+receptionist,PATCH /v1/pharmacy/prescribers/{id},pharmacy:dispense,deny-403
 receptionist,PATCH /v1/pharmacy/settings,pharmacy:edit,deny-403
 receptionist,PATCH /v1/platform/plans/{id},pricing_packaging:view,deny-401
 receptionist,PATCH /v1/platform/tenants/{tenantId}/region,tenant_detail:edit,deny-401
@@ -4039,6 +4114,9 @@ receptionist,POST /v1/lab/send-outs/{id}/results,lab:result,deny-403
 receptionist,POST /v1/lab/setup/printer-test,lab:catalogue,deny-403
 receptionist,POST /v1/lab/tests,lab:catalogue,deny-403
 receptionist,POST /v1/lab/walk-ins,lab:register,deny-403
+receptionist,POST /v1/memberships/enrolments,packages:create,allow
+receptionist,POST /v1/memberships/plans,packages:create,allow
+receptionist,POST /v1/memberships/plans/{id}/on-sale,packages:edit,deny-403
 receptionist,POST /v1/nursing/administration-orders,nursing:create,deny-403
 receptionist,POST /v1/nursing/administration-orders/{id}/administer,nursing:edit,deny-403
 receptionist,POST /v1/nursing/administration-orders/{id}/refuse,nursing:edit,deny-403
@@ -4094,6 +4172,7 @@ receptionist,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 receptionist,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
+receptionist,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
@@ -4276,6 +4355,7 @@ receptionist,PUT /v1/settings/privacy/department-visibility,setup:edit,deny-403
 receptionist,PUT /v1/settings/privacy/grievance-contact,setup:edit,deny-403
 receptionist,PUT /v1/settings/privacy/privacy-notice,setup:edit,deny-403
 receptionist,PUT /v1/settings/privacy/sensitive-categories,setup:edit,deny-403
+receptionist,PUT /v1/setup/calendar/profile,setup:edit,deny-403
 receptionist,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-403
 receptionist,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 receptionist,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
@@ -4417,6 +4497,10 @@ frontdesk_vitals,GET /v1/doctors/{id}/session,queue:view,allow
 frontdesk_vitals,GET /v1/doctors/{id}/working-hours,queue:view,allow
 frontdesk_vitals,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,allow
 frontdesk_vitals,GET /v1/encounters/{id}/journey,queue:view,allow
+frontdesk_vitals,GET /v1/exchange/chain-directory/persons,patients:create,allow
+frontdesk_vitals,GET /v1/exchange/consents,clinical:view|compliance:view,allow
+frontdesk_vitals,GET /v1/exchange/consents/{id},clinical:view|compliance:view,allow
+frontdesk_vitals,GET /v1/exchange/fhir/Consent/{id},clinical:view|compliance:view,allow
 frontdesk_vitals,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/facility/checkin-attempts,queue:view,allow
 frontdesk_vitals,GET /v1/facility/checkin-config,setup:edit,deny-403
@@ -4468,6 +4552,8 @@ frontdesk_vitals,GET /v1/lab/tests/{id}/ranges,lab:view,deny-403
 frontdesk_vitals,GET /v1/lab/validation,lab:validate,deny-403
 frontdesk_vitals,GET /v1/lab/walk-ins/patients,lab:register,deny-403
 frontdesk_vitals,GET /v1/lab/worklist,lab:view,deny-403
+frontdesk_vitals,GET /v1/memberships/enrolments/{id}/usage,packages:view,allow
+frontdesk_vitals,GET /v1/memberships/plans,packages:view,allow
 frontdesk_vitals,GET /v1/nursing/activity/today,nursing:view,deny-403
 frontdesk_vitals,GET /v1/nursing/administration-orders/today,nursing:view,deny-403
 frontdesk_vitals,GET /v1/nursing/clinical-inbox,nursing:view,deny-403
@@ -4529,6 +4615,7 @@ frontdesk_vitals,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,deny-403
 frontdesk_vitals,GET /v1/pharmacy/alerts,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/counter-rules,pharmacy:dispense,deny-403
+frontdesk_vitals,GET /v1/pharmacy/customers,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/dispenses/proposal,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/dispenses/{id},pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/dispensing-queue,pharmacy:view,allow
@@ -4543,6 +4630,7 @@ frontdesk_vitals,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:disp
 frontdesk_vitals,GET /v1/pharmacy/payables,pharmacy:payables,deny-403
 frontdesk_vitals,GET /v1/pharmacy/payables/export,pharmacy:payables,deny-403
 frontdesk_vitals,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,deny-403
+frontdesk_vitals,GET /v1/pharmacy/prescribers,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 frontdesk_vitals,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 frontdesk_vitals,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
@@ -4648,6 +4736,7 @@ frontdesk_vitals,GET /v1/settings/privacy/access-policy,setup:edit,deny-403
 frontdesk_vitals,GET /v1/settings/privacy/brand-directory,setup:view,deny-403
 frontdesk_vitals,GET /v1/settings/privacy/metrics,setup:view,deny-403
 frontdesk_vitals,GET /v1/settings/privacy/privacy-notice,setup:view,deny-403
+frontdesk_vitals,GET /v1/setup/calendar/profile,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/calendar/quiet-hours,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/calendar/templates,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/charges,setup:view,deny-403
@@ -4745,8 +4834,10 @@ frontdesk_vitals,PATCH /v1/packages/settings,packages:edit,deny-403
 frontdesk_vitals,PATCH /v1/packages/{id},packages:edit,deny-403
 frontdesk_vitals,PATCH /v1/patients/{id},patients:edit,allow
 frontdesk_vitals,PATCH /v1/pharmacy/batches/{id},pharmacy:edit,deny-403
+frontdesk_vitals,PATCH /v1/pharmacy/customers/{id}/address,pharmacy:dispense,deny-403
 frontdesk_vitals,PATCH /v1/pharmacy/items/{id},pharmacy:edit,deny-403
 frontdesk_vitals,PATCH /v1/pharmacy/items/{id}/status,pharmacy:edit,deny-403
+frontdesk_vitals,PATCH /v1/pharmacy/prescribers/{id},pharmacy:dispense,deny-403
 frontdesk_vitals,PATCH /v1/pharmacy/settings,pharmacy:edit,deny-403
 frontdesk_vitals,PATCH /v1/platform/plans/{id},pricing_packaging:view,deny-401
 frontdesk_vitals,PATCH /v1/platform/tenants/{tenantId}/region,tenant_detail:edit,deny-401
@@ -4898,6 +4989,9 @@ frontdesk_vitals,POST /v1/lab/send-outs/{id}/results,lab:result,deny-403
 frontdesk_vitals,POST /v1/lab/setup/printer-test,lab:catalogue,deny-403
 frontdesk_vitals,POST /v1/lab/tests,lab:catalogue,deny-403
 frontdesk_vitals,POST /v1/lab/walk-ins,lab:register,deny-403
+frontdesk_vitals,POST /v1/memberships/enrolments,packages:create,allow
+frontdesk_vitals,POST /v1/memberships/plans,packages:create,allow
+frontdesk_vitals,POST /v1/memberships/plans/{id}/on-sale,packages:edit,deny-403
 frontdesk_vitals,POST /v1/nursing/administration-orders,nursing:create,deny-403
 frontdesk_vitals,POST /v1/nursing/administration-orders/{id}/administer,nursing:edit,deny-403
 frontdesk_vitals,POST /v1/nursing/administration-orders/{id}/refuse,nursing:edit,deny-403
@@ -4953,6 +5047,7 @@ frontdesk_vitals,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-4
 frontdesk_vitals,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
+frontdesk_vitals,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
@@ -5135,6 +5230,7 @@ frontdesk_vitals,PUT /v1/settings/privacy/department-visibility,setup:edit,deny-
 frontdesk_vitals,PUT /v1/settings/privacy/grievance-contact,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/settings/privacy/privacy-notice,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/settings/privacy/sensitive-categories,setup:edit,deny-403
+frontdesk_vitals,PUT /v1/setup/calendar/profile,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 frontdesk_vitals,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
@@ -5276,6 +5372,10 @@ lab_technician,GET /v1/doctors/{id}/session,queue:view,deny-403
 lab_technician,GET /v1/doctors/{id}/working-hours,queue:view,deny-403
 lab_technician,GET /v1/encounters/{encounterId}/recall-orders,clinical:view,deny-403
 lab_technician,GET /v1/encounters/{id}/journey,queue:view,deny-403
+lab_technician,GET /v1/exchange/chain-directory/persons,patients:create,deny-403
+lab_technician,GET /v1/exchange/consents,clinical:view|compliance:view,deny-403
+lab_technician,GET /v1/exchange/consents/{id},clinical:view|compliance:view,deny-403
+lab_technician,GET /v1/exchange/fhir/Consent/{id},clinical:view|compliance:view,deny-403
 lab_technician,GET /v1/exchange/rx-claims/{rxId},pharmacy:dispense,deny-403
 lab_technician,GET /v1/facility/checkin-attempts,queue:view,deny-403
 lab_technician,GET /v1/facility/checkin-config,setup:edit,deny-403
@@ -5327,6 +5427,8 @@ lab_technician,GET /v1/lab/tests/{id}/ranges,lab:view,allow
 lab_technician,GET /v1/lab/validation,lab:validate,deny-403
 lab_technician,GET /v1/lab/walk-ins/patients,lab:register,allow
 lab_technician,GET /v1/lab/worklist,lab:view,allow
+lab_technician,GET /v1/memberships/enrolments/{id}/usage,packages:view,deny-403
+lab_technician,GET /v1/memberships/plans,packages:view,deny-403
 lab_technician,GET /v1/nursing/activity/today,nursing:view,deny-403
 lab_technician,GET /v1/nursing/administration-orders/today,nursing:view,deny-403
 lab_technician,GET /v1/nursing/clinical-inbox,nursing:view,deny-403
@@ -5388,6 +5490,7 @@ lab_technician,GET /v1/pharmacy/adjustment-approvers,pharmacy:edit,deny-403
 lab_technician,GET /v1/pharmacy/alerts,pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/batches/{id}/movements,pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/counter-rules,pharmacy:dispense,deny-403
+lab_technician,GET /v1/pharmacy/customers,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/dispenses/proposal,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/dispenses/{id},pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/dispensing-queue,pharmacy:view,deny-403
@@ -5402,6 +5505,7 @@ lab_technician,GET /v1/pharmacy/paper-prescriptions/uploads/{id},pharmacy:dispen
 lab_technician,GET /v1/pharmacy/payables,pharmacy:payables,deny-403
 lab_technician,GET /v1/pharmacy/payables/export,pharmacy:payables,deny-403
 lab_technician,GET /v1/pharmacy/payables/{supplierId}/bills,pharmacy:payables,deny-403
+lab_technician,GET /v1/pharmacy/prescribers,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/purchase-orders,pharmacy:purchase,deny-403
 lab_technician,GET /v1/pharmacy/purchase-orders/settings,pharmacy:purchase,deny-403
 lab_technician,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
@@ -5507,6 +5611,7 @@ lab_technician,GET /v1/settings/privacy/access-policy,setup:edit,deny-403
 lab_technician,GET /v1/settings/privacy/brand-directory,setup:view,deny-403
 lab_technician,GET /v1/settings/privacy/metrics,setup:view,deny-403
 lab_technician,GET /v1/settings/privacy/privacy-notice,setup:view,deny-403
+lab_technician,GET /v1/setup/calendar/profile,setup:view,deny-403
 lab_technician,GET /v1/setup/calendar/quiet-hours,setup:view,deny-403
 lab_technician,GET /v1/setup/calendar/templates,setup:view,deny-403
 lab_technician,GET /v1/setup/charges,setup:view,deny-403
@@ -5604,8 +5709,10 @@ lab_technician,PATCH /v1/packages/settings,packages:edit,deny-403
 lab_technician,PATCH /v1/packages/{id},packages:edit,deny-403
 lab_technician,PATCH /v1/patients/{id},patients:edit,deny-403
 lab_technician,PATCH /v1/pharmacy/batches/{id},pharmacy:edit,deny-403
+lab_technician,PATCH /v1/pharmacy/customers/{id}/address,pharmacy:dispense,deny-403
 lab_technician,PATCH /v1/pharmacy/items/{id},pharmacy:edit,deny-403
 lab_technician,PATCH /v1/pharmacy/items/{id}/status,pharmacy:edit,deny-403
+lab_technician,PATCH /v1/pharmacy/prescribers/{id},pharmacy:dispense,deny-403
 lab_technician,PATCH /v1/pharmacy/settings,pharmacy:edit,deny-403
 lab_technician,PATCH /v1/platform/plans/{id},pricing_packaging:view,deny-401
 lab_technician,PATCH /v1/platform/tenants/{tenantId}/region,tenant_detail:edit,deny-401
@@ -5757,6 +5864,9 @@ lab_technician,POST /v1/lab/send-outs/{id}/results,lab:result,allow
 lab_technician,POST /v1/lab/setup/printer-test,lab:catalogue,deny-403
 lab_technician,POST /v1/lab/tests,lab:catalogue,deny-403
 lab_technician,POST /v1/lab/walk-ins,lab:register,allow
+lab_technician,POST /v1/memberships/enrolments,packages:create,deny-403
+lab_technician,POST /v1/memberships/plans,packages:create,deny-403
+lab_technician,POST /v1/memberships/plans/{id}/on-sale,packages:edit,deny-403
 lab_technician,POST /v1/nursing/administration-orders,nursing:create,deny-403
 lab_technician,POST /v1/nursing/administration-orders/{id}/administer,nursing:edit,deny-403
 lab_technician,POST /v1/nursing/administration-orders/{id}/refuse,nursing:edit,deny-403
@@ -5812,6 +5922,7 @@ lab_technician,POST /v1/payouts/statements/{id}/approve,payouts:approve,deny-403
 lab_technician,POST /v1/pharmacy/alerts/{id}/acknowledge,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
+lab_technician,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
@@ -5994,6 +6105,7 @@ lab_technician,PUT /v1/settings/privacy/department-visibility,setup:edit,deny-40
 lab_technician,PUT /v1/settings/privacy/grievance-contact,setup:edit,deny-403
 lab_technician,PUT /v1/settings/privacy/privacy-notice,setup:edit,deny-403
 lab_technician,PUT /v1/settings/privacy/sensitive-categories,setup:edit,deny-403
+lab_technician,PUT /v1/setup/calendar/profile,setup:edit,deny-403
 lab_technician,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-403
 lab_technician,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-403
 lab_technician,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-403
