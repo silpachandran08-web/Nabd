@@ -42,7 +42,7 @@ public class PackageReportsController {
 
     /** ADM-049 AC3: messages the marketing-consented patients of the expiry-loss window, once per lapsed package (repeating is safe). */
     @PostMapping("/packages/win-back")
-    @PreAuthorize("hasAuthority('reports:view') and hasAuthority('packages:view') and hasAuthority('packages:edit')")
+    @PreAuthorize("hasAuthority('reports:view') and hasAuthority('packages:edit')")
     public PackageWinBackResponse winBack(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody PackageWinBackRequest req,
                                           HttpServletRequest http) {
         return winBack.send(tenantId, staffId, RequestMeta.clientIp(http), req);

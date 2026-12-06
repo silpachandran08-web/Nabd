@@ -2,6 +2,7 @@
 # regenerate: mvn test -Dtest=RbacMatrixApiTest,OperatorMatrixApiTest -Drbac.write=true  (deny-401 = token of the other plane)
 role,operation,required_any_of,expected
 super_admin,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
+super_admin,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 super_admin,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 super_admin,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
 super_admin,DELETE /v1/departments/{id},departments:delete,deny-401
@@ -69,6 +70,7 @@ super_admin,GET /v1/clinical/drugs/client-index,clinical:view,deny-401
 super_admin,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,deny-401
 super_admin,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,deny-401
 super_admin,GET /v1/clinical/encounters,clinical:view,deny-401
+super_admin,GET /v1/clinical/icd10/search,clinical:view,deny-401
 super_admin,GET /v1/clinical/note-templates,clinical:view,deny-401
 super_admin,GET /v1/clinical/notes/{queueEntryId},clinical:view,deny-401
 super_admin,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,deny-401
@@ -728,6 +730,7 @@ super_admin,POST /v1/queue/{id}/transfer,queue:edit,deny-401
 super_admin,POST /v1/reason-codes,setup:edit,deny-401
 super_admin,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,deny-401
 super_admin,POST /v1/referral-sources,queue:create,deny-401
+super_admin,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-401
 super_admin,POST /v1/reports/schedules,reports:export,deny-401
 super_admin,POST /v1/reports/{reportId}/exports,reports:export,deny-401
 super_admin,POST /v1/roles,staff:create,deny-401
@@ -795,11 +798,13 @@ super_admin,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 super_admin,PUT /v1/booking-page,setup:edit,deny-401
 super_admin,PUT /v1/booking-policy/draft,setup:edit,deny-401
 super_admin,PUT /v1/clinic/settings/day-start,setup:edit,deny-401
+super_admin,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 super_admin,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-401
 super_admin,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-401
 super_admin,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,deny-401
 super_admin,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-401
 super_admin,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
+super_admin,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-401
 super_admin,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 super_admin,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
 super_admin,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
@@ -861,6 +866,7 @@ super_admin,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 super_admin,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 super_admin,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
 implementation,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
+implementation,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 implementation,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 implementation,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
 implementation,DELETE /v1/departments/{id},departments:delete,deny-401
@@ -928,6 +934,7 @@ implementation,GET /v1/clinical/drugs/client-index,clinical:view,deny-401
 implementation,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,deny-401
 implementation,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,deny-401
 implementation,GET /v1/clinical/encounters,clinical:view,deny-401
+implementation,GET /v1/clinical/icd10/search,clinical:view,deny-401
 implementation,GET /v1/clinical/note-templates,clinical:view,deny-401
 implementation,GET /v1/clinical/notes/{queueEntryId},clinical:view,deny-401
 implementation,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,deny-401
@@ -1587,6 +1594,7 @@ implementation,POST /v1/queue/{id}/transfer,queue:edit,deny-401
 implementation,POST /v1/reason-codes,setup:edit,deny-401
 implementation,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,deny-401
 implementation,POST /v1/referral-sources,queue:create,deny-401
+implementation,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-401
 implementation,POST /v1/reports/schedules,reports:export,deny-401
 implementation,POST /v1/reports/{reportId}/exports,reports:export,deny-401
 implementation,POST /v1/roles,staff:create,deny-401
@@ -1654,11 +1662,13 @@ implementation,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 implementation,PUT /v1/booking-page,setup:edit,deny-401
 implementation,PUT /v1/booking-policy/draft,setup:edit,deny-401
 implementation,PUT /v1/clinic/settings/day-start,setup:edit,deny-401
+implementation,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 implementation,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-401
 implementation,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-401
 implementation,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,deny-401
 implementation,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-401
 implementation,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
+implementation,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-401
 implementation,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 implementation,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
 implementation,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
@@ -1720,6 +1730,7 @@ implementation,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 implementation,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 implementation,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
 support_engineer,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
+support_engineer,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 support_engineer,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 support_engineer,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
 support_engineer,DELETE /v1/departments/{id},departments:delete,deny-401
@@ -1787,6 +1798,7 @@ support_engineer,GET /v1/clinical/drugs/client-index,clinical:view,deny-401
 support_engineer,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,deny-401
 support_engineer,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,deny-401
 support_engineer,GET /v1/clinical/encounters,clinical:view,deny-401
+support_engineer,GET /v1/clinical/icd10/search,clinical:view,deny-401
 support_engineer,GET /v1/clinical/note-templates,clinical:view,deny-401
 support_engineer,GET /v1/clinical/notes/{queueEntryId},clinical:view,deny-401
 support_engineer,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,deny-401
@@ -2446,6 +2458,7 @@ support_engineer,POST /v1/queue/{id}/transfer,queue:edit,deny-401
 support_engineer,POST /v1/reason-codes,setup:edit,deny-401
 support_engineer,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,deny-401
 support_engineer,POST /v1/referral-sources,queue:create,deny-401
+support_engineer,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-401
 support_engineer,POST /v1/reports/schedules,reports:export,deny-401
 support_engineer,POST /v1/reports/{reportId}/exports,reports:export,deny-401
 support_engineer,POST /v1/roles,staff:create,deny-401
@@ -2513,11 +2526,13 @@ support_engineer,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 support_engineer,PUT /v1/booking-page,setup:edit,deny-401
 support_engineer,PUT /v1/booking-policy/draft,setup:edit,deny-401
 support_engineer,PUT /v1/clinic/settings/day-start,setup:edit,deny-401
+support_engineer,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 support_engineer,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-401
 support_engineer,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-401
 support_engineer,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,deny-401
 support_engineer,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-401
 support_engineer,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
+support_engineer,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-401
 support_engineer,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 support_engineer,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
 support_engineer,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
@@ -2579,6 +2594,7 @@ support_engineer,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 support_engineer,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 support_engineer,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
 billing,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
+billing,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 billing,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 billing,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
 billing,DELETE /v1/departments/{id},departments:delete,deny-401
@@ -2646,6 +2662,7 @@ billing,GET /v1/clinical/drugs/client-index,clinical:view,deny-401
 billing,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,deny-401
 billing,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,deny-401
 billing,GET /v1/clinical/encounters,clinical:view,deny-401
+billing,GET /v1/clinical/icd10/search,clinical:view,deny-401
 billing,GET /v1/clinical/note-templates,clinical:view,deny-401
 billing,GET /v1/clinical/notes/{queueEntryId},clinical:view,deny-401
 billing,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,deny-401
@@ -3305,6 +3322,7 @@ billing,POST /v1/queue/{id}/transfer,queue:edit,deny-401
 billing,POST /v1/reason-codes,setup:edit,deny-401
 billing,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,deny-401
 billing,POST /v1/referral-sources,queue:create,deny-401
+billing,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-401
 billing,POST /v1/reports/schedules,reports:export,deny-401
 billing,POST /v1/reports/{reportId}/exports,reports:export,deny-401
 billing,POST /v1/roles,staff:create,deny-401
@@ -3372,11 +3390,13 @@ billing,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 billing,PUT /v1/booking-page,setup:edit,deny-401
 billing,PUT /v1/booking-policy/draft,setup:edit,deny-401
 billing,PUT /v1/clinic/settings/day-start,setup:edit,deny-401
+billing,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 billing,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-401
 billing,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-401
 billing,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,deny-401
 billing,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-401
 billing,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
+billing,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-401
 billing,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 billing,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
 billing,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
@@ -3438,6 +3458,7 @@ billing,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 billing,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 billing,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
 sre,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
+sre,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 sre,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 sre,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
 sre,DELETE /v1/departments/{id},departments:delete,deny-401
@@ -3505,6 +3526,7 @@ sre,GET /v1/clinical/drugs/client-index,clinical:view,deny-401
 sre,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,deny-401
 sre,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,deny-401
 sre,GET /v1/clinical/encounters,clinical:view,deny-401
+sre,GET /v1/clinical/icd10/search,clinical:view,deny-401
 sre,GET /v1/clinical/note-templates,clinical:view,deny-401
 sre,GET /v1/clinical/notes/{queueEntryId},clinical:view,deny-401
 sre,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,deny-401
@@ -4164,6 +4186,7 @@ sre,POST /v1/queue/{id}/transfer,queue:edit,deny-401
 sre,POST /v1/reason-codes,setup:edit,deny-401
 sre,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,deny-401
 sre,POST /v1/referral-sources,queue:create,deny-401
+sre,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-401
 sre,POST /v1/reports/schedules,reports:export,deny-401
 sre,POST /v1/reports/{reportId}/exports,reports:export,deny-401
 sre,POST /v1/roles,staff:create,deny-401
@@ -4231,11 +4254,13 @@ sre,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 sre,PUT /v1/booking-page,setup:edit,deny-401
 sre,PUT /v1/booking-policy/draft,setup:edit,deny-401
 sre,PUT /v1/clinic/settings/day-start,setup:edit,deny-401
+sre,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 sre,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-401
 sre,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-401
 sre,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,deny-401
 sre,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-401
 sre,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
+sre,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-401
 sre,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 sre,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
 sre,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
@@ -4297,6 +4322,7 @@ sre,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 sre,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 sre,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
 commercial,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
+commercial,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 commercial,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 commercial,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
 commercial,DELETE /v1/departments/{id},departments:delete,deny-401
@@ -4364,6 +4390,7 @@ commercial,GET /v1/clinical/drugs/client-index,clinical:view,deny-401
 commercial,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,deny-401
 commercial,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,deny-401
 commercial,GET /v1/clinical/encounters,clinical:view,deny-401
+commercial,GET /v1/clinical/icd10/search,clinical:view,deny-401
 commercial,GET /v1/clinical/note-templates,clinical:view,deny-401
 commercial,GET /v1/clinical/notes/{queueEntryId},clinical:view,deny-401
 commercial,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,deny-401
@@ -5023,6 +5050,7 @@ commercial,POST /v1/queue/{id}/transfer,queue:edit,deny-401
 commercial,POST /v1/reason-codes,setup:edit,deny-401
 commercial,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,deny-401
 commercial,POST /v1/referral-sources,queue:create,deny-401
+commercial,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-401
 commercial,POST /v1/reports/schedules,reports:export,deny-401
 commercial,POST /v1/reports/{reportId}/exports,reports:export,deny-401
 commercial,POST /v1/roles,staff:create,deny-401
@@ -5090,11 +5118,13 @@ commercial,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 commercial,PUT /v1/booking-page,setup:edit,deny-401
 commercial,PUT /v1/booking-policy/draft,setup:edit,deny-401
 commercial,PUT /v1/clinic/settings/day-start,setup:edit,deny-401
+commercial,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 commercial,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-401
 commercial,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-401
 commercial,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,deny-401
 commercial,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-401
 commercial,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
+commercial,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-401
 commercial,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 commercial,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
 commercial,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
@@ -5156,6 +5186,7 @@ commercial,PUT /v1/staff/{id}/clinical-licence,staff:edit,deny-401
 commercial,PUT /v1/staff/{id}/hpr,staff:edit,deny-401
 commercial,PUT /v1/staff/{staffId}/specialty-profiles,staff:edit,deny-401
 compliance_dpo,DELETE /v1/billing/gateway-accounts/{id},setup:edit,deny-401
+compliance_dpo,DELETE /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 compliance_dpo,DELETE /v1/clinical/note-templates/{id},clinical:edit,deny-401
 compliance_dpo,DELETE /v1/clinical/rx-sets/{setId},clinical:edit,deny-401
 compliance_dpo,DELETE /v1/departments/{id},departments:delete,deny-401
@@ -5223,6 +5254,7 @@ compliance_dpo,GET /v1/clinical/drugs/client-index,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/drugs/search,clinical:edit|clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/drugs/{drugId},clinical:view|pharmacy:view,deny-401
 compliance_dpo,GET /v1/clinical/encounters,clinical:view,deny-401
+compliance_dpo,GET /v1/clinical/icd10/search,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/note-templates,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/notes/{queueEntryId},clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/notes/{queueEntryId}/amendments,clinical:view,deny-401
@@ -5882,6 +5914,7 @@ compliance_dpo,POST /v1/queue/{id}/transfer,queue:edit,deny-401
 compliance_dpo,POST /v1/reason-codes,setup:edit,deny-401
 compliance_dpo,POST /v1/recalls/{recallId}/call-outcomes,queue:edit,deny-401
 compliance_dpo,POST /v1/referral-sources,queue:create,deny-401
+compliance_dpo,POST /v1/reports/packages/win-back,reports:view&packages:edit,deny-401
 compliance_dpo,POST /v1/reports/schedules,reports:export,deny-401
 compliance_dpo,POST /v1/reports/{reportId}/exports,reports:export,deny-401
 compliance_dpo,POST /v1/roles,staff:create,deny-401
@@ -5949,11 +5982,13 @@ compliance_dpo,PUT /v1/billing/einvoice/settings,billing:approve,deny-401
 compliance_dpo,PUT /v1/booking-page,setup:edit,deny-401
 compliance_dpo,PUT /v1/booking-policy/draft,setup:edit,deny-401
 compliance_dpo,PUT /v1/clinic/settings/day-start,setup:edit,deny-401
+compliance_dpo,PUT /v1/clinical/icd10/favourites/{code},clinical:edit,deny-401
 compliance_dpo,PUT /v1/clinical/patients/{patientId}/allergies/status,clinical:edit,deny-401
 compliance_dpo,PUT /v1/clinical/patients/{patientId}/pregnancy-status,clinical:edit,deny-401
 compliance_dpo,PUT /v1/clinical/prescriptions/{prescriptionId}/purchase-report,clinical:edit|queue:edit,deny-401
 compliance_dpo,PUT /v1/clinical/prescriptions/{queueEntryId}/routing,clinical:edit|pharmacy:edit,deny-401
 compliance_dpo,PUT /v1/clinical/smart-phrases/{code},clinical:edit,deny-401
+compliance_dpo,PUT /v1/clinical/visits/{queueEntryId}/diagnoses,clinical:edit,deny-401
 compliance_dpo,PUT /v1/doctors/{id}/directory-profile,setup:edit,deny-401
 compliance_dpo,PUT /v1/doctors/{id}/queue-settings,setup:edit,deny-401
 compliance_dpo,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
