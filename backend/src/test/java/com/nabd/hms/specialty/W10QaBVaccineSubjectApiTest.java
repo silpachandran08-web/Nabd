@@ -45,8 +45,8 @@ class W10QaBVaccineSubjectApiTest extends ApiTestBase {
 
     @Test
     void v1_v2_v3_subjectIsOpaque() {
-        LocalDate today = clock.today(java.time.ZoneId.of("Asia/Kolkata"));
         SeededTenant t = seedTenant();
+        LocalDate today = clock.clinicDate(t.id());
         SeededStaff owner = seedStaff(t, seedFullAccessRole(t.id()), "o" + SEQ.incrementAndGet() + "@w10v.test", phone(), false);
         String ownerToken = loginAndGetAccessToken(owner);
         String p1 = patient(ownerToken, today.minusDays(30));

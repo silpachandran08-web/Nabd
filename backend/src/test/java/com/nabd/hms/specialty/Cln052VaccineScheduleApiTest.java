@@ -42,8 +42,9 @@ class Cln052VaccineScheduleApiTest extends ApiTestBase {
         return "+9195" + (10000000 + SEQ.incrementAndGet());
     }
 
-    private Clinic clinic(LocalDate dob) {
+    private Clinic clinic(int dobDaysAgo) {
         SeededTenant t = seedTenant();
+        LocalDate dob = clock.clinicDate(t.id()).minusDays(dobDaysAgo); // the clinic's day, as the job counts it (not IST wall time)
         SeededStaff owner = seedStaff(t, seedFullAccessRole(t.id()), "o" + SEQ.incrementAndGet() + "@c52.test", phone(), false);
         UUID role = seedRole(t.id(), "Doctor", false, new ModuleGrant("queue", true, true, true, false, false, false, false),
                 new ModuleGrant("clinical", true, true, true, false, false, false, false), new ModuleGrant("nursing", true, true, true, false, false, false, false),
@@ -97,8 +98,8 @@ class Cln052VaccineScheduleApiTest extends ApiTestBase {
 
     @Test
     void calendarRecordSkipVersionUpdateAndIsolation() {
-        LocalDate today = clock.today(java.time.ZoneId.of("Asia/Kolkata"));
-        Clinic c = clinic(today.minusDays(30));
+        Clinic c = clinic(30);
+        LocalDate today = clock.clinicDate(c.t().id());
         assertThat(doses(c)).as("no live version yet: empty calendar").isEmpty();
 
         version(v1, true, "T_A|Test vaccine A|UIP|0", "T_B|Test vaccine B|UIP|20|28|T_A", "T_C|Test vaccine C|IAP|100", "T_D|Test vaccine D|IAP|10");
@@ -139,14 +140,14 @@ class Cln052VaccineScheduleApiTest extends ApiTestBase {
         assertThat(((Number) get(c, c.doctorToken()).getBody().get("scheduleVersion")).intValue()).isEqualTo(v1 + 1);
 
         // another clinic cannot read or touch this child
-        Clinic other = clinic(today.minusDays(5));
+        Clinic other = clinic(5);
         assertThat(get(c, other.doctorToken()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
     void oneCombinedReminderForADueDoseAndABookedVisit() {
-        LocalDate today = clock.today(java.time.ZoneId.of("Asia/Kolkata"));
-        Clinic c = clinic(today.minusDays(30));
+        Clinic c = clinic(30);
+        LocalDate today = clock.clinicDate(c.t().id());
         version(v1, true, "T_A|Test vaccine A|UIP|32", "T_B|Test vaccine B|UIP|300");
         assertThat(doses(c).get("T_A").get("dueOn")).isEqualTo(today.plusDays(2).toString());
         UUID t = c.t().id();

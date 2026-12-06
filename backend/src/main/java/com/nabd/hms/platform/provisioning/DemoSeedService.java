@@ -26,7 +26,7 @@ class DemoSeedService {
             return;
         }
         List<UUID> doctors = repo.insertDoctors(tenantId, repo.doctorRole(tenantId), specialty == null ? "demo" : specialty.replace('_', ' '));
-        repo.insertPatients(tenantId, "+" + region.phoneCountryCode() + "9", region.phoneNsnLength().get(0));
+        repo.insertPatients("+" + region.phoneCountryCode() + "9", region.phoneNsnLength().get(0));
         repo.insertQueue(tenantId, doctors, clock.clinicDate(tenantId));
     }
 

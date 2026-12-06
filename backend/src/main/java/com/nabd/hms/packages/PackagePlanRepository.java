@@ -73,12 +73,6 @@ class PackagePlanRepository {
         jdbc.update("UPDATE package_payment_plans SET status = 'completed' WHERE tenant_id = ? AND id = ?", tenantId, planId);
     }
 
-    /** The newest payment on the invoice (the one just recorded under the invoice row lock). */
-    UUID latestPayment(UUID tenantId, UUID invoiceId) {
-        return jdbc.queryForObject("SELECT id FROM invoice_payments WHERE tenant_id = ? AND invoice_id = ? ORDER BY recorded_at DESC, id LIMIT 1",
-                UUID.class, tenantId, invoiceId);
-    }
-
     /** Paid and unpaid minor units of the live plans (agreed or awaiting agreement) of active packages. */
     long[] liveTotals(UUID tenantId) {
         return jdbc.queryForObject("SELECT COALESCE(SUM(CASE WHEN n.status = 'paid' THEN n.amount_minor END), 0), " +

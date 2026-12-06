@@ -37,8 +37,11 @@ public class ReferralSourceService {
     private final ClinicClock clock;
     private final ActorDirectory actors;
     private final AuditService audit;
+    private final com.nabd.hms.platform.api.ComplianceFlags flags;
 
-    ReferralSourceService(ReferralSourceRepository repo, TenantContext tenantContext, ClinicClock clock, ActorDirectory actors, AuditService audit) {
+    ReferralSourceService(ReferralSourceRepository repo, TenantContext tenantContext, ClinicClock clock, ActorDirectory actors, AuditService audit,
+                          com.nabd.hms.platform.api.ComplianceFlags flags) {
+        this.flags = flags;
         this.repo = repo;
         this.tenantContext = tenantContext;
         this.clock = clock;
@@ -48,7 +51,7 @@ public class ReferralSourceService {
 
     @Transactional(readOnly = true)
     boolean feesAllowed(UUID tenantId) {
-        return repo.flagOn(clock.region(tenantId), FLAG);
+        return flags.enabled(clock.region(tenantId), FLAG);
     }
 
     private void requireFeesAllowed(UUID tenantId) {

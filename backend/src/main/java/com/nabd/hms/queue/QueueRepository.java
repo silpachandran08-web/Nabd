@@ -36,6 +36,17 @@ class QueueRepository {
 
     private final JdbcTemplate jdbc;
 
+    int insertDemoQueue(UUID tenantId, List<UUID> patients, List<UUID> doctors, UUID departmentId, java.time.LocalDate day, List<String> statuses) {
+        int[] token = new int[doctors.size()];
+        for (int i = 0; i < patients.size(); i++) {
+            int d = i % doctors.size();
+            jdbc.update("INSERT INTO queue_entries (id, tenant_id, patient_id, doctor_id, department_id, queue_date, token_number, source, status) " +
+                            "VALUES (?,?,?,?,?,?,?,'walk_in',?)",
+                    com.nabd.hms.shared.UuidV7.next(), tenantId, patients.get(i), doctors.get(d), departmentId, day, ++token[d], statuses.get(i % statuses.size()));
+        }
+        return patients.size();
+    }
+
     QueueRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }

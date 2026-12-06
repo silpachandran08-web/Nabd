@@ -14,4 +14,12 @@ public interface VisitCommands {
 
     /** NB-355: an interim billing stop (billing_pending) moves the visit to the next step of its flow; never to 'completed'. */
     void advanceAfterBilling(UUID tenantId, UUID staffId, UUID visitId, String expectedStatus, String nextStatus);
+
+    /**
+     * ADM-003 seed_demo: today's demo queue. Patient i goes to doctor (i mod doctors), tokens numbered per doctor from 1, status
+     * {@code statuses[i mod size]}; source walk_in. Rows are removed with their patients by SyntheticPatients.purgeBatch.
+     * @return entries created
+     */
+    int seedDemoQueue(UUID tenantId, java.util.List<UUID> patients, java.util.List<UUID> doctors, UUID departmentId,
+                      java.time.LocalDate day, java.util.List<String> statuses);
 }

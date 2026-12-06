@@ -1,5 +1,9 @@
 package com.nabd.hms.platform.provisioning;
 
+import com.nabd.hms.iam.api.DemoDoctors;
+import com.nabd.hms.organization.api.OrganizationConfig;
+import com.nabd.hms.patient.api.SyntheticPatients;
+import com.nabd.hms.queue.api.VisitCommands;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -21,9 +25,17 @@ class DemoSeedRepository {
     private static final List<String> QUEUE_STATUSES = List.of("completed", "completed", "in_consult", "vitals_pending", "waiting", "waiting", "waiting", "checked_in", "checked_in");
 
     private final JdbcTemplate jdbc;
+    private final DemoDoctors doctors;
+    private final SyntheticPatients patients;
+    private final VisitCommands visits;
+    private final OrganizationConfig organization;
 
-    DemoSeedRepository(JdbcTemplate jdbc) {
+    DemoSeedRepository(JdbcTemplate jdbc, DemoDoctors doctors, SyntheticPatients patients, VisitCommands visits, OrganizationConfig organization) {
         this.jdbc = jdbc;
+        this.doctors = doctors;
+        this.patients = patients;
+        this.visits = visits;
+        this.organization = organization;
     }
 
     boolean seeded(UUID tenantId) {
@@ -38,44 +50,26 @@ class DemoSeedRepository {
     }
 
     List<UUID> insertDoctors(UUID tenantId, UUID roleId, String specialtyLabel) {
-        List<UUID> ids = new java.util.ArrayList<>();
-        for (int n = 1; n <= DOCTORS; n++) {
-            UUID id = com.nabd.hms.shared.UuidV7.next();
-            jdbc.update("INSERT INTO staff (id, tenant_id, role_id, email, name, status, is_clinician) VALUES (?,?,?,?,?,'active',true)",
-                    id, tenantId, roleId, "demo-doctor-" + n + DOCTOR_EMAIL_DOMAIN, "Demo Doctor " + n + " (" + specialtyLabel + ")");
-            ids.add(id);
-        }
-        return ids;
+        return doctors.insert(tenantId, roleId, specialtyLabel, DOCTORS, DOCTOR_EMAIL_DOMAIN);
     }
 
     /** Phones are "+" country code, a 9, then the patient number, padded to the country's usual length: a sequence, not a subscriber. */
-    void insertPatients(UUID tenantId, String phonePrefix, int nsnLength) {
-        jdbc.update("INSERT INTO patients (id, tenant_id, name, phone, dob, gender, is_synthetic) " +
-                        "SELECT uuid_v7(), ?, 'Demo Patient ' || lpad(g::text, 3, '0'), ? || lpad(g::text, ?, '0'), DATE '1990-01-01' + (g * 97), " +
-                        "(ARRAY['female','male'])[1 + g % 2], true FROM generate_series(1, ?) g",
-                tenantId, phonePrefix, nsnLength - 1, PATIENTS);
+    void insertPatients(String phonePrefix, int nsnLength) {
+        patients.seed(phonePrefix, nsnLength, PATIENTS);
     }
 
     /** Today's queue: the first patients, spread over the doctors, tokens numbered per doctor from 1. */
-    int insertQueue(UUID tenantId, List<UUID> doctors, java.time.LocalDate day) {
-        List<UUID> patients = jdbc.query("SELECT id FROM patients WHERE tenant_id = ? AND is_synthetic ORDER BY name LIMIT ?",
-                (rs, i) -> rs.getObject(1, UUID.class), tenantId, QUEUE_STATUSES.size() * 2);
-        UUID department = jdbc.query("SELECT id FROM departments WHERE tenant_id = ? ORDER BY created_at LIMIT 1",
-                (rs, i) -> rs.getObject(1, UUID.class), tenantId).stream().findFirst().orElse(null);
-        int[] token = new int[doctors.size()];
-        for (int i = 0; i < patients.size(); i++) {
-            int d = i % doctors.size();
-            jdbc.update("INSERT INTO queue_entries (id, tenant_id, patient_id, doctor_id, department_id, queue_date, token_number, source, status) " +
-                            "VALUES (?,?,?,?,?,?,?,'walk_in',?)",
-                    com.nabd.hms.shared.UuidV7.next(), tenantId, patients.get(i), doctors.get(d), department, day, ++token[d], QUEUE_STATUSES.get(i % QUEUE_STATUSES.size()));
-        }
-        return patients.size();
+    int insertQueue(UUID tenantId, List<UUID> doctorIds, java.time.LocalDate day) {
+        List<UUID> ids = patients.ids(QUEUE_STATUSES.size() * 2);
+        UUID department = organization.firstDepartment(tenantId).orElse(null);
+        return visits.seedDemoQueue(tenantId, ids, doctorIds, department, day, QUEUE_STATUSES);
     }
 
-    /** Saga rollback: the queue rows, the demo patients (nothing else references them), then the doctors. */
+    /** Saga rollback: the demo patients with their queue rows (purgeBatch removes dependants first), then the doctors. */
     void delete(UUID tenantId) {
-        jdbc.update("DELETE FROM queue_entries WHERE tenant_id = ? AND patient_id IN (SELECT id FROM patients WHERE tenant_id = ? AND is_synthetic)", tenantId, tenantId);
-        jdbc.update("DELETE FROM patients WHERE tenant_id = ? AND is_synthetic", tenantId);
-        jdbc.update("DELETE FROM staff WHERE tenant_id = ? AND email LIKE ?", tenantId, "%" + DOCTOR_EMAIL_DOMAIN);
+        while (patients.purgeBatch(500).patients() > 0) {
+            // loop until none are left
+        }
+        doctors.deleteDemo(tenantId, DOCTOR_EMAIL_DOMAIN);
     }
 }

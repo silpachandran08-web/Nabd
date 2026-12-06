@@ -55,8 +55,11 @@ public class ClinicalReadScope implements VisitReadGate {
     private final AccessPolicies access;
     private final Timer pepTimer;
     private final PhiReadRecorder recorder;
+    private final com.nabd.hms.auth.api.BreakGlass breakGlass;
 
-    ClinicalReadScope(PhiReadRecorder recorder, JdbcTemplate jdbc, StaffService staffService, TenantContext tenantContext, ClinicalReadPolicy pdp, AccessPolicies access, MeterRegistry meters) {
+    ClinicalReadScope(PhiReadRecorder recorder, JdbcTemplate jdbc, StaffService staffService, TenantContext tenantContext, ClinicalReadPolicy pdp, AccessPolicies access, MeterRegistry meters,
+                       com.nabd.hms.auth.api.BreakGlass breakGlass) {
+        this.breakGlass = breakGlass;
         this.recorder = recorder;
         this.jdbc = jdbc;
         this.staffService = staffService;
@@ -93,13 +96,7 @@ public class ClinicalReadScope implements VisitReadGate {
     }
 
     private UUID breakGlassPatient(UUID tenantId, UUID staffId, String grantId) {
-        try {
-            return jdbc.queryForList("SELECT patient_id FROM break_glass_grants WHERE tenant_id = ? AND id = ? AND staff_id = ? "
-                    + "AND deactivated_at IS NULL AND expires_at > now() AND patient_id IS NOT NULL", UUID.class, tenantId, UUID.fromString(grantId), staffId)
-                    .stream().findFirst().orElse(null);
-        } catch (IllegalArgumentException e) { // a malformed claim names no grant
-            return null;
-        }
+        return breakGlass.activePatient(tenantId, staffId, grantId).orElse(null);
     }
 
     @Transactional(readOnly = true)

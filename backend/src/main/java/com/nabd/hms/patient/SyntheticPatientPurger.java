@@ -54,6 +54,22 @@ class SyntheticPatientPurger implements SyntheticPatients {
         return jdbc.queryForObject("SELECT count(*) FROM patients WHERE is_synthetic AND tenant_id = ?", Long.class, tenant.current());
     }
 
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void seed(String phonePrefix, int nsnLength, int count) {
+        jdbc.update("INSERT INTO patients (id, tenant_id, name, phone, dob, gender, is_synthetic) " +
+                        "SELECT uuid_v7(), ?, 'Demo Patient ' || lpad(g::text, 3, '0'), ? || lpad(g::text, ?, '0'), DATE '1990-01-01' + (g * 97), " +
+                        "(ARRAY['female','male'])[1 + g % 2], true FROM generate_series(1, ?) g",
+                tenant.current(), phonePrefix, nsnLength - 1, count);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<java.util.UUID> ids(int limit) {
+        return jdbc.query("SELECT id FROM patients WHERE tenant_id = ? AND is_synthetic ORDER BY name LIMIT ?",
+                (rs, i) -> rs.getObject(1, java.util.UUID.class), tenant.current(), limit);
+    }
+
     private long purge(String table, String where, Set<String> path) {
         long rows = 0;
         for (Fk fk : referencing(table)) {

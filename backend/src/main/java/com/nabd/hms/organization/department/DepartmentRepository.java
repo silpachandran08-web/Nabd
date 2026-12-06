@@ -30,6 +30,11 @@ class DepartmentRepository {
                 mapper(), tenantId);
     }
 
+    Optional<UUID> firstId(UUID tenantId) {
+        return jdbc.query("SELECT id FROM departments WHERE tenant_id = ? ORDER BY created_at LIMIT 1",
+                (rs, i) -> rs.getObject(1, UUID.class), tenantId).stream().findFirst();
+    }
+
     Optional<DepartmentRow> findById(UUID tenantId, UUID id) {
         return jdbc.query("SELECT " + COLUMNS + " FROM departments WHERE tenant_id = ? AND id = ?",
                 mapper(), tenantId, id).stream().findFirst();

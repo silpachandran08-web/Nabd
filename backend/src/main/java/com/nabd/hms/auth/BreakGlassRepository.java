@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-class BreakGlassRepository {
+class BreakGlassRepository implements com.nabd.hms.auth.api.BreakGlass {
 
     record Grant(UUID id, UUID staffId, UUID sessionId, boolean active) {
     }
@@ -29,6 +29,17 @@ class BreakGlassRepository {
     BreakGlassRepository(JdbcTemplate jdbc, com.nabd.hms.common.SessionRevocation.RevokedSessions revokedSessions) {
         this.jdbc = jdbc;
         this.revokedSessions = revokedSessions;
+    }
+
+    @Override
+    public Optional<UUID> activePatient(UUID tenantId, UUID staffId, String grantId) {
+        try {
+            return jdbc.queryForList("SELECT patient_id FROM break_glass_grants WHERE tenant_id = ? AND id = ? AND staff_id = ? "
+                    + "AND deactivated_at IS NULL AND expires_at > now() AND patient_id IS NOT NULL", UUID.class, tenantId, UUID.fromString(grantId), staffId)
+                    .stream().findFirst();
+        } catch (IllegalArgumentException e) { // a malformed claim names no grant
+            return Optional.empty();
+        }
     }
 
     boolean hasActive(UUID staffId) {

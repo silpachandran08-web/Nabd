@@ -208,6 +208,12 @@ public class DepartmentService implements OrganizationConfig {
      * status an interim billing stop should advance to). */
     @Override
     @Transactional
+    public java.util.Optional<UUID> firstDepartment(UUID tenantId) {
+        return repo.firstId(tenantId);
+    }
+
+    @Override
+    @Transactional
     public List<String> resolveStatusSequence(UUID tenantId, UUID departmentId) {
         tenantContext.set(tenantId);
         List<String> stepTypes = repo.findSelection(tenantId, departmentId)
