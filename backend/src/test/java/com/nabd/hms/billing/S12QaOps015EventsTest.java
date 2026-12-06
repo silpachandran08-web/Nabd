@@ -436,6 +436,9 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("patient.guardian.handover_due.v1"); // IDC-012: Idc012ProfileClaimApiTest
         expected.remove("patient.guardian.handover_completed.v1"); // IDC-012: Idc012ProfileClaimApiTest
         expected.remove("identity.person.linked.v1"); // IDC-033: Idc033PersonLinkApiTest
+        expected.remove("consent.artefact.requested.v1"); // IDC-040: Idc040ConsentApiTest
+        expected.remove("consent.artefact.activated.v1"); // IDC-040: Idc040ConsentApiTest
+        expected.remove("consent.artefact.narrowed.v1"); // IDC-040: Idc040ConsentApiTest
         expected.remove("organization.export.ready.v1"); // ADM-015: Adm015DataExportApiTest
         expected.remove("patient.dsr.received.v1"); // PLT-047: Plt047DsrApiTest
         expected.remove("patient.dsr.export_ready.v1"); // PLT-047: produced by the export worker, Plt047DsrExportApiTest

@@ -145,6 +145,11 @@ app:
     keys-file: ${DELETION_CERT_KEYS_FILE:}
     keys-json: ${DELETION_CERT_KEYS_JSON:}
     signer-name: ${DELETION_CERT_SIGNER_NAME:} # the Data Protection Officer named on the certificate; blank = role only
+  consent:
+    # IDC-040: keys that sign consent artefacts (detached JWS ES256), a JWKS of EC P-256 private keys with kids (first signs, all verify).
+    # One deployment is one region, so this is the region's key; under prod an artefact cannot be activated without it, elsewhere a fresh key per boot.
+    keys-file: ${CONSENT_KEYS_FILE:}
+    keys-json: ${CONSENT_KEYS_JSON:}
   offboarding:
     interval-ms: ${OFFBOARDING_INTERVAL_MS:300000} # ADM-016: how often the erasure worker looks for ended cooling-off periods
   auth:
