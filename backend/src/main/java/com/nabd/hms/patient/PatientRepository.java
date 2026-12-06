@@ -377,20 +377,28 @@ class PatientRepository {
     // Phones compare as digits (PhoneNumbers), so records saved in any format before normalisation still match.
     // REC-038: phone_match / dob_match / name_match report which compared fields agreed (same 0.3 name threshold).
     List<MatchCandidateRow> findDuplicateCandidates(UUID tenantId, String phone, String name, LocalDate dob, int limit) {
+        return findDuplicateCandidates(tenantId, phone, name, dob, false, limit);
+    }
+
+    /** ADM-014: a year-only birth date (a paper card, stored as 1 January) matches on the year alone, from either side. */
+    List<MatchCandidateRow> findDuplicateCandidates(UUID tenantId, String phone, String name, LocalDate dob, boolean dobYearOnly, int limit) {
         String digits = phone.replaceAll("\\D", "");
+        String dobEq = "(dob = ? OR ((dob_year_only OR ?) AND date_part('year', dob) = ?))";
+        int year = dob.getYear();
         return jdbc.query(
                 "SELECT id, name, phone, GREATEST(" +
                         "  CASE WHEN regexp_replace(phone, '\\D', '', 'g') = ? THEN 1.0 ELSE 0.0 END," +
-                        "  CASE WHEN dob = ? THEN similarity(name, ?) ELSE 0.0 END" +
+                        "  CASE WHEN " + dobEq + " THEN similarity(name, ?) ELSE 0.0 END" +
                         ") AS match_score, " +
                         "regexp_replace(phone, '\\D', '', 'g') = ? AS phone_match, " +
-                        "dob = ? AS dob_match, " +
+                        dobEq + " AS dob_match, " +
                         "similarity(name, ?) > 0.3 AS name_match " +
                         "FROM patients " +
                         "WHERE tenant_id = ? AND status = 'active' " +
-                        "AND (regexp_replace(phone, '\\D', '', 'g') = ? OR (dob = ? AND similarity(name, ?) > 0.3)) " +
+                        "AND (regexp_replace(phone, '\\D', '', 'g') = ? OR (" + dobEq + " AND similarity(name, ?) > 0.3)) " +
                         "ORDER BY match_score DESC LIMIT ?",
-                candidateMapper(), digits, dob, name, digits, dob, name, tenantId, digits, dob, name, limit);
+                candidateMapper(), digits, dob, dobYearOnly, year, name, digits, dob, dobYearOnly, year, name,
+                tenantId, digits, dob, dobYearOnly, year, name, limit);
     }
 
     void insert(UUID id, UUID tenantId, String name, String phone, LocalDate dob, String gender,

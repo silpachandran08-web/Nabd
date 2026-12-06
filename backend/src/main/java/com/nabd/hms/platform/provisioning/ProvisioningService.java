@@ -122,6 +122,8 @@ public class ProvisioningService {
         if (job.isGatedAndUnapproved()) {
             return toResponse(jobId); // enterprise job awaiting approval — same no-op idiom as "already done"
         }
+        // OPS-012: "retryable" - a done step whose invite email failed is re-run once by the next advance (before later steps), to send it again
+        boolean resend = repo.requeueStepWithUnsentEmail(jobId).isPresent();
         JobStep next = repo.findNextIncompleteStep(jobId).orElse(null);
         if (next == null) {
             return toResponse(jobId); // every step already done
@@ -137,7 +139,7 @@ public class ProvisioningService {
             // PLT-022: the source clinic is read here, in its own transaction, before the step binds one to the new clinic
             result = stepRunner.run(job, next.stepName(), stepRunner.bundleFor(job, next.stepName()));
             repo.markStepDone(next.id());
-            sendEmails(next, result);
+            sendEmails(next, result, resend);
             boolean allDone = !repo.hasIncompleteSteps(jobId);
             repo.updateJobStatus(jobId, allDone ? "done" : "running");
             if (allDone) {
@@ -165,13 +167,14 @@ public class ProvisioningService {
      * enforces it). Best-effort per NB-353: the reveal-once tokens in the response are the manual-relay fallback,
      * so a send failure never fails the step; it is recorded on the step in its own short statement instead.
      */
-    private void sendEmails(JobStep step, StepResult result) {
+    private void sendEmails(JobStep step, StepResult result, boolean resend) {
         for (ProvisioningModels.Email email : result.emails()) {
             try {
                 emailSender.send(email.to(), email.subject(), email.body());
             } catch (Exception e) {
                 log.warn("{} email failed to send for step {}; falling back to manual relay", email.what(), step.stepName(), e); // log-phi-ok: no address logged
-                repo.recordStepNote(step.id(), email.what() + " email not sent (" + e.getClass().getSimpleName() + "); relay the invite link manually");
+                // a failed resend uses other words, so it is not re-queued again: the operator relays the link by hand
+                repo.recordStepNote(step.id(), email.what() + (resend ? " email resend failed (" : " email not sent (") + e.getClass().getSimpleName() + "); relay the invite link manually");
             }
         }
     }

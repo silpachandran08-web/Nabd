@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { getTenantId } from "./session";
 
@@ -62,10 +62,20 @@ export function useEntitlements(): Entitlements | null {
 export function useEntitlementsStatus(): { ent: Entitlements | null; settled: boolean; retry: () => void } {
   const [s, setS] = useState<{ ent: Entitlements | null; settled: boolean }>({ ent: null, settled: false });
   const [attempt, setAttempt] = useState(0);
+  const autoTries = useRef(0);
   useEffect(() => {
     let cancelled = false;
-    void load().then((e) => { if (!cancelled) setS((p) => ({ ent: e ?? p.ent, settled: true })); });
-    return () => { cancelled = true; };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    void load().then((e) => {
+      if (cancelled) return;
+      setS((p) => ({ ent: e ?? p.ent, settled: true }));
+      // PHL-032 residual: a device with no earlier answer has no edition menu after a failed call, so try twice more (2 s, 6 s), then stop.
+      if (!e && autoTries.current < 2) {
+        const wait = 2000 * 3 ** autoTries.current++;
+        timer = setTimeout(() => { inflight = null; setAttempt((a) => a + 1); }, wait);
+      }
+    });
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, [attempt]);
   const retry = useCallback(() => { inflight = null; setAttempt((a) => a + 1); }, []);
   return { ...s, retry };

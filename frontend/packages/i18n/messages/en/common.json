@@ -167,6 +167,20 @@
       "other": "Other"
     }
   },
+  "supportTicket": {
+    "title": "Ask Nabd support",
+    "hint": "Describe the problem. Please do not type patient names, phone numbers, ID numbers or record numbers: support does not need them.",
+    "subject": "Subject",
+    "description": "What happened",
+    "priority": "Priority",
+    "priorities": { "low": "Low", "normal": "Normal", "high": "High", "urgent": "Urgent" },
+    "warning": "{count, plural, one {1 item looks like personal or patient information} other {# items look like personal or patient information}}. It will be replaced with [redacted] before the ticket is saved. Please remove it yourself.",
+    "previewFailed": "Could not check the text for personal information. It is still cleaned when you send.",
+    "send": "Send to support",
+    "sending": "Sending...",
+    "sent": "Sent. Support will reply to your clinic.",
+    "failed": "Could not send your request. Try again."
+  },
   "deviceLabel": {
     "title": "This device's name",
     "hint": "The clinic owner sees it on your sessions and emergency access, for example \"Front desk PC 2\". English letters, numbers and spaces, up to 64 characters.",

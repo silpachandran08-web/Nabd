@@ -36,6 +36,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * fails 4 times (first try + 3 retries) and alerts the owner. Events carry ids only.
  */
 @SuppressWarnings({"unchecked", "rawtypes"})
+// The background ReportScheduleJob (60 s) would race the test's own runOnce(sender) in a long multi-class run and send or count first.
+@org.springframework.test.context.TestPropertySource(properties = "app.report-schedules.interval-ms=86400000")
 class Adm051ReportSchedulesApiTest extends ApiTestBase {
 
     @Autowired ReportScheduleJob job;

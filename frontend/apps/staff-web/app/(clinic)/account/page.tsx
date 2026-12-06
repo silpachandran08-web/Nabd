@@ -7,6 +7,7 @@ import { api, reasonText } from "../../lib/api";
 import ThemeSwitch from "../../shell/ThemeSwitch";
 import PushToggle from "../../components/pwa/PushToggle";
 import DeviceNameCard from "./DeviceNameCard";
+import SupportTicketCard from "./SupportTicketCard";
 import { can } from "../../lib/permissions";
 import { requestStepUpToken } from "../../lib/stepUp";
 import { usePatientSearch, type PatientHit } from "../../lib/usePatientSearch";
@@ -163,6 +164,7 @@ export default function AccountPage() {
       </div>
 
       <DeviceNameCard />
+      <SupportTicketCard />
 
       <h2 className={styles.sectionTitle}>Active sessions</h2>
       <div className={styles.card}>
