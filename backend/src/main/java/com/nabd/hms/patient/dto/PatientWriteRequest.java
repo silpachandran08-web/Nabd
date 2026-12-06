@@ -18,6 +18,8 @@ public record PatientWriteRequest(
         UUID guardianId,
         String address,
         String nationalId,
+        // ACC-036: 'emirates_id' = nationalId is validated (checksum), stored canonical and hashed for duplicate detection.
+        @Pattern(regexp = "emirates_id") String nationalIdType,
         // Set after staff reviewed the duplicate candidates a first attempt returned and confirmed
         // this is a different person (e.g. a child on a parent's number). Absent = old behaviour.
         Boolean confirmedNotDuplicate,

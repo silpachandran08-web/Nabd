@@ -30,6 +30,8 @@ public final class PatientPatchRequest {
     private UUID guardianId;
     private String address;
     private String nationalId;
+    @Pattern(regexp = "emirates_id")
+    private String nationalIdType;
 
     private final Set<String> present = new HashSet<>();
 
@@ -41,6 +43,8 @@ public final class PatientPatchRequest {
     @JsonSetter("address") public void setAddress(String v) { address = v; present.add("address"); }
     @JsonSetter("nationalId") public void setNationalId(String v) { nationalId = v; present.add("nationalId"); }
 
+    @JsonSetter("nationalIdType") public void setNationalIdType(String v) { nationalIdType = v; present.add("nationalIdType"); }
+
     public boolean has(String property) { return present.contains(property); }
 
     public String name() { return name; }
@@ -50,4 +54,5 @@ public final class PatientPatchRequest {
     public UUID guardianId() { return guardianId; }
     public String address() { return address; }
     public String nationalId() { return nationalId; }
+    public String nationalIdType() { return nationalIdType; }
 }

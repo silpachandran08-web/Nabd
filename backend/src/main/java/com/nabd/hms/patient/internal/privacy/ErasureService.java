@@ -406,11 +406,11 @@ public class ErasureService {
         jdbc.update("UPDATE dsr_requests SET export_link_id = NULL, details = NULL, erasure_note = NULL WHERE tenant_id = ? AND (patient_id = ? OR requester_patient_id = ?)",
                 tenant, r.patientId(), r.patientId());
         deleteTables(tenant, r.patientId(), own);
-        jdbc.update("UPDATE patients SET name = ?, phone = '', email = NULL, address = NULL, national_id_enc = NULL, guardian_id = NULL, paper_note = NULL, legacy_record_no = NULL, "
+        jdbc.update("UPDATE patients SET name = ?, phone = '', email = NULL, address = NULL, national_id_enc = NULL, national_id_type = NULL, national_id_hash = NULL, guardian_id = NULL, paper_note = NULL, legacy_record_no = NULL, "
                         + "dob = date_trunc('year', dob)::date, dob_year_only = true, status = 'erased', erased_at = ?, restricted = ?, pseudonymous_ref = ? WHERE tenant_id = ? AND id = ?",
                 pseudonym(r.patientId()), Timestamp.from(at), retained.contains("clinical") || retained.contains("tax"), pseudonym(r.patientId()), tenant, r.patientId());
         // PLT-048-D2: a record merged into this patient is the same person; it keeps no name, phone or identity either
-        jdbc.update("UPDATE patients SET name = ?, phone = '', email = NULL, address = NULL, national_id_enc = NULL, guardian_id = NULL, paper_note = NULL, legacy_record_no = NULL, "
+        jdbc.update("UPDATE patients SET name = ?, phone = '', email = NULL, address = NULL, national_id_enc = NULL, national_id_type = NULL, national_id_hash = NULL, guardian_id = NULL, paper_note = NULL, legacy_record_no = NULL, "
                         + "dob = date_trunc('year', dob)::date, dob_year_only = true WHERE tenant_id = ? AND merged_into_id = ?", pseudonym(r.patientId()), tenant, r.patientId());
         jdbc.update("DELETE FROM patient_registry_summary WHERE tenant_id = ? AND (patient_id = ? OR patient_id IN (SELECT id FROM patients WHERE tenant_id = ? AND merged_into_id = ?))",
                 tenant, r.patientId(), tenant, r.patientId());
