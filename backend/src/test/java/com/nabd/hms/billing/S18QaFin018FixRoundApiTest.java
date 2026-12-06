@@ -169,7 +169,7 @@ class S18QaFin018FixRoundApiTest extends S10QaBillingSupport {
         assertThat(bill(f.desk(), e, List.of(line("SVC", 1)), pct(15), id).getStatusCode()).as("quantity changed").isEqualTo(HttpStatus.CONFLICT);
         assertThat(bill(f.desk(), e, List.of(line("SVC", 2)), pct(16), id).getStatusCode()).as("larger percent").isEqualTo(HttpStatus.CONFLICT);
         ResponseEntity<Map> smaller = bill(f.desk(), e, List.of(line("SVC", 2)), pct(12), id);
-        assertThat(smaller.getStatusCode()).as("same bill, smaller discount: %s", smaller.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(smaller.getStatusCode()).as("same bill, smaller discount: %s", smaller.getBody()).isEqualTo(HttpStatus.CREATED);
     }
 
     @Test

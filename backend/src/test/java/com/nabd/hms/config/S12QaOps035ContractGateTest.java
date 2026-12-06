@@ -1,5 +1,6 @@
 package com.nabd.hms.config;
 
+import com.nabd.hms.common.GrantsFlattener;
 import com.nabd.hms.common.ModuleGrant;
 import com.nabd.hms.support.ApiTestBase;
 import org.junit.jupiter.api.Test;
@@ -193,7 +194,10 @@ class S12QaOps035ContractGateTest extends ApiTestBase {
             Set<String> needModules = new TreeSet<>();
             need.forEach(p -> needModules.add(p.substring(0, p.indexOf(':'))));
             String path = e.getKey().substring(4).replace("{}", UUID.randomUUID().toString());
-            String other = modules.stream().filter(m -> !needModules.contains(m)).findFirst().orElseThrow();
+            // a module whose full grant flattens to none of the needed permissions (billing, for one, also grants payouts:*, FIN-033)
+            String other = modules.stream().filter(m -> !needModules.contains(m))
+                    .filter(m -> GrantsFlattener.flatten(List.of(new ModuleGrant(m, true, true, true, true, true, true, true, true))).stream().noneMatch(need::contains))
+                    .findFirst().orElseThrow();
             ResponseEntity<String> deny = http.exchange(url(path), HttpMethod.GET, authed(tokenByModule.get(other)), String.class);
             boolean sec403 = deny.getStatusCode().value() == 403 && String.valueOf(deny.getBody()).contains(SECURITY_403);
             if (sec403) denyConclusive++;

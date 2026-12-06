@@ -2,6 +2,7 @@ package com.nabd.edge;
 
 import com.nabd.edge.CoreClient.Candidate;
 import com.nabd.edge.CoreClient.CheckInResult;
+import com.nabd.edge.CoreClient.Member;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ import java.util.regex.Pattern;
  * location when the clinic requires it, and passes the answers on with an Idempotency-Key, so a re-run of the step repeats nothing.
  * The shared location lives in memory for one Core call: it is never put in the conversation context, the database or a log.
  * Assumed Comms shape (not in the Comms spec yet): a shared location arrives as kind "location" with text "lat,lng[,accuracyM]".
+ * ACC-033 walk-in: with no appointment today and walk-ins allowed, the patient taps a doctor and Core is called with walkIn.doctorId.
  * shortcut: English copy only, the pick offers at most two named buttons plus "All of us" (WhatsApp allows 3 reply buttons).
  */
 @Component
@@ -27,6 +29,8 @@ public class CheckInFlow implements FlowHandler {
     static final String IM_HERE = "im_here";
     static final String ALL = "checkin_all";
     static final String PICK = "checkin_pick_";
+    static final String PICK_DOC = "checkin_doc_";
+    private static final int MAX_DOCTORS = 10; // one WhatsApp list message
     private static final Pattern CODE = Pattern.compile("(?i)^\\s*checkin\\s+([A-Z0-9]{6,12})\\s*$");
     private static final int TITLE_MAX = 20;
 
@@ -58,6 +62,9 @@ public class CheckInFlow implements FlowHandler {
         if ("loc".equals(step)) {
             return location(c, m);
         }
+        if ("walkin".equals(step)) {
+            return walkInPick(c, m);
+        }
         return done("No check-in is waiting. Scan the code at the door, or ask the front desk.");
     }
 
@@ -69,6 +76,9 @@ public class CheckInFlow implements FlowHandler {
             if (!code.matches() || !code.group(1).equalsIgnoreCase(ctx.facilityCode())) {
                 return done("That check-in code is not for this clinic. Please scan the poster at the door again.");
             }
+        }
+        if (ctx.candidates().isEmpty() && ctx.walkinAllowed()) {
+            return walkIn(c, m, (viaQr ? "qr" : "whatsapp") + (ctx.geofenceRequired() ? ":geo" : ""));
         }
         if (ctx.candidates().isEmpty()) {
             return done("We could not find an appointment for you today. Please tell the front desk and they will help.");
@@ -88,6 +98,58 @@ public class CheckInFlow implements FlowHandler {
             return new Outcome(State.CHECKIN, next, "Who is checking in?", buttons);
         }
         return proceed(c, m, channel, pending.isEmpty() ? ctx.candidates() : pending);
+    }
+
+    /** ACC-033: no appointment today and the clinic takes walk-ins by QR: the patient taps the doctor (one tap), Core issues the token. */
+    private Outcome walkIn(Conversation c, Message m, String channel) {
+        Member me = core.household(c.tenantId(), c.contactHash()).stream().filter(h -> h.years() >= 18).findFirst().orElse(null);
+        List<CoreClient.Doctor> docs = core.profile(c.tenantId()).doctors().stream()
+                .filter(d -> d.tenantId() == null || d.tenantId().equals(c.tenantId())).limit(MAX_DOCTORS).toList(); // COM-016: only this clinic's doctors
+        if (me == null || docs.isEmpty()) {
+            return done("We could not find an appointment for you today. Please tell the front desk and they will help.");
+        }
+        if (docs.size() == 1) {
+            return proceed(c, m, channel, List.of(new Candidate(me.patientRef(), clean(me.firstName()), CoreClient.WALKIN + docs.get(0).id(), false)));
+        }
+        Map<String, String> next = new HashMap<>(c.context());
+        next.put("step", "walkin");
+        next.put("ciChannel", channel);
+        next.put("wiRef", me.patientRef());
+        next.put("wiName", clean(me.firstName()));
+        next.put("docs", String.join(";", docs.stream().map(d -> d.id() + "|" + clean(d.name())).toList()));
+        return askDoctor(next, docs.stream().map(CoreClient.Doctor::name).toList(), "You have no appointment today. Which doctor would you like to see?");
+    }
+
+    private Outcome walkInPick(Conversation c, Message m) {
+        List<String[]> docs = new ArrayList<>();
+        for (String part : c.context().getOrDefault("docs", "").split(";")) {
+            if (!part.isEmpty()) {
+                docs.add(part.split("\\|", 2));
+            }
+        }
+        String a = m.buttonAction();
+        int i = a != null && a.startsWith(PICK_DOC) && a.length() > PICK_DOC.length() ? parseIndex(a.substring(PICK_DOC.length())) : -1;
+        if (i < 0 || i >= docs.size()) { // not a tap on our list: ask again
+            return askDoctor(c.context(), docs.stream().map(d -> d[1]).toList(), "Please tap the doctor you would like to see.");
+        }
+        Candidate walk = new Candidate(c.context().get("wiRef"), c.context().get("wiName"), CoreClient.WALKIN + docs.get(i)[0], false);
+        return proceed(c, m, c.context().get("ciChannel"), List.of(walk));
+    }
+
+    private static Outcome askDoctor(Map<String, String> ctx, List<String> names, String text) {
+        List<Button> buttons = new ArrayList<>();
+        for (int i = 0; i < names.size(); i++) {
+            buttons.add(new Button(PICK_DOC + i, title(names.get(i))));
+        }
+        return new Outcome(State.CHECKIN, ctx, text, buttons);
+    }
+
+    private static int parseIndex(String s) {
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     private Outcome pick(Conversation c, Message m) {
@@ -133,8 +195,11 @@ public class CheckInFlow implements FlowHandler {
         String wire = channel.replace(":geo", "");
         List<String> lines = new ArrayList<>();
         boolean multi = chosen.size() > 1;
+        List<CoreClient.Member> household = core.household(c.tenantId(), c.contactHash());
+        String me = household.stream().filter(h -> h.years() >= 18).findFirst().map(CoreClient.Member::patientRef).orElse(null); // IDC-011
         for (Candidate x : chosen) {
-            CheckInResult r = core.checkIn(c.tenantId(), x.patientRef(), x.appointmentId(), wire, loc, "ci-" + key + "-" + x.appointmentId());
+            CheckInResult r = core.checkIn(c.tenantId(), x.patientRef(), x.appointmentId(), wire, loc, "ci-" + key + "-" + x.appointmentId(),
+                    me == null || me.equals(x.patientRef()) ? null : me);
             if ("NEEDS_LOCATION".equals(r.status())) { // the clinic turned the geofence on after we asked: ask once
                 Map<String, String> next = new HashMap<>(c.context());
                 next.put("step", "loc");

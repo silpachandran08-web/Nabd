@@ -305,7 +305,7 @@ class S28QaCom019SwitchoverTest {
                 tpl, tenant, "m_" + tpl);
         UUID sender = activate(service.start(req()).senderAccountId());
 
-        var sent = new ReplyService(app, tx, CRYPTO, clock).sendTemplate(tenant, thread, UUID.randomUUID(), tpl, List.of("Asha"), null);
+        var sent = new ReplyService(app, tx, CRYPTO, clock, org.mockito.Mockito.mock(com.nabd.comms.events.StreamEventPublisher.class)).sendTemplate(tenant, thread, UUID.randomUUID(), tpl, List.of("Asha"), null);
 
         assertThat(sender(sent.messageId())).as("next outbound uses the new sender").isEqualTo(sender);
     }

@@ -4,6 +4,7 @@ import com.nabd.hms.common.CurrentStaff;
 import com.nabd.hms.common.CurrentTenant;
 import com.nabd.hms.staff.dto.DelegationRequest;
 import com.nabd.hms.staff.dto.DelegationResponse;
+import com.nabd.hms.staff.dto.GrantableRoleResponse;
 import com.nabd.hms.staff.dto.RoleResponse;
 import com.nabd.hms.staff.dto.RoleWriteRequest;
 import jakarta.validation.Valid;
@@ -83,6 +84,12 @@ public class RoleController {
     @PreAuthorize("hasAuthority('staff:view')")
     public List<DelegationResponse> listDelegations(@CurrentTenant UUID tenantId) {
         return service.listDelegations(tenantId);
+    }
+
+    @GetMapping("/delegations/grantable")
+    @PreAuthorize("hasAuthority('staff:edit')")
+    public List<GrantableRoleResponse> grantable(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId) {
+        return service.listGrantable(tenantId, staffId);
     }
 
     @DeleteMapping("/delegations/{id}")

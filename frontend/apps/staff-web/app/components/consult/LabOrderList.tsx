@@ -9,7 +9,7 @@ import { CANCEL_REASON_MAX, byPriority, cancelReasonOk, type Cancelled, type Lab
 import Icon from "../ui/Icon";
 import StatusPill from "../ui/StatusPill";
 import { ErrorState, Skeleton } from "../ui/StateViews";
-import { openPdf } from "./LabTestsParts";
+import { openPdf } from "../../lib/openPdf";
 import s from "./consultParts.module.css";
 import c from "./labTests.module.css";
 

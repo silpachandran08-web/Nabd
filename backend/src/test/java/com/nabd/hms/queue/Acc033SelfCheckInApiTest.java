@@ -86,6 +86,9 @@ class Acc033SelfCheckInApiTest extends DeskFixtures {
         assertThat(items.get(0)).containsEntry("kind", "checkin_failed").containsEntry("severity", "warn");
         assertThat((List<String>) items.get(0).get("actions")).contains("confirm_arrival", "ask_patient");
         assertThat((Map<String, Object>) items.get(0).get("params")).containsEntry("reason", "outside_geofence");
+        // the refusal is also published (ids and reason only: no patient, no location)
+        String ev = su().queryForObject("SELECT payload::text FROM outbox_events WHERE tenant_id = ? AND event_type = 'visit.checkin_attempt.failed.v1'", String.class, c.id());
+        assertThat(ev).contains("outside_geofence").doesNotContain(String.valueOf(FAR_LAT));
     }
 
     @Test

@@ -1,16 +1,18 @@
 // FEF-061: per-request nonce CSP, no-store, and the page language. Locale order: ?lang= from the link, Accept-Language, English.
 import { NextResponse, type NextRequest } from "next/server";
-import { LOCALE_HEADER, isLocale, matchAcceptLanguage, DEFAULT_LOCALE } from "@nabd/i18n";
+import { LOCALE_HEADER } from "@nabd/i18n";
+import { isPatientLocale, matchPatientLanguage } from "./app/lib/patientLocales";
+import { EDGE_BASE } from "./app/lib/meApi";
 import { NO_STORE, apiOrigin, buildCsp, cspHeaderName, newNonce } from "./app/lib/security";
 
 export const THEME_HEADER = "x-nabd-theme";
 
 export function proxy(request: NextRequest) {
   const nonce = newNonce();
-  const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development", connect: apiOrigin(process.env.NEXT_PUBLIC_PATIENT_API_BASE_URL) });
+  const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development", connect: [...new Set([apiOrigin(process.env.NEXT_PUBLIC_PATIENT_API_BASE_URL), apiOrigin(EDGE_BASE)].filter(Boolean))].join(" ") || null });
   const name = cspHeaderName(process.env.NABD_CSP_MODE);
   const lang = request.nextUrl.searchParams.get("lang");
-  const locale = isLocale(lang) ? lang : (matchAcceptLanguage(request.headers.get("accept-language")) ?? DEFAULT_LOCALE);
+  const locale = isPatientLocale(lang) ? lang : matchPatientLanguage(request.headers.get("accept-language"));
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set(LOCALE_HEADER, locale);

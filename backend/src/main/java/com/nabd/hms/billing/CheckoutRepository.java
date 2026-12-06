@@ -163,6 +163,12 @@ class CheckoutRepository {
                 number.formatted(), number.seriesId(), number.number());
     }
 
+    /** PHL-036: what makes an invoice an offline bill (the sale time is the GST date, not the sync time). */
+    void stampOffline(UUID tenantId, UUID invoiceId, String provisionalNo, java.time.Instant soldAt, String deviceId) {
+        jdbc.update("UPDATE invoices SET provisional_no = ?, created_offline_at = ?, device_id = ? WHERE tenant_id = ? AND id = ?",
+                provisionalNo, java.sql.Timestamp.from(soldAt), deviceId, tenantId, invoiceId);
+    }
+
     void insertLineItems(UUID tenantId, UUID invoiceId, List<LineItemInput> items, UUID staffId) {
         appendLineItems(tenantId, invoiceId, items, 0, staffId);
     }

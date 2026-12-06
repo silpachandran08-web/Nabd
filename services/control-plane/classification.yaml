@@ -19,6 +19,27 @@ schemas:
       region: operational
       cell: operational
       updated_at: operational
+    tenant_message_usage_daily:
+      tenant_id: operational
+      day: operational
+      channel: operational
+      category: operational
+      message_count: operational
+      cost_minor: financial
+      currency: operational
+      updated_at: operational
+    whatsapp_onboarding_cases:
+      id: operational
+      tenant_id: operational
+      region_code: operational
+      step: operational
+      owner_operator_id: operational
+      sla_due_on: operational
+      started_at: operational
+      activated_at: operational
+      amber_flagged_at: operational
+      notes: operational
+      updated_at: operational
   master:
     slug_reservations:
       slug: operational
@@ -199,6 +220,10 @@ schemas:
       created_brand_id: operational
       created_at: operational
       updated_at: operational
+      origin: operational
+      plan_code: operational
+      demo_specialty: operational
+      trial_signup_id: operational
       owner_newly_created: operational
       brand_newly_created: operational
       path: operational
@@ -217,6 +242,28 @@ schemas:
       cell: operational
       saga_state: operational
       approvals: operational
+    maintenance_windows:
+      id: operational
+      regions: operational
+      tenant_ids: operational
+      starts_at: operational
+      ends_at: operational
+      reason: operational
+      status: operational
+      created_by: operational
+      created_at: operational
+    market_compliance_flags:
+      region_code: operational
+      flag_code: operational
+      enabled: operational
+      reason: operational
+      set_by: operational
+      set_at: operational
+    tenant_module_readonly:
+      tenant_id: operational
+      module_code: operational
+      read_only_at: operational
+      export_until: operational
     regulatory_watch_entries:
       id: operational
       source: operational

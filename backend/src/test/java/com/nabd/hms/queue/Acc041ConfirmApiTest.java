@@ -186,4 +186,20 @@ class Acc041ConfirmApiTest extends ApiTestBase {
         assertThat(exchange(c.base() + "/status/" + sha256(c.phoneA()), HttpMethod.GET, authed(other.edgeToken()), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(exchange(c.base() + "/status/nothex", HttpMethod.GET, authed(c.edgeToken()), Map.class).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void acc048MyAppointmentsListsOnlyTheHouseholdsOwnBookingsByScope() throws Exception {
+        Clinic c = clinic("acc048-mine");
+        UUID id = book(c, c.refA(), c.slot());
+        String hash = sha256(c.phoneA());
+        List<Map<String, Object>> up = (List<Map<String, Object>>) exchange(c.base() + "/my-appointments/" + hash + "?scope=upcoming", HttpMethod.GET, authed(c.edgeToken()), Map.class).getBody().get("items");
+        assertThat(up).hasSize(1);
+        assertThat(up.getFirst()).containsEntry("appointmentId", id.toString()).containsEntry("patientRef", c.refA()).containsKey("doctorId");
+        assertThat(((List<?>) exchange(c.base() + "/my-appointments/" + hash + "?scope=past", HttpMethod.GET, authed(c.edgeToken()), Map.class).getBody().get("items"))).isEmpty();
+        assertThat(((List<?>) exchange(c.base() + "/my-appointments/" + sha256(c.phoneB()) + "?scope=upcoming", HttpMethod.GET, authed(c.edgeToken()), Map.class).getBody().get("items")))
+                .as("another phone's household does not see it").isEmpty();
+        assertThat(exchange(c.base() + "/my-appointments/" + hash + "?scope=upcoming", HttpMethod.GET, authed(clinic("acc048-other").edgeToken()), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(exchange(c.base() + "/my-appointments/" + hash + "?scope=all", HttpMethod.GET, authed(c.edgeToken()), Map.class).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
 }

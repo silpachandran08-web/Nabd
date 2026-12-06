@@ -37,6 +37,15 @@ public class PharmacyWorklistController {
         return service.list(status, cursor, limit);
     }
 
+    /** CLN-025: the claimant's counselling sign-off, required before dispensing. Idempotent. */
+    @PostMapping("/{id}/counselling")
+    @com.nabd.hms.organization.api.RequiresEntitlement("pharmacy_inhouse")
+    @RequiresPharmacyMode(PharmacyMode.IN_HOUSE)
+    @PreAuthorize("hasAuthority('pharmacy:dispense')")
+    public WorklistDtos.Entry counselling(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, HttpServletRequest http) {
+        return service.counsel(id, UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
+    }
+
     /** Start work on an entry. Two pharmacists at once: one 200, the other 409 already-claimed naming the first. */
     @PostMapping("/{id}/claim")
     @com.nabd.hms.organization.api.RequiresEntitlement("pharmacy_inhouse") // PLT-059

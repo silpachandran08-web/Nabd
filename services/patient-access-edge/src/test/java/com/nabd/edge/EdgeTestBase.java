@@ -60,6 +60,9 @@ abstract class EdgeTestBase {
         r.add("edge.comms-url", UP::commsUrl);
         r.add("edge.button-key", () -> BUTTON_KEY);
         r.add("edge.ip-per-min", () -> "30");
+        r.add("edge.aggregator.debounce-seconds", () -> "1");
+        r.add("edge.aggregator.sweep-ms", () -> "200");
+        r.add("edge.aggregator.refresh-ms", () -> "3600000");
         r.add("edge.notice-base-url", () -> "https://notice.example.test");
     }
 
@@ -71,6 +74,7 @@ abstract class EdgeTestBase {
     @BeforeEach
     void clean() {
         UP.sent.clear();
+        UP.sms.clear();
         UP.slotsByDoctor.clear();
         UP.coreDelayMs = 0;
         UP.coreCalls.set(0);

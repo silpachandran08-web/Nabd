@@ -49,7 +49,7 @@ export const TABS: { key: Tab; label: string }[] = [
 ];
 export const STATUS_PILL: Record<string, string> = {
   active: styles.pillActive, grace: styles.pillWarn, expired: styles.pillDanger,
-  completed: styles.pillDone, refunded: styles.pillInactive, cancelled: styles.pillInactive,
+  completed: styles.pillDone, replaced: styles.pillInactive, refunded: styles.pillInactive, cancelled: styles.pillInactive,
   on_sale: styles.pillActive, draft: styles.pillWarn, inactive: styles.pillInactive,
   pending: styles.pillWarn, approved: styles.pillDone, rejected: styles.pillInactive,
 };

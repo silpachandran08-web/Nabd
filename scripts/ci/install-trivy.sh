@@ -3,7 +3,7 @@
 # Why not aquasecurity/trivy-action: it pulls aquasecurity/setup-trivy by tag at run time and that tag no longer resolves
 # ("Unable to resolve action aquasecurity/setup-trivy@v0.2.1"), which fails the job at "Set up job" before any step runs.
 set -euo pipefail
-V="${TRIVY_VERSION:-0.58.2}"
+V="${TRIVY_VERSION:-0.76.2}"
 base="https://github.com/aquasecurity/trivy/releases/download/v${V}"
 tmp="$(mktemp -d)"
 curl -sSfL -o "$tmp/trivy.tgz" "$base/trivy_${V}_Linux-64bit.tar.gz"

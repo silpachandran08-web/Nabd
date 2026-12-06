@@ -7,6 +7,7 @@ import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.patient.api.ChatConsentAttacher;
 import com.nabd.hms.patient.api.ConsentRegistry;
+import com.nabd.hms.patient.api.PatientRefs;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -34,8 +35,10 @@ class ChatConsentService implements ChatConsentAttacher {
     private final ConsentRegistry registry;
     private final EventPublisher events;
     private final AuditService audit;
+    private final PatientRefs refs;
 
-    ChatConsentService(JdbcTemplate jdbc, TenantContext tenantContext, ConsentRegistry registry, EventPublisher events, AuditService audit) {
+    ChatConsentService(JdbcTemplate jdbc, TenantContext tenantContext, ConsentRegistry registry, EventPublisher events, AuditService audit, PatientRefs refs) {
+        this.refs = refs;
         this.jdbc = jdbc;
         this.tenantContext = tenantContext;
         this.registry = registry;
@@ -48,6 +51,11 @@ class ChatConsentService implements ChatConsentAttacher {
         UUID tenant = tenantContext.current();
         List<UUID> existing = ids(tenant, wamid);
         if (!existing.isEmpty()) {
+            // IDC-005: a wamid already used by another phone is not a replay; answering 2xx would hide that this decision was not stored
+            Integer other = jdbc.queryForObject("SELECT count(*) FROM chat_consents WHERE tenant_id = ? AND wamid = ? AND phone_hash <> ?", Integer.class, tenant, wamid, phoneHash);
+            if (other != null && other > 0) {
+                throw new ApiException(HttpStatus.CONFLICT, "wamid-reused", "Message id already used", "This message id belongs to another conversation.");
+            }
             return existing;
         }
         Set<String> seen = new HashSet<>();
@@ -99,6 +107,10 @@ class ChatConsentService implements ChatConsentAttacher {
                     Map.of("patientId", patientId, "consentType", purpose, "status", granted ? "granted" : "withdrawn"));
         }
         if (!rows.isEmpty()) {
+            // IDC-005: one event per attach, for the decisions of the newest notice version (a patient decides once per chat, so this is one batch)
+            events.publish(tenant, DomainEventType.PATIENT_CONSENT_CAPTURED, patientId, Map.of("patientRef", refs.refFor(patientId),
+                    "purposes", rows.stream().filter(r -> (Boolean) r.get("granted")).map(r -> (String) r.get("purpose")).distinct().toList(),
+                    "noticeVersion", String.valueOf(rows.get(rows.size() - 1).get("notice_version")), "channel", "WHATSAPP"));
             audit.record(tenant, "system", null, "chat registration", "System", null, "consent.attached_from_chat", "patient", patientId, null,
                     Map.of("decisions", rows.size()));
         }

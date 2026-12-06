@@ -86,7 +86,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(allowedOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")); // PUT: DOC-R7 working hours and the allergy/pregnancy safety writes (CLN-001)
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Request-Id", "X-Step-Up-Token", "Idempotency-Key", "X-Device-Label"));
-        config.setExposedHeaders(List.of("X-Request-Id", "Idempotent-Replayed", "Retry-After"));
+        config.setExposedHeaders(List.of("X-Request-Id", "Idempotent-Replayed", "Retry-After", "X-Total-Count", "X-Result-Truncated"));
         config.setMaxAge(600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/v1/**", config);
@@ -165,6 +165,7 @@ public class SecurityConfig {
                         .requestMatchers("/internal/v1/consents:export").permitAll() // COM-008: same service token, checked in ConsentExportController
                         .requestMatchers("/internal/v1/consents:sms-keyword").permitAll() // COM-028: same service token, checked in SmsKeywordController
                         .requestMatchers("/internal/v1/patients/*/recipients").permitAll() // IDC-014: same service token, checked in InternalRecipientsController
+                        .requestMatchers("/internal/v1/feedback").permitAll() // COM-057: same service token, checked in InternalFeedbackController
                         .anyRequest().access((authn, ctx) -> authenticated(authn)));
         harden(http);
         resourceServer(http, decoder, jwtAuthenticationConverter);
@@ -258,7 +259,8 @@ public class SecurityConfig {
                                 "/v1/billing/gateway-webhooks/*/*", // FIN-020: HMAC-signed by the payment gateway, verified in PaymentGatewayWebhookController
                                 "/v1/webhooks/whatsapp", // HMAC-signed by Meta, verified in WhatsAppWebhookController
                                 "/internal/v1/notification-requests/*", // COM-004: internal service token, checked in NotificationClaimController
-                                "/internal/v1/patients/*/recipients" // IDC-014: same token, checked in InternalRecipientsController
+                                "/internal/v1/patients/*/recipients", // IDC-014: same token, checked in InternalRecipientsController
+                                "/internal/v1/feedback" // COM-057: same token, checked in InternalFeedbackController
                         ).permitAll()
                         .anyRequest().access((authn, ctx) -> authenticated(authn))
                 );

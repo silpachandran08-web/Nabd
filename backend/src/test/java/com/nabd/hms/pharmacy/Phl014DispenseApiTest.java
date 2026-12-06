@@ -298,4 +298,61 @@ class Phl014DispenseApiTest extends ApiTestBase {
         assertThat(count("SELECT count(*) FROM invoices WHERE tenant_id IN (?, ?)", c.t(), other.t())).isZero();
         assertThat(count("SELECT stock_qty FROM charge_catalogue WHERE id = ?", a)).isEqualTo(30);
     }
+
+    // ---------------- PHL-006: FEFO override on the HTTP path, expired block, mid-course ----------------
+
+    private Map<String, Object> overrideLine(String rxItem, UUID item, int qty, UUID batch, String reason) {
+        Map<String, Object> m = line(rxItem, item, qty);
+        m.put("batchPicks", List.of(Map.of("batchId", batch.toString(), "qty", qty)));
+        if (reason != null) m.put("fefoOverrideReason", reason);
+        return m;
+    }
+
+    @Test
+    void aFefoOverrideNeedsAReasonIsStoredOnTheDispenseLineAndAuditedAndAnExpiredBatchIs422() {
+        Clinic c = clinic();
+        UUID a = item(c, "Fo alpha", null);
+        UUID soon = receive(c, a, 20, 100), later = receive(c, a, 20, 300), stale = receive(c, a, 20, 200);
+        su().update("UPDATE stock_batches SET expiry_date = current_date - 5 WHERE id = ?", stale);
+        List<String> rx = sign(c, visit(c, "Override Patient"), new Object[]{"Fo alpha", 10});
+        String entry = entryId(c);
+        claim(c, entry);
+
+        ResponseEntity<Map> noReason = dispense(c, UUID.randomUUID().toString(), entry, List.of(overrideLine(rx.get(0), a, 10, later, null)));
+        assertThat(noReason.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(String.valueOf(noReason.getBody().get("type"))).endsWith("override-reason-required");
+        ResponseEntity<Map> expired = dispense(c, UUID.randomUUID().toString(), entry, List.of(overrideLine(rx.get(0), a, 10, stale, "patient asked")));
+        assertThat(expired.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(String.valueOf(expired.getBody().get("type"))).endsWith("batch-expired");
+        assertThat(count("SELECT count(*) FROM invoices WHERE tenant_id = ?", c.t())).isZero();
+        assertThat(count("SELECT count(*) FROM pharmacy_stock_movements WHERE tenant_id = ? AND kind = 'dispense'", c.t())).isZero();
+
+        ResponseEntity<Map> ok = dispense(c, UUID.randomUUID().toString(), entry, List.of(overrideLine(rx.get(0), a, 10, later, "longer-dated pack")));
+        assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.CREATED);
+        UUID dispenseId = UUID.fromString((String) ok.getBody().get("dispenseId"));
+        assertThat(su().queryForObject("SELECT batch_id FROM dispense_lines WHERE dispense_id = ?", UUID.class, dispenseId)).isEqualTo(later);
+        assertThat(su().queryForObject("SELECT fefo_override_reason FROM dispense_lines WHERE dispense_id = ?", String.class, dispenseId)).isEqualTo("longer-dated pack");
+        assertThat(count("SELECT qty_on_hand FROM stock_batches WHERE id = ?", soon)).isEqualTo(20);
+        assertThat(count("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'pharmacy.fefo_overridden'", c.t())).isEqualTo(1);
+    }
+
+    @Test
+    void aBatchThatExpiresMidCourseIsFlaggedAndSkippedWhenOtherStockCoversTheLine() {
+        Clinic c = clinic();
+        UUID a = item(c, "Mc alpha", null), b = item(c, "Mc beta", null);
+        UUID soonA = receive(c, a, 20, 3), laterA = receive(c, a, 20, 300); // a 5-day course: the 3-day batch runs out first
+        UUID soonB = receive(c, b, 20, 3);
+        List<String> rx = sign(c, visit(c, "Course Patient"), new Object[]{"Mc alpha", 10}, new Object[]{"Mc beta", 10});
+        String entry = entryId(c);
+        claim(c, entry);
+        List<Map<String, Object>> pl = (List<Map<String, Object>>) proposal(c, entry).getBody().get("lines");
+        List<Map<String, Object>> ba = (List<Map<String, Object>>) pl.get(0).get("batches"), bb = (List<Map<String, Object>>) pl.get(1).get("batches");
+        assertThat(ba).extracting(x -> x.get("batchId")).containsExactly(laterA.toString());
+        assertThat(bb).extracting(x -> x.get("batchId")).containsExactly(soonB.toString());
+        assertThat(bb.get(0)).containsEntry("warning", "expires-mid-course");
+        ResponseEntity<Map> done = dispense(c, UUID.randomUUID().toString(), entry, List.of(line(rx.get(0), a, 10), line(rx.get(1), b, 10)));
+        assertThat(done.getStatusCode()).as("%s", done.getBody()).isEqualTo(HttpStatus.CREATED);
+        assertThat(count("SELECT qty_on_hand FROM stock_batches WHERE id = ?", soonA)).isEqualTo(20); // billing used the same pick as the proposal
+        assertThat(count("SELECT qty_on_hand FROM stock_batches WHERE id = ?", laterA)).isEqualTo(10);
+    }
 }

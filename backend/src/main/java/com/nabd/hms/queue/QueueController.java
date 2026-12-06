@@ -66,6 +66,7 @@ public class QueueController {
         return priority ? rows : callOrder.annotate(rows); // ACC-012: position and why-here per doctor and day
     }
 
+    @com.nabd.hms.shared.Idempotent // COM-013: PATCH is exactly-once only when the caller sends a UUID Idempotency-Key
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAuthority('queue:edit')")
     public QueueEntryResponse updateStatus(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @PathVariable UUID id,

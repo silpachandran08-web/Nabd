@@ -115,4 +115,25 @@ class DuesRepository {
         jdbc.update("INSERT INTO invoice_write_offs (tenant_id, invoice_id, amount, reason_code, note, written_by) VALUES (?,?,?,?,?,?)",
                 tenantId, invoiceId, amount, reason, note, by);
     }
+
+    DuesSettings settings(UUID tenantId) {
+        return jdbc.query("SELECT auto_remind_days, leakage_digest_enabled FROM dues_settings WHERE tenant_id = ?",
+                (rs, n) -> new DuesSettings((Integer) rs.getObject(1), rs.getBoolean(2)), tenantId).stream().findFirst().orElse(new DuesSettings(null, false));
+    }
+
+    void saveSettings(UUID tenantId, DuesSettings s, UUID by) {
+        jdbc.update("INSERT INTO dues_settings (tenant_id, auto_remind_days, leakage_digest_enabled, updated_by) VALUES (?,?,?,?) " +
+                "ON CONFLICT (tenant_id) DO UPDATE SET auto_remind_days = EXCLUDED.auto_remind_days, leakage_digest_enabled = EXCLUDED.leakage_digest_enabled, " +
+                "updated_by = EXCLUDED.updated_by, updated_at = now()", tenantId, s.autoRemindDays(), s.leakageDigestEnabled(), by);
+    }
+
+    /** True once per clinic day: the UPDATE's row lock makes two racing runs send one digest. */
+    boolean claimLeakageDay(UUID tenantId, java.time.LocalDate day) {
+        return jdbc.update("UPDATE dues_settings SET last_leakage_digest_day = ? WHERE tenant_id = ? AND last_leakage_digest_day IS DISTINCT FROM ?", day, tenantId, day) > 0;
+    }
+
+    /** Active clinics (the tenants table is not tenant-scoped); each is switched on or off by its own dues_settings row, read inside its TenantScope. */
+    List<UUID> activeTenants() {
+        return jdbc.queryForList("SELECT id FROM tenants WHERE status IN ('trialing','active','overdue')", UUID.class);
+    }
 }

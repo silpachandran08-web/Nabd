@@ -26,9 +26,9 @@ class QueuePlanRegressionTest extends ApiTestBase {
         try (Connection su = superuserConnection(); Statement st = su.createStatement()) {
             st.execute("SET session_replication_role = replica");
             st.execute("INSERT INTO queue_entries (id, tenant_id, patient_id, doctor_id, department_id, encounter_id, queue_date, " +
-                    "token_number, status, current_stage) " +
+                    "token_number, status, current_stage, change_seq) " +
                     "SELECT id, '" + t.id() + "', gen_random_uuid(), CASE WHEN n % 500 = 0 THEN '" + doctor + "'::uuid ELSE gen_random_uuid() END, '" + dept + "', id, " +
-                    "date '2026-01-01' + (n % 100), n, 'completed', stage_for_status('completed') " +
+                    "date '2026-01-01' + (n % 100), n, 'completed', stage_for_status('completed'), nextval('change_seq_global') " +
                     "FROM (SELECT gen_random_uuid() AS id, n FROM generate_series(1, 500000) n) s");
             st.execute("ANALYZE queue_entries");
         }

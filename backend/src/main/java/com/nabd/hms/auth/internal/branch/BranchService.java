@@ -97,6 +97,7 @@ public class BranchService {
     public TokenPairResponse select(Jwt caller, BranchSelectRequest req, String ip, String device, String userAgent) {
         Credential cred = caller != null ? fromAccessToken(caller) : fromSelectToken(req.branchSelectToken());
         UUID from = cred.tenantId(), to = req.tenantId();
+        if (to == null) throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Validation failed", "tenantId: must not be null");
         boolean reportsOnly = Boolean.TRUE.equals(req.reportsOnly());
 
         // 1. In the branch the person signed in to: the credential is still good, and the target is one of their own branches.
@@ -213,6 +214,7 @@ public class BranchService {
 
     private Credential fromSelectToken(String token) {
         try {
+            if (token != null && token.length() > 4096) throw new IllegalArgumentException("token too long"); // the DTO's @Size, kept now the controller has no @Valid
             Jwt t = decoder.decode(token, TokenType.BRAND_SELECT);
             if ("brand_select".equals(t.getClaimAsString("purpose"))) {
                 return new Credential(UUID.fromString(t.getSubject()), UUID.fromString(t.getClaimAsString("tenantId")), null,

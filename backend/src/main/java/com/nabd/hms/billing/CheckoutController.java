@@ -59,6 +59,7 @@ public class CheckoutController {
     @com.nabd.hms.shared.Idempotent
     @PostMapping("/checkout/{queueEntryId}")
     @PreAuthorize("hasAuthority('billing:create')")
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.CREATED) // FIN-003
     public InvoiceResponse checkout(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @AuthenticationPrincipal Jwt jwt, @PathVariable UUID queueEntryId,
                                      @Valid @RequestBody CheckoutRequest req, jakarta.servlet.http.HttpServletRequest http) {
         return service.checkout(tenantId, queueEntryId, staffId, canDiscount(jwt), RequestMeta.clientIp(http), req);

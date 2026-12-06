@@ -27,7 +27,7 @@ import java.util.UUID;
 class InternalStatusController {
 
     @Schema(name = "InternalVisitStatus")
-    public record Item(UUID appointmentId, String patientRef, String status, String mode, String text, boolean leaveHomeAlert, Instant p50) {
+    public record Item(UUID appointmentId, String patientRef, String status, String mode, String text, boolean leaveHomeAlert, Instant p50, Integer position) {
     }
 
     @Schema(name = "InternalVisitStatusList")
@@ -75,7 +75,7 @@ class InternalStatusController {
                     var mode = displayModes.resolve(a.doctorId()).mode();
                     var view = PatientEtaView.shape(mode, new PatientEtaView.Input(r == null ? null : r.p50At(), r == null ? null : r.p80At(),
                             r == null ? null : r.position(), etaRepo.activeDelayMinutes(tid, a.doctorId(), today, clock.now())), zone);
-                    out.add(new Item(a.id(), m.patientRef(), a.status(), view.mode(), view.text(), view.leaveHomeAlert(), r != null && view.leaveHomeAlert() ? r.p50At() : null)); // delay-only / hidden: no time leaves Core
+                    out.add(new Item(a.id(), m.patientRef(), a.status(), view.mode(), view.text(), view.leaveHomeAlert(), r != null && view.leaveHomeAlert() ? r.p50At() : null, view.position())); // ACC-048: position only in position mode; delay-only / hidden: no time leaves Core
                 }
             }
             return new Items(out);

@@ -12,7 +12,7 @@ final class AllergyModels {
                        boolean active, UUID recordedBy, Instant recordedAt,
                        String category, String source, Instant updatedAt,
                        UUID deactivatedBy, Instant deactivatedAt, String deactivationReason, boolean unconfirmed,
-                       String allergenIngredientId, String allergenClassId) {
+                       String allergenIngredientId, String allergenClassId, java.util.List<String> sensitivity) {
     }
 
     /** One append-only history row; before/after are already-serialized JSON (nullable). */

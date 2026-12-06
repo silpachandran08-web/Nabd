@@ -66,8 +66,11 @@ class Acc005ClinicDayApiTest extends ApiTestBase {
 
     private String patient(Clinic c, String name) {
         String tag = UUID.randomUUID().toString().substring(0, 6);
+        // names must be letters only; map each hex digit to its own letter so two patients never look like duplicates
+        String letters = tag.chars().map(ch -> Character.isDigit(ch) ? 'g' + (ch - '0') : ch)
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
         ResponseEntity<Map> r = exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.token(), Map.of(
-                "name", name + " " + tag.replaceAll("[0-9]", "x"), "phone", "+9193" + (10000000 + Math.abs(tag.hashCode() % 89999999)),
+                "name", name + " " + letters, "phone", "+9193" + (10000000 + Math.abs(tag.hashCode() % 89999999)),
                 "dob", "1984-04-04", "gender", "female")), Map.class);
         assertThat(r.getStatusCode()).as(String.valueOf(r.getBody())).isEqualTo(HttpStatus.CREATED);
         return (String) r.getBody().get("id");

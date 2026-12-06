@@ -101,12 +101,15 @@ public class PrescriptionService {
     private final AlertTierService alertTiers;
 
     private final SensitivityLabeler labeler;
+    private final PrescriptionRoutingService routing;
 
     PrescriptionService(PrescriptionRepository repo, AllergyRepository allergyRepo, VitalsRepository vitalsRepo,
                          AuditService auditService, TenantContext tenantContext, ClinicClock clock, ObjectMapper objectMapper,
                          SafetyDictionaryService dictionaries, ClinicalAuthority clinicalAuthority, EventPublisher eventPublisher, ActorDirectory actors,
                          DrugCoding coding, RxSafetyService safety, RxDocumentService rxDocuments, PrescriptionPrintRepository printRepo,
-                         RxValidityRules validity, RxInteractionChecker interactions, AlertTierService alertTiers, SensitivityLabeler labeler) {
+                         RxValidityRules validity, RxInteractionChecker interactions, AlertTierService alertTiers, SensitivityLabeler labeler,
+                         PrescriptionRoutingService routing) {
+        this.routing = routing;
         this.labeler = labeler;
         this.interactions = interactions;
         this.alertTiers = alertTiers;
@@ -274,7 +277,7 @@ public class PrescriptionService {
                     item.duration(), item.instructions(), allergyLabel(decisions), 0, toJson(decisions),
                     blankToNull(item.brandName()), blankToNull(item.sigPattern()), blankToNull(item.route()),
                     item.quantity(), blankToNull(item.quantityUnit()), drugId, null,
-                    fixed ? null : item.validityDays(), fixed ? 0 : applied.refills()));
+                    fixed ? null : item.validityDays(), fixed ? 0 : applied.refills(), Boolean.TRUE.equals(item.noSubstitution())));
         }
         // A decision that no longer applies (drug changed or removed, warning gone) is withdrawn on the record, not dropped silently.
         for (PrescriptionItemRow old : existing) {
@@ -531,7 +534,8 @@ public class PrescriptionService {
         }
         List<PrescriptionItemRequest> items = repo.findItems(tenantId, last.id()).stream()
                 .map(i -> new PrescriptionItemRequest(i.drugName(), i.dosage(), i.frequency(), i.duration(),
-                        i.instructions(), null, i.brandName(), i.sigPattern(), i.route(), i.quantity(), i.quantityUnit(), i.drugId()))
+                        i.instructions(), null, i.brandName(), i.sigPattern(), i.route(), i.quantity(), i.quantityUnit(), i.drugId(),
+                        null, null, i.noSubstitution()))
                 .toList();
         PrescriptionResponse result = upsert(tenantId, queueEntryId, callerStaffId, callerCanApprove, ipAddress, items);
         ActorDirectory.Actor actor = actors.findActor(tenantId, callerStaffId).orElseThrow(ApiException::notFound);
@@ -663,6 +667,7 @@ public class PrescriptionService {
             }
             repo.applyValidity(tenantId, i.id(), applied.days(), applied.refills());
         }
+        routing.stampDispenseHere(tenantId, row.id()); // CLN-025: while the Rx is still a draft
         if (repo.sign(tenantId, row.id(), toJson(snapshot), dict.label(), callerStaffId, licence.registrationNo()) == 0) {
             // Cannot happen while we hold the row lock on a draft; never write a "signed" audit row for a no-op.
             return toResponse(tenantId, repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound));
@@ -702,8 +707,9 @@ public class PrescriptionService {
         event.put("signedBy", callerStaffId.toString());
         event.put("dictionaryVersion", dict.label()); // CLN-004's safety dictionary the sign was checked against
         // CLN-023: the signed QR token is issued with the sign; events carry its payload hash, never the token itself
-        PrescriptionPrintRepository.Token token = rxDocuments.issue(tenantId,
-                printRepo.findHeader(tenantId, queueEntryId).orElseThrow(ApiException::notFound), queueEntryId);
+        PrescriptionPrintRepository.Header header = printRepo.findHeader(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
+        PrescriptionPrintRepository.Token token = rxDocuments.issue(tenantId, header, queueEntryId);
+        routing.publishToNetwork(tenantId, header, token.validUntil()); // PHL-034: the manifest another clinic's pharmacy verifies against
         event.put("validUntil", token.validUntil() == null ? null : token.validUntil().toString());
         event.put("rxTokenRef", token.payloadSha256());
         eventPublisher.publish(tenantId, SIGNED_EVENT, event);
@@ -807,7 +813,8 @@ public class PrescriptionService {
                             pregnancyWarning, controlledWarning, warnings, i.brandName(), i.sigPattern(), i.route(),
                             i.quantity(), i.quantityUnit(), i.drugId(), i.drugId() != null, i.genericName(),
                             i.validityDays(), i.refillsAllowed(), lineValidity,
-                            cross.kb() == null ? null : cross.checked().get(lineIndex) ? "checked" : "not_checked");
+                            cross.kb() == null ? null : cross.checked().get(lineIndex) ? "checked" : "not_checked",
+                            i.noSubstitution());
                 })
                 .toList();
         String signedByName = p.signedBy() == null ? null : actors.findActor(tenantId, p.signedBy()).map(ActorDirectory.Actor::name).orElse(null);

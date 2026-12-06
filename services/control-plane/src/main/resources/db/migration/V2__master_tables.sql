@@ -105,6 +105,36 @@ CREATE TABLE master.login_attempts (
 );
 CREATE INDEX idx_master_login_attempts_operator_time ON master.login_attempts USING btree (operator_id, attempted_at DESC) WHERE (operator_id IS NOT NULL);
 
+CREATE TABLE master.maintenance_windows (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  regions text[] NOT NULL,
+  tenant_ids uuid[] NOT NULL,
+  starts_at timestamp with time zone NOT NULL,
+  ends_at timestamp with time zone NOT NULL,
+  reason text NOT NULL,
+  status text DEFAULT 'scheduled'::text NOT NULL,
+  created_by uuid,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  CONSTRAINT maintenance_windows_pkey PRIMARY KEY (id),
+  CONSTRAINT maintenance_windows_reason_check CHECK (((char_length(reason) >= 1) AND (char_length(reason) <= 500))),
+  CONSTRAINT maintenance_windows_span CHECK ((ends_at > starts_at)),
+  CONSTRAINT maintenance_windows_status_check CHECK ((status = ANY (ARRAY['scheduled'::text, 'cancelled'::text])))
+);
+CREATE INDEX idx_maintenance_windows_starts ON master.maintenance_windows USING btree (starts_at DESC);
+
+CREATE TABLE master.market_compliance_flags (
+  region_code text NOT NULL,
+  flag_code text NOT NULL,
+  enabled boolean NOT NULL,
+  reason text NOT NULL,
+  set_by uuid,
+  set_at timestamp with time zone DEFAULT now() NOT NULL,
+  CONSTRAINT market_compliance_flags_pkey PRIMARY KEY (region_code, flag_code),
+  CONSTRAINT market_compliance_flags_flag_code_check CHECK ((flag_code = 'referral_fees_allowed'::text)),
+  CONSTRAINT market_compliance_flags_reason_check CHECK (((char_length(reason) >= 1) AND (char_length(reason) <= 500))),
+  CONSTRAINT market_compliance_flags_region_code_check CHECK ((region_code = ANY (ARRAY['IN'::text, 'AE'::text, 'SA'::text, 'QA'::text])))
+);
+
 CREATE TABLE master.operator_audit_log (
   id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   operator_id uuid NOT NULL,
@@ -266,7 +296,7 @@ CREATE TABLE master.provisioning_job_steps (
   CONSTRAINT provisioning_job_steps_pkey PRIMARY KEY (id),
   CONSTRAINT provisioning_job_steps_job_id_step_name_key UNIQUE (job_id, step_name),
   CONSTRAINT provisioning_job_steps_status_check CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'done'::text, 'failed'::text, 'rolled_back'::text]))),
-  CONSTRAINT provisioning_job_steps_step_name_check CHECK ((step_name = ANY (ARRAY['create_tenant'::text, 'migrate_schema'::text, 'seed_masters'::text, 'provision_whatsapp'::text, 'verify_invite_owner'::text, 'go_live'::text, 'copy_config'::text])))
+  CONSTRAINT provisioning_job_steps_step_name_check CHECK ((step_name = ANY (ARRAY['create_tenant'::text, 'migrate_schema'::text, 'seed_masters'::text, 'provision_whatsapp'::text, 'verify_invite_owner'::text, 'go_live'::text, 'copy_config'::text, 'seed_demo'::text])))
 );
 CREATE INDEX idx_provisioning_job_steps_job ON master.provisioning_job_steps USING btree (job_id, step_order);
 CREATE INDEX idx_provisioning_job_steps_running ON master.provisioning_job_steps USING btree (started_at) WHERE (status = 'running'::text);
@@ -301,12 +331,17 @@ CREATE TABLE master.provisioning_jobs (
   copy_sections text[],
   step_up_id uuid,
   edition text DEFAULT 'clinic'::text NOT NULL,
+  origin text DEFAULT 'operator'::text NOT NULL,
+  plan_code text,
+  demo_specialty text,
+  trial_signup_id uuid,
   CONSTRAINT provisioning_jobs_pkey PRIMARY KEY (id),
   CONSTRAINT provisioning_jobs_step_up_id_key UNIQUE (step_up_id),
   CONSTRAINT provisioning_jobs_edition_check CHECK ((edition = ANY (ARRAY['clinic'::text, 'pharmacy'::text, 'lab'::text]))),
+  CONSTRAINT provisioning_jobs_origin_check CHECK ((origin = ANY (ARRAY['operator'::text, 'self_serve'::text, 'white_glove'::text]))),
   CONSTRAINT provisioning_jobs_path_check CHECK ((path = ANY (ARRAY['self_serve'::text, 'enterprise'::text]))),
   CONSTRAINT provisioning_jobs_region_check CHECK ((region = ANY (ARRAY['IN'::text, 'KSA'::text, 'SA'::text, 'AE'::text, 'QA'::text]))),
-  CONSTRAINT provisioning_jobs_requester_check CHECK (((requested_by IS NOT NULL) OR ((requested_by_staff IS NOT NULL) AND (source_tenant_id IS NOT NULL)))),
+  CONSTRAINT provisioning_jobs_requester_check CHECK (((requested_by IS NOT NULL) OR ((requested_by_staff IS NOT NULL) AND (source_tenant_id IS NOT NULL)) OR ((origin = 'self_serve'::text) AND (trial_signup_id IS NOT NULL)))),
   CONSTRAINT provisioning_jobs_status_check CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'done'::text, 'failed'::text, 'rolled_back'::text])))
 );
 CREATE INDEX idx_provisioning_jobs_requested_by ON master.provisioning_jobs USING btree (requested_by);
@@ -474,6 +509,14 @@ CREATE TABLE master.tenant_feature_overrides (
   CONSTRAINT tenant_feature_overrides_state_check CHECK ((state = ANY (ARRAY['on'::text, 'off'::text, 'kill'::text])))
 );
 
+CREATE TABLE master.tenant_module_readonly (
+  tenant_id uuid NOT NULL,
+  module_code text NOT NULL,
+  read_only_at timestamp with time zone DEFAULT now() NOT NULL,
+  export_until timestamp with time zone NOT NULL,
+  CONSTRAINT tenant_module_readonly_pkey PRIMARY KEY (tenant_id, module_code)
+);
+
 CREATE TABLE master.trial_signups (
   id uuid DEFAULT gen_random_uuid() NOT NULL,
   mobile_hash text NOT NULL,
@@ -531,6 +574,7 @@ CREATE UNIQUE INDEX uq_white_glove_open ON master.white_glove_engagements USING 
 ALTER TABLE master.discount_requests ADD CONSTRAINT discount_requests_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.discount_requests ADD CONSTRAINT discount_requests_reviewed_by_fkey FOREIGN KEY (reviewed_by) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.login_attempts ADD CONSTRAINT login_attempts_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES master.operators(id) DEFERRABLE;
+ALTER TABLE master.maintenance_windows ADD CONSTRAINT maintenance_windows_created_by_fkey FOREIGN KEY (created_by) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.operator_audit_log ADD CONSTRAINT operator_audit_log_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.operator_training_completions ADD CONSTRAINT operator_training_completions_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.plan_entitlements ADD CONSTRAINT plan_entitlements_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES master.plans(id) DEFERRABLE;
@@ -540,6 +584,7 @@ ALTER TABLE master.platform_invoices ADD CONSTRAINT platform_invoices_change_id_
 ALTER TABLE master.provisioning_job_steps ADD CONSTRAINT provisioning_job_steps_job_id_fkey FOREIGN KEY (job_id) REFERENCES master.provisioning_jobs(id) DEFERRABLE;
 ALTER TABLE master.provisioning_jobs ADD CONSTRAINT provisioning_jobs_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.provisioning_jobs ADD CONSTRAINT provisioning_jobs_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES master.operators(id) DEFERRABLE;
+ALTER TABLE master.provisioning_jobs ADD CONSTRAINT provisioning_jobs_trial_signup_id_fkey FOREIGN KEY (trial_signup_id) REFERENCES master.trial_signups(id) DEFERRABLE;
 ALTER TABLE master.regulatory_watch_entries ADD CONSTRAINT regulatory_watch_entries_recorded_by_fkey FOREIGN KEY (recorded_by) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.sessions ADD CONSTRAINT sessions_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.subscription_changes ADD CONSTRAINT subscription_changes_from_plan_id_fkey FOREIGN KEY (from_plan_id) REFERENCES master.plans(id) DEFERRABLE;
@@ -568,5 +613,7 @@ ALTER TABLE master.white_glove_engagements ADD CONSTRAINT white_glove_engagement
 --   master.support_tickets support_tickets_raised_by_staff_id_fkey: FOREIGN KEY (raised_by_staff_id) REFERENCES staff(id)
 --   master.support_tickets support_tickets_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 --   master.tenant_feature_overrides tenant_feature_overrides_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+--   master.tenant_module_readonly tenant_module_readonly_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+--   master.tenant_module_readonly: tenant row level security
 --   master.white_glove_engagements white_glove_engagements_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 --   master.white_glove_engagements: tenant row level security

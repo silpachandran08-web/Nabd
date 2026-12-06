@@ -5,6 +5,7 @@ import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.TenantContext;
+import com.nabd.hms.billing.LeakageService;
 import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.shared.notify.NotificationOutcome;
 import com.nabd.hms.shared.notify.NotificationPort;
@@ -31,6 +32,7 @@ import java.util.UUID;
 @Service
 public class DuesService {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DuesService.class);
     static final Duration REMIND_EVERY = Duration.ofHours(24);
     private static final Set<String> STATUSES = Set.of("unpaid", "partial", "paid", "refunded", "void");
     private static final Set<String> METHODS = Set.of("cash", "card", "upi", "other");
@@ -41,9 +43,13 @@ public class DuesService {
     private final AuditService audit;
     private final ActorDirectory actors;
     private final TenantContext tenantContext;
+    private final LeakageService leakage;
+    private final String billingUrl;
 
     DuesService(DuesRepository repo, ClinicClock clock, NotificationPort notifications, AuditService audit, ActorDirectory actors,
-                TenantContext tenantContext) {
+                TenantContext tenantContext, LeakageService leakage, @org.springframework.beans.factory.annotation.Value("${app.frontend-base-url}") String frontendBaseUrl) {
+        this.leakage = leakage;
+        this.billingUrl = frontendBaseUrl.replaceAll("/+$", "") + "/billing/dues";
         this.tenantContext = tenantContext;
         this.repo = repo;
         this.clock = clock;
@@ -144,8 +150,107 @@ public class DuesService {
         return repo.lockForWriteOff(tenantId, invoiceId).orElseThrow();
     }
 
+    @Transactional(readOnly = true)
+    public DuesSettings settings() {
+        return repo.settings(tenantContext.current());
+    }
+
+    @Transactional
+    public DuesSettings saveSettings(Integer autoRemindDays, boolean leakageDigestEnabled, UUID staffId) {
+        if (autoRemindDays != null && (autoRemindDays < 1 || autoRemindDays > 90)) {
+            throw bad("autoRemindDays must be between 1 and 90, or empty to switch it off.");
+        }
+        UUID tenantId = tenantContext.current();
+        var before = repo.settings(tenantId);
+        var after = new DuesSettings(autoRemindDays, leakageDigestEnabled);
+        repo.saveSettings(tenantId, after, staffId);
+        audit.record(tenantId, "staff", staffId, actors.findActor(tenantId, staffId).map(ActorDirectory.Actor::name).orElse("Unknown"),
+                actors.findActor(tenantId, staffId).map(ActorDirectory.Actor::role).orElse("Unknown"), null, "billing.dues_settings_changed", "dues_settings", tenantId,
+                before, after);
+        return after;
+    }
+
+    /** Job path: both automations for one clinic. @return false when the clinic has both switched off */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public boolean automate(UUID tenantId) {
+        DuesSettings s = repo.settings(tenantId);
+        if (s.autoRemindDays() == null && !s.leakageDigestEnabled()) {
+            return false;
+        }
+        autoRemind(tenantId);
+        leakageDigestIfDue(tenantId);
+        return true;
+    }
+
+    /** Job path (inside the clinic's TenantScope transaction): each patient whose oldest open invoice is at least N days old gets one reminder per N days.
+     * Consent and quiet hours are the notification port's (a blocked patient is skipped, not an error). @return reminders sent */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public int autoRemind(UUID tenantId) {
+        Integer days = repo.settings(tenantId).autoRemindDays();
+        if (days == null || !notifications.sendable(NotificationPurpose.DUES_REMINDER, "en")) { // a missing template would mark the whole transaction rollback-only
+            return 0;
+        }
+        Instant now = clock.now();
+        ZoneId zone = clock.zone(tenantId);
+        int sent = 0;
+        // shortcut: first 200 patients per run, oldest first; the rest follow on the next daily run
+        for (DuesRow row : repo.dues(tenantId, clock.today(zone), zone.getId(), now.minus(Duration.ofDays(days)), null, null, null, 200)) {
+            if (row.lastRemindedAt() != null && row.lastRemindedAt().isAfter(now.minus(Duration.ofDays(days)))) {
+                continue;
+            }
+            try {
+                remind(row.patientId(), "whatsapp", false, null);
+                sent++;
+            } catch (ApiException e) { // no consented channel, no template yet: skipped, not retried until the next daily run
+                log.info("auto dues reminder skipped for tenant {}: {}", tenantId, e.getMessage());
+            }
+        }
+        return sent;
+    }
+
+    /** Job path: once per clinic day, the owners get yesterday's leakage (discounts, overrides, write-offs, refunds) as counts and an amount.
+     * @return true when a digest was requested */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public boolean leakageDigestIfDue(UUID tenantId) {
+        if (!repo.settings(tenantId).leakageDigestEnabled()) {
+            return false;
+        }
+        LocalDate day = clock.clinicDate(tenantId);
+        if (!repo.claimLeakageDay(tenantId, day)) {
+            return false;
+        }
+        LocalDate yesterday = day.minusDays(1);
+        if (!notifications.sendable(NotificationPurpose.LEAKAGE_DIGEST, "en")) {
+            return false; // no approved template yet
+        }
+        var r = leakage.report(yesterday, yesterday, null);
+        if (r.totals().count() == 0) {
+            return false; // alerts, not noise
+        }
+        List<String> params = List.of(yesterday.toString(), String.valueOf(r.totals().count()),
+                r.currency() + " " + BigDecimal.valueOf(r.totals().totalMinor(), 2).toPlainString(), billingUrl);
+        boolean any = false;
+        for (ActorDirectory.OwnerContact o : actors.activeOwners(tenantId)) {
+            if (o.mobilePhone() == null || o.mobilePhone().isBlank()) {
+                continue;
+            }
+            try {
+                notifications.request(new NotificationRequest(NotificationPurpose.LEAKAGE_DIGEST, "leakage_digest", tenantId, null, o.mobilePhone(), "en", params,
+                        null, null, null, "leakage-digest:" + yesterday + ":" + tenantId + ":" + o.id()));
+                any = true;
+            } catch (ApiException e) { // no approved template yet
+                log.info("leakage digest for tenant {} not sent: {}", tenantId, e.getMessage());
+            }
+        }
+        return any;
+    }
+
     private void record(UUID staffId, String action, String entity, UUID entityId, Object after) {
         UUID tenantId = tenantContext.current();
+        if (staffId == null) { // the automatic reminder
+            audit.record(tenantId, "system", null, "Auto reminder", "System", null, action, entity, entityId, null, after);
+            return;
+        }
         String[] a = actors.findActor(tenantId, staffId).map(x -> new String[]{x.name(), x.role()}).orElse(new String[]{"Unknown", "Unknown"});
         audit.record(tenantId, "staff", staffId, a[0], a[1], null, action, entity, entityId, null, after);
     }

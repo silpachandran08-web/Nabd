@@ -31,9 +31,9 @@ class TemplateCatalogueApiTest extends ApiTestBase {
     void everyCatalogueTemplatePassesPhiLintMetaRulesAndRendersWithNoVariableLeft() {
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT key, language, category, body, example_values, slot_types FROM template_catalogue ORDER BY key, language");
-        assertThat(rows).hasSize(92); // FIN-021: deposit_refunded en/hi/kn/te; PHL-015: rx_balance_ready; COM-043: appt_nudge; COM-044: package_session_nudge, package_grace; FEF-041: kn/te for those three and hi/kn/te for queue_paused; PHL-043: lab_fasting
-        assertThat(rows.stream().map(r -> r.get("key")).distinct()).hasSize(23);
-        assertThat(rows.stream().map(r -> r.get("language")).distinct()).containsExactlyInAnyOrder("en", "hi", "kn", "te");
+        assertThat(rows).hasSize(226); // FEF-042: all 30 keys in hi-Latn, ta, ml, bn (+120); FIN-030: estimate_ready en/hi/kn/te; FIN-021: deposit_refunded en/hi/kn/te; PHL-015: rx_balance_ready; COM-043: appt_nudge; COM-044: package_session_nudge, package_grace; FEF-041: kn/te for those three and hi/kn/te for queue_paused; PHL-043: lab_fasting
+        assertThat(rows.stream().map(r -> r.get("key")).distinct()).hasSize(30);
+        assertThat(rows.stream().map(r -> r.get("language")).distinct()).containsExactlyInAnyOrder("en", "hi", "kn", "te", "hi-Latn", "ta", "ml", "bn");
         for (Map<String, Object> r : rows) {
             String body = (String) r.get("body");
             List<String> examples = strings(r.get("example_values"));
@@ -51,6 +51,18 @@ class TemplateCatalogueApiTest extends ApiTestBase {
             }
             assertThat(rendered).as(id).doesNotContain("{{").doesNotContain("}}");
             assertThat(body).as(id).doesNotContainPattern("[\\u200B-\\u200D\\uFEFF]");
+            String script = switch ((String) r.get("language")) { // FEF-042: each new pack is in its own script (hi-Latn stays Latin)
+                case "ta" -> "[\\u0B80-\\u0BFF]";
+                case "ml" -> "[\\u0D00-\\u0D7F]";
+                case "bn" -> "[\\u0980-\\u09FF]";
+                default -> null;
+            };
+            if (script != null) {
+                assertThat(Pattern.compile(script).matcher(rendered).find()).as(id).isTrue();
+            }
+            if ("hi-Latn".equals(r.get("language"))) {
+                assertThat(Pattern.compile("[\\u0900-\\u097F]").matcher(rendered).find()).as(id).isFalse();
+            }
             if ("hi".equals(r.get("language"))) {
                 assertThat(Pattern.compile("[\\u0900-\\u097F]").matcher(rendered).find()).as(id).isTrue(); // Devanagari survives the database
             }
@@ -76,20 +88,20 @@ class TemplateCatalogueApiTest extends ApiTestBase {
 
         ResponseEntity<Map> resp = exchange(path, HttpMethod.POST, authedJsonBody(op, Map.of("languages", List.of("en", "hi"))), Map.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
-        assertThat(resp.getBody().get("submitted")).isEqualTo(46); // FIN-021: + deposit_refunded EN/HI; PHL-015: + rx_balance_ready EN/HI; PHL-043: + lab_fasting EN/HI; COM-044: + 2 package templates x EN/HI; FEF-041: queue_paused in HI
+        assertThat(resp.getBody().get("submitted")).isEqualTo(58); // PHL-031: + refill_reminder, refill_visit_reminder, refill_ready EN/HI; FIN-030: + estimate_ready EN/HI; FIN-021: + deposit_refunded EN/HI; PHL-015: + rx_balance_ready EN/HI; PHL-043: + lab_fasting EN/HI; COM-044: + 2 package templates x EN/HI; FEF-041: queue_paused in HI
 
         String owner = ownerToken(tenant);
         List<Map<String, Object>> queued = exchange(LIST, HttpMethod.GET, authed(owner), List.class).getBody();
-        assertThat(queued).hasSize(46).allMatch(t -> "catalogue".equals(t.get("source")) && "queued".equals(t.get("status")));
+        assertThat(queued).hasSize(58).allMatch(t -> "catalogue".equals(t.get("source")) && "queued".equals(t.get("status")));
         assertThat(queued).allMatch(t -> ("Test Clinic " + tenant.slug()).equals(t.get("headerText"))); // NB-198: header = clinic name
 
         for (int i = 0; i < 30 && stillQueued(tenant); i++) {
             job.runOnce(); // paced: perRun templates per run, shared with whatever else is queued
         }
         List<Map<String, Object>> done = exchange(LIST, HttpMethod.GET, authed(owner), List.class).getBody();
-        assertThat(done).hasSize(46).allMatch(t -> "approved".equals(t.get("status"))); // LoggingWhatsAppClient auto-approves
+        assertThat(done).hasSize(58).allMatch(t -> "approved".equals(t.get("status"))); // LoggingWhatsAppClient auto-approves
         assertThat(done.stream().map(t -> t.get("language")).distinct()).containsExactlyInAnyOrder("en", "hi");
-        assertThat(done.stream().map(t -> t.get("key")).distinct()).hasSize(23);
+        assertThat(done.stream().map(t -> t.get("key")).distinct()).hasSize(30);
 
         // the second call is refused; bad input and a clinic token are refused
         ResponseEntity<Map> again = exchange(path, HttpMethod.POST, authedJsonBody(op, Map.of("languages", List.of("en"))), Map.class);
@@ -108,7 +120,7 @@ class TemplateCatalogueApiTest extends ApiTestBase {
         SeededTenant b = seedTenant();
         catalogueTemplates.instantiateDefaults(a.id(), "SA");
         assertThat(exchange(LIST, HttpMethod.GET, authed(ownerToken(b)), List.class).getBody()).isEmpty();
-        assertThat(exchange(LIST, HttpMethod.GET, authed(ownerToken(a)), List.class).getBody()).hasSize(23);
+        assertThat(exchange(LIST, HttpMethod.GET, authed(ownerToken(a)), List.class).getBody()).hasSize(30);
     }
 
     @Test
@@ -127,7 +139,7 @@ class TemplateCatalogueApiTest extends ApiTestBase {
         assertThat(last.get("status")).isEqualTo("done");
         UUID tenantId = UUID.fromString((String) last.get("createdTenantId"));
         assertThat(inTenantTx(tenantId, () -> jdbc.queryForObject("SELECT count(*) FROM whatsapp_templates WHERE catalogue_key IS NOT NULL", Integer.class)))
-                .isEqualTo(46); // FIN-021: deposit_refunded EN + HI; PHL-015: rx_balance_ready EN + HI; PHL-043: lab_fasting EN + HI; India: EN + HI; FEF-041 queue_paused has HI too; COM-044 added 2 package templates (the clinic's state language is not recorded yet)
+                .isEqualTo(58); // PHL-031: refill_reminder, refill_visit_reminder, refill_ready EN + HI; FIN-030: estimate_ready EN + HI; FIN-021: deposit_refunded EN + HI; PHL-015: rx_balance_ready EN + HI; PHL-043: lab_fasting EN + HI; India: EN + HI; FEF-041 queue_paused has HI too; COM-044 added 2 package templates (the clinic's state language is not recorded yet)
         assertThat(catalogueTemplates.instantiateDefaults(tenantId, "IN")).isZero();
     }
 

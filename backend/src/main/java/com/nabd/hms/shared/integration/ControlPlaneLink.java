@@ -10,7 +10,7 @@ public interface ControlPlaneLink {
 
     /**
      * Tells the global login router that this identifier (staff email or mobile) signs in in {@code region}. Fire and forget, after the
-     * caller's transaction commits: a failure is logged without the identifier and the user is simply asked to choose a country.
+     * caller's transaction commits and retried a few times when the Control Plane is down (PLT-063): a final failure is logged without the identifier and the user is simply asked to choose a country.
      */
     void registerLoginRoute(String identifier, String region);
 }

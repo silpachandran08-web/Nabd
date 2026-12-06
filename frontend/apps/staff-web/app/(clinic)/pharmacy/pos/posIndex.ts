@@ -3,7 +3,9 @@
 // then searchIndex per keystroke and byBarcode per scan. Pure (unit-tested with 5,000 items).
 import type { PharmacyItemIndexEntry } from "@nabd/api-client/generated";
 
-export type PosItem = { id: string; code: string; name: string; generic: string | null; gtin: string | null; price: number; scheduleClass: string; isRx: boolean; onHand: number };
+export type PosItem = { id: string; code: string; name: string; generic: string | null; gtin: string | null; price: number; scheduleClass: string; isRx: boolean; onHand: number;
+  /** PHL-035: set only on items from the offline copy that cannot be sold without the server ("rx": Rx/scheduled, "price": no valid price). */
+  blocked?: "rx" | "price" };
 /** `words[n]`: the lower-cased words of item n, brand name first; `nameWords[n]` says how many of them are the brand name. */
 export type PosIndex = { items: PosItem[]; words: string[][]; nameWords: number[]; byGtin: Map<string, PosItem> };
 

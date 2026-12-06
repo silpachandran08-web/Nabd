@@ -39,7 +39,6 @@ import java.util.UUID;
 public class RefundService {
 
     static final String THRESHOLD_POLICY = "refund_owner_threshold";
-    static final String CREDIT_NOTE_ISSUED = "billing.credit_note.issued.v1";
     static final String OWNER_ROLE = "Owner"; // built-in role name; a custom role cannot take it (roles are unique per tenant)
     /** Default owner-approval threshold in minor units while the clinic has no policy row: INR 2,000 / SAR 100 (FIN-013). */
     private static final Map<String, Long> DEFAULT_THRESHOLD_MINOR = Map.of("INR", 200_000L, "SAR", 10_000L, "AED", 10_000L, "QAR", 10_000L);
@@ -189,7 +188,7 @@ public class RefundService {
                 Map.of("status", "approved", "creditNoteId", creditNoteId, "creditNoteNumber", number, "amountMinor", note.totalMinor(), "invoiceStatus", status));
         events.publish(tenantId, DomainEventType.REFUND_APPROVED, requestId, Map.of("refundRequestId", requestId, "invoiceId", invoice.id(),
                 "amountMinor", note.totalMinor(), "methods", List.copyOf(methods)));
-        events.publish(tenantId, CREDIT_NOTE_ISSUED, Map.of("tenantId", tenantId, "invoiceId", invoice.id(), "creditNoteId", creditNoteId,
+        events.publish(tenantId, DomainEventType.CREDIT_NOTE_ISSUED, creditNoteId, Map.of("invoiceId", invoice.id(), "creditId", creditNoteId,
                 "totalMinor", note.totalMinor(), "currency", req.currency()));
         if (!returned.isEmpty()) { // PHL-011: goods came back into stock with this credit note
             events.publish(tenantId, DomainEventType.PHARMACY_RETURN_ACCEPTED, creditNoteId, Map.of("invoiceId", invoice.id(), "creditId", creditNoteId,
@@ -293,7 +292,16 @@ public class RefundService {
 
     private List<Target> targets(UUID tenantId, UUID invoiceId, String currency, List<RefundRequestRequest.RefundTarget> given, long totalMinor) {
         List<Target> out = new ArrayList<>();
-        for (var t : given) out.add(new Target(t.paymentId(), Money.of(t.amount(), currency).amountMinor()));
+        if (given == null || given.isEmpty()) { // as paid: oldest payment first, each gives back at most what it still holds
+            long left = totalMinor;
+            for (var p : repo.payments(tenantId, invoiceId)) {
+                long take = Math.min(left, p.amountMinor() - p.refundedMinor());
+                if (take <= 0) continue;
+                out.add(new Target(p.id(), take));
+                left -= take;
+            }
+        }
+        else for (var t : given) out.add(new Target(t.paymentId(), Money.of(t.amount(), currency).amountMinor()));
         checkTargets(tenantId, invoiceId, out, totalMinor);
         return out;
     }

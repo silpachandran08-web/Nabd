@@ -104,6 +104,8 @@ class Fin019GatewayApiTest extends S16E16FakeServicesBase {
                 String.class, c.tenant().id(), c.tenant().id());
         assertThat(dump).contains("gateway-razorpay").doesNotContain(KEY_SECRET).doesNotContain(KEY_ID);
         assertThat(inTenantTx(c.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE action = 'billing.gateway_connected'", Integer.class))).isEqualTo(1);
+        assertThat(new JdbcTemplate(superuserDataSource()).queryForList("SELECT payload::text FROM outbox_events WHERE tenant_id = ? AND event_type = 'billing.gateway.connected.v1'", String.class, c.tenant().id()))
+                .singleElement().asString().contains("\"provider\"").doesNotContain(KEY_SECRET).doesNotContain(KEY_ID);
         Map<?, ?> cur = exchange("/v1/billing/gateway-accounts/current", HttpMethod.GET, authed(c.token()), Map.class).getBody();
         assertThat(cur.get("connected")).isEqualTo(true);
         assertThat(cur.toString()).doesNotContain(KEY_SECRET);

@@ -41,7 +41,8 @@ class Cln045QuickConsultProfileApiTest extends ApiTestBase {
                 assertThat(r.get("merged_is_noop")).isEqualTo(true); // a second merge changes nothing
             } else if (List.of("DERM", "DENT", "PED", "ENT", "ORTH", "GYN", "HOM", "AYU").contains(r.get("code"))) {
                 assertThat(r.get("quick")).as("%s", r.get("code")).isNull();
-                assertThat((Integer) r.get("config_version")).as("%s", r.get("code")).isEqualTo(2); // untouched by V3860
+                // untouched by V3860; V4010 (CLN-044) bumped the profiles that got field sets
+                assertThat((Integer) r.get("config_version")).as("%s", r.get("code")).isEqualTo(List.of("DERM", "ORTH", "GYN", "AYU").contains(r.get("code")) ? 3 : 2);
             }
         }
     }

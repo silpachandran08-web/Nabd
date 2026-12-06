@@ -205,7 +205,7 @@ class ClinicalReadScopeApiTest extends ApiTestBase {
                 authedJsonBody(ownerToken, Map.of("consentType", "data_processing")), Void.class);
         SeededStaff doc = seedStaff(tenant, seedBreakGlassDoctorRole(tenant.id()), "rs7d@a.com", "+919810000013", false);
         setScope(doc.id(), "own_patients_only");
-        ResponseEntity<Map> bg = activateBreakGlass(loginAndGetAccessToken(doc), "unconscious patient, no id", null);
+        ResponseEntity<Map> bg = activateBreakGlass(loginAndGetAccessToken(doc), "unconscious patient, no id", null, UUID.fromString(stranger.patientId()));
         assertThat(bg.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String bgToken = (String) bg.getBody().get("accessToken");
 

@@ -8,6 +8,7 @@ import com.nabd.hms.common.ClinicClock;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.nursing.dto.VaccineRecordRequest;
 import com.nabd.hms.nursing.dto.VaccineRecordResponse;
+import com.nabd.hms.specialty.api.VaccineDoseLink;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,9 +22,8 @@ import java.util.UUID;
 import static com.nabd.hms.nursing.NursingModels.VaccineRecordRow;
 
 /**
- * NUR-B2: record-only vaccine log. It stores exactly what the nurse entered. There is no schedule,
- * no due-date and no series logic anywhere in this class on purpose: no immunisation schedule
- * reference data exists, so a "due list" is not offered.
+ * NUR-B2: vaccine log. It stores exactly what the nurse entered. CLN-052: when the nurse names a schedule dose the
+ * child's calendar (specialty.api.VaccineDoseLink) marks it given; due dates and series logic live there, not here.
  */
 @Service
 public class VaccineRecordService {
@@ -34,8 +34,11 @@ public class VaccineRecordService {
     private final AuditService auditService;
 
     private final ActorDirectory actors;
+    private final VaccineDoseLink doses;
 
-    VaccineRecordService(NursingRepository repo, TenantContext tenantContext, ClinicClock clock, AuditService auditService, ActorDirectory actors) {
+    VaccineRecordService(NursingRepository repo, TenantContext tenantContext, ClinicClock clock, AuditService auditService, ActorDirectory actors,
+                         VaccineDoseLink doses) {
+        this.doses = doses;
         this.actors = actors;
         this.repo = repo;
         this.tenantContext = tenantContext;
@@ -51,10 +54,13 @@ public class VaccineRecordService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "queue-entry-mismatch", "Visit does not match patient",
                     "The queue entry does not belong to this patient.");
         }
+        String doseCode = blankToNull(req.scheduleDoseCode());
+        if (doseCode != null) doses.claim(req.patientId(), doseCode); // 400 unknown dose, 409 DOSE_ALREADY_GIVEN
         UUID id = repo.insertVaccineRecord(tenantId, req.patientId(), req.queueEntryId(), staffId, req.vaccineName().trim(),
                 req.dose().trim(), req.route(), blankToNull(req.site()), blankToNull(req.lotNumber()), req.expiryDate(),
-                blankToNull(req.notes()));
+                blankToNull(req.notes()), doseCode);
         VaccineRecordResponse out = toResponse(tenantId, repo.findVaccineRecord(tenantId, id).orElseThrow());
+        if (doseCode != null) doses.markGiven(req.patientId(), doseCode, id, clock.clinicDate(tenantId, out.administeredAt()));
         var actor = actors.findActor(tenantId, staffId).orElseThrow(ApiException::notFound);
         auditService.record(tenantId, "staff", staffId, actor.name(), actor.role(), null,
                 "nursing.vaccine_recorded", "vaccine_record", id, null, auditPayload(out));

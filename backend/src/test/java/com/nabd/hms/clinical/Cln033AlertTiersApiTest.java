@@ -153,7 +153,7 @@ class Cln033AlertTiersApiTest extends ApiTestBase {
     }
 
     private ResponseEntity<Map> tiersVersion(String token, String ack, List<Map<String, String>> rows) {
-        Map<String, Object> body = new HashMap<>(Map.of("tiers", rows));
+        Map<String, Object> body = new HashMap<>(Map.of("tiers", rows, "reason", "test activation"));
         if (ack != null) {
             body.put("csoAckRef", ack);
         }

@@ -81,6 +81,23 @@ class CommsConsumerTest {
                 + "\",\"data\":{\"version\":1,\"requestId\":\"r1\"}}";
     }
 
+    /** COM-024: the gateway also reads ev:in:organization (messaging settings), same group, same ledger, same dead letter. */
+    @Test
+    void readsTheOrganizationStreamToo() {
+        String id = "evt-org-" + UUID.randomUUID();
+        valkey.opsForStream().add(StreamRecords.newRecord().in("ev:in:organization").ofMap(Map.of("ce", ce(id, "comms.notification.requested.v1"))));
+        valkey.opsForStream().add(StreamRecords.newRecord().in("ev:in:organization").ofMap(Map.of("ce", ce(id, "comms.notification.requested.v1"))));
+        assertThat(consumer.pollOnce()).containsExactly(Outcome.APPLIED, Outcome.DUPLICATE);
+        assertThat(seen).containsOnlyOnce(id);
+        assertThat(consumer.pollOnce()).isEmpty();
+        long dlqBefore = valkey.opsForStream().size("ev:in:dlq");
+        valkey.opsForStream().add(StreamRecords.newRecord().in("ev:in:organization").ofMap(Map.of("ce", "not json")));
+        assertThat(consumer.pollOnce()).containsExactly(Outcome.DEAD_LETTERED);
+        assertThat(valkey.opsForStream().size("ev:in:dlq") - dlqBefore).isEqualTo(1);
+        var last = valkey.opsForStream().reverseRange("ev:in:dlq", org.springframework.data.domain.Range.unbounded()).get(0);
+        assertThat(last.getValue().get("originalStream")).isEqualTo("ev:in:organization");
+    }
+
     @Test
     void appliesOnceThenIgnoresDuplicateAndUnhandledTypes() {
         String id = "evt-" + UUID.randomUUID();

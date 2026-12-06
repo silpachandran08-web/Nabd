@@ -21,4 +21,7 @@ public interface TenantSettingsPort {
 
     /** ADM-009: demo_only -> live; a no-op when the gate is already open (the DB trigger re-checks DPA and plan). */
     void openDataGate(UUID tenantId);
+
+    /** ACC-051: the owner's aggregator listing switch; the caller records the change time and publishes the event. */
+    void setAggregatorListed(UUID tenantId, boolean listed);
 }

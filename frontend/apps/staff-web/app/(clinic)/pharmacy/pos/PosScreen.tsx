@@ -9,7 +9,8 @@ import type { FefoPickEntry, FefoPickResponse, PharmacyItemIndexEntry, QuoteResp
 import type { Invoice, RxLine } from "@nabd/api-client/types";
 import { api, ApiError, errorText, intentKeys } from "../../../lib/api";
 import { can } from "../../../lib/permissions";
-import { getIdentity } from "../../../lib/session";
+import { getIdentity, getTenantId } from "../../../lib/session";
+import { formatClinicTime, toClinicDateTime } from "../../../lib/clinicTime";
 import { classBadge } from "../../../lib/pharmacyRules";
 import { usePaymentMethodLabel } from "../../../lib/paymentMethodText";
 import { EmptyState, ErrorState, Skeleton } from "../../../components/ui/StateViews";
@@ -26,6 +27,8 @@ import type { Tender } from "../../../components/checkout/tender";
 import { registerScanTarget } from "../../../shell/barcodeWedge";
 import CameraScan, { cameraScanSupported } from "./CameraScan";
 import { buildIndex, byBarcode, searchIndex, type PosIndex, type PosItem } from "./posIndex";
+import { applySnapshot, copyRows, isStale, offlineBlock, pickFefo, pillState, saleDay, sellableBatches, sinceSeq, type LocalCopy, type Snapshot } from "./posOffline";
+import { readPosCopy, writePosCopy } from "./posCopyStore";
 import { addItem, batchLabels, needsRx, saleBody, setQty, tenderSettles, type CartLine } from "./posCart";
 import co from "../../checkout/checkout.module.css";
 import styles from "./pos.module.css";
@@ -77,7 +80,52 @@ export default function PosScreen() {
   const searchRef = useRef<HTMLInputElement>(null);
   const payRef = useRef<HTMLButtonElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
+  // PHL-035: the local copy. `offline` = the item index could not be fetched and the copy is in use; `lastFailed` = the last sync attempt failed.
+  const [copy, setCopy] = useState<LocalCopy | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [lastFailed, setLastFailed] = useState(false);
+  const [clock, setClock] = useState(() => Date.now());
   const keys = useRef(intentKeys()); // one Idempotency-Key per sale: a retry after a timeout cannot sell twice
+
+  // The counter's offline copy, kept fresh by delta on change_seq (a full snapshot at least every 12 h). Never throws: a failure only
+  // marks the pill; the index shown online is always the live one.
+  const syncCopy = useCallback(async () => {
+    const tenantId = getTenantId();
+    if (!tenantId) return;
+    setSyncing(true);
+    try {
+      const prev = await readPosCopy(tenantId);
+      const snap = await api.get<Snapshot>(`/pharmacy/sync/snapshot?sinceSeq=${sinceSeq(prev, Date.now())}`);
+      const next = applySnapshot(prev, snap, tenantId, Date.now());
+      await writePosCopy(next);
+      setCopy(next);
+      setLastFailed(false);
+    } catch {
+      setLastFailed(true);
+    } finally {
+      setSyncing(false);
+      setClock(Date.now());
+    }
+  }, []);
+
+  // No answer from the server (network error, timeout, gateway down): sell from the copy if there is one. A server answer (4xx/5xx
+  // from the app itself) is never "offline": it is shown as the error it is.
+  const loadFromCopy = useCallback(async (): Promise<boolean> => {
+    const tenantId = getTenantId();
+    const stored = tenantId ? await readPosCopy(tenantId) : null;
+    setClock(Date.now());
+    if (!stored) return false;
+    setCopy(stored);
+    setLastFailed(true);
+    const day = saleDay(toClinicDateTime(Date.now()).date, toClinicDateTime(stored.syncedAt).date);
+    const ix = buildIndex(copyRows(stored, day));
+    for (const i of ix.items) { const src = stored.items[i.id]; const b = src ? offlineBlock(stored, src, day) : null; if (b) i.blocked = b; }
+    setIndex(ix);
+    setRules({ pharmacistOnDuty: true, ackClasses: [], pharmacistWarningClasses: [] }); // scheduled classes are blocked offline: nothing to confirm
+    setOffline(true);
+    return true;
+  }, []);
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -85,11 +133,21 @@ export default function PosScreen() {
       const [rows, counter] = await Promise.all([api.get<PharmacyItemIndexEntry[]>("/pharmacy/items/index"), api.get<CounterRules>("/pharmacy/counter-rules")]);
       setRules(counter);
       setIndex(buildIndex(rows));
+      setOffline(false);
+      void syncCopy();
     } catch (e) {
+      if ((!(e instanceof ApiError) || e.status >= 502) && await loadFromCopy()) return;
       setLoadError(errorText(e, t("loadFailed")));
     }
-  }, [t]);
+  }, [t, syncCopy, loadFromCopy]);
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
+  // offline: look for the server every 30 s (and at once when the browser reports a link); online: a delta sync every 5 min
+  useEffect(() => {
+    const timer = setInterval(() => { if (offline) void load(); else void syncCopy(); setClock(Date.now()); }, offline ? 30_000 : 300_000);
+    const onLine = () => void load();
+    window.addEventListener("online", onLine);
+    return () => { clearInterval(timer); window.removeEventListener("online", onLine); };
+  }, [offline, load, syncCopy]);
   useEffect(() => () => { if (receiptUrl) URL.revokeObjectURL(receiptUrl); }, [receiptUrl]);
 
   const results = useMemo(() => (index ? searchIndex(index, query) : []), [index, query]);
@@ -97,7 +155,7 @@ export default function PosScreen() {
 
   // Server totals and first-expiry batches for the cart as it stands; an answer for an older cart is never shown.
   useEffect(() => {
-    if (cart.length === 0) return;
+    if (cart.length === 0 || offline) return;
     const ctl = new AbortController();
     const timer = setTimeout(() => {
       if (canView) {
@@ -111,14 +169,33 @@ export default function PosScreen() {
         .catch((e) => { if (!ctl.signal.aborted && e instanceof ApiError && (e.status === 409 || e.status === 422)) setPickError({ key: cartKey, value: e.detail || t("stockChanged") }); });
     }, 120);
     return () => { clearTimeout(timer); ctl.abort(); };
-  }, [cart, cartKey, canView, t]);
+  }, [cart, cartKey, canView, offline, t]);
 
   const totals = cart.length > 0 && quote?.key === cartKey ? quote.value.totals ?? null : null;
   const currency = quote?.value.currency ?? invoice?.currency ?? "INR";
   const totalMinor = totals?.totalMinor ?? 0;
   const quoteProblem = cart.length > 0 && quoteError?.key === cartKey ? quoteError.value : null;
-  const stockProblem = cart.length > 0 && pickError?.key === cartKey ? pickError.value : null;
-  const linePicks = (l: CartLine) => (picks?.key === cartKey ? batchLabels(picks.value[l.item.id] ?? [], batches[l.item.id] ?? []) : []);
+  const stockProblem = offline ? (cart.some((l) => localPicks?.[l.item.id] === null) ? t("offlineStock") : null) : cart.length > 0 && pickError?.key === cartKey ? pickError.value : null;
+  // offline: first-expiry-first on the copy's unexpired active batches, by the clinic date (never earlier than the last sync's date)
+  const day = copy ? saleDay(toClinicDateTime(clock).date, toClinicDateTime(copy.syncedAt).date) : "";
+  const localPicks = useMemo(() => {
+    if (!offline || !copy) return null;
+    const out: Record<string, ReturnType<typeof pickFefo>> = {};
+    for (const l of cart) out[l.item.id] = pickFefo(sellableBatches(copy, l.item.id, day), l.qty);
+    return out;
+  }, [offline, copy, cart, day]);
+  const localLabels = (l: CartLine) => {
+    const p = localPicks?.[l.item.id];
+    if (!p || !copy) return [];
+    return p.filter((x) => copy.batches[x.batchId]?.batchNo && x.expiryDate).map((x) => {
+      const [y, m] = (x.expiryDate ?? "").split("-");
+      return `${copy.batches[x.batchId].batchNo} · exp ${m}/${y}${p.length > 1 ? ` ×${x.qty}` : ""}`;
+    });
+  };
+  const stale = !!copy && isStale(copy, clock);
+  const pill = pillState(copy, { syncing, lastFailed }, clock);
+  const localSubtotalMinor = Math.round(cart.reduce((n, l) => n + l.item.price * l.qty * 100, 0));
+  const linePicks = (l: CartLine) => (offline ? localLabels(l) : picks?.key === cartKey ? batchLabels(picks.value[l.item.id] ?? [], batches[l.item.id] ?? []) : []);
   const rows: Tender[] = tenders ?? [{ id: 1, method: "cash", amount: (totalMinor / 100).toFixed(2) }];
   const waitingRx = cart.some(needsRx);
   const waitingAck = !!rules && cart.some((l) => needsAck(l, rules)); // PHL-023
@@ -130,7 +207,7 @@ export default function PosScreen() {
     setQuery("");
     setHi(0);
     setNote(r.added ? { text: t("added", { name: item.name }), bad: false }
-      : { text: item.onHand <= 0 ? t("outOfStock", { name: item.name }) : t("noMoreStock", { name: item.name, qty: item.onHand }), bad: true });
+      : { text: item.blocked ? t("needsInternet", { name: item.name }) : item.onHand <= 0 ? t("outOfStock", { name: item.name }) : t("noMoreStock", { name: item.name, qty: item.onHand }), bad: true });
     if (!r.added) return;
     setSel(item.code);
     setTenders(null);
@@ -195,7 +272,7 @@ export default function PosScreen() {
   };
 
   async function completeSale() {
-    if (busy || cart.length === 0 || waitingRx || waitingAck) return;
+    if (busy || offline || cart.length === 0 || waitingRx || waitingAck) return;
     if (canPay && !tenderSettles(rows, totalMinor)) {
       setSaleError(totals ? t("tenderMismatch", { total: money(totalMinor) }) : t("totalPending"));
       return;
@@ -233,7 +310,7 @@ export default function PosScreen() {
   }
 
   function pay() {
-    if (invoice || cart.length === 0 || waitingRx || waitingAck) return;
+    if (invoice || offline || cart.length === 0 || waitingRx || waitingAck) return;
     if (paying || !canPay) void completeSale();
     else setPaying(true);
   }
@@ -275,15 +352,33 @@ export default function PosScreen() {
   if (loadError && !index) return <main className={co.page}><ErrorState message={loadError} onRetry={() => void load()} /></main>;
   if (!index || !rules) return <main className={co.page}><Skeleton rows={6} label={t("loading")} /></main>;
 
+  const pillLabel = { syncing: t("pillSyncing"), synced: t("pillSynced"), stale: t("pillStale"), offline: t("pillOffline", { n: 0 }), none: "" }[pill];
+  const pillEl = pill !== "none" && <StatusPill tone={pill === "synced" ? "ok" : pill === "syncing" ? "sync" : pill === "stale" ? "danger" : "warn"} label={pillLabel} />;
+
   const header = (
     <div className={co.strip}>
       <div className={co.stripIdentity}>
         <h1 className={co.stripName}>{t("title")}</h1>
         <span className={co.stripMeta}>{t("meta")}</span>
       </div>
+      {pillEl}
       <Link className={co.backBtn} href="/checkout/otc">{t("fullCounterSale")}</Link>
     </div>
   );
+
+  const syncedAt = copy ? formatClinicTime(copy.syncedAt) : "";
+
+  // A copy older than 24 h cannot prove its prices, expiries or stock. Offline there is no way to check them, so selling is held
+  // (the story asks for a manager PIN override; how a PIN is checked offline is a pending decision, so there is none: fail closed).
+  if (offline && stale) {
+    return (
+      <main className={co.page}>
+        {header}
+        <p className={co.errorState} role="alert" data-testid="pos-stale-held">{t("staleHeld", { time: syncedAt })}</p>
+        <button type="button" className={co.backBtn} onClick={() => void load()}>{t("retryConnection")}</button>
+      </main>
+    );
+  }
 
   if (invoice) {
     return (
@@ -325,6 +420,7 @@ export default function PosScreen() {
     <main className={co.page}>
       {header}
       {loadError && <p className={co.errorState} role="alert">{loadError}</p>}
+      {offline && <p className={co.errorState} role="status" data-testid="pos-offline">{t("offlineBanner", { time: syncedAt })}</p>}
       {/* PHL-023: stays for as long as the cart holds a line of a class that warns; the sale is not blocked, the server audits it */}
       {pharmacistWarning(cart, rules) && <p className={co.errorState} role="alert" data-testid="pos-no-pharmacist">{t("noPharmacist")}</p>}
       <div className={styles.layout}>
@@ -340,14 +436,14 @@ export default function PosScreen() {
           <p className={styles.hint}>{t("keys")}</p>
           <ul id="pos-results" role="listbox" aria-label={t("results")} className={styles.results}>
             {results.map((r, i) => (
-              <li key={r.code} id={`pos-r-${r.code}`} role="option" aria-selected={i === hi} aria-disabled={r.onHand <= 0}
+              <li key={r.code} id={`pos-r-${r.code}`} role="option" aria-selected={i === hi} aria-disabled={r.onHand <= 0 || !!r.blocked}
                 className={`${styles.result} ${i === hi ? styles.resultOn : ""}`} onMouseEnter={() => setHi(i)} onClick={() => { add(r); searchRef.current?.focus(); }}>
                 <span className={styles.resultName}>
                   <bdi>{r.name}</bdi> {r.isRx && <StatusPill tone="danger" icon="alert" label={classBadge(r.scheduleClass)} />}
                   {r.generic && <span className={co.muted}> · <bdi>{r.generic}</bdi></span>}
                 </span>
                 <span className={styles.resultMeta}>
-                  {r.onHand <= 0 ? t("out") : t("onHand", { qty: r.onHand })} · {formatMoney(r.price, currency)}
+                  {r.blocked ? t("needsInternetShort") : r.onHand <= 0 ? t("out") : t("onHand", { qty: r.onHand })} · {formatMoney(r.price, currency)}
                 </span>
               </li>
             ))}
@@ -401,7 +497,7 @@ export default function PosScreen() {
 
         <section className={co.card} aria-label={t("payment")}>
           <div className={co.totals}>
-            <div className={co.totalsRow}><span>{t("subtotal")}</span><span>{totals ? money(totals.subtotalMinor) : "—"}</span></div>
+            <div className={co.totalsRow}><span>{offline ? t("subtotalEstimate") : t("subtotal")}</span><span>{totals ? money(totals.subtotalMinor) : offline && cart.length > 0 ? money(localSubtotalMinor) : "—"}</span></div>
             <div className={co.totalsRow}><span>{taxRegime(region).label}</span><span>{totals ? money(totals.taxMinor) : "—"}</span></div>
             {!!totals?.roundOffMinor && <div className={co.totalsRow}><span>{t("roundOff")}</span><span>{money(totals.roundOffMinor)}</span></div>}
             <div className={co.totalsRowMain}><span>{t("total")}</span><span data-testid="pos-total">{totals ? money(totalMinor) : "—"}</span></div>
@@ -409,12 +505,13 @@ export default function PosScreen() {
           {quoteProblem && <p className={co.errorState} role="alert">{quoteProblem}</p>}
           {waitingRx && <p className={co.errorState} role="status" data-testid="pos-rx-wait">{t("rxWait")}</p>}
           {waitingAck && !waitingRx && <p className={co.errorState} role="status" data-testid="pos-ack-wait">{t("ackWait")}</p>}
+          {offline && cart.length > 0 && <p className={styles.hint} role="status" data-testid="pos-offline-nopay">{t("offlineNoPay")}</p>}
           {paying && canPay && totals && (
             <TenderRows rows={rows} onChange={setTenders} region={region} balanceMinor={totalMinor} disabled={busy} />
           )}
           {paying && canPay && !totals && !quoteProblem && <p className={styles.hint} role="status">{t("totalPending")}</p>}
           {saleError && <p className={co.errorState} role="alert">{saleError}</p>}
-          {cart.length > 0 && !waitingRx && !waitingAck && (
+          {cart.length > 0 && !waitingRx && !waitingAck && !offline && (
             <button ref={payRef} type="button" className={co.checkoutBtn} aria-keyshortcuts="F9" disabled={busy} onClick={pay}>
               {busy ? t("selling") : !canPay ? t("createBill") : paying ? t("completeSale") : t("pay")} <kbd className={styles.kbd}>F9</kbd>
             </button>

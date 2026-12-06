@@ -9,6 +9,9 @@ import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.queue.QueueService;
+import com.nabd.hms.specialty.api.GrowthAlertLink;
+import com.nabd.hms.specialty.api.RegisterLink;
+import com.nabd.hms.specialty.api.RegisterTargets;
 import com.nabd.hms.queue.dto.QueueStatusUpdateRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -43,9 +46,13 @@ public class VitalsService {
     private final AuditService auditService;
 
     private final ActorDirectory actors;
+    private final GrowthAlertLink growth;
+    private final RegisterLink registers;
 
     VitalsService(VitalsRepository repo, QueueService queueService, TenantContext tenantContext, ClinicClock clock,
-                  AuditService auditService, ActorDirectory actors) {
+                  AuditService auditService, ActorDirectory actors, GrowthAlertLink growth, RegisterLink registers) {
+        this.registers = registers;
+        this.growth = growth;
         this.actors = actors;
         this.clock = clock;
         this.auditService = auditService;
@@ -58,7 +65,7 @@ public class VitalsService {
     public VitalsResponse get(UUID tenantId, UUID queueEntryId) {
         tenantContext.set(tenantId);
         VitalsRow row = repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
-        return toResponse(tenantId, row);
+        return toResponse(tenantId, row, registers.targetsFor(tenantId, row.patientId()));
     }
 
     /** NUR-019: get() for many visits in two queries, keyed by queue entry id; visits with no vitals are absent. */
@@ -75,10 +82,11 @@ public class VitalsService {
         java.util.Map<UUID, LocalDate> dobs = repo.findPatientDobs(tenantId,
                 rows.stream().map(VitalsRow::patientId).distinct().toList());
         LocalDate today = clock.today(tenantId);
+        java.util.Map<UUID, java.util.Map<String, Object>> targets = registers.targetsFor(tenantId, rows.stream().map(VitalsRow::patientId).distinct().toList());
         java.util.Map<UUID, VitalsResponse> out = new java.util.HashMap<>();
         for (VitalsRow v : rows) {
             LocalDate dob = dobs.get(v.patientId());
-            out.put(v.queueEntryId(), toResponse(v, dob == null ? 30 : ageInYears(dob, today))); // 30 = get()'s fallback
+            out.put(v.queueEntryId(), toResponse(v, dob == null ? 30 : ageInYears(dob, today), targets.getOrDefault(v.patientId(), Map.of()))); // 30 = get()'s fallback
         }
         return out;
     }
@@ -91,8 +99,9 @@ public class VitalsService {
             throw ApiException.notFound();
         }
         int ageYears = repo.findPatientDob(tenantId, patientId).map(dob -> ageInYears(dob, clock.today(tenantId))).orElse(30);
+        Map<String, Object> targets = registers.targetsFor(tenantId, patientId);
         return new VitalsHistoryResponse(repo.findByPatient(tenantId, patientId, limit).stream()
-                .map(v -> toResponse(v, ageYears)).toList());
+                .map(v -> toResponse(v, ageYears, targets)).toList());
     }
 
     @Transactional
@@ -104,7 +113,7 @@ public class VitalsService {
         // An empty save must never move the visit on to the doctor with no vitals, and BP is a pair.
         if (req.heightCm() == null && req.weightKg() == null && req.bpSystolic() == null && req.bpDiastolic() == null
                 && req.pulseBpm() == null && req.tempCelsius() == null && req.spo2Percent() == null
-                && req.bloodSugar() == null && req.painScore() == null) {
+                && req.bloodSugar() == null && req.painScore() == null && req.headCircumferenceCm() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "no-measurement", "No measurement",
                     "Enter at least one measurement before saving vitals.");
         }
@@ -117,6 +126,24 @@ public class VitalsService {
                     "Systolic pressure must be higher than diastolic pressure.");
         }
 
+        if (req.bloodSugar() == null && (req.glucoseUnit() != null || req.glucoseContext() != null)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "glucose-unit-without-value", "Glucose unit without a value",
+                    "Send the glucose unit and context together with the glucose value.");
+        }
+        if (req.bloodSugar() != null && req.glucoseUnit() == null && !"IN".equalsIgnoreCase(clock.region(tenantId))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "glucose-unit-required", "GLUCOSE_UNIT_REQUIRED",
+                    "State the glucose unit (mg_dl or mmol_l).", Map.of("code", "GLUCOSE_UNIT_REQUIRED"));
+        }
+        String glucoseUnit = req.bloodSugar() == null ? null : req.glucoseUnit() == null ? "mg_dl" : req.glucoseUnit();
+        if (glucoseUnit != null) {
+            registers.requireGlucoseUnit(tenantId, glucoseUnit);
+            // trends and registers read glucose in mg/dL: a figure that converts past what that can hold is a typo, never clipped
+            if (RegisterTargets.toMgDl(req.bloodSugar(), glucoseUnit).compareTo(new java.math.BigDecimal("9999.99")) > 0) {
+                throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "out-of-plausible-range", "OUT_OF_PLAUSIBLE_RANGE",
+                        "The glucose value is outside the range that can be recorded.", Map.of("code", "OUT_OF_PLAUSIBLE_RANGE"));
+            }
+        }
+
         VitalsRow previous = repo.findByQueueEntry(tenantId, queueEntryId).orElse(null);
         if (!canCorrect && previous != null && changesRecordedValue(previous, req)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "vitals-correction-forbidden", "Vitals correction not permitted",
@@ -124,14 +151,16 @@ public class VitalsService {
         }
         repo.upsert(tenantId, queueEntryId, snapshot.patientId(), req.heightCm(), req.weightKg(),
                 req.bpSystolic(), req.bpDiastolic(), req.pulseBpm(), req.tempCelsius(), req.spo2Percent(),
-                req.bloodSugar(), req.painScore(), callerStaffId);
+                req.bloodSugar(), req.painScore(), callerStaffId, req.headCircumferenceCm(), req.lengthOrHeight(), glucoseUnit, req.bloodSugar() == null ? null : req.glucoseContext());
 
         if ("vitals_pending".equals(snapshot.status())) {
             queueService.updateStatus(tenantId, callerStaffId, queueEntryId, new QueueStatusUpdateRequest("vitals_done"));
         }
         VitalsRow row = repo.findByQueueEntry(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
+        registers.vitalsRecorded(tenantId, snapshot.patientId()); // CLN-046: an enrolled patient's next review moves on
+        growth.vitalsRecorded(snapshot.patientId(), callerStaffId); // CLN-053: faltering rules on the child's growth; a no-op for adults and when no reference is loaded
         auditCorrection(tenantId, callerStaffId, queueEntryId, previous, row);
-        return toResponse(tenantId, row);
+        return toResponse(tenantId, row, registers.targetsFor(tenantId, row.patientId()));
     }
 
     /** A later save that changes an already-recorded value is a correction of a clinical measurement: the old and new
@@ -153,6 +182,10 @@ public class VitalsService {
         diff("spo2Percent", before.spo2Percent(), after.spo2Percent(), was, now);
         diff("bloodSugar", before.bloodSugar(), after.bloodSugar(), was, now);
         diff("painScore", before.painScore(), after.painScore(), was, now);
+        diff("headCircumferenceCm", before.headCircumferenceCm(), after.headCircumferenceCm(), was, now);
+        diff("lengthOrHeight", before.lengthOrHeight(), after.lengthOrHeight(), was, now);
+        diff("glucoseUnit", before.glucoseUnit(), after.glucoseUnit(), was, now);
+        diff("glucoseContext", before.glucoseContext(), after.glucoseContext(), was, now);
         if (now.isEmpty()) {
             return;
         }
@@ -169,7 +202,9 @@ public class VitalsService {
                 || changes(v.bpSystolic(), r.bpSystolic()) || changes(v.bpDiastolic(), r.bpDiastolic())
                 || changes(v.pulseBpm(), r.pulseBpm()) || changes(v.tempCelsius(), r.tempCelsius())
                 || changes(v.spo2Percent(), r.spo2Percent()) || changes(v.bloodSugar(), r.bloodSugar())
-                || changes(v.painScore(), r.painScore());
+                || changes(v.painScore(), r.painScore()) || changes(v.headCircumferenceCm(), r.headCircumferenceCm())
+                || changes(v.lengthOrHeight(), r.lengthOrHeight())
+                || (r.bloodSugar() != null && v.bloodSugar() != null && !Objects.equals(v.glucoseUnit() == null ? "mg_dl" : v.glucoseUnit(), r.glucoseUnit() == null ? "mg_dl" : r.glucoseUnit()));
     }
 
     private static boolean changes(Object recorded, Object requested) {
@@ -189,16 +224,19 @@ public class VitalsService {
         }
     }
 
-    private VitalsResponse toResponse(UUID tenantId, VitalsRow v) {
+    private VitalsResponse toResponse(UUID tenantId, VitalsRow v, Map<String, Object> targets) {
         int ageYears = repo.findPatientDob(tenantId, v.patientId()).map(dob -> ageInYears(dob, clock.today(tenantId))).orElse(30);
-        return toResponse(v, ageYears);
+        return toResponse(v, ageYears, targets);
     }
 
-    private VitalsResponse toResponse(VitalsRow v, int ageYears) {
-        List<String> flags = VitalsRanges.flags(v, ageYears);
+    /** The age-banded heuristics plus, for an enrolled patient, the clinic's own register targets (CLN-046: none configured = nothing extra flagged). */
+    private VitalsResponse toResponse(VitalsRow v, int ageYears, Map<String, Object> targets) {
+        List<String> flags = new java.util.ArrayList<>(VitalsRanges.flags(v, ageYears));
+        flags.addAll(RegisterTargets.flags(targets, v.bpSystolic(), v.bpDiastolic(), v.bloodSugar(), v.glucoseUnit(), v.glucoseContext()));
         return new VitalsResponse(v.id(), v.queueEntryId(), v.patientId(), v.heightCm(), v.weightKg(),
                 v.bpSystolic(), v.bpDiastolic(), v.pulseBpm(), v.tempCelsius(), v.spo2Percent(),
-                v.bloodSugar(), v.painScore(), v.recordedBy(), v.recordedAt(), flags);
+                v.bloodSugar(), v.painScore(), v.recordedBy(), v.recordedAt(), flags, v.headCircumferenceCm(), v.lengthOrHeight(),
+                v.glucoseUnit(), v.glucoseContext());
     }
 
     private static int ageInYears(LocalDate dob, LocalDate today) {

@@ -53,10 +53,12 @@ public class LabValidationService {
     private final ActorDirectory actors;
     private final AuditService audit;
     private final EventPublisher events;
+    private final LabReportService reports;
+    private final LabCriticalService criticals;
 
     LabValidationService(LabValidationRepository repo, LabResultRepository results, LabResultService resultService, LabCollectionRepository samples,
                          LabOrderRepository orders, LabQcGate qc, SecondSignOff signOff, TenantContext tenantContext, ActorDirectory actors,
-                         AuditService audit, EventPublisher events) {
+                         AuditService audit, EventPublisher events, LabReportService reports, LabCriticalService criticals) {
         this.repo = repo;
         this.results = results;
         this.resultService = resultService;
@@ -68,6 +70,8 @@ public class LabValidationService {
         this.actors = actors;
         this.audit = audit;
         this.events = events;
+        this.reports = reports;
+        this.criticals = criticals;
     }
 
     @Transactional(readOnly = true)
@@ -129,6 +133,10 @@ public class LabValidationService {
         record(tenantId, staffId, ip, "lab.results_validated", "lab_sample", sampleId, Map.of(), after);
         events.publish(tenantId, DomainEventType.LAB_RESULT_VALIDATED, sampleId, Map.of("orderId", sample.orderId().toString(),
                 "sampleId", sampleId.toString(), "resultIds", resultIds, "critical", critical));
+        chosen.stream().filter(p -> LabCriticalService.isCritical(p.flag())).forEach(p -> criticals.raise(staffId, ip, p.id(), p.orderId(), p.patientId()));
+        if (orders.find(tenantId, sample.orderId(), false).map(o -> "released".equals(o.status())).orElse(false)) {
+            reports.onOrderReleased(staffId, ip, sample.orderId());
+        }
         return new Validated(List.copyOf(ids), self);
     }
 
@@ -141,6 +149,9 @@ public class LabValidationService {
         if (!Set.of("released", "amended").contains(r.status())) {
             throw new ApiException(HttpStatus.CONFLICT, "not-released", "Not released",
                     "Only a released result can be amended; correct an entered result on the entry screen.");
+        }
+        if (LabQcGate.FAILED.equals(qc.status(tenantId, List.of(r.testId())).get(r.testId()))) { // PHL-054: same rule as release
+            throw new ApiException(HttpStatus.CONFLICT, "qc-failed", "QC failed", "QC failed for this analyte. Resolve the QC run first.");
         }
         String text = blank(req.valueText());
         if (req.value() == null && text == null) {
@@ -161,6 +172,9 @@ public class LabValidationService {
         // "resultVersion", not "version": the outbox trigger owns data.version (V1550)
         events.publish(tenantId, DomainEventType.LAB_RESULT_AMENDED, r.id(), Map.of("orderId", sample.orderId().toString(),
                 "resultId", r.id().toString(), "resultVersion", version));
+        criticals.supersede(staffId, ip, r.id());
+        if (LabCriticalService.isCritical(f.flag())) criticals.raise(staffId, ip, r.id(), sample.orderId(), r.patientId());
+        reports.onOrderReleased(staffId, ip, sample.orderId());
         return new Amended(r.id(), version, f.flag());
     }
 

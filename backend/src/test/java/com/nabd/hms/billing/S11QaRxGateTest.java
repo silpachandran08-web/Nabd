@@ -176,7 +176,7 @@ class S11QaRxGateTest extends ApiTestBase {
         assert422(visitCheckout(c, script.queueEntryId(), List.of(line(rx, 1, null))), "rx-required");
         assertThat(stock(c, rx)).isEqualTo(20);
         ResponseEntity<Map> ok = visitCheckout(c, script.queueEntryId(), List.of(line(rx, 1, script.itemId())));
-        assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.CREATED);
         assertThat(stock(c, rx)).isEqualTo(19);
     }
 

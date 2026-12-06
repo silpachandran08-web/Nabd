@@ -82,6 +82,7 @@ public class DsrExportJob {
         int reminded = 0;
         for (UUID tenant : jdbc.queryForList("SELECT id FROM tenants", UUID.class)) {
             reminded += tenantScope.run(tenant, () -> requests.remindDue(now));
+            tenantScope.run(tenant, () -> requests.escalateOverdue(now)); // IDC-022
         }
         return reminded;
     }

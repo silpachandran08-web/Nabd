@@ -112,8 +112,18 @@ class PharmacyWorklistRepository {
 
     /** The race-safe claim: one statement, so of two concurrent claims exactly one changes the row. */
     boolean claim(UUID tenantId, UUID id, UUID staffId) {
-        return jdbc.update("UPDATE pharmacy_worklist_entries SET status = 'in_progress', claimed_by = ?, claimed_at = now(), updated_at = now() " +
+        return jdbc.update("UPDATE pharmacy_worklist_entries SET status = 'in_progress', claimed_by = ?, claimed_at = now(), counselled_by = NULL, counselled_at = NULL, updated_at = now() " +
                 "WHERE tenant_id = ? AND id = ? AND status IN ('new', 'partially_dispensed') AND (valid_until IS NULL OR valid_until > now())", staffId, tenantId, id) == 1;
+    }
+
+    /** CLN-025: the claimant's counselling sign-off, once per claim (a new claim starts a new fill). */
+    boolean counsel(UUID tenantId, UUID id, UUID staffId) {
+        return jdbc.update("UPDATE pharmacy_worklist_entries SET counselled_by = ?, counselled_at = now(), updated_at = now() " +
+                "WHERE tenant_id = ? AND id = ? AND status = 'in_progress' AND claimed_by = ? AND counselled_at IS NULL", staffId, tenantId, id, staffId) == 1;
+    }
+
+    boolean counselled(UUID tenantId, UUID id) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT counselled_at IS NOT NULL FROM pharmacy_worklist_entries WHERE tenant_id = ? AND id = ?", Boolean.class, tenantId, id));
     }
 
     List<LineRow> lines(UUID tenantId, UUID[] entryIds) {

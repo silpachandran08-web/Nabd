@@ -207,11 +207,11 @@ class Plt018ContainmentS9QaTest extends ApiTestBase {
         UUID deptB = inTenantTx(p.b().id(), () -> jdbc.queryForObject("SELECT id FROM departments LIMIT 1", UUID.class));
         try (Connection su = superuserConnection(); Statement st = su.createStatement()) {
             st.execute("SET session_replication_role = replica");
-            st.execute("INSERT INTO patients (id, tenant_id, name, phone, dob, gender) SELECT gen_random_uuid(), '" + a.id()
-                    + "', 'P' || n, '+9190' || lpad(n::text, 8, '0'), date '1990-01-01', 'other' FROM generate_series(1, 500000) n");
-            st.execute("INSERT INTO queue_entries (id, tenant_id, patient_id, doctor_id, department_id, encounter_id, queue_date, token_number, status, current_stage) " +
+            st.execute("INSERT INTO patients (id, tenant_id, name, phone, dob, gender, change_seq) SELECT gen_random_uuid(), '" + a.id()
+                    + "', 'P' || n, '+9190' || lpad(n::text, 8, '0'), date '1990-01-01', 'other', nextval('change_seq_global') FROM generate_series(1, 500000) n");
+            st.execute("INSERT INTO queue_entries (id, tenant_id, patient_id, doctor_id, department_id, encounter_id, queue_date, token_number, status, current_stage, change_seq) " +
                     "SELECT id, CASE WHEN n % 3 = 0 THEN '" + p.b().id() + "'::uuid ELSE '" + a.id() + "'::uuid END, gen_random_uuid(), " +
-                    "CASE WHEN n % 500 = 0 THEN '" + doctor + "'::uuid ELSE gen_random_uuid() END, '" + dept + "', id, date '2026-01-01' + (n % 100), n, 'completed', stage_for_status('completed') " +
+                    "CASE WHEN n % 500 = 0 THEN '" + doctor + "'::uuid ELSE gen_random_uuid() END, '" + dept + "', id, date '2026-01-01' + (n % 100), n, 'completed', stage_for_status('completed'), nextval('change_seq_global') " +
                     "FROM (SELECT gen_random_uuid() AS id, n FROM generate_series(1, 500000) n) s");
             st.execute("ANALYZE patients");
             st.execute("ANALYZE queue_entries");
