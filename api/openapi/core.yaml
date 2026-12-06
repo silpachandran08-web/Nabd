@@ -658,6 +658,68 @@ paths:
       tags:
       - engagement
       x-required-permission: authenticated
+  /internal/v1/intake-offers/check:
+    post:
+      operationId: InternalIntakeController_check
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntakeOfferCheckRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/IntakeOfferCheckResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: authenticated
+  /internal/v1/intake-submissions:
+    post:
+      operationId: InternalIntakeController_submit
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntakeSubmitRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/IntakeSubmitResponse"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: authenticated
   /internal/v1/notification-requests/{id}:
     get:
       operationId: NotificationClaimController_claim
@@ -8752,6 +8814,56 @@ paths:
       tags:
       - exchange
       x-required-permission: clinical:edit
+  /v1/clinical/intake/{submissionId}/allergies/{index}/confirm:
+    post:
+      operationId: IntakeController_confirm
+      parameters:
+      - in: path
+        name: submissionId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: index
+        required: true
+        schema:
+          type: integer
+          format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VisitIntakeAllergyConfirmRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AllergyResponse"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:edit
   /v1/clinical/note-templates:
     get:
       operationId: NoteTemplateController_list
@@ -9593,6 +9705,73 @@ paths:
               schema:
                 $ref: "#/components/schemas/DoseCalculationResponse"
           description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:view
+  /v1/clinical/patients/{patientId}/intake:
+    get:
+      operationId: IntakeController_list
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VisitIntakeView"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
         "401":
           content:
             application/problem+json:
@@ -13479,6 +13658,33 @@ paths:
       tags:
       - queue
       x-required-permission: setup:edit
+  /v1/emergency/ping:
+    get:
+      operationId: Hos002ErPing_ping
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - organization
+      x-required-permission: authenticated
   /v1/encounters/{encounterId}/recall-orders:
     get:
       operationId: RecallController_list
@@ -14323,6 +14529,182 @@ paths:
       tags:
       - queue
       x-required-permission: queue:edit
+  /v1/growth/links:
+    get:
+      operationId: CampaignLinkController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CampaignLinkResponse"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: setup:edit
+    post:
+      operationId: CampaignLinkController_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CampaignLinkCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CampaignLinkResponse"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - queue
+      x-required-permission: setup:edit
+  /v1/hospital/modules:
+    get:
+      operationId: HospitalModuleController_list
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/HospitalModuleList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - organization
+      x-required-permission: isAuthenticated()
+  /v1/hospital/modules/{module}:
+    put:
+      operationId: HospitalModuleController_change
+      parameters:
+      - in: path
+        name: module
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HospitalModuleChangeRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/HospitalModuleChangeResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - organization
+      x-required-permission: setup:edit
   /v1/identity/persons/link:
     post:
       operationId: PersonLinkController_link
@@ -38504,6 +38886,73 @@ paths:
       tags:
       - organization
       x-required-permission: setup:edit
+  /v1/setup/intake-settings:
+    get:
+      operationId: IntakeController_settings
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VisitIntakeSettings"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: setup:view
+    put:
+      operationId: IntakeController_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VisitIntakeSettingsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VisitIntakeSettings"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: setup:edit
   /v1/setup/licences:
     get:
       operationId: SetupController_licences
@@ -47221,6 +47670,43 @@ components:
             $ref: "#/components/schemas/CallbackItem"
         nextCursor:
           type: string
+    CampaignLinkCreateRequest:
+      type: object
+      properties:
+        channel:
+          type: string
+          pattern: instagram|tiktok|snapchat|other
+        promoCode:
+          type: string
+          maxLength: 20
+          minLength: 0
+          pattern: "[A-Za-z0-9]{3,20}"
+        tag:
+          type: string
+          minLength: 1
+          pattern: "[A-Za-z0-9][A-Za-z0-9-]{1,23}"
+      required:
+      - channel
+      - tag
+    CampaignLinkResponse:
+      type: object
+      properties:
+        channel:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        promoCode:
+          type: string
+        qrPngUrl:
+          type: string
+        tag:
+          type: string
+        url:
+          type: string
     CancelReasonRow:
       type: object
       properties:
@@ -53441,6 +53927,53 @@ components:
           type: string
         to:
           type: string
+    HospitalModuleChangeRequest:
+      type: object
+      properties:
+        mode:
+          type: string
+        partnerConnectionId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - mode
+      - reason
+    HospitalModuleChangeResponse:
+      type: object
+      properties:
+        mode:
+          type: string
+        module:
+          type: string
+        version:
+          type: integer
+          format: int32
+    HospitalModuleItem:
+      type: object
+      properties:
+        entitled:
+          type: boolean
+        mode:
+          type: string
+        module:
+          type: string
+        partnerConnectionId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          format: int32
+    HospitalModuleList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HospitalModuleItem"
     HouseholdLanguageRequest:
       type: object
       properties:
@@ -53837,6 +54370,85 @@ components:
         payerShareMinor:
           type: integer
           format: int64
+    IntakeAnswers:
+      type: object
+      properties:
+        allergies:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+            minLength: 1
+          maxItems: 10
+          minItems: 0
+        hasAllergies:
+          type: boolean
+        medicines:
+          type: string
+          maxLength: 500
+          minLength: 0
+        reasonChips:
+          type: array
+          items:
+            type: string
+            pattern: "[a-z_]{1,30}"
+          maxItems: 5
+          minItems: 0
+        reasonText:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - allergies
+      - hasAllergies
+      - reasonChips
+    IntakeOfferCheckRequest:
+      type: object
+      properties:
+        tenantId:
+          type: string
+          format: uuid
+        token:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - tenantId
+      - token
+    IntakeOfferCheckResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+    IntakeSubmitRequest:
+      type: object
+      properties:
+        answers:
+          $ref: "#/components/schemas/IntakeAnswers"
+        mediaRefs:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 3
+          minItems: 0
+        tenantId:
+          type: string
+          format: uuid
+        token:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - answers
+      - tenantId
+      - token
+    IntakeSubmitResponse:
+      type: object
+      properties:
+        submissionId:
+          type: string
+          format: uuid
     InternalAggregatorDoctor:
       type: object
       properties:
@@ -53987,6 +54599,10 @@ components:
         actedByRef:
           type: string
           maxLength: 64
+          minLength: 0
+        campaignTag:
+          type: string
+          maxLength: 24
           minLength: 0
         channel:
           type: string
@@ -58583,7 +59199,7 @@ components:
           minimum: 0.01
         method:
           type: string
-          pattern: cash|card|upi|other
+          pattern: cash|card|upi|other|upi_unverified
         reference:
           type: string
           maxLength: 100
@@ -61737,6 +62353,9 @@ components:
           format: uuid
         itemName:
           type: string
+        occurredAt:
+          type: string
+          format: date-time
         patientAddress:
           type: string
         patientName:
@@ -61754,6 +62373,8 @@ components:
         recordedBy:
           type: string
           format: uuid
+        recordedLate:
+          type: boolean
         registerType:
           type: string
         retainUntil:
@@ -67242,9 +67863,14 @@ components:
     SourceBreakdownResponse:
       type: object
       properties:
+        bookingCount:
+          type: integer
+          format: int64
         revenue:
           type: number
         source:
+          type: string
+        sourceTag:
           type: string
         untaggedCount:
           type: integer
@@ -70513,6 +71139,78 @@ components:
           type: boolean
         rx:
           type: boolean
+    VisitIntakeAllergy:
+      type: object
+      properties:
+        index:
+          type: integer
+          format: int32
+        status:
+          type: string
+        substance:
+          type: string
+    VisitIntakeAllergyConfirmRequest:
+      type: object
+      properties:
+        category:
+          type: string
+          pattern: drug|food|environmental|other
+        reaction:
+          type: string
+          maxLength: 500
+          minLength: 0
+        severity:
+          type: string
+          minLength: 1
+          pattern: mild|moderate|severe
+      required:
+      - severity
+    VisitIntakeSettings:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+    VisitIntakeSettingsRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+      required:
+      - enabled
+    VisitIntakeView:
+      type: object
+      properties:
+        allergies:
+          type: array
+          items:
+            $ref: "#/components/schemas/VisitIntakeAllergy"
+        appointmentId:
+          type: string
+          format: uuid
+        cardPhotos:
+          type: integer
+          format: int32
+        hasAllergies:
+          type: boolean
+        id:
+          type: string
+          format: uuid
+        medicines:
+          type: string
+        patientReported:
+          type: boolean
+        reasonChips:
+          type: array
+          items:
+            type: string
+        reasonText:
+          type: string
+        reviewedAt:
+          type: string
+          format: date-time
+        submittedAt:
+          type: string
+          format: date-time
     VisitSummaryAllergy:
       type: object
       properties:
