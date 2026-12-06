@@ -54,7 +54,7 @@ public class AyuController {
     @Schema(name = "PanchakarmaBlockRequest")
     public record BlockRequest(@NotNull @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID patientId,
                                @NotNull @Size(min = 1, max = 120) @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
-                               @NotNull @Schema(requiredMode = Schema.RequiredMode.REQUIRED, allowableValues = {"7", "14", "21"}) Integer totalDays,
+                               @NotNull @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minimum = "7", maximum = "21", description = "7, 14 or 21") Integer totalDays,
                                @Schema(description = "Clinic date of day 1; default today") LocalDate startDate,
                                UUID queueEntryId,
                                @Schema(description = "A package item the patient bought; each attended day redeems one session") UUID packageInstanceItemId) {

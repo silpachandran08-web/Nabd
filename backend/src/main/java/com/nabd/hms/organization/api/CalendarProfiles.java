@@ -28,6 +28,9 @@ public interface CalendarProfiles {
     /** Provisioning: gives a new clinic its region's weekend, Friday break and Hijri default; an existing profile is left alone. Runs in the new clinic's transaction. */
     void seedDefaults(UUID tenantId, String region);
 
+    /** Provisioning compensation: removes the clinic's profile before its tenant row (FK). No-op when none exists. */
+    void deleteFor(UUID tenantId);
+
     default boolean isWeekend(UUID tenantId, LocalDate date) {
         return weekend(tenantId).contains(date.getDayOfWeek());
     }

@@ -30,7 +30,7 @@ public class TerritoryService {
     public List<RegionSummaryResponse> list() {
         Map<String, ClinicCounts> clinics = repo.clinicCounts();
         Map<String, Long> users = repo.userCounts();
-        Map<String, RegionMrr> mrr = repo.mrrByRegion();
+        Map<String, Map<String, RegionMrr>> mrr = repo.mrrByRegion();
         Map<String, List<PlanMixEntry>> planMix = repo.planMixByRegion();
 
         Map<String, com.nabd.hms.common.tenantkey.TenantKeyService.RegionKeyInfo> kms = new java.util.HashMap<>(); // PLT-045
@@ -38,7 +38,7 @@ public class TerritoryService {
         // every region in the table, so one with zero clinics still shows as a coverage gap
         return regions.all().stream().map(RegionRules.Region::code).map(region -> {
             ClinicCounts c = clinics.getOrDefault(region, new ClinicCounts(0, 0, 0, List.of()));
-            RegionMrr m = mrr.get(region);
+            RegionMrr m = mrr.getOrDefault(region, Map.of()).get(defaultCurrency(region)); // the region's own currency only (cross-currency rollup: DECISIONS_PENDING R4e)
             List<PlanMixResponse> mix = planMix.getOrDefault(region, List.of()).stream()
                     .map(e -> new PlanMixResponse(e.planCode(), e.tenantCount())).toList();
             return new RegionSummaryResponse(region, c.total(), c.active(), users.getOrDefault(region, 0L),

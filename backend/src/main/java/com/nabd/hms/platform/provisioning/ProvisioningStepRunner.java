@@ -230,6 +230,7 @@ class ProvisioningStepRunner {
         iamSeeds.deleteSeededRoles(tenantId);
         templateSeeds.deleteAll(tenantId); // before undoCreateTenant deletes the tenant row (FK)
         departmentSeeds.deleteAll(tenantId); // before undoCreateTenant deletes the tenant row (FK)
+        calendarProfiles.deleteFor(tenantId); // ADM-029: the calendar profile, before the tenant row (FK)
         branchSeries.remove(tenantId); // PLT-025: the branch's invoice series, before the tenant row (FK)
     }
 

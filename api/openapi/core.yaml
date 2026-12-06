@@ -47665,7 +47665,7 @@ components:
           type: array
           items:
             type: string
-            pattern: ^(?i)(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$
+            pattern: ^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$
           maxItems: 3
           minItems: 0
       required:
@@ -60595,10 +60595,9 @@ components:
         totalDays:
           type: integer
           format: int32
-          enum:
-          - 7
-          - 14
-          - 21
+          description: "7, 14 or 21"
+          maximum: 21
+          minimum: 7
       required:
       - name
       - patientId

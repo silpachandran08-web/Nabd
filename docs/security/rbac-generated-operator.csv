@@ -80,6 +80,7 @@ super_admin,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:vie
 super_admin,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,deny-401
 super_admin,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,deny-401
 super_admin,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,deny-401
+super_admin,GET /v1/clinical/patients/{patientId}/intake,clinical:view,deny-401
 super_admin,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,deny-401
 super_admin,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,deny-401
 super_admin,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,deny-401
@@ -134,6 +135,7 @@ super_admin,GET /v1/facility/checkin-config,setup:edit,deny-401
 super_admin,GET /v1/facility/checkin-qr,setup:edit,deny-401
 super_admin,GET /v1/files/{id},clinical:view,deny-401
 super_admin,GET /v1/front-desk/exceptions,queue:view,deny-401
+super_admin,GET /v1/growth/links,setup:edit,deny-401
 super_admin,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
 super_admin,GET /v1/identity/staff-registrations,staff:view,deny-401
 super_admin,GET /v1/inbox/assignees,inbox:view,deny-401
@@ -386,6 +388,7 @@ super_admin,GET /v1/setup/import-jobs,setup:view,deny-401
 super_admin,GET /v1/setup/import-jobs/{id},setup:edit,deny-401
 super_admin,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-401
 super_admin,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-401
+super_admin,GET /v1/setup/intake-settings,setup:view,deny-401
 super_admin,GET /v1/setup/licences,setup:view,deny-401
 super_admin,GET /v1/setup/messaging-settings,setup:view,deny-401
 super_admin,GET /v1/setup/offboarding,setup:export,deny-401
@@ -548,6 +551,7 @@ super_admin,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-401
 super_admin,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-401
 super_admin,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-401
 super_admin,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-401
+super_admin,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-401
 super_admin,POST /v1/clinical/note-templates,clinical:edit,deny-401
 super_admin,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-401
 super_admin,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-401
@@ -580,6 +584,7 @@ super_admin,POST /v1/files/uploads,clinical:create,deny-401
 super_admin,POST /v1/files/uploads/{id}/complete,clinical:create,deny-401
 super_admin,POST /v1/files/{id}/download-url,clinical:view,deny-401
 super_admin,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
+super_admin,POST /v1/growth/links,setup:edit,deny-401
 super_admin,POST /v1/identity/persons/link,patients:edit,deny-401
 super_admin,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 super_admin,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
@@ -841,6 +846,7 @@ super_admin,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 super_admin,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 super_admin,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 super_admin,PUT /v1/facility/checkin-config,setup:edit,deny-401
+super_admin,PUT /v1/hospital/modules/{module},setup:edit,deny-401
 super_admin,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 super_admin,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
 super_admin,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
@@ -881,6 +887,7 @@ super_admin,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-401
 super_admin,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-401
 super_admin,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-401
 super_admin,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
+super_admin,PUT /v1/setup/intake-settings,setup:edit,deny-401
 super_admin,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 super_admin,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 super_admin,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
@@ -979,6 +986,7 @@ implementation,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:
 implementation,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,deny-401
 implementation,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,deny-401
 implementation,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,deny-401
+implementation,GET /v1/clinical/patients/{patientId}/intake,clinical:view,deny-401
 implementation,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,deny-401
 implementation,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,deny-401
 implementation,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,deny-401
@@ -1033,6 +1041,7 @@ implementation,GET /v1/facility/checkin-config,setup:edit,deny-401
 implementation,GET /v1/facility/checkin-qr,setup:edit,deny-401
 implementation,GET /v1/files/{id},clinical:view,deny-401
 implementation,GET /v1/front-desk/exceptions,queue:view,deny-401
+implementation,GET /v1/growth/links,setup:edit,deny-401
 implementation,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
 implementation,GET /v1/identity/staff-registrations,staff:view,deny-401
 implementation,GET /v1/inbox/assignees,inbox:view,deny-401
@@ -1285,6 +1294,7 @@ implementation,GET /v1/setup/import-jobs,setup:view,deny-401
 implementation,GET /v1/setup/import-jobs/{id},setup:edit,deny-401
 implementation,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-401
 implementation,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-401
+implementation,GET /v1/setup/intake-settings,setup:view,deny-401
 implementation,GET /v1/setup/licences,setup:view,deny-401
 implementation,GET /v1/setup/messaging-settings,setup:view,deny-401
 implementation,GET /v1/setup/offboarding,setup:export,deny-401
@@ -1447,6 +1457,7 @@ implementation,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-4
 implementation,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-401
 implementation,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-401
 implementation,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-401
+implementation,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-401
 implementation,POST /v1/clinical/note-templates,clinical:edit,deny-401
 implementation,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-401
 implementation,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-401
@@ -1479,6 +1490,7 @@ implementation,POST /v1/files/uploads,clinical:create,deny-401
 implementation,POST /v1/files/uploads/{id}/complete,clinical:create,deny-401
 implementation,POST /v1/files/{id}/download-url,clinical:view,deny-401
 implementation,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
+implementation,POST /v1/growth/links,setup:edit,deny-401
 implementation,POST /v1/identity/persons/link,patients:edit,deny-401
 implementation,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 implementation,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
@@ -1740,6 +1752,7 @@ implementation,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 implementation,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 implementation,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 implementation,PUT /v1/facility/checkin-config,setup:edit,deny-401
+implementation,PUT /v1/hospital/modules/{module},setup:edit,deny-401
 implementation,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 implementation,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
 implementation,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
@@ -1780,6 +1793,7 @@ implementation,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-401
 implementation,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-401
 implementation,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-401
 implementation,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
+implementation,PUT /v1/setup/intake-settings,setup:edit,deny-401
 implementation,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 implementation,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 implementation,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
@@ -1878,6 +1892,7 @@ support_engineer,GET /v1/clinical/patients/{patientId}/allergies/history,clinica
 support_engineer,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,deny-401
 support_engineer,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,deny-401
 support_engineer,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,deny-401
+support_engineer,GET /v1/clinical/patients/{patientId}/intake,clinical:view,deny-401
 support_engineer,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,deny-401
 support_engineer,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,deny-401
 support_engineer,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,deny-401
@@ -1932,6 +1947,7 @@ support_engineer,GET /v1/facility/checkin-config,setup:edit,deny-401
 support_engineer,GET /v1/facility/checkin-qr,setup:edit,deny-401
 support_engineer,GET /v1/files/{id},clinical:view,deny-401
 support_engineer,GET /v1/front-desk/exceptions,queue:view,deny-401
+support_engineer,GET /v1/growth/links,setup:edit,deny-401
 support_engineer,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
 support_engineer,GET /v1/identity/staff-registrations,staff:view,deny-401
 support_engineer,GET /v1/inbox/assignees,inbox:view,deny-401
@@ -2184,6 +2200,7 @@ support_engineer,GET /v1/setup/import-jobs,setup:view,deny-401
 support_engineer,GET /v1/setup/import-jobs/{id},setup:edit,deny-401
 support_engineer,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-401
 support_engineer,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-401
+support_engineer,GET /v1/setup/intake-settings,setup:view,deny-401
 support_engineer,GET /v1/setup/licences,setup:view,deny-401
 support_engineer,GET /v1/setup/messaging-settings,setup:view,deny-401
 support_engineer,GET /v1/setup/offboarding,setup:export,deny-401
@@ -2346,6 +2363,7 @@ support_engineer,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny
 support_engineer,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-401
 support_engineer,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-401
 support_engineer,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-401
+support_engineer,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-401
 support_engineer,POST /v1/clinical/note-templates,clinical:edit,deny-401
 support_engineer,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-401
 support_engineer,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-401
@@ -2378,6 +2396,7 @@ support_engineer,POST /v1/files/uploads,clinical:create,deny-401
 support_engineer,POST /v1/files/uploads/{id}/complete,clinical:create,deny-401
 support_engineer,POST /v1/files/{id}/download-url,clinical:view,deny-401
 support_engineer,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
+support_engineer,POST /v1/growth/links,setup:edit,deny-401
 support_engineer,POST /v1/identity/persons/link,patients:edit,deny-401
 support_engineer,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 support_engineer,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
@@ -2639,6 +2658,7 @@ support_engineer,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 support_engineer,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 support_engineer,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 support_engineer,PUT /v1/facility/checkin-config,setup:edit,deny-401
+support_engineer,PUT /v1/hospital/modules/{module},setup:edit,deny-401
 support_engineer,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 support_engineer,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
 support_engineer,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
@@ -2679,6 +2699,7 @@ support_engineer,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-401
 support_engineer,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-401
 support_engineer,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-401
 support_engineer,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
+support_engineer,PUT /v1/setup/intake-settings,setup:edit,deny-401
 support_engineer,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 support_engineer,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 support_engineer,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
@@ -2777,6 +2798,7 @@ billing,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:view,de
 billing,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,deny-401
 billing,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,deny-401
 billing,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,deny-401
+billing,GET /v1/clinical/patients/{patientId}/intake,clinical:view,deny-401
 billing,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,deny-401
 billing,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,deny-401
 billing,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,deny-401
@@ -2831,6 +2853,7 @@ billing,GET /v1/facility/checkin-config,setup:edit,deny-401
 billing,GET /v1/facility/checkin-qr,setup:edit,deny-401
 billing,GET /v1/files/{id},clinical:view,deny-401
 billing,GET /v1/front-desk/exceptions,queue:view,deny-401
+billing,GET /v1/growth/links,setup:edit,deny-401
 billing,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
 billing,GET /v1/identity/staff-registrations,staff:view,deny-401
 billing,GET /v1/inbox/assignees,inbox:view,deny-401
@@ -3083,6 +3106,7 @@ billing,GET /v1/setup/import-jobs,setup:view,deny-401
 billing,GET /v1/setup/import-jobs/{id},setup:edit,deny-401
 billing,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-401
 billing,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-401
+billing,GET /v1/setup/intake-settings,setup:view,deny-401
 billing,GET /v1/setup/licences,setup:view,deny-401
 billing,GET /v1/setup/messaging-settings,setup:view,deny-401
 billing,GET /v1/setup/offboarding,setup:export,deny-401
@@ -3245,6 +3269,7 @@ billing,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-401
 billing,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-401
 billing,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-401
 billing,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-401
+billing,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-401
 billing,POST /v1/clinical/note-templates,clinical:edit,deny-401
 billing,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-401
 billing,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-401
@@ -3277,6 +3302,7 @@ billing,POST /v1/files/uploads,clinical:create,deny-401
 billing,POST /v1/files/uploads/{id}/complete,clinical:create,deny-401
 billing,POST /v1/files/{id}/download-url,clinical:view,deny-401
 billing,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
+billing,POST /v1/growth/links,setup:edit,deny-401
 billing,POST /v1/identity/persons/link,patients:edit,deny-401
 billing,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 billing,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
@@ -3538,6 +3564,7 @@ billing,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 billing,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 billing,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 billing,PUT /v1/facility/checkin-config,setup:edit,deny-401
+billing,PUT /v1/hospital/modules/{module},setup:edit,deny-401
 billing,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 billing,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
 billing,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
@@ -3578,6 +3605,7 @@ billing,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-401
 billing,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-401
 billing,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-401
 billing,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
+billing,PUT /v1/setup/intake-settings,setup:edit,deny-401
 billing,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 billing,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 billing,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
@@ -3676,6 +3704,7 @@ sre,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:view,deny-4
 sre,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,deny-401
 sre,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,deny-401
 sre,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,deny-401
+sre,GET /v1/clinical/patients/{patientId}/intake,clinical:view,deny-401
 sre,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,deny-401
 sre,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,deny-401
 sre,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,deny-401
@@ -3730,6 +3759,7 @@ sre,GET /v1/facility/checkin-config,setup:edit,deny-401
 sre,GET /v1/facility/checkin-qr,setup:edit,deny-401
 sre,GET /v1/files/{id},clinical:view,deny-401
 sre,GET /v1/front-desk/exceptions,queue:view,deny-401
+sre,GET /v1/growth/links,setup:edit,deny-401
 sre,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
 sre,GET /v1/identity/staff-registrations,staff:view,deny-401
 sre,GET /v1/inbox/assignees,inbox:view,deny-401
@@ -3982,6 +4012,7 @@ sre,GET /v1/setup/import-jobs,setup:view,deny-401
 sre,GET /v1/setup/import-jobs/{id},setup:edit,deny-401
 sre,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-401
 sre,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-401
+sre,GET /v1/setup/intake-settings,setup:view,deny-401
 sre,GET /v1/setup/licences,setup:view,deny-401
 sre,GET /v1/setup/messaging-settings,setup:view,deny-401
 sre,GET /v1/setup/offboarding,setup:export,deny-401
@@ -4144,6 +4175,7 @@ sre,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-401
 sre,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-401
 sre,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-401
 sre,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-401
+sre,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-401
 sre,POST /v1/clinical/note-templates,clinical:edit,deny-401
 sre,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-401
 sre,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-401
@@ -4176,6 +4208,7 @@ sre,POST /v1/files/uploads,clinical:create,deny-401
 sre,POST /v1/files/uploads/{id}/complete,clinical:create,deny-401
 sre,POST /v1/files/{id}/download-url,clinical:view,deny-401
 sre,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
+sre,POST /v1/growth/links,setup:edit,deny-401
 sre,POST /v1/identity/persons/link,patients:edit,deny-401
 sre,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 sre,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
@@ -4437,6 +4470,7 @@ sre,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 sre,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 sre,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 sre,PUT /v1/facility/checkin-config,setup:edit,deny-401
+sre,PUT /v1/hospital/modules/{module},setup:edit,deny-401
 sre,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 sre,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
 sre,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
@@ -4477,6 +4511,7 @@ sre,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-401
 sre,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-401
 sre,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-401
 sre,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
+sre,PUT /v1/setup/intake-settings,setup:edit,deny-401
 sre,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 sre,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 sre,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
@@ -4575,6 +4610,7 @@ commercial,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:view
 commercial,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,deny-401
 commercial,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,deny-401
 commercial,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,deny-401
+commercial,GET /v1/clinical/patients/{patientId}/intake,clinical:view,deny-401
 commercial,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,deny-401
 commercial,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,deny-401
 commercial,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,deny-401
@@ -4629,6 +4665,7 @@ commercial,GET /v1/facility/checkin-config,setup:edit,deny-401
 commercial,GET /v1/facility/checkin-qr,setup:edit,deny-401
 commercial,GET /v1/files/{id},clinical:view,deny-401
 commercial,GET /v1/front-desk/exceptions,queue:view,deny-401
+commercial,GET /v1/growth/links,setup:edit,deny-401
 commercial,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
 commercial,GET /v1/identity/staff-registrations,staff:view,deny-401
 commercial,GET /v1/inbox/assignees,inbox:view,deny-401
@@ -4881,6 +4918,7 @@ commercial,GET /v1/setup/import-jobs,setup:view,deny-401
 commercial,GET /v1/setup/import-jobs/{id},setup:edit,deny-401
 commercial,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-401
 commercial,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-401
+commercial,GET /v1/setup/intake-settings,setup:view,deny-401
 commercial,GET /v1/setup/licences,setup:view,deny-401
 commercial,GET /v1/setup/messaging-settings,setup:view,deny-401
 commercial,GET /v1/setup/offboarding,setup:export,deny-401
@@ -5043,6 +5081,7 @@ commercial,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-401
 commercial,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-401
 commercial,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-401
 commercial,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-401
+commercial,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-401
 commercial,POST /v1/clinical/note-templates,clinical:edit,deny-401
 commercial,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-401
 commercial,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-401
@@ -5075,6 +5114,7 @@ commercial,POST /v1/files/uploads,clinical:create,deny-401
 commercial,POST /v1/files/uploads/{id}/complete,clinical:create,deny-401
 commercial,POST /v1/files/{id}/download-url,clinical:view,deny-401
 commercial,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
+commercial,POST /v1/growth/links,setup:edit,deny-401
 commercial,POST /v1/identity/persons/link,patients:edit,deny-401
 commercial,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 commercial,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
@@ -5336,6 +5376,7 @@ commercial,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 commercial,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 commercial,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 commercial,PUT /v1/facility/checkin-config,setup:edit,deny-401
+commercial,PUT /v1/hospital/modules/{module},setup:edit,deny-401
 commercial,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 commercial,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
 commercial,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
@@ -5376,6 +5417,7 @@ commercial,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-401
 commercial,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-401
 commercial,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-401
 commercial,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
+commercial,PUT /v1/setup/intake-settings,setup:edit,deny-401
 commercial,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 commercial,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 commercial,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
@@ -5474,6 +5516,7 @@ compliance_dpo,GET /v1/clinical/patients/{patientId}/allergies/history,clinical:
 compliance_dpo,GET /v1/clinical/patients/{patientId}/allergies/status,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/patients/{patientId}/conditions,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/patients/{patientId}/dose-calculator,clinical:view,deny-401
+compliance_dpo,GET /v1/clinical/patients/{patientId}/intake,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/patients/{patientId}/pregnancy-status,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/patients/{patientId}/pregnancy-status/history,clinical:view,deny-401
 compliance_dpo,GET /v1/clinical/patients/{patientId}/prescriptions,clinical:view,deny-401
@@ -5528,6 +5571,7 @@ compliance_dpo,GET /v1/facility/checkin-config,setup:edit,deny-401
 compliance_dpo,GET /v1/facility/checkin-qr,setup:edit,deny-401
 compliance_dpo,GET /v1/files/{id},clinical:view,deny-401
 compliance_dpo,GET /v1/front-desk/exceptions,queue:view,deny-401
+compliance_dpo,GET /v1/growth/links,setup:edit,deny-401
 compliance_dpo,GET /v1/identity/persons/{ref}/link-status,patients:view,deny-401
 compliance_dpo,GET /v1/identity/staff-registrations,staff:view,deny-401
 compliance_dpo,GET /v1/inbox/assignees,inbox:view,deny-401
@@ -5780,6 +5824,7 @@ compliance_dpo,GET /v1/setup/import-jobs,setup:view,deny-401
 compliance_dpo,GET /v1/setup/import-jobs/{id},setup:edit,deny-401
 compliance_dpo,GET /v1/setup/import-jobs/{id}/duplicates,setup:edit,deny-401
 compliance_dpo,GET /v1/setup/import-jobs/{id}/errors.csv,setup:edit,deny-401
+compliance_dpo,GET /v1/setup/intake-settings,setup:view,deny-401
 compliance_dpo,GET /v1/setup/licences,setup:view,deny-401
 compliance_dpo,GET /v1/setup/messaging-settings,setup:view,deny-401
 compliance_dpo,GET /v1/setup/offboarding,setup:export,deny-401
@@ -5942,6 +5987,7 @@ compliance_dpo,POST /v1/break-glass/grants/{id}/review,compliance:approve,deny-4
 compliance_dpo,POST /v1/break-glass/removed/{staffId}/restore,staff:edit,deny-401
 compliance_dpo,POST /v1/clinical/documents/{id}/issue,clinical:approve|clinical:edit,deny-401
 compliance_dpo,POST /v1/clinical/encounters/{id}/care-team,clinical:edit,deny-401
+compliance_dpo,POST /v1/clinical/intake/{submissionId}/allergies/{index}/confirm,clinical:edit,deny-401
 compliance_dpo,POST /v1/clinical/note-templates,clinical:edit,deny-401
 compliance_dpo,POST /v1/clinical/notes/{queueEntryId}/amendments,clinical:edit,deny-401
 compliance_dpo,POST /v1/clinical/notes/{queueEntryId}/sign,clinical:edit,deny-401
@@ -5974,6 +6020,7 @@ compliance_dpo,POST /v1/files/uploads,clinical:create,deny-401
 compliance_dpo,POST /v1/files/uploads/{id}/complete,clinical:create,deny-401
 compliance_dpo,POST /v1/files/{id}/download-url,clinical:view,deny-401
 compliance_dpo,POST /v1/front-desk/exceptions/{id}/{action},queue:edit,deny-401
+compliance_dpo,POST /v1/growth/links,setup:edit,deny-401
 compliance_dpo,POST /v1/identity/persons/link,patients:edit,deny-401
 compliance_dpo,POST /v1/identity/persons/link/otp,patients:edit,deny-401
 compliance_dpo,POST /v1/identity/persons/{ref}/verify,patients:edit,deny-401
@@ -6235,6 +6282,7 @@ compliance_dpo,PUT /v1/doctors/{id}/teleconsult,setup:edit,deny-401
 compliance_dpo,PUT /v1/doctors/{id}/working-hours/{hoursId},setup:edit,deny-401
 compliance_dpo,PUT /v1/doctors/{id}/working-hours/{hoursId}/slot-type-rules,setup:edit,deny-401
 compliance_dpo,PUT /v1/facility/checkin-config,setup:edit,deny-401
+compliance_dpo,PUT /v1/hospital/modules/{module},setup:edit,deny-401
 compliance_dpo,PUT /v1/inbox/threads/{id}/patient,inbox:edit,deny-401
 compliance_dpo,PUT /v1/insurance/visits/{visitId}/coverage,insurance:edit,deny-401
 compliance_dpo,PUT /v1/lab/referring-doctors/{id}/sharing,lab:export,deny-401
@@ -6275,6 +6323,7 @@ compliance_dpo,PUT /v1/setup/calendar/quiet-hours,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/charges/{id}/doctor-fees,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/checklist/{step}/draft,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/import-jobs/{id}/mapping,setup:edit,deny-401
+compliance_dpo,PUT /v1/setup/intake-settings,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/messaging-settings,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/policies/booking_deposit,setup:edit,deny-401
 compliance_dpo,PUT /v1/setup/policies/follow_up_window_days,setup:edit,deny-401
