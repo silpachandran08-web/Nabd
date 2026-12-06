@@ -43,6 +43,8 @@ public enum DomainEventType {
     REFUND_APPROVED("billing.refund.approved.v1", "core/billing"),
     /** FIN-003: a visit invoice was created at its first checkout (CheckoutService.checkout). Consumers: core.reporting, core.realtime. */
     INVOICE_ISSUED("billing.invoice.issued.v1", "core/billing"),
+    /** FIN-031: a patient was enrolled in a membership plan (ids and the member count only). */
+    BILLING_MEMBERSHIP_ENROLLED("billing.membership.enrolled.v1", "core/billing"),
     /** FIN-013: an approved refund issued a credit note (RefundService.approve). Consumers: core.reporting, comms-gateway. */
     CREDIT_NOTE_ISSUED("billing.credit_note.issued.v1", "core/billing"),
     GATEWAY_REFUND_PROCESSED("billing.gateway_refund.processed.v1", "core/billing"), // FIN-021

@@ -390,3 +390,4 @@ V5170 COM-059 referral codes, attributions, referral settings on engagement_sett
 V5190 IDC-033
 V5231 CLN-052 vaccine market keyed by region code (auto-w17-ci)
 V5220 PHL-033 outside_prescribers directory, pharmacy_customer registration source and consent basis (auto-w19-s2)
+V5232 FIN-031 membership plans, enrolments, members, usage, MEMBER discount reason (auto-w19-s3)

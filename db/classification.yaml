@@ -1221,6 +1221,46 @@ schemas:
       charge_code: operational
       status: operational
       created_at: operational
+    membership_plans:
+      id: operational
+      tenant_id: operational
+      name: operational
+      period: operational
+      price_minor: financial
+      currency: operational
+      entitlements: operational
+      member_discounts: operational
+      max_members: operational
+      status: operational
+      wording_review_ref: operational
+      created_by: operational
+      created_at: operational
+    membership_enrolments:
+      id: operational
+      tenant_id: operational
+      plan_id: operational
+      holder_patient_id: pii
+      period_start: operational
+      period_end: operational
+      status: operational
+      invoice_id: operational
+      mandate_id: operational
+      created_at: operational
+    membership_members:
+      tenant_id: operational
+      enrolment_id: operational
+      patient_id: pii
+      added_at: operational
+    membership_usage:
+      id: operational
+      tenant_id: operational
+      enrolment_id: operational
+      patient_id: pii
+      entitlement_code: operational
+      invoice_id: operational
+      invoice_line_id: operational
+      used_at: operational
+      voided_at: operational
     patient_advances:
       id: operational
       tenant_id: operational
