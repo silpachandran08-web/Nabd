@@ -63,6 +63,24 @@ public class LicenceLifecycleService implements com.nabd.hms.organization.api.St
         return repo.holdsCurrent(staffId, licenceType, clock.today(tenantContext.current()));
     }
 
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void syncClinicianRegistration(UUID staffId, String holderName, String number, String issuingBody, LocalDate expiry) {
+        UUID tenant = tenantContext.current();
+        var existing = repo.findClinician(staffId, number);
+        if (existing.isPresent()) {
+            LocalDate before = repo.expiryOf(existing.get());
+            if (expiry.equals(before)) {
+                return; // already in step: nothing to change, no new cycle
+            }
+            repo.setExpiry(existing.get(), expiry);
+            repo.resetCycle(existing.get()); // a new expiry date starts a new reminder cycle
+        } else {
+            repo.insertClinician(staffId, holderName, number, issuingBody, expiry, clock.region(tenant));
+        }
+        refresh();
+    }
+
     /** What one pass did, for logs and tests. */
     public record Result(int reminders, int lapsed, int holders) {
     }

@@ -11,4 +11,11 @@ public interface StaffLicences {
      * Runs in the caller's tenant transaction.
      */
     boolean holdsCurrent(UUID staffId, String licenceType);
+
+    /**
+     * IDC-037: a verified council registration of the staff member becomes (or updates) her clinician entry in the register, so the
+     * ADM-032 lifecycle sends the owner the expiry alerts and hides her from online booking once it lapses. Idempotent; runs one
+     * lifecycle pass. Runs in the caller's tenant transaction.
+     */
+    void syncClinicianRegistration(UUID staffId, String holderName, String number, String issuingBody, java.time.LocalDate expiry);
 }

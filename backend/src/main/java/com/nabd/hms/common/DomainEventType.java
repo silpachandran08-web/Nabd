@@ -122,6 +122,8 @@ public enum DomainEventType {
     PATIENT_GUARDIAN_HANDOVER_COMPLETED("patient.guardian.handover_completed.v1", "core/patient"),
     /** IDC-033: a clinic patient was linked to a Nabd Person (L1 by OTP, or raised to L2 by a verified ABHA). Ids and the assurance level only. */
     IDENTITY_PERSON_LINKED("identity.person.linked.v1", "core/identity"),
+    /** IDC-037: a doctor's council registration was verified (by the registry API or an operator's document review). Ids, registry code and end date only. Consumers: core.organization, patient-edge. */
+    IDENTITY_REGISTRATION_VERIFIED("identity.registration.verified.v1", "core/identity"),
     /** IDC-040: a facility asked for a patient's consent to read her records (ids and the public reference only). Consumers: comms-gateway (asks the patient), core.realtime. */
     CONSENT_ARTEFACT_REQUESTED("consent.artefact.requested.v1", "core/consent"),
     /** IDC-040: both approvals are in and the artefact was signed; it now permits access until validUntil. Consumers: comms-gateway, core.realtime. */

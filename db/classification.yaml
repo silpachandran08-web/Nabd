@@ -3921,6 +3921,7 @@ schemas:
       licence_override_until: operational
       hpr_id: pii
       hpr_verified_at: operational
+      practitioner_ref: pii  # IDC-037: identity.practitioners.id (V5300)
       registration_council: operational
       signature_file_id: operational
       brand_login_id: operational
@@ -4775,6 +4776,28 @@ schemas:
       facility_name: operational
       assurance: operational
       linked_at: operational
+    practitioners:  # IDC-037 (db/identity/migrations/V4): one per doctor and region; the name is only a keyed hash
+      id: operational
+      region: operational
+      name_key: pii
+      created_at: operational
+    practitioner_registrations:  # IDC-037: council registrations, verified once for every facility
+      id: operational
+      practitioner_id: operational
+      region: operational
+      registry: operational
+      number: pii
+      specialty: operational
+      valid_from: operational
+      valid_until: operational
+      status: operational
+      verification_method: operational
+      verified_at: operational
+      verified_by: operational
+      note: operational
+      document_ref: operational
+      created_by_tenant: operational
+      created_at: operational
   consent:  # IDC-040: the consent plane (db/consent/migrations V1); categories and purpose say what kind of record is shared, so they take the phi tier
     public_ref_counters:
       region: operational

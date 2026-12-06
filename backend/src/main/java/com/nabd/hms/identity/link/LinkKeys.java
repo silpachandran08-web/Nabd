@@ -19,7 +19,7 @@ import java.util.UUID;
  * reference (differs per clinic) and the OTP hash. The key comes from the region's secret store (app.identity.link-key), not from code.
  */
 @Component
-class LinkKeys {
+public class LinkKeys {
 
     private final byte[] key;
 
@@ -28,7 +28,7 @@ class LinkKeys {
     }
 
     /** Hex HMAC over region|domain|value. */
-    String blind(String domain, String region, String value) {
+    public String blind(String domain, String region, String value) {
         return HexFormat.of().formatHex(mac(domain + "|" + region + "|" + value));
     }
 

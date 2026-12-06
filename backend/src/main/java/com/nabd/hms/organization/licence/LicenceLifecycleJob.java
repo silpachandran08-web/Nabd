@@ -23,11 +23,14 @@ public class LicenceLifecycleJob {
     private final JdbcTemplate jdbc;
     private final TenantScope tenantScope;
     private final LicenceLifecycleService service;
+    private final java.util.List<com.nabd.hms.organization.api.LicenceSource> sources;
 
-    LicenceLifecycleJob(JdbcTemplate jdbc, TenantScope tenantScope, LicenceLifecycleService service) {
+    LicenceLifecycleJob(JdbcTemplate jdbc, TenantScope tenantScope, LicenceLifecycleService service,
+                        java.util.List<com.nabd.hms.organization.api.LicenceSource> sources) {
         this.jdbc = jdbc;
         this.tenantScope = tenantScope;
         this.service = service;
+        this.sources = sources;
     }
 
     @Scheduled(fixedDelayString = "${app.licence.refresh-interval-ms:600000}", initialDelayString = "${app.licence.refresh-interval-ms:600000}")
@@ -41,7 +44,10 @@ public class LicenceLifecycleJob {
         int n = 0;
         for (UUID tenantId : jdbc.queryForList("SELECT id FROM tenants", UUID.class)) {
             try {
-                tenantScope.run(tenantId, () -> service.refresh());
+                tenantScope.run(tenantId, () -> {
+                    sources.forEach(com.nabd.hms.organization.api.LicenceSource::sync); // IDC-037: registrations verified elsewhere reach the register first
+                    service.refresh();
+                });
                 n++;
             } catch (RuntimeException e) {
                 log.warn("licence lifecycle failed for tenant {} ({}); the next run retries", tenantId, e.getClass().getSimpleName());

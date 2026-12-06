@@ -56,6 +56,7 @@ final class PlatformPermissions {
             Map.entry("audit_compliance:values", Set.of("compliance_dpo")), // FEF-019: lets the console show the DPO-only before/after control from permissions; AuditSearchService still enforces the role
             Map.entry("onboarding:edit", Set.of("super_admin", "implementation")), // ADM-006: schedule / start / close / cancel a white-glove engagement
             Map.entry("platform_health:edit", Set.of("super_admin")), // PLT-060: schedule a maintenance window (the story names ops:manage, which has no platform authority; super_admin only, see DECISIONS_PENDING)
+            Map.entry("practitioner_registry:edit", Set.of("super_admin", "support_engineer")), // IDC-037: review a doctor's uploaded council registration; role choice pending, see DECISIONS_PENDING
             Map.entry("tenant_detail:edit", Set.of("super_admin")) // V3-001: suspend / offboard / reactivate a clinic; shortcut: implementation excluded until the role spec says otherwise
     );
 
