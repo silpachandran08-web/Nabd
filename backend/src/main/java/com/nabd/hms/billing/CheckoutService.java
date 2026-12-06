@@ -78,6 +78,7 @@ public class CheckoutService {
     private final GatewayRefundRepository advances; // FIN-021
     private final com.nabd.hms.billing.einvoice.EinvoiceService einvoices; // FIN-011
     private final EstimateBilling estimates; // FIN-030
+    private final MembershipPricing membership; // FIN-031
 
     CheckoutService(CheckoutRepository repo, TenantContext tenantContext,
                      OrganizationConfig departmentService, ClinicClock clock, DayCloseService dayClose,
@@ -86,7 +87,8 @@ public class CheckoutService {
                      com.nabd.hms.organization.api.RegionRules regions, SeriesAllocator series,
                      com.nabd.hms.billing.tax.TaxService tax, PaymentActedBy paymentActedBy, com.nabd.hms.organization.api.ClinicPolicies policies,
                      DiscountApprovalService approvals, PayerSplitService payerSplit, GatewayRefundRepository advances,
-                     com.nabd.hms.billing.einvoice.EinvoiceService einvoices, EstimateBilling estimates) {
+                     com.nabd.hms.billing.einvoice.EinvoiceService einvoices, EstimateBilling estimates, MembershipPricing membership) {
+        this.membership = membership;
         this.estimates = estimates;
         this.einvoices = einvoices;
         this.payerSplit = payerSplit;
@@ -200,13 +202,15 @@ public class CheckoutService {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "line-items-required", "Add at least one charge",
                         "Add at least one charge before checking out.");
             }
-            Totals t = computeTotals(null, lineItems, List.of(), BigDecimal.ZERO, req, canDiscount);
+            Totals t = computeTotals(null, lineItems, List.of(), BigDecimal.ZERO, req, canDiscount, ctx.patientId());
             UUID approvalId = gate(tenantId, queueEntryId, t, List.of(), BigDecimal.ZERO, req);
             invoiceId = repo.insertInvoice(tenantId, queueEntryId, ctx.patientId(), ctx.doctorId(),
                     t.subtotal(), t.discount(), t.tax(), t.roundOff(), t.total(), staffId, series.allocate(SeriesAllocator.Kind.INVOICE));
             repo.insertLineItems(tenantId, invoiceId, t.items(), staffId);
             tax.persist(invoiceId, t.computation());
             repo.insertDiscounts(tenantId, invoiceId, t.newDiscounts(), staffId, approvalId);
+            membership.record(tenantId, staffId, ip, ctx.patientId(), invoiceId, t.member()); // FIN-031
+            noticeIfExhausted(t.member());
             if (approvalId != null) approvals.markUsed(tenantId, approvalId, invoiceId);
             auditPricing(tenantId, staffId, ip, invoiceId, lineItems, t.newDiscounts(), BigDecimal.ZERO);
             String issuedCurrency = currencyFor(tenantId);
@@ -221,7 +225,7 @@ public class CheckoutService {
             InvoiceRow locked = repo.lockInvoice(tenantId, invoiceId).orElseThrow(ApiException::notFound); // serialises with payments
             List<LineItemRow> existingItems = repo.findLineItems(tenantId, invoiceId);
             BigDecimal earlier = repo.sumDiscounts(tenantId, invoiceId);
-            Totals t = computeTotals(invoiceId, lineItems, existingItems, earlier, req, canDiscount);
+            Totals t = computeTotals(invoiceId, lineItems, existingItems, earlier, req, canDiscount, ctx.patientId());
             UUID approvalId = gate(tenantId, queueEntryId, t, existingItems, earlier, req);
             if (!lineItems.isEmpty()) {
                 repo.appendLineItems(tenantId, invoiceId, t.items(), repo.nextLineItemOrder(tenantId, invoiceId), staffId);
@@ -232,6 +236,8 @@ public class CheckoutService {
                         "This invoice already has " + locked.paid().toPlainString() + " paid, which is more than the new total.");
             }
             repo.insertDiscounts(tenantId, invoiceId, t.newDiscounts(), staffId, approvalId);
+            membership.record(tenantId, staffId, ip, ctx.patientId(), invoiceId, t.member()); // FIN-031
+            noticeIfExhausted(t.member());
             if (approvalId != null) approvals.markUsed(tenantId, approvalId, invoiceId);
             auditPricing(tenantId, staffId, ip, invoiceId, lineItems, t.newDiscounts(), earlier);
             repo.updateInvoiceTotals(tenantId, invoiceId, t.subtotal(), t.discount(), t.tax(), t.roundOff(), t.total(),
@@ -413,7 +419,7 @@ public class CheckoutService {
         UUID rxPatient = trusted ? null : rxGate.check(tenantId, patientId, rxLines(items), staffId, ip);
         // PHL-023: the second confirmation of a flagged schedule class, checked before the invoice number is taken
         java.util.function.Consumer<UUID> counterSale = trusted ? null : rxGate.checkCounterSale(tenantId, counterLines(items, req.lineItems()), staffId, ip);
-        Totals t = computeTotals(null, items, List.of(), BigDecimal.ZERO, req, canDiscount);
+        Totals t = computeTotals(null, items, List.of(), BigDecimal.ZERO, req, canDiscount, trusted ? null : patientId);
         UUID approvalId = trusted ? null : gate(tenantId, null, t, List.of(), BigDecimal.ZERO, req);
 
         UUID invoiceId = repo.insertInvoice(tenantId, null, patientId != null ? patientId : rxPatient, null, t.subtotal(), t.discount(), t.tax(),
@@ -421,6 +427,8 @@ public class CheckoutService {
         repo.insertLineItems(tenantId, invoiceId, t.items(), staffId);
         tax.persist(invoiceId, t.computation());
         repo.insertDiscounts(tenantId, invoiceId, t.newDiscounts(), staffId, approvalId);
+        membership.record(tenantId, staffId, ip, patientId, invoiceId, t.member()); // FIN-031
+        noticeIfExhausted(t.member());
         if (approvalId != null) approvals.markUsed(tenantId, approvalId, invoiceId);
         if (!trusted) auditPricing(tenantId, staffId, ip, invoiceId, items, t.newDiscounts(), BigDecimal.ZERO);
         if (!trusted) counterSale.accept(invoiceId);
@@ -444,7 +452,7 @@ public class CheckoutService {
 
     private record Totals(BigDecimal subtotal, BigDecimal discount, BigDecimal tax, BigDecimal roundOff, BigDecimal total,
                           List<BillingPricing.DiscountInput> newDiscounts, List<LineItemInput> items,
-                          com.nabd.hms.billing.tax.TaxService.Computation computation) {
+                          com.nabd.hms.billing.tax.TaxService.Computation computation, MembershipPricing.Result member) {
     }
 
     /** NB-355: totals over new (not-yet-persisted) line items plus, when extending an
@@ -453,13 +461,20 @@ public class CheckoutService {
      * FIN-008: the discount is allocated to the lines before tax, and the tax engine returns every figure in minor units;
      * {@code items} are the new lines carrying the rate the engine resolved. */
     private Totals computeTotals(UUID invoiceId, List<LineItemInput> newItems, List<LineItemRow> existingItems,
-                                 BigDecimal earlierDiscount, CheckoutRequest req, boolean canDiscount) {
+                                 BigDecimal earlierDiscount, CheckoutRequest req, boolean canDiscount, UUID memberPatientId) {
         UUID tenantId = tenantContext.current();
         BigDecimal subtotal = BigDecimal.ZERO;
         for (LineItemInput li : newItems) subtotal = subtotal.add(li.unitPrice().multiply(BigDecimal.valueOf(li.quantity())));
         for (LineItemRow li : existingItems) subtotal = subtotal.add(li.lineTotal());
 
         var newDiscounts = pricing.resolveDiscounts(req.discountOrZero(), req.discountsOrEmpty(), canDiscount, subtotal.subtract(earlierDiscount));
+        // FIN-031: the member's included units and member percentage ride the same ledger, reason MEMBER, with no right and no approval
+        var member = membership.price(tenantId, memberPatientId, newItems, subtotal.subtract(earlierDiscount)
+                .subtract(newDiscounts.stream().map(BillingPricing.DiscountInput::amount).reduce(BigDecimal.ZERO, BigDecimal::add)));
+        if (!member.discounts().isEmpty()) {
+            newDiscounts = new java.util.ArrayList<>(newDiscounts);
+            newDiscounts.addAll(member.discounts());
+        }
         BigDecimal discount = newDiscounts.stream().map(BillingPricing.DiscountInput::amount).reduce(earlierDiscount, BigDecimal::add);
 
         String currency = currencyFor(tenantId);
@@ -479,7 +494,7 @@ public class CheckoutService {
         for (int i = 0; i < newItems.size(); i++) rated.add(newItems.get(i).withTaxRate(c.meta().get(existingItems.size() + i).rate()));
         var r = c.result();
         return new Totals(money(r.subtotalMinor(), currency), discount, money(r.taxMinor(), currency), money(r.roundOffMinor(), currency),
-                money(r.totalMinor(), currency), newDiscounts, rated, c);
+                money(r.totalMinor(), currency), newDiscounts, rated, c, member);
     }
 
     private static BigDecimal money(long minor, String currency) {
@@ -489,12 +504,21 @@ public class CheckoutService {
     /** FIN-018: the issue gate; null below the threshold or when this request adds no reduction (409 APPROVAL_REQUIRED otherwise). */
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     private UUID gate(UUID tenantId, UUID draftRef, Totals t, List<LineItemRow> existing, BigDecimal earlier, CheckoutRequest req) {
-        if (t.newDiscounts().isEmpty() && t.items().stream().noneMatch(CheckoutService::belowList)) return null;
+        if (t.newDiscounts().stream().allMatch(MembershipPricing::isMember) && t.items().stream().noneMatch(CheckoutService::belowList)) return null;
         UUID id = approvals.requireApproval(tenantId, draftRef, reduction(t, existing, earlier, currencyFor(tenantId)), req.discountApprovalId());
         if (id != null && draftRef == null && repo.findQueueEntryContext(tenantId, approvals.draftRef(tenantId, id)).isPresent()) {
             throw DiscountApprovalService.notUsable("This approval is for another bill."); // a counter sale cannot spend a visit's approval
         }
         return id;
+    }
+
+    /** FIN-031: the desk is told (response header, no contract change) that a member's included units ran out and the line was billed normally. */
+    private static void noticeIfExhausted(MembershipPricing.Result member) {
+        if (!member.exhausted()) return;
+        if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes() instanceof org.springframework.web.context.request.ServletRequestAttributes a
+                && a.getResponse() != null) {
+            a.getResponse().setHeader("X-Membership-Notice", "ENTITLEMENT_EXHAUSTED");
+        }
     }
 
     private static boolean belowList(LineItemInput i) {
@@ -504,9 +528,10 @@ public class CheckoutService {
     /** FIN-018: every price reduction on the bill (discount ledger + overrides below the list price, earlier checkpoints included),
      * and its share of the bill at list prices. */
     private static DiscountApprovalService.Reduction reduction(Totals t, List<LineItemRow> existing, BigDecimal earlier, String currency) {
-        BigDecimal amount = t.newDiscounts().stream().map(BillingPricing.DiscountInput::amount).reduce(earlier, BigDecimal::add);
+        var asked = t.newDiscounts().stream().filter(d -> !MembershipPricing.isMember(d)).toList(); // FIN-031: a member discount needs no approval
+        BigDecimal amount = asked.stream().map(BillingPricing.DiscountInput::amount).reduce(earlier, BigDecimal::add);
         BigDecimal list = BigDecimal.ZERO;
-        String reason = t.newDiscounts().isEmpty() ? null : t.newDiscounts().get(0).reasonCode();
+        String reason = asked.isEmpty() ? null : asked.get(0).reasonCode();
         List<String> bill = new java.util.ArrayList<>(); // S18-BUG-2/3: what the bill is, independent of its prices after overrides
         for (LineItemInput i : t.items()) {
             BigDecimal qty = BigDecimal.valueOf(i.quantity());
@@ -559,7 +584,7 @@ public class CheckoutService {
         if (existing.isEmpty() && items.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "line-items-required", "Add at least one charge", "Add at least one charge before asking for approval.");
         }
-        Totals t = computeTotals(existing.map(InvoiceRow::id).orElse(null), items, existingItems, earlier, req, canDiscount);
+        Totals t = computeTotals(existing.map(InvoiceRow::id).orElse(null), items, existingItems, earlier, req, canDiscount, null);
         if (t.newDiscounts().isEmpty() && t.items().stream().noneMatch(CheckoutService::belowList)) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "nothing-to-approve", "Nothing to approve",
                     "This bill has no new discount or below-list price to approve.", java.util.Map.of("code", "NOTHING_TO_APPROVE"));
@@ -594,7 +619,7 @@ public class CheckoutService {
         if (items.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "line-items-required", "Add at least one charge", "Add at least one charge to get a quote.");
         }
-        Totals t = computeTotals(null, items, List.of(), BigDecimal.ZERO, req, canDiscount);
+        Totals t = computeTotals(null, items, List.of(), BigDecimal.ZERO, req, canDiscount, null);
         var res = t.computation().result();
         List<com.nabd.hms.billing.dto.QuoteResponse.Line> lines = new java.util.ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
@@ -721,6 +746,7 @@ public class CheckoutService {
         List<Object[]> restored = repo.restockInvoiceLines(tenantId, invoiceId, staffId, "Invoice " + inv.invoiceNumber() + " voided: " + reason);
         repo.registerVoids(invoiceId, staffId, reason);
         repo.markInvoiceVoid(tenantId, invoiceId, staffId, reason);
+        membership.release(tenantId, invoiceId); // FIN-031: included units used on this bill are back
         String[] actor = actors.findActor(tenantId, staffId).map(a -> new String[]{a.name(), a.role()}).orElse(new String[]{"Unknown", "Unknown"});
         java.util.Map<String, Object> after = new java.util.LinkedHashMap<>();
         after.put("status", "void");
