@@ -200,6 +200,10 @@
       "label": "Pharmacy insights",
       "short": "Insights"
     },
+    "ph-conflicts": {
+      "label": "Sync conflicts",
+      "short": "Conflicts"
+    },
     "ph-payables": {
       "label": "Supplier payables",
       "short": "Payables"
