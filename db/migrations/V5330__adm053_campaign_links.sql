@@ -22,7 +22,7 @@ SELECT enforce_tenant_rls('campaign_links');
 
 ALTER TABLE appointments ADD COLUMN source_tag text;
 ALTER TABLE queue_entries ADD COLUMN source_tag text;
-ALTER TABLE queue_entries DROP CONSTRAINT queue_entries_source_check;
+ALTER TABLE queue_entries DROP CONSTRAINT IF EXISTS queue_entries_source_check;
 ALTER TABLE queue_entries ADD CONSTRAINT queue_entries_source_check CHECK (source IN
   ('walk_in', 'referral', 'online', 'social_media', 'returning', 'other', 'internal_transfer', 'abdm_scan_share', 'campaign')) NOT VALID;
 ALTER TABLE queue_entries ADD CONSTRAINT queue_entries_source_tag_chk CHECK (source_tag IS NULL OR source = 'campaign') NOT VALID;

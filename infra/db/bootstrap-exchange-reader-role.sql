@@ -23,3 +23,17 @@ DO $$
 BEGIN
   EXECUTE format('GRANT CONNECT ON DATABASE %I TO nabd_exchange_reader', current_database());
 END $$;
+
+-- Opus gate W21 #5: V5340 grants only when this role already exists. If the bootstrap runs after migrate, repeat the same grants here
+-- (keep in step with db/migrations/V5340__idc044_exchange_reader_grants.sql).
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nabd_exchange_reader') THEN
+    GRANT USAGE ON SCHEMA public TO nabd_exchange_reader;
+    GRANT SELECT ON queue_entries, clinical_notes, note_amendments, prescriptions, prescription_items, lab_results, lab_order_items, lab_orders,
+      lab_tests, lab_reports, vitals, patient_allergies, chronic_conditions, clinical_documents TO nabd_exchange_reader;
+    GRANT SELECT (id, tenant_id, mrn, name, gender, dob) ON patients TO nabd_exchange_reader;
+    GRANT SELECT (id, tenant_id, name) ON staff TO nabd_exchange_reader;
+    GRANT SELECT (id, name) ON tenants TO nabd_exchange_reader;
+  END IF;
+END $$;

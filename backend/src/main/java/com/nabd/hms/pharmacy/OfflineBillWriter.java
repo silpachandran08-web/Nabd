@@ -67,11 +67,11 @@ class OfflineBillWriter {
         if (repo.provisionalTaken(t, deviceId, bill.provisionalNo())) {
             throw new ApiException(HttpStatus.CONFLICT, "provisional-no-reused", "Provisional number reused", "Another bill of this device holds that number.");
         }
-        // PHL-036: the device clock dates a GST invoice, so refuse a clearly wrong one (future beyond skew, or older than 90 days)
+        // PHL-036/PHL-038: the device clock dates a GST invoice and the H1 register row, so refuse a clearly wrong one (future beyond 5 min of skew, or older than 90 days)
         Instant now = clock.now();
-        if (bill.createdAt() != null && (bill.createdAt().isAfter(now.plus(java.time.Duration.ofMinutes(10)))
+        if (bill.createdAt() != null && (bill.createdAt().isAfter(now.plus(java.time.Duration.ofMinutes(5)))
                 || bill.createdAt().isBefore(now.minus(java.time.Duration.ofDays(90))))) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "created-at-implausible", "Bill time implausible",
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "offline-bill-time", "Bill time implausible",
                     "The bill time is in the future or more than 90 days old; check the device clock.");
         }
         // PHL-038: money the device cannot confirm is never booked as collected, and a controlled drug is never sold on a queued bill

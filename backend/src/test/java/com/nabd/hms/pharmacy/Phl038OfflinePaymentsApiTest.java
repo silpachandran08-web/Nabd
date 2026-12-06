@@ -139,6 +139,18 @@ class Phl038OfflinePaymentsApiTest extends ApiTestBase {
         assertThat(su().queryForObject("SELECT stock_qty FROM charge_catalogue WHERE tenant_id = ? AND code = ?", Integer.class, c.t(), code)).isEqualTo(20);
     }
 
+    // Opus gate #7: the device time becomes the register's occurred_at, so it is bounded (now+5 min, 90 days back) with a 422
+    @Test
+    void deviceTimeIsBounded() {
+        Clinic c = clinic();
+        String code = item(c, false, null);
+        for (Instant bad : List.of(Instant.now().plusSeconds(600), Instant.now().minus(java.time.Duration.ofDays(91)))) {
+            assertThat(sync(c, bill(code, 1, bad, pay("cash", 100.00, null)))).containsEntry("status", "conflict").containsEntry("error", "offline-bill-time");
+        }
+        Map<String, Object> ok = sync(c, bill(code, 2, Instant.now().plusSeconds(120), pay("cash", 100.00, null)));
+        assertThat(ok.get("status")).as("%s", ok).isEqualTo("created");
+    }
+
     // AC4: a controlled-register item cannot be on an offline bill
     @Test
     void controlledItemIsRefusedOffline() {
