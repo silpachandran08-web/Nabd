@@ -417,6 +417,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("visit.checkin_attempt.failed.v1"); // ACC-033: Acc033SelfCheckInApiTest
         expected.remove("specialty.register.review_overdue.v1"); // CLN-046: Cln046RegistersApiTest
         expected.remove("engagement.feedback.received.v1"); // COM-057: Com057FeedbackApiTest
+        expected.remove("identity.person.linked.v1"); // IDC-033: Idc033PersonLinkApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content
