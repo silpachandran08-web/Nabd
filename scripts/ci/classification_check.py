@@ -161,7 +161,7 @@ def main(argv):
             base = base or next((r for r in ("origin/main", "main", "develop-initial")
                                  if subprocess.run(["git", "rev-parse", "--verify", "-q", r], capture_output=True).returncode == 0), "HEAD")
             files = [f for f in git("diff", "--name-only", "--diff-filter=A", f"{base}...HEAD").split()
-                     if f.startswith("db/migrations/") and VFILE.match(os.path.basename(f))]
+                     if f.startswith(("db/migrations/", "db/identity/migrations/", "db/consent/migrations/")) and VFILE.match(os.path.basename(f))]
         problems = check_files(files, tags)
     for p in problems:
         print(f"{p}  -> {DOC}#tagging-columns")

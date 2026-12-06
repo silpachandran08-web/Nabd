@@ -23,8 +23,8 @@ class Gate(unittest.TestCase):
         rc, out = run(FIX + "V9991__adds_untagged_column.sql")
         self.assertEqual(rc, 1)
         self.assertIn("public.patients.blood_group has no tier", out)
-        self.assertIn("identity.person_links.id has no tier", out)
-        self.assertNotIn("person_links_tenant_fk", out)  # constraints are not columns
+        self.assertIn("identity.fixture_untagged.id has no tier", out)
+        self.assertNotIn("fixture_untagged_tenant_fk", out)  # constraints are not columns
 
     def test_passing_sample_migration_passes(self):
         rc, out = run(FIX + "V9992__adds_tagged_columns.sql")
@@ -45,7 +45,7 @@ class Gate(unittest.TestCase):
 
     def test_every_existing_migration_column_parses_to_a_tag_or_was_dropped_later(self):
         tags = cc.load()
-        sqls = [open(f).read() for f in glob.glob("db/migrations/V*.sql")]
+        sqls = [open(f).read() for f in [f for d in ("migrations", "identity/migrations", "consent/migrations") for f in glob.glob(f"db/{d}/V*.sql")]]
         found = {f"{s}.{t}.{c}" for q in sqls for s, t, c in cc.added_columns(q)}
         for q in sqls:  # ALTER TABLE a RENAME TO b: b keeps a's columns (OPS-068 audit_log_unpartitioned)
             for a, b in re.findall(r"alter\s+table\s+(?:only\s+)?(?:if\s+exists\s+)?(\w+)\s+rename\s+to\s+(\w+)", q, re.I):

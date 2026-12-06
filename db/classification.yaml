@@ -3638,6 +3638,7 @@ schemas:
       weekend_days: operational
       show_hijri_default: operational
       friday_break_default: operational
+      advertising_permit_required: operational
     price_templates:
       id: operational
       specialty: operational

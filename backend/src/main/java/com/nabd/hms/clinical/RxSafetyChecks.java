@@ -69,7 +69,7 @@ final class RxSafetyChecks {
             return null;
         }
         int age = Period.between(dob, today).getYears();
-        if (age < 12 || age > 55) {
+        if (!com.nabd.hms.shared.UnknownDob.is(dob) && (age < 12 || age > 55)) { // unknown age (counter customer): warn, never assume 126
             return null;
         }
         return matches(drugName, dict.pregnancyRisk())

@@ -19,7 +19,7 @@ final class DoseWeightPolicy {
     }
 
     static boolean isAdult(LocalDate dob, LocalDate today) {
-        return Period.between(dob, today).getYears() >= ADULT_FROM_YEARS;
+        return !com.nabd.hms.shared.UnknownDob.is(dob) && Period.between(dob, today).getYears() >= ADULT_FROM_YEARS; // unknown age: not assumed adult
     }
 
     /** Stale = older than the window for the patient's age band (exactly on the limit is still fresh). An unknown

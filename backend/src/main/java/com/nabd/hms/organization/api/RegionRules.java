@@ -22,6 +22,6 @@ public interface RegionRules {
      */
     record Region(String code, String name, String currency, int minorUnits, String taxRegime, BigDecimal standardTaxRate,
                   String regulator, String defaultTimezone, String phoneCountryCode, List<Integer> phoneNsnLength,
-                  String cell, boolean active) {
+                  String cell, boolean active, boolean advertisingPermitRequired) {
     }
 }

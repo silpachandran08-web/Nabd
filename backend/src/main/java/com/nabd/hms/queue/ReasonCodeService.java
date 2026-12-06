@@ -59,7 +59,7 @@ class ReasonCodeService implements ReasonCodes {
         return jdbc.query("""
                 SELECT code, COALESCE(labels->>?::text, labels->>'en') AS label, requires_note FROM (
                   SELECT c.code, c.labels, c.requires_note, c.sort FROM reason_code_catalogue c
-                  WHERE c.kind = ? AND c.market = ?
+                  WHERE c.kind = ? AND c.market = ? AND NOT (c.kind = 'discount' AND c.code = 'member') -- FIN-031: system-applied, never offered to a client
                     AND NOT EXISTS (SELECT 1 FROM tenant_reason_codes h WHERE h.tenant_id = ? AND h.kind = c.kind AND h.code = c.code AND h.hidden)
                   UNION ALL
                   SELECT t.code, t.labels, false, 1000 FROM tenant_reason_codes t WHERE t.tenant_id = ? AND t.kind = ? AND NOT t.hidden

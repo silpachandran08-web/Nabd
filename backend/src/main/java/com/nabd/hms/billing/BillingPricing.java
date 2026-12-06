@@ -164,7 +164,9 @@ class BillingPricing {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "reason-required", "Reason required",
                     "Pick a reason for this price change or discount.", java.util.Map.of("code", "REASON_REQUIRED"));
         }
-        if (reasons.list(REASON_KIND, "en").stream().noneMatch(r -> r.code().equals(code))) {
+        // FIN-031: "member" is applied by the system only; a client-sent one would skip the approval gate.
+        if (MembershipPricing.REASON.equals(code)
+                || reasons.list(REASON_KIND, "en").stream().noneMatch(r -> r.code().equals(code))) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "invalid-reason", "Unknown reason",
                     "'" + code + "' is not a valid reason code.", java.util.Map.of("code", "REASON_INVALID"));
         }

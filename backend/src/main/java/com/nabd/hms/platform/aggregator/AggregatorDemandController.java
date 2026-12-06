@@ -29,9 +29,11 @@ class AggregatorDemandController {
 
     private final EdgeDemandLink edge;
     private final String cell;
+    private final com.nabd.hms.common.ClinicClock clock;
 
-    AggregatorDemandController(EdgeDemandLink edge, @Value("${app.cell:}") String cell) {
+    AggregatorDemandController(EdgeDemandLink edge, @Value("${app.cell:}") String cell, com.nabd.hms.common.ClinicClock clock) {
         this.edge = edge;
+        this.clock = clock;
         this.cell = cell;
     }
 
@@ -41,7 +43,7 @@ class AggregatorDemandController {
                                   @RequestParam(required = false) String region) {
         LocalDate f, t;
         try {
-            t = to == null ? LocalDate.now(java.time.ZoneOffset.UTC).minusDays(1) : LocalDate.parse(to);
+            t = to == null ? clock.today(com.nabd.hms.common.ClinicClock.UTC).minusDays(1) : LocalDate.parse(to);
             f = from == null ? t : LocalDate.parse(from);
         } catch (DateTimeParseException e) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "validation", "Invalid dates", "from and to are dates (yyyy-mm-dd)");

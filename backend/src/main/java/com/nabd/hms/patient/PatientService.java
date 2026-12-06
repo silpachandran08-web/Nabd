@@ -322,7 +322,7 @@ public class PatientService {
     }
 
     private static final java.util.Set<String> CUSTOMER_BASES = java.util.Set.of("consent", "contract", "legal_obligation");
-    private static final LocalDate NO_DOB = LocalDate.of(1900, 1, 1); // PHL-033: a counter customer is not asked; flagged dob_year_only, never shown as an age
+    private static final LocalDate NO_DOB = com.nabd.hms.shared.UnknownDob.VALUE; // PHL-033: a counter customer is not asked; flagged dob_year_only, never shown as an age
 
     private static com.nabd.hms.patient.api.PharmacyCustomers.Customer customer(PatientRepository.CustomerRow r) {
         return new com.nabd.hms.patient.api.PharmacyCustomers.Customer(r.id(), r.name(), r.phone(), r.hasAddress());

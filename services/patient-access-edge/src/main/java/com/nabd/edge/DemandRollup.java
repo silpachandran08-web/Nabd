@@ -52,7 +52,7 @@ public class DemandRollup {
             jdbc.update("insert into search_events (specialty, lang, geohash5, results, channel) values (?, ?, ?, ?, 'web')",
                     specialty == null ? null : SpecialtyKeywords.key(specialty), lang, area, results);
         } catch (RuntimeException e) {
-            log.warn("search event not stored: {}", e.getClass().getSimpleName());
+            log.warn("search event not stored: {}", e.getClass().getSimpleName()); // log-phi-ok: exception class name only
         }
     }
 
@@ -67,7 +67,7 @@ public class DemandRollup {
             jdbc.update("delete from search_events where at < now() - interval '400 days'");
             jdbc.update("delete from demand_rollup where day < current_date - 400");
         } catch (RuntimeException e) {
-            log.warn("demand rollup sweep failed: {}", e.getClass().getSimpleName());
+            log.warn("demand rollup sweep failed: {}", e.getClass().getSimpleName()); // log-phi-ok: exception class name only
         }
     }
 

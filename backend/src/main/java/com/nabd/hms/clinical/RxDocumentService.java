@@ -175,7 +175,7 @@ public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
         byte[] signature = who == null || who.signatureFileId() == null ? null : files.content(who.signatureFileId()).orElse(null);
         PrescriptionPrintRepository.PatientFacts p = repo.patient(tenantId, h.patientId()).orElseThrow(ApiException::notFound);
         LocalDate issued = h.signedAt().atZone(zone).toLocalDate();
-        String age = p.dob() == null ? "-" : Period.between(p.dob(), issued).getYears() + " y";
+        String age = p.dob() == null || com.nabd.hms.shared.UnknownDob.is(p.dob()) ? "-" : Period.between(p.dob(), issued).getYears() + " y";
         boolean genericFirst = coding.genericFirst();
         List<RxPdf.Medicine> meds = new ArrayList<>();
         for (PrescriptionPrintRepository.Item i : repo.items(tenantId, h.prescriptionId())) {

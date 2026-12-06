@@ -38,7 +38,7 @@ import java.util.UUID;
  * COM-059 (FRD PAT-25): a patient's personal referral code, the attribution of a new patient who arrives with it, and the reward decision once
  * the friend's first visit is paid. No cash exists: the reward type is a clinic credit (discount, add-on or wallet credit) and billing, which owns
  * money, issues it (engagement.api.ReferralRewards). Self-referral (same person, same phone, family link) and staff are refused; a referrer earns at most
- * the clinic's monthly cap (default 5) and a capped row stays capped. The programme is off until the owner turns it on; KSA also needs the advertising-permit
+ * the clinic's monthly cap (default 5) and a capped row stays capped. The programme is off until the owner turns it on; a region that requires it also needs the advertising-permit
  * acknowledgement. Nothing here sends a message on its own (DEC-12): the patient asks for the code in chat.
  */
 @Service
@@ -266,8 +266,9 @@ class ReferralProgramService implements VisitCompletedListener, ReferralRewards 
         }
     }
 
-    private boolean ksa(UUID tenantId) {
-        return "SA".equals(clock.region(tenantId));
+    private boolean ksa(UUID tenantId) { // the region's own flag (regions.advertising_permit_required), never a region code
+        String code = clock.region(tenantId);
+        return regions.region(code == null ? "IN" : code).advertisingPermitRequired();
     }
 
     private ReferralProgramSettingsResponse view(UUID t, ReferralProgramRepository.Settings s) {
