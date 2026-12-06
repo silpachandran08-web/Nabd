@@ -51,6 +51,8 @@ modules:
     # staff (a care-team member exists in the tenant) for validation.
     # PHL-034: the network Rx exchange. rx_network_manifests and rx_dispense_claims belong to no tenant; they are read and written only through
     # the SECURITY DEFINER functions exchange_rx_* (V4940), which take the caller's tenant from the session and never widen RLS.
+    # IDC-054: the chain directory owns no table either: the V5250 functions exchange_chain_directory_state / _read answer for the caller's own brand and
+    # region (they read tenants, brands, patients, consents, audit_log and write phi_read_log); the Person candidates come from identity.api.ChainDirectoryPeers.
     owns: [care_team_members, department_visibility_overrides, facility_access_policies, rx_dispense_claims, rx_network_manifests, sensitive_category_rules]
     reads: [departments, queue_entries, staff, tenants]
   iam:

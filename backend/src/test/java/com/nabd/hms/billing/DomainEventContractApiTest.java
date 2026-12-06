@@ -422,6 +422,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("specialty.photo_followup.due.v1"); // CLN-049: Cln049DermPatchBodyMapApiTest
         expected.remove("engagement.referral.qualified.v1"); // COM-059: Com059ReferralApiTest
         expected.remove("identity.person.linked.v1"); // IDC-033: Idc033PersonLinkApiTest
+        expected.remove("exchange.chain_directory.looked_up.v1"); // IDC-054: Idc054ChainDirectoryApiTest
         assertThat(seen).isEqualTo(expected);
 
         // spot checks on content

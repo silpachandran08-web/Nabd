@@ -388,3 +388,4 @@ V5160 CLN-049
 V5161 CLN-049
 V5170 COM-059 referral codes, attributions, referral settings on engagement_settings, patient_advances expiry and source_ref (auto-w18-s3)
 V5190 IDC-033
+V5250 IDC-054 chain directory read/state functions (auto-w19-s5; identity plane V3 chain_directory_opt_out)

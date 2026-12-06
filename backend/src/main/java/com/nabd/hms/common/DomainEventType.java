@@ -152,6 +152,8 @@ public enum DomainEventType {
     EXCHANGE_BREAK_GLASS_OPENED("exchange.break_glass.opened.v1", "core/exchange"),
     /** IDC-030: the reviewer recorded the outcome of a break-glass grant. Ids and the outcome only; never the note. */
     EXCHANGE_BREAK_GLASS_REVIEWED("exchange.break_glass.reviewed.v1", "core/exchange"),
+    /** IDC-054: a receptionist's chain-directory lookup returned a sibling clinic's record of a Person (demographics only). Region, personId, tenantId; never a name or number. */
+    EXCHANGE_CHAIN_DIRECTORY_LOOKED_UP("exchange.chain_directory.looked_up.v1", "core/exchange"),
     /** COM-044: a package was sold and paid at the desk; core.billing (packages) requests the package card message. Ids only. */
     PACKAGE_SOLD("billing.package.sold.v1", "core/billing"),
     /** FIN-026: one instalment of a package sold on a plan was collected. Ids, sequence and amount in minor units; no patient data. */
