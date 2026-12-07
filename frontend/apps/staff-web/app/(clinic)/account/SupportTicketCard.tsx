@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import styles from "./account.module.css";
 import { api, reasonText } from "../../lib/api";
 import { useDebounced } from "../../lib/query";
+import SupportAccessNotice from "./SupportAccessNotice";
 
 type Preview = { redactionCount: number; subject: string; description: string };
 
@@ -55,6 +56,7 @@ export default function SupportTicketCard() {
       <h2 className={styles.sectionTitle}>{t("title")}</h2>
       <form className={styles.card} onSubmit={submit}>
         <p className={styles.muted}>{t("hint")}</p>
+        <SupportAccessNotice />
         {error && <div className={styles.formError} role="alert">{error}</div>}
         {sent && <p className={styles.muted} role="status">{t("sent")}</p>}
         <div className={styles.field}>
