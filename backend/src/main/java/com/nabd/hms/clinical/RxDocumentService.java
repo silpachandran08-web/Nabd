@@ -42,7 +42,7 @@ import java.util.UUID;
  */
 @Service
 @Transactional
-public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
+public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare, com.nabd.hms.clinical.api.SignedRxPdf {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
     private static final DateTimeFormatter DAY_TIME = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH);
@@ -123,6 +123,14 @@ public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
         repo.storePdf(tenantId, h.prescriptionId(), a5, fileId, sha);
         record(tenantId, staffId, ip, "prescription.pdf_stored", h.prescriptionId(), null, Map.of("size", a5 ? "a5" : "a4", "pdfSha256", sha));
         return new Pdf(bytes, sha);
+    }
+
+    @Override
+    public java.util.Optional<com.nabd.hms.clinical.api.SignedRxPdf.Pdf> signedPdf(UUID tenantId, UUID queueEntryId) {
+        PrescriptionPrintRepository.Header h = repo.findHeader(tenantId, queueEntryId).filter(x -> "signed".equals(x.status())).orElse(null);
+        if (h == null || issue(tenantId, h, queueEntryId).revokedAt() != null) return java.util.Optional.empty();
+        Pdf p = pdf(tenantId, h.signerId() != null ? h.signerId() : h.doctorId(), queueEntryId, false, null);
+        return java.util.Optional.of(new com.nabd.hms.clinical.api.SignedRxPdf.Pdf(p.bytes(), p.sha256()));
     }
 
     @Override

@@ -1,0 +1,241 @@
+{
+  "resourceType" : "Bundle",
+  "id" : "d1bee1a1-4bc8-3eb0-83d1-a474f4c85f77",
+  "meta" : {
+    "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle" ]
+  },
+  "identifier" : {
+    "system" : "urn:nabd:prescription-record",
+    "value" : "d1bee1a1-4bc8-3eb0-83d1-a474f4c85f77"
+  },
+  "type" : "document",
+  "timestamp" : "2026-01-11T05:01:06Z",
+  "entry" : [ {
+    "fullUrl" : "urn:uuid:d1bee1a1-4bc8-3eb0-83d1-a474f4c85f77",
+    "resource" : {
+      "resourceType" : "Composition",
+      "id" : "d1bee1a1-4bc8-3eb0-83d1-a474f4c85f77",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/PrescriptionRecord" ]
+      },
+      "status" : "final",
+      "type" : {
+        "coding" : [ {
+          "system" : "http://snomed.info/sct",
+          "code" : "440545006",
+          "display" : "Prescription record"
+        } ]
+      },
+      "subject" : {
+        "reference" : "Patient/f0f472fe-2755-3dae-93cb-c4c148f125fe"
+      },
+      "encounter" : {
+        "reference" : "Encounter/5ed21127-1062-3920-bbd8-04c6dbd00485"
+      },
+      "date" : "2026-01-11T05:01:06Z",
+      "author" : [ {
+        "reference" : "Practitioner/00f4788d-5d8c-32ff-8532-7ae0e49cf1d5"
+      } ],
+      "title" : "Prescription record",
+      "custodian" : {
+        "reference" : "Organization/1d1fa7a5-2b62-3e87-8f6d-3bf95221e147"
+      },
+      "section" : [ {
+        "title" : "Prescription record",
+        "code" : {
+          "coding" : [ {
+            "system" : "http://snomed.info/sct",
+            "code" : "440545006",
+            "display" : "Prescription record"
+          } ]
+        },
+        "entry" : [ {
+          "reference" : "MedicationRequest/1f580585-9001-3f60-b380-62b52aa5ae93"
+        }, {
+          "reference" : "DocumentReference/5a2c6dbe-2df2-3dd4-ad8a-26d26b586b40"
+        } ]
+      } ]
+    }
+  }, {
+    "fullUrl" : "urn:uuid:f0f472fe-2755-3dae-93cb-c4c148f125fe",
+    "resource" : {
+      "resourceType" : "Patient",
+      "id" : "f0f472fe-2755-3dae-93cb-c4c148f125fe",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient" ]
+      },
+      "identifier" : [ {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "urn:nabd:tenant:1d1fa7a5-2b62-3e87-8f6d-3bf95221e147:mrn",
+        "value" : "MRN-TEST-06"
+      }, {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "https://healthid.ndhm.gov.in",
+        "value" : "91-0000-0000-0006"
+      }, {
+        "type" : {
+          "coding" : [ {
+            "system" : "https://nrces.in/ndhm/fhir/r4/CodeSystem/ndhm-identifier-type-code",
+            "code" : "ABHA",
+            "display" : "Ayushman Bharat Health Account (ABHA) ID"
+          } ]
+        },
+        "value" : "test.patient06@abdm"
+      } ],
+      "name" : [ {
+        "text" : "Test Patient 06"
+      } ],
+      "gender" : "male",
+      "birthDate" : "1956-07-07"
+    }
+  }, {
+    "fullUrl" : "urn:uuid:5ed21127-1062-3920-bbd8-04c6dbd00485",
+    "resource" : {
+      "resourceType" : "Encounter",
+      "id" : "5ed21127-1062-3920-bbd8-04c6dbd00485",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter" ]
+      },
+      "status" : "in-progress",
+      "class" : {
+        "system" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code" : "AMB",
+        "display" : "ambulatory"
+      },
+      "subject" : {
+        "reference" : "Patient/f0f472fe-2755-3dae-93cb-c4c148f125fe"
+      },
+      "period" : {
+        "start" : "2026-01-11T04:36:06Z"
+      },
+      "serviceProvider" : {
+        "reference" : "Organization/1d1fa7a5-2b62-3e87-8f6d-3bf95221e147"
+      }
+    }
+  }, {
+    "fullUrl" : "urn:uuid:1d1fa7a5-2b62-3e87-8f6d-3bf95221e147",
+    "resource" : {
+      "resourceType" : "Organization",
+      "id" : "1d1fa7a5-2b62-3e87-8f6d-3bf95221e147",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization" ]
+      },
+      "identifier" : [ {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "PRN",
+            "display" : "Provider number"
+          } ]
+        },
+        "system" : "https://facility.ndhm.gov.in",
+        "value" : "IN-TEST-HFR-06"
+      } ],
+      "name" : "Test Clinic 06"
+    }
+  }, {
+    "fullUrl" : "urn:uuid:00f4788d-5d8c-32ff-8532-7ae0e49cf1d5",
+    "resource" : {
+      "resourceType" : "Practitioner",
+      "id" : "00f4788d-5d8c-32ff-8532-7ae0e49cf1d5",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner" ]
+      },
+      "identifier" : [ {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MD",
+            "display" : "Medical License number"
+          } ]
+        },
+        "system" : "https://doctor.ndhm.gov.in",
+        "value" : "71-0000-0000-0006"
+      }, {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MD",
+            "display" : "Medical License number"
+          } ]
+        },
+        "value" : "TEST/REG/06"
+      } ],
+      "name" : [ {
+        "text" : "Dr Test Doctor 06"
+      } ]
+    }
+  }, {
+    "fullUrl" : "urn:uuid:1f580585-9001-3f60-b380-62b52aa5ae93",
+    "resource" : {
+      "resourceType" : "MedicationRequest",
+      "id" : "1f580585-9001-3f60-b380-62b52aa5ae93",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest" ]
+      },
+      "status" : "active",
+      "intent" : "order",
+      "medicationCodeableConcept" : {
+        "text" : "Test drug 06-0"
+      },
+      "subject" : {
+        "reference" : "Patient/f0f472fe-2755-3dae-93cb-c4c148f125fe"
+      },
+      "encounter" : {
+        "reference" : "Encounter/5ed21127-1062-3920-bbd8-04c6dbd00485"
+      },
+      "authoredOn" : "2026-01-11T05:01:06Z",
+      "requester" : {
+        "reference" : "Practitioner/00f4788d-5d8c-32ff-8532-7ae0e49cf1d5"
+      },
+      "dosageInstruction" : [ {
+        "text" : "1 unit, 1-0-1, 5 days",
+        "route" : {
+          "text" : "oral"
+        }
+      } ],
+      "dispenseRequest" : {
+        "quantity" : {
+          "value" : 10.00,
+          "unit" : "tablet"
+        }
+      }
+    }
+  }, {
+    "fullUrl" : "urn:uuid:5a2c6dbe-2df2-3dd4-ad8a-26d26b586b40",
+    "resource" : {
+      "resourceType" : "DocumentReference",
+      "id" : "5a2c6dbe-2df2-3dd4-ad8a-26d26b586b40",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentReference" ]
+      },
+      "status" : "current",
+      "type" : {
+        "text" : "Prescription"
+      },
+      "subject" : {
+        "reference" : "Patient/f0f472fe-2755-3dae-93cb-c4c148f125fe"
+      },
+      "date" : "2026-01-11T05:01:06Z",
+      "content" : [ {
+        "attachment" : {
+          "contentType" : "application/pdf",
+          "data" : "JVBERi0xLjQgdGVzdCBwcmVzY3JpcHRpb24=",
+          "title" : "Prescription"
+        }
+      } ]
+    }
+  } ]
+}

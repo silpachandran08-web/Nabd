@@ -14,6 +14,7 @@ import r from "./rxPrint.module.css";
 import { responseFetch } from "../../lib/responseFetch";
 import Dialog from "../ui/Dialog";
 import { errorText } from "../../lib/api";
+import { abhaShareKey } from "./abhaShare";
 import { openRxPdf, revokeReasonOk, revokeRx, sendRxPdf, REVOKE_REASON_MAX, type PdfSize } from "./rxDocuments";
 
 // DOC-N1: printable SIGNED prescription. Data comes from GET /clinical/prescriptions/{queueEntryId},
@@ -31,6 +32,7 @@ type PrintHeader = {
   qrPayload?: string | null; qrSvg?: string | null; // PHL-013: the signed Rx QR the pharmacy scans (server-rendered SVG)
   // CLN-023: the QR is the public verify link; council beside the number, validity (null = none), revocation by the prescriber
   registrationCouncil?: string | null; validUntil?: string | null; revokedAt?: string | null; revokeReason?: string | null;
+  abhaShare?: string | null; // CLN-028: null = never offered to ABHA (no ABHA, ABDM off, ...), else queued | shared | not_shared
 };
 type RxFull = Prescription & { patientId: string };
 type AllergyView =
@@ -195,6 +197,7 @@ export default function RxPrint({ queueEntryId }: { queueEntryId: string }) {
   }
 
   const { rx, header, patient, allergy } = state.data;
+  const abhaKey = abhaShareKey(header.abhaShare);
   // One shape for both sources, so the three statements (recorded / no known allergies / not asked) print identically.
   const statement = allergy.kind === "atSigning"
     ? { state: allergy.snapshot.state, entries: allergy.snapshot.allergies, documentedByName: allergy.snapshot.documentedByName, documentedAt: allergy.snapshot.documentedAt }
@@ -217,6 +220,12 @@ export default function RxPrint({ queueEntryId }: { queueEntryId: string }) {
         </div>
       </div>
       {docMsg && <div className={docMsg.error ? r.notice : `${r.notice} ${r.noticeInfo}`} role={docMsg.error ? "alert" : "status"}><span>{docMsg.text}</span></div>}
+      {abhaKey && (
+        <div className={`${r.notice} ${r.noticeInfo}`} role="status" data-testid="rx-abha-share">
+          <Icon name="info" size={16} />
+          <span>{tx(abhaKey)}</span>
+        </div>
+      )}
       {header.revokedAt && (
         <div className={r.notice} role="alert" data-testid="rx-revoked">
           <Icon name="alert" size={16} />

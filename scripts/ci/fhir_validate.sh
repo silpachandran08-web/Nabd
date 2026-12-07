@@ -16,4 +16,4 @@ if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
   exit 0
 fi
 # shellcheck disable=SC2086  # FHIR_VALIDATOR_ARGS is a list of arguments
-exec java -jar "$JAR" backend/src/test/resources/exchange/fhir/golden backend/src/test/resources/exchange/fhir/golden-clinical -version 4.0.1 -ig "${FHIR_IG:-ndhm.in#6.5.0}" ${FHIR_VALIDATOR_ARGS:-}
+exec java -jar "$JAR" backend/src/test/resources/exchange/fhir/golden backend/src/test/resources/exchange/fhir/golden-clinical backend/src/test/resources/exchange/fhir/golden-prescription -version 4.0.1 -ig "${FHIR_IG:-ndhm.in#6.5.0}" ${FHIR_VALIDATOR_ARGS:-}

@@ -174,6 +174,8 @@ public enum DomainEventType {
     BREAK_GLASS_ACTIVATED("iam.break_glass.activated.v1", "core/iam"),
     /** PLT-012: a grant was ended early by its holder or by someone with staff:edit (a grant that simply expires is not an event). */
     BREAK_GLASS_ENDED("iam.break_glass.ended.v1", "core/iam"),
+    /** CLN-028: the PrescriptionRecord bundle of a signed prescription was built and checked, and its ABDM care-context link is queued. Care context (encounter) id and bundle type only, no medicines. */
+    EXCHANGE_CARE_CONTEXT_BUNDLE_READY("exchange.care_context.bundle_ready.v1", "core/exchange"),
     /** IDC-030: a break-glass grant was opened for ONE patient. Opaque refs and the expiry only; no reason, no clinical detail. */
     EXCHANGE_BREAK_GLASS_OPENED("exchange.break_glass.opened.v1", "core/exchange"),
     /** IDC-030: the reviewer recorded the outcome of a break-glass grant. Ids and the outcome only; never the note. */

@@ -10,9 +10,11 @@ import java.util.UUID;
  * in brackets only if one was chosen; otherwise the layout is unchanged. PHL-013: qrPayload is the signed Rx QR text
  * (NRX1...) and qrSvg its QR code as an SVG document to print on the sheet; CLN-023: the QR is the public verify link
  * (patient-web /rx/&lt;qrPayload&gt;), the payload is issued once per prescription, registrationCouncil prints beside the number,
- * validUntil (null = no expiry) is printed, and revokedAt/revokeReason are set once the prescriber revoked it. */
+ * validUntil (null = no expiry) is printed, and revokedAt/revokeReason are set once the prescriber revoked it.
+ * CLN-028: abhaShare is null when the prescription was never offered to ABHA, else queued, shared or not_shared. */
 public record PrescriptionPrintHeaderResponse(UUID prescriptionId, Instant signedAt, String clinicName, String clinicRegion,
                                                String clinicPhone, UUID prescriberId, String prescriberName,
                                                String professionalRegistrationNo, boolean genericFirst, String qrPayload, String qrSvg,
-                                               String registrationCouncil, Instant validUntil, Instant revokedAt, String revokeReason) {
+                                               String registrationCouncil, Instant validUntil, Instant revokedAt, String revokeReason,
+                                               @io.swagger.v3.oas.annotations.media.Schema(description = "CLN-028: null, queued, shared or not_shared") String abhaShare) {
 }

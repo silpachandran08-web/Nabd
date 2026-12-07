@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:exchange.care_context.bundle_ready.v1",
+  "title": "exchange.care_context.bundle_ready.v1",
+  "description": "The ABDM PrescriptionRecord bundle of a signed prescription was built and passed the structural check; its care-context link to the patient's ABHA locker is queued. The care context (the visit's encounter) and the bundle type only. No medicines, no names, no ABHA number.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "careRef",
+    "bundleType",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "careRef": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "The care context the link announces: the visit's encounter id (queue_entries.encounter_id)."
+    },
+    "bundleType": {
+      "type": "string",
+      "enum": ["PrescriptionRecord"]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "careRef": "22222222-2222-4222-8222-222222222222",
+      "bundleType": "PrescriptionRecord",
+      "version": 1
+    }
+  ]
+}

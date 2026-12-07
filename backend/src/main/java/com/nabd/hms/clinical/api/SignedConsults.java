@@ -36,4 +36,7 @@ public interface SignedConsults {
 
     /** Empty when the visit has no signed note in the bound tenant. */
     Optional<Consult> forVisit(UUID queueEntryId);
+
+    /** CLN-028: the visit's signed prescription alone (a prescription may be signed with no signed note); empty for a draft or a revoked one (CLN-023). */
+    Optional<Prescription> prescriptionForVisit(UUID queueEntryId);
 }

@@ -55,8 +55,9 @@ modules:
     # IDC-054: the chain directory owns no table either: the V5250 functions exchange_chain_directory_state / _read answer for the caller's own brand and
     # region (they read tenants, brands, patients, consents, audit_log and write phi_read_log); the Person candidates come from identity.api.ChainDirectoryPeers.
     # IDC-057: abdm_care_contexts (one ABDM care context per closed visit) and abdm_link_requests (a patient-initiated link) are written only here; the HIP callbacks live here because the opt-out (hie_opt_outs) is this module's.
+    # CLN-028: rx_exchange_submissions (one outbound ABDM PrescriptionRecord submission per signed prescription) is written only here.
     # PHL-051: lab_exchange_submissions (one outbound submission per released lab report version and target), hie_connections and hie_opt_outs are written only here.
-    owns: [abdm_care_contexts, abdm_hi_requests, abdm_link_requests, care_team_members, department_visibility_overrides, facility_access_policies, hie_connections, hie_opt_outs, lab_exchange_submissions, rx_dispense_claims, rx_network_manifests, sensitive_category_rules]
+    owns: [abdm_care_contexts, abdm_hi_requests, abdm_link_requests, care_team_members, department_visibility_overrides, facility_access_policies, hie_connections, hie_opt_outs, lab_exchange_submissions, rx_dispense_claims, rx_exchange_submissions, rx_network_manifests, sensitive_category_rules]
     # IDC-044: the consent-scoped record adapter reads the providing facility's clinical tables on its own nabd_exchange_reader connection (SELECT only,
     # one tenant per transaction, V5340): exchange.reader.ClinicalRecordReader. These reads are named by the story itself (doc 07 s5.2); the
     # architecture review still has to accept them as reads of the owners' tables.

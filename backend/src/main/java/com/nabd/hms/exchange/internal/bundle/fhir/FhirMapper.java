@@ -117,6 +117,127 @@ public final class FhirMapper {
         return out;
     }
 
+    /** CLN-028: the SNOMED CT concept the IG gives the PrescriptionRecord Composition (type and its one section). */
+    private static final String RX_RECORD_CODE = "440545006";
+    private static final String RX_RECORD_DISPLAY = "Prescription record";
+
+    /**
+     * CLN-028: one signed prescription as an ABDM PrescriptionRecord document Bundle: Composition first, then Patient, Encounter, Organization,
+     * the Practitioner(s), one MedicationRequest per line and, when {@code pdf} is given, the signed PDF as a DocumentReference. Pure (the same input
+     * gives the same bundle). Medicines stay text (the drug master carries no SNOMED code, see {@link #medicationRequest}). The PDF is left out when
+     * a line's free text holds an Aadhaar-shaped number, because a PDF cannot be masked the way the FHIR text is.
+     *
+     * @throws IllegalArgumentException when the consult has no prescription line (nothing to record)
+     */
+    public static ObjectNode prescriptionRecord(Consult c, byte[] pdf) {
+        Prescription rx = c.prescription();
+        if (rx == null || rx.lines() == null || rx.lines().isEmpty()) throw new IllegalArgumentException("no prescription lines");
+        boolean aadhaarInLines = rx.lines().stream().anyMatch(l -> hasAadhaar(l.drugName(), l.brandName(), l.dosage(), l.sigPattern(), l.frequency(),
+                l.duration(), l.route(), l.instructions(), l.quantityUnit()));
+        UUID compId = UUID.nameUUIDFromBytes(("prescription-record:" + rx.lines().get(0).id()).getBytes(StandardCharsets.UTF_8));
+        List<ObjectNode> out = new ArrayList<>();
+        ObjectNode comp = resource("Composition", compId, "PrescriptionRecord");
+        security(comp, rx.sensitivity());
+        comp.put("status", "final");
+        comp.set("type", concept(RX_RECORD_CODE, RX_RECORD_DISPLAY));
+        comp.set("subject", ref("Patient", c.patient().id()));
+        comp.set("encounter", ref("Encounter", c.encounter().id()));
+        if (rx.signedAt() != null) comp.put("date", instant(rx.signedAt()));
+        if (rx.prescriberId() != null) comp.putArray("author").add(ref("Practitioner", rx.prescriberId()));
+        comp.put("title", RX_RECORD_DISPLAY);
+        comp.set("custodian", ref("Organization", c.facility().id()));
+        ObjectNode section = comp.putArray("section").addObject().put("title", RX_RECORD_DISPLAY);
+        section.set("code", concept(RX_RECORD_CODE, RX_RECORD_DISPLAY));
+        ArrayNode entries = section.putArray("entry");
+        rx.lines().forEach(l -> entries.add(ref("MedicationRequest", l.id())));
+        out.add(comp);
+        out.add(patient(c.facility(), c.patient()));
+        out.add(encounter(c));
+        out.add(organization(c.facility()));
+        c.practitioners().forEach(p -> out.add(practitioner(p)));
+        rx.lines().forEach(l -> out.add(medicationRequest(c, rx, l)));
+        if (pdf != null && !aadhaarInLines) {
+            UUID docId = UUID.nameUUIDFromBytes(("prescription-pdf:" + rx.lines().get(0).id()).getBytes(StandardCharsets.UTF_8));
+            ObjectNode d = resource("DocumentReference", docId, "DocumentReference");
+            security(d, rx.sensitivity());
+            d.put("status", "current");
+            d.putObject("type").put("text", "Prescription");
+            d.set("subject", ref("Patient", c.patient().id()));
+            if (rx.signedAt() != null) d.put("date", instant(rx.signedAt()));
+            ObjectNode a = d.putArray("content").addObject().putObject("attachment");
+            a.put("contentType", "application/pdf").put("data", Base64.getEncoder().encodeToString(pdf)).put("title", "Prescription");
+            entries.add(ref("DocumentReference", docId));
+            out.add(d);
+        }
+        out.forEach(FhirMapper::maskAadhaar);
+        ObjectNode b = F.objectNode().put("resourceType", "Bundle").put("id", compId.toString());
+        b.putObject("meta").putArray("profile").add(PROFILE + "DocumentBundle");
+        b.putObject("identifier").put("system", "urn:nabd:prescription-record").put("value", compId.toString());
+        b.put("type", "document");
+        if (rx.signedAt() != null) b.put("timestamp", instant(rx.signedAt()));
+        ArrayNode all = b.putArray("entry");
+        out.forEach(r -> all.addObject().put("fullUrl", "urn:uuid:" + r.get("id").asString()).set("resource", r));
+        return b;
+    }
+
+    /**
+     * CLN-028: the points of the PrescriptionRecord profile this code can check without the HL7 validator (that runs in CI,
+     * scripts/ci/fhir_validate.sh): document shape, Composition first with the record type, an ABHA on the Patient, a registry or
+     * registration identifier on every Practitioner, a medicine on every MedicationRequest, and every reference resolving inside the bundle.
+     * Short codes only, never a value: an empty list means the bundle may leave.
+     */
+    public static List<String> checkPrescriptionRecord(JsonNode bundle) {
+        List<String> problems = new ArrayList<>();
+        JsonNode entries = bundle.path("entry");
+        if (!"document".equals(bundle.path("type").asString()) || !entries.isArray() || entries.isEmpty()) return List.of("not-a-document");
+        Set<String> ids = new LinkedHashSet<>();
+        for (JsonNode e : entries) ids.add(e.path("resource").path("resourceType").asString() + "/" + e.path("resource").path("id").asString());
+        JsonNode first = entries.get(0).path("resource");
+        if (!"Composition".equals(first.path("resourceType").asString())
+                || !RX_RECORD_CODE.equals(first.path("type").path("coding").path(0).path("code").asString())) problems.add("composition-first");
+        int meds = 0;
+        boolean abha = false;
+        for (JsonNode e : entries) {
+            JsonNode r = e.path("resource");
+            switch (r.path("resourceType").asString()) {
+                case "Patient" -> {
+                    for (JsonNode i : r.path("identifier")) {
+                        if (ABHA_NUMBER_SYSTEM.equals(i.path("system").asString())) abha = true;
+                    }
+                }
+                case "Practitioner" -> {
+                    if (!r.path("identifier").isArray() || r.path("identifier").isEmpty()) problems.add("practitioner-identifier");
+                }
+                case "MedicationRequest" -> {
+                    meds++;
+                    if (text(r.path("medicationCodeableConcept").path("text").asString()) == null
+                            && r.path("medicationCodeableConcept").path("coding").isEmpty()) problems.add("medication-text");
+                }
+                default -> {
+                }
+            }
+        }
+        if (!abha) problems.add("patient-abha");
+        if (meds == 0) problems.add("no-medication");
+        if (!ids.contains("Organization/" + first.path("custodian").path("reference").asString().replaceFirst("^Organization/", ""))) problems.add("organization");
+        for (JsonNode e : entries) {
+            for (JsonNode ref : e.path("resource").findValues("reference")) {
+                if (!ids.contains(ref.asString())) {
+                    problems.add("dangling-reference");
+                    return problems;
+                }
+            }
+        }
+        return problems;
+    }
+
+    private static boolean hasAadhaar(String... values) {
+        for (String v : values) {
+            if (v != null && AADHAAR.matcher(v).find()) return true;
+        }
+        return false;
+    }
+
     private static final String DISCHARGE = "discharge_summary";
     private static final String LOINC = "http://loinc.org";
     private static final String UCUM = "http://unitsofmeasure.org";
