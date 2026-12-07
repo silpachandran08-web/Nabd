@@ -1,4 +1,5 @@
 // FIN-037: pure helpers of the cashless pre-authorisation board (statuses, SLA timer, forms, error keys). Unit-tested; no React here.
+import { minorDigits } from "@nabd/i18n/format";
 
 export const STATUSES = ["draft", "submitted", "queried", "approved", "partially_approved", "rejected", "cancelled", "expired"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -47,11 +48,9 @@ export function countByStatus(items: Pick<Preauth, "status">[]): Record<string, 
 /** Procedures outside the government scheme's package list: warned before the request is sent. */
 export const outsidePackage = (procs: ProcedureView[]): ProcedureView[] => procs.filter((p) => p.inPackage === false);
 
-/** Major units of an amount in the request's currency: the currency's own decimals (2 for most, 3 for KWD/BHD/OMR, 0 for JPY) from Intl, never a fixed 100. */
+/** Major units of an amount in the request's currency: the currency's own decimals (2 for most, 3 for KWD/BHD/OMR, 0 for JPY) from the one i18n table, never a fixed 100. */
 export function major(minor: number, currency: string): number {
-  let digits = 2;
-  try { digits = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2; } catch { /* unknown code: keep 2 */ }
-  return minor / 10 ** digits;
+  return minor / 10 ** minorDigits(currency);
 }
 
 export type ProcedureInput = { code?: string; description: string };

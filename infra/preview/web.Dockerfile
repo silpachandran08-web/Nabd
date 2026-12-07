@@ -10,7 +10,8 @@ COPY . .
 RUN pnpm install --offline --frozen-lockfile
 ARG NEXT_PUBLIC_API_BASE_URL
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL NEXT_TELEMETRY_DISABLED=1
-RUN pnpm --filter staff-web exec next build && pnpm install --offline --frozen-lockfile --prod
+# CI=true: the prod re-install removes the dev node_modules, which pnpm refuses to do without a TTY unless it is told it runs in CI.
+RUN pnpm --filter staff-web exec next build && CI=true pnpm install --offline --frozen-lockfile --prod
 
 FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
 WORKDIR /app

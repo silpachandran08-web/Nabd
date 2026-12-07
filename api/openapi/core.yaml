@@ -482,12 +482,6 @@ paths:
       responses:
         "200":
           description: OK
-        "401":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-          description: Not authenticated
         default:
           content:
             application/problem+json:
@@ -496,7 +490,7 @@ paths:
           description: Error (RFC 7807)
       tags:
       - exchange
-      x-required-permission: authenticated
+      x-required-permission: public
   /files-blob/object:
     get:
       operationId: BlobController_get
@@ -36609,7 +36603,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LoginRequest"
+              $ref: "#/components/schemas/TrialLoginRequest"
         required: true
       responses:
         "200":
@@ -62699,8 +62693,21 @@ components:
     LoginRequest:
       type: object
       properties:
-        code:
+        email:
           type: string
+          format: email
+          minLength: 1
+        pin:
+          type: string
+          minLength: 1
+          pattern: "^[0-9]{4,8}$"
+        tenantSlug:
+          type: string
+          minLength: 1
+      required:
+      - email
+      - pin
+      - tenantSlug
     Lookup:
       type: object
       properties:
@@ -75857,6 +75864,11 @@ components:
         conversionJobId:
           type: string
           format: uuid
+    TrialLoginRequest:
+      type: object
+      properties:
+        code:
+          type: string
     TrialStatusResponse:
       type: object
       properties:

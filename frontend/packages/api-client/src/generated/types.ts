@@ -835,7 +835,7 @@ export type LiveDoctor = { booked?: number; delayMin?: number; id?: string; long
 export type LiveOpsResponse = { alerts?: Array<LiveAlert>; asOf?: string; doctors?: Array<LiveDoctor>; lab?: LiveStation; pharmacy?: LiveStation; requests?: LiveStation; thresholds?: OpsThresholds; };
 export type LiveStation = { longestWaitMin?: number; open?: number; };
 export type LogItem = { at?: string; branchLabel?: string; direction?: string; id?: number; kind?: string; mrn?: string; patientId?: string; patientName?: string; staffName?: string; };
-export type LoginRequest = { code?: string; };
+export type LoginRequest = { email: string; pin: string; tenantSlug: string; };
 export type Lookup = { checkInPerson?: boolean; matches?: Array<Match>; };
 export type LotRequest = { expiry?: string; lotNo: string; material: string; targets: Array<TargetBody>; };
 export type LotView = { expiry?: string; id?: string; lotNo?: string; material?: string; targets?: Array<Target>; };
@@ -1588,6 +1588,7 @@ export type TrendSeries = { measure: "bp" | "glucose" | "hba1c"; points: Array<T
 export type TrialConversion = { jobId?: string; status?: string; syntheticRowsDeleted?: number; };
 export type TrialConvertRequest = { confirm: boolean; otp: string; otpChallengeId: string; };
 export type TrialConvertResponse = { conversionJobId?: string; };
+export type TrialLoginRequest = { code?: string; };
 export type TrialStatusResponse = { blockers?: Array<string>; conversion?: TrialConversion; daysLeft?: number; endsAt?: string; exportUntil?: string; readOnlyReason?: string; status?: string; };
 export type Trigger = { chargeCode?: string; condition?: string; type?: string; vaccine?: string; };
 export type UiPreferences = { digitStyle?: string; uiLocale?: string; uiTheme?: string; };
@@ -1673,7 +1674,7 @@ export type Operations = {
   AbdmHiuCallbackController_notify: { method: "post"; path: "/abdm/v3/hiu/consent/request/notify"; permission: "authenticated"; pathParams: never; query: never; body: Record<string, Record<string, unknown>>; response: void };
   AbdmHiuCallbackController_onInit: { method: "post"; path: "/abdm/v3/hiu/consent/request/on-init"; permission: "authenticated"; pathParams: never; query: never; body: Record<string, Record<string, unknown>>; response: void };
   AbdmHiuCallbackController_onRequest: { method: "post"; path: "/abdm/v3/hiu/health-information/on-request"; permission: "authenticated"; pathParams: never; query: never; body: Record<string, Record<string, unknown>>; response: void };
-  AbdmHiuCallbackController_transfer: { method: "post"; path: "/abdm/v3/hiu/health-information/transfer"; permission: "authenticated"; pathParams: never; query: never; body: Record<string, Record<string, unknown>>; response: void };
+  AbdmHiuCallbackController_transfer: { method: "post"; path: "/abdm/v3/hiu/health-information/transfer"; permission: "public"; pathParams: never; query: never; body: Record<string, Record<string, unknown>>; response: void };
   BlobController_get: { method: "get"; path: "/files-blob/object"; permission: "public"; pathParams: never; query: { m?: string; b?: string; k?: string; e?: number; x?: number; s?: string; }; body: never; response: string };
   BlobController_put: { method: "put"; path: "/files-blob/object"; permission: "public"; pathParams: never; query: { m?: string; b?: string; k?: string; e?: number; x?: number; s?: string; }; body: string; response: void };
   CsoAlertAnalyticsController_analytics: { method: "get"; path: "/internal/v1/cds/alert-analytics"; permission: "kb_import:edit"; pathParams: never; query: { week?: string; }; body: never; response: CsoAlertAnalytics };
@@ -2531,7 +2532,7 @@ export type Operations = {
   PublicTeleController_open: { method: "get"; path: "/v1/public/tele/{token}"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: Cln059PublicSession };
   PublicTeleController_deviceCheck: { method: "post"; path: "/v1/public/tele/{token}/device-check"; permission: "public"; pathParams: { token: string; }; query: never; body: never; response: void };
   TrialController_start: { method: "post"; path: "/v1/public/trials"; permission: "public"; pathParams: never; query: never; body: StartRequest; response: Record<string, Record<string, unknown>> };
-  TrialController_login: { method: "post"; path: "/v1/public/trials/{signupId}/login"; permission: "public"; pathParams: { signupId: string; }; query: never; body: LoginRequest; response: Record<string, unknown> };
+  TrialController_login: { method: "post"; path: "/v1/public/trials/{signupId}/login"; permission: "public"; pathParams: { signupId: string; }; query: never; body: TrialLoginRequest; response: Record<string, unknown> };
   TrialController_status: { method: "get"; path: "/v1/public/trials/{signupId}/status"; permission: "public"; pathParams: { signupId: string; }; query: never; body: never; response: Record<string, Record<string, unknown>> };
   TrialController_verify: { method: "post"; path: "/v1/public/trials/{signupId}/verify"; permission: "public"; pathParams: { signupId: string; }; query: never; body: VerifyRequest; response: Record<string, Record<string, unknown>> };
   QueueController_list: { method: "get"; path: "/v1/queue"; permission: "queue:view"; pathParams: never; query: { doctorId?: string; departmentId?: string; date?: string; priority?: boolean; limit?: number; offset?: number; }; body: never; response: Array<QueueEntryResponse> };

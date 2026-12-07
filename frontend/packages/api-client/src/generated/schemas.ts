@@ -874,7 +874,7 @@ export const LiveDoctorSchema = z.object({ booked: z.number().int().optional(), 
 export const LiveStationSchema = z.object({ longestWaitMin: z.number().int().optional(), open: z.number().int().optional() });
 export const OpsThresholdsSchema = z.object({ doctorLateMin: z.number().int().gte(1).lte(240), labTatBreach: z.boolean(), pharmacyWaitMin: z.number().int().gte(1).lte(240), requestWaitMin: z.number().int().gte(1).lte(240) });
 export const LiveOpsResponseSchema = z.object({ alerts: z.array(LiveAlertSchema).optional(), asOf: z.string().optional(), doctors: z.array(LiveDoctorSchema).optional(), lab: LiveStationSchema.optional(), pharmacy: LiveStationSchema.optional(), requests: LiveStationSchema.optional(), thresholds: OpsThresholdsSchema.optional() });
-export const LoginRequestSchema = z.object({ code: z.string().optional() });
+export const LoginRequestSchema = z.object({ email: z.string().min(1), pin: z.string().min(1), tenantSlug: z.string().min(1) });
 export const MatchSchema = z.object({ birthYear: z.number().int().optional(), branchLabel: z.string().optional(), displayName: z.string().optional(), sex: z.string().optional(), sourcePatientRef: z.string().optional(), sourceTenantId: z.string().optional() });
 export const LookupSchema = z.object({ checkInPerson: z.boolean().optional(), matches: z.array(MatchSchema).optional() });
 export const TargetBodySchema = z.object({ level: z.number().int().optional(), mean: z.number().optional(), sd: z.number().optional(), testId: z.string().optional() });
@@ -1599,6 +1599,7 @@ export const TransitionedSchema = z.object({ id: z.string().optional(), status: 
 export const TrialConversionSchema = z.object({ jobId: z.string().optional(), status: z.string().optional(), syntheticRowsDeleted: z.number().int().optional() });
 export const TrialConvertRequestSchema = z.object({ confirm: z.boolean(), otp: z.string().min(1), otpChallengeId: z.string() });
 export const TrialConvertResponseSchema = z.object({ conversionJobId: z.string().optional() });
+export const TrialLoginRequestSchema = z.object({ code: z.string().optional() });
 export const TrialStatusResponseSchema = z.object({ blockers: z.array(z.string()).optional(), conversion: TrialConversionSchema.optional(), daysLeft: z.number().int().optional(), endsAt: z.string().optional(), exportUntil: z.string().optional(), readOnlyReason: z.string().optional(), status: z.string().optional() });
 export const UiPreferencesSchema = z.object({ digitStyle: z.string().optional(), uiLocale: z.string().optional(), uiTheme: z.string().optional() });
 export const UiPreferencesReadSchema = z.object({ clinicDefaultLocale: z.string().optional(), digitStyle: z.string().optional(), uiLocale: z.string().optional(), uiTheme: z.string().optional() });
@@ -2533,7 +2534,7 @@ export const operationSchemas = {
   PublicTeleController_open: { response: Cln059PublicSessionSchema },
   PublicTeleController_deviceCheck: {  },
   TrialController_start: { body: StartRequestSchema, response: z.record(z.string(), z.record(z.string(), z.unknown())) },
-  TrialController_login: { body: LoginRequestSchema, response: z.record(z.string(), z.unknown()) },
+  TrialController_login: { body: TrialLoginRequestSchema, response: z.record(z.string(), z.unknown()) },
   TrialController_status: { response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   TrialController_verify: { body: VerifyRequestSchema, response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   QueueController_list: { response: z.array(QueueEntryResponseSchema) },

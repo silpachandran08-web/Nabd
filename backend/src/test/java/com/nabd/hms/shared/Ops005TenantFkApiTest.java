@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /** OPS-005: composite (tenant_id, x_id) foreign keys refuse another clinic's patient/staff; API answers 404, never 500. */
 class Ops005TenantFkApiTest extends ApiTestBase {
 
-    private static final int EXPECTED_KEYS = 23; // 13 patient + 7 doctor + 2 role_delegations staff + 1 queue department
+    private static final int EXPECTED_KEYS = 24; // 14 patient (13 + complaints, V5531) + 7 doctor + 2 role_delegations staff + 1 queue department
 
     private String patient(String token, String phone) {
         ResponseEntity<Map> r = exchange("/v1/patients", HttpMethod.POST, authedJsonBody(token, Map.of(

@@ -34,7 +34,7 @@ class TrialController {
     record VerifyRequest(String otp) {
     }
 
-    record LoginRequest(String code) {
+    record TrialLoginRequest(String code) {
     }
 
     private final TrialService service;
@@ -84,7 +84,7 @@ class TrialController {
 
     /** Exchanges the one-time code for the owner's session (a staff-shaped token pair). */
     @PostMapping("/{signupId}/login")
-    Object login(@PathVariable UUID signupId, @Valid @RequestBody LoginRequest req, HttpServletRequest http) {
+    Object login(@PathVariable UUID signupId, @Valid @RequestBody TrialLoginRequest req, HttpServletRequest http) {
         return login.exchange(signupId, req.code(), RequestMeta.clientIp(http), RequestMeta.deviceLabel(http), RequestMeta.userAgent(http));
     }
 

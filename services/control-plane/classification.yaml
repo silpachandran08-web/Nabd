@@ -402,6 +402,13 @@ schemas:
       status: operational
       job_id: operational
       created_at: operational
+      claim_hash: pii
+      edition: operational
+      login_attempts: operational
+      login_code_expires_at: operational
+      login_code_hash: pii
+      login_code_issues: operational
+      login_code_used_at: operational
     tenant_verifications:
       id: operational
       tenant_id: operational

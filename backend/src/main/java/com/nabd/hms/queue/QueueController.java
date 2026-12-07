@@ -71,6 +71,10 @@ public class QueueController {
     @PreAuthorize("hasAuthority('queue:edit')")
     public QueueEntryResponse updateStatus(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @PathVariable UUID id,
                                             @Valid @RequestBody QueueStatusUpdateRequest req) {
+        // optional (null = not checked), but a blank value is a malformed compare-and-set, not a stale one (400, not 409); in code, not the schema, so the contract does not change
+        if (req.expectedStatus() != null && req.expectedStatus().isBlank()) {
+            throw new com.nabd.hms.common.ApiException(org.springframework.http.HttpStatus.BAD_REQUEST, "validation", "Validation failed", "expectedStatus must not be blank");
+        }
         return service.updateStatus(tenantId, staffId, id, req);
     }
 
