@@ -32,6 +32,8 @@ public class AuditChainSealer {
     private final TenantScope tenantScope;
     private final Counter failures;
     private final Counter runs;
+    private final Counter truncations;
+    private final Counter platformFailures;
     private final EventPublisher events;
     private final String sealKey;
     private final java.time.Clock clock;
@@ -45,6 +47,8 @@ public class AuditChainSealer {
         this.jdbc = jdbc;
         this.tenantScope = tenantScope;
         this.failures = Counter.builder("audit.chain.verify.failures").description("tenants whose chain failed verification").register(meters);
+        this.truncations = Counter.builder("audit.chain.truncations").description("chains whose tip is behind a signed checkpoint or seal (deleted trailing rows)").register(meters);
+        this.platformFailures = Counter.builder("audit.chain.platform.verify.failures").description("nightly verify runs where the platform chain failed").register(meters);
         this.runs = Counter.builder("audit.chain.verify.runs").description("completed nightly verify runs").register(meters);
         this.sealKey = sealKey;
     }
@@ -61,53 +65,93 @@ public class AuditChainSealer {
         sealMonth(LocalDate.now(clock.withZone(AUDIT_ZONE)).withDayOfMonth(1).minusMonths(1));
     }
 
+    private static final UUID PLATFORM_SCOPE = new UUID(0L, 0L); // the platform chain's key in audit_chain_heads/checkpoints (V1380)
+
+    /** What one chain check found. {@code firstBadId} is a mismatching row; {@code truncated} means the tip is older than a signed record. */
+    public record ChainCheck(Long firstBadId, boolean truncated, boolean incremental, Long tipId, Long checkpointId) {
+        public boolean intact() {
+            return firstBadId == null && !truncated;
+        }
+    }
+
     /**
-     * PLT-038: per tenant, walks only the rows after the newest signed checkpoint (a full walk when there is none), then
-     * records a new checkpoint when the head moved. A failure is never checkpointed, so it re-fires every night until fixed.
-     * @return number of tenants whose chain is broken.
+     * PLT-038: per tenant, then the platform chain, walks only the rows after the newest signed checkpoint (a full walk when
+     * there is none), and compares the chain tip with the newest checkpoint and monthly seal so deleted TRAILING rows are caught
+     * (the walk alone cannot see rows that are no longer there). Records a new checkpoint when the head moved. A failure is never
+     * checkpointed, so it re-fires every night until fixed.
+     * @return number of chains (tenants plus the platform chain) that are broken.
      */
     public int verifyAll() {
         int broken = 0;
         for (UUID tenantId : tenants()) {
-            boolean bad = tenantScope.run(tenantId, () -> verifyTenant(tenantId));
-            if (bad) {
+            ChainCheck c = tenantScope.run(tenantId, () -> verifyChain(tenantId, true));
+            if (!c.intact()) {
                 broken++;
                 failures.increment();
+                if (c.truncated()) truncations.increment();
+                log.error("SECURITY audit chain broken: tenant {} first bad row {} truncated {}", tenantId, c.firstBadId(), c.truncated());
+                events.publish(tenantId, DomainEventType.AUDIT_CHAIN_VERIFY_FAILED, tenantId,
+                        java.util.Map.of("firstBadId", c.firstBadId() == null ? 0L : c.firstBadId(), "incremental", c.incremental()));
             }
+        }
+        ChainCheck p = tenantScope.run(PLATFORM_SCOPE, () -> verifyChain(null, true));
+        if (!p.intact()) {
+            broken++;
+            failures.increment();
+            platformFailures.increment();
+            if (p.truncated()) truncations.increment();
+            log.error("SECURITY platform audit chain broken: first bad row {} truncated {}", p.firstBadId(), p.truncated());
         }
         runs.increment();
         return broken;
     }
 
-    private boolean verifyTenant(UUID tenantId) {
+    /** Read-only check of the platform chain for GET /v1/platform/audit-chain/status. */
+    public ChainCheck platformStatus() {
+        return tenantScope.run(PLATFORM_SCOPE, () -> verifyChain(null, false));
+    }
+
+    /** Runs inside a tenantScope for {@code chain} (PLATFORM_SCOPE when null = the platform chain). */
+    private ChainCheck verifyChain(UUID chain, boolean persist) {
+        UUID scope = chain == null ? PLATFORM_SCOPE : chain;
         List<Object[]> cp = jdbc.query("SELECT last_id, last_hash, signature FROM audit_chain_checkpoints WHERE tenant_id = ? "
-                + "ORDER BY last_id DESC LIMIT 1", (rs, i) -> new Object[]{rs.getLong(1), rs.getString(2), rs.getString(3)}, tenantId);
+                + "ORDER BY last_id DESC LIMIT 1", (rs, i) -> new Object[]{rs.getLong(1), rs.getString(2), rs.getString(3)}, scope);
         boolean incremental = !cp.isEmpty();
+        Long cpId = incremental ? (Long) cp.get(0)[0] : null;
         Long at;
-        if (incremental && !sealKey.isBlank() && !sign(tenantId, (Long) cp.get(0)[0], (String) cp.get(0)[1]).equals(cp.get(0)[2])) {
-            at = (Long) cp.get(0)[0]; // the stored checkpoint itself was altered
+        if (incremental && !sealKey.isBlank() && !sign(scope, cpId, (String) cp.get(0)[1]).equals(cp.get(0)[2])) {
+            at = cpId; // the stored checkpoint itself was altered
+        } else if (chain == null) {
+            at = jdbc.queryForObject("SELECT verify_platform_audit_chain(?, ?)", Long.class, cpId, incremental ? cp.get(0)[1] : null);
         } else if (incremental) {
-            at = jdbc.queryForObject("SELECT verify_audit_chain_from(?, ?, ?)", Long.class, tenantId, cp.get(0)[0], cp.get(0)[1]);
+            at = jdbc.queryForObject("SELECT verify_audit_chain_from(?, ?, ?)", Long.class, chain, cpId, cp.get(0)[1]);
         } else {
-            at = jdbc.queryForObject("SELECT verify_audit_chain(?)", Long.class, tenantId);
+            at = jdbc.queryForObject("SELECT verify_audit_chain(?)", Long.class, chain);
         }
-        if (at != null) {
-            log.error("SECURITY audit chain broken: tenant {} first bad row {}", tenantId, at);
-            events.publish(tenantId, DomainEventType.AUDIT_CHAIN_VERIFY_FAILED, tenantId,
-                    java.util.Map.of("firstBadId", at, "incremental", incremental));
-            return true;
+        // Tip read after the walk: concurrent appends only move it forward, never behind a signed record.
+        List<Object[]> tip = chain == null
+                ? jdbc.query("SELECT last_id, last_hash FROM platform_audit_chain_tip()", (rs, i) -> new Object[]{rs.getLong(1), rs.getString(2)})
+                : jdbc.query("SELECT id, row_hash FROM audit_log WHERE tenant_id = ? ORDER BY id DESC LIMIT 1",
+                        (rs, i) -> new Object[]{rs.getLong(1), rs.getString(2)}, chain);
+        Long tipId = tip.isEmpty() ? null : (Long) tip.get(0)[0];
+        String tipHash = tip.isEmpty() ? null : (String) tip.get(0)[1];
+        boolean truncated = at == null && incremental && tipBehind(tipId, tipHash, cpId, (String) cp.get(0)[1]);
+        if (at == null && !truncated && chain != null) {
+            List<Object[]> seal = jdbc.query("SELECT last_id, last_hash FROM audit_chain_seals WHERE tenant_id = ? ORDER BY month DESC LIMIT 1",
+                    (rs, i) -> new Object[]{rs.getLong(1), rs.getString(2)}, chain);
+            truncated = !seal.isEmpty() && tipBehind(tipId, tipHash, (Long) seal.get(0)[0], (String) seal.get(0)[1]);
         }
-        if (!sealKey.isBlank()) {
-            jdbc.query("SELECT id, row_hash FROM audit_log WHERE tenant_id = ? ORDER BY id DESC LIMIT 1", rs -> {
-                long id = rs.getLong(1);
-                String hash = rs.getString(2);
-                if (!incremental || id > (Long) cp.get(0)[0]) {
-                    jdbc.update("INSERT INTO audit_chain_checkpoints (tenant_id, last_id, last_hash, signature) VALUES (?,?,?,?) "
-                            + "ON CONFLICT DO NOTHING", tenantId, id, hash, sign(tenantId, id, hash));
-                }
-            }, tenantId);
+        ChainCheck result = new ChainCheck(at, truncated, incremental, tipId, cpId);
+        if (persist && result.intact() && !sealKey.isBlank() && tipId != null && (!incremental || tipId > cpId)) {
+            jdbc.update("INSERT INTO audit_chain_checkpoints (tenant_id, last_id, last_hash, signature) VALUES (?,?,?,?) "
+                    + "ON CONFLICT DO NOTHING", scope, tipId, tipHash, sign(scope, tipId, tipHash));
         }
-        return false;
+        return result;
+    }
+
+    /** True when the chain tip is older than, or a different row than, a signed (id, hash): rows after it were deleted. */
+    private static boolean tipBehind(Long tipId, String tipHash, long signedId, String signedHash) {
+        return tipId == null || tipId < signedId || (tipId == signedId && !tipHash.equals(signedHash));
     }
 
     String sign(UUID tenantId, long lastId, String lastHash) {
