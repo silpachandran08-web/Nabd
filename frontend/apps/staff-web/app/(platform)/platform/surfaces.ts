@@ -33,6 +33,7 @@ export const PLATFORM_NAV: NavItem[] = [
   { id: "senders", href: "/platform/senders", label: "WhatsApp Senders", short: "Senders", icon: "bolt", perms: ["clinics_fleet:view"], owner: CP },
   { id: "pricing", href: "/platform/plans", label: "Pricing & Packaging", short: "Pricing", icon: "sparkle", perms: ["pricing_packaging:view"], owner: CP },
   { id: "alertTiers", href: "/platform/alert-tiers", label: "Alert tiers", short: "Alerts", icon: "alert", perms: ["kb_import:edit"], owner: CP },
+  { id: "incidents", href: "/platform/incidents", label: "Incident cases", short: "Incidents", icon: "alert", perms: ["incidents:view"], owner: CP }, // PLT-051
   { id: "audit", href: "/platform/audit", label: "Audit & Compliance", short: "Audit", icon: "scroll", perms: ["audit_compliance:view"], owner: CP },
   { id: "command", href: "/platform", label: "Command Centre", short: "Today", icon: "chart", perms: ["command_centre:view"], owner: CP },
 ];

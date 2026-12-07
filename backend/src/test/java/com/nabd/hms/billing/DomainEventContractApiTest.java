@@ -289,6 +289,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.LAB_QC_RUN_REJECTED.type()); // PHL-054: produced by LabQcService, asserted in Phl054LabQcApiTest
         expected.remove(DomainEventType.QUEUE_PAUSED.type()); // ACC-024: Acc024DelayBroadcastApiTest (announced and cleared are emitted by this test's delay flow)
         expected.remove(DomainEventType.DRUG_MASTER_VERSION_ACTIVATED.type()); // CLN-019: published on drug master activation (DrugMasterApiTest)
+        expected.remove(DomainEventType.PLATFORM_INCIDENT_OPENED.type()); // PLT-051: operator-plane producer, Plt051IncidentApiTest
         expected.remove(DomainEventType.PLATFORM_MAINTENANCE_SCHEDULED.type()); // PLT-060: operator-plane producer, Plt060MaintenanceApiTest
         expected.remove(DomainEventType.PLATFORM_ENTITLEMENTS_CHANGED.type()); // PLT-059: operator-plane producer, Plt059EntitlementsApiTest
         expected.remove(DomainEventType.PRIVACY_NOTICE_PUBLISHED.type()); // IDC-003: Idc003PrivacyNoticeApiTest
@@ -418,6 +419,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("pharmacy.sync.conflict_raised.v1"); // PHL-037: Phl037SyncConflictApiTest
         expected.remove("organization.hospital_module.mode_changed.v1"); // HOS-002: Hos002HospitalModuleApiTest
         expected.remove("lab.qc.run_rejected.v1"); // PHL-054: Phl054LabQcApiTest
+        expected.remove("platform.incident.opened.v1"); // PLT-051: Plt051IncidentApiTest
         expected.remove("platform.maintenance.scheduled.v1"); // PLT-060: Plt060MaintenanceApiTest
         expected.remove("clinical.rx_purchase.reported.v1"); // CLN-027: Cln027RxPurchaseReportApiTest
         expected.remove("visit.checkin_attempt.failed.v1"); // ACC-033: Acc033SelfCheckInApiTest

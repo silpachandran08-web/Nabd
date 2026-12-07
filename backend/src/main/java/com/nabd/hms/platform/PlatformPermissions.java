@@ -41,7 +41,8 @@ final class PlatformPermissions {
             Map.entry("platform_health", Set.of("super_admin", "support_engineer", "sre")),
             Map.entry("aggregator_demand", Set.of("super_admin", "commercial")),
             Map.entry("support_access", Set.of("super_admin", "implementation", "support_engineer")),
-            Map.entry("audit_compliance", Set.of("super_admin", "compliance_dpo")) // PLT-056 (SEC-20): sre removed
+            Map.entry("audit_compliance", Set.of("super_admin", "compliance_dpo")), // PLT-056 (SEC-20): sre removed
+            Map.entry("incidents", Set.of("super_admin", "compliance_dpo")) // PLT-051: the breach case console (FRD DPO-03: Nabd Compliance Ops runs it); role choice pending, see DECISIONS_PENDING
     );
 
     /** Finer-grained authorities beyond ":view"; each lists exactly the roles that hold it. */
@@ -55,6 +56,7 @@ final class PlatformPermissions {
             Map.entry("kb_import:edit", Set.of("super_admin")), // CLN-019: import / activate a drug master KB feed
             Map.entry("audit_compliance:values", Set.of("compliance_dpo")), // FEF-019: lets the console show the DPO-only before/after control from permissions; AuditSearchService still enforces the role
             Map.entry("onboarding:edit", Set.of("super_admin", "implementation")), // ADM-006: schedule / start / close / cancel a white-glove engagement
+            Map.entry("incidents:manage", Set.of("super_admin", "compliance_dpo")), // PLT-051: open / contain / notify / note; closing additionally needs the compliance_dpo role (IncidentService.close)
             Map.entry("platform_health:edit", Set.of("super_admin")), // PLT-060: schedule a maintenance window (the story names ops:manage, which has no platform authority; super_admin only, see DECISIONS_PENDING)
             Map.entry("practitioner_registry:edit", Set.of("super_admin", "support_engineer")), // IDC-037: review a doctor's uploaded council registration; role choice pending, see DECISIONS_PENDING
             Map.entry("tenant_detail:edit", Set.of("super_admin")) // V3-001: suspend / offboard / reactivate a clinic; shortcut: implementation excluded until the role spec says otherwise

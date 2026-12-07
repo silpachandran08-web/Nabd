@@ -242,6 +242,32 @@ schemas:
       cell: operational
       saga_state: operational
       approvals: operational
+    incident_cases:
+      id: operational
+      region: operational
+      severity: operational
+      category: operational
+      summary: operational
+      detected_at: operational
+      declared_by: operational
+      source: operational
+      affected_tenant_ids: operational
+      affected_records_estimate: operational
+      status: operational
+      cert_in_due_at: operational
+      dpdp_due_at: operational
+      market_clocks: operational
+      drill: operational
+      root_cause: operational
+      closed_at: operational
+      created_at: operational
+    incident_events:
+      id: operational
+      case_id: operational
+      at: operational
+      actor: operational
+      kind: operational
+      detail: operational
     maintenance_windows:
       id: operational
       regions: operational

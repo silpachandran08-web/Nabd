@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import styles from "../access/access.module.css";
 import { EmptyState, ErrorState, Skeleton } from "../../../components/ui/StateViews";
+import Link from "next/link";
 import { platformApi, platformError, useOperatorAccess } from "../platformApi";
 
 // PLT-060. Matches GET/POST /v1/platform/maintenance-windows (MaintenanceController).
@@ -52,6 +53,11 @@ export default function PlatformHealthPage() {
         <h1 className={styles.title}>Platform health</h1>
         <p className={styles.subtitle}>Planned maintenance runs only at night in each clinic&apos;s time zone, with at least 24 hours&apos; notice. The server checks both rules.</p>
       </div>
+
+      {/* PLT-051: the incident console link is absent without incidents:view */}
+      {access.profile?.permissions?.includes("incidents:view") && (
+        <p><Link href="/platform/incidents">Incident cases: regulator clocks, notification log and drills</Link></p>
+      )}
 
       {canSchedule && (
         <form className={styles.formCard} onSubmit={submit}>

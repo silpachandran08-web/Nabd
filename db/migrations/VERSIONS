@@ -421,3 +421,4 @@ V5440 PHL-024 controlled_register_entries qty_delta/movement_reason/hash chain, 
 V5450 OPS-069 partition outbox_events (weekly), sessions, login_attempts, whatsapp_messages (monthly) and age-drop partitions (in-1-s5)
 V5470 PHL-051 lab_exchange_submissions, hie_connections, hie_opt_outs (in-2-s1)
 V5480 CLN-015 result_reviews (doctor's results inbox) (in-2-s2)
+V5490 PLT-051 master.incident_cases, master.incident_events (in-2-s3)
