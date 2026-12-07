@@ -1045,6 +1045,8 @@ export type PharmacyVerificationResult = { alerts?: Array<PharmacyVerificationAl
 export type PharmacyWorklistEntry = { claimedBy?: string; claimedByName?: string; doctorName?: string; id?: string; lines?: Array<PharmacyWorklistLine>; patientName?: string; prescriptionId?: string; queueEntryId?: string; signedAt?: string; status?: string; token?: number; validUntil?: string; };
 export type PharmacyWorklistLine = { drug?: string; inStock?: boolean; prescriptionItemId?: string; qtyDispensed?: number; qtyPrescribed?: number; qtyRemaining?: number; };
 export type PharmacyWorklistPage = { items?: Array<PharmacyWorklistEntry>; nextCursor?: string; };
+export type PhoneChangedNumberRequest = { phoneHash: string; tenantId: string; };
+export type PhoneChangedNumberResponse = { flagged?: boolean; };
 export type PhoneReverificationState = { state?: string; };
 export type PhoneReverificationStep = { attempt?: number; lockedUntil?: string; method?: string; reason?: string; step: string; };
 export type PhoneSecondFactorRequest = { dob: string; };
@@ -1583,6 +1585,7 @@ export type Operations = {
   InternalPackageOrderController_create: { method: "post"; path: "/internal/v1/package-orders"; permission: "authenticated"; pathParams: never; query: never; body: PackageOrderCreateRequest; response: PackageOrderCreated };
   InternalReferralController_code: { method: "get"; path: "/internal/v1/patients/{patientRef}/referral-code"; permission: "authenticated"; pathParams: { patientRef: string; }; query: { tenantId: string; }; body: never; response: ReferralCodeResponse };
   InternalRecipientsController_recipients: { method: "get"; path: "/internal/v1/patients/{ref}/recipients"; permission: "public"; pathParams: { ref: string; }; query: { tenantId: string; class: string; limit?: number; offset?: number; }; body: never; response: Array<CareRecipient> };
+  InternalPhoneChangedNumberController_changed: { method: "post"; path: "/internal/v1/phone-reverifications:changed-number"; permission: "public"; pathParams: never; query: never; body: PhoneChangedNumberRequest; response: PhoneChangedNumberResponse };
   InternalReferralController_attribute: { method: "post"; path: "/internal/v1/referrals/attributions"; permission: "authenticated"; pathParams: never; query: never; body: ReferralAttributionRequest; response: ReferralAttributionResponse };
   SafetyDictionaryController_listSafetyDictionaryVersions: { method: "get"; path: "/internal/v1/safety-dictionaries/{region}/versions"; permission: "safety_content:edit"; pathParams: { region: string; }; query: { limit?: number; offset?: number; }; body: never; response: Array<Record<string, Record<string, unknown>>> };
   SafetyDictionaryController_uploadSafetyDictionaryVersion: { method: "post"; path: "/internal/v1/safety-dictionaries/{region}/versions"; permission: "safety_content:edit"; pathParams: { region: string; }; query: never; body: SafetyDictionaryBundle; response: Record<string, Record<string, unknown>> };

@@ -35,6 +35,7 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
     http.post(`${baseUrl}/internal/v1/package-orders`, () => HttpResponse.json({"expiresAt":"2026-01-01T00:00:00Z","orderId":"00000000-0000-7000-8000-000000000000","paymentLinkUrl":"string"}, { status: 201 })), // InternalPackageOrderController_create
     http.get(`${baseUrl}/internal/v1/patients/:patientRef/referral-code`, () => HttpResponse.json({"code":"string","link":"string"}, { status: 200 })), // InternalReferralController_code
     http.get(`${baseUrl}/internal/v1/patients/:ref/recipients`, () => HttpResponse.json([{"channel":"string","recipientRef":"string","relation":"string"}], { status: 200 })), // InternalRecipientsController_recipients
+    http.post(`${baseUrl}/internal/v1/phone-reverifications:changed-number`, () => HttpResponse.json({"flagged":false}, { status: 200 })), // InternalPhoneChangedNumberController_changed
     http.post(`${baseUrl}/internal/v1/referrals/attributions`, () => HttpResponse.json({"attributionId":"00000000-0000-7000-8000-000000000000"}, { status: 201 })), // InternalReferralController_attribute
     http.get(`${baseUrl}/internal/v1/safety-dictionaries/:region/versions`, () => HttpResponse.json([{}], { status: 200 })), // SafetyDictionaryController_listSafetyDictionaryVersions
     http.post(`${baseUrl}/internal/v1/safety-dictionaries/:region/versions`, () => HttpResponse.json({}, { status: 200 })), // SafetyDictionaryController_uploadSafetyDictionaryVersion
@@ -1098,4 +1099,4 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
   ];
 }
 
-export const operationCount = 1084;
+export const operationCount = 1085;

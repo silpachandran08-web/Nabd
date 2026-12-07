@@ -1652,6 +1652,9 @@
     "queue_paused": {
      "status": "unreviewed"
     },
+    "queue_reassigned": {
+     "status": "unreviewed"
+    },
     "queue_your_turn": {
      "status": "unreviewed"
     },
@@ -2690,6 +2693,9 @@
     "queue_paused": {
      "status": "unreviewed"
     },
+    "queue_reassigned": {
+     "status": "unreviewed"
+    },
     "queue_your_turn": {
      "status": "unreviewed"
     },
@@ -3716,6 +3722,9 @@
     "queue_paused": {
      "status": "unreviewed"
     },
+    "queue_reassigned": {
+     "status": "unreviewed"
+    },
     "queue_your_turn": {
      "status": "unreviewed"
     },
@@ -4245,6 +4254,9 @@
      "status": "unreviewed"
     },
     "queue_paused": {
+     "status": "unreviewed"
+    },
+    "queue_reassigned": {
      "status": "unreviewed"
     },
     "queue_your_turn": {
@@ -5505,6 +5517,28 @@
     "category": "UTILITY"
    }
   },
+  "queue_reassigned": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার ভিজিট {{2}}-এর কাছে সরানো হয়েছে। আপনার নতুন টোকেন {{3}}।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, your visit has been moved to {{2}}. Your new token is {{3}}.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapki visit {{2}} ko di gayi hai. Aapka naya token {{3}} hai.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ സന്ദർശനം {{2}} എന്നയാളിലേക്ക് മാറ്റി. നിങ്ങളുടെ പുതിയ ടോക്കൺ {{3}} ആണ്.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் வருகை {{2}} அவர்களிடம் மாற்றப்பட்டுள்ளது. உங்கள் புதிய டோக்கன் {{3}}.",
+    "category": "UTILITY"
+   }
+  },
   "queue_your_turn": {
    "bn": {
     "body": "নমস্কার {{1}}, এবার আপনার পালা, আপনার টোকেন নম্বর {{2}}। দয়া করে রিসেপশনে আসুন।",
@@ -5886,5 +5920,5 @@
    }
   }
  },
- "version": "18713b23b4b8"
+ "version": "d8bbefdf83b3"
 }
