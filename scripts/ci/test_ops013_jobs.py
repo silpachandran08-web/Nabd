@@ -51,7 +51,7 @@ class PurgeAlarm(unittest.TestCase):
         self.assertEqual((body["threshold"], body["comparison_operator"]), ("0", '"GreaterThanThreshold"'))
         self.assertIn("aws_sns_topic.alerts.arn", body["alarm_actions"])
         jobs = re.search(r"purge_jobs\s*=\s*\[(.*?)\]", tf).group(1)
-        self.assertEqual(sorted(re.findall(r'"([\w-]+)"', jobs)), ["login-attempts-purge", "messages-purge", "outbox-purge", "sessions-purge"])
+        self.assertEqual(sorted(re.findall(r'"([\w-]+)"', jobs)), ["login-attempts-partitions", "login-attempts-purge", "messages-partitions", "messages-purge", "outbox-purge", "sessions-partitions", "sessions-purge"])  # OPS-069 added the three partition jobs
         for job in re.findall(r'"([\w-]+)"', jobs):  # each alarmed job really is a locked job of that name
             self.assertTrue(any(f'@SchedulerLock(name = "{job}"' in b for _, _, b in scheduled_methods()), job)
 

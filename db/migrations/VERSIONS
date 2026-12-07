@@ -416,3 +416,4 @@ V5380 PHL-038 invoice_pending_payments (offline UPI verify-later claims), contro
 V5381 CLN-012 icd10 regional reference lists and WHO seed (auto-blk2-cln012)
 V5382 CLN-012 visit_diagnoses and doctor_icd10_favourites (auto-blk2-cln012)
 V5390 FEF-042 hi-Latn/ta/ml/bn rows for the six templates added after V4961 (R4j)
+V5450 OPS-069 partition outbox_events (weekly), sessions, login_attempts, whatsapp_messages (monthly) and age-drop partitions (in-1-s5)

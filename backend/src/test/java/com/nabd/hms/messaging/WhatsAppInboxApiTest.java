@@ -221,7 +221,7 @@ class WhatsAppInboxApiTest extends ApiTestBase {
     @Test
     void messagingTablesAreRlsForcedTheirDefinerFunctionsAreNotAppOwnedAndOtherTenantsSeeNothing() {
         for (String table : List.of("whatsapp_messages", "whatsapp_templates", "whatsapp_inbound_events", "messaging_suppressions")) {
-            assertThat(su().queryForMap("SELECT relrowsecurity AS e, relforcerowsecurity AS f FROM pg_class WHERE relname = ? AND relkind = 'r'", table))
+            assertThat(su().queryForMap("SELECT relrowsecurity AS e, relforcerowsecurity AS f FROM pg_class WHERE relname = ? AND relkind IN ('r', 'p')", table))
                     .as(table).containsEntry("e", true).containsEntry("f", true);
             assertThat(su().queryForObject("SELECT count(*) FROM pg_policy p JOIN pg_class c ON c.oid = p.polrelid WHERE c.relname = ?", Integer.class, table))
                     .as(table + " per-command policies").isEqualTo(4);
