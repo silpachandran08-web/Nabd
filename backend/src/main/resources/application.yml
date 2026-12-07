@@ -210,6 +210,7 @@ app:
     user-burst: 120
     ip-per-minute: 20
     ip-burst: 20
+    otp-ip-per-minute: 10 # /otp/request per IP (own bucket; burst = the same number), tuned apart from login
     plan-refresh-seconds: 30
   # OPS-012: every outbound HTTP call goes through shared.integration.ResilientHttpClient. Defaults: connect 2 s,
   # read 5 s. Per-provider overrides: app.integration.providers.<name>.connect-timeout-ms / read-timeout-ms

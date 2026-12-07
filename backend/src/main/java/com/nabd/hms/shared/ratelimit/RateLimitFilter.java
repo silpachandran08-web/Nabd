@@ -92,7 +92,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
             }
         } else {
             dims = List.of("ip");
-            list = List.of(new TokenBuckets.Bucket((OTP_REQUEST.equals(request.getRequestURI()) ? "rl:otpip:" : "rl:ip:") + hash(RequestMeta.clientIp(request)), props.ipPerMinute(), props.ipBurst()));
+            boolean otp = OTP_REQUEST.equals(request.getRequestURI());
+            list = List.of(new TokenBuckets.Bucket((otp ? "rl:otpip:" : "rl:ip:") + hash(RequestMeta.clientIp(request)),
+                    otp ? props.otpIpPerMinute() : props.ipPerMinute(), otp ? props.otpIpPerMinute() : props.ipBurst()));
         }
         TokenBuckets.Decision d = buckets.take(list);
         if (d == null) {

@@ -30,7 +30,7 @@ import java.util.UUID;
  * (Meta's 'from') for re-verification: Core flags it and audits it, the Edge then asks for a code plus the date of birth before records are shown.
  * A clinic's own number names its clinic; on the shared number every clinic that ever sent to that phone is flagged (a safety flag, so too many is
  * the safe side). The number leaves here only as its SHA-256 (Core's household hash). Core unreachable: the row goes back to pending and the tick
- * retries (Core's flag is idempotent), dead after MAX_ATTEMPTS. Nothing here is logged.
+ * retries with exponential backoff (locked_until; Core's flag is idempotent) and the row goes dead only after GIVE_UP_AFTER (24 h), counted as outcome="dead" (alert on it). Nothing here is logged.
  */
 @Service
 @ConditionalOnProperty({"comms.field-key", "comms.core.base-url"})
@@ -38,7 +38,8 @@ public class ChangedNumberService {
 
     static final String FIELD = "wa_changed_number";
     static final Set<String> TYPES = Set.of("user_changed_number", "customer_changed_number");
-    static final int MAX_ATTEMPTS = 100;
+    static final Duration GIVE_UP_AFTER = Duration.ofHours(24);
+    static final long MAX_BACKOFF_SECONDS = 3600;
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
@@ -74,8 +75,14 @@ public class ChangedNumberService {
     public int drain() {
         List<Object[]> rows = tx.execute(s -> {
             bind(new UUID(0, 0));
-            return jdbc.query("SELECT id, phone_number_id, body_enc, attempts FROM inbound_events WHERE status = 'pending' AND field = ? ORDER BY id LIMIT 50",
-                    (rs, i) -> new Object[] {rs.getLong(1), rs.getString(2), rs.getBytes(3), rs.getInt(4)}, FIELD);
+            // claim: SKIP LOCKED plus a 60 s lease in locked_until so two replicas never send the same row
+            var claimed = jdbc.query("SELECT id, phone_number_id, body_enc, attempts, received_at < now() - make_interval(secs => ?) FROM inbound_events "
+                    + "WHERE status = 'pending' AND field = ? AND (locked_until IS NULL OR locked_until <= now()) ORDER BY id LIMIT 50 FOR UPDATE SKIP LOCKED",
+                    (rs, i) -> new Object[] {rs.getLong(1), rs.getString(2), rs.getBytes(3), rs.getInt(4), rs.getBoolean(5)}, (double) GIVE_UP_AFTER.toSeconds(), FIELD);
+            for (Object[] c : claimed) {
+                jdbc.update("UPDATE inbound_events SET locked_until = now() + interval '60 seconds' WHERE id = ?", c[0]);
+            }
+            return claimed;
         });
         int sent = 0;
         for (Object[] row : rows) {
@@ -83,7 +90,7 @@ public class ChangedNumberService {
             try {
                 outcome = process((String) row[1], (byte[]) row[2]);
             } catch (RuntimeException e) { // Core unreachable, 4xx/5xx
-                outcome = (int) row[3] + 1 >= MAX_ATTEMPTS ? "dead" : "pending";
+                outcome = (boolean) row[4] ? "dead" : "pending";
             }
             sent += "done".equals(outcome) ? 1 : 0;
             String status = outcome;
@@ -91,7 +98,9 @@ public class ChangedNumberService {
             tx.executeWithoutResult(s -> {
                 bind(new UUID(0, 0));
                 jdbc.update("UPDATE inbound_events SET status = ?, attempts = attempts + 1, last_error_code = CASE WHEN ? = 'done' THEN NULL ELSE ? END, "
-                        + "processed_at = CASE WHEN ? = 'pending' THEN NULL ELSE now() END WHERE id = ?", status, status, "pending".equals(status) ? "CORE_UNAVAILABLE" : status.toUpperCase(), status, id);
+                        + "processed_at = CASE WHEN ? = 'pending' THEN NULL ELSE now() END, "
+                        + "locked_until = CASE WHEN ? = 'pending' THEN now() + make_interval(secs => least(2 * power(2, least(attempts, 12)), ?)) ELSE NULL END WHERE id = ?",
+                        status, status, "pending".equals(status) ? "CORE_UNAVAILABLE" : status.toUpperCase(), status, status, (double) MAX_BACKOFF_SECONDS, id);
             });
             metrics.counter("comms.wa.changed_number", "outcome", outcome).increment();
         }

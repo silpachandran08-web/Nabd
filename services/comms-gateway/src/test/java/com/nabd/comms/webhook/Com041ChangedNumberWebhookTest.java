@@ -181,11 +181,29 @@ class Com041ChangedNumberWebhookTest {
         coreStatus.set(503);
         changed.drain();
         assertThat(status(w1)).isEqualTo("ignored");
-        assertThat(status(w2)).as("retried on the next tick").isEqualTo("pending");
+        assertThat(status(w2)).as("retried later, with backoff").isEqualTo("pending");
+        assertThat(su.queryForObject("SELECT locked_until > now() FROM inbound_events WHERE dedupe_key = ?", Boolean.class, "wacn:" + w2)).isTrue();
         coreStatus.set(200);
         calls.clear();
         changed.drain();
+        assertThat(status(w2)).as("still backing off, not picked up").isEqualTo("pending");
+        su.update("UPDATE inbound_events SET locked_until = now() WHERE dedupe_key = ?", "wacn:" + w2);
+        changed.drain();
         assertThat(status(w2)).isEqualTo("done");
         assertThat(calls).anyMatch(c -> c.contains(tenant.toString()));
+    }
+
+    @Test
+    void coreDownForMinutesDoesNotKillTheRowButOver24HoursDoes() {
+        String w = "wamid." + UUID.randomUUID();
+        post(notice(sender("TENANT", UUID.randomUUID()), w, OLD, "user_changed_number"), SECRET);
+        su.update("UPDATE inbound_events SET attempts = 150, received_at = now() - interval '2 hours' WHERE dedupe_key = ?", "wacn:" + w);
+        coreStatus.set(503);
+        changed.drain();
+        assertThat(status(w)).as("100+ attempts but only 2 h old: still pending").isEqualTo("pending");
+        su.update("UPDATE inbound_events SET locked_until = now(), received_at = now() - interval '25 hours' WHERE dedupe_key = ?", "wacn:" + w);
+        changed.drain();
+        coreStatus.set(200);
+        assertThat(status(w)).isEqualTo("dead");
     }
 }

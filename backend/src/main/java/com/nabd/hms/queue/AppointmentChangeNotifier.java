@@ -53,14 +53,16 @@ class AppointmentChangeNotifier {
 
     /** ACC-022: the desk moved a waiting patient to another doctor. Params: first name, the doctor's display name, the new token. */
     void reassigned(UUID tenantId, UUID queueEntryId, UUID patientId, UUID toDoctorId, int newToken) {
-        String name = jdbc.queryForObject("SELECT name FROM patients WHERE tenant_id = ? AND id = ?", String.class, tenantId, patientId);
-        String doctor = jdbc.queryForObject("SELECT name FROM staff WHERE tenant_id = ? AND id = ?", String.class, tenantId, toDoctorId);
-        String first = name == null || name.isBlank() ? "there" : name.trim().split("\\s+")[0];
         try {
-            nested.execute(s -> notifications.request(new NotificationRequest(NotificationPurpose.QUEUE_REASSIGNED, "queue_entry", queueEntryId, patientId, null, null,
-                    List.of(first, doctor, String.valueOf(newToken)), null, null, null, "reassigned-" + queueEntryId + "-" + newToken)));
-        } catch (ApiException e) { // TEMPLATE_NOT_SENDABLE: the move must still go through
-            log.warn("reassign notice for queue entry {} not sent (no approved template)", queueEntryId);
+            nested.execute(s -> {
+                String name = jdbc.queryForObject("SELECT name FROM patients WHERE tenant_id = ? AND id = ?", String.class, tenantId, patientId);
+                String doctor = jdbc.queryForObject("SELECT name FROM staff WHERE tenant_id = ? AND id = ?", String.class, tenantId, toDoctorId);
+                String first = name == null || name.isBlank() ? "there" : name.trim().split("\\s+")[0];
+                return notifications.request(new NotificationRequest(NotificationPurpose.QUEUE_REASSIGNED, "queue_entry", queueEntryId, patientId, null, null,
+                    List.of(first, doctor, String.valueOf(newToken)), null, null, null, "reassigned-" + queueEntryId + "-" + newToken));
+            });
+        } catch (RuntimeException e) { // no approved template, a missing name, anything: the move must still go through (savepoint rolled back)
+            log.warn("reassign notice for queue entry {} not sent ({})", queueEntryId, e.getClass().getSimpleName());
         }
     }
 
