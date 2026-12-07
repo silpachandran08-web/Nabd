@@ -125,6 +125,10 @@ public class SessionService {
         if (session.expiresAt().isBefore(Instant.now(clock))) {
             throw AuthErrors.invalidRefresh();
         }
+        // PLT-012: an emergency session never refreshes (the new token would lose the bg claim: write-block and 1-patient scope); generic 401, session left alone
+        if (sessionRepo.isBreakGlassSession(session.tenantId(), session.id())) {
+            throw AuthErrors.invalidRefresh();
+        }
         // PLT-007: absolute lifetime of the family; unlock never mints, so an idle-lock unlock cannot extend it
         if (!Instant.now(clock).isBefore(sessionRepo.familyStartedAt(session.tenantId(), session.id()).plus(absoluteSessionHours, ChronoUnit.HOURS))) {
             sessionRepo.revokeFamily(session.familyId(), "max_age");
