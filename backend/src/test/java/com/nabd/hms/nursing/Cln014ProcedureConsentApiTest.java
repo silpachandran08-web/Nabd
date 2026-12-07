@@ -168,6 +168,10 @@ class Cln014ProcedureConsentApiTest extends ApiTestBase {
         assertThat(d2.getHeaders().getFirst("X-Content-SHA256")).isEqualTo(sha);
         assertThat(ConsentService.sha256(d1.getBody())).isEqualTo(sha);
         assertThat(d2.getBody()).isEqualTo(d1.getBody());
+        org.springframework.jdbc.core.JdbcTemplate su = new org.springframework.jdbc.core.JdbcTemplate(superuserDataSource());
+        for (int i = 0; i < 100 && su.queryForObject("SELECT count(*) FROM phi_read_log WHERE resource_type = 'procedure_consent_pdf' AND resource_id = ?::uuid", Integer.class, consentId) < 2; i++) Thread.sleep(100);
+        assertThat(su.queryForObject("SELECT count(*) FROM phi_read_log WHERE resource_type = 'procedure_consent_pdf' AND resource_id = ?::uuid", Integer.class, consentId))
+                .as("PLT-039: each download of the signed consent is a read of the patient").isEqualTo(2);
         String text = new String(d1.getBody(), StandardCharsets.ISO_8859_1);
         assertThat(text).startsWith("%PDF-").contains("PROCEDURE CONSENT").contains("Risks: redness & peeling")
                 .contains("<p>Risks: redness &amp; peeling</p>") // the exact form text, attached

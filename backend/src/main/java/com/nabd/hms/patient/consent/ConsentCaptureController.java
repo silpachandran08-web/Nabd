@@ -63,8 +63,11 @@ class ConsentCaptureController {
 
     private final ConsentCaptureService service;
 
-    ConsentCaptureController(ConsentCaptureService service) {
+    private final com.nabd.hms.shared.phiread.PhiReadRecorder phiReads;
+
+    ConsentCaptureController(ConsentCaptureService service, com.nabd.hms.shared.phiread.PhiReadRecorder phiReads) {
         this.service = service;
+        this.phiReads = phiReads;
     }
 
     @Idempotent
@@ -78,6 +81,8 @@ class ConsentCaptureController {
     @GetMapping("/v1/patients/{id}/consents")
     @PreAuthorize("hasAuthority('patients:view')")
     StateResponse state(@PathVariable UUID id) {
-        return service.state(id);
+        StateResponse state = service.state(id);
+        phiReads.recordRead(id, "patient_consent", id);
+        return state;
     }
 }

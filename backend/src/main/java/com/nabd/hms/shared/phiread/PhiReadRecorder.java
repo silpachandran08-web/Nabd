@@ -1,7 +1,17 @@
 package com.nabd.hms.shared.phiread;
 
 import com.nabd.hms.common.EventPublisher;
+import com.nabd.hms.common.RequestCorrelationFilter;
+import com.nabd.hms.common.RequestMeta;
 import com.nabd.hms.common.TenantContext;
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.MDC;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.servlet.HandlerMapping;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
@@ -21,7 +31,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * PLT-039: writes captured reads to phi_read_log on one background thread, so the request never waits on the insert,
- * then applies the read-volume rule (distinct patients per actor in the last hour, list views excluded). A full queue
+ * then applies the read-volume rule (distinct patients per actor in the last hour, list views included). A full queue
  * runs the write on the caller instead of dropping it.
  */
 @Component
@@ -85,6 +95,41 @@ public class PhiReadRecorder {
                 System.currentTimeMillis(), bundleVersion, "deny", policyIds));
     }
 
+    /**
+     * PLT-039: for a read whose patient the controller or service knows but the response body does not carry (a PDF, a sheet, a consent state).
+     * Same row as an annotated read; staff sessions only; call after the read is authorised and found. Identifiers only.
+     */
+    public void recordRead(UUID patientId, String resourceType, UUID resourceId) {
+        if (!(SecurityContextHolder.getContext().getAuthentication() instanceof Authentication a) || !(a.getPrincipal() instanceof Jwt jwt)
+                || jwt.getClaimAsString("tenantId") == null || patientId == null
+                || !(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) {
+            return;
+        }
+        HttpServletRequest http = attrs.getRequest();
+        UUID bg = uuidOrNull(jwt.getClaimAsString("bg"));
+        List<String> perms = jwt.getClaimAsStringList("permissions");
+        PhiReadDecisions.Noted decided = PhiReadDecisions.of(http);
+        submit(new Read(UUID.fromString(jwt.getClaimAsString("tenantId")), uuidOrNull(jwt.getSubject()), uuidOrNull(jwt.getClaimAsString("sid")),
+                perms != null && perms.contains("clinical:edit"), bg, bg != null ? "break_glass" : "treatment", resourceType, resourceId,
+                (String) http.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE), RequestMeta.clientIp(http),
+                MDC.get(RequestCorrelationFilter.MDC_KEY), List.of(patientId), null, resourceType.endsWith("_list"), System.currentTimeMillis(),
+                decided == null ? null : decided.version(), decided == null ? null : "permit", PhiReadDecisions.ids(decided)));
+    }
+
+    /** PLT-039: a signed-URL read has no session (the signature is the credential), so the row's actor is the system, no actor id. */
+    public void recordSignedUrlRead(UUID tenantId, UUID patientId, String resourceType, UUID resourceId, String ip) {
+        submit(new Read(tenantId, null, null, false, null, "treatment", resourceType, resourceId, null, ip, null, List.of(patientId), null, false,
+                System.currentTimeMillis(), null, null, null));
+    }
+
+    private static UUID uuidOrNull(String s) {
+        try {
+            return s == null ? null : UUID.fromString(s);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
     /** PLT-041: another write (a secure-link open) on the same background thread, with the same full-queue rule. */
     void submitTask(Runnable task) {
         writer.execute(task);
@@ -100,7 +145,7 @@ public class PhiReadRecorder {
                     return;
                 }
                 repo.insert(r, patients);
-                if (!r.list() && r.actorId() != null) {
+                if (r.actorId() != null) { // PLT-039: list views count too, a bulk list read is the pattern the rule exists for
                     int distinct = repo.distinctPatientsLastHour(r.tenantId(), r.actorId());
                     if (distinct > (r.clinician() ? clinicianLimit : nonClinicianLimit)
                             && repo.insertAlert(r.tenantId(), r.actorId(), distinct, WINDOW_MINUTES)) {
@@ -116,7 +161,7 @@ public class PhiReadRecorder {
     }
 
     /** Tests and shutdown: true once everything submitted so far is written. */
-    boolean awaitIdle(long timeoutMs) throws InterruptedException {
+    public boolean awaitIdle(long timeoutMs) throws InterruptedException {
         long end = System.currentTimeMillis() + timeoutMs;
         while (writer.getCompletedTaskCount() < writer.getTaskCount()) {
             if (System.currentTimeMillis() > end) {

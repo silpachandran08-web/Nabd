@@ -39,8 +39,10 @@ public class AuditTrailService {
     private final AuditService audit;
     private final ClinicClock clock;
     private final ObjectMapper json;
+    private final com.nabd.hms.shared.phiread.PhiReadRecorder phiReads;
 
-    AuditTrailService(AuditTrailRepository repo, AuditService audit, ClinicClock clock, ObjectMapper json) {
+    AuditTrailService(AuditTrailRepository repo, AuditService audit, ClinicClock clock, ObjectMapper json, com.nabd.hms.shared.phiread.PhiReadRecorder phiReads) {
+        this.phiReads = phiReads;
         this.repo = repo;
         this.audit = audit;
         this.clock = clock;
@@ -107,6 +109,7 @@ public class AuditTrailService {
         }
         audit.record(tenant, "staff", actor(caller), caller.getClaimAsString("staffName"), caller.getClaimAsString("roleName"), ip,
                 "audit.export_downloaded", "audit_export", id, null, Map.of("rows", e.rowCount()));
+        AuditCsv.patientIds(e.csv()).forEach(p -> phiReads.recordRead(p, "audit_export", id)); // PLT-039: each patient in the file
         return e;
     }
 

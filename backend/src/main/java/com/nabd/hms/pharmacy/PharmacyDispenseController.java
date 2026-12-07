@@ -27,8 +27,11 @@ public class PharmacyDispenseController {
 
     private final PharmacyDispenseService service;
 
-    PharmacyDispenseController(PharmacyDispenseService service) {
+    private final com.nabd.hms.shared.phiread.PhiReadRecorder phiReads;
+
+    PharmacyDispenseController(PharmacyDispenseService service, com.nabd.hms.shared.phiread.PhiReadRecorder phiReads) {
         this.service = service;
+        this.phiReads = phiReads;
     }
 
     /** The pre-filled bill for a worklist entry (or its prescription): lines, mapped items, proposed quantities and FEFO batches. */
@@ -58,6 +61,7 @@ public class PharmacyDispenseController {
         return service.equivalents(id, drugMasterId);
     }
 
+    @com.nabd.hms.shared.phiread.PhiRead("pharmacy_dispense")
     @GetMapping("/v1/pharmacy/dispenses/{id}")
     @RequiresPharmacyMode(PharmacyMode.EXTERNAL)
     @PreAuthorize("hasAuthority('pharmacy:view')")
@@ -69,6 +73,8 @@ public class PharmacyDispenseController {
     @PreAuthorize("hasAnyAuthority('pharmacy:view', 'clinical:view')")
     public DispenseDtos.Page forPatient(@PathVariable UUID id, @RequestParam(required = false) String cursor,
                                         @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
-        return service.forPatient(id, cursor, limit);
+        DispenseDtos.Page page = service.forPatient(id, cursor, limit);
+        phiReads.recordRead(id, "pharmacy_dispense_list", id); // the path names the patient, so an empty history is still a read of it
+        return page;
     }
 }

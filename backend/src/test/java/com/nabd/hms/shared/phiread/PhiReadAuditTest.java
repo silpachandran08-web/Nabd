@@ -384,7 +384,6 @@ class PhiReadAuditTest extends ApiTestBase {
             assertThat(get(recToken, "/v1/clinical/patients/" + patients.get(i) + "/allergies").status()).isEqualTo(200);
         }
         get(recToken, "/v1/clinical/patients/" + patients.get(0) + "/allergies"); // a repeat is not a new patient
-        get(recToken, "/v1/patients?limit=100"); // a list view does not count as opening records
         drain();
         String alerts = "SELECT count(*) FROM phi_read_volume_alerts WHERE tenant_id = ? AND actor_id = ?";
         assertThat(su().queryForObject(alerts, Integer.class, t.id(), rec.id())).as("60 is within the limit").isZero();
@@ -426,6 +425,49 @@ class PhiReadAuditTest extends ApiTestBase {
         assertThat(su().queryForObject("SELECT count(DISTINCT patient_id) FROM phi_read_log WHERE tenant_id = ? AND actor_id = ?", Integer.class, t.id(), doc.id())).isEqualTo(61);
         assertThat(su().queryForObject("SELECT count(*) FROM phi_read_volume_alerts WHERE tenant_id = ?", Integer.class, t.id()))
                 .as("61 is under the clinician limit of 150").isZero();
+    }
+
+    @Test
+    void listReadsCountTowardsTheVolumeAlert() throws Exception {
+        SeededTenant t = seedTenant();
+        UUID recRole = seedRole(t.id(), "Receptionist", false, fullGrant("patients"), fullGrant("queue"),
+                new ModuleGrant("clinical", true, false, false, false, false, false, false));
+        SeededStaff rec = seedStaff(t, recRole, "plt039-list-vol@a.com", "+919600039010", false);
+        String token = loginAndGetAccessToken(rec);
+        for (int i = 0; i < 61; i++) seedPatient(t.id(), 400 + i);
+        assertThat(get(token, "/v1/patients?limit=100").status()).isEqualTo(200);
+        drain();
+        assertThat(su().queryForObject("SELECT count(*) FROM phi_read_volume_alerts WHERE tenant_id = ? AND actor_id = ?", Integer.class, t.id(), rec.id()))
+                .as("one list view of 61 patients is 61 distinct patients opened").isEqualTo(1);
+    }
+
+    @Test
+    void consentStateAndDispenseHistoryReadsWriteAReadRowEvenWhenEmpty() throws Exception {
+        SeededTenant t = seedTenant();
+        SeededStaff owner = seedStaff(t, seedFullAccessRole(t.id()), "plt039-gaps@a.com", "+919600039011", false);
+        String token = loginAndGetAccessToken(owner);
+        UUID patient = seedPatient(t.id(), 500);
+        Hit consent = get(token, "/v1/patients/" + patient + "/consents");
+        Hit dispenses = get(token, "/v1/patients/" + patient + "/dispenses");
+        assertThat(consent.status()).isEqualTo(200);
+        assertThat(dispenses.status()).isEqualTo(200);
+        drain();
+        assertThat(rows(consent.requestId())).singleElement().satisfies(r -> {
+            assertThat(r.get("resource_type")).isEqualTo("patient_consent");
+            assertThat(r.get("patient_id")).isEqualTo(patient);
+            assertThat(r.get("actor_id")).isEqualTo(owner.id());
+        });
+        assertThat(rows(dispenses.requestId())).singleElement().satisfies(r -> {
+            assertThat(r.get("resource_type")).isEqualTo("pharmacy_dispense_list");
+            assertThat(r.get("patient_id")).isEqualTo(patient);
+        });
+        assertThat(get(token, "/v1/patients/" + UUID.randomUUID() + "/consents").status()).as("a 404 records nothing").isEqualTo(404);
+    }
+
+    @Test
+    void dispenseReadIsAnnotated() throws Exception {
+        assertThat(com.nabd.hms.pharmacy.PharmacyDispenseController.class.getDeclaredMethod("get", UUID.class)
+                .getAnnotation(PhiRead.class).value()).isEqualTo("pharmacy_dispense");
     }
 
     @Test

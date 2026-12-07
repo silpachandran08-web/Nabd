@@ -64,6 +64,8 @@ class Plt030AttachmentsApiTest extends FilesApiTestBase {
         ResponseEntity<byte[]> got = raw(HttpMethod.GET, (String) u1.getBody().get("url"), byte[].class);
         assertThat(got.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(got.getBody()).isEqualTo(data);
+        for (int i = 0; i < 100 && phiRows(v, "file_blob") == 0; i++) Thread.sleep(100);
+        assertThat(phiRows(v, "file_blob")).as("PLT-039: the signed-URL read itself is a read row (system actor)").isEqualTo(1);
         exchange("/v1/files/" + fileId + "/download-url", HttpMethod.POST, authed(v.token()), Map.class);
         assertThat(phiRows(v, "attachment")).isEqualTo(2); // one phi_read_log row per issuance
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'attachment.added'", Integer.class, v.tenant().id())).isEqualTo(1);
