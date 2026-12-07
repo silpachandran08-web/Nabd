@@ -52,7 +52,7 @@ public class ControlledRegisterService {
     /** The permission a witness holds (the same as the stock-take and write-off second signer). */
     static final String WITNESS_PERMISSION = StockTakeService.APPROVE;
     /** shortcut: market layouts are templates (column set + title), not checked against the regulator's own forms, confirm with a local pharmacist before an inspection. */
-    static final Map<String, String> TEMPLATE_TITLES = Map.of("IN_NDPS", "NDPS register (India)", "SA_CONTROLLED", "SFDA controlled-drug register (KSA)",
+    static final Map<String, String> TEMPLATE_TITLES = Map.of("IN_NDPS", "NDPS register (India)", "SA_CONTROLLED", "SFDA controlled-drug register",
             "AE_CD", "MOHAP/DHA controlled-drug register (UAE)", "QA_CD", "MOPH controlled-drug register (Qatar)");
     static final List<String> TEMPLATE_COLUMNS = List.of("Sl No", "Date", "Drug", "Batch no", "Entry kind", "Qty", "Qty change", "Balance", "Witness", "Recorded by",
             "Reason / loss report", "Patient name", "Patient address", "Prescriber name", "Prescriber reg no", "Corrects sl no");

@@ -13,11 +13,10 @@ class IncidentClocksTest {
 
     @Test
     void indiaGetsSixHourAndSeventyTwoHourClocksFromDetectionOtherMarketsNone() {
-        var in = IncidentClocks.forRegion("IN", T);
+        var in = IncidentClocks.forRegion(6, 72, T);
         assertThat(in.get("cert_in")).isEqualTo(T.plusSeconds(6 * 3600));
         assertThat(in.get("dpdp_board")).isEqualTo(T.plusSeconds(72 * 3600));
-        assertThat(IncidentClocks.forRegion("SA", T)).isEmpty();
-        assertThat(IncidentClocks.forRegion("AE", T)).isEmpty();
+        assertThat(IncidentClocks.forRegion(null, null, T)).isEmpty();
     }
 
     @Test

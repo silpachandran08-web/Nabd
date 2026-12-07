@@ -85,9 +85,11 @@ public class IncidentService {
     private final IncidentMailer mailer;
     private final DpoPager pager;
     private final TransactionTemplate own;
+    private final com.nabd.hms.organization.api.RegionRules regions;
 
     IncidentService(JdbcTemplate jdbc, PlatformAudit audit, EventPublisher events, Clock clock, ObjectMapper mapper, IncidentMailer mailer,
-                    DpoPager pager, PlatformTransactionManager txm) {
+                    DpoPager pager, PlatformTransactionManager txm, com.nabd.hms.organization.api.RegionRules regions) {
+        this.regions = regions;
         this.jdbc = jdbc;
         this.audit = audit;
         this.events = events;
@@ -110,7 +112,8 @@ public class IncidentService {
         }
         List<UUID> tenants = tenantIds == null ? List.of() : tenantIds.stream().distinct().toList();
         String market = marketOf(tenants, region);
-        Map<String, Instant> due = IncidentClocks.forRegion(market, detectedAt);
+        var rules = regions.region(market);
+        Map<String, Instant> due = IncidentClocks.forRegion(rules.incidentCertHours(), rules.incidentBoardHours(), detectedAt);
         UUID id = UUID.randomUUID();
         String clean = TicketPhiRedactor.redact(summary).text();
         own.executeWithoutResult(s -> {

@@ -820,7 +820,7 @@ public class PrescriptionService {
                     }
                     if (tele != null && !signed && !ayushLine) { // CLN-060: lists apply to new teleconsult prescriptions; a signed one keeps its record
                         RxSafetyService.Finding stop = TeleRxRules.evaluate(dict, i.drugName(), i.brandName(), i.genericName(),
-                                new TeleRxRules.Context(tele.modality(), tele.consultType()));
+                                new TeleRxRules.Context(tele.modality(), tele.consultType(), coding.teleRxListsApply(dict.region())));
                         if (stop != null) {
                             findings.add(stop);
                         }

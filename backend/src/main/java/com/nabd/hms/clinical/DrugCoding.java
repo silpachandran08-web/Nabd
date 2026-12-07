@@ -45,6 +45,11 @@ class DrugCoding {
         return prescriptions.findTenantRegion(tenantContext.current()).map(String::trim).orElse("IN");
     }
 
+    /** CLN-060: whether the region applies the TPG tele-Rx lists (regions.tele_rx_lists_apply). */
+    boolean teleRxListsApply(String regionCode) {
+        return regions.region(regionCode).teleRxListsApply();
+    }
+
     /** shortcut: "generic first" is read off the regulator text in the regions table (India: NMC), no column for it yet;
      * upgrade to a regions column when a second region needs it. */
     @Transactional(propagation = Propagation.MANDATORY)

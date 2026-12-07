@@ -130,7 +130,7 @@ class TeleRxRulesTest {
 
     @Test
     void aRegionWithoutTpgRulesIsNotJudgedByThem() {
-        assertThat(eval(dict("SA"), "anything", "audio", "first")).isNull();
+        assertThat(TeleRxRules.evaluate(dict("SA"), "anything", null, null, new TeleRxRules.Context("audio", "first", false))).isNull();
     }
 
     @Test

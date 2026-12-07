@@ -65,6 +65,7 @@ class TeleController {
     }
 
     @org.springframework.transaction.annotation.Transactional // caller lookup, gate and read share one pool connection
+    @com.nabd.hms.shared.phiread.PhiRead("teleconsult_sessions")
     @GetMapping("/{queueEntryId}")
     @PreAuthorize("hasAuthority('clinical:view')")
     SessionView get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID queueEntryId) {

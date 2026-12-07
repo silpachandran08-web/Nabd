@@ -3936,6 +3936,9 @@ schemas:
       display_languages: operational
       einvoice_scheme: operational
       grievance_resolve_days: operational  # COM-058
+      tele_rx_lists_apply: operational
+      incident_cert_hours: operational
+      incident_board_hours: operational
       einvoice_onboarding_due: operational  # ADM-033
       prayer_method: operational
       prayer_windows_default: operational

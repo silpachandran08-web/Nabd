@@ -5,13 +5,11 @@ import java.time.Instant;
 
 /**
  * PLT-051: the regulator clocks of an incident case. They start at detection (not at declaration). India: CERT-In report within 6 h,
- * Data Protection Board within 72 h (DPDP). KSA / UAE / Qatar have no clock yet: their rules arrive with their cells (DECISIONS_PENDING).
+ * Data Protection Board within 72 h (DPDP); the hours come from the regions table. A market with no hours has no clock yet: its rules arrive with its cell (DECISIONS_PENDING).
  * A clock turns red once 75% of its window has gone.
  */
 final class IncidentClocks {
 
-    static final Duration CERT_IN = Duration.ofHours(6);
-    static final Duration DPDP_BOARD = Duration.ofHours(72);
     static final String KEY_CERT_IN = "cert_in";
     static final String KEY_DPDP = "dpdp_board";
 
@@ -19,10 +17,15 @@ final class IncidentClocks {
     }
 
     /** Clock key to its due time for a market; empty for a market with no clock yet. */
-    static java.util.Map<String, Instant> forRegion(String region, Instant detectedAt) {
-        return "IN".equals(region)
-                ? java.util.Map.of(KEY_CERT_IN, detectedAt.plus(CERT_IN), KEY_DPDP, detectedAt.plus(DPDP_BOARD))
-                : java.util.Map.of();
+    static java.util.Map<String, Instant> forRegion(Integer certHours, Integer boardHours, Instant detectedAt) {
+        java.util.Map<String, Instant> due = new java.util.LinkedHashMap<>();
+        if (certHours != null) {
+            due.put(KEY_CERT_IN, detectedAt.plus(Duration.ofHours(certHours)));
+        }
+        if (boardHours != null) {
+            due.put(KEY_DPDP, detectedAt.plus(Duration.ofHours(boardHours)));
+        }
+        return due;
     }
 
     /** running | red (75% elapsed or more) | overdue | met | met_late. */

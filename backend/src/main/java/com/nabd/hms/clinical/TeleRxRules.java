@@ -33,7 +33,11 @@ final class TeleRxRules {
     static final int FOLLOW_UP_MONTHS = 6;
 
     /** modality: video | audio | text (null = unknown, treated as audio); consultType: first | follow_up (null = first). */
-    record Context(String modality, String consultType) {
+    record Context(String modality, String consultType, boolean listsApply) {
+        Context(String modality, String consultType) {
+            this(modality, consultType, true);
+        }
+
         boolean video() {
             return VIDEO.equals(modality);
         }
@@ -45,7 +49,7 @@ final class TeleRxRules {
 
     /** The tele-Rx tier-less finding for a line, or null when the line is allowed (or the region has no TPG rules). */
     static RxSafetyService.Finding evaluate(SafetyDictionary dict, String drugName, String brandName, String genericName, Context ctx) {
-        if (!"IN".equals(dict.region())) {
+        if (!ctx.listsApply()) {
             return null; // GCC MOH rules are content per market and none is supplied yet (report Decisions)
         }
         String all = AllergyDrugClasses.normalise(join(drugName, brandName, genericName));
