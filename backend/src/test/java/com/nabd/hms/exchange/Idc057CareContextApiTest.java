@@ -353,7 +353,7 @@ class Idc057CareContextApiTest extends ApiTestBase {
         assertThat(count(w.tenant(), "SELECT count(*) FROM audit_log WHERE action = 'exchange.care_context_linked'")).isEqualTo(1);
         assertThat(callbacks.confirm(w.hfr(), "req-c3", "tx-c3", linkRef, "123456").orElseThrow()).as("replay").containsKey("error");
         assertThat(callbacks.discover(w.hfr(), "req-d9", "tx-d9", ADDRESS, List.of()).orElseThrow()).as("nothing left to link").containsKey("error");
-        assertThat(rows(stranger.tenant()).get(0)).as("the other clinic's row is untouched").containsEntry("link_status", "failed");
+        assertThat(rows(stranger.tenant()).get(0)).as("the other clinic's row is untouched (its job never ran)").containsEntry("link_status", "pending");
 
         World expired = world(true, true); // an expired reference
         close(expired);

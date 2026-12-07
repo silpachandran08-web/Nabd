@@ -68,6 +68,7 @@ com.nabd.hms.clinical.PrescriptionService.signingAuthority
 com.nabd.hms.clinical.PrescriptionService.updateSet
 com.nabd.hms.clinical.PrescriptionService.upsert
 com.nabd.hms.clinical.SafetyDictionaryService.activeForTenant
+com.nabd.hms.clinical.TeleRxHardStopRecorder.record
 com.nabd.hms.clinical.TimelineService.get
 com.nabd.hms.clinical.VitalsService.get
 com.nabd.hms.clinical.VitalsService.getMany

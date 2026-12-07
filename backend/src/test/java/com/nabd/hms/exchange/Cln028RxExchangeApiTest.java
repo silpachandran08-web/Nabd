@@ -213,7 +213,7 @@ class Cln028RxExchangeApiTest extends ApiTestBase {
     @Test
     void aRevokedOrLabelledPrescriptionIsNotSent() {
         World revoked = signed(true, true, true, "Test drug", true);
-        su().update("UPDATE prescription_rx_tokens SET revoked_at = now(), revoke_reason = 'test' WHERE tenant_id = ? AND prescription_id = ?", revoked.t(), revoked.prescription());
+        su().update("UPDATE prescription_rx_tokens SET revoked_at = now(), revoke_reason = 'test', revoked_by = (SELECT id FROM staff WHERE tenant_id = ? LIMIT 1) WHERE tenant_id = ? AND prescription_id = ?", revoked.t(), revoked.t(), revoked.prescription());
         World labelled = signed(true, true, true, "Test drug", true);
         su().update("UPDATE prescriptions SET sensitivity = ARRAY['mental_health'] WHERE tenant_id = ? AND id = ?", labelled.t(), labelled.prescription());
         job.runOnce();
