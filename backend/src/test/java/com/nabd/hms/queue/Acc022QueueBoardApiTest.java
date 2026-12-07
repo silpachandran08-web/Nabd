@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class Acc022QueueBoardApiTest extends ApiTestBase {
 
     @Autowired com.nabd.hms.common.ClinicClock clock;
+    @Autowired com.nabd.hms.messaging.NotificationService notifications;
 
     SeededTenant tenant;
     SeededStaff drA;
@@ -145,6 +146,21 @@ class Acc022QueueBoardApiTest extends ApiTestBase {
         String payload = new JdbcTemplate(superuserDataSource()).queryForObject(
                 "SELECT payload::text FROM outbox_events WHERE event_type = 'visit.queue_entry.changed.v1' AND payload::text LIKE '%newToken%' LIMIT 1", String.class);
         assertThat(payload).contains("fromDoctorId").contains("previousToken");
+    }
+
+    @Test
+    void reassignTellsTheConsentingPatientTheNewDoctorAndTokenAndNeverBlocksTheMove() {
+        inTenantTx(tenant.id(), () -> jdbc.update("""
+                INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count, status)
+                VALUES (?, 'queue_reassigned', ?, 'en', 'UTILITY', 'Clinic', 'Body', 3, 'approved')""", tenant.id(), "m_" + UUID.randomUUID().toString().replace("-", "")));
+        checkIn(drB, "Bee One");
+        String moved = checkIn(drA, "Aye Zed");
+        UUID patientId = inTenantTx(tenant.id(), () -> jdbc.queryForObject("SELECT patient_id FROM queue_entries WHERE id = ?", UUID.class, UUID.fromString(moved)));
+        inTenantTx(tenant.id(), () -> jdbc.update("INSERT INTO consents (tenant_id, patient_id, consent_type) VALUES (?,?,'messaging')", tenant.id(), patientId));
+        assertThat(reassign(moved, drB.id(), "checked_in").getStatusCode()).isEqualTo(HttpStatus.OK);
+        UUID req = inTenantTx(tenant.id(), () -> jdbc.queryForObject(
+                "SELECT id FROM notification_requests WHERE purpose = 'queue_reassigned' AND subject_id = ?", UUID.class, UUID.fromString(moved)));
+        assertThat(notifications.claim(req).params()).containsExactly("Aye", inTenantTx(tenant.id(), () -> jdbc.queryForObject("SELECT name FROM staff WHERE id = ?", String.class, drB.id())), "2"); // first name, new doctor, new token: no surname
     }
 
     @Test

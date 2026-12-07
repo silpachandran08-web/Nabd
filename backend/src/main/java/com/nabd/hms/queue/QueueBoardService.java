@@ -52,6 +52,7 @@ class QueueBoardService {
     private final QueueService queues;
     private final ScheduleRepository scheduleRepo;
     private final QueueEventRepository eventRepo;
+    private final AppointmentChangeNotifier notifier;
     private final OrganizationConfig departments;
     private final TenantContext tenantContext;
     private final ClinicClock clock;
@@ -60,13 +61,14 @@ class QueueBoardService {
     private final ActorDirectory actors;
 
     QueueBoardService(QueueBoardRepository repo, QueueRepository queueRepo, QueueService queues, ScheduleRepository scheduleRepo,
-                      QueueEventRepository eventRepo, OrganizationConfig departments, TenantContext tenantContext, ClinicClock clock,
+                      QueueEventRepository eventRepo, AppointmentChangeNotifier notifier, OrganizationConfig departments, TenantContext tenantContext, ClinicClock clock,
                       AuditService audit, EventPublisher events, ActorDirectory actors) {
         this.repo = repo;
         this.queueRepo = queueRepo;
         this.queues = queues;
         this.scheduleRepo = scheduleRepo;
         this.eventRepo = eventRepo;
+        this.notifier = notifier;
         this.departments = departments;
         this.tenantContext = tenantContext;
         this.clock = clock;
@@ -162,6 +164,7 @@ class QueueBoardService {
         audit.record(tenantId, "staff", callerStaffId, actor.name(), actor.role(), null, "queue.reassign", "queue_entry", id,
                 Map.of("doctorId", current.doctorId(), "tokenNumber", current.tokenNumber()),
                 Map.of("doctorId", toDoctorId, "tokenNumber", newToken, "reasonCode", reasonCode));
+        notifier.reassigned(tenantId, id, current.patientId(), toDoctorId, newToken); // ACC-022: consent and template are checked by the notification port
         return new Reassigned(queues.view(tenantId, id), current.tokenNumber());
     }
 
