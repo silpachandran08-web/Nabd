@@ -922,6 +922,7 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
     http.post(`${baseUrl}/v1/setup/dpa/accept`, () => HttpResponse.json({"acceptanceId":"00000000-0000-7000-8000-000000000000","blockers":["string"],"dataGate":"string","pdfUrl":"string"}, { status: 201 })), // DpaController_accept
     http.get(`${baseUrl}/v1/setup/dpa/acceptances/:id/pdf`, () => HttpResponse.json("AA==", { status: 200 })), // DpaController_pdf
     http.post(`${baseUrl}/v1/setup/dpa/otp`, () => HttpResponse.json({"expiresAt":"2026-01-01T00:00:00Z","otpChallengeId":"00000000-0000-7000-8000-000000000000"}, { status: 200 })), // DpaController_requestOtp
+    http.get(`${baseUrl}/v1/setup/export-branches`, () => HttpResponse.json([{"branchCode":"string","current":false,"id":"00000000-0000-7000-8000-000000000000","name":"string"}], { status: 200 })), // DataExportController_branches
     http.get(`${baseUrl}/v1/setup/export-jobs`, () => HttpResponse.json([{"createdAt":"2026-01-01T00:00:00Z","errorMessage":"string","exportType":"string","id":"string","resultUrl":"string","status":"string"}], { status: 200 })), // SetupController_exportJobs
     http.post(`${baseUrl}/v1/setup/export-jobs`, () => HttpResponse.json({"estimateMinutes":0,"id":"00000000-0000-7000-8000-000000000000","status":"string"}, { status: 202 })), // DataExportController_start
     http.get(`${baseUrl}/v1/setup/export-jobs/:id`, () => HttpResponse.json({"archiveSha256":"string","bytes":0,"completedAt":"2026-01-01T00:00:00Z","createdAt":"2026-01-01T00:00:00Z","datasets":[{"name":"string","rows":0,"status":"string"}],"format":"string","id":"00000000-0000-7000-8000-000000000000","linkExpiresAt":"2026-01-01T00:00:00Z","linkSent":false,"status":"string"}, { status: 200 })), // DataExportController_get
@@ -1098,4 +1099,4 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
   ];
 }
 
-export const operationCount = 1084;
+export const operationCount = 1085;

@@ -87,9 +87,8 @@ class DataExportController {
     @GetMapping("/v1/setup/export-branches")
     @PreAuthorize("hasAuthority('setup:export')")
     List<DataExportService.BranchOption> branches(@AuthenticationPrincipal Jwt jwt) {
-        UUID staff = UUID.fromString(jwt.getSubject());
-        service.requireOwner(staff);
-        return service.ownedBranches(staff);
+        // setup:export is the gate (matches the RBAC matrix); starting an export still requires the owner and re-validates every branch.
+        return service.ownedBranches(UUID.fromString(jwt.getSubject()));
     }
 
     @GetMapping("/v1/setup/export-jobs/{id}")
