@@ -51,6 +51,19 @@ class AppointmentChangeNotifier {
         send(tenantId, NotificationPurpose.APPT_CANCELLED_BY_CLINIC, appointmentId, patientId, oldStart, "cancelled-" + appointmentId);
     }
 
+    /** ACC-022: the desk moved a waiting patient to another doctor. Params: first name, the doctor's display name, the new token. */
+    void reassigned(UUID tenantId, UUID queueEntryId, UUID patientId, UUID toDoctorId, int newToken) {
+        String name = jdbc.queryForObject("SELECT name FROM patients WHERE tenant_id = ? AND id = ?", String.class, tenantId, patientId);
+        String doctor = jdbc.queryForObject("SELECT name FROM staff WHERE tenant_id = ? AND id = ?", String.class, tenantId, toDoctorId);
+        String first = name == null || name.isBlank() ? "there" : name.trim().split("\\s+")[0];
+        try {
+            nested.execute(s -> notifications.request(new NotificationRequest(NotificationPurpose.QUEUE_REASSIGNED, "queue_entry", queueEntryId, patientId, null, null,
+                    List.of(first, doctor, String.valueOf(newToken)), null, null, null, "reassigned-" + queueEntryId + "-" + newToken)));
+        } catch (ApiException e) { // TEMPLATE_NOT_SENDABLE: the move must still go through
+            log.warn("reassign notice for queue entry {} not sent (no approved template)", queueEntryId);
+        }
+    }
+
     /** COM-043: a T-24 h / T-2 h reminder or the unconfirmed nudge, to be sent before {@code notAfter} (the window end). The time is
      * the clinic's local time (ClinicClock). Returns the request id, or null when the clinic has no approved template for it. */
     UUID reminder(UUID tenantId, NotificationPurpose purpose, UUID appointmentId, UUID patientId, Instant start, Instant notAfter, String dedupe) {
