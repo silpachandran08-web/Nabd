@@ -132,6 +132,8 @@ public enum DomainEventType {
     IDENTITY_PERSON_LINKED("identity.person.linked.v1", "core/identity"),
     /** IDC-037: a doctor's council registration was verified (by the registry API or an operator's document review). Ids, registry code and end date only. Consumers: core.organization, patient-edge. */
     IDENTITY_REGISTRATION_VERIFIED("identity.registration.verified.v1", "core/identity"),
+    /** IDC-057: a closed visit was linked as an ABDM care context (at the gateway, or by the patient from her ABHA app). Ids only: tenant and encounter. Consumer: core.reporting (log-only until it exists). */
+    IDENTITY_ABDM_CARE_CONTEXT_LINKED("identity.abdm.care_context_linked.v1", "core/identity"),
     /** IDC-040: a facility asked for a patient's consent to read her records (ids and the public reference only). Consumers: comms-gateway (asks the patient), core.realtime. */
     CONSENT_ARTEFACT_REQUESTED("consent.artefact.requested.v1", "core/consent"),
     /** IDC-040: both approvals are in and the artefact was signed; it now permits access until validUntil. Consumers: comms-gateway, core.realtime. */
