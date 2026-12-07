@@ -11,9 +11,7 @@ import { DOC_LABEL, type ClinicalDocument } from "../../../../components/consult
 import { PrintSheet } from "@nabd/ui";
 import { usePrintPaper } from "../../../../lib/usePrintPaper";
 import styles from "./print.module.css";
-import { apiFetch, goLogin } from "../../../../lib/apiClient";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/v1";
+import { api, ApiError } from "../../../../lib/api";
 
 type Load = { state: "loading" } | { state: "ok"; doc: ClinicalDocument } | { state: "missing" } | { state: "error" };
 
@@ -36,14 +34,11 @@ function PrintView() {
   const fetchDoc = useCallback(async () => {
     setLoad({ state: "loading" });
     try {
-      const token = localStorage.getItem("nabd_access_token");
-      if (!token) { goLogin(); return; }
-      const res = await apiFetch(`/clinical/documents/${id}`, { headers: { Authorization: `Bearer ${token}` } });
-      if (res.status === 401) { localStorage.removeItem("nabd_access_token"); goLogin(); return; }
-      if (res.status === 404 || res.status === 403) { setLoad({ state: "missing" }); return; }
-      if (!res.ok) { setLoad({ state: "error" }); return; }
-      setLoad({ state: "ok", doc: (await res.json()) as ClinicalDocument });
-    } catch {
+      // No token or a 401 that survives a refresh: the client signs out (goLogin).
+      setLoad({ state: "ok", doc: await api.get<ClinicalDocument>(`/clinical/documents/${id}`) });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) return;
+      if (e instanceof ApiError && (e.status === 404 || e.status === 403)) { setLoad({ state: "missing" }); return; }
       setLoad({ state: "error" });
     }
   }, [id, router]);

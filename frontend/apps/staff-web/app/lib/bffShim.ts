@@ -2,7 +2,7 @@
 // (lib/bff.ts): `${API_BASE}/auth/*` -> /api/auth/*, other `${API_BASE}/*` -> /api/v1/*, with the CSRF header on
 // mutations. Unset (default) = today's bearer mode, nothing here runs. Screens keep calling fetch(`${API_BASE}...`);
 // the platform console stays bearer (its own cookies are a later step).
-import { API_BASE } from "./connection.ts";
+import { BASE_URL } from "./connection.ts";
 
 export const COOKIE_AUTH = process.env.NEXT_PUBLIC_AUTH_MODE === "cookie";
 const CSRF = "__Host-nabd_csrf";
@@ -10,7 +10,7 @@ const SESSION_HEADER = "x-nabd-session";
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 /** BFF URL for a Core URL, or null when the call is not ours to reroute. */
-export function bffUrl(url: string, base = API_BASE): string | null {
+export function bffUrl(url: string, base = BASE_URL): string | null {
   if (!url.startsWith(base + "/") || url.startsWith(base + "/platform/")) return null;
   const rest = url.slice(base.length);
   return rest.startsWith("/auth/") ? "/api" + rest : "/api/v1" + rest;
