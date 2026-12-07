@@ -70,6 +70,15 @@ public class WhatsAppStatusService {
                         continue;
                     }
                     String number = change.path("value").path("metadata").path("phone_number_id").asString(null);
+                    for (JsonNode m : change.path("value").path("messages")) { // COM-041: Meta's changed-number notice, drained by ChangedNumberService
+                        String wamid = m.path("id").asString(""), from = m.path("from").asString(m.path("wa_id").asString(""));
+                        if (!"system".equals(m.path("type").asString("")) || !ChangedNumberService.TYPES.contains(m.path("system").path("type").asString(""))
+                                || wamid.isBlank() || wamid.length() > 128) {
+                            continue;
+                        }
+                        jdbc.update("INSERT INTO inbound_events (source, dedupe_key, field, phone_number_id, body_enc) VALUES ('meta_whatsapp', ?, ?, ?, ?) "
+                                + "ON CONFLICT (dedupe_key) DO NOTHING", "wacn:" + wamid, ChangedNumberService.FIELD, number, crypto.encrypt(json.writeValueAsString(Map.of("from", from))));
+                    }
                     for (JsonNode st : change.path("value").path("statuses")) {
                         String id = st.path("id").asString(""), status = st.path("status").asString("");
                         if (id.isBlank() || id.length() > 128 || !STATUSES.contains(status)) {

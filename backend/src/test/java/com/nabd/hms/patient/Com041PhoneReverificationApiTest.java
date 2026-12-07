@@ -111,6 +111,38 @@ class Com041PhoneReverificationApiTest extends ApiTestBase {
         assertThat(all).doesNotContain("1988").doesNotContain(f.phone().substring(1)).doesNotContain(f.hash());
     }
 
+    private ResponseEntity<Map> changedNumber(String token, Fx f, String hash) {
+        HttpHeaders h = new HttpHeaders();
+        h.setContentType(MediaType.APPLICATION_JSON);
+        if (token != null) h.set("X-Internal-Token", token);
+        return exchange("/internal/v1/phone-reverifications:changed-number", HttpMethod.POST, new HttpEntity<>(Map.of("tenantId", f.t().id(), "phoneHash", hash), h), Map.class);
+    }
+
+    @Test
+    void metasChangedNumberNoticeRelayedByTheGatewayFlagsAVerifiedNumberOnceAndNeverClearsALock() {
+        Fx f = fx();
+        assertThat(changedNumber(null, f, f.hash()).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(changedNumber("wrong", f, f.hash()).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(changedNumber(INTERNAL_COMMS_TOKEN, f, "not-a-hash").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(state(f, f.hash())).as("refused calls changed nothing").isEqualTo("verified");
+
+        ResponseEntity<Map> r = changedNumber(INTERNAL_COMMS_TOKEN, f, f.hash());
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(r.getBody().get("flagged")).isEqualTo(true);
+        assertThat(state(f, f.hash())).isEqualTo("needs_reverify");
+        assertThat(su.queryForObject("SELECT reason FROM phone_reverifications WHERE tenant_id = ? AND phone_hash = ?", String.class, f.t().id(), f.hash())).isEqualTo("changed_number");
+        assertThat(audits(f, "phone.reverify.flagged")).isEqualTo(1);
+
+        assertThat(changedNumber(INTERNAL_COMMS_TOKEN, f, f.hash()).getBody().get("flagged")).as("a repeat flags nothing new").isEqualTo(false);
+        assertThat(audits(f, "phone.reverify.flagged")).isEqualTo(1);
+
+        report(f, Map.of("step", "locked", "attempt", 3, "lockedUntil", Instant.now().plus(24, ChronoUnit.HOURS).toString()));
+        assertThat(changedNumber(INTERNAL_COMMS_TOKEN, f, f.hash()).getBody().get("flagged")).isEqualTo(false);
+        assertThat(state(f, f.hash())).as("a repeated notice must not clear the lock").isEqualTo("locked");
+        String all = su.queryForObject("SELECT string_agg(coalesce(after::text, ''), ' ') FROM audit_log WHERE tenant_id = ? AND action LIKE 'phone.reverify.%'", String.class, f.t().id());
+        assertThat(all).doesNotContain(f.phone().substring(1)).doesNotContain(f.hash());
+    }
+
     @Test
     void incompleteStepsBadHashesAndOtherClinicsAreRefused() {
         Fx f = fx();
