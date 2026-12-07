@@ -160,6 +160,25 @@ class ReplyServiceTest {
         assertThat(seen).noneMatch(c -> c.contains("rash after peel"));
     }
 
+    /** COM-002/COM-030: staff replying to a bot thread publishes mode=human with the contact hash (hex of the phone hash), never the number. */
+    @Test
+    void replyOnABotThreadPublishesTakeoverWithContactHashButNoPhone() {
+        UUID tenant = UUID.randomUUID();
+        UUID th = thread(tenant, "hi", Duration.ofMinutes(1));
+        su.update("UPDATE inbox_threads SET mode = 'bot' WHERE id = ?", th);
+        replies.reply(tenant, th, STAFF, "hello", false, null);
+        replies.reply(tenant, th, STAFF, "again", false, null); // already human: no second event
+        String hash = java.util.HexFormat.of().formatHex(su.queryForObject("SELECT phone_hash FROM inbox_threads WHERE id = ?", byte[].class, th));
+        var seen = new java.util.ArrayList<String>();
+        for (var rec : valkey.opsForStream().range("ev:rep:comms", org.springframework.data.domain.Range.unbounded())) {
+            String ce = String.valueOf(rec.getValue().get("ce"));
+            if (ce.contains(th.toString()) && ce.contains("comms.thread.mode_changed.v1")) seen.add(ce);
+        }
+        assertThat(seen).hasSize(1);
+        assertThat(seen.get(0)).contains("\"mode\":\"human\"").contains("\"contactHash\":\"" + hash + "\"").contains("\"channel\":\"whatsapp\"");
+        assertThat(seen.get(0)).doesNotContain("+9198").doesNotContain("hello");
+    }
+
     @Test
     void typingTakesTheThreadFromTheBotAndHandingBackRestoresIt() {
         UUID tenant = UUID.randomUUID();

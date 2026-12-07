@@ -90,3 +90,15 @@ test("keys: J/K/R/T act, but not in a field, with a modifier or with a dialog op
   assert.equal(L.keyAction({ key: "r", ctrlKey: true, target: { tagName: "BODY" } }, false), null);
   assert.equal(L.keyAction({ key: "r", target: { tagName: "BODY" } }, true), null);
 });
+
+// COM-002 / COM-030: opted-out thread disables free text even with an open window; ageing chip and oldest-first selection.
+test("opted-out thread: no free text inside an open window; waiting chip; oldest waiting thread first", () => {
+  assert.equal(L.canFreeText(th({ optedOut: true, window: win(10) }), NOW), false);
+  assert.equal(L.waitingChip(0), "");
+  assert.equal(L.waitingChip(45), "Waiting 45 min");
+  assert.equal(L.waitingChip(135), "Waiting 2 h 15 min");
+  const a = th({ id: "a", waitingMinutes: 5 }), b = th({ id: "b", waitingMinutes: 90 }), c = th({ id: "c", waitingMinutes: 0 });
+  assert.equal(L.oldestWaiting([a, b, c]).id, "b");
+  assert.equal(L.oldestWaiting([c, a]).id, "a");
+  assert.equal(L.oldestWaiting([]), null);
+});

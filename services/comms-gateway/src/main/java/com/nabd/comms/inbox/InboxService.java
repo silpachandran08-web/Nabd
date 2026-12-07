@@ -128,6 +128,8 @@ public class InboxService {
             d.put("tenantId", tenantId.toString());
             d.put("inboundId", seq.get(0));
             d.put("threadId", threadId.toString());
+            d.put("channel", "whatsapp");
+            d.put("contactHash", java.util.HexFormat.of().formatHex(hash)); // same key as comms.thread.mode_changed.v1; never the number
             d.put("kind", eventKind(m.kind()));
             if (m.buttonPayload() != null && m.buttonPayload().matches("^[A-Za-z0-9_.: -]{1,64}$")) {
                 d.put("buttonPayload", m.buttonPayload());
