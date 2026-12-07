@@ -118,8 +118,8 @@ class W1QaAApiTest extends ApiTestBase {
     void a4_a5_a6_validation_neverA500_andTenantIsolation() {
         setUp("a4");
         String id = walkIn(ta);
-        for (String bad : List.of("{\"status\":\"waiting\"}", "{\"status\":\"waiting\",\"expectedStatus\":\"\"}", "{\"status\":\"waiting\",\"expectedStatus\":\"   \"}",
-                "{\"status\":\"waiting\",\"expectedStatus\":null}")) {
+        // expectedStatus is optional (R6a); a missing or null one is no longer a 400, so only blank values are validation errors
+        for (String bad : List.of("{\"status\":\"waiting\",\"expectedStatus\":\"\"}", "{\"status\":\"waiting\",\"expectedStatus\":\"   \"}")) {
             assertThat(patch(ta, id, bad, UUID.randomUUID().toString()).getStatusCode()).as(bad).isEqualTo(HttpStatus.BAD_REQUEST);
         }
         assertThat(status(id)).isEqualTo("checked_in");
