@@ -646,5 +646,23 @@
     "changeNow": "Change package",
     "changedDue": "Package changed. Balance due: {amount}.",
     "changedRefund": "Package changed. A refund of {amount} is awaiting approval."
+  },
+  "planCompare": {
+    "title": "Compare plans",
+    "loading": "Loading plans",
+    "loadFailed": "Couldn't load the plans.",
+    "empty": "No plans are on offer in your market yet.",
+    "feature": "What is included",
+    "price": "Price",
+    "basis": {
+      "perClinic": "per clinic",
+      "perDoctor": "per doctor"
+    },
+    "seats": "Staff seats",
+    "branches": "Branches",
+    "visits": "Visits per month",
+    "noLimit": "No limit",
+    "included": "Included",
+    "notIncluded": "Not included"
   }
 }
