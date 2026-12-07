@@ -784,5 +784,76 @@
       "notCancellable": "This request has already reached the insurer's partner and can't be withdrawn here.",
       "policy": "This policy can't be used for this visit."
     }
+  },
+  "claims": {
+    "title": "Insurance claims",
+    "tabs": "Claims view",
+    "tab": {
+      "board": "Claims board",
+      "receivables": "Receivables"
+    },
+    "filter": "Filter by status",
+    "all": "All",
+    "loading": "Loading…",
+    "loadFailed": "Couldn't load the claims.",
+    "retry": "Try again",
+    "empty": "No claims yet.",
+    "more": "Load more",
+    "open": "Open",
+    "close": "Close",
+    "paidOutstanding": "paid {paid} · still owed {outstanding}",
+    "status": {
+      "draft": "Draft",
+      "scrub_failed": "Refused by the partner",
+      "submitted": "Submitted",
+      "under_review": "Under review",
+      "queried": "Insurer query",
+      "approved": "Approved",
+      "partially_paid": "Part paid",
+      "settled": "Settled",
+      "rejected": "Rejected",
+      "resubmitted": "Resubmitted",
+      "written_off": "Written off"
+    },
+    "event": {
+      "submitted": "Sent",
+      "status": "Status",
+      "query": "Insurer query",
+      "reply": "Our reply",
+      "settlement": "Remittance",
+      "rejection": "Rejection"
+    },
+    "timeline": "Timeline",
+    "pendingDecision": "Waiting for a decision (not the patient's balance)",
+    "scrubFailed": "The partner refused this claim: {reason}",
+    "replyLabel": "Answer to the insurer's query",
+    "reply": "Send answer",
+    "replied": "Answer sent.",
+    "postSettlement": "Post the insurer's remittance (up to {left} left on this claim)",
+    "field": {
+      "ref": "Remittance reference",
+      "paid": "Amount paid",
+      "deduction": "Amount deducted",
+      "reasonCode": "Deduction reason code",
+      "reason": "Deduction reason"
+    },
+    "post": "Post remittance",
+    "settled": "Remittance posted.",
+    "sync": "Check status with the insurer",
+    "synced": "Status checked.",
+    "resend": "Send again",
+    "resent": "Claim sent again.",
+    "actionFailed": "Couldn't complete this. Nothing was changed.",
+    "problem": {
+      "ref": "Enter the insurer's remittance reference.",
+      "amount": "Enter amounts as numbers, for example 615 or 615.50.",
+      "empty": "Enter an amount paid or deducted.",
+      "reasonCode": "A deduction needs a reason code.",
+      "exceeds": "That is more than is left on this claim."
+    },
+    "receivables": {
+      "empty": "Nothing is owed by any insurer.",
+      "buckets": "0-30 days {b1} · 31-60 days {b2} · 61-90 days {b3} · over 90 days {b4} · {n} claims"
+    }
   }
 }

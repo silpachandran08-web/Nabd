@@ -277,6 +277,10 @@ public enum DomainEventType {
     PATIENT_BRANCH_LINK_CREATED("patient.branch_link.created.v1", "core/patient"),
     /** FIN-036: a clinic's insurance coverage set for one patient (payer + plan + policy). Ids and coverage dates only. */
     INSURANCE_COVERAGE_SET("billing.insurance.coverage_set.v1", "core/billing"),
+    /** FIN-038: a cashless claim was accepted by the claims partner (claim id and payer id only). Consumer: core.reporting (not built: log-only). */
+    INSURANCE_CLAIM_SUBMITTED("insurance.claim.submitted.v1", "core/insurance"),
+    /** FIN-038: a claim reached full settlement (claim id, total paid and total deducted in minor units). Consumers: core.billing, core.reporting (not built: log-only). */
+    INSURANCE_CLAIM_SETTLED("insurance.claim.settled.v1", "core/insurance"),
     /** FIN-011: an invoice was accepted by the GSTR-1 export system (or rejected with reason). Invoice id and status only. */
     EINVOICE_ACCEPTED("billing.einvoice.accepted.v1", "core/billing"),
     /** PLT-047: a data subject request (DSR) was received for export. Subject id, clinics, submission date, deadline, status only. */

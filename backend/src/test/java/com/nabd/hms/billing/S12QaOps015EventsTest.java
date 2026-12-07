@@ -495,6 +495,8 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("insurance.preauth.decided.v1"); // FIN-037: Fin037PreauthApiTest
         expected.remove("billing.einvoice.accepted.v1"); // FIN-011: Fin011EinvoiceApiTest
         expected.remove("billing.insurance.coverage_set.v1"); // FIN-036: Fin036InsuranceApiTest
+        expected.remove("insurance.claim.submitted.v1"); // FIN-038: Fin038ClaimsApiTest
+        expected.remove("insurance.claim.settled.v1"); // FIN-038: Fin038ClaimsApiTest
         expected.remove("patient.branch_link.created.v1"); // PLT-024: Plt024BrandDirectoryApiTest
         expected.remove("reporting.ops_alert.raised.v1"); // ADM-042: Adm042LiveOpsSseApiTest
         expected.remove("iam.break_glass.activated.v1"); // PLT-012: Plt012BreakGlassStepUpApiTest

@@ -81,8 +81,8 @@ modules:
     owns: [lab_critical_alert_steps, lab_critical_alerts, lab_critical_call_logs, lab_escalation_chains, lab_accession_sequences, lab_container_order, lab_order_items, lab_orders, lab_panel_tests, lab_qc_lots, lab_qc_results, lab_qc_runs, lab_qc_targets, lab_qc_violations, lab_panels, lab_reference_ranges, lab_referring_doctors, lab_referrer_shares, lab_recollection_tasks, lab_reports, lab_result_versions, lab_results, lab_sample_events, lab_sample_items, lab_samples, lab_send_out_lines, lab_send_outs, lab_partner_labs, lab_settings, lab_tests, lab_transfer_manifest_lines, lab_transfer_manifests]
     reads: [tenants]  # PHL-043: the lab order sheet names the clinic; PHL-042: lab_reference_ranges; PHL-049: lab_reports (the report PDF is stored through FileStore, the link is issued through SecureDocumentLinks)
   insurance:
-    # FIN-036: payers, plans, patient policies and the visit coverage
-    owns: [insurance_payers, insurance_plans, patient_policies, visit_coverages, preauth_requests, preauth_events, payer_packages]
+    # FIN-036: payers, plans, patient policies and the visit coverage. FIN-037: pre-authorisations. FIN-038: cashless claims, their lines, settlements, deductions and timeline
+    owns: [insurance_payers, insurance_plans, patient_policies, visit_coverages, preauth_requests, preauth_events, payer_packages, claims, claim_lines, claim_settlements, claim_deductions, claim_events]
     reads: []
   messaging:
     owns: [comms_cutover_flags, message_usage_alerts, messaging_suppressions, notification_requests, template_catalogue, template_lint_rules, whatsapp_inbound_events, whatsapp_messages, whatsapp_templates]
