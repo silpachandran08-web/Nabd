@@ -8114,13 +8114,14 @@ paths:
       tags: [Platform]
       summary: >
         ADM-003 (sign-up half). Start a free-trial sign-up: validates the mobile, pins the region from its country, refuses a second trial per mobile for 90 days
-        (409 TRIAL_EXISTS), sends an OTP, and limits sign-ups to 5 per IP per hour (429 with Retry-After). 422 INVALID_MOBILE, MARKET_MISMATCH, MARKET_UNSUPPORTED.
-        503 when OTP delivery is not wired (comms-gateway pre-tenant /otp: Needs external action). The mobile is stored only as an HMAC.
+        (409 TRIAL_EXISTS), sends an OTP, and limits sign-ups to 5 per IP per hour (429 with Retry-After) and 3 codes per mobile per 24 h (429). 422 INVALID_MOBILE, MARKET_MISMATCH, MARKET_UNSUPPORTED.
+        PLG-OTP: the code goes through the comms gateway (WhatsApp, then SMS). 503 when delivery or the bot check (captchaToken; fail-closed until a provider is wired) is unavailable.
+        The mobile is stored only as an HMAC.
       security: []
       x-required-permission: public
       requestBody:
         required: true
-        content: { application/json: { schema: { type: object, required: [clinicName, specialty, mobile, consentToContact], properties: { clinicName: { type: string }, specialty: { type: string, enum: [dermatology, dental, general_practice, paediatrics] }, mobile: { type: string }, market: { type: string }, consentToContact: { type: boolean } } } } }
+        content: { application/json: { schema: { type: object, required: [clinicName, specialty, mobile, consentToContact], properties: { clinicName: { type: string }, specialty: { type: string, enum: [dermatology, dental, general_practice, paediatrics] }, edition: { type: string, enum: [clinic, polyclinic, pharmacy, lab], default: clinic }, mobile: { type: string }, market: { type: string }, consentToContact: { type: boolean }, captchaToken: { type: string } } } } }
       responses:
         "202": { description: OTP sent, content: { application/json: { schema: { type: object, properties: { signupId: { type: string, format: uuid }, otpChannel: { type: string } } } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -8134,6 +8135,7 @@ paths:
       summary: >
         ADM-003. Check the OTP (5 wrong tries burn the sign-up; 10 minutes). 400 OTP_INVALID, 410 SIGNUP_EXPIRED. Queues the self-serve provisioning job
         (`jobId`; status `provisioning`), which creates the tenant and the synthetic demo clinic in the background; poll `pollUrl`.
+        PLG-OTP: the first response also carries `claimToken` (shown once); send it as `X-Signup-Claim` on the status poll to receive the owner's one-time login code.
       security: []
       x-required-permission: public
       parameters: [{ name: signupId, in: path, required: true, schema: { type: string, format: uuid } }]
@@ -8147,13 +8149,31 @@ paths:
   /public/trials/{signupId}/status:
     get:
       tags: [Platform]
-      summary: ADM-003. Sign-up status (otp_sent, provisioning, ready, failed, expired) and the next unfinished provisioning step. 410 for an unknown or expired sign-up. No login code yet (decision pending).
+      summary: ADM-003. Sign-up status (otp_sent, provisioning, ready, failed, expired) and the next unfinished provisioning step. 410 for an unknown or expired sign-up. PLG-OTP, when ready and `X-Signup-Claim` matches, also a fresh one-time `loginCode` (2 minutes, single use; at most 5 issues).
+      security: []
+      x-required-permission: public
+      parameters:
+        - { name: signupId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Signup-Claim, in: header, required: false, schema: { type: string } }
+      responses:
+        "200": { description: Status, content: { application/json: { schema: { type: object, properties: { status: { type: string }, step: { type: string, nullable: true }, loginCode: { type: string }, loginCodeExpiresInSeconds: { type: integer } } } } } }
+        "410": { description: SIGNUP_EXPIRED }
+  /public/trials/{signupId}/login:
+    post:
+      tags: [Platform]
+      summary: >
+        PLG-OTP. Exchange the owner's one-time login code for a session (a staff-shaped token pair for the new clinic). Single use, 2 minutes, 5 wrong tries lock it (429 LOGIN_CODE_LOCKED).
+        Every other refusal is the same 401 LOGIN_CODE_INVALID.
       security: []
       x-required-permission: public
       parameters: [{ name: signupId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [code], properties: { code: { type: string } } } } }
       responses:
-        "200": { description: Status, content: { application/json: { schema: { type: object, properties: { status: { type: string }, step: { type: string, nullable: true } } } } } }
-        "410": { description: SIGNUP_EXPIRED }
+        "200": { description: Session, content: { application/json: { schema: { type: object } } } }
+        "401": { description: LOGIN_CODE_INVALID }
+        "429": { description: LOGIN_CODE_LOCKED }
   /plans/catalogue:
     get:
       tags: [Platform]

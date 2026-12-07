@@ -50,10 +50,14 @@ public class WhatsAppSignupService {
     private final TransactionTemplate tx;
     private final String appId;
     private final String configId;
+    private final com.nabd.hms.common.SandboxMessagingLock sandbox;
+    private final com.nabd.hms.common.TenantContext tenant;
 
     WhatsAppSignupService(CommsOnboardingClient gateway, WhatsAppTemplateService templates, Entitlements entitlements, AuditService audit,
-                          ActorDirectory actors, PlatformTransactionManager txManager,
+                          ActorDirectory actors, PlatformTransactionManager txManager, com.nabd.hms.common.SandboxMessagingLock sandbox, com.nabd.hms.common.TenantContext tenant,
                           @Value("${app.whatsapp.embedded-signup.app-id:}") String appId, @Value("${app.whatsapp.embedded-signup.config-id:}") String configId) {
+        this.sandbox = sandbox;
+        this.tenant = tenant;
         this.gateway = gateway;
         this.templates = templates;
         this.entitlements = entitlements;
@@ -92,6 +96,9 @@ public class WhatsAppSignupService {
 
     /** 403 NOT_ENTITLED; the controller asks before it spends the owner's step-up. */
     public void requireEntitled() {
+        if (tx.execute(st -> sandbox.active(tenant.current())) == Boolean.TRUE) { // PLG-OTP: COM-017 waits until the trial is converted
+            throw new ApiException(HttpStatus.FORBIDDEN, "sandbox-locked", "SANDBOX_LOCKED", "Connecting your own WhatsApp number opens when your trial is converted to a paid plan.");
+        }
         if (!entitlements.has(MODULE)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "not-entitled", "NOT_ENTITLED", "Your plan does not include connecting your own WhatsApp number.");
         }

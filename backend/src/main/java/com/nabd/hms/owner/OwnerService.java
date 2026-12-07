@@ -64,7 +64,7 @@ import static com.nabd.hms.owner.OwnerModels.Owner;
  * (app.accessible_tenant_ids) already shipped in V6 waiting for that later phase.
  */
 @Service
-public class OwnerService {
+public class OwnerService implements com.nabd.hms.common.TrialOwnerSessions {
 
     private static final Logger log = LoggerFactory.getLogger(OwnerService.class);
     private static final String ISSUER = TokenPopulation.OWNER.issuer(); // PLT-009: own issuer and key set
@@ -85,11 +85,13 @@ public class OwnerService {
     private final AuditService auditService;
 
     private final Clock clock;
+    private final com.nabd.hms.common.TenantScope tenantScope;
 
     OwnerService(OwnerRepository repo, TenantContext tenantContext, PasswordEncoder pinEncoder,
                  JwtEncoder jwtEncoder, AuthProperties props, AuthService authService, MfaPolicy mfaPolicy,
                  TotpService totp, FieldCipher cipher, ChallengeTokenDecoder challengeDecoder, AuditService auditService,
-                 Clock clock) {
+                 Clock clock, com.nabd.hms.common.TenantScope tenantScope) {
+        this.tenantScope = tenantScope;
         this.clock = clock;
         this.mfaPolicy = mfaPolicy;
         this.totp = totp;
@@ -300,6 +302,22 @@ public class OwnerService {
         log.info("owner {} entered clinic workspace {} (staff {})", ownerId, req.clinicId(), shadowStaffId);
 
         return authService.issueTokensForStaff(req.clinicId(), shadowStaffId, ip, device, userAgent);
+    }
+
+    /** PLG-OTP: the trial owner's one-time-code login has already proved who they are (TrialLoginService), so this skips the PIN and workspace-token
+     * hops of selectWorkspace but keeps its ownership check and its token minting. */
+    @Override
+    @Transactional
+    public TokenPairResponse enter(UUID ownerId, UUID tenantId, String ip, String device, String userAgent) {
+        Owner owner = repo.findById(ownerId).orElseThrow(ApiException::notFound);
+        if (!repo.ownsClinic(ownerId, tenantId)) {
+            throw ApiException.notFound();
+        }
+        return tenantScope.run(tenantId, () -> {
+            UUID shadowStaffId = repo.findOrCreateShadowStaff(ownerId, tenantId, owner.name());
+            log.info("owner {} entered trial workspace {} (staff {})", ownerId, tenantId, shadowStaffId);
+            return authService.issueTokensForStaff(tenantId, shadowStaffId, ip, device, userAgent);
+        });
     }
 
     private UUID requirePendingWorkspaceToken(Jwt jwt) {

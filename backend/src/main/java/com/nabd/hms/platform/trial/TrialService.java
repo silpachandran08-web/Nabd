@@ -4,6 +4,7 @@ import com.google.i18n.phonenumbers.NumberParseException;
 import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.PhoneNumbers;
+import com.nabd.hms.common.TrialOtpSender;
 import com.nabd.hms.organization.api.RegionRules;
 import com.nabd.hms.platform.provisioning.TrialProvisioner;
 import org.springframework.beans.factory.ObjectProvider;
@@ -29,8 +30,8 @@ import java.util.UUID;
 /**
  * ADM-003 (part): public trial sign-up up to a verified mobile. Stores the mobile only as an HMAC, pins the region from the
  * phone's country, refuses a second trial per mobile for 90 days, limits sign-ups per IP, and checks the OTP with an attempt cap.
- * Verify queues the self-serve provisioning job (TrialProvisioner, seed_demo included). What is NOT here: the owner's one-time login code (needs a design decision), OTP delivery
- * (TrialOtpSender has no production bean) and the captcha check (no verifier in the tree).
+ * Verify queues the self-serve provisioning job (TrialProvisioner, seed_demo included). PLG-OTP: OTP delivery is the comms-gateway
+ * sender, a phone gets 3 codes per 24 h, the captcha check is fail-closed, and the owner's first login is TrialLoginService.
  */
 @Service
 public class TrialService {
@@ -41,12 +42,15 @@ public class TrialService {
     static final Duration TRIAL_PERIOD = Duration.ofDays(90);
     static final Duration RESEND_COOLDOWN = Duration.ofSeconds(60);
     static final int MAX_OTP_ATTEMPTS = 5;
+    static final Duration PHONE_WINDOW = Duration.ofHours(24);
+    static final int PHONE_LIMIT = 3;
+    static final Set<String> EDITIONS = Set.of("clinic", "polyclinic", "pharmacy", "lab");
     static final Set<String> SPECIALTIES = Set.of("dermatology", "dental", "general_practice", "paediatrics");
 
     record Started(UUID signupId, String otpChannel) {
     }
 
-    record Verified(UUID signupId, UUID jobId, String status) {
+    record Verified(UUID signupId, UUID jobId, String status, String claimToken) {
     }
 
     private final TrialRepository repo;
@@ -55,10 +59,12 @@ public class TrialService {
     private final Clock clock;
     private final TrialProvisioner provisioner;
     private final String pepper;
+    private final TrialCaptchaVerifier captcha;
     private final SecureRandom random = new SecureRandom();
 
     TrialService(TrialRepository repo, RegionRules regions, ObjectProvider<TrialOtpSender> sender, Clock clock, TrialProvisioner provisioner,
-                 @Value("${app.trial.hash-pepper:}") String pepper) {
+                 @Value("${app.trial.hash-pepper:}") String pepper, TrialCaptchaVerifier captcha) {
+        this.captcha = captcha;
         this.repo = repo;
         this.regions = regions;
         this.sender = sender;
@@ -68,10 +74,15 @@ public class TrialService {
     }
 
     @Transactional
-    Started start(String clinicName, String specialty, String mobile, String market, boolean consentToContact, String clientIp) {
+    Started start(String clinicName, String specialty, String edition, String mobile, String market, boolean consentToContact, String captchaToken, String clientIp) {
         TrialOtpSender otp = sender.getIfAvailable();
         if (pepper.isBlank() || otp == null) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "trial-signup-unavailable", "Sign-up unavailable", "Trial sign-up is not available right now.");
+        }
+        captcha.verify(captchaToken, clientIp); // PLG-OTP: fail-closed bot check before anything is stored or sent
+        String ed = edition == null || edition.isBlank() ? "clinic" : edition;
+        if (!EDITIONS.contains(ed)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed", "Pick an edition from the list.");
         }
         if (!consentToContact || clinicName == null || clinicName.isBlank() || clinicName.length() > 120 || !SPECIALTIES.contains(specialty)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
@@ -99,9 +110,13 @@ public class TrialService {
         if (repo.otpSentSince(mobileHash, now.minus(RESEND_COOLDOWN))) {
             throw new TrialRateLimitException(RESEND_COOLDOWN.toSeconds());
         }
+        List<Instant> sends = repo.otpSends(mobileHash, now.minus(PHONE_WINDOW)); // PLG-OTP: 3 codes per mobile per 24 h
+        if (sends.size() >= PHONE_LIMIT) {
+            throw new TrialRateLimitException(Math.max(1, Duration.between(now, sends.get(sends.size() - PHONE_LIMIT).plus(PHONE_WINDOW)).toSeconds() + 1));
+        }
         UUID id = UUID.randomUUID();
         String code = String.format("%06d", random.nextInt(1_000_000));
-        repo.insert(id, mobileHash, ipHash, region, region, clinicName.trim(), specialty, hmac("otp:" + id + ":" + code), now);
+        repo.insert(id, mobileHash, ipHash, region, region, clinicName.trim(), specialty, ed, hmac("otp:" + id + ":" + code), now);
         otp.send(e164, code, "whatsapp");
         return new Started(id, "whatsapp");
     }
@@ -112,7 +127,7 @@ public class TrialService {
         var s = repo.find(signupId).orElseThrow(TrialService::expired);
         Instant now = clock.instant();
         if ("verified".equals(s.status()) || "provisioning".equals(s.status()) || "ready".equals(s.status())) {
-            return new Verified(s.id(), s.jobId(), s.status());
+            return new Verified(s.id(), s.jobId(), s.status(), null);
         }
         if (!"otp_sent".equals(s.status()) || now.isAfter(s.createdAt().plus(OTP_TTL)) || s.otpAttempts() >= MAX_OTP_ATTEMPTS) {
             repo.markExpired(s.id());
@@ -124,9 +139,13 @@ public class TrialService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "otp-invalid", "Code not correct", "That code is not correct.", Map.of("code", "OTP_INVALID"));
         }
         repo.markVerified(s.id());
-        UUID jobId = provisioner.start(s.id(), s.clinicName(), s.region(), s.specialty()); // the region pinned at sign-up, never one from this request
+        UUID jobId = provisioner.start(s.id(), s.clinicName(), s.region(), s.specialty(), s.edition()); // the region pinned at sign-up, never one from this request
         repo.markProvisioning(s.id(), jobId);
-        return new Verified(s.id(), jobId, "provisioning");
+        byte[] raw = new byte[24]; // proves, later, that the browser asking for the owner's login code is the one that verified the OTP
+        random.nextBytes(raw);
+        String claim = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
+        repo.setClaimHash(s.id(), hmac("claim:" + s.id() + ":" + claim));
+        return new Verified(s.id(), jobId, "provisioning", claim);
     }
 
     record Status(String status, String step) {
