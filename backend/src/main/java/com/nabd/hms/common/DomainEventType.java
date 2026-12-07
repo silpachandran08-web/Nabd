@@ -145,6 +145,8 @@ public enum DomainEventType {
     ENGAGEMENT_CHECKIN_NOT_WELL("engagement.checkin.not_well.v1", "core/engagement"),
     /** COM-047: a patient submitted the optional pre-visit form (patient-reported, unreviewed). Ids only. */
     ENGAGEMENT_INTAKE_SUBMITTED("engagement.intake.submitted.v1", "core/clinical"),
+    /** COM-058: a complaint was opened (desk or chat). Ids, level and the privacy flag only. */
+    ENGAGEMENT_COMPLAINT_OPENED("engagement.complaint.opened.v1", "core/engagement"),
     ENGAGEMENT_FEEDBACK_RECEIVED("engagement.feedback.received.v1", "core/engagement"),
     /** COM-059: a referred patient's first visit was paid and the referrer's reward was decided (ids, reward type and credit only). Billing issues the credit. */
     ENGAGEMENT_REFERRAL_QUALIFIED("engagement.referral.qualified.v1", "core/engagement"),

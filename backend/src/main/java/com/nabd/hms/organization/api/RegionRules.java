@@ -17,11 +17,12 @@ public interface RegionRules {
     List<Region> all();
 
     /**
+     * @param grievanceResolveDays COM-058: statutory days to resolve a privacy complaint (null = "without undue delay": no number)
      * @param standardTaxRate the headline rate in percent (AE 5, SA 15, QA 0), or null where there is no single rate (India GST slabs)
      * @param phoneNsnLength  advisory national-number lengths; validation itself is libphonenumber
      */
     record Region(String code, String name, String currency, int minorUnits, String taxRegime, BigDecimal standardTaxRate,
                   String regulator, String defaultTimezone, String phoneCountryCode, List<Integer> phoneNsnLength,
-                  String cell, boolean active, boolean advertisingPermitRequired) {
+                  String cell, boolean active, boolean advertisingPermitRequired, Integer grievanceResolveDays) {
     }
 }

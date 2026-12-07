@@ -3592,6 +3592,32 @@ schemas:
       resolved_at: operational
       resolution: operational
       resolution_note: operational  # the resolver's free text; the screen asks for no patient details
+    complaints:  # COM-058
+      id: operational
+      tenant_id: operational
+      public_ref: operational
+      patient_id: pii
+      encounter_id: operational
+      category: operational
+      channel: operational
+      description_enc: phi
+      level: operational
+      status: operational
+      assigned_staff_id: operational
+      sla_due_at: operational
+      statutory_due_at: operational
+      acknowledged_at: operational
+      resolved_at: operational
+      privacy: operational
+      created_at: operational
+    complaint_events:  # COM-058
+      id: operational
+      tenant_id: operational
+      complaint_id: operational
+      kind: operational
+      actor_ref: operational
+      note_enc: phi
+      at: operational
     feedback_responses:
       id: operational
       tenant_id: operational
@@ -3836,6 +3862,8 @@ schemas:
       active: operational
       display_languages: operational
       einvoice_scheme: operational
+      grievance_resolve_days: operational  # COM-058
+      einvoice_onboarding_due: operational  # ADM-033
       prayer_method: operational
       prayer_windows_default: operational
       weekend_days: operational

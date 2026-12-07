@@ -420,6 +420,12 @@ public class SetupService implements com.nabd.hms.organization.api.ClinicPolicie
                         new ComplianceHealthResponse.Item("dsr", "Privacy requests", dsrStatus, dsrDetail, "/compliance")));
     }
 
+    /** ADM-033: {total, expired, within 7 days, within 30 days}; runs inside the caller's tenant transaction (TenantScope). */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public int[] licenceExpiry(UUID tenantId) {
+        return repo.licenceExpiry(tenantId);
+    }
+
     @Transactional
     public LicenceResponse addLicence(UUID tenantId, UUID callerStaffId, LicenceWriteRequest req) {
         tenantContext.set(tenantId);
