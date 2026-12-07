@@ -222,4 +222,26 @@ class Cln025RxRoutingApiTest extends ApiTestBase {
         ResponseEntity<Map> ok = exchange("/v1/pharmacy/dispenses", HttpMethod.POST, authedJsonBodyWithHeader(c.token(), "Idempotency-Key", UUID.randomUUID().toString(), body), Map.class);
         assertThat(ok.getStatusCode()).as("%s", ok.getBody()).isEqualTo(HttpStatus.CREATED);
     }
+
+    // ---------------- AC1 + AC4: nothing pre-selected, and no promotional or pharmacy-suggesting text in any mode ----------------
+
+    @Test
+    void everyModesPdfIsFreeOfDiscountsAdsAndPharmacySuggestions_andExternalPreSelectsNothing() {
+        for (String mode : List.of("external", "hybrid", "in_house")) {
+            Clinic c = clinic(mode);
+            if (!"external".equals(mode)) stocked(c, "Lint stocked " + mode);
+            String qe = visit(c);
+            sign(c, qe, "Lint stocked " + mode, "Lint outside " + mode);
+            ResponseEntity<byte[]> pdf = exchange("/v1/clinical/prescriptions/" + qe + "/pdf", HttpMethod.GET, authed(c.token()), byte[].class);
+            assertThat(pdf.getStatusCode()).as(mode).isEqualTo(HttpStatus.OK);
+            String text = new String(pdf.getBody(), java.nio.charset.StandardCharsets.ISO_8859_1).toLowerCase();
+            assertThat(text).as(mode).doesNotContain("discount").doesNotContain("% off").doesNotContain("coupon").doesNotContain("advert")
+                    .doesNotContain("recommended pharmacy").doesNotContain("nearest pharmacy").doesNotContain("order online").doesNotContain("preferred pharmacy");
+            if ("external".equals(mode)) {
+                assertThat(text).doesNotContain("dispensed here").doesNotContain("buy outside");
+                assertThat(su().queryForObject("SELECT count(*) FROM prescriptions WHERE tenant_id = ? AND routing_choice IS NOT NULL", Integer.class, c.t())).isZero();
+                assertThat(su().queryForObject("SELECT count(*) FROM pharmacy_worklist_entries WHERE tenant_id = ?", Integer.class, c.t())).isZero();
+            }
+        }
+    }
 }
