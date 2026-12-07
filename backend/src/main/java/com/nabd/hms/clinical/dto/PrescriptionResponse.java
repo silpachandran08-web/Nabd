@@ -29,5 +29,7 @@ public record PrescriptionResponse(UUID id, UUID queueEntryId, UUID patientId, U
                                     // CLN-035: where the safety checks of the signing came from ('local', 'remote' or 'mixed') and the rule
                                     // versions used (rule id to version; "kb" = the service's knowledge base, "localDictionary" = the local
                                     // dictionary label). NULL on a draft and on a prescription signed before V5180: "not recorded".
-                                    String cdsSource, java.util.Map<String, String> cdsRuleVersions) {
+                                    String cdsSource, java.util.Map<String, String> cdsRuleVersions,
+                                    // CLN-060: teleconsult context of the tele-Rx drug-list rules; null on an ordinary visit
+                                    TeleRxContextResponse teleRx) {
 }

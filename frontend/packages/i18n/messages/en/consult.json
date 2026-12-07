@@ -642,7 +642,8 @@
     "overrideWarning": "Override a clinical warning",
     "chooseReason": "Choose a reason",
     "recordAndSave": "Record and save",
-    "overrideAndSave": "Override and save"
+    "overrideAndSave": "Override and save",
+    "teleRxHardStop": "Not permitted on this teleconsult"
   },
   "safetyStrip": {
     "clinicalSafety": "Clinical safety",
@@ -915,7 +916,18 @@
       "licenceExpired": "Your registration has expired. Renew it, or ask the clinic owner for a time-limited override, to sign.",
       "breakGlass": "Emergency access is read-only and cannot sign.",
       "sendToDoctor": "Send to doctor to sign."
-    }
+    },
+    "teleModalityLabel": "Consult held by",
+    "teleModality": {
+      "video": "Teleconsultation (video)",
+      "audio": "Teleconsultation (audio)",
+      "text": "Teleconsultation (text)"
+    },
+    "teleConsultType": {
+      "first": "First consult",
+      "follow_up": "Follow-up"
+    },
+    "teleHardStops": "{count, plural, one {# medicine cannot be prescribed on this teleconsult (TPG 2020 drug lists). It cannot be overridden: remove it to sign.} other {# medicines cannot be prescribed on this teleconsult (TPG 2020 drug lists). They cannot be overridden: remove them to sign.}}"
   },
   "rxSummary": {
     "prescriptionSummary": "Prescription summary",

@@ -19,12 +19,15 @@ import java.util.Set;
  */
 record SafetyDictionary(String region, int version, Instant approvedAt, String approvedBy,
                         List<AllergyDrugClasses.DrugClass> classes, Set<String> notTheStem,
-                        Terms pregnancyRisk, Terms controlled, Map<String, String> controlledLabel) {
+                        Terms pregnancyRisk, Terms controlled, Map<String, String> controlledLabel, Map<String, Terms> teleRx) {
 
     static final String KIND_CLASS = "allergy_class";
     static final String KIND_PREGNANCY = "pregnancy_risk";
     static final String KIND_CONTROLLED = "controlled";
     static final String KIND_NOT_THE_STEM = "not_the_stem";
+    /** CLN-060: India TPG 2020 tele-Rx lists (class_id = one of {@link #TELE_LISTS}); none until a CSO-approved version carries them. */
+    static final String KIND_TELE_RX = "tele_rx_category";
+    static final List<String> TELE_LISTS = List.of("list_o", "list_a", "list_b", "prohibited");
 
     /** Whole-word terms and anywhere-in-a-word stems (same two kinds as {@link AllergyDrugClasses}). */
     record Terms(List<String> terms, List<String> stems) {
@@ -54,6 +57,7 @@ record SafetyDictionary(String region, int version, Instant approvedAt, String a
         List<String> pregStems = new ArrayList<>();
         List<String> ctrlTerms = new ArrayList<>();
         List<String> ctrlStems = new ArrayList<>();
+        Map<String, List<String>[]> tele = new LinkedHashMap<>(); // list -> {terms, stems}
         for (Entry e : entries) {
             boolean stem = "stem".equals(e.matchKind());
             switch (e.kind()) {
@@ -71,6 +75,11 @@ record SafetyDictionary(String region, int version, Instant approvedAt, String a
                 case KIND_NOT_THE_STEM -> notTheStem.add(e.value());
                 case KIND_PREGNANCY -> (stem ? pregStems : pregTerms).add(e.value());
                 case KIND_CONTROLLED -> (stem ? ctrlStems : ctrlTerms).add(e.value());
+                case KIND_TELE_RX -> {
+                    @SuppressWarnings("unchecked")
+                    List<String>[] t = tele.computeIfAbsent(e.classId(), k -> new List[] {new ArrayList<>(), new ArrayList<>()});
+                    t[stem ? 1 : 0].add(e.value());
+                }
                 default -> throw new IllegalArgumentException("unknown dictionary entry kind " + e.kind());
             }
         }
@@ -78,6 +87,12 @@ record SafetyDictionary(String region, int version, Instant approvedAt, String a
         classes.forEach((id, c) -> out.add(new AllergyDrugClasses.DrugClass(id, List.copyOf(c[0]), List.copyOf(c[1]), List.copyOf(c[2]))));
         return new SafetyDictionary(region, version, approvedAt, approvedBy, List.copyOf(out), Set.copyOf(notTheStem),
                 new Terms(List.copyOf(pregTerms), List.copyOf(pregStems)), new Terms(List.copyOf(ctrlTerms), List.copyOf(ctrlStems)),
-                Map.copyOf(controlledLabel));
+                Map.copyOf(controlledLabel), teleTerms(tele));
+    }
+
+    private static Map<String, Terms> teleTerms(Map<String, List<String>[]> tele) {
+        Map<String, Terms> out = new LinkedHashMap<>();
+        tele.forEach((id, t) -> out.put(id, new Terms(List.copyOf(t[0]), List.copyOf(t[1]))));
+        return Map.copyOf(out);
     }
 }

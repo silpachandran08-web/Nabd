@@ -33,6 +33,7 @@ export function useRxSigning(authedFetch: AuthedFetch, entryId: string, pad: RxP
     }
     const saved = await pad.saveRx();
     if (!saved) return;
+    if (saved.items.some((i) => (i.warnings ?? []).some((w) => w.tier === "hard_stop"))) return; // CLN-060: the banner and the line cards say what to remove
     if (saved.items.some((i) => (i.warnings ?? []).some((w) => w.requiresDecision && !w.resolved))) {
       setDismissed(new Set()); // an interruptive alert closed earlier interrupts again
       return; // the warning cards and the "Resolve the warning first" button now show what is open
