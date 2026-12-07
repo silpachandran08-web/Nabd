@@ -520,6 +520,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("pharmacy.sync.conflict_raised.v1"); // PHL-037: Phl037SyncConflictApiTest
         expected.remove("organization.hospital_module.mode_changed.v1"); // HOS-002: Hos002HospitalModuleApiTest
         expected.remove("lab.qc.run_rejected.v1"); // PHL-054: Phl054LabQcApiTest
+        expected.remove("platform.incident.opened.v1"); // PLT-051: Plt051IncidentApiTest
         expected.remove("platform.maintenance.scheduled.v1"); // PLT-060: Plt060MaintenanceApiTest
         expected.remove("clinical.rx_purchase.reported.v1"); // CLN-027: Cln027RxPurchaseReportApiTest
         expected.remove("visit.checkin_attempt.failed.v1"); // ACC-033: Acc033SelfCheckInApiTest

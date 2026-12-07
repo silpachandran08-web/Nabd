@@ -142,6 +142,10 @@
       "label": "Pricing & Packaging",
       "short": "Pricing"
     },
+    "incidents": {
+      "label": "Incident cases",
+      "short": "Incidents"
+    },
     "audit": {
       "label": "Audit & Compliance",
       "short": "Audit"

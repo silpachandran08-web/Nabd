@@ -36,7 +36,7 @@ test("every permission the nav needs exists on the server", () => {
 
 test("platform role, all modules entitled: nav in the prototype order, landing on the role home", () => {
   const nav = ids(platformNavFor(SUPER, ALL));
-  assert.deepEqual(nav, ["tenants", "onboard", "regions", "aggregator", "health", "support", "supportAccess", "revenue", "senders", "pricing", "alertTiers", "audit", "command"]);
+  assert.deepEqual(nav, ["tenants", "onboard", "regions", "aggregator", "health", "support", "supportAccess", "revenue", "senders", "pricing", "alertTiers", "incidents", "audit", "command"]);
   assert.deepEqual(nav.filter((id) => PLATFORM_PROTOTYPE_ORDER.includes(id)), PLATFORM_PROTOTYPE_ORDER);
   assert.equal(platformHomeFor(SUPER, ALL), "/platform/fleet");
   assert.equal(platformHomeFor(SUPER), "/platform/fleet");
@@ -69,7 +69,7 @@ test("a permission the operator lacks removes the item; the direct URL (incl. su
   assert.equal(platformRouteAllowed("/platform/login", []), true);
   // per role: exactly the surfaces of the matrix
   assert.deepEqual(ids(platformNavFor(ROLES.commercial)), ["tenants", "regions", "aggregator", "revenue", "senders", "command"]);
-  assert.deepEqual(ids(platformNavFor(ROLES.compliance_dpo)), ["tenants", "regions", "senders", "audit", "command"]);
+  assert.deepEqual(ids(platformNavFor(ROLES.compliance_dpo)), ["tenants", "regions", "senders", "incidents", "audit", "command"]);
   // the shell gates the content with the same rule, and shows RoleDenied
   const shell = read(join(PLATFORM, "PlatformShell.tsx"));
   assert.match(shell, /platformRouteAllowed\(pathname, me\.data\.permissions\)/);

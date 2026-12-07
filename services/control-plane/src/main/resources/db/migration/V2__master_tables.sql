@@ -85,6 +85,51 @@ CREATE TABLE master.discount_requests (
 );
 CREATE INDEX idx_discount_requests_tenant ON master.discount_requests USING btree (tenant_id, created_at DESC);
 
+CREATE TABLE master.incident_cases (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  region text NOT NULL,
+  severity text NOT NULL,
+  category text NOT NULL,
+  summary text NOT NULL,
+  detected_at timestamp with time zone NOT NULL,
+  declared_by uuid,
+  source text DEFAULT 'operator'::text NOT NULL,
+  affected_tenant_ids uuid[] DEFAULT '{}'::uuid[] NOT NULL,
+  affected_records_estimate integer,
+  status text DEFAULT 'open'::text NOT NULL,
+  cert_in_due_at timestamp with time zone,
+  dpdp_due_at timestamp with time zone,
+  market_clocks jsonb DEFAULT '{}'::jsonb NOT NULL,
+  drill boolean DEFAULT false NOT NULL,
+  root_cause text,
+  closed_at timestamp with time zone,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  CONSTRAINT incident_cases_pkey PRIMARY KEY (id),
+  CONSTRAINT incident_cases_affected_records_estimate_check CHECK (((affected_records_estimate IS NULL) OR (affected_records_estimate >= 0))),
+  CONSTRAINT incident_cases_category_check CHECK ((category ~ '^[a-z][a-z0-9_]{2,39}$'::text)),
+  CONSTRAINT incident_cases_closed_has_cause CHECK (((status = 'closed'::text) = ((closed_at IS NOT NULL) AND (root_cause IS NOT NULL)))),
+  CONSTRAINT incident_cases_region_check CHECK ((region = ANY (ARRAY['IN'::text, 'SA'::text, 'AE'::text, 'QA'::text]))),
+  CONSTRAINT incident_cases_root_cause_check CHECK (((root_cause IS NULL) OR (char_length(root_cause) <= 2000))),
+  CONSTRAINT incident_cases_severity_check CHECK ((severity = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'critical'::text]))),
+  CONSTRAINT incident_cases_source_check CHECK ((source = ANY (ARRAY['operator'::text, 'alert'::text]))),
+  CONSTRAINT incident_cases_status_check CHECK ((status = ANY (ARRAY['open'::text, 'contained'::text, 'notified'::text, 'closed'::text]))),
+  CONSTRAINT incident_cases_summary_check CHECK (((char_length(summary) >= 1) AND (char_length(summary) <= 1000)))
+);
+CREATE INDEX idx_incident_cases_detected ON master.incident_cases USING btree (detected_at DESC);
+CREATE INDEX idx_incident_cases_open ON master.incident_cases USING btree (category) WHERE (status <> 'closed'::text);
+
+CREATE TABLE master.incident_events (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  case_id uuid NOT NULL,
+  at timestamp with time zone DEFAULT now() NOT NULL,
+  actor uuid,
+  kind text NOT NULL,
+  detail jsonb DEFAULT '{}'::jsonb NOT NULL,
+  CONSTRAINT incident_events_pkey PRIMARY KEY (id),
+  CONSTRAINT incident_events_kind_check CHECK ((kind = ANY (ARRAY['note'::text, 'status'::text, 'page'::text, 'notification'::text])))
+);
+CREATE INDEX idx_incident_events_case ON master.incident_events USING btree (case_id, id);
+
 CREATE TABLE master.kill_switches (
   feature_code text NOT NULL,
   active boolean NOT NULL,
@@ -573,6 +618,9 @@ CREATE UNIQUE INDEX uq_white_glove_open ON master.white_glove_engagements USING 
 -- foreign keys between master tables
 ALTER TABLE master.discount_requests ADD CONSTRAINT discount_requests_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.discount_requests ADD CONSTRAINT discount_requests_reviewed_by_fkey FOREIGN KEY (reviewed_by) REFERENCES master.operators(id) DEFERRABLE;
+ALTER TABLE master.incident_cases ADD CONSTRAINT incident_cases_declared_by_fkey FOREIGN KEY (declared_by) REFERENCES master.operators(id) DEFERRABLE;
+ALTER TABLE master.incident_events ADD CONSTRAINT incident_events_actor_fkey FOREIGN KEY (actor) REFERENCES master.operators(id) DEFERRABLE;
+ALTER TABLE master.incident_events ADD CONSTRAINT incident_events_case_id_fkey FOREIGN KEY (case_id) REFERENCES master.incident_cases(id) DEFERRABLE;
 ALTER TABLE master.login_attempts ADD CONSTRAINT login_attempts_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.maintenance_windows ADD CONSTRAINT maintenance_windows_created_by_fkey FOREIGN KEY (created_by) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.operator_audit_log ADD CONSTRAINT operator_audit_log_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES master.operators(id) DEFERRABLE;

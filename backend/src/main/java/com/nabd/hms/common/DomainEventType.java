@@ -90,12 +90,14 @@ public enum DomainEventType {
     PLATFORM_ENTITLEMENTS_CHANGED("platform.entitlements.changed.v1", "core/platform"),
     /** PLT-060: a planned maintenance window was scheduled for this clinic. Consumer: platform.maintenance.MaintenanceScheduledNotifier (WhatsApp to the owners). */
     PLATFORM_MAINTENANCE_SCHEDULED("platform.maintenance.scheduled.v1", "core/platform"),
+    /** PLT-051: a privacy / security incident case was opened. Consumer: platform.incident.DpoPager (pages the compliance_dpo operators; once per case). */
+    PLATFORM_INCIDENT_OPENED("platform.incident.opened.v1", "core/platform"),
     PLANS_PLAN_PUBLISHED("plans.plan.published.v1", "core/platform"),
     PRIVACY_NOTICE_PUBLISHED("organization.privacy_notice.published.v1", "core/organization"),
     BOOKING_ROUTED("scheduling.booking.routed.v1", "core/scheduling"),
     SENDER_THROTTLED("comms.sender.throttled.v1", "core/messaging"),
     SENDER_ACTIVATED("comms.sender.activated.v1", "core/messaging"),
-    /** PLT-038: the nightly audit-chain verify found a broken chain (AuditChainSealer). Consumer: log-only; the page is the metric alert. */
+    /** PLT-038: the nightly audit-chain verify found a broken chain (AuditChainSealer). Consumer: platform.incident.AuditChainFailureIntake opens an incident case (PLT-051); the page is also the metric alert. */
     AUDIT_CHAIN_VERIFY_FAILED("shared.audit_chain.verify_failed.v1", "core/shared"),
     ATTACHMENT_SCANNED("shared.attachment.scanned.v1", "core/shared"),
     CALENDAR_CHANGED("organization.calendar.changed.v1", "core/organization"),
