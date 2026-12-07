@@ -79,8 +79,12 @@ public class EtaService {
         List<Entry> entries = inCallOrder(repo.entries(tid, doctorId, day), tid, doctorId, day, now, zone);
         Running running = null;
         List<Item> ahead = new ArrayList<>();
+        // one estimate (3 queries) per distinct visit type, not per queued entry: it was an N+1 under the check-in doctor-day lock (ACC-003)
+        var dists = new java.util.HashMap<List<String>, Dist>();
+        java.util.function.BiFunction<String, String, Dist> est = (vt, sp) ->
+                dists.computeIfAbsent(java.util.Arrays.asList(vt, sp), k -> serviceTimes.estimate(doctorId, vt, sp).dist());
         for (Entry e : entries) {
-            Dist d = serviceTimes.estimate(doctorId, e.visitType(), e.specialty()).dist();
+            Dist d = est.apply(e.visitType(), e.specialty());
             if (RUNNING.contains(e.status())) {
                 running = new Running(Math.max(0, Duration.between(e.startedAt() == null ? now : e.startedAt(), now).toSeconds()), d);
             } else {
@@ -90,7 +94,7 @@ public class EtaService {
         // ACC-024: a booked patient's slot moves by the time the doctor spent paused (waiting patients are computed from now)
         long pausedSeconds = repo.pausedMinutes(tid, doctorId, day, now) * 60L;
         for (var b : repo.bookedNotArrived(tid, doctorId, clock.dayStart(tid, day), clock.dayStart(tid, day.plusDays(1)))) {
-            ahead.add(new Item(null, b.appointmentId(), serviceTimes.estimate(doctorId, b.followUp() ? "follow_up" : "new", "default").dist(),
+            ahead.add(new Item(null, b.appointmentId(), est.apply(b.followUp() ? "follow_up" : "new", "default"),
                     b.startTime().plusSeconds(pausedSeconds)));
         }
         return new Load(running, ahead, repo.activeDelayMinutes(tid, doctorId, day, now));
