@@ -1591,6 +1591,31 @@ schemas:
       tenant_id: operational
       patient_id: pii
       opted_out_at: operational
+    abdm_care_contexts:  # IDC-057: one ABDM care context per closed visit of a patient with a verified ABHA (ids, a hash and a visit label only; no clinical content)
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      encounter_id: operational
+      abha_address_hash: pii
+      reference: operational
+      display: operational
+      link_status: operational
+      attempts: operational
+      last_error: operational
+      next_attempt_at: operational
+      linked_at: operational
+      created_at: operational
+      updated_at: operational
+    abdm_link_requests:  # IDC-057: a patient-initiated link at the ABDM gateway, single use and short lived (a random reference and the care-context references offered)
+      id: operational
+      tenant_id: operational
+      request_id: operational
+      link_ref: operational
+      patient_id: pii
+      refs: operational
+      expires_at: operational
+      used_at: operational
+      created_at: operational
     lab_exchange_submissions:  # PHL-051: one outbound exchange submission per released lab report version and target (ids and status only, no values)
       id: operational
       tenant_id: operational
