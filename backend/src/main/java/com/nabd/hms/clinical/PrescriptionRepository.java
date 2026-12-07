@@ -37,16 +37,20 @@ class PrescriptionRepository {
     }
 
     Optional<TeleFacts> teleFacts(UUID tenantId, UUID prescriptionId) {
-        return jdbc.query("SELECT q.class, p.tele_modality, p.tele_consult_type FROM prescriptions p JOIN queue_entries q "
+        // Opus #1: the declared modality, else the one CLN-059 recorded for the session; neither = null (unknown, treated as audio)
+        return jdbc.query("SELECT q.class, COALESCE(p.tele_modality, (SELECT s.modality FROM teleconsult_sessions s WHERE s.tenant_id = q.tenant_id "
+                        + "AND s.queue_entry_id = q.id)) AS modality, p.tele_consult_type FROM prescriptions p JOIN queue_entries q "
                         + "ON q.tenant_id = p.tenant_id AND q.id = p.queue_entry_id WHERE p.tenant_id = ? AND p.id = ?",
-                (rs, i) -> new TeleFacts("teleconsult".equals(rs.getString("class")), rs.getString("tele_modality"), rs.getString("tele_consult_type")),
+                (rs, i) -> new TeleFacts("teleconsult".equals(rs.getString("class")), rs.getString("modality"), rs.getString("tele_consult_type")),
                 tenantId, prescriptionId).stream().findFirst();
     }
 
-    /** CLN-060: a follow-up = this doctor already signed a prescription for this patient since {@code since} (another visit). */
+    /** CLN-060 (TPG 2020, Opus #2): a follow-up = this doctor already signed a prescription for this patient since {@code since} at a prior
+     * IN-PERSON consult (queue class other than teleconsult), so a chain of teleconsults cannot unlock List B. */
     boolean hasSignedBySameDoctorSince(UUID tenantId, UUID patientId, UUID doctorId, UUID exceptPrescriptionId, java.time.Instant since) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM prescriptions WHERE tenant_id = ? AND patient_id = ? "
-                        + "AND doctor_id = ? AND status = 'signed' AND signed_at >= ? AND id <> ?)", Boolean.class,
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM prescriptions p JOIN queue_entries q ON q.tenant_id = p.tenant_id AND q.id = p.queue_entry_id "
+                        + "WHERE p.tenant_id = ? AND p.patient_id = ? AND p.doctor_id = ? AND p.status = 'signed' AND p.signed_at >= ? AND p.id <> ? "
+                        + "AND q.class <> 'teleconsult')", Boolean.class,
                 tenantId, patientId, doctorId, java.sql.Timestamp.from(since), exceptPrescriptionId));
     }
 

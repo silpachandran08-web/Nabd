@@ -244,6 +244,10 @@ class Cln060TeleRxApiTest extends ApiTestBase {
         assertThat(teleWarnings(save(c, first, "video", line("t60lb 5 mg")), 0)).as("List B on a first consult").hasSize(1);
         assertThat(save(c, first, "video", line("Paracetamol 500 mg")).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(sign(c, first).getStatusCode()).isEqualTo(HttpStatus.OK);
+        // Opus #2: a signed TELECONSULT Rx is not a prior consult; only an in-person one (TPG 2020) makes the next a follow-up
+        String inPerson = visit(c, patient, false);
+        assertThat(save(c, inPerson, null, line("Paracetamol 500 mg")).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(sign(c, inPerson).getStatusCode()).isEqualTo(HttpStatus.OK);
 
         String followUp = visit(c, patient, true);
         ResponseEntity<Map> b = save(c, followUp, "audio", line("t60lb 5 mg"), line("Amoxicillin 500 mg"));
@@ -262,6 +266,52 @@ class Cln060TeleRxApiTest extends ApiTestBase {
         assertThat(teleWarnings(forged, 0)).as("a client-sent consultType is ignored").hasSize(1);
         // a bad modality is a 400, not a pass
         assertThat(save(c, other, "telepathy", line("Paracetamol 500 mg")).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    // ── Opus gate #2: a chain of teleconsults never unlocks List B ──
+
+    @Test
+    void aChainOfSignedTeleconsultsNeverMakesTheNextOneAFollowUp() {
+        activate(withTele(LISTS));
+        Clinic c = clinic();
+        String patient = patient(c);
+        for (int n = 0; n < 2; n++) {
+            String earlier = visit(c, patient, true);
+            assertThat(save(c, earlier, "video", line("Paracetamol 500 mg")).getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(sign(c, earlier).getStatusCode()).isEqualTo(HttpStatus.OK);
+        }
+        ResponseEntity<Map> next = save(c, visit(c, patient, true), "audio", line("t60lb 5 mg"));
+        assertThat(next.getBody().get("teleRx")).isEqualTo(Map.of("modality", "audio", "consultType", "first"));
+        assertThat(teleWarnings(next, 0)).as("List B still blocked").hasSize(1);
+    }
+
+    // ── Opus gate #1: an undeclared modality is unknown = audio, never video ──
+
+    @Test
+    void anUndeclaredModalityIsTreatedAsAudioSoListAIsBlockedOnAFirstConsult() {
+        activate(withTele(LISTS));
+        Clinic c = clinic();
+        ResponseEntity<Map> r = save(c, visit(c, patient(c), true), null, line("Amoxicillin 500 mg"));
+        assertThat(((Map) r.getBody().get("teleRx")).get("modality")).isNull();
+        assertThat(teleWarnings(r, 0)).as("List A needs video on a first consult").hasSize(1);
+    }
+
+    // ── Opus gate #3 + #13: AYUSH lines are still checked against the Prohibited list; a refusal is audited without drug text ──
+
+    @Test
+    void anAyushLineNamingAProhibitedMedicineIsStoppedAndTheRefusalIsAuditedWithoutDrugText() {
+        activate(withTele(LISTS));
+        Clinic c = clinic();
+        String qe = visit(c, patient(c), true);
+        Map<String, Object> homeo = new HashMap<>(Map.of("drugName", "Alprazolam 30C", "lineKind", "homeopathic",
+                "remedy", new HashMap<>(Map.of("name", "Alprazolam", "potency", "30C", "form", "pellets", "repetition", "twice daily"))));
+        ResponseEntity<Map> saved = save(c, qe, "video", homeo);
+        assertThat(teleWarnings(saved, 0)).singleElement().satisfies(w -> assertThat(w).containsEntry("tier", "hard_stop"));
+        assertThat(slug(sign(c, qe))).isEqualTo("TELE_RX_HARD_STOP");
+        // the refusal rolled the sign back, yet its audit row (own transaction) is there: rx id, modality and list reason, no drug text
+        List<Map<String, Object>> rows = su().queryForList("SELECT after::text AS after FROM audit_log WHERE tenant_id = ? AND action = 'clinical.tele_rx_hard_stop'", c.tenant().id());
+        assertThat(rows).hasSize(1);
+        assertThat((String) rows.get(0).get("after")).contains("video", "prohibited").doesNotContainIgnoringCase("alprazolam");
     }
 
     // ── AC6: a new CSO-activated version applies to new teleconsult prescriptions only; a signed one keeps its record ──

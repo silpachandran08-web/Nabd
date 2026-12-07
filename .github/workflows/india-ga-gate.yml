@@ -42,12 +42,15 @@ jobs:
         working-directory: backend
         run: mvn -B test -Dmaven.test.failure.ignore=true
       - name: GA gate pack
+        env:
+          EVIDENCE_FILE: ${{ inputs.evidence_file }}
+          PHASE1_REPORT: ${{ inputs.phase1_report }}
         run: |
           pip install -q pyyaml
           export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
           set +e
           python3 scripts/ci/india_ga_gate.py pack --sha "$(git rev-parse HEAD)" --junit backend/target/surefire-reports \
-            --evidence "${{ inputs.evidence_file }}" --phase1-report "${{ inputs.phase1_report }}" --out india-ga-gate
+            --evidence "$EVIDENCE_FILE" --phase1-report "$PHASE1_REPORT" --out india-ga-gate
           rc=$?
           set -e
           cat india-ga-gate/india-ga-gate-pack.md >> "$GITHUB_STEP_SUMMARY"

@@ -113,7 +113,7 @@ public class ComplaintService {
         UUID t = tenant.current();
         UUID patient = refs.patientIdFor(patientRef).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "The patient was not found.",
                 Map.of("code", "PATIENT_NOT_FOUND")));
-        if (encounterId != null && visits.completedVisit(t, encounterId).isEmpty()) {
+        if (encounterId != null && !visits.completedVisit(t, encounterId).map(v -> patient.equals(v.patientId())).orElse(false)) { // Opus #9: the visit must be this patient's
             throw new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "No completed visit to complain about.");
         }
         return open(t, patient, encounterId, category, "whatsapp", description, "patient", "system", null, "patient via edge", serviceId, null);

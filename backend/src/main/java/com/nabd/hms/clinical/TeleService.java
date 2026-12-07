@@ -230,7 +230,7 @@ class TeleService {
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     private TeleRepository.Session ensure(UUID tenantId, UUID entryId, VisitQueries.Visit v) {
         VisitQueries.Teleconsult booked = visits.teleconsult(tenantId, entryId).orElse(null);
-        boolean first = visits.completedVisits(tenantId, v.patientId(), v.doctorId()).isEmpty();
+        boolean first = visits.completedInPersonVisits(tenantId, v.patientId(), v.doctorId()).isEmpty();
         repo.ensure(tenantId, v.patientId(), entryId, v.doctorId(), booked == null ? null : booked.appointmentId(), booked == null ? null : booked.startsAt(), first);
         return repo.byEntry(tenantId, entryId).orElseThrow(ApiException::notFound);
     }

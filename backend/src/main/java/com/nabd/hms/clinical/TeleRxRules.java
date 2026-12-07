@@ -82,6 +82,31 @@ final class TeleRxRules {
         return null;
     }
 
+    /** CLN-060 (Opus #3): an AYUSH line skips lists O/A/B but never the Prohibited list; its free-text remedy name is checked as typed. */
+    static RxSafetyService.Finding evaluateProhibitedOnly(SafetyDictionary dict, String drugName, String brandName, Context ctx) {
+        if (!ctx.listsApply()) {
+            return null;
+        }
+        String hit = firstHit(dict.teleRx().get("prohibited"), AllergyDrugClasses.normalise(join(drugName, brandName)));
+        return hit == null ? null
+                : stop("Prohibited on a teleconsult (TPG 2020 prohibited list: Schedule X and narcotic / psychotropic medicines)", hit);
+    }
+
+    /** CLN-060 audit reason from a hard-stop finding's message: prohibited | unlisted | list_a | list_b | other. No drug text. */
+    static String reason(String message) {
+        if (message == null) {
+            return "other";
+        }
+        if (message.startsWith("Prohibited")) {
+            return "prohibited";
+        }
+        if (message.startsWith("Not on any")) {
+            return "unlisted";
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("TPG 2020 List ([A-Z])\\)").matcher(message);
+        return m.find() ? "list_" + m.group(1).toLowerCase(Locale.ROOT) : "other";
+    }
+
     /** The most restrictive list the (normalised) text is on, or null when it is on none. */
     private static String classify(SafetyDictionary dict, String text) {
         for (String list : List.of("prohibited", "list_b", "list_a", "list_o")) {

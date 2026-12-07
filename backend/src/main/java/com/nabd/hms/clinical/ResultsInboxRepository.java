@@ -65,6 +65,17 @@ class ResultsInboxRepository {
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, patientId).stream().findFirst().orElse(null);
     }
 
+    /** Opus #10: new / critical-new counts per patient, so a caller's badge counts only the patients the caller may read. */
+    record PatientCount(UUID patientId, int newCount, int criticalCount) {
+    }
+
+    List<PatientCount> countsByPatient(UUID tenantId, UUID doctorId) {
+        return jdbc.query("SELECT patient_id, count(*), count(*) FILTER (WHERE flag = 'critical') FROM result_reviews WHERE tenant_id = ? AND status = 'new'"
+                        + (doctorId == null ? "" : " AND doctor_id = ?") + " GROUP BY patient_id",
+                (rs, i) -> new PatientCount(rs.getObject(1, UUID.class), rs.getInt(2), rs.getInt(3)),
+                doctorId == null ? new Object[]{tenantId} : new Object[]{tenantId, doctorId});
+    }
+
     /** doctorId null = the whole clinic (clinical:approve). counts = {new, critical still to acknowledge}. */
     int[] counts(UUID tenantId, UUID doctorId) {
         return jdbc.queryForObject("SELECT count(*) FILTER (WHERE status = 'new'), count(*) FILTER (WHERE status = 'new' AND flag = 'critical') "

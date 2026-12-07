@@ -342,6 +342,13 @@ class QueueRepository {
                 tenantId, patientId, doctorId);
     }
 
+    List<VisitQueries.VisitDay> completedInPersonVisits(UUID tenantId, UUID patientId, UUID doctorId) {
+        return jdbc.query("SELECT id, queue_date FROM queue_entries WHERE tenant_id = ? AND patient_id = ? AND doctor_id = ? " +
+                        "AND status = 'completed' AND class <> 'teleconsult' ORDER BY queue_date DESC",
+                (rs, i) -> new VisitQueries.VisitDay(rs.getObject("id", UUID.class), rs.getDate("queue_date").toLocalDate()),
+                tenantId, patientId, doctorId);
+    }
+
     int atBillingStop(UUID tenantId, LocalDate day) {
         Integer n = jdbc.queryForObject("SELECT count(*) FROM queue_entries WHERE tenant_id = ? AND queue_date = ? " +
                 "AND status IN ('checkout_pending', 'billing_pending')", Integer.class, tenantId, Date.valueOf(day));

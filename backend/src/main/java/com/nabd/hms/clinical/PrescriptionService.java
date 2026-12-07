@@ -105,13 +105,15 @@ public class PrescriptionService {
     private final SensitivityLabeler labeler;
     private final PrescriptionRoutingService routing;
     private final AyushLines ayush;
+    private final TeleRxHardStopRecorder hardStopRecorder;
 
     PrescriptionService(PrescriptionRepository repo, AllergyRepository allergyRepo, VitalsRepository vitalsRepo,
                          AuditService auditService, TenantContext tenantContext, ClinicClock clock, ObjectMapper objectMapper,
                          SafetyDictionaryService dictionaries, ClinicalAuthority clinicalAuthority, EventPublisher eventPublisher, ActorDirectory actors,
                          DrugCoding coding, RxSafetyService safety, RxDocumentService rxDocuments, PrescriptionPrintRepository printRepo,
                          RxValidityRules validity, RxInteractionChecker interactions, AlertTierService alertTiers, SensitivityLabeler labeler,
-                         PrescriptionRoutingService routing, AyushLines ayush) {
+                         PrescriptionRoutingService routing, AyushLines ayush, TeleRxHardStopRecorder hardStopRecorder) {
+        this.hardStopRecorder = hardStopRecorder;
         this.routing = routing;
         this.ayush = ayush;
         this.labeler = labeler;
@@ -678,6 +680,12 @@ public class PrescriptionService {
         String stopped = current.items().stream().filter(i -> i.warnings().stream().anyMatch(w -> TeleRxRules.isHardStop(w.tier())))
                 .map(PrescriptionItemResponse::drugName).collect(java.util.stream.Collectors.joining(", "));
         if (!stopped.isEmpty()) {
+            // Opus #13: the refusal rolls this transaction back, so the audit row goes in its own (rx id, reasons, modality; no drug text)
+            ActorDirectory.Actor who = actors.findActor(tenantId, callerStaffId).orElse(null);
+            hardStopRecorder.record(tenantId, callerStaffId, who == null ? "Unknown" : who.name(), who == null ? "Unknown" : who.role(), ipAddress,
+                    row.id(), current.teleRx() == null ? null : current.teleRx().modality(), current.items().stream()
+                            .flatMap(i -> i.warnings().stream()).filter(w -> TeleRxRules.isHardStop(w.tier())).map(w -> TeleRxRules.reason(w.message()))
+                            .distinct().sorted().toList());
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "TELE_RX_HARD_STOP", "Not permitted on this teleconsult",
                     "These medicines may not be prescribed on this teleconsult (TPG 2020 drug lists) and cannot be overridden: " + stopped + ". Remove them to sign.");
         }
@@ -818,9 +826,11 @@ public class PrescriptionService {
                     if (ayushLine) {
                         findings.removeIf(f -> !RxSafetyChecks.KIND_ALLERGY.equals(f.kind())); // CLN-057
                     }
-                    if (tele != null && !signed && !ayushLine) { // CLN-060: lists apply to new teleconsult prescriptions; a signed one keeps its record
-                        RxSafetyService.Finding stop = TeleRxRules.evaluate(dict, i.drugName(), i.brandName(), i.genericName(),
-                                new TeleRxRules.Context(tele.modality(), tele.consultType(), coding.teleRxListsApply(dict.region())));
+                    if (tele != null && !signed) { // CLN-060: lists apply to new teleconsult prescriptions; a signed one keeps its record
+                        TeleRxRules.Context teleCtx = new TeleRxRules.Context(tele.modality(), tele.consultType(), coding.teleRxListsApply(dict.region()));
+                        // an AYUSH line skips lists O/A/B but never the Prohibited list (its free-text name is checked as typed)
+                        RxSafetyService.Finding stop = ayushLine ? TeleRxRules.evaluateProhibitedOnly(dict, i.drugName(), i.brandName(), teleCtx)
+                                : TeleRxRules.evaluate(dict, i.drugName(), i.brandName(), i.genericName(), teleCtx);
                         if (stop != null) {
                             findings.add(stop);
                         }
@@ -888,7 +898,7 @@ public class PrescriptionService {
         if (f == null || !f.teleconsult()) {
             return null;
         }
-        String modality = f.modality() == null ? TeleRxRules.VIDEO : f.modality();
+        String modality = f.modality(); // null = unknown, which TeleRxRules treats as audio (fail closed)
         if (signed) {
             return new TeleRxContextResponse(modality, f.consultType() == null ? TeleRxRules.FIRST : f.consultType());
         }

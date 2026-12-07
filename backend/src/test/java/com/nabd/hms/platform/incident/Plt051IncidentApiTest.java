@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** PLT-051: breach cases, regulator clocks, DPO paging, notification log, drill mode, closing, the alert intake and who may do what. */
 class Plt051IncidentApiTest extends ApiTestBase {
@@ -251,5 +252,21 @@ class Plt051IncidentApiTest extends ApiTestBase {
         assertThat(c.get("category")).isEqualTo("audit_chain_verify_failed");
         assertThat(((java.sql.Timestamp) c.get("detected_at")).toInstant()).isEqualTo(((java.sql.Timestamp) ob.get("created_at")).toInstant());
         assertThat(((java.sql.Timestamp) c.get("cert_in_due_at")).toInstant()).isEqualTo(((java.sql.Timestamp) ob.get("created_at")).toInstant().plus(6, ChronoUnit.HOURS));
+    }
+
+    @Test
+    void aPurgedOutboxRowStillOpensTheCaseAtHandlerTimeAndTheDatabaseRefusesASecondOpenAlertCase() {
+        SeededTenant t = clinic("IN");
+        operator("compliance_dpo");
+        Instant before = Instant.now();
+        // Opus #5: the outbox row is gone (retention / late retry): the handler must not dead-letter, it falls back to now
+        intake.handle(new OutboxEvent(987654321L, t.id(), "shared.audit_chain.verify_failed.v1", "{}", 0));
+        Map<String, Object> c = jdbc.queryForMap("SELECT detected_at, summary FROM master.incident_cases WHERE ?::uuid = ANY(affected_tenant_ids)", t.id());
+        assertThat(((java.sql.Timestamp) c.get("detected_at")).toInstant()).isBetween(before.minusSeconds(5), Instant.now().plusSeconds(5));
+        assertThat((String) c.get("summary")).contains("detectedAtFallback=true");
+        // Opus #6: V5531's partial unique index is the guard against two concurrent deliveries
+        assertThatThrownBy(() -> jdbc.update("INSERT INTO master.incident_cases (id, region, severity, category, summary, detected_at, source, affected_tenant_ids, "
+                + "cert_in_due_at, dpdp_due_at, market_clocks, drill) VALUES (gen_random_uuid(), 'IN', 'high', 'audit_chain_verify_failed', 'x', now(), 'alert', ARRAY[?::uuid], now(), now(), '{}'::jsonb, false)", t.id()))
+                .isInstanceOf(org.springframework.dao.DuplicateKeyException.class);
     }
 }

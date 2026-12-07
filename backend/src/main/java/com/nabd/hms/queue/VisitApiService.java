@@ -98,6 +98,12 @@ class VisitApiService implements VisitCommands, VisitQueries {
 
     @Override
     @Transactional
+    public List<VisitDay> completedInPersonVisits(UUID tenantId, UUID patientId, UUID doctorId) {
+        return repo.completedInPersonVisits(tenantId, patientId, doctorId);
+    }
+
+    @Override
+    @Transactional
     public int atBillingStop(UUID tenantId, LocalDate day) {
         return repo.atBillingStop(tenantId, day);
     }

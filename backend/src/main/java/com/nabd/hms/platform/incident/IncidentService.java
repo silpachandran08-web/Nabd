@@ -153,7 +153,11 @@ public class IncidentService {
         if (existing != null && existing > 0) {
             return null;
         }
-        return open(severity, category, detectedAt, summary, List.of(tenantId), null, null, false, "alert", null, null).caseId();
+        try {
+            return open(severity, category, detectedAt, summary, List.of(tenantId), null, null, false, "alert", null, null).caseId();
+        } catch (org.springframework.dao.DuplicateKeyException race) {
+            return null; // a concurrent delivery won (V5531 partial unique index): one open alert case per category and clinic
+        }
     }
 
     public Notified notify(UUID caseId, String recipientType, String channel, String templateId, List<UUID> tenantIds, UUID operator, String ip) {

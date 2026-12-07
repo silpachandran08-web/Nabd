@@ -55,9 +55,12 @@ public class ResultsInboxService {
     private final FileStore files;
     private final SecureDocumentLinks links;
     private final NotificationPort notifications;
+    private final ClinicalReadScope scopes;
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ResultsInboxService.class);
 
     ResultsInboxService(ResultsInboxRepository repo, LabReleasedResults lab, ClinicalAuthority authority, TenantContext tenantContext, ClinicClock clock,
-                        AuditService audit, ActorDirectory actors, EventPublisher events, FileStore files, SecureDocumentLinks links, NotificationPort notifications) {
+                        AuditService audit, ActorDirectory actors, EventPublisher events, FileStore files, SecureDocumentLinks links, NotificationPort notifications, ClinicalReadScope scopes) {
+        this.scopes = scopes;
         this.repo = repo;
         this.lab = lab;
         this.authority = authority;
@@ -85,7 +88,11 @@ public class ResultsInboxService {
         UUID tenantId = tenantContext.current();
         int filed = 0;
         for (LabReleasedResults.Released r : lab.released(tenantId, resultIds)) {
-            if (r.orderingDoctorId() == null) continue;
+            if (r.orderingDoctorId() == null) {
+                // Opus #11: not silent. The lab's own escalation (PHL-050) still runs for a critical; this is the count an operator can alert on. No PHI.
+                if ("critical".equals(flagOf(r.flag()))) log.warn("results inbox: a critical result has no ordering doctor and was not filed (tenant {})", tenantId);
+                continue;
+            }
             String flag = flagOf(r.flag());
             Instant due = "critical".equals(flag) ? lab.criticalClock(tenantId, r.resultId()).map(LabReleasedResults.CriticalClock::ackDeadline).orElse(null) : null;
             String value = r.value() == null ? null : (r.unit() == null || r.unit().isBlank() ? r.value() : r.value() + " " + r.unit());
@@ -130,8 +137,10 @@ public class ResultsInboxService {
             next = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteBuffer.allocate(28).putInt(last.rk()).putLong(last.ord())
                     .putLong(last.item().id().getMostSignificantBits()).putLong(last.item().id().getLeastSignificantBits()).array());
         }
-        int[] c = repo.counts(scope.tenantId(), doctor);
-        return new ResultsInboxDtos.Page(page.stream().map(ResultsInboxRepository.Listed::item).toList(), next, c[0], c[1]);
+        List<ResultsInboxRepository.PatientCount> counted = scopes.permitted(scope, repo.countsByPatient(scope.tenantId(), doctor), ResultsInboxRepository.PatientCount::patientId);
+        return new ResultsInboxDtos.Page(page.stream().map(ResultsInboxRepository.Listed::item).toList(), next,
+                counted.stream().mapToInt(ResultsInboxRepository.PatientCount::newCount).sum(),
+                counted.stream().mapToInt(ResultsInboxRepository.PatientCount::criticalCount).sum());
     }
 
     // ------------------------------------------------------------------ acknowledge

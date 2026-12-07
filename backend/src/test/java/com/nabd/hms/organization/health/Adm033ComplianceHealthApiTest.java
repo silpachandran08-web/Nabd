@@ -103,7 +103,7 @@ class Adm033ComplianceHealthApiTest extends ApiTestBase {
         }
         su.update("UPDATE tenants SET tax_id = '300000000000003' WHERE id = ?", c.id());
         assertThat((String) light(c, "tax_registration").get("summary")).as("no due date set for the market").doesNotContain("due ");
-        assertThat(light(c, "data_residency")).containsEntry("status", "green");
+        assertThat(light(c, "data_residency")).as("Opus #4: no residency attestation exists, so it is never green").containsEntry("status", "unknown");
     }
 
     @Test
@@ -123,11 +123,11 @@ class Adm033ComplianceHealthApiTest extends ApiTestBase {
     }
 
     @Test
-    void theBreachDrillIsUnknownBecauseNothingRecordsItYetAndTheOtherEightStillRender() {
+    void residencyAndTheBreachDrillAreUnknownBecauseNothingAttestsThemAndTheOtherSevenStillRender() {
         Clinic c = clinic();
         List<Map> l = lights(c);
-        assertThat(l.stream().filter(m -> "unknown".equals(m.get("status"))).map(m -> m.get("code"))).containsExactly("breach_drill");
-        assertThat(l.stream().filter(m -> !"unknown".equals(m.get("status")))).hasSize(8);
+        assertThat(l.stream().filter(m -> "unknown".equals(m.get("status"))).map(m -> m.get("code"))).containsExactly("data_residency", "breach_drill");
+        assertThat(l.stream().filter(m -> !"unknown".equals(m.get("status")))).hasSize(7);
     }
 
     @Test

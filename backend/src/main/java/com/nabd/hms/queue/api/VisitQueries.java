@@ -41,6 +41,9 @@ public interface VisitQueries {
     /** FIN-015: the patient's completed visits with this doctor, newest clinic date first. */
     List<VisitDay> completedVisits(UUID tenantId, UUID patientId, UUID doctorId);
 
+    /** CLN-059 / CLN-060 (Opus #2): like {@link #completedVisits} but only in-person visits (queue class other than teleconsult). */
+    List<VisitDay> completedInPersonVisits(UUID tenantId, UUID patientId, UUID doctorId);
+
     /** Visits of the clinic day waiting at a billing stop (checkout_pending or billing_pending). */
     int atBillingStop(UUID tenantId, LocalDate day);
 

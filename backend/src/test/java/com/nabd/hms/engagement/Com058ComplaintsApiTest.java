@@ -367,4 +367,23 @@ class Com058ComplaintsApiTest extends ApiTestBase {
         assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK);
         return ((List<Map>) r.getBody().get("lights")).stream().filter(l -> code.equals(l.get("code"))).findFirst().orElseThrow();
     }
+
+    @Test
+    void aChatComplaintAboutAnotherPatientsVisitIsRefusedWith404() {
+        Clinic c = clinic();
+        template(c.id(), "complaint_ack");
+        UUID asha = patient(c.id(), phone(), "Asha Rao");
+        UUID ravi = patient(c.id(), phone(), "Ravi Nair");
+        UUID ravisVisit = UUID.randomUUID();
+        su.update("INSERT INTO queue_entries (id, tenant_id, patient_id, department_id, doctor_id, queue_date, token_number, status) "
+                + "VALUES (?,?,?,(SELECT id FROM departments WHERE tenant_id = ? AND is_default),(SELECT id FROM staff WHERE tenant_id = ? LIMIT 1),CURRENT_DATE,?,'completed')", ravisVisit, c.id(), ravi, c.id(), c.id(), 1 + (int) (Math.random() * 1_000_000));
+        String ashaRef = inTenantTx(c.id(), () -> refs.refFor(asha));
+        String ravisRef = inTenantTx(c.id(), () -> refs.refFor(ravi));
+        Map<String, Object> body = new java.util.HashMap<>(Map.of("patientRef", ashaRef, "category", "service", "encounterId", ravisVisit.toString()));
+        assertThat(exchange("/internal/v1/tenants/" + c.id() + "/complaints", HttpMethod.POST,
+                authedJsonBodyWithHeader(c.edge(), "Idempotency-Key", UUID.randomUUID().toString(), body), Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        body.put("patientRef", ravisRef); // the same visit, named by its own patient, is accepted
+        assertThat(exchange("/internal/v1/tenants/" + c.id() + "/complaints", HttpMethod.POST,
+                authedJsonBodyWithHeader(c.edge(), "Idempotency-Key", UUID.randomUUID().toString(), body), Map.class).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+    }
 }

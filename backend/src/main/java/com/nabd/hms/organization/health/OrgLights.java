@@ -129,7 +129,8 @@ final class OrgLights {
 
         public Light light() {
             RegionRules.Region r = regions.region(clock.region(tenant.current()));
-            return new Light(code(), GREEN, "Your data stays in " + r.name() + ". The market is fixed when the clinic is set up and cannot be changed", fixUrl());
+            // Opus #4: no per-cell residency attestation exists yet (hosting is Render/Neon), so never claim GREEN; wording is decision IN2-O9
+            return new Light(code(), UNKNOWN, "Your clinic is set up for " + r.name() + " and the market cannot be changed. Where the data is stored has not been verified yet", fixUrl());
         }
     }
 
