@@ -122,7 +122,34 @@
       "unlocking": "Unlocking…",
       "fieldReason": "Reason"
     },
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "gateway": {
+      "title": "Gateway collections and settlement",
+      "none": "No gateway payments or payouts for this day.",
+      "needsAttention": "Needs attention",
+      "allMatched": "All matched",
+      "collected": "Collected through the gateway",
+      "payments": "{count, plural, one {# payment} other {# payments}}",
+      "refunded": "Refunded through the gateway",
+      "settled": "Settled into the bank",
+      "payouts": "{count, plural, one {# payout} other {# payouts}}",
+      "exceptions": "Payout lines not matched",
+      "unsettled": "Not settled after {days} days",
+      "loadFailed": "The settlement report could not be loaded. Try again in a minute.",
+      "loading": "Loading...",
+      "breakdown": "Gross {gross}, fees {fees}, tax on fees {tax}",
+      "notTied": "does not add up, check with the gateway",
+      "review": "{count, plural, one {Review # exception} other {Review # exceptions}}",
+      "noExceptions": "No exceptions in this payout.",
+      "unsettledRow": "Unsettled payment {ref}",
+      "nabdHas": "Nabd recorded {amount}",
+      "status": {
+        "matched": "Matched",
+        "mismatch": "Amount differs from Nabd",
+        "unknown": "Credit with no Nabd payment",
+        "pending": "Waiting to be matched"
+      }
+    }
   },
   "ownerFinance": {
     "region": "Discount approvals and leakage",

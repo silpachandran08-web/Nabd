@@ -27,6 +27,15 @@ public interface PaymentGateway {
     record Settlement(String id, long amountMinor, String currency, LocalDate settledOn) {
     }
 
+    /** FIN-022: one gateway entry. {@code amountMinor} is a positive magnitude for payment and refund (kind says the direction) and signed for an adjustment. */
+    record SettlementLine(String gatewayRef, String kind, long amountMinor, long feeMinor, long taxMinor) {
+    }
+
+    /** FIN-022: one payout with its line items. net = gross - fees - tax on fees; gross = payments - refunds +/- adjustments. */
+    record SettlementReport(String provider, String settlementId, LocalDate settledOn, String currency, long grossMinor, long feesMinor,
+                            long taxOnFeesMinor, long netMinor, List<SettlementLine> lines) {
+    }
+
     String provider();
 
     /** The currency of the market this adapter serves; the 1-unit test payment is made in it. */
@@ -53,6 +62,11 @@ public interface PaymentGateway {
     }
 
     default List<Settlement> fetchSettlements(Credentials credentials, LocalDate day) {
+        throw GatewayException.unsupported(provider());
+    }
+
+    /** FIN-022: the payouts the gateway settled on {@code day} (a clinic day) with their line items. Read-only; called outside any DB transaction. */
+    default List<SettlementReport> fetchSettlementReports(Credentials credentials, LocalDate day) {
         throw GatewayException.unsupported(provider());
     }
 
