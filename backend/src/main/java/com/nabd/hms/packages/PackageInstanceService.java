@@ -75,13 +75,15 @@ public class PackageInstanceService {
     private final PackagePlanService plan;
     private final PackageInvoicing billing;
     private final com.nabd.hms.organization.api.RegionRules regions;
+    private final com.nabd.hms.pharmacy.RxGate rxGate;
 
-    PackageInstanceService(PackageRepository repo, TenantContext tenantContext, CheckoutService checkoutService,
+    PackageInstanceService(com.nabd.hms.pharmacy.RxGate rxGate, PackageRepository repo, TenantContext tenantContext, CheckoutService checkoutService,
                             AuditService auditService, ClinicClock clock, com.nabd.hms.common.EventPublisher eventPublisher, ActorDirectory actors,
                             com.nabd.hms.billing.DayCloseService dayClose,
                             com.nabd.hms.organization.api.SeriesAllocator series, PackageMessagingService messaging,
                             PackageInvoicing billing, com.nabd.hms.organization.api.RegionRules regions, PackagePlanService plan) {
         this.plan = plan;
+        this.rxGate = rxGate;
         this.billing = billing;
         this.regions = regions;
         this.messaging = messaging;
@@ -130,6 +132,9 @@ public class PackageInstanceService {
                     "This patient already has an active copy of this package.");
         }
         List<PackageItemRow> items = repo.listItems(tenantId, req.packageId());
+        java.util.Map<UUID, String> linked = new java.util.LinkedHashMap<>(); // PHL-001: a package may not carry a prescription-only item
+        items.stream().filter(i -> i.chargeCatalogueId() != null).forEach(i -> linked.putIfAbsent(i.chargeCatalogueId(), i.name()));
+        rxGate.refuseRxOnly(tenantId, staffId, null, linked);
         var region = regions.region(clock.region(tenantId));
         String currency = region.currency();
 

@@ -22,6 +22,12 @@ public interface PharmacyTaxInputs {
     /** 422 price-above-mrp when the item has an MRP and {@code unitPrice} is above it (Drug Price Control Order); no-op otherwise. */
     void requireWithinMrp(UUID itemId, BigDecimal unitPrice);
 
+    /**
+     * PHL-001: which of {@code itemIds} are prescription-only: flagged is_rx, or a schedule class that requires a prescription, or
+     * linked to a drug-master product whose schedule flag maps to such a class. The gate must treat all three alike.
+     */
+    java.util.Set<UUID> rxOnly(Collection<UUID> itemIds);
+
     /** Header lines for a pharmacy invoice: one "label: number" per drug licence on file, in label order. */
     List<String> licenceLines();
 
