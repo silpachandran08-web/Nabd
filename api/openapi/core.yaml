@@ -29925,6 +29925,37 @@ paths:
       tags:
       - platform
       x-required-permission: aggregator_demand:view
+  /v1/platform/audit-chain/status:
+    get:
+      operationId: AuditChainStatusController_status
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PlatformAuditChainStatus"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: audit_compliance:view
   /v1/platform/audit-log:
     get:
       operationId: AuditSearchController_search
@@ -63557,6 +63588,31 @@ components:
       - currency
       - monthlyPriceCents
       - name
+    PlatformAuditChainStatus:
+      type: object
+      properties:
+        checkpointId:
+          type: integer
+          format: int64
+        firstBadId:
+          type: integer
+          format: int64
+        intact:
+          type: boolean
+        tipId:
+          type: integer
+          format: int64
+        truncated:
+          type: boolean
+        truncations:
+          type: integer
+          format: int64
+        verifyFailures:
+          type: integer
+          format: int64
+        verifyRuns:
+          type: integer
+          format: int64
     Point:
       type: object
       properties:

@@ -718,6 +718,7 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
     http.get(`${baseUrl}/v1/platform/activation/funnel`, () => HttpResponse.json({"cohorts":[{"medianHoursToLive":0,"signups":0,"steps":[],"week":"2026-01-01"}]}, { status: 200 })), // ActivationController_funnel
     http.get(`${baseUrl}/v1/platform/activation/stuck`, () => HttpResponse.json({"items":[{"nudgesSent":0,"since":"2026-01-01T00:00:00Z","step":"string","tenantId":"00000000-0000-7000-8000-000000000000"}],"nextCursor":"string"}, { status: 200 })), // ActivationController_stuck
     http.get(`${baseUrl}/v1/platform/aggregator/demand`, () => HttpResponse.json({"edgeAvailable":false,"from":"string","region":"string","rows":[{"area":"string","listedClinics":0,"searches":0,"specialty":"string","unmatched":0}],"to":"string"}, { status: 200 })), // AggregatorDemandController_demand
+    http.get(`${baseUrl}/v1/platform/audit-chain/status`, () => HttpResponse.json({"checkpointId":0,"firstBadId":0,"intact":false,"tipId":0,"truncated":false,"truncations":0,"verifyFailures":0,"verifyRuns":0}, { status: 200 })), // AuditChainStatusController_status
     http.get(`${baseUrl}/v1/platform/audit-log`, () => HttpResponse.json({"data":[{"action":"string","actorId":"00000000-0000-7000-8000-000000000000","actorName":"string","actorRole":"string","actorType":"string","after":{},"before":{},"createdAt":"2026-01-01T00:00:00Z","entityId":"00000000-0000-7000-8000-000000000000","entityType":"string","id":0,"ipAddress":"string","tenantId":"00000000-0000-7000-8000-000000000000","tenantName":"string","tenantSlug":"string"}],"page":{"limit":0,"nextCursor":"string"}}, { status: 200 })), // AuditSearchController_search
     http.get(`${baseUrl}/v1/platform/audit-log/export`, () => HttpResponse.json("string", { status: 200 })), // AuditSearchController_export
     http.post(`${baseUrl}/v1/platform/auth/login`, () => HttpResponse.json({}, { status: 200 })), // PlatformAuthController_login
@@ -1098,4 +1099,4 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
   ];
 }
 
-export const operationCount = 1084;
+export const operationCount = 1085;
