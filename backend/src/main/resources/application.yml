@@ -258,6 +258,12 @@ app:
       on-notify-path: ${ABDM_HIP_ON_NOTIFY_PATH:}
       on-request-path: ${ABDM_HIP_ON_REQUEST_PATH:}
       transfer-notify-path: ${ABDM_HIP_TRANSFER_NOTIFY_PATH:}
+    hiu: # IDC-059 M3 HIU calls below base-url + the public URL the HIPs push the encrypted data to; blank = not configured (503). Sandbox contract: Needs external action (DEP-05).
+      consent-init-path: ${ABDM_HIU_CONSENT_INIT_PATH:}
+      consent-fetch-path: ${ABDM_HIU_CONSENT_FETCH_PATH:}
+      health-information-request-path: ${ABDM_HIU_HI_REQUEST_PATH:}
+      on-notify-path: ${ABDM_HIU_ON_NOTIFY_PATH:}
+      data-push-url: ${ABDM_HIU_DATA_PUSH_URL:}
   whatsapp:
     # Meta WhatsApp Cloud API. Blank access token = LoggingWhatsAppClient (logs, never sends) —
     # every local/test run, same as spring.mail.host above.
