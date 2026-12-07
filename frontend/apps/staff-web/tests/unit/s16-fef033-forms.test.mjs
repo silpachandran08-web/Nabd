@@ -98,8 +98,16 @@ test("unsaved guard: only while dirty, and it asks the browser to confirm", asyn
   internals.H = { useEffect: (fn) => { cleanup = fn(); } };
   try {
     useUnsavedGuard(false); assert.equal(listeners.size, 0, "a clean form never warns");
-    useUnsavedGuard(true); assert.deepEqual([...listeners], [warnBeforeUnload]);
+    useUnsavedGuard(true); assert.equal(listeners.size, 1);
+    const [guard] = [...listeners]; guard(ev);
+    assert.equal(ev.prevented, true);
     cleanup(); assert.equal(listeners.size, 0, "leaving the dirty state removes the warning");
+    // two dirty forms: closing the first keeps the guard for the second
+    useUnsavedGuard(true); const closeA = cleanup;
+    useUnsavedGuard(true); const closeB = cleanup;
+    assert.equal(listeners.size, 2);
+    closeA(); assert.equal(listeners.size, 1, "the other dirty form is still guarded");
+    closeB(); assert.equal(listeners.size, 0);
   } finally { internals.H = prev; delete globalThis.window; }
 });
 
@@ -115,3 +123,4 @@ test("server field errors are wired in check-in and checkout (walk-in and bookin
   for (const f of ["components/arrivals/CheckInDialog.tsx", "(clinic)/checkout/[queueEntryId]/page.tsx", "components/arrivals/walk-in/WalkInDialog.tsx", "(clinic)/schedule/NewAppointmentDialog.tsx"])
     assert.match(src(f), /fe\.fail\(/, f);
 });
+

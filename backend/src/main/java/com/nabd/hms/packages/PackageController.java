@@ -60,8 +60,9 @@ public class PackageController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('packages:create')")
-    public PackageResponse create(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody PackageWriteRequest req) {
-        return catalogueService.create(tenantId, staffId, req);
+    public PackageResponse create(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody PackageWriteRequest req,
+                                  jakarta.servlet.http.HttpServletRequest http) {
+        return catalogueService.create(tenantId, staffId, req, com.nabd.hms.common.RequestMeta.clientIp(http));
     }
 
     @GetMapping("/{id}")
@@ -72,8 +73,9 @@ public class PackageController {
 
     @PatchMapping("/{id}")
     @PreAuthorize("hasAuthority('packages:edit')")
-    public PackageResponse update(@CurrentTenant UUID tenantId, @PathVariable UUID id, @Valid @RequestBody PackageWriteRequest req) {
-        return catalogueService.update(tenantId, id, req);
+    public PackageResponse update(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @PathVariable UUID id,
+                                  @Valid @RequestBody PackageWriteRequest req, jakarta.servlet.http.HttpServletRequest http) {
+        return catalogueService.update(tenantId, staffId, id, req, com.nabd.hms.common.RequestMeta.clientIp(http));
     }
 
     @PostMapping("/{id}/activate")
@@ -111,8 +113,9 @@ public class PackageController {
     @PostMapping("/sell")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('packages:create')")
-    public InstanceResponse sell(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody SellPackageRequest req) {
-        return instanceService.sell(tenantId, staffId, req);
+    public InstanceResponse sell(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody SellPackageRequest req,
+                                 jakarta.servlet.http.HttpServletRequest http) {
+        return instanceService.sell(tenantId, staffId, req, com.nabd.hms.common.RequestMeta.clientIp(http));
     }
 
     /** FIN-026: the patient agrees the instalment schedule (desk, or the patient-edge relay with channel 'whatsapp'). */

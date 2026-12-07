@@ -72,10 +72,10 @@ class BillingPricing {
                 : repo.findCatalogueCharges(tenantId, codes);
         // PHL-001: prescription-only also by schedule class or linked drug, not only the is_rx flag (one gate for the counter and the visit bill)
         java.util.Set<UUID> rxOnly = trusted ? java.util.Set.of() : pharmacy.rxOnly(catalogue.values().stream()
-                .filter(x -> x.active() && !x.isRx()).map(PharmacyChargeRow::id).toList());
+                .filter(x -> !x.isRx()).map(PharmacyChargeRow::id).toList());
         for (LineItemRequest li : lines) {
             PharmacyChargeRow c = catalogue.get(li.chargeCode());
-            if (c != null && (c.stocked() || c.isRx()) && !c.active()) { // H-04: an inactive Rx code must not fall through to free text
+            if (c != null && (c.stocked() || c.isRx() || rxOnly.contains(c.id())) && !c.active()) { // H-04: an inactive Rx code must not fall through to free text
                 throw new ApiException(HttpStatus.CONFLICT, "item-inactive", "Item no longer sold",
                         c.name() + " has been deactivated and can't be billed. Remove it from the bill.");
             }

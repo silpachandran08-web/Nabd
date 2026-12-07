@@ -110,7 +110,13 @@ public class PackageInstanceService {
 
     @Transactional
     public InstanceResponse sell(UUID tenantId, UUID staffId, SellPackageRequest req) {
-        return sell(tenantId, staffId, req, null);
+        return sell(tenantId, staffId, req, (Settlement) null);
+    }
+
+    /** PHL-001: the desk sale passes the request IP so the refusal audit row carries it. */
+    @Transactional
+    public InstanceResponse sell(UUID tenantId, UUID staffId, SellPackageRequest req, String ip) {
+        return sell(tenantId, staffId, req, null, "desk", ip);
     }
 
     @Transactional
@@ -121,6 +127,11 @@ public class PackageInstanceService {
     /** COM-045: {@code channel} ('desk' or 'whatsapp') travels on billing.package.sold.v1 so the card and invoice go out the same way the patient bought. */
     @Transactional
     InstanceResponse sell(UUID tenantId, UUID staffId, SellPackageRequest req, Settlement settlement, String channel) {
+        return sell(tenantId, staffId, req, settlement, channel, null);
+    }
+
+    @Transactional
+    InstanceResponse sell(UUID tenantId, UUID staffId, SellPackageRequest req, Settlement settlement, String channel, String ip) {
         tenantContext.set(tenantId);
         PackageRow pkg = repo.findPackage(tenantId, req.packageId()).orElseThrow(ApiException::notFound);
         if (!"on_sale".equals(pkg.status())) {
@@ -134,7 +145,7 @@ public class PackageInstanceService {
         List<PackageItemRow> items = repo.listItems(tenantId, req.packageId());
         java.util.Map<UUID, String> linked = new java.util.LinkedHashMap<>(); // PHL-001: a package may not carry a prescription-only item
         items.stream().filter(i -> i.chargeCatalogueId() != null).forEach(i -> linked.putIfAbsent(i.chargeCatalogueId(), i.name()));
-        rxGate.refuseRxOnly(tenantId, staffId, null, linked);
+        rxGate.refuseRxOnly(tenantId, staffId, ip, linked);
         var region = regions.region(clock.region(tenantId));
         String currency = region.currency();
 

@@ -96,6 +96,16 @@ class Com054RecallBookTest extends BookingTestBase {
         assertFalse(ctxHas(c, "recallDue"));
     }
 
+    @Test
+    void aStaleRecallFromAnEarlierContextIsDroppedWhenTheNewButtonsDoctorIsNotInThisClinic() {
+        Clinic c = clinic();
+        press(c, RecallBookIntent.action(c.doctor(), day(9)));
+        assertEquals(c.doctor().toString(), ctx(c, "doctorId"));
+        press(c, RecallBookIntent.action(UUID.randomUUID(), day(9)));
+        assertFalse(ctxHas(c, "recallDue"));
+        assertFalse(ctxHas(c, "doctorId"));
+    }
+
     private String firstDayAfterTap(Clinic c) {
         tapFirst(c);
         return ctx(c, "day");

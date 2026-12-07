@@ -210,6 +210,8 @@ class BookingFlow {
     Outcome beginRecall(Conversation c, UUID doctor, LocalDate due) {
         Map<String, String> ctx = new HashMap<>(c.context());
         ctx.remove("misses");
+        ctx.remove("recallDue"); // a stale recall from an earlier context must not survive a button whose doctor is not in this clinic
+        ctx.remove("doctorId");
         if (content(c).profile().doctors().stream().anyMatch(d -> d.id().equals(doctor))) { // a doctor of another clinic is never named
             ctx.put("doctorId", doctor.toString());
             ctx.put("recallDue", due.toString());

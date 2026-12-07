@@ -63,7 +63,8 @@ export const warnBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); 
 export function useUnsavedGuard(dirty: boolean) {
   useEffect(() => {
     if (!dirty) return;
-    window.addEventListener("beforeunload", warnBeforeUnload);
-    return () => window.removeEventListener("beforeunload", warnBeforeUnload);
+    const warn = (e: BeforeUnloadEvent) => warnBeforeUnload(e); // one listener per form: closing one dirty form keeps the guard for another
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 }
