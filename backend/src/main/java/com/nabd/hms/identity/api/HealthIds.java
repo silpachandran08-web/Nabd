@@ -16,6 +16,9 @@ public interface HealthIds {
 
     PatientIds ofPatient(UUID patientId);
 
+    /** IDC-058: the clinic's patient holding exactly this ABHA address (equality on the blind index, nothing fuzzy); empty when none. Never log the argument. */
+    Optional<UUID> patientByAbhaAddress(String abhaAddress);
+
     /** The clinic's Health Facility Registry id, once verified. */
     Optional<String> facilityHfrId();
 

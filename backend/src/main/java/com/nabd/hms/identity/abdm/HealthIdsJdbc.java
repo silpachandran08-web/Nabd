@@ -18,8 +18,10 @@ class HealthIdsJdbc implements HealthIds {
     private final JdbcTemplate jdbc;
     private final TenantContext tenantContext;
     private final FieldCipher cipher;
+    private final AbhaIdentifiers identifiers;
 
-    HealthIdsJdbc(JdbcTemplate jdbc, TenantContext tenantContext, FieldCipher cipher) {
+    HealthIdsJdbc(JdbcTemplate jdbc, TenantContext tenantContext, FieldCipher cipher, AbhaIdentifiers identifiers) {
+        this.identifiers = identifiers;
         this.jdbc = jdbc;
         this.tenantContext = tenantContext;
         this.cipher = cipher;
@@ -36,6 +38,12 @@ class HealthIdsJdbc implements HealthIds {
                             FieldCipher.Aad.of(tenant, "patient_identifiers", "value_enc", rs.getObject("id", UUID.class))), StandardCharsets.UTF_8));
                 }, tenant, patientId, AbhaIdentifiers.NUMBER, AbhaIdentifiers.ADDRESS);
         return new PatientIds(ids.get(AbhaIdentifiers.NUMBER), ids.get(AbhaIdentifiers.ADDRESS));
+    }
+
+    @Override
+    public Optional<UUID> patientByAbhaAddress(String abhaAddress) {
+        if (abhaAddress == null || abhaAddress.isBlank()) return Optional.empty();
+        return identifiers.findPatient(AbhaIdentifiers.ADDRESS, AbhaIdentifiers.normalise(AbhaIdentifiers.ADDRESS, abhaAddress));
     }
 
     @Override

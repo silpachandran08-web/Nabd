@@ -3521,6 +3521,34 @@ schemas:
       queue_entry_id: operational
       token_number: operational
       created_at: operational
+    abdm_hi_requests:  # IDC-058: ids, the request window and the HIU's public key material; the bundle is never stored
+      tenant_id: operational
+      id: operational
+      transaction_id: operational
+      consent_ref: pii
+      artefact_id: operational
+      patient_id: pii
+      hi_types: phi
+      date_from: phi
+      date_to: phi
+      data_push_url: operational
+      hiu_public_key: operational
+      hiu_nonce: operational
+      hiu_key_expiry: operational
+      status: operational
+      review_due_at: operational
+      escalate_at: operational
+      escalated_at: operational
+      decided_by: pii
+      decided_at: operational
+      attempts: operational
+      next_attempt_at: operational
+      access_logged: operational
+      pushed_at: operational
+      notified_at: operational
+      failure_code: operational
+      created_at: operational
+      updated_at: operational
     privacy_notices:
       id: operational
       tenant_id: operational
@@ -5168,6 +5196,9 @@ schemas:
       updated_at: operational
       activated_at: operational
       closed_at: operational
+      source: operational
+      external_ref: pii
+      external_scope: phi
     consent_approvals:
       id: operational
       artefact_id: operational

@@ -226,6 +226,7 @@ app:
       clinical-intelligence: { connect-timeout-ms: 300, read-timeout-ms: 700 } # CLN-035: Rx safety budget 800 ms (hard cap in ClinicalIntelligenceClient), then the local rules
       edge: { connect-timeout-ms: 500, read-timeout-ms: 4000 } # ACC-054: one aggregate query
       abdm: { connect-timeout-ms: 2000, read-timeout-ms: 8000 } # IDC-017: ABHA at the desk, 8 s then a graceful skip (503 abdm-unavailable)
+      abdm-push: { connect-timeout-ms: 2000, read-timeout-ms: 15000 } # IDC-058: the encrypted package to the HIU's data-push URL
   # CLN-035: Clinical Intelligence service for Rx safety checks. Blank base-url = off (local rules only, the default).
   clinical-intelligence:
     base-url: ${CLINICAL_INTELLIGENCE_BASE_URL:}
@@ -244,6 +245,10 @@ app:
       login-verify-path: ${ABDM_ABHA_LOGIN_VERIFY_PATH:}
       enrol-otp-path: ${ABDM_ABHA_ENROL_OTP_PATH:}
       enrol-path: ${ABDM_ABHA_ENROL_PATH:}
+    hip: # IDC-058 M2 HIP answers below base-url; blank = not configured (503). Sandbox contract: Needs external action (DEP-05).
+      on-notify-path: ${ABDM_HIP_ON_NOTIFY_PATH:}
+      on-request-path: ${ABDM_HIP_ON_REQUEST_PATH:}
+      transfer-notify-path: ${ABDM_HIP_TRANSFER_NOTIFY_PATH:}
   whatsapp:
     # Meta WhatsApp Cloud API. Blank access token = LoggingWhatsAppClient (logs, never sends) —
     # every local/test run, same as spring.mail.host above.

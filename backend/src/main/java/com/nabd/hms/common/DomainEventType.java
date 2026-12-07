@@ -138,6 +138,8 @@ public enum DomainEventType {
     CONSENT_ARTEFACT_ACTIVATED("consent.artefact.activated.v1", "core/consent"),
     /** IDC-040: the providing facility narrowed the categories (never widened); the patient is told. Consumer: comms-gateway. */
     CONSENT_ARTEFACT_NARROWED("consent.artefact.narrowed.v1", "core/consent"),
+    /** IDC-058: an ABDM consent notified by the HIE-CM was mirrored into the consent plane (ids and the external reference only). Consumer: core.exchange. */
+    CONSENT_ARTEFACT_MIRRORED("consent.artefact.mirrored.v1", "core/consent"),
     ORGANIZATION_EXPORT_READY("organization.export.ready.v1", "core/organization"),
     TEMPLATE_STATUS_CHANGED("comms.template.status_changed.v1", "core/messaging"),
     MEDIA_ATTACHED("comms.media.attached.v1", "core/messaging"), // COM-033: published by the Comms Gateway, ids only

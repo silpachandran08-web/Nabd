@@ -120,6 +120,63 @@ public class ConsentArtefactService implements ConsentArtefacts {
     }
 
     @Override
+    public Mirrored mirrorExternal(MirrorCmd c) {
+        UUID tenant = tenantContext.current();
+        Instant now = clock.now().truncatedTo(ChronoUnit.SECONDS);
+        String region = clock.region(tenant);
+        if (c == null || c.personId() == null || c.externalRef() == null || c.externalRef().isBlank() || c.externalRef().length() > 100 || c.scopeJson() == null
+                || c.purposeCode() == null || !PURPOSE.matcher(c.purposeCode()).matches() || region == null) {
+            throw bad("invalid-consent", "A person, the ABDM consent id, a purpose and its scope are required.");
+        }
+        List<String> categories = categories(c.categories());
+        Instant validUntil = c.validUntil() == null ? null : c.validUntil().truncatedTo(ChronoUnit.SECONDS);
+        if (validUntil == null || !validUntil.isAfter(now)) throw bad("validity-out-of-range", "The consent has already expired.");
+        Instant cap = now.plus(CAP);
+        if (validUntil.isAfter(cap)) validUntil = cap; // narrowing only: the mirror lapses earlier than ABDM's expiry, never later
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("revision", 1);
+        body.put("region", region);
+        body.put("personId", c.personId().toString());
+        body.put("requestingTenantId", tenant.toString());
+        body.put("providingTenantId", tenant.toString());
+        body.put("purpose", c.purposeCode());
+        body.put("categories", categories);
+        body.put("validUntil", validUntil.toString());
+        body.put("storageMode", "VIEW");
+        body.put("source", "ABDM");
+        body.put("externalRef", c.externalRef());
+        body.put("scope", JSON.readValue(c.scopeJson(), Map.class));
+        String hash = ConsentSigner.hashOf(body);
+        ConsentStore.Mirrored m = store.mirrorExternal(tenant, region, c.personId(), c.externalRef(), c.purposeCode(), categories, validUntil, c.scopeJson(), Jcs.canonical(body), hash, now);
+        if (m.created()) {
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("region", region);
+            data.put("artefactId", m.id());
+            data.put("externalRef", c.externalRef());
+            data.put("source", "ABDM");
+            events.publish(tenant, DomainEventType.CONSENT_ARTEFACT_MIRRORED, m.id(), data);
+            auditStaff(tenant, null, "consent.artefact.mirrored", m.id(), Map.of("publicRef", m.publicRef(), "bodyHash", hash, "categories", categories));
+        }
+        return new Mirrored(m.id(), m.publicRef(), hash, m.created());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.Optional<External> externalOf(String externalRef) {
+        return store.findExternal(tenantContext.current(), externalRef).map(e -> new External(e.id(), e.publicRef(), e.personId(), e.status(), e.categories(), e.validUntil(),
+                e.bodyHash(), e.scopeJson()));
+    }
+
+    @Override
+    public String closeExternal(UUID id, String status) {
+        UUID tenant = tenantContext.current();
+        party(tenant, id);
+        String result = store.closeExternal(tenant, id, status, clock.now());
+        audit.record(tenant, "system", null, "ABDM", "System", null, "consent.artefact." + status.toLowerCase(java.util.Locale.ROOT), "consent_artefact", id, null, Map.of("source", "ABDM"));
+        return result;
+    }
+
+    @Override
     public String approve(UUID id, String capacity, UUID approverRef, String channel, String bodyHash) {
         UUID tenant = tenantContext.current();
         ConsentStore.Row r = party(tenant, id);
