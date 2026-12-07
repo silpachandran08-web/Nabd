@@ -31,6 +31,12 @@ class Cln048ProcedureSessionsApiTest extends ApiTestBase {
 
     @Autowired
     private PlanEntitlements planEntitlements;
+    @Autowired
+    private java.util.List<com.nabd.hms.shared.events.consumer.EventConsumer> consumers;
+    @Autowired
+    private com.nabd.hms.messaging.NotificationService notifications;
+    @Autowired
+    private tools.jackson.databind.ObjectMapper mapper;
 
     private record Clinic(SeededTenant t, SeededStaff owner, String ownerToken, SeededStaff doctor, String doctorToken, String patientId, String visitId) {
     }
@@ -228,5 +234,47 @@ class Cln048ProcedureSessionsApiTest extends ApiTestBase {
         assertThat(session(other, procId, PEEL, Map.of()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(exchange("/v1/specialty/sessions", HttpMethod.POST, authedJsonBody(other.doctorToken(), Map.of("queueEntryId", c.visitId(), "procedureId", procId,
                 "settings", PEEL, "reactionGrade", 1)), Map.class).getStatusCode().is2xxSuccessful()).isFalse();
+    }
+
+    @Test
+    void ac_postCare_completedSessionSendsAPhiFreeSecureLink_onceAndOnlyWithPostCareText() {
+        Clinic c = clinic();
+        inTenantTx(c.t().id(), () -> jdbc.update("INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count, status) "
+                + "VALUES (?, 'secure_link', ?, 'en', 'UTILITY', 'Clinic', 'Hello {{1}}, open {{2}}', 2, 'approved')", c.t().id(), "m_" + UUID.randomUUID().toString().replace("-", "")));
+        inTenantTx(c.t().id(), () -> {
+            for (String type : List.of("data_processing", "messaging")) {
+                jdbc.update("INSERT INTO consents (tenant_id, patient_id, consent_type) SELECT ?, ?::uuid, ? WHERE NOT EXISTS "
+                        + "(SELECT 1 FROM consents WHERE patient_id = ?::uuid AND consent_type = ? AND withdrawn_at IS NULL)", c.t().id(), c.patientId(), type, c.patientId(), type);
+            }
+        });
+        String procId = (String) saveItem(c, "Glycolic peel 35%", "PEEL", "peel", Map.of("postCare", "CLINIC-POSTCARE-WORDING")).getBody().get("id");
+        consent(c, "PEEL", order(c, "PEEL"));
+        String sessionId = (String) session(c, procId, PEEL, Map.of()).getBody().get("sessionId");
+        Map<String, Object> data = Map.of("sessionId", sessionId, "procedureId", procId, "hasPostCare", true);
+        for (int i = 0; i < 2; i++) { // redelivery changes nothing
+            inTenantTx(c.t().id(), () -> consumers.stream().filter(x -> x.group().equals("care-procedure-post-care")).findFirst().orElseThrow()
+                    .handle(new com.nabd.hms.shared.events.consumer.EventConsumer.Event("ev:in:x", "1-0", UUID.randomUUID().toString(),
+                            "specialty.session.completed.v1", c.t().id(), null, 1, mapper.valueToTree(data))));
+        }
+        assertThat(count(c, "SELECT count(*) FROM notification_requests WHERE purpose = 'secure_link'")).isEqualTo(1);
+        UUID req = inTenantTx(c.t().id(), () -> jdbc.queryForObject("SELECT id FROM notification_requests WHERE purpose = 'secure_link'", UUID.class));
+        List<String> params = notifications.claim(req).params();
+        assertThat(params).hasSize(2);
+        assertThat(params.get(1)).contains("/l/").doesNotContain("CLINIC-POSTCARE-WORDING").doesNotContain("Glycolic");
+        assertThat(count(c, "SELECT count(*) FROM secure_links WHERE document_type = 'document'")).isEqualTo(1);
+    }
+
+    @Test
+    void ac_postCare_noTextNoMessage() {
+        Clinic c = clinic();
+        inTenantTx(c.t().id(), () -> jdbc.update("INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count, status) "
+                + "VALUES (?, 'secure_link', ?, 'en', 'UTILITY', 'Clinic', 'Hello {{1}}, open {{2}}', 2, 'approved')", c.t().id(), "m_" + UUID.randomUUID().toString().replace("-", "")));
+        String procId = (String) saveItem(c, "Plain peel", "PEEL", "peel", Map.of()).getBody().get("id");
+        consent(c, "PEEL", order(c, "PEEL"));
+        String sessionId = (String) session(c, procId, PEEL, Map.of()).getBody().get("sessionId");
+        inTenantTx(c.t().id(), () -> consumers.stream().filter(x -> x.group().equals("care-procedure-post-care")).findFirst().orElseThrow()
+                .handle(new com.nabd.hms.shared.events.consumer.EventConsumer.Event("ev:in:x", "1-0", UUID.randomUUID().toString(),
+                        "specialty.session.completed.v1", c.t().id(), null, 1, mapper.valueToTree(Map.of("sessionId", sessionId)))));
+        assertThat(count(c, "SELECT count(*) FROM notification_requests")).isZero();
     }
 }
