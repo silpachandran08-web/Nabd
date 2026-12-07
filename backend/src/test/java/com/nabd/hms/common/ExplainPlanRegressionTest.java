@@ -118,7 +118,7 @@ class ExplainPlanRegressionTest extends ApiTestBase {
                 (Object) dups.toArray(new String[0]))).isEmpty();
         // the unique indexes that replace them
         for (String[] u : new String[][]{{"patients", "(tenant_id, mrn)"}, {"staff", "(tenant_id, email)"},
-                {"attendance_records", "(tenant_id, staff_id, record_date)"}, {"sessions", "(token_hash)"}}) {
+                {"attendance_records", "(tenant_id, staff_id, record_date)"}, {"sessions", "(token_hash, created_at)"}}) {
             Integer n = jdbc.queryForObject("SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND tablename=? AND indexdef LIKE 'CREATE UNIQUE INDEX%' AND indexdef LIKE ?",
                     Integer.class, u[0], "%" + u[1]);
             assertThat(n).as(u[0]).isGreaterThanOrEqualTo(1);

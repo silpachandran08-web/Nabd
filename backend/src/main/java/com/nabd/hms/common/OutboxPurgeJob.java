@@ -8,7 +8,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** OPS-014: keeps outbox_events flat. Deletes done rows after 7 days and dead rows after 90 (dead rows are kept
+/** OPS-014: keeps outbox_events flat. OPS-069: outbox_events is a weekly partition (V5450); after the batch purge, scheduled() creates the weeks
+ * ahead and drops every week older than the dead-row retention (90 days) that holds no pending or processing row.
+ * The 7-day delete of done rows stays: a week cannot be dropped while an undelivered row is in it. Deletes done rows after 7 days and dead rows after 90 (dead rows are kept
  * longer for investigation). OPS-013: retention, batch (10k), pause and the nightly window (03:15 cell-local) come from
  * the shared app.purge.* settings, like the other purge jobs; each batch is its own statement. */
 @Component
@@ -48,6 +50,8 @@ public class OutboxPurgeJob {
     public int purge(int batchSize) {
         int total = BatchedPurge.run(b -> repo.purgeBatch(doneDays, deadDays, b), batchSize, pauseMs, maxBatches);
         if (total > 0) log.info("outbox purge removed {} finished events", total);
+        int dropped = repo.maintainPartitions(deadDays); // OPS-069: weeks ahead, then expired weeks
+        if (dropped > 0) log.info("outbox partitions dropped: {}", dropped);
         return total;
     }
 }

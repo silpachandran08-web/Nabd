@@ -41,7 +41,7 @@ resource "aws_cloudwatch_metric_alarm" "pitr_lag_heartbeat" {
 # OPS-013: page the on-call when a retention purge job fails on 3 consecutive days (one run a night, outbox included). Source: the app's job_failures_total{job} counter on /actuator/prometheus,
 # shipped per scrape as a delta into namespace Nabd/Jobs with the job label as dimension (cell CloudWatch agent).
 locals {
-  purge_jobs = ["sessions-purge", "login-attempts-purge", "messages-purge", "outbox-purge"]
+  purge_jobs = ["sessions-purge", "login-attempts-purge", "messages-purge", "outbox-purge", "sessions-partitions", "login-attempts-partitions", "messages-partitions"] # OPS-069: the partition upkeep of the same tables
 }
 
 resource "aws_cloudwatch_metric_alarm" "purge_job_failing" {

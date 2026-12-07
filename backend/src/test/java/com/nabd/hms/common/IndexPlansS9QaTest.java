@@ -179,7 +179,7 @@ class IndexPlansS9QaTest extends ApiTestBase {
     @Test
     void fourDuplicatesGone_andEachIsCoveredByAUniqueIndexOnTheSameColumns() {
         String[][] dup = {{"idx_patients_mrn", "patients", "tenant_id,mrn"}, {"idx_staff_tenant_email", "staff", "tenant_id,email"},
-                {"idx_attendance_records_month", "attendance_records", "tenant_id,staff_id,record_date"}, {"idx_sessions_token_hash", "sessions", "token_hash"}};
+                {"idx_attendance_records_month", "attendance_records", "tenant_id,staff_id,record_date"}, {"idx_sessions_token_hash", "sessions", "token_hash,created_at"}};
         for (String[] d : dup) {
             assertThat(jdbc.queryForList("SELECT 1 FROM pg_indexes WHERE indexname = ?", d[0])).as(d[0]).isEmpty();
             List<String> cols = jdbc.queryForList("SELECT (SELECT string_agg(a.attname, ',' ORDER BY k.ord) FROM unnest(i.indkey) WITH ORDINALITY k(attnum, ord) " +
