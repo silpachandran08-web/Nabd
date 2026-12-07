@@ -13,9 +13,9 @@ export const HOSPITAL_ROUTE_MODULE: Record<string, HospitalModule> = {
 /** True when the nav item may show. Unknown modes (not loaded, older server) never hide an item; an off module hides its screens. */
 export function hospitalNavAllowed(href: string, items: readonly HospitalModuleItem[] | null): boolean {
   const path = href.split("?")[0];
-  const module = Object.entries(HOSPITAL_ROUTE_MODULE).find(([p]) => path === p || path.startsWith(`${p}/`))?.[1];
-  if (!module || !items) return true;
-  const item = items.find((i) => i.module === module);
+  const mod = Object.entries(HOSPITAL_ROUTE_MODULE).find(([p]) => path === p || path.startsWith(`${p}/`))?.[1];
+  if (!mod || !items) return true;
+  const item = items.find((i) => i.module === mod);
   return !item || item.mode !== "off";
 }
 
