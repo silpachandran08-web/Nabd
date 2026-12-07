@@ -53,6 +53,9 @@ owner,GET /v1/billing/otc-charges,billing:view,allow
 owner,GET /v1/billing/payment-intents/{id},billing:view,allow
 owner,GET /v1/billing/refund-requests,billing:view,allow
 owner,GET /v1/billing/refund-requests/{id}/sources,billing:view,allow
+owner,GET /v1/billing/settlements,reports:view&billing:approve,allow
+owner,GET /v1/billing/settlements/unsettled,reports:view&billing:approve,allow
+owner,GET /v1/billing/settlements/{id}/lines,reports:view&billing:approve,allow
 owner,GET /v1/billing/tax/guided-picker,setup:view,allow
 owner,GET /v1/booking-page,setup:view,allow
 owner,GET /v1/booking-policy,queue:view,allow
@@ -267,7 +270,9 @@ owner,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,allow
 owner,GET /v1/pharmacy/quarantine,pharmacy:view,allow
 owner,GET /v1/pharmacy/refill-requests,pharmacy:dispense,allow
 owner,GET /v1/pharmacy/registers/{type},pharmacy:register,allow
+owner,GET /v1/pharmacy/registers/{type}/balances,pharmacy:register,allow
 owner,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,allow
+owner,GET /v1/pharmacy/registers/{type}/verify,pharmacy:register,allow
 owner,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,allow
 owner,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 owner,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
@@ -710,6 +715,7 @@ owner,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,allow
+owner,POST /v1/pharmacy/registers/{type}/flags/{flagId}/resolve,pharmacy:register,allow
 owner,POST /v1/pharmacy/returns,billing:edit,allow
 owner,POST /v1/pharmacy/rx-lines/search,billing:create,allow
 owner,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,allow
@@ -959,6 +965,9 @@ owner_doctor,GET /v1/billing/otc-charges,billing:view,allow
 owner_doctor,GET /v1/billing/payment-intents/{id},billing:view,allow
 owner_doctor,GET /v1/billing/refund-requests,billing:view,allow
 owner_doctor,GET /v1/billing/refund-requests/{id}/sources,billing:view,allow
+owner_doctor,GET /v1/billing/settlements,reports:view&billing:approve,allow
+owner_doctor,GET /v1/billing/settlements/unsettled,reports:view&billing:approve,allow
+owner_doctor,GET /v1/billing/settlements/{id}/lines,reports:view&billing:approve,allow
 owner_doctor,GET /v1/billing/tax/guided-picker,setup:view,allow
 owner_doctor,GET /v1/booking-page,setup:view,allow
 owner_doctor,GET /v1/booking-policy,queue:view,allow
@@ -1173,7 +1182,9 @@ owner_doctor,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,allow
 owner_doctor,GET /v1/pharmacy/quarantine,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/refill-requests,pharmacy:dispense,allow
 owner_doctor,GET /v1/pharmacy/registers/{type},pharmacy:register,allow
+owner_doctor,GET /v1/pharmacy/registers/{type}/balances,pharmacy:register,allow
 owner_doctor,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,allow
+owner_doctor,GET /v1/pharmacy/registers/{type}/verify,pharmacy:register,allow
 owner_doctor,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,allow
 owner_doctor,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 owner_doctor,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
@@ -1616,6 +1627,7 @@ owner_doctor,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,al
 owner_doctor,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,allow
+owner_doctor,POST /v1/pharmacy/registers/{type}/flags/{flagId}/resolve,pharmacy:register,allow
 owner_doctor,POST /v1/pharmacy/returns,billing:edit,allow
 owner_doctor,POST /v1/pharmacy/rx-lines/search,billing:create,allow
 owner_doctor,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,allow
@@ -1865,6 +1877,9 @@ doctor,GET /v1/billing/otc-charges,billing:view,allow
 doctor,GET /v1/billing/payment-intents/{id},billing:view,allow
 doctor,GET /v1/billing/refund-requests,billing:view,allow
 doctor,GET /v1/billing/refund-requests/{id}/sources,billing:view,allow
+doctor,GET /v1/billing/settlements,reports:view&billing:approve,deny-403
+doctor,GET /v1/billing/settlements/unsettled,reports:view&billing:approve,deny-403
+doctor,GET /v1/billing/settlements/{id}/lines,reports:view&billing:approve,deny-403
 doctor,GET /v1/billing/tax/guided-picker,setup:view,deny-403
 doctor,GET /v1/booking-page,setup:view,deny-403
 doctor,GET /v1/booking-policy,queue:view,allow
@@ -2079,7 +2094,9 @@ doctor,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
 doctor,GET /v1/pharmacy/quarantine,pharmacy:view,allow
 doctor,GET /v1/pharmacy/refill-requests,pharmacy:dispense,deny-403
 doctor,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
+doctor,GET /v1/pharmacy/registers/{type}/balances,pharmacy:register,deny-403
 doctor,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
+doctor,GET /v1/pharmacy/registers/{type}/verify,pharmacy:register,deny-403
 doctor,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,deny-403
 doctor,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 doctor,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
@@ -2522,6 +2539,7 @@ doctor,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
+doctor,POST /v1/pharmacy/registers/{type}/flags/{flagId}/resolve,pharmacy:register,deny-403
 doctor,POST /v1/pharmacy/returns,billing:edit,deny-403
 doctor,POST /v1/pharmacy/rx-lines/search,billing:create,deny-403
 doctor,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,deny-403
@@ -2771,6 +2789,9 @@ nurse,GET /v1/billing/otc-charges,billing:view,deny-403
 nurse,GET /v1/billing/payment-intents/{id},billing:view,deny-403
 nurse,GET /v1/billing/refund-requests,billing:view,deny-403
 nurse,GET /v1/billing/refund-requests/{id}/sources,billing:view,deny-403
+nurse,GET /v1/billing/settlements,reports:view&billing:approve,deny-403
+nurse,GET /v1/billing/settlements/unsettled,reports:view&billing:approve,deny-403
+nurse,GET /v1/billing/settlements/{id}/lines,reports:view&billing:approve,deny-403
 nurse,GET /v1/billing/tax/guided-picker,setup:view,deny-403
 nurse,GET /v1/booking-page,setup:view,deny-403
 nurse,GET /v1/booking-policy,queue:view,allow
@@ -2985,7 +3006,9 @@ nurse,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
 nurse,GET /v1/pharmacy/quarantine,pharmacy:view,allow
 nurse,GET /v1/pharmacy/refill-requests,pharmacy:dispense,deny-403
 nurse,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
+nurse,GET /v1/pharmacy/registers/{type}/balances,pharmacy:register,deny-403
 nurse,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
+nurse,GET /v1/pharmacy/registers/{type}/verify,pharmacy:register,deny-403
 nurse,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,deny-403
 nurse,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 nurse,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
@@ -3428,6 +3451,7 @@ nurse,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
+nurse,POST /v1/pharmacy/registers/{type}/flags/{flagId}/resolve,pharmacy:register,deny-403
 nurse,POST /v1/pharmacy/returns,billing:edit,deny-403
 nurse,POST /v1/pharmacy/rx-lines/search,billing:create,deny-403
 nurse,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,deny-403
@@ -3677,6 +3701,9 @@ receptionist,GET /v1/billing/otc-charges,billing:view,allow
 receptionist,GET /v1/billing/payment-intents/{id},billing:view,allow
 receptionist,GET /v1/billing/refund-requests,billing:view,allow
 receptionist,GET /v1/billing/refund-requests/{id}/sources,billing:view,allow
+receptionist,GET /v1/billing/settlements,reports:view&billing:approve,deny-403
+receptionist,GET /v1/billing/settlements/unsettled,reports:view&billing:approve,deny-403
+receptionist,GET /v1/billing/settlements/{id}/lines,reports:view&billing:approve,deny-403
 receptionist,GET /v1/billing/tax/guided-picker,setup:view,deny-403
 receptionist,GET /v1/booking-page,setup:view,deny-403
 receptionist,GET /v1/booking-policy,queue:view,allow
@@ -3891,7 +3918,9 @@ receptionist,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
 receptionist,GET /v1/pharmacy/quarantine,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/refill-requests,pharmacy:dispense,deny-403
 receptionist,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
+receptionist,GET /v1/pharmacy/registers/{type}/balances,pharmacy:register,deny-403
 receptionist,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
+receptionist,GET /v1/pharmacy/registers/{type}/verify,pharmacy:register,deny-403
 receptionist,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,deny-403
 receptionist,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 receptionist,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
@@ -4334,6 +4363,7 @@ receptionist,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,de
 receptionist,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
+receptionist,POST /v1/pharmacy/registers/{type}/flags/{flagId}/resolve,pharmacy:register,deny-403
 receptionist,POST /v1/pharmacy/returns,billing:edit,allow
 receptionist,POST /v1/pharmacy/rx-lines/search,billing:create,allow
 receptionist,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,deny-403
@@ -4583,6 +4613,9 @@ frontdesk_vitals,GET /v1/billing/otc-charges,billing:view,allow
 frontdesk_vitals,GET /v1/billing/payment-intents/{id},billing:view,allow
 frontdesk_vitals,GET /v1/billing/refund-requests,billing:view,allow
 frontdesk_vitals,GET /v1/billing/refund-requests/{id}/sources,billing:view,allow
+frontdesk_vitals,GET /v1/billing/settlements,reports:view&billing:approve,deny-403
+frontdesk_vitals,GET /v1/billing/settlements/unsettled,reports:view&billing:approve,deny-403
+frontdesk_vitals,GET /v1/billing/settlements/{id}/lines,reports:view&billing:approve,deny-403
 frontdesk_vitals,GET /v1/billing/tax/guided-picker,setup:view,deny-403
 frontdesk_vitals,GET /v1/booking-page,setup:view,deny-403
 frontdesk_vitals,GET /v1/booking-policy,queue:view,allow
@@ -4797,7 +4830,9 @@ frontdesk_vitals,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-40
 frontdesk_vitals,GET /v1/pharmacy/quarantine,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/refill-requests,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
+frontdesk_vitals,GET /v1/pharmacy/registers/{type}/balances,pharmacy:register,deny-403
 frontdesk_vitals,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
+frontdesk_vitals,GET /v1/pharmacy/registers/{type}/verify,pharmacy:register,deny-403
 frontdesk_vitals,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,deny-403
 frontdesk_vitals,GET /v1/pharmacy/reports/expiry,pharmacy:view,allow
 frontdesk_vitals,GET /v1/pharmacy/reports/valuation,pharmacy:view,allow
@@ -5240,6 +5275,7 @@ frontdesk_vitals,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispens
 frontdesk_vitals,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
+frontdesk_vitals,POST /v1/pharmacy/registers/{type}/flags/{flagId}/resolve,pharmacy:register,deny-403
 frontdesk_vitals,POST /v1/pharmacy/returns,billing:edit,allow
 frontdesk_vitals,POST /v1/pharmacy/rx-lines/search,billing:create,allow
 frontdesk_vitals,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,deny-403
@@ -5489,6 +5525,9 @@ lab_technician,GET /v1/billing/otc-charges,billing:view,deny-403
 lab_technician,GET /v1/billing/payment-intents/{id},billing:view,deny-403
 lab_technician,GET /v1/billing/refund-requests,billing:view,deny-403
 lab_technician,GET /v1/billing/refund-requests/{id}/sources,billing:view,deny-403
+lab_technician,GET /v1/billing/settlements,reports:view&billing:approve,deny-403
+lab_technician,GET /v1/billing/settlements/unsettled,reports:view&billing:approve,deny-403
+lab_technician,GET /v1/billing/settlements/{id}/lines,reports:view&billing:approve,deny-403
 lab_technician,GET /v1/billing/tax/guided-picker,setup:view,deny-403
 lab_technician,GET /v1/booking-page,setup:view,deny-403
 lab_technician,GET /v1/booking-policy,queue:view,deny-403
@@ -5703,7 +5742,9 @@ lab_technician,GET /v1/pharmacy/purchase-orders/{id},pharmacy:purchase,deny-403
 lab_technician,GET /v1/pharmacy/quarantine,pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/refill-requests,pharmacy:dispense,deny-403
 lab_technician,GET /v1/pharmacy/registers/{type},pharmacy:register,deny-403
+lab_technician,GET /v1/pharmacy/registers/{type}/balances,pharmacy:register,deny-403
 lab_technician,GET /v1/pharmacy/registers/{type}/export,pharmacy:register,deny-403
+lab_technician,GET /v1/pharmacy/registers/{type}/verify,pharmacy:register,deny-403
 lab_technician,GET /v1/pharmacy/reorder-suggestions,pharmacy:purchase,deny-403
 lab_technician,GET /v1/pharmacy/reports/expiry,pharmacy:view,deny-403
 lab_technician,GET /v1/pharmacy/reports/valuation,pharmacy:view,deny-403
@@ -6146,6 +6187,7 @@ lab_technician,POST /v1/pharmacy/refill-requests/{id}/approve,pharmacy:dispense,
 lab_technician,POST /v1/pharmacy/refill-requests/{id}/packed,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/refill-schedules/{id}/request,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/registers/{type}/corrections,pharmacy:register,deny-403
+lab_technician,POST /v1/pharmacy/registers/{type}/flags/{flagId}/resolve,pharmacy:register,deny-403
 lab_technician,POST /v1/pharmacy/returns,billing:edit,deny-403
 lab_technician,POST /v1/pharmacy/rx-lines/search,billing:create,deny-403
 lab_technician,POST /v1/pharmacy/rx-verifications,pharmacy:dispense,deny-403

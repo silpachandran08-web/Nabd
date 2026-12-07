@@ -7417,6 +7417,149 @@ paths:
       tags:
       - billing
       x-required-permission: billing:view
+  /v1/billing/settlements:
+    get:
+      operationId: SettlementController_list
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin022SettlementPage"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: hasAuthority('reports:view') and hasAuthority('billing:approve')
+  /v1/billing/settlements/unsettled:
+    get:
+      operationId: SettlementController_unsettled
+      parameters:
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 100
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin022UnsettledList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: hasAuthority('reports:view') and hasAuthority('billing:approve')
+  /v1/billing/settlements/{id}/lines:
+    get:
+      operationId: SettlementController_lines
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin022SettlementLines"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - billing
+      x-required-permission: hasAuthority('reports:view') and hasAuthority('billing:approve')
   /v1/billing/tax/guided-picker:
     get:
       operationId: TaxHeadController_picker
@@ -28045,6 +28188,72 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:register
+  /v1/pharmacy/registers/{type}/balances:
+    get:
+      operationId: ControlledRegisterController_balances
+      parameters:
+      - in: path
+        name: type
+        required: true
+        schema:
+          type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PharmacyRegisterBalance"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:register
   /v1/pharmacy/registers/{type}/corrections:
     post:
       operationId: ControlledRegisterController_correct
@@ -28122,6 +28331,88 @@ paths:
               schema:
                 type: string
                 format: byte
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:register
+  /v1/pharmacy/registers/{type}/flags/{flagId}/resolve:
+    post:
+      operationId: ControlledRegisterController_resolve
+      parameters:
+      - in: path
+        name: type
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: flagId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyRegisterFlagResolution"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:register
+  /v1/pharmacy/registers/{type}/verify:
+    get:
+      operationId: ControlledRegisterController_verify
+      parameters:
+      - in: path
+        name: type
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PharmacyRegisterChainCheck"
           description: OK
         "401":
           content:
@@ -49789,6 +50080,8 @@ components:
         date:
           type: string
           format: date
+        gateway:
+          $ref: "#/components/schemas/Fin022DayCloseGateway"
         methods:
           type: array
           items:
@@ -53117,6 +53410,143 @@ components:
         uploadId:
           type: string
           format: uuid
+    Fin022DayCloseGateway:
+      type: object
+      properties:
+        collectedCount:
+          type: integer
+          format: int32
+        collectedMinor:
+          type: integer
+          format: int64
+        exceptions:
+          type: integer
+          format: int32
+        refundedMinor:
+          type: integer
+          format: int64
+        settledNetMinor:
+          type: integer
+          format: int64
+        settlements:
+          type: integer
+          format: int32
+        unsettled:
+          type: integer
+          format: int32
+    Fin022SettlementItem:
+      type: object
+      properties:
+        currency:
+          type: string
+        date:
+          type: string
+          format: date
+        exceptions:
+          type: integer
+          format: int32
+        feesMinor:
+          type: integer
+          format: int64
+        grossMinor:
+          type: integer
+          format: int64
+        matched:
+          type: integer
+          format: int32
+        netMinor:
+          type: integer
+          format: int64
+        provider:
+          type: string
+        settlementId:
+          type: string
+          format: uuid
+        taxOnFeesMinor:
+          type: integer
+          format: int64
+    Fin022SettlementLine:
+      type: object
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+        feeMinor:
+          type: integer
+          format: int64
+        gatewayRef:
+          type: string
+        kind:
+          type: string
+        lineId:
+          type: string
+          format: uuid
+        matchStatus:
+          type: string
+        nabdAmountMinor:
+          type: integer
+          format: int64
+        paymentId:
+          type: string
+          format: uuid
+        taxMinor:
+          type: integer
+          format: int64
+    Fin022SettlementLines:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin022SettlementLine"
+    Fin022SettlementPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin022SettlementItem"
+        nextCursor:
+          type: string
+    Fin022UnsettledList:
+      type: object
+      properties:
+        asOf:
+          type: string
+          format: date
+        graceDays:
+          type: integer
+          format: int32
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin022UnsettledPayment"
+        total:
+          type: integer
+          format: int32
+    Fin022UnsettledPayment:
+      type: object
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        gatewayRef:
+          type: string
+        invoiceId:
+          type: string
+          format: uuid
+        method:
+          type: string
+        paymentId:
+          type: string
+          format: uuid
+        provider:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
     FlagRequest:
       type: object
       properties:
@@ -62332,6 +62762,13 @@ components:
             $ref: "#/components/schemas/PharmacyPoReceiptLineRequest"
           maxItems: 200
           minItems: 0
+        witnessPin:
+          type: string
+          maxLength: 20
+          minLength: 0
+        witnessStaffId:
+          type: string
+          format: uuid
       required:
       - billDate
       - billNumber
@@ -62515,6 +62952,41 @@ components:
           type: number
           exclusiveMinimum: false
           minimum: 0
+    PharmacyRegisterBalance:
+      type: object
+      properties:
+        batchId:
+          type: string
+          format: uuid
+        batchNo:
+          type: string
+        flagId:
+          type: string
+          format: uuid
+        itemId:
+          type: string
+          format: uuid
+        itemName:
+          type: string
+        matches:
+          type: boolean
+        onHand:
+          type: integer
+          format: int32
+        registerBalance:
+          type: integer
+          format: int32
+    PharmacyRegisterChainCheck:
+      type: object
+      properties:
+        brokenAtSeq:
+          type: integer
+          format: int64
+        intact:
+          type: boolean
+        rows:
+          type: integer
+          format: int64
     PharmacyRegisterCorrectionRequest:
       type: object
       properties:
@@ -62533,6 +63005,13 @@ components:
           type: string
           maxLength: 500
           minLength: 0
+        witnessPin:
+          type: string
+          maxLength: 20
+          minLength: 0
+        witnessStaffId:
+          type: string
+          format: uuid
       required:
       - field
       - newValue
@@ -62568,6 +63047,8 @@ components:
           format: uuid
         itemName:
           type: string
+        movementReason:
+          type: string
         occurredAt:
           type: string
           format: date-time
@@ -62580,6 +63061,9 @@ components:
         prescriberRegNo:
           type: string
         qty:
+          type: integer
+          format: int32
+        qtyDelta:
           type: integer
           format: int32
         recordedAt:
@@ -62603,6 +63087,18 @@ components:
         seq:
           type: integer
           format: int64
+        witnessStaffId:
+          type: string
+          format: uuid
+    PharmacyRegisterFlagResolution:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - note
     PharmacyRegisterPage:
       type: object
       properties:
@@ -69600,6 +70096,10 @@ components:
             $ref: "#/components/schemas/QuarantineLineRequest"
           maxItems: 200
           minItems: 0
+        lossReportRef:
+          type: string
+          maxLength: 100
+          minLength: 0
         method:
           type: string
           minLength: 1
@@ -69922,6 +70422,13 @@ components:
           type: string
           maxLength: 200
           minLength: 0
+        witnessPin:
+          type: string
+          maxLength: 20
+          minLength: 0
+        witnessStaffId:
+          type: string
+          format: uuid
       required:
       - lines
       - supplierName
