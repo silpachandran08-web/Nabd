@@ -65,6 +65,9 @@ class DomainEventHandlers {
                     if (t == DomainEventType.VISIT_COMPLETED || t == DomainEventType.APPOINTMENT_NO_SHOW) {
                         continue; // IDC-014: patient.proxy.VisitInstructionsConsumer / MissedVisitAlertConsumer (care fan-out)
                     }
+                    if (t == DomainEventType.SPECIALTY_SESSION_COMPLETED) {
+                        continue; // CLN-048: patient.proxy.ProcedurePostCareConsumer sends the post-care secure link
+                    }
                     registry.registerBeanDefinition("domainEventLogHandler." + t.type(),
                             new RootBeanDefinition(LogOnly.class, () -> new LogOnly(t.type())));
                 }

@@ -100,6 +100,36 @@ class CareFanoutService {
         return any ? out : List.of();
     }
 
+    /** specialty.session.completed.v1 (sessionId, CLN-048): the clinic's own post-care text for the procedure, as a PDF behind an OTP secure link, to the patient and record-scope caregivers. Nothing is written by us: no text, no message. */
+    void procedurePostCare(UUID sessionId) {
+        List<java.util.Map<String, Object>> rows = jdbc.queryForList("SELECT s.patient_id, s.queue_entry_id, c.name, c.post_care FROM procedure_sessions s JOIN procedure_catalogue c ON c.id = s.procedure_id AND c.tenant_id = s.tenant_id WHERE s.id = ?", sessionId);
+        if (rows.isEmpty() || rows.get(0).get("post_care") == null || rows.get(0).get("post_care").toString().isBlank()) {
+            return;
+        }
+        if (!jdbc.queryForList("SELECT 1 FROM notification_requests WHERE dedupe_key LIKE ? LIMIT 1", "procedure-post-care:" + sessionId + ":%").isEmpty()) {
+            return; // redelivered: no second file or link
+        }
+        UUID patient = (UUID) rows.get(0).get("patient_id");
+        List<CareRecipients.Recipient> to = care.recipients(patient, CareRecipients.MessageClass.CLINICAL);
+        if (to.isEmpty() || !notifications.sendable(NotificationPurpose.SECURE_LINK, "en")) {
+            log.info("procedure post-care skipped: no recipient or no approved secure_link template"); // log-phi-ok: fixed text
+            return;
+        }
+        List<String> pages = new ArrayList<>();
+        pages.add(jdbc.queryForObject("SELECT name FROM tenants WHERE id = ?", String.class, tenantContext.current()));
+        pages.add("Post-care instructions: " + rows.get(0).get("name"));
+        pages.add("");
+        pages.addAll(List.of(rows.get(0).get("post_care").toString().strip().split("\\R"))); // the clinic's wording as written; SimplePdf wraps long lines
+        UUID file = files.storeGenerated(null, "claim_pack", "application/pdf", SimplePdf.render(pages), patient, (UUID) rows.get(0).get("queue_entry_id"));
+        Integer days = jdbc.queryForObject("SELECT secure_link_ttl_days FROM tenants WHERE id = ?", Integer.class, tenantContext.current());
+        for (CareRecipients.Recipient r : to) {
+            links.issueFromChat("document", file, patient, r.patientId(), Duration.ofDays(days)).ifPresent(l -> notifications.request(new NotificationRequest(
+                    NotificationPurpose.SECURE_LINK, "care_clinical", patient, r.patientId(), null, null,
+                    List.of(jdbc.queryForObject("SELECT split_part(name, ' ', 1) FROM patients WHERE id = ?", String.class, r.patientId()), l.url()),
+                    null, null, null, "procedure-post-care:" + sessionId + ":" + r.patientId())));
+        }
+    }
+
     /** scheduling.appointment.no_show.v1 (appointmentId): caregivers of an elderly member only. */
     void noShow(UUID appointmentId) {
         UUID patient = jdbc.queryForList("SELECT patient_id FROM appointments WHERE id = ?", UUID.class, appointmentId).stream().findFirst().orElse(null);

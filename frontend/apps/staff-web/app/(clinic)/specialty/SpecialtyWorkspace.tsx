@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { EmptyState, ErrorState, Skeleton } from "../../components/ui/StateViews";
 import { errorText } from "../../lib/api";
+import DermProcedures from "./DermProcedures";
 import { workspaceView } from "./specialtyModel";
 import { useSpecialtyMe } from "./useSpecialtyMe";
 import s from "./specialty.module.css";
@@ -15,7 +16,8 @@ export default function SpecialtyWorkspace() {
   const q = useSpecialtyMe();
   if (q.isPending) return <main className={s.page}><Skeleton rows={4} label={t("loading")} /></main>;
   if (q.isError) return <main className={s.page}><ErrorState message={errorText(q.error, t("loadFailed"))} onRetry={() => q.refetch()} /></main>;
-  const v = workspaceView(q.data, locale);
+  const me = q.data;
+  const v = workspaceView(me, locale);
   if (!v) return <main className={s.page}><EmptyState icon="stethoscope" title={t("none")} hint={t("noneHint")} /></main>;
   return (
     <main className={s.page}>
@@ -31,6 +33,7 @@ export default function SpecialtyWorkspace() {
           </div>
         </section>
       )}
+      {me.primary === "DERM" && <DermProcedures writable={!v.readOnly} />}
       {v.widgets.length > 0 && (
         <section aria-label={t("tools")} className={s.widgets}>
           {v.widgets.map((w) => (
