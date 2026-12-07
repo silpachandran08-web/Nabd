@@ -1606,6 +1606,22 @@ schemas:
       sent_at: operational
       created_at: operational
       updated_at: operational
+    rx_exchange_submissions:  # CLN-028: one outbound ABDM PrescriptionRecord submission per signed prescription (ids, status and the bundle hash only, no medicines)
+      id: operational
+      tenant_id: operational
+      prescription_id: operational
+      queue_entry_id: operational
+      patient_id: pii
+      care_context: operational
+      status: operational
+      bundle_sha256: operational
+      external_ref: operational
+      attempts: operational
+      last_error: operational
+      next_attempt_at: operational
+      sent_at: operational
+      created_at: operational
+      updated_at: operational
     gateway_settlement_lines:  # FIN-022: one gateway entry per payment, refund or adjustment, with its match to a Nabd payment
       id: operational
       tenant_id: operational
