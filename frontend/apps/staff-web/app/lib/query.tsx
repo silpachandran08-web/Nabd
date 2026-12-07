@@ -61,6 +61,22 @@ export const stockAlertsQuery = () => queryOptions({
   queryFn: getter<{ counts?: { expiry: number; low: number; dead: number } }>("/pharmacy/alerts?limit=1"),
 });
 
+/** FEF-054: GET /lab/reports/inbox for the doctor's Results badge (`unread` = reports not yet seen). */
+export const labInboxQuery = () => queryOptions({
+  staleTime: 60_000,
+  refetchOnWindowFocus: false,
+  queryKey: key("lab", { list: "inbox-badge" }),
+  queryFn: getter<{ items: unknown[]; unread: number }>("/lab/reports/inbox"),
+});
+
+/** FEF-054: GET /recalls/callbacks for the Recalls badge; a doctor without the desk grant passes their own doctorId (as the screen does). */
+export const recallCallbacksQuery = (doctorId?: string) => queryOptions({
+  staleTime: 60_000,
+  refetchOnWindowFocus: false,
+  queryKey: key("recalls", { list: "callbacks-badge", ...(doctorId ? { doctorId } : {}) }),
+  queryFn: getter<{ items: unknown[]; nextCursor: string | null }>(`/recalls/callbacks${doctorId ? `?doctorId=${encodeURIComponent(doctorId)}` : ""}`),
+});
+
 /** Cancel whatever is in flight under these resources and fetch again; skipped while a mutation is
  * in flight so a poll never paints over an optimistic row. */
 export function useReload(...resources: string[]) {
