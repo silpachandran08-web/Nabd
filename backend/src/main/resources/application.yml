@@ -227,10 +227,19 @@ app:
       edge: { connect-timeout-ms: 500, read-timeout-ms: 4000 } # ACC-054: one aggregate query
       abdm: { connect-timeout-ms: 2000, read-timeout-ms: 8000 } # IDC-017: ABHA at the desk, 8 s then a graceful skip (503 abdm-unavailable)
       abdm-push: { connect-timeout-ms: 2000, read-timeout-ms: 15000 } # IDC-058: the encrypted package to the HIU's data-push URL
+      preauth-partner: { connect-timeout-ms: 2000, read-timeout-ms: 8000 } # FIN-037: claims middleware; a slow partner queues the request, the desk is not blocked
   # CLN-035: Clinical Intelligence service for Rx safety checks. Blank base-url = off (local rules only, the default).
   clinical-intelligence:
     base-url: ${CLINICAL_INTELLIGENCE_BASE_URL:}
     budget-ms: 800
+  # FIN-037 (DEC-31) cashless pre-auth through a certified claims middleware partner. Credentials live in the platform secret store
+  # (insurance-preauth-key: API key, insurance-preauth-webhook-secret: HMAC key). Blank base-url = not configured: requests queue as draft.
+  insurance:
+    preauth:
+      base-url: ${INSURANCE_PREAUTH_BASE_URL:}
+      submit-path: ${INSURANCE_PREAUTH_SUBMIT_PATH:/preauth}
+      poll-minutes: ${INSURANCE_PREAUTH_POLL_MINUTES:5}
+      worker-ms: ${INSURANCE_PREAUTH_WORKER_MS:10000}
   # IDC-016 ABDM bridge (DEC-33: off per clinic by default). Endpoints only; the bridge credentials live in the regional secret
   # store (platform secrets abdm-client-id / abdm-client-secret). Blank base-url or lookup template = "not configured" (503).
   abdm:

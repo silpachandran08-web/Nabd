@@ -1,0 +1,22 @@
+/* FIN-037 pre-auth board. Reuses the billing tokens; logical properties only (RTL). */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--nb-space-16); align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.chips { display: flex; gap: var(--nb-space-8); flex-wrap: wrap; margin-block-end: var(--nb-space-12); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: var(--nb-space-12); padding: 10px var(--nb-space-16); border-block-start: 1px solid var(--nb-border-subtle); min-block-size: 44px; width: 100%; background: none; border-inline: 0; border-block-end: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.row[aria-current="true"] { background: var(--nb-surface-2); }
+.pill { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; border: 1px solid; white-space: nowrap; }
+.ok { color: var(--nb-ok-500); border-color: var(--nb-ok-500); background: var(--nb-ok-tint); }
+.warn { color: var(--nb-warn-500); border-color: var(--nb-warn-500); background: var(--nb-warn-tint); }
+.bad { color: var(--nb-danger-500); border-color: var(--nb-danger-500); background: var(--nb-danger-tint); }
+.muted { color: var(--nb-text-tertiary); border-color: var(--nb-border-default); }
+.section { padding: var(--nb-space-12) var(--nb-space-16); border-block-start: 1px solid var(--nb-border-subtle); display: grid; gap: var(--nb-space-8); font-size: 13px; }
+.h { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--nb-text-tertiary); margin: 0; }
+.field { display: grid; gap: 4px; font-size: 13px; }
+.input, .select, .textarea { min-block-size: 44px; padding-inline: var(--nb-space-12); border-radius: 10px; border: 1px solid var(--nb-border-default); background: var(--nb-surface-2); color: var(--nb-text-primary); font: inherit; }
+.textarea { padding-block: var(--nb-space-8); min-block-size: 88px; }
+.check { display: flex; gap: var(--nb-space-8); align-items: center; min-block-size: 44px; }
+.flag { color: var(--nb-warn-500); font-weight: 600; }
+.err { background: var(--nb-danger-tint); color: var(--nb-danger-500); border-radius: 10px; padding: var(--nb-space-8) var(--nb-space-12); font-size: 13px; }
+.note { color: var(--nb-text-secondary); font-size: 12px; }
+.timeline { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.query { border: 1px solid var(--nb-warn-500); background: var(--nb-warn-tint); border-radius: 10px; padding: var(--nb-space-8) var(--nb-space-12); }

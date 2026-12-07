@@ -30,7 +30,7 @@ class InsuranceEntitlementGuard implements WebMvcConfigurer, HandlerInterceptor 
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(this).addPathPatterns("/v1/insurance/**");
+        registry.addInterceptor(this).addPathPatterns("/v1/insurance/**").excludePathPatterns("/v1/insurance/webhooks/*"); // FIN-037: the partner webhook is public, HMAC-signed
     }
 
     @Override

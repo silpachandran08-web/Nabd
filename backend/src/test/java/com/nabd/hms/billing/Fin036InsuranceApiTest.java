@@ -204,7 +204,7 @@ class Fin036InsuranceApiTest extends S10QaBillingSupport {
             var patterns = m.getKey().getPathPatternsCondition();
             if (patterns == null) continue;
             for (String p : patterns.getPatternValues()) {
-                if (!p.startsWith("/v1/insurance")) continue;
+                if (!p.startsWith("/v1/insurance") || p.startsWith("/v1/insurance/webhooks")) continue; // FIN-037: the partner webhook is public (HMAC), see Fin037PreauthApiTest
                 for (var method : m.getKey().getMethodsCondition().getMethods()) {
                     HttpMethod hm = HttpMethod.valueOf(method.name());
                     ResponseEntity<Map> r = exchange(p.replaceAll("\\{[^}]+}", id), hm,
@@ -215,7 +215,7 @@ class Fin036InsuranceApiTest extends S10QaBillingSupport {
                 }
             }
         }
-        assertThat(checked).as("insurance operations found").isEqualTo(8);
+        assertThat(checked).as("insurance operations found").isEqualTo(17); // 8 of FIN-036 + 9 of FIN-037
         Map ent = get(e.token(), "/v1/me/entitlements").getBody();
         assertThat(((List<Map<String, Object>>) ent.get("modules")).stream().filter(x -> "insurance".equals(x.get("code"))).findFirst().orElseThrow()
                 .get("enabled")).as("what the screens are hidden by").isEqualTo(false);

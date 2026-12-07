@@ -292,6 +292,11 @@ public class InsuranceService {
         return new String(cipher.decrypt(blob, FieldCipher.Aad.of(tenantId, "patient_policies", column, id)), StandardCharsets.UTF_8);
     }
 
+    /** FIN-037: the policy's member id for the claims partner (the only caller; never audited, logged or returned to the browser in the clear by the pre-auth flow). */
+    String memberId(UUID tenantId, PolicyRow p) {
+        return open(tenantId, "member_id_enc", p.id(), p.memberIdEnc());
+    }
+
     /** All but the last four characters hidden. */
     static String mask(String v) {
         return v.length() <= 4 ? "••••" : "•".repeat(v.length() - 4) + v.substring(v.length() - 4);

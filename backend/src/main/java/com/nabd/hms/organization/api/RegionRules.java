@@ -19,12 +19,14 @@ public interface RegionRules {
     /**
      * @param grievanceResolveDays COM-058: statutory days to resolve a privacy complaint (null = "without undue delay": no number)
      * @param teleRxListsApply CLN-060: the market applies the TPG tele-Rx drug lists; incidentCertHours / incidentBoardHours PLT-051: regulator breach clock windows (null = no clock)
+     * @param preauthScheme FIN-037: the cashless pre-auth scheme the market's claims middleware speaks (null = none); preauthSlaMinutes the insurer decision-time target (null = no timer)
      * @param standardTaxRate the headline rate in percent (AE 5, SA 15, QA 0), or null where there is no single rate (India GST slabs)
      * @param phoneNsnLength  advisory national-number lengths; validation itself is libphonenumber
      */
     record Region(String code, String name, String currency, int minorUnits, String taxRegime, BigDecimal standardTaxRate,
                   String regulator, String defaultTimezone, String phoneCountryCode, List<Integer> phoneNsnLength,
                   String cell, boolean active, boolean advertisingPermitRequired, Integer grievanceResolveDays,
-                  boolean teleRxListsApply, Integer incidentCertHours, Integer incidentBoardHours) {
+                  boolean teleRxListsApply, Integer incidentCertHours, Integer incidentBoardHours,
+                  String preauthScheme, Integer preauthSlaMinutes) {
     }
 }

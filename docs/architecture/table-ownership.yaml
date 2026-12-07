@@ -82,7 +82,7 @@ modules:
     reads: [tenants]  # PHL-043: the lab order sheet names the clinic; PHL-042: lab_reference_ranges; PHL-049: lab_reports (the report PDF is stored through FileStore, the link is issued through SecureDocumentLinks)
   insurance:
     # FIN-036: payers, plans, patient policies and the visit coverage
-    owns: [insurance_payers, insurance_plans, patient_policies, visit_coverages]
+    owns: [insurance_payers, insurance_plans, patient_policies, visit_coverages, preauth_requests, preauth_events, payer_packages]
     reads: []
   messaging:
     owns: [comms_cutover_flags, message_usage_alerts, messaging_suppressions, notification_requests, template_catalogue, template_lint_rules, whatsapp_inbound_events, whatsapp_messages, whatsapp_templates]

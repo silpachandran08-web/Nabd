@@ -1857,6 +1857,55 @@ schemas:
       updated_by: operational
       created_at: operational
       updated_at: operational
+    preauth_requests:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      visit_id: operational
+      policy_id: operational
+      payer_id: operational
+      parent_id: operational
+      partner: operational
+      external_ref: operational
+      status: operational
+      diagnosis_codes: phi
+      procedures: phi
+      reason: phi
+      requested_minor: financial
+      approved_minor: financial
+      currency: operational
+      document_ids: phi
+      query_text: phi
+      sla_due_at: operational
+      attempts: operational
+      next_attempt_at: operational
+      next_poll_at: operational
+      last_error: operational
+      decided_at: operational
+      created_by: operational
+      created_at: operational
+      updated_at: operational
+    preauth_events:
+      id: operational
+      tenant_id: operational
+      preauth_id: operational
+      kind: operational
+      event_key: operational
+      message: phi
+      document_ids: phi
+      approved_minor: financial
+      payload_object_key: operational
+      actor_id: operational
+      created_at: operational
+    payer_packages:
+      id: operational
+      tenant_id: operational
+      payer_id: operational
+      code: operational
+      name: operational
+      rate_minor: financial
+      created_by: operational
+      created_at: operational
     brand_logins:
       id: operational
       brand_id: operational
@@ -4008,6 +4057,8 @@ schemas:
       tele_rx_lists_apply: operational
       incident_cert_hours: operational
       incident_board_hours: operational
+      preauth_scheme: operational  # FIN-037
+      preauth_sla_minutes: operational  # FIN-037
       einvoice_onboarding_due: operational  # ADM-033
       prayer_method: operational
       prayer_windows_default: operational

@@ -299,7 +299,9 @@ public enum DomainEventType {
     /** IDC-029: the facility access policy (visibility mode, department cells, sensitive-category rules) changed. Version and actor id only. */
     ACCESS_POLICY_CHANGED("organization.access_policy.changed.v1", "core/organization"),
     /** ACC-051: the owner switched the clinic's aggregator listing on or off. Tenant id and the new state only; the Edge indexes or delists. */
-    LISTING_CHANGED("organization.listing.changed.v1", "core/queue");
+    LISTING_CHANGED("organization.listing.changed.v1", "core/queue"),
+    /** FIN-037: the insurer decided a cashless pre-authorisation or enhancement (approved, partially approved or rejected). Ids, status and the approved amount in minor units only. */
+    INSURANCE_PREAUTH_DECIDED("insurance.preauth.decided.v1", "core/billing");
 
     private final String type;
     private final String source;
