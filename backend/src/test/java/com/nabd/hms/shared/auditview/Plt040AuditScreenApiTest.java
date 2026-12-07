@@ -195,7 +195,7 @@ class Plt040AuditScreenApiTest extends ApiTestBase {
     }
 
     @Test
-    void exportIsFormulaSafeAuditedOwnerBoundAndExpires() {
+    void exportIsFormulaSafeAuditedOwnerBoundAndExpires() throws Exception {
         Clinic c = clinic("A40g");
         UUID p = patient(c.t().id(), "Exported", 1);
         write(c.t().id(), "=HYPERLINK(\"http://evil\")", "patient.updated", "patient", p, Map.of("fields", List.of("phone")));
@@ -208,6 +208,9 @@ class Plt040AuditScreenApiTest extends ApiTestBase {
         assertThat(dl.getStatusCode()).isEqualTo(HttpStatus.OK);
         String csv = (String) dl.getBody().get("csv");
         assertThat(dl.getBody().get("rowCount")).isEqualTo(3);
+        for (int i = 0; i < 100 && su().queryForObject("SELECT count(*) FROM phi_read_log WHERE tenant_id = ? AND resource_type = 'audit_export'", Integer.class, c.t().id()) == 0; i++) Thread.sleep(100);
+        assertThat(su().queryForList("SELECT patient_id FROM phi_read_log WHERE tenant_id = ? AND resource_type = 'audit_export' AND resource_id = ?", UUID.class, c.t().id(), id))
+                .as("PLT-039: the export download reads each patient in the file").containsExactly(p);
         assertThat(csv).startsWith("time,kind,actor_id,actor_name");
         assertThat(csv).contains("'=HYPERLINK(\"\"http://evil\"\")").contains(",'@SUM(1),").contains("\"Dr, Comma\"");
         assertThat(csv.lines().skip(1)).noneMatch(l -> l.matches(".*(^|,)[=+@-].*") && !l.contains("'")).allMatch(l -> !l.contains(",=") && !l.contains(",@"));
