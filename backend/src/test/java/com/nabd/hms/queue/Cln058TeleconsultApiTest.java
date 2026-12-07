@@ -291,7 +291,7 @@ class Cln058TeleconsultApiTest extends BookingRequestTestBase {
         Map booked = bookVideo(c, c.refA(), c.slot()).getBody();
         UUID appt = UUID.fromString((String) booked.get("appointmentId"));
         pay(c, secret, booked);
-        su().update("UPDATE appointments SET start_time = now() + interval '30 minutes', end_time = now() + interval '50 minutes' WHERE id = ?", appt); // today, for the check-in date rule
+        su().update("UPDATE appointments SET start_time = now(), end_time = now() + interval '20 minutes' WHERE id = ?", appt); // today (now, not +30 min: that crosses UTC midnight late in the day), for the check-in date rule
         ResponseEntity<Map> in = exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(c.staffToken(), Map.of("patientId", c.patientA().toString(),
                 "doctorId", c.doctorId().toString(), "appointmentId", appt.toString())), Map.class);
         assertThat(in.getStatusCode()).isEqualTo(HttpStatus.CREATED);

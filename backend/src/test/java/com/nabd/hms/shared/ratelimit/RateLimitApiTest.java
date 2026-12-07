@@ -248,6 +248,12 @@ class RateLimitApiTest extends ApiTestBase {
                         jsonBody(Map.of("tenantSlug", t.slug(), "mobilePhone", phone)), String.class);
                 assertThat(r.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
             }
+            // the outbox is shared with every earlier test class of the run, so our event may sit behind older ones:
+            // poll until it is delivered (bounded), then a few more times to prove no second send follows
+            for (int i = 0; i < 120 && !sent.to.contains(phone); i++) {
+                dispatcher.poll();
+                if (!sent.to.contains(phone)) Thread.sleep(250);
+            }
             for (int i = 0; i < 5; i++) dispatcher.poll();
             assertThat(sent.to.stream().filter(phone::equals).count()).isEqualTo(1);
         } finally {

@@ -152,8 +152,8 @@ class Acc019EtaAccuracyApiTest extends ApiTestBase {
     void metricsLabelIsAHashAndCardinalityIsBoundedByTopNPlusOther() {
         setUp();
         visit(UUID.randomUUID(), null, 0, 300, 60);
-        metrics.publish(metrics.collect());
         String h = metrics.hash(tenant.id());
+        publishOnlyThisTenant(h);
         assertThat(h).hasSize(12).doesNotContain(tenant.id().toString().substring(0, 8));
         assertThat(registry.find("nabd.eta.p80.coverage").tag("tenant", h).gauge()).isNotNull();
 
@@ -169,8 +169,13 @@ class Acc019EtaAccuracyApiTest extends ApiTestBase {
         assertThat(isolated.find("nabd.eta.p80.coverage").gauges()).hasSize(2);
     }
 
+    /** collect() reads every tenant in the shared test DB; with more than topN busier tenants this one would fold into "other". */
+    private void publishOnlyThisTenant(String hash) {
+        metrics.publish(metrics.collect().stream().filter(r -> r.tenantHash().equals(hash)).toList());
+    }
+
     private double gauge(String name) {
-        metrics.publish(metrics.collect());
+        publishOnlyThisTenant(metrics.hash(tenant.id()));
         return registry.find(name).tag("tenant", metrics.hash(tenant.id())).gauge().value();
     }
 
