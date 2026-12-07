@@ -11,6 +11,7 @@ import { clinicToday, formatClinicDate, formatClinicTime } from "../../lib/clini
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchVisit } from "../../lib/doctorQueries";
 import { can } from "../../lib/permissions";
+import { useResultsCounts } from "../../lib/useResultsCounts";
 import type { AppointmentPage, DayRow, DueCondition, MyDayData, Part } from "./useMyDay";
 import { isVideo } from "../../lib/teleconsult"; // CLN-058
 import { ageText, NO_MY_DAY, visitChip, type MyDayOptions } from "../../(clinic)/specialty/specialtyModel";
@@ -157,11 +158,23 @@ export function QueueList({ rows, now, opts = NO_MY_DAY }: { rows: DayRow[]; now
 
 // No endpoint exists for these three yet, so no counts are shown (never a fake number).
 export function NeedsMeCard() {
+  const t = useTranslations("shell.results");
+  const results = useResultsCounts(); // CLN-015: the results waiting for this doctor; null without clinical:view (then the old placeholder stays)
   return (
     <section className={styles.card} aria-label="Needs me">
       <h2 className={styles.cardTitle}>Needs me</h2>
       <ul className={styles.unavail}>
-        {["Reports awaiting my review", "Unsigned notes", "Escalated messages"].map((l) => (
+        {results !== null && (
+          <li data-testid="needs-me-results">
+            <Icon name={results !== "loading" && results !== "unavailable" && results.criticalCount > 0 ? "alert" : "info"} size={14} />
+            <Link href="/results">{t("needsMe")}</Link>
+            <span className={styles.na}>
+              {results === "loading" ? t("loading") : results === "unavailable" ? t("badgeUnavailable")
+                : results.criticalCount > 0 ? t("badgeCritical", { n: results.newCount, c: results.criticalCount }) : String(results.newCount)}
+            </span>
+          </li>
+        )}
+        {["Reports awaiting my review", "Unsigned notes", "Escalated messages"].filter((l) => results === null || l !== "Reports awaiting my review").map((l) => (
           <li key={l}><Icon name="info" size={14} /> <span>{l}</span><span className={styles.na}>Not available yet</span></li>
         ))}
       </ul>

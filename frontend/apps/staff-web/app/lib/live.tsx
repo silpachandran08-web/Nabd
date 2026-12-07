@@ -29,6 +29,7 @@ function topicsFor(): string[] {
   if (perms.includes("billing:view")) t.push("billing"); // FIN-018: discount approvals reach the desk and the owner
   if (perms.includes("pharmacy:edit")) t.push("pharmacy.sync"); // PHL-037: a new offline-sync conflict reaches the open inbox
   if (perms.includes("pharmacy:dispense")) t.push("pharmacy.worklist"); // PHL-012: signed prescriptions reach every pharmacist
+  if (perms.includes("clinical:view")) t.push("results"); // CLN-015: a released or acknowledged result refreshes the doctor's results inbox
   if (perms.includes("reports:view")) t.push("ops"); // ADM-042: alerts on the owner's live operations board
   return t;
 }

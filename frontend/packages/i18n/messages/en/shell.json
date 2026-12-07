@@ -1718,5 +1718,77 @@
       "tag": "The tag is 2 to 24 letters, digits or hyphens.",
       "promo": "The promo code is 3 to 20 letters or digits."
     }
+  },
+  "results": {
+    "title": "Results to review",
+    "tabInbox": "Results to review",
+    "tabReports": "Lab reports (PDF)",
+    "filters": "Result filters",
+    "filter": {
+      "new": "To review",
+      "critical": "Critical",
+      "all": "All"
+    },
+    "newCount": "{n} new",
+    "loading": "Loading results",
+    "loadFailed": "Couldn't load your results.",
+    "retry": "Retry",
+    "empty": {
+      "new": "Nothing to review. New results appear here when they are released.",
+      "critical": "No critical results waiting.",
+      "all": "No results yet."
+    },
+    "listLabel": "Results",
+    "detailLabel": "Result detail",
+    "flag": {
+      "normal": "Normal",
+      "abnormal": "Abnormal",
+      "critical": "Critical"
+    },
+    "status": {
+      "new": "New",
+      "reviewed": "Reviewed",
+      "critical_acknowledged": "Critical acknowledged"
+    },
+    "dueIn": "Acknowledge within {time}",
+    "overdue": "Overdue by {time}",
+    "clockLabel": "Time left to acknowledge",
+    "fromLab": "Lab result",
+    "fromUpload": "Outside report",
+    "messagedAt": "Patient messaged at {time}",
+    "onNextVisit": "On the agenda for the next visit",
+    "readBack": "Read-back (the value as you read it back)",
+    "readBackHint": "For example: potassium, said back and confirmed",
+    "addToNextVisit": "Add to next visit",
+    "acknowledge": "Acknowledge critical value",
+    "markReviewed": "Mark reviewed",
+    "messagePatient": "Message patient",
+    "acknowledged": "Critical value acknowledged. The escalation has stopped.",
+    "reviewed": "Marked as reviewed.",
+    "actionFailed": "That didn't work. Nothing was changed.",
+    "messageNote": "The patient gets a message that only says a message from the clinic is ready. Your text opens behind a one-time code.",
+    "messageText": "Message",
+    "messageLanguage": "Patient's language",
+    "languageDefault": "Clinic default",
+    "send": "Send",
+    "cancel": "Cancel",
+    "messageSent": "Sent. The patient gets a secure link.",
+    "moreOnServer": "More results are waiting. Review these first.",
+    "problem": {
+      "readBackMissing": "Type the value as you read it back before acknowledging.",
+      "alreadyDone": "This result was already reviewed.",
+      "textMissing": "Write the message first.",
+      "textTooLong": "The message is too long (1000 characters at most)."
+    },
+    "refusal": {
+      "alreadyDone": "This result was already reviewed.",
+      "notLicensed": "Only a registered clinician (with a registration number on file) can do this.",
+      "licenceExpired": "Your registration has expired. Renew it, or ask the clinic owner for a time-limited override.",
+      "notPrescriber": "Only the ordering doctor, or a clinician with approval rights, can do this.",
+      "noConsent": "The patient can't be messaged: no phone, not active, or no consent."
+    },
+    "needsMe": "Results awaiting my review",
+    "badgeUnavailable": "Unavailable",
+    "badgeCritical": "{n} new, {c} critical"
   }
 }
