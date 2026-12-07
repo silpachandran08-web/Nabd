@@ -9,6 +9,7 @@ import { can } from "../../lib/permissions";
 import { navAllowed, useEntitlements } from "../../lib/entitlements";
 import { useHasMounted } from "../../lib/useHasMounted";
 import { nextWaiting, useCallNext } from "./callNext";
+import RequestsCard from "../requests/RequestsCard";
 import { useSoloQueue, type SoloRow } from "./useSoloQueue";
 import { useSoloSession } from "./useSoloSession";
 
@@ -49,6 +50,9 @@ export default function SoloToday() {
       )}
       {call.error && <div className={styles.notice} role="alert">{call.error}</div>}
       {session.error && <div className={styles.notice} role="alert">{session.error}</div>}
+
+      {/* ACC-010: pending booking requests with the one-tap Accept; absent without queue:create or when nothing waits. */}
+      <RequestsCard />
 
       {loading ? <Skeleton rows={5} label="Loading your queue" />
         : error ? <ErrorState message={error} onRetry={() => void refetch()} />
