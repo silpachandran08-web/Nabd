@@ -80,6 +80,12 @@ class VisitApiService implements VisitCommands, VisitQueries {
 
     @Override
     @Transactional
+    public Optional<Teleconsult> teleconsult(UUID tenantId, UUID visitId) {
+        return repo.teleconsult(tenantId, visitId);
+    }
+
+    @Override
+    @Transactional
     public Optional<java.time.LocalDate> visitDate(UUID tenantId, UUID visitId) {
         return repo.visitDate(tenantId, visitId);
     }

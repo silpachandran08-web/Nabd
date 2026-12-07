@@ -695,6 +695,32 @@ schemas:
       join_requested_at: operational
       expired_notified_at: operational
       created_at: operational
+    teleconsult_sessions:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      doctor_id: operational
+      booking_ref: operational
+      starts_at: operational
+      partner: operational
+      room_ref: operational
+      first_consult: operational
+      identity_method: operational
+      id_type: operational
+      consent_kind: operational
+      recording_consent: operational
+      modality: operational
+      checks_at: operational
+      checks_by: operational
+      link_hash: operational
+      link_expires_at: operational
+      device_check_at: operational
+      started_at: operational
+      ended_at: operational
+      duration_seconds: operational
+      recording_object_key: operational
+      created_at: operational
     holiday_templates:
       code: operational
       market: operational
