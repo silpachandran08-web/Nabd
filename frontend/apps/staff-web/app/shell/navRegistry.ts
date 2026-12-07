@@ -4,7 +4,7 @@ import type { IconName } from "../components/ui/Icon";
 import { NAV_MODULES, readOnlyEntry, editionAllows, editionHref, navAllowed, standaloneEdition, type Entitlements, type StandaloneEdition } from "../lib/entitlementRules.ts";
 
 export type RoleContext = "owner" | "doctor" | "nurse" | "reception" | "pharmacist" | "lab" | "billing" | "solo";
-export type BadgeSource = "waiting" | "checkout" | "myday" | "nurse-priority" | "nurse-admin" | "triage-urgent" | "stock-alerts";
+export type BadgeSource = "waiting" | "checkout" | "myday" | "nurse-priority" | "nurse-admin" | "triage-urgent" | "stock-alerts" | "results" | "recalls";
 export type NavItem = {
   id: string; href: string; label: string; short: string; icon: IconName;
   perms: string[]; // every grant is required
@@ -81,7 +81,7 @@ const DOCTOR: NavItem[] = [
   { id: "myday", href: MY_DAY_HREF, label: "My Day", short: "My Day", icon: "sun", perms: ["clinical:edit", "queue:view"], owner: CLN, badge: "myday" },
   { id: "consult", href: "/consult", label: "Consultation Workspace", short: "Consult", icon: "stethoscope", perms: ["clinical:edit", "queue:view"], owner: CLN },
   { id: "patients", href: "/patients", label: "Patients", short: "Patients", icon: "users", perms: ["patients:view"], owner: CLN },
-  { id: "results", href: "/results", label: "Results", short: "Results", icon: "pulse", perms: ["clinical:view"], owner: "Diagnostics & Interop", planned: { module: ["lab"] } },
+  { id: "results", href: "/results", label: "Results", short: "Results", icon: "pulse", perms: ["clinical:view"], owner: "Diagnostics & Interop", badge: "results", planned: { module: ["lab"] } },
   { id: "inpatients", href: "/inpatients", label: "Ward rounds", short: "Rounds", icon: "building", perms: ["clinical:view"], owner: "Hospital (Phase 5)", planned: { module: ["ipd"] } },
   { id: "rx", href: "/prescriptions", label: "Prescriptions & Templates", short: "Rx sets", icon: "syringe", perms: ["clinical:view", "clinical:edit"], owner: CLN, keywords: ["favourites", "rx"] },
   { id: "schedule", href: "/schedule", label: "Schedule", short: "Schedule", icon: "calendar", perms: ["queue:view"], owner: ACC },
@@ -89,7 +89,7 @@ const DOCTOR: NavItem[] = [
   { id: "encounters", href: "/encounters", label: "Encounters", short: "Encounters", icon: "list", perms: ["clinical:view"], owner: CLN },
   { id: "records", href: "/records", label: "Record requests", short: "Records", icon: "scroll", perms: ["clinical:view"], owner: "Platform & Trust", planned: { module: ["patient_app"] } },
   { id: "specialty", href: "/specialty", label: "Specialty workspace", short: "Specialty", icon: "stethoscope", perms: ["clinical:edit"], owner: CLN, planned: { module: ["emr_erx"] } },
-  { id: "recalls", href: "/recalls", label: "Recalls", short: "Recalls", icon: "refresh", perms: ["queue:view"], owner: ACC, planned: { module: ["queue_eta"] } },
+  { id: "recalls", href: "/recalls", label: "Recalls", short: "Recalls", icon: "refresh", perms: ["queue:view"], owner: ACC, badge: "recalls", planned: { module: ["queue_eta"] } },
   { id: "follow-ups", href: "/follow-ups", label: "Follow-ups", short: "Follow-ups", icon: "refresh", perms: ["queue:view"], owner: ACC },
   { id: "tele", href: "/tele", label: "Teleconsult", short: "Tele", icon: "globe", perms: ["clinical:edit"], owner: CLN, planned: { module: ["teleconsult"] } },
   { id: "packages", href: "/packages", label: "Treatment Packages", short: "Packages", icon: "package", perms: ["packages:view"], owner: MON },
