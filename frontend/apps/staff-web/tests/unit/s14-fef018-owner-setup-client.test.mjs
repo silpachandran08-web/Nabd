@@ -129,3 +129,10 @@ test("operator console: no clinic keys, no fetch( outside the client; clinic cod
   const clinic = readFileSync(join(root, "app", "lib", "api.ts"), "utf8");
   assert.ok(!/platform/i.test(clinic.replace(/\/\/.*$/gm, "")), "lib/api.ts must not know the operator client");
 });
+
+test("FEF-018 AC1 rev-code-1: TopBar, IdleLockGuard, connection and the document print page use lib/api", () => {
+  for (const f of ["app/TopBar.tsx", "app/IdleLockGuard.tsx", "app/lib/connection.ts", "app/(clinic)/documents/[id]/print/page.tsx"]) {
+    const s = readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+    assert.ok(!/authedFetch|\bAPI_BASE\b|await res\.json\(\)|(^|[^.\w])fetch\(|apiFetch/.test(s.replace(/\/\/.*/g, "")), f);
+  }
+});
