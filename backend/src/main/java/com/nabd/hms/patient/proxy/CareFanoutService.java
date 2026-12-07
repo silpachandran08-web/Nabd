@@ -5,6 +5,7 @@ import com.nabd.hms.organization.dpa.SimplePdf;
 import com.nabd.hms.patient.api.CareRecipients;
 import com.nabd.hms.patient.securelink.SecureLinkService;
 import com.nabd.hms.shared.FileStore;
+import com.nabd.hms.specialty.api.ProcedurePostCare;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.nabd.hms.shared.notify.NotificationPort;
@@ -42,9 +43,11 @@ class CareFanoutService {
     private final SecureLinkService links;
     private final TenantContext tenantContext;
     private final ObjectMapper json;
+    private final ProcedurePostCare postCare;
 
     CareFanoutService(JdbcTemplate jdbc, CareRecipients care, NotificationPort notifications, FileStore files, SecureLinkService links,
-                      TenantContext tenantContext, ObjectMapper json) {
+                      TenantContext tenantContext, ObjectMapper json, ProcedurePostCare postCare) {
+        this.postCare = postCare;
         this.files = files;
         this.links = links;
         this.tenantContext = tenantContext;
@@ -102,14 +105,11 @@ class CareFanoutService {
 
     /** specialty.session.completed.v1 (sessionId, CLN-048): the clinic's own post-care text for the procedure, as a PDF behind an OTP secure link, to the patient and record-scope caregivers. Nothing is written by us: no text, no message. */
     void procedurePostCare(UUID sessionId) {
-        List<java.util.Map<String, Object>> rows = jdbc.queryForList("SELECT s.patient_id, s.queue_entry_id, c.name, c.post_care FROM procedure_sessions s JOIN procedure_catalogue c ON c.id = s.procedure_id AND c.tenant_id = s.tenant_id WHERE s.id = ?", sessionId);
-        if (rows.isEmpty() || rows.get(0).get("post_care") == null || rows.get(0).get("post_care").toString().isBlank()) {
-            return;
+        var text = postCare.forSession(tenantContext.current(), sessionId);
+        if (text.isEmpty() || notifications.requested("procedure-post-care:" + sessionId + ":")) {
+            return; // nothing to send, or redelivered: no second file or link
         }
-        if (!jdbc.queryForList("SELECT 1 FROM notification_requests WHERE dedupe_key LIKE ? LIMIT 1", "procedure-post-care:" + sessionId + ":%").isEmpty()) {
-            return; // redelivered: no second file or link
-        }
-        UUID patient = (UUID) rows.get(0).get("patient_id");
+        UUID patient = text.get().patientId();
         List<CareRecipients.Recipient> to = care.recipients(patient, CareRecipients.MessageClass.CLINICAL);
         if (to.isEmpty() || !notifications.sendable(NotificationPurpose.SECURE_LINK, "en")) {
             log.info("procedure post-care skipped: no recipient or no approved secure_link template"); // log-phi-ok: fixed text
@@ -117,10 +117,10 @@ class CareFanoutService {
         }
         List<String> pages = new ArrayList<>();
         pages.add(jdbc.queryForObject("SELECT name FROM tenants WHERE id = ?", String.class, tenantContext.current()));
-        pages.add("Post-care instructions: " + rows.get(0).get("name"));
+        pages.add("Post-care instructions: " + text.get().procedureName());
         pages.add("");
-        pages.addAll(List.of(rows.get(0).get("post_care").toString().strip().split("\\R"))); // the clinic's wording as written; SimplePdf wraps long lines
-        UUID file = files.storeGenerated(null, "claim_pack", "application/pdf", SimplePdf.render(pages), patient, (UUID) rows.get(0).get("queue_entry_id"));
+        pages.addAll(List.of(text.get().postCare().strip().split("\\R"))); // the clinic's wording as written; SimplePdf wraps long lines
+        UUID file = files.storeGenerated(null, "claim_pack", "application/pdf", SimplePdf.render(pages), patient, text.get().queueEntryId());
         Integer days = jdbc.queryForObject("SELECT secure_link_ttl_days FROM tenants WHERE id = ?", Integer.class, tenantContext.current());
         for (CareRecipients.Recipient r : to) {
             links.issueFromChat("document", file, patient, r.patientId(), Duration.ofDays(days)).ifPresent(l -> notifications.request(new NotificationRequest(

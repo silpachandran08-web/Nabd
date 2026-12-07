@@ -33,4 +33,9 @@ public interface NotificationPort {
     default boolean sendable(NotificationPurpose purpose, String language) {
         return true;
     }
+
+    /** CLN-048: has a request whose dedupe key starts with the prefix already been made? Lets a redelivered event skip work done before the request. */
+    default boolean requested(String dedupeKeyPrefix) {
+        return false;
+    }
 }

@@ -76,4 +76,14 @@ class ProcedureRepository {
                         rs.getString(6), rs.getString(7), rs.getDate(8) == null ? null : rs.getDate(8).toLocalDate(), rs.getTimestamp(9).toInstant()),
                 tenantId, patientId);
     }
+
+    record PostCareRow(UUID patientId, UUID queueEntryId, String name, String postCare) {
+    }
+
+    Optional<PostCareRow> postCare(UUID tenantId, UUID sessionId) {
+        return jdbc.query("SELECT s.patient_id, s.queue_entry_id, c.name, c.post_care FROM procedure_sessions s JOIN procedure_catalogue c "
+                + "ON c.id = s.procedure_id AND c.tenant_id = s.tenant_id WHERE s.tenant_id = ? AND s.id = ?",
+                (rs, i) -> new PostCareRow(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getString(3), rs.getString(4)),
+                tenantId, sessionId).stream().findFirst();
+    }
 }
