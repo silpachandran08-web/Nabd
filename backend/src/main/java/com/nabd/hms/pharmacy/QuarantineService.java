@@ -116,8 +116,10 @@ public class QuarantineService {
                     "A batch on this return was received from a different supplier; nothing was changed.", Map.of("batchId", r.batchId()));
         });
         String supplier = req.supplierName().trim();
+        UUID witnessId = rows.stream().anyMatch(r -> r.registerType() != null && ControlledRegisterService.WITNESS_TYPES.contains(r.registerType()))
+                ? witness(staffId, req.witnessStaffId(), req.witnessPin()).staffId() : null; // PHL-024: NDPS/SFDA/MOHAP/MOPH stock leaves with a second signer
         UUID id = UuidV7.next();
-        stock.removeQuarantined(removals(req.lines(), "Returned to supplier: " + supplier), "return_out", staffId, null, "supplier_return", id);
+        stock.removeQuarantined(removals(req.lines(), "Returned to supplier: " + supplier), "return_out", staffId, witnessId, "supplier_return", id);
         List<DocumentLine> lines = lines(req.lines(), rows, false);
         BigDecimal value = total(lines);
         String number = series.allocate(SeriesAllocator.Kind.DEBIT_NOTE).formatted(); // gapless: taken last, rolled back with this transaction
@@ -144,8 +146,13 @@ public class QuarantineService {
                 ? witness(staffId, req.witnessStaffId(), req.witnessPin()) : null;
         UUID witnessId = witness == null ? null : witness.staffId();
         String note = blankToNull(req.note());
+        String lossRef = blankToNull(req.lossReportRef());
+        if ("lost".equals(req.method()) && lossRef == null && rows.stream().anyMatch(r -> r.registerType() != null && ControlledRegisterService.WITNESS_TYPES.contains(r.registerType()))) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "loss-report-required", "Loss report reference required",
+                    "A controlled drug that is lost must be reported to the regulator: enter the reference of the loss report.");
+        }
         UUID id = UuidV7.next();
-        stock.removeQuarantined(removals(req.lines(), "Write-off: " + req.method() + (note == null ? "" : ": " + note)), "write_off", staffId,
+        stock.removeQuarantined(removals(req.lines(), "Write-off: " + req.method() + (note == null ? "" : ": " + note) + (lossRef == null ? "" : " [loss report " + lossRef + "]")), "write_off", staffId,
                 witnessId, "stock_write_off", id);
         List<DocumentLine> lines = lines(req.lines(), rows, true);
         BigDecimal value = total(lines);
@@ -158,6 +165,7 @@ public class QuarantineService {
         after.put("controlledLines", lines.stream().filter(l -> l.registerType() != null).count());
         after.put("value", value);
         after.put("witnessStaffId", witnessId);
+        after.put("lossReportRef", lossRef);
         after.put("witnessName", witness == null ? null : witness.name());
         String maker = record(t, staffId, ip, "pharmacy.stock_written_off", "stock_write_off", id, null, after);
         return new WriteOff(id, req.method(), value, maker, witness == null ? null : witness.name(), lines);

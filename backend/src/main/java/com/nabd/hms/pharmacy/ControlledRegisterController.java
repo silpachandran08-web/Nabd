@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 /** PHL-022: the statutory controlled-drug registers (Schedule H1 and the other types), for the pharmacist and the inspector. */
@@ -68,5 +69,31 @@ public class ControlledRegisterController {
     public RegisterDtos.Entry correct(@AuthenticationPrincipal Jwt jwt, @PathVariable String type, @Valid @RequestBody RegisterDtos.CorrectionRequest req,
                                       HttpServletRequest http) {
         return service.correct(type, req, UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
+    }
+
+    /** PHL-024: per batch, the register's running balance against the stock on hand; flagId is set while a nightly mismatch is open. */
+    @GetMapping("/balances")
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
+    @PreAuthorize("hasAuthority('pharmacy:register')")
+    public List<RegisterDtos.Balance> balances(@PathVariable String type) {
+        return service.balances(type);
+    }
+
+    /** PHL-024: recomputes the register's hash chain; brokenAtSeq names the first row altered behind the application's back. */
+    @GetMapping("/verify")
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
+    @PreAuthorize("hasAuthority('pharmacy:register')")
+    public RegisterDtos.ChainCheck verify(@PathVariable String type) {
+        return service.verifyChain(type);
+    }
+
+    /** PHL-024: closes a mismatch flag with a note; 409 while the register and the batch still differ. */
+    @PostMapping("/flags/{flagId}/resolve")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RequiresPharmacyMode(PharmacyMode.HYBRID)
+    @PreAuthorize("hasAuthority('pharmacy:register')")
+    public void resolve(@AuthenticationPrincipal Jwt jwt, HttpServletRequest http, @PathVariable String type, @PathVariable UUID flagId,
+                        @Valid @RequestBody RegisterDtos.FlagResolution req) {
+        service.resolveFlag(type, flagId, req, UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
     }
 }

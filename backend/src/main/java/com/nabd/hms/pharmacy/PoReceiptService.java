@@ -74,6 +74,10 @@ public class PoReceiptService {
         }
         PurchaseService.Receivable po = purchases.openForReceipt(poId);
         Map<UUID, PurchaseRepository.PoLine> poLines = po.lines().stream().collect(Collectors.toMap(PurchaseRepository.PoLine::id, l -> l));
+        UUID witnessId = null; // PHL-024: a NDPS/SFDA/MOHAP/MOPH item on the delivery needs a second signer; checked before any stock moves
+        if (req.lines().stream().anyMatch(l -> poLines.containsKey(l.poLineId()) && register.needsWitness(poLines.get(l.poLineId()).itemId()))) {
+            witnessId = register.confirmWitness(staffId, req.witnessStaffId(), req.witnessPin());
+        }
         for (int i = 0; i < req.lines().size(); i++) {
             var l = req.lines().get(i);
             Map<String, Object> at = Map.of("line", i + 1);
@@ -135,14 +139,14 @@ public class PoReceiptService {
             if (saleable > 0) {
                 var r = stock.receiveBatch(pl.itemId(), new BatchReceipt(batchNo, l.expiryDate(), l.mrp(), eff, saleable, null, po.supplierId(), lineId), staffId, reason);
                 batchId = r.batchId();
-                register.recordReceipt(pl.itemId(), batchId, saleable, r.stock().qtyAfter(), staffId);
+                register.recordReceipt(pl.itemId(), batchId, saleable, r.stock().qtyAfter(), staffId, witnessId);
             }
             if (damaged > 0) { // never saleable: its own batch, quarantined in the same transaction (the suffix keeps it apart from earlier ones)
                 String dmgNo = batchNo.substring(0, Math.min(batchNo.length(), 45)) + "-DMG-" + lineId.toString().substring(24);
                 var r = stock.receiveBatch(pl.itemId(), new BatchReceipt(dmgNo, l.expiryDate(), l.mrp(), eff, damaged, null, po.supplierId(), lineId), staffId, reason + " (damaged)");
                 damagedBatchId = r.batchId();
                 stock.quarantine(damagedBatchId, "damaged");
-                register.recordReceipt(pl.itemId(), damagedBatchId, damaged, r.stock().qtyAfter(), staffId);
+                register.recordReceipt(pl.itemId(), damagedBatchId, damaged, r.stock().qtyAfter(), staffId, witnessId);
             }
             repo.insertPoLine(t, lineId, receiptId, order++, pl.itemId(), pl.id(), batchId, damagedBatchId, batchNo, l.expiryDate(), l.mrp(), l.rate(), l.qty(), free,
                     damaged, l.taxRateOrZero(), eff, l.rate().multiply(BigDecimal.valueOf(l.qty())).setScale(2, RoundingMode.HALF_UP), variance, pct);

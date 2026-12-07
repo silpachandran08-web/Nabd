@@ -113,6 +113,8 @@ public enum DomainEventType {
     PHARMACY_DISPENSED("pharmacy.dispensed.v1", "core/pharmacy"),
     PHARMACY_VERIFICATION_LINE_REFUSED("pharmacy.verification.line_refused.v1", "core/pharmacy"), // PHL-017
     PHARMACY_REGISTER_ENTRY_RECORDED("pharmacy.register.entry_recorded.v1", "core/pharmacy"),
+    /** PHL-024: the nightly reconciliation found a controlled-drug register balance that differs from the batch on hand (ids and register type only). */
+    PHARMACY_REGISTER_BALANCE_MISMATCH("pharmacy.register.balance_mismatch.v1", "core/pharmacy"),
     PHARMACY_REFILL_DUE("pharmacy.refill.due.v1", "core/pharmacy"),
     PHARMACY_RX_READY_FOR_PICKUP("pharmacy.rx.ready_for_pickup.v1", "core/pharmacy"),
     PATIENT_PROXY_CHANGED("patient.proxy.changed.v1", "core/patient"),
