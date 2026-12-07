@@ -3,6 +3,7 @@ package com.nabd.hms.organization.licence;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ClinicClock;
+import com.nabd.hms.common.DomainEventType;
 import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.iam.api.ActorDirectory;
@@ -62,6 +63,24 @@ public class LicenceLifecycleService implements com.nabd.hms.organization.api.St
         return repo.holdsCurrent(staffId, licenceType, clock.today(tenantContext.current()));
     }
 
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void syncClinicianRegistration(UUID staffId, String holderName, String number, String issuingBody, LocalDate expiry) {
+        UUID tenant = tenantContext.current();
+        var existing = repo.findClinician(staffId, number);
+        if (existing.isPresent()) {
+            LocalDate before = repo.expiryOf(existing.get());
+            if (expiry.equals(before)) {
+                return; // already in step: nothing to change, no new cycle
+            }
+            repo.setExpiry(existing.get(), expiry);
+            repo.resetCycle(existing.get()); // a new expiry date starts a new reminder cycle
+        } else {
+            repo.insertClinician(staffId, holderName, number, issuingBody, expiry, clock.region(tenant));
+        }
+        refresh();
+    }
+
     /** What one pass did, for logs and tests. */
     public record Result(int reminders, int lapsed, int holders) {
     }
@@ -80,7 +99,7 @@ public class LicenceLifecycleService implements com.nabd.hms.organization.api.St
             if (!status.equals(r.status())) {
                 repo.setStatus(r.id(), status);
                 if ("expired".equals(status) && isClinician(r)) {
-                    events.publish(tenant, LicenceEvents.LAPSED, Map.of("tenantId", tenant, "licenceId", r.id(), "holderStaffId", r.holderId(), "lapsedOn", r.expiry().toString()));
+                    events.publish(tenant, DomainEventType.LICENCE_LAPSED, r.id(), Map.of("tenantId", tenant, "licenceId", r.id(), "holderStaffId", r.holderId(), "lapsedOn", r.expiry().toString()));
                     lapsed++;
                 }
             }
@@ -95,7 +114,7 @@ public class LicenceLifecycleService implements com.nabd.hms.organization.api.St
                 }
                 p.put("daysLeft", left);
                 p.put("threshold", due.get());
-                events.publish(tenant, LicenceEvents.EXPIRING, p);
+                events.publish(tenant, DomainEventType.LICENCE_EXPIRING, r.id(), p);
                 reminders++;
             }
             if (isClinician(r)) {

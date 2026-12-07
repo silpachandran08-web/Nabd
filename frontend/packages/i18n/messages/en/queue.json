@@ -1,3 +1,102 @@
 {
-  "patientsWaiting": "{n, plural, =0 {No patients waiting} one {# patient waiting} other {# patients waiting}}"
+  "patientsWaiting": "{n, plural, =0 {No patients waiting} one {# patient waiting} other {# patients waiting}}",
+  "bookingPage": {
+    "title": "Booking page",
+    "subtitle": "Your clinic's own page and embeddable widget. Patients see only the doctors you choose.",
+    "loading": "Loading booking page",
+    "loadError": "Could not load the booking page settings.",
+    "saveError": "Could not save the booking page.",
+    "nameTaken": "That page name or domain is already taken. Choose another.",
+    "saved": "Saved.",
+    "published": "Published",
+    "draft": "Draft",
+    "noDoctorsTitle": "No doctor can take online bookings yet",
+    "noDoctorsHint": "Add a doctor with working hours first, then come back.",
+    "slug": "Page name (in the web address)",
+    "domain": "Custom domain (optional)",
+    "logo": "Logo address (https)",
+    "intro": "Introduction shown to patients",
+    "doctors": "Doctors shown",
+    "languages": "Languages",
+    "origins": "Websites allowed to embed the widget (one per line)",
+    "originsHint": "Only these sites can show the widget. Use the full address, for example https://www.yourclinic.com. Leave empty to allow none.",
+    "publish": "Publish the page",
+    "save": "Save",
+    "colour": {
+      "primary": "Main colour",
+      "accent": "Accent colour",
+      "background": "Background colour",
+      "text": "Text colour"
+    },
+    "lang": {
+      "en": "English",
+      "hi": "Hindi",
+      "ar": "Arabic",
+      "kn": "Kannada",
+      "te": "Telugu"
+    },
+    "domainStatus": {
+      "none": "",
+      "pending_dns": "Waiting for your domain's DNS record. It is not live yet.",
+      "verified": "Domain verified.",
+      "active": "Domain is live."
+    },
+    "problem": {
+      "slug": "The page name needs 3 to 40 lowercase letters, digits or hyphens.",
+      "domain": "The custom domain is not a valid host name.",
+      "logo": "The logo address must start with https:// and be under 500 characters.",
+      "colour": "Colours must look like #1A2B3C.",
+      "intro": "The introduction can be at most 500 characters.",
+      "origins": "Each website must be a full https address with no path or wildcard (at most 20).",
+      "languages": "Choose at least one language.",
+      "noDoctors": "Choose at least one doctor before publishing."
+    },
+    "listing": {
+      "title": "Find-a-doctor listing",
+      "help": "List this clinic's doctors in the Nabd doctor search so patients can find them. Only public details are shown: clinic name, doctor name, specialty, languages, next free slot and a rough wait. Turning it off removes the clinic from search within minutes. Only the clinic owner can change this.",
+      "on": "Listed in doctor search",
+      "off": "Not listed",
+      "effective": "Takes effect everywhere within 5 minutes.",
+      "changedAt": "Last changed {when}",
+      "turnOn": "List this clinic",
+      "turnOff": "Remove this clinic from search",
+      "loading": "Loading the listing",
+      "loadError": "The listing could not be loaded.",
+      "saveError": "The listing could not be changed.",
+      "ownerOnly": "Only the clinic owner can change the listing."
+    }
+  },
+  "teleconsult": {
+    "title": "Video consultations",
+    "intro": "Let patients book a video consultation on WhatsApp and pay in the chat. The slot is held for 15 minutes; once paid, the patient gets a confirmation and the joining link 10 minutes before. Off until you switch it on.",
+    "ack": "I have read and accept the telemedicine obligations for my region (practitioner registration, consent, record keeping and the video partner's terms).",
+    "switchOn": "Switch on video consultations",
+    "switchOff": "Switch off video consultations",
+    "switchedOn": "Saved. Video consultation is on; enable it for each doctor below.",
+    "switchedOff": "Saved. Patients no longer see the video option.",
+    "loading": "Loading video consultation settings",
+    "loadError": "Could not load the video consultation settings.",
+    "saveError": "Could not save the video consultation settings.",
+    "doctorSaved": "Saved.",
+    "noDoctors": "No doctor has working hours yet. Add a schedule first.",
+    "offerVideo": "Offer video consultations",
+    "feeCharge": "Fee (price-list item)",
+    "chooseCharge": "Choose a price-list item",
+    "minutes": "Visit length (minutes)",
+    "save": "Save",
+    "problem": {
+      "fee": "Choose the price-list item that is this doctor's video fee.",
+      "minutes": "A video consultation lasts from 5 to 120 minutes."
+    },
+    "visitsTitle": "Video visits",
+    "visitsSubtitle": "Today's video consultations, with your other visits in My Day.",
+    "refresh": "Refresh",
+    "visitsError": "Could not load today's video visits.",
+    "visitsEmpty": "No video visits today.",
+    "visitsEmptyHint": "Booked and awaiting-payment video slots appear here.",
+    "videoLabel": "Video consultation",
+    "patient": "Patient",
+    "awaitingPayment": "Awaiting payment",
+    "booked": "Booked"
+  }
 }

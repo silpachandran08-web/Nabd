@@ -160,7 +160,7 @@ class Com050RecordsFlowTest extends BookingTestBase {
         items.put("ref-me", "[" + String.join(",", twelve) + "]");
 
         say(c, "Hi");
-        assertEquals(List.of("Book", "My appointment", "My records", "Talk to clinic"), titles());
+        assertEquals(List.of("Book", "My appointment", "My records", "Family", "Packages", "Talk to clinic"), titles());
         assertTrue(last().has("rows"), "four options: the menu is a list message (tap Menu, tap My records)");
         tap(c, "My records");
 

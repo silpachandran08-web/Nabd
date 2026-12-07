@@ -149,29 +149,33 @@ class Acc019EtaAccuracyApiTest extends ApiTestBase {
     }
 
     @Test
-    void metricsLabelIsAHashAndCardinalityIsBoundedByTopNPlusOther() {
+    void metricsCarryNoTenantLabelAndAggregateByVisits() {
         setUp();
         visit(UUID.randomUUID(), null, 0, 300, 60);
-        metrics.publish(metrics.collect());
-        String h = metrics.hash(tenant.id());
-        assertThat(h).hasSize(12).doesNotContain(tenant.id().toString().substring(0, 8));
-        assertThat(registry.find("nabd.eta.p80.coverage").tag("tenant", h).gauge()).isNotNull();
+        publishOnlyThisTenant();
+        assertThat(registry.find("nabd.eta.p80.coverage").gauges()).hasSize(1);
+        assertThat(registry.find("nabd.eta.p80.coverage").gauge().getId().getTags()).isEmpty();
 
-        // two tenants, topN = 1: only the busier keeps its own series, the other is folded into "other"
+        // two tenants: one aggregate series, weighted by visits today (1 visit at 0.5 and 40 at 0.9)
         var small = new EtaAccuracyRepository.Live(1, 10, 0.5, 100, 0.5, 100);
         var big = new EtaAccuracyRepository.Live(40, 10, 0.9, 100, 0.9, 100);
         var isolated = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
-        var m = new EtaAccuracyMetrics(jdbc, null, null, null, isolated, 1, 180, "eta");
-        m.publish(List.of(new EtaAccuracyMetrics.Row("aaaaaaaaaaaa", small), new EtaAccuracyMetrics.Row("bbbbbbbbbbbb", big)));
-        assertThat(isolated.find("nabd.eta.p80.coverage").tag("tenant", "bbbbbbbbbbbb").gauge()).isNotNull();
-        assertThat(isolated.find("nabd.eta.p80.coverage").tag("tenant", "aaaaaaaaaaaa").gauge()).isNull();
-        assertThat(isolated.find("nabd.eta.p80.coverage").tag("tenant", "other").gauge().value()).isEqualTo(0.5);
-        assertThat(isolated.find("nabd.eta.p80.coverage").gauges()).hasSize(2);
+        var m = new EtaAccuracyMetrics(jdbc, null, null, null, isolated, 180);
+        m.publish(List.of(new EtaAccuracyMetrics.Row(UUID.randomUUID(), small), new EtaAccuracyMetrics.Row(UUID.randomUUID(), big)));
+        assertThat(isolated.find("nabd.eta.p80.coverage").gauges()).hasSize(1);
+        assertThat(isolated.find("nabd.eta.p80.coverage").gauge().getId().getTags()).isEmpty();
+        assertThat(isolated.find("nabd.eta.p80.coverage").gauge().value()).isCloseTo((0.5 + 40 * 0.9) / 41, org.assertj.core.data.Offset.offset(1e-9));
+        assertThat(isolated.find("nabd.eta.visits.today").gauge().value()).isEqualTo(41.0);
+    }
+
+    /** collect() reads every tenant in the shared test DB; keep only this test's tenant so the aggregate is its own numbers. */
+    private void publishOnlyThisTenant() {
+        metrics.publish(metrics.collect().stream().filter(r -> r.tenantId().equals(tenant.id())).toList());
     }
 
     private double gauge(String name) {
-        metrics.publish(metrics.collect());
-        return registry.find(name).tag("tenant", metrics.hash(tenant.id())).gauge().value();
+        publishOnlyThisTenant();
+        return registry.find(name).gauge().value();
     }
 
     @Test

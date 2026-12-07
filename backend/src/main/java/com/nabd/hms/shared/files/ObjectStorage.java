@@ -1,5 +1,9 @@
 package com.nabd.hms.shared.files;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.util.Optional;
 
@@ -14,6 +18,20 @@ public interface ObjectStorage {
     void put(Bucket bucket, String key, byte[] data);
 
     Optional<byte[]> get(Bucket bucket, String key);
+
+    /** ADM-015: streams length bytes in (an export can be gigabytes). The default buffers; adapters override it. */
+    default void put(Bucket bucket, String key, InputStream in, long length) {
+        try {
+            put(bucket, key, in.readAllBytes());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** ADM-015: the object as a stream the caller closes. */
+    default Optional<InputStream> open(Bucket bucket, String key) {
+        return get(bucket, key).map(ByteArrayInputStream::new);
+    }
 
     void delete(Bucket bucket, String key);
 }

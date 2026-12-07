@@ -37,9 +37,10 @@ public class VisitSummaryService {
     private final TimelineService timeline;
     private final VitalsService vitals;
     private final ClinicClock clock;
+    private final RxPurchaseReportService purchases;
 
     VisitSummaryService(VisitSummaryRepository repo, AllergyService allergies, PregnancyStatusService pregnancy, ConditionService conditions,
-                        TimelineService timeline, VitalsService vitals, ClinicClock clock) {
+                        TimelineService timeline, VitalsService vitals, ClinicClock clock, RxPurchaseReportService purchases) {
         this.repo = repo;
         this.allergies = allergies;
         this.pregnancy = pregnancy;
@@ -47,6 +48,7 @@ public class VisitSummaryService {
         this.timeline = timeline;
         this.vitals = vitals;
         this.clock = clock;
+        this.purchases = purchases;
     }
 
     /** The caller has already passed {@link ClinicalReadScope#requireVisit}. */
@@ -71,7 +73,8 @@ public class VisitSummaryService {
                 dedupe(repo.recentMedicines(tenantId, patientId)),
                 vitals.getMany(tenantId, List.of(queueEntryId)).get(queueEntryId),
                 head.intake(),
-                repo.attachmentCount(tenantId, queueEntryId));
+                repo.attachmentCount(tenantId, queueEntryId),
+                purchases.lastForSummary(patientId, queueEntryId));
     }
 
     private static List<VisitMedicine> dedupe(List<VisitMedicine> rows) {

@@ -4,7 +4,13 @@ export type DsrItem = {
   status: "received" | "verifying" | "in_progress" | "awaiting_notice" | "completed" | "rejected" | "extended";
   channel: "whatsapp" | "web" | "desk"; requesterType: "patient" | "caregiver" | "desk"; receivedAt: string; dueAt: string;
   completedAt: string | null; dueSoon: boolean; overdue: boolean; reminded: boolean; lastEvent: string | null;
+  caseRef?: string; details?: string | null; // COM-051: the case reference the patient was given, and the words of a WhatsApp correction
 };
+
+/** COM-051: i18n keys (common.privacyRequests.replies.<type>.<key>) of the ready replies the desk can send for a request of this type. */
+export function readyReplies(type: DsrItem["type"]): string[] {
+  return type === "correction" ? ["received", "applied", "refused"] : type === "erasure" ? ["received", "notice"] : ["received", "link"];
+}
 
 export type Countdown = { tone: "danger" | "warn" | "ok" | "neutral"; key: "closed" | "overdue" | "dueSoon" | "daysLeft"; days: number };
 
@@ -68,5 +74,35 @@ export function erasureProblem(status: number, code?: string | null): "legalHold
   if (code === "NO_MOBILE") return "noMobile";
   if (code === "TEMPLATE_NOT_SENDABLE") return "templateNotSendable";
   if (code === "STEP_UP_REQUIRED") return "stepUp";
+  return status === 403 ? "forbidden" : "generic";
+}
+
+// IDC-022: resolving a correction request. Matches POST /v1/privacy/requests/{id}/decision.
+export type CorrectionFields = { name: string; dob: string; gender: string; address: string };
+const CORRECTABLE = ["name", "dob", "gender", "address"] as const;
+
+/** The diff the desk is about to apply: only the fields whose edited value differs from the record (blank address clears it). */
+export function correctionChanges(current: CorrectionFields, edited: CorrectionFields): Partial<CorrectionFields> {
+  const out: Partial<CorrectionFields> = {};
+  for (const k of CORRECTABLE) if (edited[k].trim() !== (current[k] ?? "").trim() && (k !== "name" || edited[k].trim() !== "")) out[k] = edited[k].trim();
+  return out;
+}
+
+/** Apply needs at least one change and the ID check; refuse needs a reason. */
+export function canSubmitCorrection(action: "apply" | "refuse", changes: Partial<CorrectionFields>, idChecked: boolean, reason: string): boolean {
+  return action === "apply" ? Object.keys(changes).length > 0 && idChecked : reason.trim().length > 0;
+}
+
+/** Only an open correction that is not with a clinician can be decided from the owner's queue. */
+export function canResolveCorrection(item: Pick<DsrItem, "type" | "status">): boolean {
+  return item.type === "correction" && ["received", "verifying", "extended"].includes(item.status);
+}
+
+/** i18n key (common.privacyRequests.correction.problem.*) for a failed decision. */
+export function correctionProblem(status: number, code?: string | null): "closed" | "invalidState" | "stepUp" | "forbidden" | "validation" | "generic" {
+  if (code === "ALREADY_CLOSED") return "closed";
+  if (code === "INVALID_STATE") return "invalidState";
+  if (code === "STEP_UP_REQUIRED") return "stepUp";
+  if (status === 400) return "validation";
   return status === 403 ? "forbidden" : "generic";
 }

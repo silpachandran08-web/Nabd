@@ -72,9 +72,9 @@ export function useArrivals() {
     queryKey: key("doctor-delay", { doctorId: id }), queryFn: getter<DoctorDelayResponse[]>(`/doctors/${id}/delay`), ...live,
   })) });
   const estimates: Record<string, number | undefined> = Object.fromEntries(doctorIds.map((id, i) => [id, estimateQs[i]?.data?.estimatedMinutes]));
-  const delays: Record<string, { delayMinutes?: number; reason?: string } | null> = Object.fromEntries(doctorIds.map((id, i) => {
+  const delays: Record<string, { delayId?: string; delayMinutes?: number; reason?: string } | null> = Object.fromEntries(doctorIds.map((id, i) => {
     const active = Array.isArray(delayQs[i]?.data) ? delayQs[i].data.find((h) => h.active) : undefined;
-    return [id, active ? { delayMinutes: active.delayMinutes, reason: active.reason } : null];
+    return [id, active ? { delayId: active.delayId, delayMinutes: active.delayMinutes, reason: active.reason } : null];
   }));
   const doctorQueues = doctorQueuesOf(staff, rows, estimates, delays);
   const callbackList = Array.isArray(callbackQ.data) ? callbackQ.data : [];

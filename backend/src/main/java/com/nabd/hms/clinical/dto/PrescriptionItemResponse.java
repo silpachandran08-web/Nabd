@@ -22,5 +22,10 @@ public record PrescriptionItemResponse(UUID id, String drugName, String dosage, 
                                         // CLN-032: "checked" = this line took part in the interaction and duplicate-therapy check;
                                         // "not_checked" = a knowledge base is active but this line is free text (or its product is
                                         // unknown), so nothing can be said about it; null = no knowledge base, nothing was checked.
-                                        String interactionCheck) {
+                                        String interactionCheck,
+                                        // PHL-016: true = the prescriber forbids substitution of this line
+                                        boolean noSubstitution,
+                                        // CLN-057: allopathic | homeopathic | ayurvedic; remedy / herbal are set for their kind only.
+                                        // interactionCheck is "not_applicable" for an AYUSH line (the allopathic interaction rules do not run on it).
+                                        String lineKind, RxRemedyLine remedy, RxHerbalLineResponse herbal) {
 }

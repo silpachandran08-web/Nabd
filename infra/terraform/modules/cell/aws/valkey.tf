@@ -49,11 +49,12 @@ resource "aws_secretsmanager_secret_version" "valkey_auth" {
 }
 
 resource "aws_elasticache_replication_group" "valkey" {
-  replication_group_id        = "${var.name}-valkey"
-  description                 = "Nabd ${var.name} cache (ids and keys only, no PHI values)"
-  engine                      = "valkey"
-  engine_version              = "9.0"  # durability needs Valkey 9.0+; the engine's default parameter group applies
-  durability                  = "sync" # streams: an acknowledged XADD is in the Multi-AZ log (async may drop ~10 s)
+  replication_group_id = "${var.name}-valkey"
+  description          = "Nabd ${var.name} cache (ids and keys only, no PHI values)"
+  engine               = "valkey"
+  engine_version       = "9.0" # durability needs Valkey 9.0+; the engine's default parameter group applies
+  # durability = "sync" (acknowledged XADD in the Multi-AZ log; async may drop ~10 s) is dropped: the aws provider ~> 5.81 has no such
+  # argument (tofu validate fails). Re-add it when the provider is upgraded to a version that supports it (OPS-016).
   node_type                   = var.valkey_node_type
   port                        = 6379
   num_cache_clusters          = 2 # primary + one replica

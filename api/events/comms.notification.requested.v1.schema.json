@@ -42,9 +42,16 @@
         "package_session_nudge",
         "package_expiry",
         "package_grace",
+        "package_winback",
         "lab_fasting",
         "rx_balance_ready",
-        "deposit_refunded"
+        "deposit_refunded",
+        "estimate_ready",
+        "teleconsult_confirmed",
+        "teleconsult_join",
+        "teleconsult_hold_expired",
+        "checkin_feedback",
+        "visit_intake_offer"
       ]
     },
     "priority": {

@@ -1,3 +1,6 @@
+# CI (ci/migration-lint) requires every NEW db/migrations/V<n>__*.sql to be listed here
+# Central version allocation. One line per reserved version: V<n> <owner squad/story>.
+# and to be greater than the highest version on main. Reserve a number here first, in its own PR.
 V130 PLT-001
 V131 PLT-001
 V132 PLT-001
@@ -269,11 +272,8 @@ V3761 CLN-032
 V3770 FIN-011
 V3780 FIN-036
 V3790 PLT-047
-V3810 IDC-027
-# CI (ci/migration-lint) requires every NEW db/migrations/V<n>__*.sql to be listed here
-# Central version allocation. One line per reserved version: V<n> <owner squad/story>.
-# and to be greater than the highest version on main. Reserve a number here first, in its own PR.
 V3800 PHL-014
+V3810 IDC-027
 V3830 PHL-047
 V3840 PLT-062
 V3850 PLT-063
@@ -292,3 +292,127 @@ V3960 OPS-011
 V3970 ADM-051
 V3980 CLN-011
 V3990 FIN-021
+V4000 FIN-030
+V4010 CLN-044
+V4020 PHL-049
+V4030 CLN-051
+V4040 PHL-050
+V4050 PLT-049
+V4070 PLT-025
+V4090 IDC-029
+V4100 PHL-026
+V4110 ACC-047
+V4120 CLN-044
+V4170 OPS-003
+V4171 OPS-003
+V4190 PHL-049
+V4210 PLT-059
+V4230 PLT-012
+V4250 COM-030
+V4270 PLT-040
+V4290 PHL-027
+V4320 CLN-048
+V4350 CLN-016
+V4380 FIN-014
+V4390 PHL-031
+V4391 PHL-031
+V4410 ACC-014
+V4420 COM-046
+V4421 COM-046
+V4422 COM-046
+V4440 CLN-052
+V4441 CLN-052
+V4442 CLN-052
+V4450 ADM-003
+V4470 PHL-046
+V4530 PLT-038
+V4550 CLN-013
+V4560 CLN-053
+V4561 CLN-053
+V4562 CLN-053
+V4570 PHL-055
+V4580 CLN-017
+V4590 COM-056
+V4600 ADM-015
+V4620 PHL-016
+V4640 FIN-026
+V4650 ADM-052
+V4670 IDC-028
+V4680 COM-053
+V4700 CLN-054
+V4701 CLN-054
+V4710 PHL-035
+V4720 ACC-020
+V4730 PHL-017
+V4750 ACC-027
+V4760 PHL-030
+V4780 COM-033
+V4800 IDC-030
+V4810 ACC-034
+V4811 ACC-034
+V4820 CLN-055
+V4830 COM-018
+V4850 IDC-022
+V4860 ACC-046
+V4870 PHL-028
+V4900 FIN-033
+V4910 COM-055
+V4930 CLN-025
+V4940 PHL-034
+V4950 CLN-056
+V4960 FEF-042
+V4961 FEF-042
+V4970 ADM-047
+V4980 OPS-006
+V4981 OPS-006
+V4982 OPS-067
+V4990 FIN-029
+V5000 PHL-058
+V5010 ACC-051
+V5030 PHL-034
+V5031 CLN-046
+V5032 CLN-046
+V5040 COM-057
+V5060 CLN-027
+V5080 PLT-060
+V5090 W14-CS-race
+V5091 IDC-032
+V5092 CLN-034
+V5100 PHL-036
+V5110 FIN-034
+V5120 PHL-054
+V5180 CLN-035
+V5210 W17-CI
+V5230 OPS-068 audit partition index names (auto-w17-ci-plat)
+V5160 CLN-049
+V5161 CLN-049
+V5170 COM-059 referral codes, attributions, referral settings on engagement_settings, patient_advances expiry and source_ref (auto-w18-s3)
+V5190 IDC-033
+V5231 CLN-052 vaccine market keyed by region code (auto-w17-ci)
+V5220 PHL-033 outside_prescribers directory, pharmacy_customer registration source and consent basis (auto-w19-s2)
+V5232 FIN-031 membership plans, enrolments, members, usage, MEMBER discount reason (auto-w19-s3)
+V5240 IDC-040 consent plane lives in db/consent/migrations V1-V2 (own Flyway history, nabd_consent_owner); no core DDL used (auto-w19-s4)
+V5250 IDC-054 chain directory read/state functions (auto-w19-s5; identity plane V3 chain_directory_opt_out)
+V5260 ADM-029 calendar_profiles, regions weekend/hijri defaults (auto-w19-s6)
+V5261 COM-059 regions.advertising_permit_required (W19 gate fix: no region switch in code)
+V5270 CLN-057 prescription_items line_kind, remedy, herbal (auto-w20-s1)
+V5271 CLN-057 ayu_formulations (auto-w20-s1)
+V5272 CLN-057 HOM case sections and ayu_patient v2 prakriti field sets (auto-w20-s1)
+V5273 CLN-057 panchakarma_blocks, panchakarma_days (auto-w20-s1)
+V5280 COM-045 package_orders and packages.sell_on_whatsapp (auto-w20-s2)
+V5290 CLN-058 appointments.class + hold_expires_at, tenant/doctor teleconsult settings, teleconsult_visits (auto-w20-s3)
+V5291 CLN-058 teleconsult_confirmed / teleconsult_join / teleconsult_hold_expired templates, en (auto-w20-s3)
+V5300 IDC-037 staff.practitioner_ref (identity plane V4 practitioners and registrations; control-plane V50-V51 unused) (auto-w20-s4)
+V5310 ACC-036 patients.national_id_type, national_id_hash (keyed hash for Emirates ID duplicate detection) (auto-w20-s5)
+V5320 PHL-037 sync_conflicts (offline sync review inbox) (auto-w20-s6)
+V5330 ADM-053 campaign_links, appointments.source_tag, queue_entries.source_tag + source 'campaign' (auto-w21-s1)
+V5340 IDC-044 nabd_exchange_reader SELECT grants on the clinical tables (role created by infra/db/bootstrap-exchange-reader-role.sql; no table or column) (auto-w21-s2)
+V5350 HOS-002 hospital_module_settings (per facility hospital module mode off/native/partner; control-plane V52-V53 unused) (auto-w21-s3)
+V5360 PLT-055 AE clinical retention seed: 25-year period and floor on clinical_opd/clinical_inpatient, unconfirmed (auto-w21-s4)
+V5370 COM-047 visit_intake_submissions (patient-reported pre-visit answers, sealed)
+V5371 COM-047 visit_intake_settings, visit_intake_offers (per-clinic switch, single-use Flow token)
+V5372 COM-047 visit_intake_offer template, en
+V5380 PHL-038 invoice_pending_payments (offline UPI verify-later claims), controlled_register_entries.recorded_late/occurred_at (auto-w21-s6)
+V5381 CLN-012 icd10 regional reference lists and WHO seed (auto-blk2-cln012)
+V5382 CLN-012 visit_diagnoses and doctor_icd10_favourites (auto-blk2-cln012)
+V5390 FEF-042 hi-Latn/ta/ml/bn rows for the six templates added after V4961 (R4j)

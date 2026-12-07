@@ -130,7 +130,10 @@ class ReviewedAcceptances(unittest.TestCase):
         self.assertEqual({f["rule"] for g in groups for f in g["findings"]} - {
             "request-property-min-length-increased", "request-property-type-changed", "request-property-min-items-increased",
             "request-property-min-set", "request-property-removed", "response-property-type-changed",
-            "response-optional-property-removed"}, set())  # never a breaking rule that could hide a genuine break
+            "response-optional-property-removed",
+            # R6a, owner-approved 2026-12-07 08:27 +03 (release-w1-w21-user-approved group): each is pinned to an exact op, path and text
+            "response-body-type-changed", "request-property-pattern-changed", "request-property-became-required",
+            "response-success-status-removed", "request-property-max-length-set"}, set())  # never a breaking rule that could hide a genuine break
 
     @unittest.skipUnless(OASDIFF, "set OASDIFF to the pinned oasdiff binary")
     def test_genuine_breaks_fail_through_real_oasdiff_with_the_committed_acceptances(self):

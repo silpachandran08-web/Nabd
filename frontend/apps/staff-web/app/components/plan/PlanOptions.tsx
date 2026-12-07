@@ -11,7 +11,7 @@ import styles from "./planOptions.module.css";
 const MODULE_NAME: Record<string, string> = {
   queue_eta: "Queue wait estimates", whatsapp_booking: "WhatsApp booking", emr_erx: "Clinical records and e-prescribing", billing: "Billing",
   pharmacy_external: "External pharmacy", pharmacy_inhouse: "In-house pharmacy", lab: "Laboratory", packages: "Treatment packages",
-  branded_site: "Branded booking site", hr: "HR and payroll", insurance: "Insurance", ipd: "Inpatient care", patient_app: "Patient app", ai_safety: "AI safety checks", own_whatsapp_number: "Your own WhatsApp number",
+  branded_site: "Branded booking site", hr: "HR and payroll", insurance: "Insurance", ipd: "Inpatient care", patient_app: "Patient app", ai_safety: "AI safety checks", own_whatsapp_number: "Your own WhatsApp number", teleconsult: "Video consultations",
 };
 
 /** FEF-058: the owner's Plan & Modules screen. A module the plan lacks hides its nav item and appears here as an upgrade option instead. */

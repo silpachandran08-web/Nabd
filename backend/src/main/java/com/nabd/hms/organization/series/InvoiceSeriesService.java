@@ -26,7 +26,7 @@ import java.util.UUID;
  * copying the pattern, start month and padding of the facility's latest row of that kind.
  */
 @Service
-public class InvoiceSeriesService implements SeriesAllocator {
+public class InvoiceSeriesService implements SeriesAllocator, com.nabd.hms.organization.api.BranchSeriesSeeder {
 
     /** The 16-character limit of an Indian GST invoice number (rule 46), as given in the FIN-006 spec. */
     static final int GST_MAX_LENGTH = 16;
@@ -107,6 +107,40 @@ public class InvoiceSeriesService implements SeriesAllocator {
         jdbc.update("INSERT INTO invoice_series (tenant_id, tax_registration_id, prefix, fiscal_year, kind, fy_start_month, prefix_pattern, pad) " +
                         "VALUES (?,?,?,?,?,?,?,?) ON CONFLICT (tenant_id, kind, fiscal_year) DO NOTHING",
                 tenantId, taxReg, pattern.replace("{FY}", fy), fy, kind.column(), startMonth, pattern, pad);
+    }
+
+    @Override
+    public void seed(UUID tenantId, String branchCode) {
+        String region = clock.region(tenantId);
+        int startMonth = defaultStartMonth(region);
+        String fy = fiscalYear(clock.today(tenantId), startMonth);
+        String pattern = branchCode.trim().toUpperCase(java.util.Locale.ROOT) + "-{FY}-";
+        // shortcut: only the invoice series carries the branch prefix; credit note, receipt and debit note keep their per-branch lazy defaults
+        // (a longer prefix would not fit the 16-character limit with a usable number). Where even the invoice prefix leaves fewer than
+        // 5 digits in IN the branch keeps the lazy default too; the owner can set a shorter pattern before the first invoice.
+        int pad = REGION_IN.equals(region) ? Math.min(6, GST_MAX_LENGTH - pattern.replace("{FY}", fy).length()) : 6;
+        if (pad < 5) {
+            return;
+        }
+        jdbc.update("INSERT INTO invoice_series (tenant_id, prefix, fiscal_year, kind, fy_start_month, prefix_pattern, pad) VALUES (?,?,?,?,?,?,?) " +
+                "ON CONFLICT (tenant_id, kind, fiscal_year) DO NOTHING", tenantId, pattern.replace("{FY}", fy), fy, Kind.INVOICE.column(), startMonth, pattern, pad);
+    }
+
+    @Override
+    public void remove(UUID tenantId) {
+        jdbc.update("DELETE FROM invoice_series WHERE tenant_id = ? AND next_number = 1", tenantId);
+    }
+
+    @Override
+    public boolean bindRegistration(UUID tenantId, UUID registrationId) {
+        // lock the series so a first invoice cannot race the change; a used series keeps its registration
+        Boolean used = jdbc.queryForObject("SELECT COALESCE(bool_or(next_number > 1 AND tax_registration_id IS DISTINCT FROM ?), false) FROM " +
+                "(SELECT next_number, tax_registration_id FROM invoice_series WHERE tenant_id = ? FOR UPDATE) q", Boolean.class, registrationId, tenantId);
+        if (Boolean.TRUE.equals(used)) {
+            return false;
+        }
+        jdbc.update("UPDATE invoice_series SET tax_registration_id = ? WHERE tenant_id = ? AND next_number = 1", registrationId, tenantId);
+        return true;
     }
 
     public InvoiceSeriesListResponse list() {

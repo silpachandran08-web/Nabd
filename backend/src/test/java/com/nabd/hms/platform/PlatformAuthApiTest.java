@@ -182,7 +182,7 @@ class PlatformAuthApiTest extends ApiTestBase {
         String token = platformLoginAndGetAccessToken(operator);
 
         ResponseEntity<Map> resp = exchange("/v1/platform/auth/me", HttpMethod.GET, authed(token), Map.class);
-        assertThat((List<String>) resp.getBody().get("permissions")).hasSize(23).contains("kb_import:edit", "safety_content:edit", "support_access:request", "messaging_operations:override",
+        assertThat((List<String>) resp.getBody().get("permissions")).hasSize(25).contains("practitioner_registry:edit", "platform_health:edit", "kb_import:edit", "safety_content:edit", "support_access:request", "messaging_operations:override",
                 "onboarding:view", "onboarding:edit");
     }
 
@@ -196,7 +196,8 @@ class PlatformAuthApiTest extends ApiTestBase {
         assertThat((List<String>) claims.get("permissions"))
                 .containsExactlyInAnyOrder("command_centre:view", "clinics_fleet:view", "tenant_detail:view",
                         "support_tickets:view", "platform_health:view", "support_access:view",
-                        "support_access:request"); // PLT-056
+                        "support_access:request", // PLT-056
+                        "practitioner_registry:edit"); // IDC-037
     }
 
     // ---- MFA challenge ----

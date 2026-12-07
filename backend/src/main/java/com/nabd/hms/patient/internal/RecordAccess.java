@@ -39,6 +39,7 @@ public class RecordAccess {
     public List<Subject> subjects(String phoneHash) {
         List<Subject> out = new ArrayList<>();
         for (PatientRefs.HouseholdMember m : refs.household(phoneHash)) {
+            if ("proxy".equals(m.relation())) continue; // ACC-042 lists any accepted proxy; only records-scope proxies count here, via the query below
             refs.patientIdFor(m.patientRef()).filter(this::processable)
                     .ifPresent(id -> out.add(new Subject(id, m.patientRef(), m.firstName(), "dependent".equals(m.relation()) ? "dependent" : "self")));
         }

@@ -18,9 +18,11 @@ export const REPORT_CATALOG: ReportDef[] = [
   { key: "patient-sources", group: "patients", chart: "count" },
   { key: "patient-retention", group: "patients", chart: "count" },
   { key: "no-show-watch", group: "patients", chart: "count" },
+  { key: "patient-wait-times", group: "patients", chart: "count" },
   { key: "staff-activity", group: "team", chart: "money" },
   { key: "doctor-productivity", group: "team", chart: "money" },
   { key: "doctor-on-time", group: "team", chart: "count" },
+  { key: "rx-alert-overrides", group: "team", chart: "count" }, // CLN-034
 ];
 export const GROUPS: ReportGroup[] = ["money", "patients", "team"];
 export const MAX_DAYS = 366;

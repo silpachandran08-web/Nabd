@@ -109,7 +109,7 @@ test("Rx-only items stay gated (PHL-001): the line waits until a prescription is
   assert.match(screen, /<PaperRxDialog item=\{\{ id: l\.item\.id/);
   assert.match(screen, /paperRxLineId: paper\.paperRxLineId/);
   assert.doesNotMatch(screen + src("(clinic)/pharmacy/pos/posCart.ts"), /paperRxId\b/, "core only knows paperRxLineId");
-  assert.match(screen, /cart\.length > 0 && !waitingRx && !waitingAck && \(\s*<button ref=\{payRef\}/, "no pay button while an Rx line waits (PHL-023: or a confirmation)");
+  assert.match(screen, /cart\.length > 0 && !waitingRx && !waitingAck && !waitingAddress && !offline && \(\s*<button ref=\{payRef\}/, "no pay button while an Rx line waits (PHL-023: or a confirmation), nor offline (PHL-035)");
 });
 
 test("AC4: cash 200 + UPI 150 on a 350 bill settles it and is sent as two payment rows; any other sum does not settle", () => {
@@ -164,7 +164,7 @@ test("screen: keys, endpoints, gates and absent (not disabled) restricted contro
   assert.match(screen, /idempotencyKey: keys\.current\.get\("sale", body\)/);
   assert.match(page, /<AccessGate permission="billing:create"[^>]*>\s*<AccessGate permission="pharmacy:dispense"[^>]*>\s*<PosScreen \/>/, "the screen mounts only with both grants");
   assert.match(screen, /paying && canPay && totals && \(\s*<TenderRows/, "tender rows are absent without billing:edit");
-  assert.match(screen, /saleBody\(cart, canPay \? rows : undefined\)/);
+  assert.match(screen, /saleBody\(cart, canPay \? rows : undefined, customer\?\.patientId\)/);
   assert.match(screen, /\{canView && \(\s*<section className=\{co\.card\} aria-label=\{t\("receipt"\)\}/, "no receipt panel without billing:view");
   assert.match(screen, /cameraScanSupported\(\) && <button/, "the camera button is absent where the browser cannot scan");
   assert.match(cam, /BarcodeDetector/);

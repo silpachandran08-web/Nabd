@@ -135,6 +135,17 @@ public class StaffService {
         return new StaffInviteResponse(toResponse(row), rawToken, id, expiresAt);
     }
 
+    /** OPS-012: provisioning re-sends the owner invite email after a failed SMTP send. Only a still-pending invite gets a
+     * new 72 h token (the old one stops working); an accepted or missing one yields nothing. */
+    @Transactional
+    public java.util.Optional<String> renewPendingInvite(UUID tenantId, String email) { // the caller (provisioning) has bound the tenant
+        String raw = OpaqueTokens.generate();
+        return staffRepo.findByEmail(tenantId, email.toLowerCase())
+                .filter(r -> "invited".equals(r.status()))
+                .filter(r -> staffRepo.renewInvite(tenantId, r.id(), OpaqueTokens.sha256Hex(raw), Instant.now(clock).plus(72, ChronoUnit.HOURS)) == 1)
+                .map(r -> raw);
+    }
+
     @Transactional
     public StaffResponse get(UUID tenantId, UUID id) {
         tenantContext.set(tenantId);
@@ -252,6 +263,7 @@ public class StaffService {
         staffRepo.suspend(tenantId, id);
         int revoked = revokeSessions(tenantId, id, "suspended"); // NB-047: every device
         staffChanged(tenantId, id, "suspended");
+        eventPublisher.publish(tenantId, com.nabd.hms.common.DomainEventType.STAFF_SUSPENDED, id, Map.of("staffId", id));
         StaffRow caller = staffRepo.findById(tenantId, callerStaffId).orElse(null);
         auditService.record(tenantId, "staff", callerStaffId, caller == null ? "Staff" : caller.name(),
                 caller == null ? "Staff" : roleRepo.findById(tenantId, caller.roleId()).map(r -> r.name()).orElse("Staff"),
@@ -288,9 +300,16 @@ public class StaffService {
     @Transactional
     public CallerInfo getCallerInfo(UUID tenantId, UUID staffId) {
         tenantContext.set(tenantId);
-        StaffRow row = staffRepo.findById(tenantId, staffId).orElseThrow(ApiException::notFound);
-        String roleCode = row.roleId() == null ? null : roleRepo.findById(tenantId, row.roleId()).map(RoleRow::presetCode).orElse(null);
-        return new CallerInfo(row.scope(), row.emailVerified(), row.mobileVerified(), row.fieldGrants(), roleCode);
+        return findCallerInfo(tenantId, staffId).orElseThrow(ApiException::notFound);
+    }
+
+    /** Non-throwing variant: a caller already inside a transaction can test existence without marking it rollback-only. The tenant must already be bound. */
+    @Transactional
+    public java.util.Optional<CallerInfo> findCallerInfo(UUID tenantId, UUID staffId) {
+        return staffRepo.findById(tenantId, staffId).map(row -> {
+            String roleCode = row.roleId() == null ? null : roleRepo.findById(tenantId, row.roleId()).map(RoleRow::presetCode).orElse(null);
+            return new CallerInfo(row.scope(), row.emailVerified(), row.mobileVerified(), row.fieldGrants(), roleCode);
+        });
     }
 
     private StaffResponse toResponse(StaffRow row) {

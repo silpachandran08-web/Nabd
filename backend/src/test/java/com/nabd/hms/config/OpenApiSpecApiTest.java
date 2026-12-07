@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 // test-only controllers on the test classpath (idempotency/ops003 tests) must not leak into the committed spec
 @TestPropertySource(properties = {"springdoc.api-docs.enabled=true", "springdoc.writer-with-order-by-keys=true",
-        "springdoc.paths-to-exclude=/v1/test-idem/**,/v1/s9qa/**"})
+        "springdoc.paths-to-exclude=/v1/test-idem/**,/v1/s9qa/**,/v1/emergency/ping"})
 class OpenApiSpecApiTest extends ApiTestBase {
 
     static final Path COMMITTED = Path.of("../api/openapi/core.yaml");

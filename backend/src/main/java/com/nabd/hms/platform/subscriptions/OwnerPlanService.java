@@ -64,6 +64,8 @@ public class OwnerPlanService implements PlanAccount {
     public record InvoicePage(List<InvoiceItem> items, String nextCursor) {
     }
 
+    private static final java.time.Duration EXPORT_WINDOW = java.time.Duration.ofDays(90); // PLT-059 acceptance: export for 90 days
+
     private final OwnerPlanRepository repo;
     private final TenantContext tenantContext;
     private final ActorDirectory actors;
@@ -181,6 +183,7 @@ public class OwnerPlanService implements PlanAccount {
         }
         if (now) {
             repo.moveSubscription(tenant, p.target().id(), p.target().version(), p.newMonthly());
+            markReadOnly(tenant, p.sub().planId(), p.sub().planVersion(), p.target().id(), p.target().version());
             if (p.proration() > 0) {
                 repo.insertInvoice(tenant, "proration", clinicClock.today(tenant), p.sub().renewalDate(), p.proration(), p.sub().currency(), changeId);
             }
@@ -217,7 +220,9 @@ public class OwnerPlanService implements PlanAccount {
                 tenantScope.run(c.tenantId(), () -> {
                     OwnerPlanRepository.Plan to = repo.plan(c.toPlanId()).orElseThrow();
                     long monthly = monthly(to, "per_doctor".equals(to.pricingBasis()) ? actors.listClinicians(c.tenantId()).size() : 0);
+                    OwnerPlanRepository.Sub from = repo.subscription(c.tenantId()).orElseThrow();
                     repo.moveSubscription(c.tenantId(), to.id(), c.toPlanVersion(), monthly);
+                    markReadOnly(c.tenantId(), from.planId(), from.planVersion(), to.id(), c.toPlanVersion());
                     audit.record(c.tenantId(), "system", null, "System", "System", null, "setup.plan_changed", "subscription_change", c.id(), null,
                             Map.of("planCode", c.toPlanCode(), "effective", "renewal", "monthlyMinor", monthly));
                 });
@@ -225,18 +230,36 @@ public class OwnerPlanService implements PlanAccount {
                 entitlementEvents.changed(c.tenantId(), List.of("plan"));
                 applied++;
             } catch (RuntimeException e) {
-                log.warn("plan change {} for tenant {} not applied: {}", c.id(), c.tenantId(), e.getClass().getSimpleName());
+                log.warn("plan change {} for tenant {} not applied: {}", c.id(), c.tenantId(), e.getClass().getSimpleName()); // log-phi-ok: exception class name
                 if (!moved) unclaim(c); // the claim committed 'applied'; the move rolled back, so the next run must retry it
             }
         }
         return applied;
     }
 
+    /** PLT-059: modules the old plan version had and the new one lacks are read-only from now, exportable for 90 days; nothing is deleted. */
+    @Transactional // private: no proxy; documents that callers (change, applyDue) run in the clinic's tenant transaction
+    private void markReadOnly(UUID tenant, UUID fromPlan, int fromVersion, UUID toPlan, int toVersion) {
+        List<String> to = modulesOf(toPlan, toVersion);
+        List<String> lost = new ArrayList<>(modulesOf(fromPlan, fromVersion));
+        lost.removeAll(to);
+        repo.recordReadOnly(tenant, lost, to, clock.instant().plus(EXPORT_WINDOW));
+    }
+
+    public record ReadOnlyModule(String code, Instant exportUntil) {
+    }
+
+    /** The clinic's modules that are read-only since a downgrade; the caller shows them only while the module is off. */
+    @Transactional(readOnly = true)
+    public List<ReadOnlyModule> readOnlyModules(UUID tenant) {
+        return repo.readOnlyModules(tenant).stream().map(r -> new ReadOnlyModule((String) r[0], (Instant) r[1])).toList();
+    }
+
     private void unclaim(OwnerPlanRepository.Change c) {
         try {
             tenantScope.run(c.tenantId(), () -> repo.unclaim(c.tenantId(), c.id()));
         } catch (RuntimeException e) {
-            log.warn("plan change {} for tenant {} not put back to scheduled: {}", c.id(), c.tenantId(), e.getClass().getSimpleName());
+            log.warn("plan change {} for tenant {} not put back to scheduled: {}", c.id(), c.tenantId(), e.getClass().getSimpleName()); // log-phi-ok: exception class name
         }
     }
 

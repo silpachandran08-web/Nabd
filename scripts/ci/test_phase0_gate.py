@@ -72,7 +72,7 @@ class Repo:
 
 class Controls(unittest.TestCase):
     def test_ac1_real_controls_file_has_67_rows_owners_and_resolvable_tests(self):
-        ctl = yaml.safe_load(open(pg.CONTROLS))["controls"]
+        ctl = yaml.safe_load(pathlib.Path(pg.CONTROLS).read_text())["controls"]
         self.assertEqual(len(ctl), 67)
         self.assertEqual([c["id"] for c in ctl], [f"SC-{i:02d}" for i in range(1, 68)])
         self.assertTrue(all(c["owner"] for c in ctl))
@@ -169,7 +169,7 @@ class Record(unittest.TestCase):
         self.assertEqual(pg.check_record(pathlib.Path("."))[0], "not yet held")
 
     def test_ac5_passed_decision_needs_date_attendees_and_pack_commit(self):
-        base = open(pg.RECORD).read().replace("- Decision: not yet held", "- Decision: passed")
+        base = pathlib.Path(pg.RECORD).read_text().replace("- Decision: not yet held", "- Decision: passed")
         _, errs = pg.check_record(self.tmp(base))
         self.assertEqual(len(errs), 6, errs)
         full = (base.replace("- Date:", "- Date: 2026-11-02").replace("- Pack commit:", "- Pack commit: abc1234")
@@ -181,7 +181,7 @@ class Record(unittest.TestCase):
 
 class Workflow(unittest.TestCase):
     def test_workflow_shape(self):
-        wf = yaml.safe_load(open(".github/workflows/phase0-gate.yml"))
+        wf = yaml.safe_load(pathlib.Path(".github/workflows/phase0-gate.yml").read_text())
         j = wf["jobs"]
         run = json.dumps(j["controls-mapping"]["steps"])
         for w in ("test_phase0_gate.py", "phase0_gate.py record", "phase0_gate.py controls"):

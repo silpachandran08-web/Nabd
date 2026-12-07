@@ -184,7 +184,8 @@ class DelayAndCheckInDayApiTest extends ApiTestBase {
 
     @Test
     void checkInOfTodaysAppointmentStillWorks() {
-        Ctx c = ctx("Asia/Dubai");
+        // bookings need a future slot on today's date: near local midnight pick a zone that is still early in its day
+        Ctx c = ctx(java.time.LocalTime.now(ZoneId.of("Asia/Dubai")).getHour() >= 23 ? "Asia/Kolkata" : "Asia/Dubai");
         hoursEveryDay(c);
         String p = patient(c, "Today Pat");
         ResponseEntity<Map> appt = book(c, p, nextQuarterHour());

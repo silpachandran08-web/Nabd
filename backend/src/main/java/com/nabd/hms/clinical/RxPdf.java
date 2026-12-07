@@ -30,7 +30,15 @@ final class RxPdf {
                  String signedAt, String qrText, String reference) {
     }
 
-    record Medicine(String name, String details, String instructions) {
+    /** @param here CLN-025: true prints under "Dispensed here", false under "Buy outside"; null (unrouted) prints no section headings */
+    record Medicine(String name, String details, String instructions, Boolean here) {
+        Medicine(String name, String details, String instructions) {
+            this(name, details, instructions, null);
+        }
+
+        Medicine in(Boolean here) {
+            return new Medicine(name, details, instructions, here);
+        }
     }
 
     private static final float[] A4 = {595.28f, 841.89f};
@@ -66,7 +74,16 @@ final class RxPdf {
         l.gap();
         l.text("Rx", size * 1.3f, true);
         int n = 1;
-        for (Medicine m : s.medicines()) {
+        boolean routed = s.medicines().stream().anyMatch(m -> m.here() != null);
+        List<Medicine> ordered = !routed ? s.medicines() : java.util.stream.Stream.concat(
+                s.medicines().stream().filter(m -> !Boolean.FALSE.equals(m.here())), s.medicines().stream().filter(m -> Boolean.FALSE.equals(m.here()))).toList();
+        Boolean section = null;
+        for (Medicine m : ordered) {
+            Boolean here = routed ? !Boolean.FALSE.equals(m.here()) : null;
+            if (routed && !here.equals(section)) {
+                section = here;
+                l.text(here ? "Dispensed here" : "Buy outside", size * 1.1f, true);
+            }
             l.wrapped(n++ + ". " + m.name(), size, true, "   ");
             if (!m.details().isEmpty()) l.wrapped("   " + m.details(), size, false, "   ");
             if (m.instructions() != null && !m.instructions().isBlank()) l.wrapped("   Instructions: " + m.instructions().strip(), size, false, "   ");

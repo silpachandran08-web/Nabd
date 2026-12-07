@@ -6,6 +6,8 @@ import com.nabd.hms.billing.dto.PaymentRequest;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.common.ClinicClock;
+import com.nabd.hms.common.DomainEventType;
+import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.common.TenantScope;
 import com.nabd.hms.organization.api.RegionRules;
@@ -64,11 +66,19 @@ public class PaymentIntentService {
     private final AuditService audit;
     private final GatewayRefundService gatewayRefunds; // FIN-021
     private final GatewayRefundRepository advances; // FIN-021
+    private final EventPublisher events;
+    private final org.springframework.beans.factory.ObjectProvider<com.nabd.hms.shared.payments.PackageOrderSettler> packageOrders; // COM-045
+    private final com.nabd.hms.shared.booking.TeleconsultPayments teleconsults; // CLN-058
 
     PaymentIntentService(List<PaymentGatewayPort> gateways, PaymentIntentRepository repo, CheckoutRepository checkoutRepo,
                          CheckoutService checkout, TenantContext tenantContext, TenantScope scope, ClinicClock clock,
                          RegionRules regions, GuardianLookup guardians, NotificationPort notifications, AuditService audit,
-                         GatewayRefundService gatewayRefunds, GatewayRefundRepository advances) {
+                         GatewayRefundService gatewayRefunds, GatewayRefundRepository advances, EventPublisher events,
+                         org.springframework.beans.factory.ObjectProvider<com.nabd.hms.shared.payments.PackageOrderSettler> packageOrders,
+                         com.nabd.hms.shared.booking.TeleconsultPayments teleconsults) {
+        this.packageOrders = packageOrders;
+        this.teleconsults = teleconsults;
+        this.events = events;
         this.gatewayRefunds = gatewayRefunds;
         this.advances = advances;
         this.gateways = gateways;
@@ -168,7 +178,11 @@ public class PaymentIntentService {
                     signature.trim().getBytes(StandardCharsets.UTF_8))) {
                 return null;
             }
-            return gw.parse(body);
+            try {
+                return gw.parse(body);
+            } catch (RuntimeException e) { // signed but unparseable: refuse, no event stored
+                throw new ApiException(HttpStatus.BAD_REQUEST, "bad-webhook-body", "Bad webhook body", "The webhook body could not be read.", Map.of("code", "BAD_WEBHOOK_BODY"));
+            }
         });
         if (ev == null) {
             throw badSignature();
@@ -223,6 +237,15 @@ public class PaymentIntentService {
         if ("paid".equals(in.status())) {
             return false;
         }
+        if (in.invoiceId() == null && "package".equals(repo.purpose(intentId))) { // COM-045: the sale is made now, not when the link was created
+            UUID orderId = repo.purposeRef(intentId).orElseThrow();
+            packageOrders.getObject().settle(tenantId, intentId, orderId, in.amountMinor(), in.currency(), gatewayRef);
+            UUID paymentId = repo.tagPayment(tenantId, "gw-" + intentId, in.provider(), gatewayRef, intentId, in.payerKind(), in.payerRef());
+            repo.markPaid(intentId, clock.now(), gatewayRef, paymentId);
+            audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.package_order_paid", "package_order", orderId,
+                    null, Map.of("intentId", intentId, "paymentId", paymentId, "amountMinor", in.amountMinor()));
+            return true;
+        }
         if (in.invoiceId() == null) { // FIN-021: a booking deposit is held as an advance until checkout, not paid into an invoice
             UUID appointmentId = repo.purposeRef(intentId).orElse(null);
             UUID advanceId = advances.insertDeposit(tenantId, in.payerRef(), appointmentId, intentId, in.provider(), gatewayRef, in.amountMinor(),
@@ -230,6 +253,7 @@ public class PaymentIntentService {
             repo.markPaid(intentId, clock.now(), gatewayRef, null);
             audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.deposit_paid", "appointment", appointmentId,
                     null, Map.of("intentId", intentId, "advanceId", String.valueOf(advanceId), "amountMinor", in.amountMinor()));
+            if (appointmentId != null) teleconsults.paid(tenantId, appointmentId); // CLN-058: a no-op unless this is a held video slot
             return true;
         }
         String key = "gw-" + intentId;
@@ -239,6 +263,8 @@ public class PaymentIntentService {
         repo.markPaid(intentId, clock.now(), gatewayRef, paymentId);
         audit.record(tenantId, "system", null, "Payment gateway", "System", null, "billing.payment_intent_paid", "invoice", in.invoiceId(),
                 null, Map.of("intentId", intentId, "paymentId", paymentId, "amountMinor", in.amountMinor(), "payerKind", in.payerKind()));
+        events.publish(tenantId, DomainEventType.PAYMENT_INTENT_PAID, intentId, Map.of("intentId", intentId, "invoiceId", in.invoiceId(),
+                "amountMinor", in.amountMinor(), "currency", in.currency(), "payerKind", in.payerKind())); // ids and amounts only
         return true;
     }
 

@@ -31,7 +31,8 @@ test("billing role, all modules entitled: nav in the prototype order, landing on
 test("pharmacist and lab roles, all modules entitled: prototype order; pharmacist lands on dispensing", () => {
   const p = nav(PHARMACIST, ALL);
   assert.deepEqual(p.roles, ["pharmacist", "billing"], "a counter that also takes payments can switch to the billing context");
-  assert.deepEqual(ids(p), COUNTER_PROTOTYPE_ORDER.pharmacist.map((x) => `ph-${x}`));
+  // PHL-037 added the sync-conflicts inbox after the prototype items (pharmacy:edit, same grant as its API).
+  assert.deepEqual(ids(p), [...COUNTER_PROTOTYPE_ORDER.pharmacist, "conflicts"].map((x) => `ph-${x}`));
   assert.deepEqual(COUNTER_PROTOTYPE_ORDER.pharmacist, ["dispense", "pos", "stock", "purchase", "registers", "insights"]);
   assert.equal(landingPathFor(PHARMACIST, false), "/pharmacy");
   assert.equal(homeFor({ perms: PHARMACIST, owner: false, ent: null }), landingPathFor(PHARMACIST, false));
@@ -69,7 +70,7 @@ test("module not entitled: the item is absent, and a role left with nothing fall
   assert.ok(!ids(noLab).some((x) => x.startsWith("lab-")));
   // Unknown entitlements (loading, failed): built screens stay, planned skeletons stay absent.
   assert.deepEqual(ids(nav(BILLING, null)), ["billing-checkout", "billing-packages", "billing-dayclose"]);
-  assert.deepEqual(ids(nav(PHARMACIST, null)), ["ph-dispense", "ph-pos", "ph-stock", "ph-purchase", "ph-registers", "ph-insights"]); // PHL-008 built insights, PHL-022 the registers, PHL-025 purchase
+  assert.deepEqual(ids(nav(PHARMACIST, null)), ["ph-dispense", "ph-pos", "ph-stock", "ph-purchase", "ph-registers", "ph-insights", "ph-conflicts"]); // PHL-037 conflicts; PHL-008 built insights, PHL-022 the registers, PHL-025 purchase
   const off = { modules: [{ code: "lab", enabled: false }], killedFeatures: [], seatLimit: null };
   assert.equal(nav(LAB, off).role, "reception", "lab module switched off: no lab shell");
   assert.deepEqual(ids(nav(LAB, off)), ["account"]);
@@ -182,7 +183,7 @@ test("badges: checkout follows the live queue (SSE 'queue' resource); items with
   assert.match(hook, /enabled: \(role === "reception" \|\| role === "owner" \|\| role === "billing" \|\| role === "solo"\) && q/); // FEF-056 adds the solo shell
   assert.match(hook, /checkout: count\(reception, \(r\) => r\.status === "checkout_pending"\)/);
   const sse = readFileSync(new URL("../../../../packages/api-client/sse/patch.ts", import.meta.url), "utf8");
-  assert.match(sse, /if \(type\.startsWith\("queue\."\)\) return \["queue", "wait-estimate"\]/);
+  assert.match(sse, /if \(type\.startsWith\("queue\."\) \|\| type\.startsWith\("visit\.queue_entry\."\) \|\| type\.startsWith\("visit\.eta\."\)\) return \["queue", "wait-estimate"\]/);
   assert.match(src("lib/live.tsx"), /if \(perms\.includes\("queue:view"\)\) t\.push\("queue"/, "the billing role's queue:view subscribes the queue topic");
 });
 

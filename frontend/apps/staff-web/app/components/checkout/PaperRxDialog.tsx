@@ -34,7 +34,7 @@ export default function PaperRxDialog({ item, quantity, onLinked, onCancel }: {
 
   useEffect(() => {
     // autocomplete only: without it the four fields are still typed by hand
-    api.get<Prescriber[]>("/pharmacy/paper-prescriptions/prescribers").then(setPrescribers, () => {});
+    api.get<Prescriber[]>("/pharmacy/prescribers").then(setPrescribers, () => {});
   }, []);
 
   function pickName(value: string) {

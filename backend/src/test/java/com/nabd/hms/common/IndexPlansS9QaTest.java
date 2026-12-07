@@ -33,14 +33,14 @@ class IndexPlansS9QaTest extends ApiTestBase {
         try (Connection c = superuserConnection(); Statement s = c.createStatement()) {
             s.execute("SET session_replication_role = replica");
             String g = "FROM generate_series(1," + TENANTS + ") t, generate_series(1," + PER + ") n";
-            s.execute("INSERT INTO queue_entries (tenant_id, patient_id, doctor_id, queue_date, token_number, status, id, encounter_id, department_id, current_stage) " +
+            s.execute("INSERT INTO queue_entries (tenant_id, patient_id, doctor_id, queue_date, token_number, status, id, encounter_id, department_id, current_stage, change_seq) " +
                     "SELECT " + tid("t") + ", ('00000000-0000-0000-f001-' || lpad((n % 100)::text,12,'0'))::uuid, gen_random_uuid(), date '2026-01-01' + (n / 50), n, 'completed', " +
-                    "gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'done' " + g);
+                    "gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'done', nextval('change_seq_global') " + g);
             s.execute("INSERT INTO audit_log (tenant_id, actor_type, actor_name, actor_role, action, entity_type, row_hash) " +
                     "SELECT " + tid("t") + ", 'system', 'x', 'System', 'x.y', 'x', md5(n::text) " + g);
-            s.execute("INSERT INTO vitals (tenant_id, queue_entry_id, patient_id, recorded_by, weight_kg, weight_recorded_at) " +
+            s.execute("INSERT INTO vitals (tenant_id, queue_entry_id, patient_id, recorded_by, weight_kg, weight_recorded_at, change_seq) " +
                     "SELECT " + tid("t") + ", gen_random_uuid(), ('00000000-0000-0000-f001-' || lpad((n % 100)::text,12,'0'))::uuid, gen_random_uuid(), " +
-                    "CASE WHEN n % 10 = 0 THEN 20 END, now() - n * interval '1 hour' " + g);
+                    "CASE WHEN n % 10 = 0 THEN 20 END, now() - n * interval '1 hour', nextval('change_seq_global') " + g);
             s.execute("ANALYZE queue_entries"); s.execute("ANALYZE audit_log"); s.execute("ANALYZE vitals");
         }
     }
@@ -131,9 +131,17 @@ class IndexPlansS9QaTest extends ApiTestBase {
         assertThat(idxBusy).as("p95 ms, tenant with rows").isLessThan(1.0);
         // the platform ledger (tenant_id IS NULL) head lookup from audit_log_chain()
         String plat = "SELECT row_hash FROM audit_log WHERE tenant_id IS NULL ORDER BY id DESC LIMIT 1 FOR UPDATE";
-        String pp = (String) run(T, plat)[0];
+        // audit_log_chain() is SECURITY DEFINER, so it reads the ledger without the app role's RLS qual (tenant_id = app.tenant_id), which would add an always-false
+        // equality the planner may prefer an unrelated tenant index for; plan it the way the trigger runs it
+        StringBuilder ppb = new StringBuilder();
+        try (Connection con = superuserConnection(); Statement st = con.createStatement(); ResultSet rs = st.executeQuery("EXPLAIN " + plat)) {
+            while (rs.next()) ppb.append(rs.getString(1)).append('\n');
+        }
+        String pp = ppb.toString();
         System.out.println("QA-OPS001 platform-ledger head plan: " + pp.replace('\n', ' '));
-        assertThat(pp).as(pp).doesNotContain("Seq Scan");
+        // the months after the seeded one are empty (cost 0), so the planner rightly seq-scans them; the month holding the 100k rows must use the index
+        String seeded = "audit_log_y" + java.time.format.DateTimeFormatter.ofPattern("yyyy'm'MM").format(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+        assertThat(pp).as(pp).contains("idx_audit_log_platform").doesNotContain("Seq Scan on " + seeded + " ");
     }
 
     @Test

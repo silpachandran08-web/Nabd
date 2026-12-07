@@ -25,5 +25,9 @@ public record PrescriptionResponse(UUID id, UUID queueEntryId, UUID patientId, U
                                     // CLN-032: "<KB> <month>" of the interaction knowledge base the coded lines were checked
                                     // against. NULL = no knowledge base is active for the region: interactions and duplicate
                                     // therapy were NOT CHECKED (never to be read as "none found"). Uncoded lines are never checked.
-                                    String interactionKb) {
+                                    String interactionKb,
+                                    // CLN-035: where the safety checks of the signing came from ('local', 'remote' or 'mixed') and the rule
+                                    // versions used (rule id to version; "kb" = the service's knowledge base, "localDictionary" = the local
+                                    // dictionary label). NULL on a draft and on a prescription signed before V5180: "not recorded".
+                                    String cdsSource, java.util.Map<String, String> cdsRuleVersions) {
 }

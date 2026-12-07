@@ -42,6 +42,7 @@ public class ControlledRegisterService {
     static final Set<String> CORRECTABLE = Set.of("patient_name", "patient_address", "prescriber_name", "prescriber_reg_no", "rx_ref", "qty");
     static final int RETAIN_YEARS = 3;
     private static final int EXPORT_PAGE = 1000;
+    static final int DEFAULT_EXPORT_CAP = 50_000;
     /** Column order of the Schedule H1 register (Drugs Rules, 65(9)), then the entry's own reference columns. */
     static final List<String> COLUMNS = List.of("Sl No", "Date", "Patient name", "Patient address", "Prescriber name", "Prescriber reg no", "Drug",
             "Batch no", "Qty", "Entry kind", "Corrects sl no");
@@ -53,9 +54,12 @@ public class ControlledRegisterService {
     private final EventPublisher events;
     private final AuditService audit;
     private final ActorDirectory actors;
+    private final int exportCap;
 
     ControlledRegisterService(ControlledRegisterRepository repo, FieldCipher cipher, ClinicClock clock, TenantContext tenant, EventPublisher events,
-                              AuditService audit, ActorDirectory actors) {
+                              AuditService audit, ActorDirectory actors,
+                              @org.springframework.beans.factory.annotation.Value("${app.pharmacy.register-export-cap:" + DEFAULT_EXPORT_CAP + "}") int exportCap) {
+        this.exportCap = exportCap;
         this.repo = repo;
         this.cipher = cipher;
         this.clock = clock;
@@ -70,13 +74,22 @@ public class ControlledRegisterService {
     public void recordIssues(UUID invoiceId, UUID actorId) {
         UUID t = tenant.current();
         List<ControlledRegisterRepository.Pending> pending = repo.pendingH1(t, invoiceId);
+        Instant soldAt = OfflineGateRelax.soldAt(); // PHL-038: a bill made offline is entered at sync time with its own sale time, flagged late
         for (ControlledRegisterRepository.Pending p : pending) {
             String[] patient = repo.patient(t, p.patientId()).orElse(new String[]{null, null});
             String name = patient[0] != null ? patient[0] : p.paperCustomer();
             UUID id = UuidV7.next();
             append(t, id, "IN_H1", "issue", p.itemId(), p.batchId(), p.qty(), p.balance(), p.movementId(), invoiceId, name, patient[1],
-                    p.prescriberName(), p.prescriberRegNo(), p.rxRef(), actorId, null, null, null);
+                    p.prescriberName(), p.prescriberRegNo(), p.rxRef(), actorId, null, null, null, soldAt);
         }
+    }
+
+    /** PHL-027: a controlled item received on a goods receipt gets a 'receipt' row with the running balance after the stock change. Joins the posting transaction; no-op for an uncontrolled item. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordReceipt(UUID itemId, UUID batchId, int qty, int balanceAfter, UUID actorId) {
+        UUID t = tenant.current();
+        repo.registerTypeOf(t, itemId).filter(TYPES::contains).ifPresent(type ->
+                append(t, UuidV7.next(), type, "receipt", itemId, batchId, qty, balanceAfter, null, null, null, null, null, null, null, actorId, null, null, null, null));
     }
 
     /** A voided invoice never reached the patient: each of its issue rows gets a 'void' row that refers to it. Joins the void transaction. */
@@ -86,38 +99,40 @@ public class ControlledRegisterService {
         for (ControlledRegisterRepository.Stored o : repo.unvoidedIssues(t, invoiceId)) {
             append(t, UuidV7.next(), o.registerType(), "void", o.itemId(), o.batchId(), o.qty(), o.runningBalance(), null, invoiceId,
                     dec(t, o.id(), "patient_name", o.nameEnc()), dec(t, o.id(), "patient_address", o.addressEnc()), o.prescriberName(), o.prescriberRegNo(),
-                    o.rxRef(), actorId, o.id(), null, reason);
+                    o.rxRef(), actorId, o.id(), null, reason, null);
         }
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     private void append(UUID t, UUID id, String type, String kind, UUID itemId, UUID batchId, int qty, Integer balance, UUID movementId, UUID invoiceId,
                         String patientName, String patientAddress, String prescriberName, String prescriberRegNo, String rxRef, UUID actorId,
-                        UUID corrects, String correctionField, String correctionReason) {
+                        UUID corrects, String correctionField, String correctionReason, Instant occurredAt) {
         Instant now = clock.now();
         LocalDate day = clock.clinicDate(t, now);
         long seq = repo.nextSeq(t, type);
         repo.insert(id, t, type, seq, kind, itemId, batchId, qty, balance, movementId, invoiceId, enc(t, id, "patient_name", patientName),
                 enc(t, id, "patient_address", patientAddress), prescriberName, prescriberRegNo, rxRef, actorId, now, day, corrects, correctionField,
-                correctionReason, day.plusYears(RETAIN_YEARS));
+                correctionReason, day.plusYears(RETAIN_YEARS), occurredAt, occurredAt != null);
         events.publish(t, DomainEventType.PHARMACY_REGISTER_ENTRY_RECORDED, id, Map.of("registerType", type, "entryId", id));
     }
 
-    @Transactional(readOnly = true)
-    public RegisterDtos.Page list(String type, LocalDate from, LocalDate to, String cursor, int limit) {
+    /** PHL-022-D3: the read is audited (who, which register, the range, how many rows; never the patient data), so the transaction is not read-only. */
+    @Transactional
+    public RegisterDtos.Page list(String type, LocalDate from, LocalDate to, String cursor, int limit, UUID actorId, String ip) {
         UUID t = tenant.current();
         checkType(type);
         long after = cursor == null || cursor.isBlank() ? 0 : decodeCursor(cursor);
         List<ControlledRegisterRepository.Row> rows = repo.page(t, type, orDefault(from, to, true), orDefault(from, to, false), after, limit + 1);
         boolean more = rows.size() > limit;
         List<ControlledRegisterRepository.Row> shown = more ? rows.subList(0, limit) : rows;
+        auditAccess(t, actorId, ip, "pharmacy.register_read", type, orDefault(from, to, true), orDefault(from, to, false), shown.size(), null);
         return new RegisterDtos.Page(shown.stream().map(r -> open(t, r)).toList(),
                 more ? Base64.getUrlEncoder().withoutPadding().encodeToString(Long.toString(shown.get(limit - 1).seq()).getBytes(StandardCharsets.UTF_8)) : null);
     }
 
     /** The whole range in statutory order, as a CSV or a text PDF. 3 years of entries is a few tens of thousands of rows, read 1000 at a time. */
-    @Transactional(readOnly = true)
-    public RegisterDtos.Export export(String type, LocalDate from, LocalDate to, String format) {
+    @Transactional
+    public RegisterDtos.Export export(String type, LocalDate from, LocalDate to, String format, UUID actorId, String ip) {
         UUID t = tenant.current();
         checkType(type);
         if (!"pdf".equals(format) && !"csv".equals(format)) {
@@ -125,13 +140,16 @@ public class ControlledRegisterService {
         }
         LocalDate f = orDefault(from, to, true);
         LocalDate u = orDefault(from, to, false);
+        if (repo.count(t, type, f, u) > exportCap) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "EXPORT_TOO_LARGE", "Too many rows", "This range has more than " + exportCap + " entries. Export a shorter range.");
+        }
         List<List<String>> table = new ArrayList<>();
         long after = 0;
         while (true) {
             List<ControlledRegisterRepository.Row> rows = repo.page(t, type, f, u, after, EXPORT_PAGE);
             for (ControlledRegisterRepository.Row r : rows) {
                 RegisterDtos.Entry e = open(t, r);
-                table.add(List.of(Long.toString(e.seq()), e.entryDate().toString(), nz(e.patientName()), nz(e.patientAddress()), nz(e.prescriberName()),
+                table.add(List.of(Long.toString(e.seq()), e.entryDate() + (e.recordedLate() ? " (recorded late (offline), sale time " + e.occurredAt() + ")" : ""), nz(e.patientName()), nz(e.patientAddress()), nz(e.prescriberName()),
                         nz(e.prescriberRegNo()), nz(e.itemName()), nz(e.batchNo()), Integer.toString(e.qty()), e.entryKind(),
                         e.correctsSeq() == null ? "" : e.correctsSeq().toString()));
             }
@@ -140,6 +158,7 @@ public class ControlledRegisterService {
             }
             after = rows.get(rows.size() - 1).seq();
         }
+        auditAccess(t, actorId, ip, "pharmacy.register_exported", type, f, u, table.size(), format);
         String base = type + "-register-" + f + "-" + u;
         if ("csv".equals(format)) {
             StringBuilder s = new StringBuilder(String.join(",", COLUMNS)).append("\r\n");
@@ -185,11 +204,40 @@ public class ControlledRegisterService {
         }
         UUID id = UuidV7.next();
         append(t, id, type, "correction", o.itemId(), o.batchId(), qty, cur.runningBalance(), null, null, name, address, pName, pReg, rx, actorId,
-                o.id(), req.field(), req.reason().strip());
+                o.id(), req.field(), req.reason().strip(), null);
         ActorDirectory.Actor a = actors.findActor(t, actorId).orElseThrow(() -> ApiException.notFound("Staff not found."));
         audit.record(t, "staff", actorId, a.name(), a.role(), ip, "pharmacy.register_corrected", "controlled_register_entry", id, null,
                 Map.of("registerType", type, "correctsEntryId", o.id(), "field", req.field()));
         return repo.one(t, type, id).map(r -> open(t, r)).orElseThrow();
+    }
+
+    private void auditAccess(UUID t, UUID actorId, String ip, String action, String type, LocalDate from, LocalDate to, int rows, String format) {
+        ActorDirectory.Actor a = actors.findActor(t, actorId).orElseThrow(() -> ApiException.notFound("Staff not found."));
+        Map<String, Object> after = new java.util.LinkedHashMap<>();
+        after.put("registerType", type);
+        after.put("from", from.toString());
+        after.put("to", to.toString());
+        after.put("rows", rows);
+        if (format != null) after.put("format", format);
+        audit.record(t, "staff", actorId, a.name(), a.role(), ip, action, "controlled_register", null, null, after);
+    }
+
+    /**
+     * PHL-022-D5: the retention job. Entries past retain_until are deleted for good with the purge flag the table's trigger asks for,
+     * but only when no row that refers to them (a correction or void) is still inside its own retention. One audit row per register
+     * type records how many went; nothing of the entries is kept in it. Joins the caller's transaction (TenantScope).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int purgeExpired() {
+        UUID t = tenant.current();
+        LocalDate today = clock.clinicDate(t);
+        int total = 0;
+        for (Map.Entry<String, Integer> e : repo.purgeExpired(t, today).entrySet()) {
+            audit.record(t, "system", null, "register retention job", "System", null, "pharmacy.register_purged", "controlled_register", null, null,
+                    Map.of("registerType", e.getKey(), "entries", e.getValue(), "retainedUntilBefore", today.toString()));
+            total += e.getValue();
+        }
+        return total;
     }
 
     private RegisterDtos.Entry open(UUID t, ControlledRegisterRepository.Row r) {

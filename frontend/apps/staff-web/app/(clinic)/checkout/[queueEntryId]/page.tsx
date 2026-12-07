@@ -16,12 +16,14 @@ import InvoiceActions from "../../../components/checkout/InvoiceActions";
 import TenderRows from "../../../components/checkout/TenderRows";
 import { filled, tenderError, tenderTotalMinor, toMinor, type Tender } from "../../../components/checkout/tender";
 import { api, ApiError, errorText, intentKeys } from "../../../lib/api";
+import { PaymentRecoveryBanner, usePaymentRecovery } from "../../../components/checkout/usePaymentRecovery";
 import type { Charge, CheckoutContext, FlowStep, Invoice, LineItem } from "@nabd/api-client/types";
 import { usePriceReasons } from "../../../components/checkout/priceReasons";
 import ApprovalBanner from "../../../components/checkout/ApprovalBanner";
 import { bannerApproval, needsApproval, type DiscountApproval } from "../../../components/checkout/discountApproval";
+import { useQuote, ZERO_TOTALS } from "../../../lib/quote";
 import { useLiveRefresh } from "../../../lib/live";
-import { FieldError, useFormErrors } from "../../../lib/formErrors";
+import { ErrorSummary, FieldError, useFormErrors } from "../../../lib/formErrors";
 import { useFormValidation, useUnsavedGuard } from "../../../lib/formValidation";
 import { discountSchema } from "../../../lib/formSchemas";
 import TierControl from "../../../components/checkout/TierControl";
@@ -29,8 +31,10 @@ import ChargeButton from "../../../components/ui/ChargeButton";
 import { tierPrice, tierToSend, type TierLine, type TierName } from "../../../lib/pricingTier";
 import RxPrefillBlock from "../../../components/checkout/RxPrefillBlock";
 import { initialTicks, toBillLine, type PrefillLine } from "../../../components/checkout/rxPrefill";
+import { chipLine, visibleChips, type EstimateChip } from "../../../lib/estimateChips"; // FIN-030
 import CoverageBar from "../../../components/checkout/CoverageBar"; // FIN-036
 import InsuranceSplit from "../../../components/checkout/InsuranceSplit";
+import PayLinkPanel from "../../../components/checkout/PayLinkPanel"; // FIN-020
 
 
 // Mirrors DepartmentService.resolveStatusSequence on the backend — checked_in/waiting always
@@ -51,11 +55,6 @@ function resolveSequence(steps: FlowStep[]): string[] {
   sequence.push("checkout_pending", "completed");
   return sequence;
 }
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
 
 export default function CheckoutPage() {
   const tr = useTranslations("checkout.visit");
@@ -94,6 +93,7 @@ export default function CheckoutPage() {
 
   const [tenders, setTenders] = useState<Tender[]>([{ id: 1, method: "cash", amount: "" }]);
   const [recording, setRecording] = useState(false);
+  const { phase: payPhase, pay } = usePaymentRecovery(invoice, setInvoice);
   const busyLock = useRef(false); // synchronous guard: a double-click must never start a second bill or payment
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
@@ -106,6 +106,7 @@ export default function CheckoutPage() {
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [rxReasons, setReasons] = useState<Record<string, string>>({});
   const [approval, setApproval] = useState<DiscountApproval | null>(null); // FIN-018: this bill's owner-approval request
+  const [estimateChips, setEstimateChips] = useState<EstimateChip[]>([]); // FIN-030
 
   const keys = useRef(intentKeys()); // Idempotency-Key per user intent: reused on a retry of the same bill/payment/step
 
@@ -164,6 +165,7 @@ export default function CheckoutPage() {
       const inv = await api.get<Invoice>(`/billing/checkout/${queueEntryId}/invoice`).catch(() => null);
       if (inv) setInvoice(inv);
       await loadPrefill(ctx, !inv);
+      if (canBill) setEstimateChips(await api.get<EstimateChip[]>(`/billing/checkout/${queueEntryId}/estimate-items`).catch(() => []));
       if (canBill) await loadApproval(ctx);
     } catch (e) {
       if (e instanceof ApiError && e.status === 403) setForbidden(true);
@@ -245,18 +247,26 @@ export default function CheckoutPage() {
     setItems((prev) => prev.map((i) => (i.chargeCode === code ? { ...i, quantity: qty } : i)));
   }
 
-  const subtotal = round2(items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0));
-  const tax = round2(items.reduce((sum, i) => sum + round2((i.unitPrice * i.quantity * i.taxRatePercent) / 100), 0));
   const discountNum = canDiscount ? Math.max(0, Number(discount) || 0) : 0;
-  const rawTotal = subtotal - discountNum + tax;
-  const previewTotal = Math.round(rawTotal);
-  const roundOff = round2(previewTotal - rawTotal);
+  // codes only: the server prices every line from the catalogue (FIN-003); the same lines feed the quote and the bill
+  const lineItems = items.map((i) => ({ chargeCode: i.chargeCode, quantity: i.quantity, ...(canDiscount && i.override ? { override: i.override } : {}),
+    ...(() => { const tl = tierLineOf(i.chargeCode); const t = tl ? tierToSend(tl, tierPicks[i.chargeCode]) : undefined; return t ? { tier: t } : {}; })(),
+    ...(i.prescriptionItemId ? { prescriptionItemId: i.prescriptionItemId } : {}), ...(i.estimateItemId ? { estimateItemId: i.estimateItemId } : {}), ...(i.shortfallReason ? { shortfallReason: i.shortfallReason } : {}) }));
+  const discounts = canDiscount && discountNum > 0 ? [{ kind: "amount", value: discountNum, reasonCode: discountReason }] : undefined;
+  // FIN-008 / FEF-037: totals are the server's quote; no tax or rounding maths here
+  const qs = useQuote(items.length > 0 ? { lines: lineItems, ...(discounts ? { discounts } : {}) } : null, tr("quoteFailed"));
+  const totals = qs.quote?.totals ?? ZERO_TOTALS;
+  const subtotal = totals.subtotalMinor;
+  const tax = totals.taxMinor;
+  const roundOff = totals.roundOffMinor;
+  const previewTotalMinor = totals.totalMinor;
+  const money = (minor: number) => formatMoney(minor, context?.currency, { minor: true });
   const waitingForRx = unlinkedRx(items, context?.charges ?? []);
   const rxChoices = (context?.prescribedItems ?? []).filter((p) => p.remainingQty > 0);
 
   // Bills the visit (creates or extends the invoice). Returns the invoice, or null when it failed.
   async function billVisit(): Promise<Invoice | null> {
-    setCreateError(null);
+    setCreateError(null); fe.clear();
     // An invoice already existing means this is a later billing checkpoint appending to it (or
     // closing out with nothing further to charge) — only the very first billing checkpoint for a
     // visit requires at least one item.
@@ -265,14 +275,11 @@ export default function CheckoutPage() {
       return null;
     }
     // FEF-033: a typed discount (even a negative one) is checked against the API's discount schema; errors sit on the fields.
-    if (canDiscount && Number(discount) !== 0 && !fv.submit(discountSchema(subtotal), { value: Number(discount), reasonCode: discountReason }, document.body)) return null;
+    if (canDiscount && Number(discount) !== 0 && !fv.submit(discountSchema(subtotal / 100), { value: Number(discount), reasonCode: discountReason }, document.body)) return null;
     setCreating(true);
     const body = {
-        // codes only: the server prices every line from the catalogue (FIN-003)
-        lineItems: items.map((i) => ({ chargeCode: i.chargeCode, quantity: i.quantity, ...(canDiscount && i.override ? { override: i.override } : {}),
-          ...(() => { const tl = tierLineOf(i.chargeCode); const t = tl ? tierToSend(tl, tierPicks[i.chargeCode]) : undefined; return t ? { tier: t } : {}; })(),
-          ...(i.prescriptionItemId ? { prescriptionItemId: i.prescriptionItemId } : {}), ...(i.shortfallReason ? { shortfallReason: i.shortfallReason } : {}) })),
-        ...(canDiscount && discountNum > 0 ? { discounts: [{ kind: "amount", value: discountNum, reasonCode: discountReason }] } : {}),
+        lineItems,
+        ...(discounts ? { discounts } : {}),
         ...(approval?.billStatus === "approved" ? { discountApprovalId: approval.approvalId } : {}),
       };
     try {
@@ -292,6 +299,7 @@ export default function CheckoutPage() {
         await requestApproval(body);
         return null;
       }
+      if (e instanceof ApiError && e.status === 400 && e.errors.length > 0) { fe.fail(e, tr("invoiceFailed")); setCreateError(null); return null; } // FEF-033: server field errors, same fields
       // A server answer is a refusal; no answer (or a timeout) leaves the outcome unknown.
       setCreateError(e instanceof ApiError ? rxErrorMessage(e.problem) ?? stockErrorMessage(e.problem, e.detail || tr("invoiceFailed")) : tr("invoiceUnknown"));
       return null;
@@ -316,6 +324,24 @@ export default function CheckoutPage() {
     try { await fn(); } finally { busyLock.current = false; }
   }
 
+  // FEF-008: one payment through recordPayment (key, timeout, status check). Null = stopped, message already shown.
+  async function payOne(inv: Invoice, method: string, amountMinor: number): Promise<Invoice | null> {
+    const out = await pay({ invoiceId: inv.id, method, amountMinor, slot: inv.payments.length });
+    switch (out.kind) {
+      case "recorded": return out.invoice as unknown as Invoice;
+      case "notRecorded": setInvoice(out.invoice as unknown as Invoice); return null; // banner offers the retry
+      case "rejected": {
+        setPaymentError(out.message || tr("paymentFailed"));
+        const r = await api.get<Invoice>(`/billing/checkout/${queueEntryId}/invoice`).catch(() => null); // FIN-001: refresh the balance shown
+        if (r) setInvoice(r);
+        return null;
+      }
+      case "unknown": setPaymentError(tr("paymentUnknown")); return null;
+      case "offline": setPaymentError(tr("offline")); return null;
+      default: return null;
+    }
+  }
+
   // REC-044 split tender: rows are recorded one at a time and a recorded row is blanked, so a retry
   // after a failure can only send what has not been recorded yet. Amounts are never adjusted for
   // the cashier: anything over the balance due stops the run with a message.
@@ -330,35 +356,8 @@ export default function CheckoutPage() {
           setPaymentError(tr("overBalance"));
           return;
         }
-        const before = inv.payments.length;
-        let next: Invoice;
-        try {
-          const body = { method: row.method, amount: amt / 100 };
-          next = await api.post<Invoice>(`/billing/invoices/${inv.id}/payments`, body, { idempotencyKey: keys.current.get(`pay:${inv.id}`, body) });
-          keys.current.done(`pay:${inv.id}`);
-        } catch (e) {
-          if (e instanceof ApiError) {
-            setPaymentError(e.detail || tr("paymentFailed"));
-            if (e.status === 422) { // FIN-001: overpayment names the balance; refresh the one shown
-              const r = await api.get<Invoice>(`/billing/checkout/${queueEntryId}/invoice`).catch(() => null);
-              if (r) setInvoice(r);
-            }
-            return;
-          }
-          // Outcome unknown: read the invoice back instead of guessing, so a payment that landed is never re-sent.
-          const r = await api.get<Invoice>(`/billing/checkout/${queueEntryId}/invoice`).catch(() => null);
-          if (!r) {
-            setPaymentError(tr("paymentUnknown"));
-            return;
-          }
-          next = r;
-          if (next.payments.length <= before) {
-            setInvoice(next);
-            setPaymentError(tr("paymentNotThrough"));
-            return;
-          }
-          keys.current.done(`pay:${inv.id}`);
-        }
+        const next = await payOne(inv, row.method, amt);
+        if (!next) return;
         setInvoice(next);
         inv = next;
         setTenders((prev) => prev.map((t) => (t.id === row.id ? { ...t, amount: "" } : t)));
@@ -374,7 +373,7 @@ export default function CheckoutPage() {
   const collect = () => once(async () => {
     setPaymentError(null);
     if (canPay && !invoice) {
-      const err = tenderError(tenders, previewTotal * 100);
+      const err = tenderError(tenders, previewTotalMinor);
       if (err) { setPaymentError(err); return; }
     }
     const inv = await billVisit();
@@ -419,6 +418,12 @@ export default function CheckoutPage() {
 
   const picker = (
     <>
+    {visibleChips(estimateChips, items).map((c) => (
+      <button key={c.estimateItemId} type="button" className={styles.rxPickerInput}
+        onClick={() => setItems((prev) => [...prev, chipLine(c, context.charges.find((x) => x.code === c.chargeCode)?.taxRatePercent ?? 0)])}>
+        {tr("fromEstimate", { number: c.estimateNumber })}: {c.description}
+      </button>
+    ))}
     <RxPrefillBlock lines={prefill} ticked={ticked} reasons={rxReasons} onToggle={(l, on) => toggleRx(l, on)} onReason={setRxReason} />
     <div className={styles.layout}>
       <div className={styles.card}>
@@ -508,36 +513,40 @@ export default function CheckoutPage() {
 
       <div className={styles.card}>
         <div className={styles.totals}>
-          <div className={styles.totalsRow}><span>{tr("subtotal")}</span><span>{formatMoney(subtotal, context.currency)}</span></div>
+          <div className={styles.totalsRow}><span>{tr("subtotal")}</span><span>{money(subtotal)}</span></div>
           {canDiscount && (
             <div className={styles.totalsRow}>
               <span>{tr("discount")}</span>
-              <input aria-label={tr("discountAmount")} className={styles.discountInput} type="number" step="0.01" min="0" value={discount} onChange={(e) => { fe.clearField("value"); setDiscount(e.target.value); }} onBlur={() => Number(discount) !== 0 && fv.blur(discountSchema(subtotal), "value", { value: Number(discount), reasonCode: "x" })} {...fe.attrs("value")} />
+              <input aria-label={tr("discountAmount")} className={styles.discountInput} type="number" step="0.01" min="0" value={discount} onChange={(e) => { fe.clearField("value"); setDiscount(e.target.value); }} onBlur={() => Number(discount) !== 0 && fv.blur(discountSchema(subtotal / 100), "value", { value: Number(discount), reasonCode: "x" })} {...fe.attrs("value")} />
             </div>
           )}
           {canDiscount && <FieldError fe={fe} name="value" className={styles.errorState} />}
           {canDiscount && Number(discount) > 0 && (
             <div className={styles.totalsRow}>
               <span>{tr("discountReason")}</span>
-              <select aria-label={tr("discountReason")} className={styles.discountInput} value={discountReason} onChange={(e) => { fe.clearField("reasonCode"); setDiscountReason(e.target.value); }} onBlur={() => fv.blur(discountSchema(subtotal), "reasonCode", { value: 1, reasonCode: discountReason })} {...fe.attrs("reasonCode")}>
+              <select aria-label={tr("discountReason")} className={styles.discountInput} value={discountReason} onChange={(e) => { fe.clearField("reasonCode"); setDiscountReason(e.target.value); }} onBlur={() => fv.blur(discountSchema(subtotal / 100), "reasonCode", { value: 1, reasonCode: discountReason })} {...fe.attrs("reasonCode")}>
                 <option value="">{tr("reasonPlaceholder")}</option>
                 {reasons.items.map((r) => <option key={r.code} value={r.code}>{r.label}</option>)}
               </select>
             </div>
           )}
           {canDiscount && <FieldError fe={fe} name="reasonCode" className={styles.errorState} />}
-          <div className={styles.totalsRow}><span>{tr("taxRow", { tax: taxName })}</span><span>{formatMoney(tax, context.currency)}</span></div>
-          <div className={styles.totalsRow}><span>{tr("roundOff")}</span><span>{roundOff >= 0 ? "+" : "−"}{formatMoney(Math.abs(roundOff), context.currency)}</span></div>
-          <div className={styles.totalsRowMain}><span>{tr("total")}</span><span>{formatMoney(previewTotal, context.currency)}</span></div>
+          <div className={styles.totalsRow}><span>{tr("taxRow", { tax: taxName })}</span><span>{money(tax)}</span></div>
+          <div className={styles.totalsRow}><span>{tr("roundOff")}</span><span>{roundOff >= 0 ? "+" : "−"}{money(Math.abs(roundOff))}</span></div>
+          <div className={styles.totalsRowMain}><span>{tr("total")}</span><span>{money(previewTotalMinor)}</span></div>
         </div>
+        {qs.loading && <p className={styles.muted} role="status">{tr("quoteLoading")}</p>}
+        {qs.error && <div className={styles.errorState} role="alert" data-testid="quote-error">{qs.error}</div>}
+        {qs.quote?.documentType === "bill_of_supply" && <p className={styles.muted} data-testid="bill-of-supply-note">{tr("billOfSupplyNote")}</p>}
         <p className={styles.muted}>{tr("totalNote")}</p>
         {waitingForRx.length > 0 && (
           <div className={styles.errorState} data-testid="rx-wait">{tr("rxWait")}</div>
         )}
+        <ErrorSummary fe={fe} className={styles.errorState} />
         {createError && <div className={styles.errorState} role="alert">{createError}</div>}
         {canPay && !invoice && (
           <>
-            <TenderRows rows={tenders} onChange={setTenders} region={region} balanceMinor={previewTotal * 100} disabled={creating || recording} />
+            <TenderRows rows={tenders} onChange={setTenders} region={region} balanceMinor={previewTotalMinor} disabled={creating || recording} />
             {paymentError && <div className={styles.errorState}>{paymentError}</div>}
           </>
         )}
@@ -550,10 +559,10 @@ export default function CheckoutPage() {
   const collectBar = (
     <div className={styles.collectBar}>
       <div className={styles.collectNums}>
-        <span>{tr("total")} <b>{formatMoney(previewTotal, context.currency)}</b></span>
-        {canPay && !invoice && <span>{tr("balanceDue")} <b data-testid="balance-due">{formatMoney(Math.max(0, previewTotal * 100 - tenderedMinor) / 100, context.currency)}</b></span>}
+        <span>{tr("total")} <b>{money(previewTotalMinor)}</b></span>
+        {canPay && !invoice && <span>{tr("balanceDue")} <b data-testid="balance-due">{money(Math.max(0, previewTotalMinor - tenderedMinor))}</b></span>}
       </div>
-      <button className={styles.collectBtn} onClick={invoice ? submitCheckout : collect} disabled={creating || recording || (!invoice && items.length === 0) || waitingForRx.length > 0}>
+      <button className={styles.collectBtn} onClick={invoice ? submitCheckout : collect} disabled={creating || recording || (!invoice && items.length === 0) || waitingForRx.length > 0 || (items.length > 0 && (qs.loading || !!qs.error))}>
         {creating || recording ? tr("working") : invoice ? tr("addToInvoice") : canPay && tenderedMinor > 0 ? tr("collectAmount", { amount: formatMoney(tenderedMinor / 100, context.currency) }) : tr("checkout")}
       </button>
     </div>
@@ -589,7 +598,7 @@ export default function CheckoutPage() {
       {invoice && (
         <div className={styles.layout} style={{ gridTemplateColumns: "1fr 300px" }}>
           <div className={styles.card}>
-            <h2 className={styles.cardTitle}>{invoice.invoiceNumber}</h2>
+            <h2 className={styles.cardTitle}>{invoice.documentTitle && invoice.documentTitle !== "Invoice" ? `${invoice.documentTitle} · ` : ""}{invoice.invoiceNumber}</h2>
             <table className={styles.table}>
               <thead><tr><th scope="col">{tr("colCharge")}</th><th scope="col">{tr("colQty")}</th><th scope="col">{tr("colUnitPrice")}</th><th scope="col">{tr("colTaxPct", { tax: taxName })}</th><th scope="col">{tr("colLineTotal")}</th></tr></thead>
               <tbody>
@@ -665,10 +674,16 @@ export default function CheckoutPage() {
               </>
             )}
 
+            {invoice.id && <PayLinkPanel invoiceId={invoice.id} invoiceStatus={invoice.status} balance={invoice.balanceDue} currency={invoice.currency} onPaid={() => void load()} />}
+
             {invoice.status !== "paid" && invoice.status !== "void" && canPay && (
               <>
                 <TenderRows rows={tenders} onChange={setTenders} region={region} balanceMinor={Math.round(invoice.balanceDue * 100)} disabled={creating || recording} />
                 {paymentError && <div className={styles.errorState}>{paymentError}</div>}
+                <PaymentRecoveryBanner phase={payPhase} disabled={recording} onRetry={(p) => once(async () => {
+                  setPaymentError(null); setRecording(true);
+                  try { const n = await payOne(invoice, p.method, p.amountMinor); if (n) { setInvoice(n); setTenders((prev) => prev.map((t) => (t.method === p.method && toMinor(t.amount) === p.amountMinor ? { ...t, amount: "" } : t))); } } finally { setRecording(false); }
+                })} />
                 <button className={styles.recordBtn} onClick={collectOnInvoice} disabled={creating || recording || tenderTotalMinor(tenders) === 0}>
                   {recording ? tr("recording") : tr("collectAmount", { amount: formatMoney(tenderTotalMinor(tenders) / 100, invoice.currency) })}
                 </button>

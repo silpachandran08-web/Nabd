@@ -77,6 +77,26 @@ class DepositService implements BookingDepositPort {
         return Optional.of(new Offer(id, order.url(), minor, plan.currency()));
     }
 
+    /** CLN-058: the fee link of a video-consultation hold. Same two short tenant transactions around the gateway call as {@link #offer}. */
+    @Override
+    public Optional<Offer> offerFee(UUID tenantId, UUID appointmentId, UUID patientId, long amountMinor, Instant expiresAt) {
+        if (amountMinor <= 0 || patientId == null || appointmentId == null) return Optional.empty();
+        Plan plan = scope.run(tenantId, () -> {
+            PaymentGatewayPort gw = gateways.stream().filter(g -> g.connected(tenantId)).findFirst().orElse(null);
+            return gw == null ? null : new Plan(null, gw, regions.region(clock.region(tenantId)).currency());
+        });
+        if (plan == null) return Optional.empty();
+        UUID id = UUID.randomUUID();
+        PaymentGatewayPort.Order order = plan.gw().createOrder(tenantId, id, amountMinor, plan.currency(), "link", expiresAt);
+        scope.run(tenantId, () -> {
+            intents.insertDeposit(tenantId, id, appointmentId, "link", plan.gw().provider(), order.providerOrderId(), amountMinor, plan.currency(),
+                    patientId, order.url(), order.qrPayload(), expiresAt);
+            audit.record(tenantId, "system", null, "Teleconsult fee", "System", null, "billing.teleconsult_fee_requested", "appointment", appointmentId,
+                    null, Map.of("intentId", id, "amountMinor", amountMinor));
+        });
+        return Optional.of(new Offer(id, order.url(), amountMinor, plan.currency()));
+    }
+
     /** 0 when deposits are off or the amount is not set. */
     private long amountMinor(UUID tenantId) {
         if (!"true".equals(policies.policyValue(tenantId, "booking_deposit_enabled").map(String::trim).orElse("false"))) return 0;

@@ -13,7 +13,7 @@ const msgDir = new URL("../../../../packages/i18n/messages/", import.meta.url).p
 const NS = ["login", "arrivals", "common"];
 const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? flat(v, `${p}${k}.`) : [[`${p}${k}`, v]]));
 const cat = (loc, ns) => Object.fromEntries(flat(JSON.parse(readFileSync(`${msgDir}${loc}/${ns}.json`, "utf8"))));
-const vars = (s) => [...new Set([...s.matchAll(/\{(\w+)/g)].map((m) => m[1]))].sort().join(",");
+const vars = (s) => [...new Set([...s.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]))].sort().join(",");
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : [p]; });
 const MIGRATED = [...walk(`${app}app/(auth)/login`), ...walk(`${app}app/(auth)/accept-invite`), ...walk(`${app}app/(clinic)/arrivals`), ...walk(`${app}app/components/arrivals`), `${app}app/components/MfaEnrolCard.tsx`, `${app}app/components/ui/Dialog.tsx`]
   .filter((f) => /\.tsx?$/.test(f));

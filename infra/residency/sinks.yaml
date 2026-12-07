@@ -14,6 +14,9 @@ cells:
       - "*.cells.nabd.internal"      # private DNS zone of the cell (modules/cell variable dns_zone)
       - "*.{region}.amazonaws.com"   # AWS endpoints in an allowed region, expanded per residency.tf
       - "*.nabd.health"              # our own edge: Mumbai ALB / WAF (OPS-056)
+      # R6a, owner-approved 2026-12-07: Razorpay is an Indian payment aggregator; payment data is kept in India under the RBI
+      # payment-data localisation directive. The call carries amount, currency, our reference id and a description, no clinical data.
+      - "api.razorpay.com"
 
 # Hosts found in repo config that are not data sinks. Each needs a reason.
 not_sinks:
@@ -25,6 +28,18 @@ not_sinks:
   - { host: github.com, reason: "signer identity string in verify-images.yaml; the admission controller, not an application pod, checks it" }
   - { host: rekor.sigstore.dev, reason: "transparency log used by Kyverno to verify image signatures; carries image digests only" }
   - { host: "json-schema.org", reason: schema identifier, never contacted }
+  # R6a, owner-approved 2026-12-07: identifier strings only. Each is an XML namespace or a FHIR/terminology system URI written into
+  # a generated file; no code ever opens a connection to it, so no patient data can flow there. A real call to ABDM would be added
+  # above as an in_country sink with its own review.
+  - { host: schemas.openxmlformats.org, reason: "OOXML namespace in generated xlsx parts (ReportFiles, ExportArchive, Gstr1Files); never contacted" }
+  - { host: terminology.hl7.org, reason: "HL7 terminology system URI in FHIR resources; never contacted" }
+  - { host: loinc.org, reason: "LOINC code-system URI in FHIR resources; never contacted" }
+  - { host: snomed.info, reason: "SNOMED CT code-system URI in FHIR resources; never contacted" }
+  - { host: unitsofmeasure.org, reason: "UCUM code-system URI in FHIR resources; never contacted" }
+  - { host: nrces.in, reason: "India NRCeS FHIR profile/system URI (ABDM profiles); never contacted" }
+  - { host: "*.ndhm.gov.in", reason: "ABDM (NDHM) identifier-system URIs in FHIR resources, an Indian government domain; never contacted by this code" }
+  - { host: wa.me, reason: "click-to-chat link built for the patient's own device to open; the server never calls it and the link carries no PHI" }
+  - { host: clinic.example, reason: "RFC 2606 reserved placeholder host for a sample branded-site URL; cannot resolve" }
 
 sinks:
   - id: postgres
@@ -91,6 +106,12 @@ sinks:
     contract: backend/src/main/resources/dpa/sub-processors.txt
     phi_in_payload: false
     configured_by: app.whatsapp.api-base-url (WHATSAPP_API_BASE_URL)
+  - id: payments
+    kind: payment-gateway
+    phi: false   # amount, currency, our reference id and a description; no patient name, phone or clinical content
+    class: in_country
+    cells: { in: { hosts: ["api.razorpay.com"] } }
+    configured_by: nabd.payments.razorpay.base-url (RazorpayGateway)
   - id: sms
     kind: sms-provider
     phi: false

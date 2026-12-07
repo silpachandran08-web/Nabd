@@ -15,7 +15,6 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -171,10 +170,10 @@ class Adm049PackageReportsApiTest extends ApiTestBase {
         // Excel and PDF through the ADM-047 audited export
         Map<String, Object> body = Map.of("format", "xlsx", "from", first.toString(), "to", last.toString(), "branch", c.tenant().id().toString());
         ResponseEntity<Map> xlsx = exchange("/v1/reports/package-sales/exports", HttpMethod.POST, authedJsonBody(c.token(), body), Map.class);
-        assertThat(xlsx.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(xlsx.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         assertThat(xlsx.getBody()).containsEntry("rows", 2).containsEntry("fileName", "package-sales-" + first + "-" + last + ".xlsx");
         String sheet = null;
-        try (ZipInputStream z = new ZipInputStream(new ByteArrayInputStream(Base64.getDecoder().decode((String) xlsx.getBody().get("contentBase64"))))) {
+        try (ZipInputStream z = new ZipInputStream(new ByteArrayInputStream(fileOf(c.token(), xlsx)))) {
             for (var e = z.getNextEntry(); e != null; e = z.getNextEntry()) {
                 if (e.getName().equals("xl/worksheets/sheet1.xml")) sheet = new String(z.readAllBytes(), StandardCharsets.UTF_8);
             }
@@ -182,7 +181,7 @@ class Adm049PackageReportsApiTest extends ApiTestBase {
         assertThat(sheet).contains("Laser Six").contains("<v>4800.00</v>").contains("WhatsApp");
         ResponseEntity<Map> pdf = exchange("/v1/reports/package-sales/exports", HttpMethod.POST, authedJsonBody(c.token(),
                 Map.of("format", "pdf", "from", first.toString(), "to", last.toString())), Map.class);
-        assertThat(new String(Base64.getDecoder().decode((String) pdf.getBody().get("contentBase64")), StandardCharsets.ISO_8859_1)).startsWith("%PDF");
+        assertThat(new String(fileOf(c.token(), pdf), StandardCharsets.ISO_8859_1)).startsWith("%PDF");
         List<String> audits = inTenantTx(c.tenant().id(), () -> jdbc.queryForList(
                 "SELECT after::text FROM audit_log WHERE action = 'report.export' AND after->>'reportId' = 'package-sales' ORDER BY created_at", String.class));
         assertThat(audits).hasSize(2);
@@ -254,7 +253,7 @@ class Adm049PackageReportsApiTest extends ApiTestBase {
         assertThat(rows(masked)).extracting(x -> x.get("patient")).containsExactlyInAnyOrder("A*** R***", "R*** I***", "M*** D***");
         ResponseEntity<Map> csv = exchange("/v1/reports/package-expiry-loss/exports", HttpMethod.POST, authedJsonBody(accountant,
                 Map.of("format", "csv", "from", first.toString(), "to", last.toString())), Map.class);
-        assertThat(new String(Base64.getDecoder().decode((String) csv.getBody().get("contentBase64")), StandardCharsets.UTF_8)).contains("A*** R***").doesNotContain("Asha");
+        assertThat(new String(fileOf(accountant, csv), StandardCharsets.UTF_8)).contains("A*** R***").doesNotContain("Asha");
 
         // reports:view without packages:view cannot open any of the three; without reports:export nothing is exported
         String noPackages = loginWithGrants(c, "Reporter", new ModuleGrant("reports", true, false, false, false, false, false, false));
@@ -265,6 +264,57 @@ class Adm049PackageReportsApiTest extends ApiTestBase {
                 new ModuleGrant("packages", true, false, false, false, false, false, false));
         assertThat(exchange("/v1/reports/package-expiry-loss/exports", HttpMethod.POST, authedJsonBody(viewer, Map.of("format", "csv")), Map.class).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    private ResponseEntity<Map> winBack(String token, Map<String, Object> body) {
+        return exchange("/v1/reports/packages/win-back", HttpMethod.POST, authedJsonBody(token, body), Map.class);
+    }
+
+    private int winBackRequests(Clinic c) {
+        return inTenantTx(c.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM notification_requests WHERE purpose = 'package_winback' AND status <> 'blocked'", Integer.class));
+    }
+
+    @Test
+    void ac3_sendWinBackQueuesOneMessageToEachConsentedPatientOnlyAndRepeatingSendsNothingNew() {
+        Clinic c = clinic();
+        String laser = pkg(c, "Laser Three", 3);
+        String asha = patient(c, "Asha Rao"), ravi = patient(c, "Ravi Iyer");
+        LocalDate first = today.withDayOfMonth(1).minusMonths(1), last = today.withDayOfMonth(1).minusDays(1);
+        validUntil(sell(c, asha, laser, 0), first.plusDays(3));
+        validUntil(sell(c, ravi, laser, 0), first.plusDays(5));
+        consent(c, asha, "data_processing");
+        consent(c, asha, "messaging");
+        consent(c, asha, "marketing");
+        consent(c, ravi, "data_processing");
+        consent(c, ravi, "messaging"); // care messages only: not a win-back target
+        Map<String, Object> body = Map.of("from", first.toString(), "to", last.toString());
+
+        // no approved template yet: the consented patient is held, nothing is queued
+        ResponseEntity<Map> held = winBack(c.token(), body);
+        assertThat(held.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(held.getBody()).containsEntry("candidates", 2).containsEntry("heldNoTemplate", 1).containsEntry("skippedNoConsent", 1).containsEntry("requested", 0);
+        assertThat(winBackRequests(c)).isZero();
+
+        inTenantTx(c.tenant().id(), () -> jdbc.update("""
+                INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count, status)
+                VALUES (?, 'package_winback', ?, 'en', 'MARKETING', 'Clinic', 'Hello {{1}}, you still have unused package sessions. Reply to book.', 1, 'approved')
+                """, c.tenant().id(), "m_" + UUID.randomUUID().toString().replace("-", "")));
+        ResponseEntity<Map> sent = winBack(c.token(), body);
+        assertThat(sent.getBody()).containsEntry("candidates", 2).containsEntry("requested", 1).containsEntry("skippedNoConsent", 1).containsEntry("alreadyRequested", 0);
+        assertThat(winBackRequests(c)).isEqualTo(1);
+        assertThat(winBack(c.token(), body).getBody()).containsEntry("requested", 0).containsEntry("alreadyRequested", 1).containsEntry("skippedNoConsent", 1);
+        assertThat(winBackRequests(c)).as("repeat call is idempotent").isEqualTo(1);
+        String audit = inTenantTx(c.tenant().id(), () -> jdbc.queryForObject("SELECT after::text FROM audit_log WHERE action = 'package_winback.requested' ORDER BY created_at DESC LIMIT 1", String.class));
+        assertThat(audit).contains("\"alreadyRequested\": 1").doesNotContain("Asha");
+
+        // gates: reports:view alone, and another clinic's branch, are refused; another clinic's patients are never reached
+        String viewer = loginWithGrants(c, "Viewer", new ModuleGrant("reports", true, false, false, false, false, false, false),
+                new ModuleGrant("packages", true, false, false, false, false, false, false));
+        assertThat(winBack(viewer, body).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        Clinic other = clinic();
+        assertThat(winBack(c.token(), Map.of("from", first.toString(), "to", last.toString(), "branch", other.tenant().id().toString())).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(winBack(other.token(), body).getBody()).containsEntry("candidates", 0).containsEntry("requested", 0);
+        assertThat(winBackRequests(other)).isZero();
     }
 
     @Test
@@ -308,5 +358,10 @@ class Adm049PackageReportsApiTest extends ApiTestBase {
         assertThat(kpi(redemption, "sessUsed").longValueExact()).as("used = the ledger's redeemed events").isEqualTo(ledgerUsed).isEqualTo(sum(redemption, "sessUsed").longValueExact());
         assertThat(kpi(expiry, "lapsedSessions").longValueExact()).as("lapsed = what the module's expired packages hold").isEqualTo(moduleLapsed).isEqualTo(sum(expiry, "lost").longValueExact());
         assertThat(rows(expiry)).extracting(r -> r.get("patient")).containsExactly("Recon A", "Recon D"); // newest lapse first
+    }
+
+    /** ADM-047: the export is answered with a link; this reads the file behind it as the requester. */
+    private byte[] fileOf(String token, ResponseEntity<Map> export) {
+        return exchange("/v1" + export.getBody().get("downloadPath"), HttpMethod.GET, authed(token), byte[].class).getBody();
     }
 }

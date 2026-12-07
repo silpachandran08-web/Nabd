@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """PLT-052 gate tests: python3 scripts/ci/test_classification_check.py (from repo root)."""
-import glob, io, json, os, re, sys, unittest
+import glob
+import re, io, json, os, re, sys, unittest
 from contextlib import redirect_stdout
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import classification_check as cc
@@ -22,8 +23,8 @@ class Gate(unittest.TestCase):
         rc, out = run(FIX + "V9991__adds_untagged_column.sql")
         self.assertEqual(rc, 1)
         self.assertIn("public.patients.blood_group has no tier", out)
-        self.assertIn("identity.person_links.id has no tier", out)
-        self.assertNotIn("person_links_tenant_fk", out)  # constraints are not columns
+        self.assertIn("identity.fixture_untagged.id has no tier", out)
+        self.assertNotIn("fixture_untagged_tenant_fk", out)  # constraints are not columns
 
     def test_passing_sample_migration_passes(self):
         rc, out = run(FIX + "V9992__adds_tagged_columns.sql")
@@ -44,7 +45,11 @@ class Gate(unittest.TestCase):
 
     def test_every_existing_migration_column_parses_to_a_tag_or_was_dropped_later(self):
         tags = cc.load()
-        found = {f"{s}.{t}.{c}" for f in glob.glob("db/migrations/V*.sql") for s, t, c in cc.added_columns(open(f).read())}
+        sqls = [open(f).read() for f in [f for d in ("migrations", "identity/migrations", "consent/migrations") for f in glob.glob(f"db/{d}/V*.sql")]]
+        found = {f"{s}.{t}.{c}" for q in sqls for s, t, c in cc.added_columns(q)}
+        for q in sqls:  # ALTER TABLE a RENAME TO b: b keeps a's columns (OPS-068 audit_log_unpartitioned)
+            for a, b in re.findall(r"alter\s+table\s+(?:only\s+)?(?:if\s+exists\s+)?(\w+)\s+rename\s+to\s+(\w+)", q, re.I):
+                found |= {f"public.{b}.{k.split('.')[2]}" for k in set(found) if k.startswith(f"public.{a}.")}
         self.assertEqual(set(tags) - found, set(), "tagged columns the static scan cannot see")
 
     def test_db_mode_reports_untagged_and_stale(self):

@@ -93,7 +93,7 @@ public class WebPushClient {
                     .contentType(MediaType.APPLICATION_OCTET_STREAM).body(body)
                     .exchange((req, res) -> res.getStatusCode().value()); // every status is an answer (404/410 = gone), never an exception
         } catch (GeneralSecurityException | RuntimeException e) { // network error, timeout, open circuit, bad key or URL
-            log.warn("web push send failed: {}", e.getClass().getSimpleName()); // no endpoint or key material in logs
+            log.warn("web push send failed: {}", e.getClass().getSimpleName()); // no endpoint or key material in logs // log-phi-ok: exception class name
             return -1;
         }
     }

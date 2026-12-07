@@ -16,7 +16,7 @@ class PatientOwnData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        return List.of(Table.of("patients", "id").omit("national_id_enc", "name_search", "phone_digits", "phone_last10").deidentify(),
+        return List.of(Table.of("patients", "id").omit("national_id_enc", "national_id_hash", "name_search", "phone_digits", "phone_last10").deidentify(),
                 Table.of("consents", "patient_id", "guardian_patient_id").retain("consent"),
                 Table.of("patient_proxies", "subject_patient_id", "proxy_patient_id").omit("revoke_step_up_id").delete(),
                 Table.of("chat_added_members", "member_patient_id", "caregiver_patient_id").delete(),
@@ -30,6 +30,7 @@ class PatientOwnData implements PatientDataExporter {
                 Table.of("dsr_requests", "patient_id", "requester_patient_id").retain("audit"),
                 Table.excluded("internal_patient_refs", "an opaque reference the WhatsApp service uses instead of the patient id: no personal data"),
                 Table.excluded("legal_holds", "a legal-hold record kept for the clinic's counsel, not the patient's data; erasure never deletes it"),
+                Table.excluded("retention_clocks", "derived dates only, recomputed nightly: no identity beyond the patient id"),
                 Table.excluded("registry_dirty", "a work queue of patient ids waiting to be re-indexed: no personal data"),
                 Table.excluded("patient_registry_summary", "a search projection rebuilt from the tables exported above"));
     }

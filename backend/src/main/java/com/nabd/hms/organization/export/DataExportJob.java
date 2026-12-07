@@ -9,7 +9,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.io.BufferedOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -58,17 +64,52 @@ public class DataExportJob {
 
     private boolean process(UUID tenant, DataExportService.Claimed job) {
         DataExportService.Ready ready;
+        Path archive = null;
         try {
-            ExportArchive zip = new ExportArchive();
-            Map<String, Map<String, Long>> counts = new LinkedHashMap<>();
-            for (String dataset : job.datasets()) {
-                tenantScope.run(tenant, () -> service.writeDataset(job, dataset, zip, counts));
+            archive = Files.createTempFile("nabd-export-", ".zip");
+            // the clinics to read: this one, or the branches the owner listed (each read in its own tenant scope, no RLS bypass)
+            List<UUID> scopes = job.branchIds().isEmpty() ? List.of(tenant) : job.branchIds();
+            Map<UUID, Map<String, Map<String, Long>>> counts = new LinkedHashMap<>();
+            scopes.forEach(b -> counts.put(b, new LinkedHashMap<>()));
+            Map<String, Object> manifest;
+            int files;
+            try (OutputStream file = new BufferedOutputStream(Files.newOutputStream(archive), 1 << 16)) {
+                ExportArchive zip = new ExportArchive(file);
+                if (!job.branchIds().isEmpty()) {
+                    for (UUID b : scopes) {
+                        if (!b.equals(tenant)) {
+                            tenantScope.run(b, () -> service.auditBranchRead(job, tenant));
+                        }
+                    }
+                }
+                for (String dataset : job.datasets()) {
+                    long rows = 0;
+                    for (UUID b : scopes) {
+                        String prefix = job.branchIds().isEmpty() ? "" : "branches/" + b + "/";
+                        rows += tenantScope.run(b, () -> service.writeDataset(job, prefix, dataset, zip, counts.get(b)));
+                    }
+                    long total = rows;
+                    tenantScope.run(tenant, () -> service.progress(job.id(), dataset, total));
+                }
+                manifest = service.sealArchive(job, zip, counts, tenant);
+                files = zip.entries().size() + 1; // + manifest.json
             }
-            ready = tenantScope.run(tenant, () -> service.finish(job, zip, counts));
-        } catch (RuntimeException e) {
-            log.warn("export {} failed for tenant {} ({})", job.id(), tenant, e.getClass().getSimpleName());
+            String sha = ExportArchive.sha256(archive);
+            long bytes = Files.size(archive);
+            String key = service.store(tenant, job.id(), archive);
+            ready = tenantScope.run(tenant, () -> service.finish(job, manifest, sha, bytes, files, key));
+        } catch (IOException | RuntimeException e) {
+            log.warn("export {} failed for tenant {} ({})", job.id(), tenant, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             tenantScope.run(tenant, () -> service.fail(job.id()));
             return false;
+        } finally {
+            if (archive != null) {
+                try {
+                    Files.deleteIfExists(archive);
+                } catch (IOException ignored) {
+                    // temp file in the OS temp dir
+                }
+            }
         }
         if (ready.email() != null && !ready.email().isBlank()) {
             try { // the body names the clinic's export and the link only: no patient data
@@ -76,7 +117,7 @@ public class DataExportJob {
                         "Your clinic data export is ready. Open this link and confirm with the code sent to your mobile. It works for 72 hours and 3 downloads:\n\n"
                                 + service.downloadUrl(ready.token()));
             } catch (RuntimeException e) {
-                log.warn("export {} email not sent ({})", job.id(), e.getClass().getSimpleName());
+                log.warn("export {} email not sent ({})", job.id(), e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
         }
         return true;

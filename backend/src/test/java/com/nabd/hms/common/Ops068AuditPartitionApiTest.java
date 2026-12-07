@@ -37,13 +37,14 @@ class Ops068AuditPartitionApiTest extends ApiTestBase {
     @Autowired AuditService auditService;
     @Autowired TenantScope tenantScope;
     @Autowired MeterRegistry meters;
+    @Autowired EventPublisher eventPublisher;
 
     private static JdbcTemplate su() {
         return new JdbcTemplate(superuserDataSource());
     }
 
     private AuditChainSealer sealer() {
-        return new AuditChainSealer(jdbc, tenantScope, meters, KEY, Clock.systemUTC());
+        return new AuditChainSealer(jdbc, tenantScope, meters, KEY, Clock.systemUTC(), eventPublisher);
     }
 
     private AuditArchiveService service() {
@@ -133,7 +134,8 @@ class Ops068AuditPartitionApiTest extends ApiTestBase {
         String next = partitionOf(m.plusMonths(1)), suffix = next.substring("audit_log".length());
         assertThat(su.queryForList("SELECT indexname FROM pg_indexes WHERE tablename = ?", String.class, next)).containsExactlyInAnyOrder(
                 "audit_log_pkey" + suffix, "idx_audit_log_tenant_created" + suffix, "idx_audit_log_entity" + suffix,
-                "idx_audit_log_tenant_id" + suffix, "idx_audit_log_platform" + suffix);
+                "idx_audit_log_tenant_id" + suffix, "idx_audit_log_platform" + suffix,
+                "idx_audit_log_tenant_patient_ref" + suffix); // PLT-040; V5230 renames it on months that already existed
     }
 
     // ---- AC2: behaviour ----

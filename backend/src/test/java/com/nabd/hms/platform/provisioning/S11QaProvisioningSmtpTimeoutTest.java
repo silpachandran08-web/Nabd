@@ -2,7 +2,6 @@ package com.nabd.hms.platform.provisioning;
 
 import com.nabd.hms.support.ApiTestBase;
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -106,7 +105,6 @@ class S11QaProvisioningSmtpTimeoutTest extends ApiTestBase {
 
     // "and the job is retryable": after the timeout, asking the job to go again must re-attempt the invite email
     @Test
-    @Tag("known-defect-OPS-012")
     void afterAnSmtpTimeoutTheInviteCanBeRetried() {
         Run r = runToInvite(UUID.randomUUID().toString().substring(0, 8));
         int afterFirst = CONNECTIONS.get();

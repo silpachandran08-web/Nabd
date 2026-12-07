@@ -377,20 +377,28 @@ class PatientRepository {
     // Phones compare as digits (PhoneNumbers), so records saved in any format before normalisation still match.
     // REC-038: phone_match / dob_match / name_match report which compared fields agreed (same 0.3 name threshold).
     List<MatchCandidateRow> findDuplicateCandidates(UUID tenantId, String phone, String name, LocalDate dob, int limit) {
+        return findDuplicateCandidates(tenantId, phone, name, dob, false, limit);
+    }
+
+    /** ADM-014: a year-only birth date (a paper card, stored as 1 January) matches on the year alone, from either side. */
+    List<MatchCandidateRow> findDuplicateCandidates(UUID tenantId, String phone, String name, LocalDate dob, boolean dobYearOnly, int limit) {
         String digits = phone.replaceAll("\\D", "");
+        String dobEq = "(dob = ? OR ((dob_year_only OR ?) AND date_part('year', dob) = ?))";
+        int year = dob.getYear();
         return jdbc.query(
                 "SELECT id, name, phone, GREATEST(" +
                         "  CASE WHEN regexp_replace(phone, '\\D', '', 'g') = ? THEN 1.0 ELSE 0.0 END," +
-                        "  CASE WHEN dob = ? THEN similarity(name, ?) ELSE 0.0 END" +
+                        "  CASE WHEN " + dobEq + " THEN similarity(name, ?) ELSE 0.0 END" +
                         ") AS match_score, " +
                         "regexp_replace(phone, '\\D', '', 'g') = ? AS phone_match, " +
-                        "dob = ? AS dob_match, " +
+                        dobEq + " AS dob_match, " +
                         "similarity(name, ?) > 0.3 AS name_match " +
                         "FROM patients " +
                         "WHERE tenant_id = ? AND status = 'active' " +
-                        "AND (regexp_replace(phone, '\\D', '', 'g') = ? OR (dob = ? AND similarity(name, ?) > 0.3)) " +
+                        "AND (regexp_replace(phone, '\\D', '', 'g') = ? OR (" + dobEq + " AND similarity(name, ?) > 0.3)) " +
                         "ORDER BY match_score DESC LIMIT ?",
-                candidateMapper(), digits, dob, name, digits, dob, name, tenantId, digits, dob, name, limit);
+                candidateMapper(), digits, dob, dobYearOnly, year, name, digits, dob, dobYearOnly, year, name,
+                tenantId, digits, dob, dobYearOnly, year, name, limit);
     }
 
     void insert(UUID id, UUID tenantId, String name, String phone, LocalDate dob, String gender,
@@ -409,6 +417,69 @@ class PatientRepository {
                         + "ORDER BY created_at LIMIT 5",
                 (rs, i) -> new WalkInRow(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("mrn"), rs.getString("gender"),
                         rs.getDate("dob").toLocalDate()), tenantId, phoneE164);
+    }
+
+    /** PHL-033: one hit of the pharmacy customer lookup. */
+    record CustomerRow(UUID id, String name, String phone, boolean hasAddress) {
+    }
+
+    /**
+     * PHL-033: light pharmacy customers by phone_last10 prefix range (index) and/or name_search; same consent gate as every patient read.
+     * A null key means that branch is absent. Prefix ranges use ~>=~ / ~<~ so they stay indexable under a generic plan.
+     */
+    List<CustomerRow> searchPharmacyCustomers(UUID tenantId, String phoneKey, String name, int k) {
+        List<String> parts = new java.util.ArrayList<>();
+        List<Object> args = new java.util.ArrayList<>();
+        String head = "(SELECT id, name, phone, (address IS NOT NULL AND btrim(address) <> '') AS has_address, ";
+        String tail = " FROM patients WHERE tenant_id = ? AND status = 'active' AND registration_source = 'pharmacy_customer' AND ";
+        String gates = " " + CONSENT_GATE + "LIMIT ?)";
+        if (phoneKey != null) {
+            parts.add(head + "1 AS branch" + tail + "phone_last10 ~>=~ ? AND phone_last10 ~<~ ?" + gates);
+            args.addAll(java.util.Arrays.asList(tenantId, phoneKey, phoneKey + "~", k));
+        }
+        if (name != null) {
+            parts.add(head + "2 AS branch" + tail + "name_search LIKE ?" + gates);
+            args.addAll(java.util.Arrays.asList(tenantId, "%" + name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%", k));
+        }
+        if (parts.isEmpty()) return List.of();
+        jdbc.execute("SET LOCAL jit = off");
+        return jdbc.query("SELECT id, name, phone, has_address FROM (" + String.join(" UNION ALL ", parts) + ") u ORDER BY branch, name LIMIT ?",
+                (rs, i) -> new CustomerRow(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("phone"), rs.getBoolean("has_address")),
+                java.util.stream.Stream.concat(args.stream(), java.util.stream.Stream.of((Object) k)).toArray());
+    }
+
+    /** PHL-033: an active light pharmacy customer, null when there is none by this id. */
+    Optional<CustomerRow> findPharmacyCustomer(UUID tenantId, UUID id) {
+        return jdbc.query("SELECT id, name, phone, (address IS NOT NULL AND btrim(address) <> '') AS has_address FROM patients " +
+                        "WHERE tenant_id = ? AND id = ? AND status = 'active' AND registration_source = 'pharmacy_customer'",
+                (rs, i) -> new CustomerRow(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("phone"), rs.getBoolean("has_address")),
+                tenantId, id).stream().findFirst();
+    }
+
+    /** PHL-033: the same phone and the same normalised name as an active light customer. */
+    Optional<CustomerRow> findSamePharmacyCustomer(UUID tenantId, String phoneE164, String normalisedName) {
+        return jdbc.query("SELECT id, name, phone, (address IS NOT NULL AND btrim(address) <> '') AS has_address FROM patients " +
+                        "WHERE tenant_id = ? AND phone = ? AND status = 'active' AND registration_source = 'pharmacy_customer' AND name_search = ? ORDER BY created_at LIMIT 1",
+                (rs, i) -> new CustomerRow(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("phone"), rs.getBoolean("has_address")),
+                tenantId, phoneE164, normalisedName).stream().findFirst();
+    }
+
+    /** PHL-033: marks a row just inserted as a light counter customer (no date of birth or sex was asked; see V5220). */
+    void markPharmacyCustomer(UUID tenantId, UUID id, String consentBasis) {
+        jdbc.update("UPDATE patients SET registration_source = 'pharmacy_customer', dob_year_only = true, customer_consent_basis = ? WHERE tenant_id = ? AND id = ?",
+                consentBasis, tenantId, id);
+    }
+
+    /** PHL-033: the address of a light customer, written only when it is one. */
+    int setCustomerAddress(UUID tenantId, UUID id, String address) {
+        return jdbc.update("UPDATE patients SET address = ? WHERE tenant_id = ? AND id = ? AND registration_source = 'pharmacy_customer'", address, tenantId, id);
+    }
+
+    /** PHL-033: consent evidence for the notice the counter showed. */
+    void grantCounterConsent(UUID tenantId, UUID patientId, UUID staffId, String basis) {
+        jdbc.update("INSERT INTO consents (tenant_id, patient_id, consent_type, captured_by, capture_channel, evidence) VALUES (?,?,?,?,?,?::jsonb)",
+                tenantId, patientId, "data_processing", staffId, "in_person",
+                "{\"source\":\"pharmacy_counter\",\"noticeShown\":true,\"basis\":\"" + basis + "\"}");
     }
 
     /** PHL-057: the date of birth of a walk-in is a year only. */

@@ -90,7 +90,7 @@ class WhiteGloveController {
         try {
             tenantScope.run(UUID.fromString(jwt.getClaimAsString("tenantId")), () -> service.denied(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), reason));
         } catch (RuntimeException e) {
-            log.warn("white-glove refusal not audited ({})", e.getClass().getSimpleName());
+            log.warn("white-glove refusal not audited ({})", e.getClass().getSimpleName()); // log-phi-ok: exception class name
         }
     }
 }

@@ -12,6 +12,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { prefetchVisit } from "../../lib/doctorQueries";
 import { can } from "../../lib/permissions";
 import type { AppointmentPage, DayRow, DueCondition, MyDayData, Part } from "./useMyDay";
+import { isVideo } from "../../lib/teleconsult"; // CLN-058
 import { ageText, NO_MY_DAY, visitChip, type MyDayOptions } from "../../(clinic)/specialty/specialtyModel";
 
 const hhmm = (iso: string) => formatClinicTime(iso);
@@ -42,10 +43,11 @@ function Fact({ r }: { r: DayRow }) {
 }
 
 /** CLN-043 (DERM): the visit-type chip, only when the profile asks for it and the visit's type is known. */
-function VisitTypePill({ v, opts }: { v: { visitType?: string | null; isFollowUp?: boolean | null }; opts: MyDayOptions }) {
+function VisitTypePill({ v, opts }: { v: { visitType?: string | null; isFollowUp?: boolean | null; packageSession?: boolean | null }; opts: MyDayOptions }) {
   const t = useTranslations("shell.specialty.myDay");
   const chip = opts.visitTypeChips ? visitChip(v) : null;
-  return chip ? <StatusPill tone={chip === "followUp" ? "info" : "neutral"} label={t(chip === "followUp" ? "chipFollowUp" : "chipNew")} /> : null;
+  const key = { new: "chipNew", followUp: "chipFollowUp", packageSession: "chipPackageSession" } as const;
+  return chip ? <StatusPill tone={chip === "new" ? "neutral" : "info"} label={t(key[chip])} /> : null;
 }
 
 export function SessionStrip({ data, seen, total }: { data: MyDayData; seen: number; total: number }) {
@@ -133,7 +135,7 @@ export function QueueList({ rows, now, opts = NO_MY_DAY }: { rows: DayRow[]; now
                 <Link href={consultHref(r.id)} className={styles.qrow} onMouseEnter={warm(r)} onFocus={warm(r)}>
                   <span className={styles.token}>T-{r.tokenNumber}</span>
                   <span className={styles.qmain}>
-                    <span className={styles.qname}>{nameOf(r)}</span>
+                    <span className={styles.qname}>{isVideo(r) && <Icon name="video" size={14} label="Video consultation" />} {nameOf(r)}</span>
                     <span className={styles.metaLine}>{[meta(r, opts), r.source ? r.source.replace(/_/g, " ") : ""].filter(Boolean).join(" · ")}</span>
                   </span>
                   <span className={styles.qflags}>
@@ -205,7 +207,7 @@ export function AppointmentsCard({ part, names, opts = NO_MY_DAY }: { part: Part
             {list.map((a) => (
               <li key={a.id} className={styles.drow}>
                 <span className={styles.time}>{hhmm(a.startTime)}</span>
-                <span className={styles.qmain}><span className={styles.qname}>{names[a.patientId] ?? "Patient"}</span>{a.isFollowUp && !opts.visitTypeChips && <span className={styles.metaLine}>Follow-up</span>}</span>
+                <span className={styles.qmain}><span className={styles.qname}>{isVideo(a) && <Icon name="video" size={14} label="Video consultation" />} {names[a.patientId] ?? "Patient"}</span>{a.isFollowUp && !opts.visitTypeChips && <span className={styles.metaLine}>Follow-up</span>}</span>
                 <VisitTypePill v={a} opts={opts} />
                 <span className={styles.apptStatus}>{statusLabel(a.status)}</span>
               </li>

@@ -82,6 +82,10 @@ class RegistrySummaryApiTest extends ApiTestBase {
                     INSERT INTO patients (tenant_id, name, phone, dob, gender)
                     SELECT ?, 'Patient ' || md5(n::text), '+9198' || lpad((n % (? * 9 / 10))::text, 8, '0'),
                            date '1950-01-01' + (n % 700), 'male' FROM generate_series(1, ?) n""", tenantId, patients, patients);
+        });
+        // own committed tx + fresh stats (as autovacuum would give), so the UPDATE below does not share the insert's 5 s statement budget or plan on empty stats
+        try (var c = superuserConnection(); var st = c.createStatement()) { st.execute("ANALYZE patients"); } catch (java.sql.SQLException e) { throw new IllegalStateException(e); }
+        inTenantTx(tenantId, () -> {
             jdbc.update("UPDATE patients SET status = 'merged', merged_into_id = (SELECT id FROM patients ORDER BY id LIMIT 1) " +
                     "WHERE id IN (SELECT id FROM patients WHERE random() < 0.01 ORDER BY id OFFSET 1 LIMIT 40)");
             // visits (a third no_show), each with an invoice in a random state

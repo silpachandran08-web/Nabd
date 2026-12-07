@@ -21,11 +21,13 @@ public class CommsClient {
     private final Http http;
     private final String base;
     private final ObjectMapper json;
+    private final String commsToken;
 
     CommsClient(EdgeProperties p, ObjectMapper json) {
         this.http = new Http(p.coreTimeoutMs(), p.commsToken());
         this.base = p.commsUrl();
         this.json = json;
+        this.commsToken = p.commsToken();
     }
 
     public Inbound fetch(UUID tenantId, String messageId) {
@@ -56,6 +58,13 @@ public class CommsClient {
         http.post(base + "/internal/v1/tenants/" + tenantId + "/messages", json.writeValueAsString(m));
     }
 
+    /** ACC-047: the page's one-time code, SMS through the Comms Gateway's SMS endpoint (the raw number goes straight to Comms and is never stored here).
+     * WhatsApp-first is a Comms Gateway change that does not exist yet (flagged in the ACC-047 report). */
+    public void sendOtp(UUID tenantId, String phone, String code) {
+        http.post(base + "/internal/v1/sms/messages", json.writeValueAsString(Map.of("to", phone, "text", "Your Nabd booking code is " + code + ". It expires in 10 minutes.")),
+                Map.of("X-Internal-Token", commsToken, "X-Tenant-Id", tenantId.toString()));
+    }
+
     /** ACC-043 dependency: the verified WhatsApp number of a contact, for creating the patient (the Edge never stores it). Comms must serve
      * GET /internal/v1/tenants/{tid}/contacts/{contactHash}/phone -> {"phone":"+91..."}; null when it does not know the contact. */
     public String verifiedPhone(UUID tenantId, String contactHash) {
@@ -68,5 +77,16 @@ public class CommsClient {
             }
             throw e;
         }
+    }
+
+    /** COM-047: the Gateway's answer for one Flow photo: STORED (mediaRef set), UNSUPPORTED or QUARANTINED. */
+    public record FlowUpload(String outcome, String mediaRef) {
+    }
+
+    public FlowUpload uploadFlowMedia(UUID tenantId, byte[] bytes, String mime) {
+        JsonNode n = json.readTree(http.postBytes(base + "/internal/v1/inbox/flow-media?mime=" + java.net.URLEncoder.encode(mime, java.nio.charset.StandardCharsets.UTF_8), bytes,
+                Map.of("X-Internal-Token", commsToken, "X-Tenant-Id", tenantId.toString())));
+        String ref = n.path("mediaRef").asString("");
+        return new FlowUpload(n.path("outcome").asString("UNSUPPORTED"), ref.isEmpty() ? null : ref);
     }
 }

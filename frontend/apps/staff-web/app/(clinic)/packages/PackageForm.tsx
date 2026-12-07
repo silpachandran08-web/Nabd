@@ -67,13 +67,13 @@ export default function PackageForm({ editing, staff, heads, onCancel, onSaved }
       <h2 className={styles.cardTitle}>{editing ? "Edit package" : "New package"}</h2>
       <div className={styles.row}>
         <div className={styles.field}>
-          <label className={styles.label}>Package name</label>
-          <input className={styles.input} value={d.name} {...ffe.attrs("name")} onChange={(e) => { ffe.clearField("name"); set("name", e.target.value); }} required />
+          <label htmlFor="packageform-f1" className={styles.label}>Package name</label>
+          <input id="packageform-f1" className={styles.input} value={d.name} {...ffe.attrs("name")} onChange={(e) => { ffe.clearField("name"); set("name", e.target.value); }} required />
           <FieldError fe={ffe} name="name" className={styles.muted} />
         </div>
         <div className={styles.field}>
-          <label className={styles.label}>Package type</label>
-          <select className={styles.select} value={d.type} onChange={(e) => set("type", e.target.value)}>
+          <label htmlFor="packageform-f2" className={styles.label}>Package type</label>
+          <select id="packageform-f2" className={styles.select} value={d.type} onChange={(e) => set("type", e.target.value)}>
             <option value="combination">Combination package</option>
             <option value="session">Session package</option>
           </select>
@@ -81,12 +81,12 @@ export default function PackageForm({ editing, staff, heads, onCancel, onSaved }
       </div>
       <div className={styles.row}>
         <div className={styles.field}>
-          <label className={styles.label}>Speciality</label>
-          <input className={styles.input} value={d.speciality} onChange={(e) => set("speciality", e.target.value)} />
+          <label htmlFor="packageform-f3" className={styles.label}>Speciality</label>
+          <input id="packageform-f3" className={styles.input} value={d.speciality} onChange={(e) => set("speciality", e.target.value)} />
         </div>
         <div className={styles.field}>
-          <label className={styles.label}>Patient-facing description</label>
-          <input className={styles.input} value={d.description} onChange={(e) => set("description", e.target.value)} />
+          <label htmlFor="packageform-f4" className={styles.label}>Patient-facing description</label>
+          <input id="packageform-f4" className={styles.input} value={d.description} onChange={(e) => set("description", e.target.value)} />
         </div>
       </div>
 
@@ -94,12 +94,12 @@ export default function PackageForm({ editing, staff, heads, onCancel, onSaved }
       {d.items.map((item, idx) => (
         <div key={idx} className={`${styles.row3} ${styles.itemRow}`}>
           <div className={`${styles.field} ${styles.fieldFlush}`}>
-            <label className={styles.label}>Name</label>
-            <input className={styles.input} value={item.name} onChange={(e) => setItem(idx, { name: e.target.value })} />
+            <label htmlFor={`packageform-f5-${idx}`} className={styles.label}>Name</label>
+            <input id={`packageform-f5-${idx}`} className={styles.input} value={item.name} onChange={(e) => setItem(idx, { name: e.target.value })} />
           </div>
           <div className={`${styles.field} ${styles.fieldFlush}`}>
-            <label className={styles.label}>Type</label>
-            <select className={styles.select} value={item.itemType} onChange={(e) => setItem(idx, { itemType: e.target.value })}>
+            <label htmlFor={`packageform-f6-${idx}`} className={styles.label}>Type</label>
+            <select id={`packageform-f6-${idx}`} className={styles.select} value={item.itemType} onChange={(e) => setItem(idx, { itemType: e.target.value })}>
               <option value="service_session">Service session</option>
               <option value="procedure">Procedure</option>
               <option value="consultation">Consultation</option>
@@ -108,16 +108,16 @@ export default function PackageForm({ editing, staff, heads, onCancel, onSaved }
           </div>
           <div className={styles.itemNumbers}>
             <div className={`${styles.field} ${styles.fieldFlush} ${styles.fieldGrow}`}>
-              <label className={styles.label}>Qty</label>
-              <input className={styles.input} type="number" min="1" value={item.quantity} onChange={(e) => setItem(idx, { quantity: e.target.value })} />
+              <label htmlFor={`packageform-f7-${idx}`} className={styles.label}>Qty</label>
+              <input id={`packageform-f7-${idx}`} className={styles.input} type="number" min="1" value={item.quantity} onChange={(e) => setItem(idx, { quantity: e.target.value })} />
             </div>
             <div className={`${styles.field} ${styles.fieldFlush} ${styles.fieldGrow}`}>
-              <label className={styles.label}>List price</label>
-              <input className={styles.input} type="number" step="0.01" value={item.unitListPrice} onChange={(e) => setItem(idx, { unitListPrice: e.target.value })} />
+              <label htmlFor={`packageform-f8-${idx}`} className={styles.label}>List price</label>
+              <input id={`packageform-f8-${idx}`} className={styles.input} type="number" step="0.01" value={item.unitListPrice} onChange={(e) => setItem(idx, { unitListPrice: e.target.value })} />
             </div>
             <div className={`${styles.field} ${styles.fieldFlush} ${styles.fieldGrow}`}>
-              <label className={styles.label}>Tax %</label>
-              <input className={styles.input} type="number" step="0.01" value={item.taxRatePercent} onChange={(e) => setItem(idx, { taxRatePercent: e.target.value })} />
+              <label htmlFor={`packageform-f9-${idx}`} className={styles.label}>Tax %</label>
+              <input id={`packageform-f9-${idx}`} className={styles.input} type="number" step="0.01" value={item.taxRatePercent} onChange={(e) => setItem(idx, { taxRatePercent: e.target.value })} />
             </div>
             <button type="button" className={styles.btnSmall} onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}>Remove</button>
           </div>
@@ -143,8 +143,8 @@ export default function PackageForm({ editing, staff, heads, onCancel, onSaved }
           <FieldError fe={ffe} name="price" className={styles.muted} />
         </div>
         <div className={styles.field}>
-          <label className={styles.label}>Patient saves</label>
-          <input className={styles.input} value={money(formSave)} disabled />
+          <label htmlFor="packageform-f10" className={styles.label}>Patient saves</label>
+          <input id="packageform-f10" className={styles.input} value={money(formSave)} disabled />
         </div>
       </div>
       <label className={styles.label}><input type="checkbox" checked={d.taxInclusive} onChange={(e) => set("taxInclusive", e.target.checked)} /> Price is tax inclusive</label>
@@ -152,13 +152,13 @@ export default function PackageForm({ editing, staff, heads, onCancel, onSaved }
       <h2 className={`${styles.cardTitle} ${styles.cardTitleSpaced}`}>Validity & eligibility</h2>
       <div className={styles.row}>
         <div className={styles.field}>
-          <label className={styles.label}>Validity period (days)</label>
-          <input className={styles.input} type="number" value={d.validityDays} {...ffe.attrs("validityDays")} onChange={(e) => { ffe.clearField("validityDays"); set("validityDays", e.target.value); }} />
+          <label htmlFor="packageform-f11" className={styles.label}>Validity period (days)</label>
+          <input id="packageform-f11" className={styles.input} type="number" value={d.validityDays} {...ffe.attrs("validityDays")} onChange={(e) => { ffe.clearField("validityDays"); set("validityDays", e.target.value); }} />
           <FieldError fe={ffe} name="validityDays" className={styles.muted} />
         </div>
         <div className={styles.field}>
-          <label className={styles.label}>Validity starts</label>
-          <select className={styles.select} value={d.validityStarts} onChange={(e) => set("validityStarts", e.target.value)}>
+          <label htmlFor="packageform-f12" className={styles.label}>Validity starts</label>
+          <select id="packageform-f12" className={styles.select} value={d.validityStarts} onChange={(e) => set("validityStarts", e.target.value)}>
             <option value="purchase_date">Purchase date</option>
             <option value="first_session">First session</option>
           </select>
@@ -166,8 +166,8 @@ export default function PackageForm({ editing, staff, heads, onCancel, onSaved }
       </div>
       <div className={styles.row}>
         <div className={styles.field}>
-          <label className={styles.label}>Grace period (days)</label>
-          <input className={styles.input} type="number" value={d.graceDays} {...ffe.attrs("graceDays")} onChange={(e) => { ffe.clearField("graceDays"); set("graceDays", e.target.value); }} />
+          <label htmlFor="packageform-f13" className={styles.label}>Grace period (days)</label>
+          <input id="packageform-f13" className={styles.input} type="number" value={d.graceDays} {...ffe.attrs("graceDays")} onChange={(e) => { ffe.clearField("graceDays"); set("graceDays", e.target.value); }} />
           <FieldError fe={ffe} name="graceDays" className={styles.muted} />
         </div>
         <div className={styles.field}>
@@ -185,8 +185,8 @@ export default function PackageForm({ editing, staff, heads, onCancel, onSaved }
 
       <h2 className={`${styles.cardTitle} ${styles.cardTitleSpaced}`}>Payment & refunds</h2>
       <div className={styles.field}>
-        <label className={styles.label}>Refund note (shown to staff on the refund screen)</label>
-        <textarea className={styles.textarea} value={d.refundNote} onChange={(e) => set("refundNote", e.target.value)} />
+        <label htmlFor="packageform-f14" className={styles.label}>Refund note (shown to staff on the refund screen)</label>
+        <textarea id="packageform-f14" className={styles.textarea} value={d.refundNote} onChange={(e) => set("refundNote", e.target.value)} />
       </div>
       <p className={styles.muted}>Full payment only in this build — scheduled instalments and pay-per-session are a later phase.</p>
 

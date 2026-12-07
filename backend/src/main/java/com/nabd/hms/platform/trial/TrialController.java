@@ -60,7 +60,11 @@ class TrialController {
 
     @GetMapping("/{signupId}/status")
     Map<String, Object> status(@PathVariable UUID signupId) {
-        return Map.of("status", service.status(signupId));
+        var s = service.status(signupId);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("status", s.status());
+        out.put("step", s.step());
+        return out;
     }
 
     @ExceptionHandler(TrialRateLimitException.class)

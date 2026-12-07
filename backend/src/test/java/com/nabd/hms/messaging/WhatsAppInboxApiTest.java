@@ -203,7 +203,7 @@ class WhatsAppInboxApiTest extends ApiTestBase {
         insertRow(k30, "messages", "done", 1, null, "{\"field\":\"messages\",\"kind\":\"other\"}");
         insertRow(k91, "messages", "done", 1, null, "{\"field\":\"messages\",\"kind\":\"other\"}");
         insertRow(kNew, "messages", "done", 1, null, "{\"field\":\"messages\",\"kind\":\"other\"}");
-        insertRow(kStuck, "messages", "pending", 0, null, "{\"field\":\"messages\",\"kind\":\"other\"}");
+        insertRow(kStuck, "messages", "processing", 1, "in 10 minutes", "{\"field\":\"messages\",\"kind\":\"other\"}"); // live lease: a poller left running by another cached context cannot claim the row before purge runs; purge expires pending and processing alike
         su().update("UPDATE whatsapp_inbound_events SET received_at = now() - interval '31 days' WHERE dedupe_key IN (?, ?)", k30, kStuck);
         su().update("UPDATE whatsapp_inbound_events SET received_at = now() - interval '91 days' WHERE dedupe_key = ?", k91);
 

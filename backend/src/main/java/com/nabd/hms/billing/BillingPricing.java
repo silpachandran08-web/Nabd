@@ -33,9 +33,11 @@ class BillingPricing {
     private final ConfigCache configCache;
     private final com.nabd.hms.pharmacy.api.PharmacyTaxInputs pharmacy;
     private final com.nabd.hms.queue.api.ReasonCodes reasons;
+    private final EstimateBilling estimates;
 
     BillingPricing(CheckoutRepository repo, com.nabd.hms.organization.api.RegionRules regions, ConfigCache configCache,
-                   com.nabd.hms.pharmacy.api.PharmacyTaxInputs pharmacy, com.nabd.hms.queue.api.ReasonCodes reasons) {
+                   com.nabd.hms.pharmacy.api.PharmacyTaxInputs pharmacy, com.nabd.hms.queue.api.ReasonCodes reasons, EstimateBilling estimates) {
+        this.estimates = estimates;
         this.reasons = reasons;
         this.pharmacy = pharmacy;
         this.repo = repo;
@@ -86,6 +88,9 @@ class BillingPricing {
                 list = li.unitPrice(); // the flag means "the doctor sets this price"
             }
             String tier = pick.tier();
+            if (li.estimateItemId() != null) { // FIN-030: the patient approved this price; it is the list price of this line
+                list = estimates.unitPrice(li.estimateItemId());
+            }
             var o = li.override();
             if (o == null) {
                 if (c.stocked()) pharmacy.requireWithinMrp(c.id(), list); // PHL-021
@@ -159,7 +164,9 @@ class BillingPricing {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "reason-required", "Reason required",
                     "Pick a reason for this price change or discount.", java.util.Map.of("code", "REASON_REQUIRED"));
         }
-        if (reasons.list(REASON_KIND, "en").stream().noneMatch(r -> r.code().equals(code))) {
+        // FIN-031: "member" is applied by the system only; a client-sent one would skip the approval gate.
+        if (MembershipPricing.REASON.equals(code)
+                || reasons.list(REASON_KIND, "en").stream().noneMatch(r -> r.code().equals(code))) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "invalid-reason", "Unknown reason",
                     "'" + code + "' is not a valid reason code.", java.util.Map.of("code", "REASON_INVALID"));
         }

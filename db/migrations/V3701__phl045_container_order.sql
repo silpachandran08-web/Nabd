@@ -16,15 +16,29 @@ SELECT enforce_tenant_rls('lab_container_order');
 -- Seed standard order for all existing tenants. The sequence follows CLSI standards: 1=citrate, 2=serum separator,
 -- 3=heparin, 4=EDTA, 5=glucose, etc. This is a guideline; clinics can customize through the admin screen (not exposed yet).
 -- NEEDS LAB REVIEW: clinic staff must review before releasing; this data is NOT finalized.
-INSERT INTO lab_container_order (tenant_id, container_name, draw_sequence)
-SELECT id, container_name, sequence
-FROM tenants, (
-  VALUES
-    ('Citrate', 1),
-    ('Serum Separator (SST)', 2),
-    ('Heparin', 3),
-    ('EDTA', 4),
-    ('Glucose', 5),
-    ('Plain', 6)
-) AS std(container_name, sequence)
-ON CONFLICT (tenant_id, container_name) DO NOTHING;
+-- Edited in place 2026-12-03 (S29, decision 196): the table forces RLS, so each tenant is seeded with app.tenant_id set
+-- (the V3540 pattern). The first version inserted from all tenants at once and failed on any database that already had
+-- tenants under a migrator without BYPASSRLS. Databases that applied the old version need one `flyway repair`.
+DO $$
+DECLARE
+  t record;
+BEGIN
+  FOR t IN SELECT id FROM tenants LOOP
+    PERFORM set_config('app.tenant_id', t.id::text, true);
+    PERFORM set_config('app.visible_tenant_ids', t.id::text, true);
+    INSERT INTO lab_container_order (tenant_id, container_name, draw_sequence)
+    SELECT t.id, container_name, sequence
+    FROM (
+      VALUES
+        ('Citrate', 1),
+        ('Serum Separator (SST)', 2),
+        ('Heparin', 3),
+        ('EDTA', 4),
+        ('Glucose', 5),
+        ('Plain', 6)
+    ) AS std(container_name, sequence)
+    ON CONFLICT (tenant_id, container_name) DO NOTHING;
+  END LOOP;
+  PERFORM set_config('app.tenant_id', '', true);
+  PERFORM set_config('app.visible_tenant_ids', '', true);
+END $$;

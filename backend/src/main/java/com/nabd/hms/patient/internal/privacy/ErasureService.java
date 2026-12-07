@@ -115,7 +115,7 @@ public class ErasureService {
         }
     }
 
-    private record Req(UUID id, UUID patientId, UUID requesterId, String status, String type, Instant approvedAt, Instant executeAt, Instant noticeAt, UUID stepUpId,
+    private record Req(UUID id, UUID patientId, UUID requesterId, String status, String type, Instant approvedAt, Instant executeAt, Instant noticeAt, boolean authorised,
                        String blocked, Instant holdNotifiedAt) {
     }
 
@@ -195,6 +195,46 @@ public class ErasureService {
         return new Result(new Approved(executeAt), null);
     }
 
+    // ---------------------------------------------------------------- retention (PLT-049)
+
+    /**
+     * Starts the same saga for a patient whose retention clock ran out: a desk-channel erasure request that is already "approved" by the
+     * retention policy (erasure_origin = 'retention'), with the same 48-hour notice. No step-up exists for it; everything else
+     * (hold re-check at execution, per-module steps, verification) is shared. Returns a code: scheduled, held, open_request, no_mobile, template.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public String scheduleRetention(UUID patientId, Instant now) {
+        UUID tenant = tenantContext.current();
+        if (!patientIs(tenant, patientId, "active")) {
+            return "open_request";
+        }
+        if (onHold(tenant, patientId)) {
+            return "held";
+        }
+        if (!jdbc.queryForList("SELECT 1 FROM dsr_requests WHERE tenant_id = ? AND patient_id = ? AND type = 'erasure' AND status NOT IN ('completed', 'rejected')", tenant, patientId).isEmpty()) {
+            return "open_request";
+        }
+        Contact contact = contact(tenant, patientId);
+        if (contact.phone().isBlank()) {
+            return "no_mobile";
+        }
+        String language = language(NotificationPurpose.ERASURE_NOTICE, contact.language());
+        if (!notifications.sendable(NotificationPurpose.ERASURE_NOTICE, language)) {
+            return "template";
+        }
+        Instant at = now.truncatedTo(ChronoUnit.MICROS);
+        Instant executeAt = at.plus(NOTICE);
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO dsr_requests (id, tenant_id, patient_id, requester_type, requester_patient_id, type, channel, status, received_at, due_at, details, erasure_origin, "
+                        + "erasure_approved_at, erasure_notice_at, erasure_execute_at) VALUES (?,?,?,'desk',?,'erasure','desk','awaiting_notice',?,?,NULL,'retention',?,?,?)",
+                id, tenant, patientId, patientId, Timestamp.from(at), Timestamp.from(executeAt.plus(Duration.ofDays(1))), Timestamp.from(at), Timestamp.from(at), Timestamp.from(executeAt));
+        notifications.request(new NotificationRequest(NotificationPurpose.ERASURE_NOTICE, "dsr_request", id, null, contact.phone(), language,
+                List.of(executeAt.atZone(clock.zone(tenant)).toLocalDate().toString()), null, null, null, "erasure-notice:" + id));
+        requests.step(tenant, id, "system", null, "erasure_approved", "retention period ended; patient notified");
+        audit.record(tenant, "system", null, "retention job", "system", null, "retention.erasure_scheduled", "dsr_request", id, null, Map.of("executeAt", executeAt.toString()));
+        return "scheduled:" + id;
+    }
+
     // ---------------------------------------------------------------- dry run
 
     /** What an erasure would do, and where an approved one stands. Reads only; never changes anything. */
@@ -241,7 +281,7 @@ public class ErasureService {
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
     public List<UUID> due(Instant now) {
         return jdbc.queryForList("SELECT id FROM dsr_requests WHERE tenant_id = ? AND type = 'erasure' AND status IN ('awaiting_notice', 'in_progress') "
-                + "AND erasure_approved_at IS NOT NULL AND erasure_approved_by IS NOT NULL AND erasure_step_up_id IS NOT NULL AND erasure_notice_at IS NOT NULL "
+                + "AND erasure_approved_at IS NOT NULL AND ((erasure_approved_by IS NOT NULL AND erasure_step_up_id IS NOT NULL) OR erasure_origin = 'retention') AND erasure_notice_at IS NOT NULL "
                 + "AND erasure_execute_at IS NOT NULL AND erasure_execute_at >= erasure_approved_at + interval '48 hours' AND erasure_execute_at <= ? ORDER BY erasure_execute_at, id",
                 UUID.class, tenantContext.current(), Timestamp.from(now));
     }
@@ -366,11 +406,11 @@ public class ErasureService {
         jdbc.update("UPDATE dsr_requests SET export_link_id = NULL, details = NULL, erasure_note = NULL WHERE tenant_id = ? AND (patient_id = ? OR requester_patient_id = ?)",
                 tenant, r.patientId(), r.patientId());
         deleteTables(tenant, r.patientId(), own);
-        jdbc.update("UPDATE patients SET name = ?, phone = '', email = NULL, address = NULL, national_id_enc = NULL, guardian_id = NULL, paper_note = NULL, legacy_record_no = NULL, "
+        jdbc.update("UPDATE patients SET name = ?, phone = '', email = NULL, address = NULL, national_id_enc = NULL, national_id_type = NULL, national_id_hash = NULL, guardian_id = NULL, paper_note = NULL, legacy_record_no = NULL, "
                         + "dob = date_trunc('year', dob)::date, dob_year_only = true, status = 'erased', erased_at = ?, restricted = ?, pseudonymous_ref = ? WHERE tenant_id = ? AND id = ?",
                 pseudonym(r.patientId()), Timestamp.from(at), retained.contains("clinical") || retained.contains("tax"), pseudonym(r.patientId()), tenant, r.patientId());
         // PLT-048-D2: a record merged into this patient is the same person; it keeps no name, phone or identity either
-        jdbc.update("UPDATE patients SET name = ?, phone = '', email = NULL, address = NULL, national_id_enc = NULL, guardian_id = NULL, paper_note = NULL, legacy_record_no = NULL, "
+        jdbc.update("UPDATE patients SET name = ?, phone = '', email = NULL, address = NULL, national_id_enc = NULL, national_id_type = NULL, national_id_hash = NULL, guardian_id = NULL, paper_note = NULL, legacy_record_no = NULL, "
                         + "dob = date_trunc('year', dob)::date, dob_year_only = true WHERE tenant_id = ? AND merged_into_id = ?", pseudonym(r.patientId()), tenant, r.patientId());
         jdbc.update("DELETE FROM patient_registry_summary WHERE tenant_id = ? AND (patient_id = ? OR patient_id IN (SELECT id FROM patients WHERE tenant_id = ? AND merged_into_id = ?))",
                 tenant, r.patientId(), tenant, r.patientId());
@@ -406,7 +446,7 @@ public class ErasureService {
     // ---------------------------------------------------------------- hold
 
     private boolean onHold(UUID tenant, UUID patient) {
-        return !jdbc.queryForList("SELECT 1 FROM legal_holds WHERE tenant_id = ? AND released_at IS NULL AND (scope = 'tenant' OR (scope = 'patient' AND patient_id = ?)) LIMIT 1",
+        return !jdbc.queryForList("SELECT 1 FROM legal_holds WHERE tenant_id = ? AND released_at IS NULL AND (scope = 'tenant' OR (scope IN ('patient', 'case') AND patient_id = ?)) LIMIT 1",
                 tenant, patient).isEmpty();
     }
 
@@ -418,7 +458,7 @@ public class ErasureService {
             audit.record(tenant, actorType, actorId, actorName, actorRole, ip, "dsr.erasure_blocked", "dsr_request", r.id(), null, Map.of("reason", HOLD));
         }
         if (r.holdNotifiedAt() == null) {
-            tellHold(tenant, new Req(r.id(), r.patientId(), r.requesterId(), r.status(), r.type(), r.approvedAt(), r.executeAt(), r.noticeAt(), r.stepUpId(), HOLD, null));
+            tellHold(tenant, new Req(r.id(), r.patientId(), r.requesterId(), r.status(), r.type(), r.approvedAt(), r.executeAt(), r.noticeAt(), r.authorised(), HOLD, null));
         }
     }
 
@@ -559,7 +599,7 @@ public class ErasureService {
     }
 
     private static boolean due(Req r, Instant now) {
-        return r.approvedAt() != null && r.stepUpId() != null && r.noticeAt() != null && r.executeAt() != null
+        return r.approvedAt() != null && r.authorised() && r.noticeAt() != null && r.executeAt() != null
                 && !r.executeAt().isBefore(r.approvedAt().plus(NOTICE)) && !r.executeAt().isAfter(now);
     }
 
@@ -572,11 +612,11 @@ public class ErasureService {
     }
 
     private static final String SELECT_REQ = "SELECT id, patient_id, COALESCE(requester_patient_id, patient_id), status, type, erasure_approved_at, erasure_execute_at, erasure_notice_at, "
-            + "erasure_step_up_id, erasure_blocked_reason, erasure_hold_notified_at FROM dsr_requests";
+            + "(erasure_step_up_id IS NOT NULL OR erasure_origin = 'retention'), erasure_blocked_reason, erasure_hold_notified_at FROM dsr_requests";
 
     private static Req req(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
         return new Req(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getObject(3, UUID.class), rs.getString(4), rs.getString(5), instant(rs, 6), instant(rs, 7),
-                instant(rs, 8), rs.getObject(9, UUID.class), rs.getString(10), instant(rs, 11));
+                instant(rs, 8), rs.getBoolean(9), rs.getString(10), instant(rs, 11));
     }
 
     private static Instant instant(java.sql.ResultSet rs, int col) throws java.sql.SQLException {

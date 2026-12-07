@@ -1,5 +1,7 @@
 package com.nabd.hms.exchange.internal.bundle.fhir;
 
+import com.nabd.hms.exchange.api.ClinicalFhir;
+import com.nabd.hms.exchange.api.ClinicalFhir.HiType;
 import com.nabd.hms.exchange.api.ConsultFhir.Amendment;
 import com.nabd.hms.exchange.api.ConsultFhir.Consult;
 import com.nabd.hms.exchange.api.ConsultFhir.Encounter;
@@ -15,9 +17,13 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -54,7 +60,7 @@ public final class FhirMapper {
     private static final Pattern ABHA_ADDRESS = Pattern.compile("[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9.-]*");
     private static final Pattern XML_ILLEGAL = Pattern.compile("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]");
     /** Subtrees the Aadhaar mask leaves alone: ids, references and codes written by this class, and identifiers (checked when built). */
-    private static final Set<String> STRUCTURAL = Set.of("resourceType", "id", "meta", "identifier", "coding", "reference", "system");
+    private static final Set<String> STRUCTURAL = Set.of("resourceType", "id", "meta", "identifier", "coding", "reference", "system", "data");
 
     private FhirMapper() {
     }
@@ -62,7 +68,7 @@ public final class FhirMapper {
     public static List<ObjectNode> map(Consult c) {
         List<ObjectNode> out = new ArrayList<>();
         List<RxLine> lines = c.prescription() == null ? List.of() : c.prescription().lines();
-        out.add(composition(c, lines));
+        if (c.note() != null) out.add(composition(c, lines)); // IDC-044: a prescription-only disclosure has no note and so no Composition
         out.add(patient(c.facility(), c.patient()));
         out.add(encounter(c));
         out.add(organization(c.facility()));
@@ -70,6 +76,215 @@ public final class FhirMapper {
         lines.forEach(l -> out.add(medicationRequest(c, c.prescription(), l)));
         out.forEach(FhirMapper::maskAadhaar);
         return out;
+    }
+
+    /**
+     * IDC-056: the Patient plus the resources of one ABDM hiType, from the rows given. Only the rows that belong to the hiType are
+     * read, so a label on (say) an allergy can never reach an Immunization. OPConsultation adds the allergies and conditions to the
+     * consult mapper's output; Prescription has no rows here (its MedicationRequests come from {@link #map(Consult)}).
+     */
+    public static List<ObjectNode> clinical(HiType hiType, ClinicalFhir.Records r) {
+        List<ObjectNode> out = new ArrayList<>();
+        out.add(patient(r.facility(), r.patient()));
+        UUID pid = r.patient().id();
+        switch (hiType) {
+            case OP_CONSULTATION -> {
+                each(r.allergies(), a -> out.add(allergy(pid, a)));
+                each(r.conditions(), c -> out.add(condition(pid, c)));
+            }
+            case PRESCRIPTION -> {
+            }
+            case DIAGNOSTIC_REPORT -> {
+                List<ClinicalFhir.LabResult> released = new ArrayList<>();
+                each(r.labResults(), l -> {
+                    if ("released".equals(l.status()) || "amended".equals(l.status())) released.add(l); // never an unreleased value
+                });
+                released.forEach(l -> out.add(labObservation(pid, l)));
+                each(r.labReports(), rep -> {
+                    if ("released".equals(rep.status())) out.add(diagnosticReport(pid, rep, released));
+                });
+            }
+            case DISCHARGE_SUMMARY -> each(r.documents(), d -> {
+                if (DISCHARGE.equals(d.docType()) && "issued".equals(d.status())) out.add(documentReference(pid, d));
+            });
+            case HEALTH_DOCUMENT_RECORD -> each(r.documents(), d -> {
+                if (!DISCHARGE.equals(d.docType()) && "issued".equals(d.status())) out.add(documentReference(pid, d));
+            });
+            case IMMUNIZATION_RECORD -> each(r.immunisations(), i -> out.add(immunization(pid, i)));
+            case WELLNESS_RECORD -> each(r.vitals(), v -> vitalObservations(pid, v).forEach(out::add));
+        }
+        out.forEach(FhirMapper::maskAadhaar);
+        return out;
+    }
+
+    private static final String DISCHARGE = "discharge_summary";
+    private static final String LOINC = "http://loinc.org";
+    private static final String UCUM = "http://unitsofmeasure.org";
+    private static final String OBS_CATEGORY = "http://terminology.hl7.org/CodeSystem/observation-category";
+    private static final String OBS_INTERPRETATION = "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation";
+
+    private static <T> void each(List<T> rows, java.util.function.Consumer<T> f) {
+        if (rows != null) rows.forEach(f);
+    }
+
+    private static ObjectNode withSubject(ObjectNode r, UUID patientId, String field) {
+        r.set(field, ref("Patient", patientId));
+        return r;
+    }
+
+    private static ObjectNode coded(String system, String code, String display) {
+        ObjectNode c = F.objectNode();
+        c.putArray("coding").addObject().put("system", system).put("code", code).put("display", display);
+        return c;
+    }
+
+    /** One Observation per measured vital (blood pressure is one panel with two components); LOINC codes are the IG's ndhm-vital-signs / ndhm-body-measurement value sets. */
+    private static List<ObjectNode> vitalObservations(UUID pid, ClinicalFhir.Vitals v) {
+        List<ObjectNode> out = new ArrayList<>();
+        quantity(out, pid, v, "ObservationBodyMeasurement", "8302-2", "Body height", v.heightCm(), "cm", "cm");
+        quantity(out, pid, v, "ObservationBodyMeasurement", "29463-7", "Body weight", v.weightKg(), "kg", "kg");
+        quantity(out, pid, v, "ObservationVitalSigns", "8867-4", "Heart rate", v.pulseBpm() == null ? null : BigDecimal.valueOf(v.pulseBpm()), "/min", "/min");
+        quantity(out, pid, v, "ObservationVitalSigns", "61008-9", "Body surface temperature", v.tempCelsius(), "Cel", "Cel");
+        quantity(out, pid, v, "ObservationVitalSigns", "2708-6", "Oxygen saturation in Arterial blood", v.spo2Percent() == null ? null : BigDecimal.valueOf(v.spo2Percent()), "%", "%");
+        if (v.bpSystolic() != null || v.bpDiastolic() != null) {
+            ObjectNode r = vital(pid, v, "ObservationVitalSigns", "85354-9", "Blood pressure panel with all children optional");
+            ArrayNode comps = r.putArray("component");
+            bpComponent(comps, "8480-6", "Systolic blood pressure", v.bpSystolic());
+            bpComponent(comps, "8462-4", "Diastolic blood pressure", v.bpDiastolic());
+            out.add(r);
+        }
+        return out;
+    }
+
+    private static void quantity(List<ObjectNode> out, UUID pid, ClinicalFhir.Vitals v, String profile, String code, String display, BigDecimal value, String unit, String ucum) {
+        if (value == null) return;
+        out.add(vital(pid, v, profile, code, display).set("valueQuantity", F.objectNode().put("value", value).put("unit", unit).put("system", UCUM).put("code", ucum)));
+    }
+
+    private static void bpComponent(ArrayNode comps, String code, String display, Integer mmHg) {
+        if (mmHg == null) return;
+        ObjectNode c = comps.addObject();
+        c.set("code", coded(LOINC, code, display));
+        c.set("valueQuantity", F.objectNode().put("value", mmHg).put("unit", "mm[Hg]").put("system", UCUM).put("code", "mm[Hg]"));
+    }
+
+    /** Id is derived from the vitals row and the code: the same row always maps to the same Observation ids. */
+    private static ObjectNode vital(UUID pid, ClinicalFhir.Vitals v, String profile, String code, String display) {
+        ObjectNode r = resource("Observation", UUID.nameUUIDFromBytes((v.id() + ":" + code).getBytes(StandardCharsets.UTF_8)), profile);
+        r.put("status", "final");
+        r.putArray("category").add(coded(OBS_CATEGORY, "vital-signs", "Vital Signs"));
+        r.set("code", coded(LOINC, code, display));
+        withSubject(r, pid, "subject");
+        if (v.recordedAt() != null) r.put("effectiveDateTime", instant(v.recordedAt()));
+        return r;
+    }
+
+    private static ObjectNode labObservation(UUID pid, ClinicalFhir.LabResult l) {
+        ObjectNode r = resource("Observation", l.id(), "Observation");
+        security(r, l.sensitivity());
+        r.put("status", "amended".equals(l.status()) ? "amended" : "final");
+        r.putArray("category").add(coded(OBS_CATEGORY, "laboratory", "Laboratory"));
+        // text only: the lab test master carries no LOINC code
+        r.putObject("code").put("text", text(l.testName()) == null ? "Laboratory test" : text(l.testName()));
+        withSubject(r, pid, "subject");
+        if (l.effectiveAt() != null) r.put("effectiveDateTime", instant(l.effectiveAt()));
+        if (l.valueNumeric() != null) {
+            ObjectNode q = r.putObject("valueQuantity").put("value", l.valueNumeric());
+            if (text(l.unit()) != null) q.put("unit", text(l.unit()));
+        } else if (text(l.valueText()) != null) {
+            r.put("valueString", text(l.valueText()));
+        }
+        String flag = l.flag() == null ? null : "C".equals(l.flag()) ? "AA" : l.flag(); // lab flag C (critical) is v3 AA, critical abnormal
+        if (flag != null && Set.of("N", "H", "L", "HH", "LL", "A", "AA").contains(flag)) {
+            r.putArray("interpretation").add(coded(OBS_INTERPRETATION, flag, switch (flag) {
+                case "N" -> "Normal";
+                case "H" -> "High";
+                case "L" -> "Low";
+                case "HH" -> "Critical high";
+                case "LL" -> "Critical low";
+                case "AA" -> "Critical abnormal";
+                default -> "Abnormal";
+            }));
+        }
+        if (text(l.comment()) != null) r.putArray("note").addObject().put("text", text(l.comment()));
+        return r;
+    }
+
+    /** Carries the union of its listed results' labels (and its own): a report must never be less protected than a value inside it. */
+    private static ObjectNode diagnosticReport(UUID pid, ClinicalFhir.LabReport rep, List<ClinicalFhir.LabResult> mapped) {
+        ObjectNode r = resource("DiagnosticReport", rep.id(), "DiagnosticReportLab");
+        LinkedHashSet<String> labels = new LinkedHashSet<>();
+        if (rep.sensitivity() != null) labels.addAll(rep.sensitivity());
+        ArrayNode results = F.arrayNode();
+        for (ClinicalFhir.LabResult l : mapped) {
+            if (rep.resultIds() != null && rep.resultIds().contains(l.id())) {
+                results.add(ref("Observation", l.id()));
+                if (l.sensitivity() != null) labels.addAll(l.sensitivity());
+            }
+        }
+        security(r, List.copyOf(labels));
+        r.put("status", "final");
+        r.putArray("category").add(coded("http://terminology.hl7.org/CodeSystem/v2-0074", "LAB", "Laboratory"));
+        r.putObject("code").put("text", text(rep.title()) == null ? "Laboratory report" : text(rep.title()));
+        withSubject(r, pid, "subject");
+        if (rep.issuedAt() != null) r.put("issued", instant(rep.issuedAt()));
+        if (!results.isEmpty()) r.set("result", results);
+        return r;
+    }
+
+    private static ObjectNode allergy(UUID pid, ClinicalFhir.Allergy a) {
+        ObjectNode r = resource("AllergyIntolerance", a.id(), "AllergyIntolerance");
+        security(r, a.sensitivity());
+        r.set("clinicalStatus", coded("http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical", a.active() ? "active" : "inactive", a.active() ? "Active" : "Inactive"));
+        r.putObject("code").put("text", text(a.substance()) == null ? "Unspecified substance" : text(a.substance()));
+        withSubject(r, pid, "patient");
+        if (a.recordedAt() != null) r.put("recordedDate", instant(a.recordedAt()));
+        if (text(a.reaction()) != null || text(a.severity()) != null) {
+            ObjectNode rx = r.putArray("reaction").addObject();
+            if (text(a.reaction()) != null) rx.putArray("manifestation").addObject().put("text", text(a.reaction()));
+            if (a.severity() != null && Set.of("mild", "moderate", "severe").contains(a.severity())) rx.put("severity", a.severity());
+        }
+        return r;
+    }
+
+    private static ObjectNode condition(UUID pid, ClinicalFhir.Condition c) {
+        ObjectNode r = resource("Condition", c.id(), "Condition");
+        security(r, c.sensitivity());
+        String status = "resolved".equals(c.status()) ? "resolved" : "active";
+        r.set("clinicalStatus", coded("http://terminology.hl7.org/CodeSystem/condition-clinical", status, "resolved".equals(status) ? "Resolved" : "Active"));
+        r.putObject("code").put("text", text(c.condition()) == null ? "Unspecified condition" : text(c.condition())); // free text: no ICD-10 or SNOMED code is derived
+        withSubject(r, pid, "subject");
+        if (c.recordedAt() != null) r.put("recordedDate", instant(c.recordedAt()));
+        return r;
+    }
+
+    private static ObjectNode immunization(UUID pid, ClinicalFhir.Immunisation i) {
+        ObjectNode r = resource("Immunization", i.id(), "Immunization");
+        r.put("status", "completed");
+        r.putObject("vaccineCode").put("text", text(i.vaccineName()) == null ? "Unspecified vaccine" : text(i.vaccineName())); // the vaccine master carries no SNOMED code
+        withSubject(r, pid, "patient");
+        if (i.administeredAt() != null) r.put("occurrenceDateTime", instant(i.administeredAt()));
+        if (i.expiryDate() != null) r.put("expirationDate", i.expiryDate().toString());
+        if (text(i.lotNumber()) != null) r.put("lotNumber", text(i.lotNumber()));
+        if (text(i.site()) != null) r.putObject("site").put("text", text(i.site()));
+        if (text(i.route()) != null) r.putObject("route").put("text", text(i.route()));
+        if (text(i.dose()) != null) r.putArray("note").addObject().put("text", "Dose: " + text(i.dose())); // dose is free text ("0.5 ml"), not a quantity
+        return r;
+    }
+
+    private static ObjectNode documentReference(UUID pid, ClinicalFhir.Document d) {
+        ObjectNode r = resource("DocumentReference", d.id(), "DocumentReference");
+        security(r, d.sensitivity());
+        r.put("status", "current");
+        r.putObject("type").put("text", text(d.docType()) == null ? "Clinical document" : text(d.docType()).replace('_', ' '));
+        withSubject(r, pid, "subject");
+        if (d.issuedAt() != null) r.put("date", instant(d.issuedAt()));
+        String body = mask(XML_ILLEGAL.matcher(d.text() == null ? "" : d.text()).replaceAll("")); // masked before encoding: the base64 itself is not scanned
+        ObjectNode a = r.putArray("content").addObject().putObject("attachment");
+        a.put("contentType", "text/plain; charset=utf-8");
+        a.put("data", Base64.getEncoder().encodeToString(body.getBytes(StandardCharsets.UTF_8)));
+        a.put("title", text(d.docType()) == null ? "Clinical document" : text(d.docType()).replace('_', ' '));
+        return r;
     }
 
     private static ObjectNode patient(Facility f, Patient p) {
@@ -207,13 +422,17 @@ public final class FhirMapper {
         return r;
     }
 
-    /** IDC-028: each sensitivity label as a meta.security HL7 v3-ActCode (REPRO is not in ActCode: reproductive maps to SEX). */
+    /**
+     * IDC-028: each sensitivity label as a meta.security HL7 v3-ActCode (REPRO is not in ActCode: reproductive maps to SEX).
+     * A label this class cannot express is an error, never skipped: a sensitive record must not leave without its label.
+     */
     static void security(ObjectNode r, List<String> labels) {
         if (labels == null || labels.isEmpty()) return;
         ArrayNode sec = ((ObjectNode) r.get("meta")).putArray("security");
-        for (String l : labels) {
+        for (String l : new LinkedHashSet<>(labels)) {
             String[] c = SECURITY.get(l);
-            if (c != null) sec.addObject().put("system", ACT_CODE).put("code", c[0]).put("display", c[1]);
+            if (c == null) throw new IllegalArgumentException("unknown sensitivity label");
+            sec.addObject().put("system", ACT_CODE).put("code", c[0]).put("display", c[1]);
         }
     }
 

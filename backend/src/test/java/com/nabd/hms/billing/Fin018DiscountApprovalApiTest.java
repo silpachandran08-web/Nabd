@@ -72,14 +72,14 @@ class Fin018DiscountApprovalApiTest extends S10QaBillingSupport {
         Fx f = fx();
         List<Map<String, Object>> svc = List.of(line("SVC", 1)); // 500.00
         // no threshold: today's behaviour, a 15% discount applies directly
-        assertThat(bill(f.desk(), atCheckout(f.env()), svc, List.of(pct(15, "goodwill")), null).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(bill(f.desk(), atCheckout(f.env()), svc, List.of(pct(15, "goodwill")), null).getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
         policy(f, "discount_threshold_percent", "10");
         ResponseEntity<Map> above = bill(f.desk(), atCheckout(f.env()), svc, List.of(pct(15, "goodwill")), null);
         assertThat(above.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(code(above)).isEqualTo("APPROVAL_REQUIRED");
         assertThat(((Number) above.getBody().get("amountMinor")).longValue()).isEqualTo(7500L);
-        assertThat(bill(f.desk(), atCheckout(f.env()), svc, List.of(pct(10, "goodwill")), null).getStatusCode()).as("equal is not above").isEqualTo(HttpStatus.OK);
+        assertThat(bill(f.desk(), atCheckout(f.env()), svc, List.of(pct(10, "goodwill")), null).getStatusCode()).as("equal is not above").isEqualTo(HttpStatus.CREATED);
         // a below-list override counts: 500 -> 400 is 20%
         assertThat(code(checkout(f.desk(), atCheckout(f.env()), List.of(override("SVC", 400, "price_match"))))).isEqualTo("APPROVAL_REQUIRED");
 
@@ -89,7 +89,7 @@ class Fin018DiscountApprovalApiTest extends S10QaBillingSupport {
         assertThat(code(noReason)).isEqualTo("REASON_REQUIRED");
         assertThat(code(bill(f.desk(), atCheckout(f.env()), svc, List.of(pct(5, "made_up")), null))).isEqualTo("REASON_INVALID");
         ResponseEntity<Map> direct = bill(f.desk(), atCheckout(f.env()), svc, List.of(pct(5, "staff")), null);
-        assertThat(direct.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(direct.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(count(f.env(), "SELECT count(*) FROM invoice_discounts WHERE invoice_id = ?::uuid AND approval_id IS NULL AND reason_code = 'staff'",
                 direct.getBody().get("id"))).isEqualTo(1);
 
@@ -99,7 +99,7 @@ class Fin018DiscountApprovalApiTest extends S10QaBillingSupport {
         assertThat(code(bill(f.desk(), atCheckout(f.env()), svc, List.of(Map.of("kind", "amount", "value", 60, "reasonCode", "waiver")), null)))
                 .isEqualTo("APPROVAL_REQUIRED");
         assertThat(bill(f.desk(), atCheckout(f.env()), svc, List.of(Map.of("kind", "amount", "value", 50, "reasonCode", "waiver")), null)
-                .getStatusCode()).isEqualTo(HttpStatus.OK);
+                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
         // bad policy values are refused
         assertThat(exchange("/v1/setup/policies/discount_threshold_percent", HttpMethod.PATCH, authedJsonBody(f.env().token(), Map.of("value", "101")), Map.class)
                 .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
@@ -154,7 +154,7 @@ class Fin018DiscountApprovalApiTest extends S10QaBillingSupport {
                 + "AND envelope->'data'->>'decision' = 'approved'")).isEqualTo(1);
 
         ResponseEntity<Map> issued = bill(f.desk(), entry, svc, disc, String.valueOf(id));
-        assertThat(issued.getStatusCode()).as(String.valueOf(issued.getBody())).isEqualTo(HttpStatus.OK);
+        assertThat(issued.getStatusCode()).as(String.valueOf(issued.getBody())).isEqualTo(HttpStatus.CREATED);
         assertThat(count(f.env(), "SELECT count(*) FROM invoice_discounts WHERE invoice_id = ?::uuid AND approval_id = ?::uuid",
                 issued.getBody().get("id"), id)).isEqualTo(1);
         Map<?, ?> after = (Map<?, ?>) ((List<?>) exchange("/v1/billing/discount-approvals?invoiceDraftId=" + entry, HttpMethod.GET, authed(f.desk()), Map.class)
@@ -214,7 +214,7 @@ class Fin018DiscountApprovalApiTest extends S10QaBillingSupport {
                 .containsEntry("approverId", f.env().owner().id().toString()).containsEntry("billStatus", "approved");
         assertThat(count(f.env(), "SELECT count(*) FROM audit_log WHERE action = 'billing.discount_approval_decided' AND actor_id = ?", f.env().owner().id()))
                 .isEqualTo(1);
-        assertThat(bill(f.desk(), entry, svc, List.of(pct(15, "goodwill")), String.valueOf(id)).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(bill(f.desk(), entry, svc, List.of(pct(15, "goodwill")), String.valueOf(id)).getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 
     // fix round S18-BUG-1/4: one PIN entry decides one request (bound to it when asked for it); misses lock the desk caller, not the owner
@@ -269,7 +269,7 @@ class Fin018DiscountApprovalApiTest extends S10QaBillingSupport {
         assertThat(code(bill(f.desk(), entry, List.of(line("SV2", 1)), List.of(Map.of("kind", "amount", "value", 75, "reasonCode", "goodwill")), String.valueOf(id))))
                 .isEqualTo("APPROVAL_NOT_USABLE");
         assertThat(bill(f.desk(), entry, List.of(line("SVC", 1)), List.of(Map.of("kind", "amount", "value", 70, "reasonCode", "goodwill")), String.valueOf(id))
-                .getStatusCode()).as("a smaller discount on the same bill is covered").isEqualTo(HttpStatus.OK);
+                .getStatusCode()).as("a smaller discount on the same bill is covered").isEqualTo(HttpStatus.CREATED);
     }
 
     @Test
@@ -294,7 +294,7 @@ class Fin018DiscountApprovalApiTest extends S10QaBillingSupport {
         String entry = atCheckout(f.env());
         Object id = ask(f.desk(), entry, List.of(line("SVC", 1)), List.of(pct(15, "goodwill"))).getBody().get("approvalId");
         decide(owner, id, Map.of("decision", "approve", "method", "in_app"));
-        assertThat(bill(f.desk(), entry, List.of(line("SVC", 1)), List.of(pct(15, "goodwill")), String.valueOf(id)).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(bill(f.desk(), entry, List.of(line("SVC", 1)), List.of(pct(15, "goodwill")), String.valueOf(id)).getStatusCode()).isEqualTo(HttpStatus.CREATED);
         // below-list override 1200 -> 1150 = 50.00 (4%, below the threshold), paid then refunded 100.00
         ResponseEntity<Map> ov = checkout(f.desk(), atCheckout(f.env()), List.of(override("XRAY", 1150, "price_match")));
         String ovInvoice = (String) ov.getBody().get("id");

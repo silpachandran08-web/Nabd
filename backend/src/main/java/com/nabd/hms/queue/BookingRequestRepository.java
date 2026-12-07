@@ -16,17 +16,18 @@ class BookingRequestRepository {
 
     /** One held (or decided) booking request. patientNote is never read back: it is for the reviewer's screen only, not these rows. */
     record Req(UUID id, UUID patientId, UUID doctorId, Instant start, Instant end, String status, String channel, String visitType,
-               String reviewReason, List<String> triageFlags, Instant slaDueAt, Instant createdAt) {
+               String reviewReason, List<String> triageFlags, Instant slaDueAt, Instant createdAt, UUID groupId) {
     }
 
-    record ListRow(Req req, String patientName, java.time.LocalDate dob) {
+    /** groupSize: members of the request's booking group (ACC-046), 1 when it is not in one. */
+    record ListRow(Req req, String patientName, java.time.LocalDate dob, int groupSize) {
     }
 
     record Offer(UUID id, UUID appointmentId, List<Instant> slots, String status, Instant expiresAt, UUID createdBy) {
     }
 
     private static final String REQ_COLS = "a.id, a.patient_id, a.doctor_id, a.start_time, a.end_time, a.status, a.channel, a.visit_type, "
-            + "d.review_reason, d.triage_flags, d.sla_due_at, a.created_at ";
+            + "d.review_reason, d.triage_flags, d.sla_due_at, a.created_at, a.booking_group_id ";
 
     private final JdbcTemplate jdbc;
 
@@ -57,13 +58,19 @@ class BookingRequestRepository {
 
     /** Throws DataIntegrityViolationException when the slot is held (ex_appointments_doctor_overlap). */
     UUID insertRouted(UUID tenantId, UUID patientId, UUID doctorId, Instant start, Instant end, String status, String channel,
-                      String visitType, String decisionSource, int policyVersion, Instant decidedAt) {
+                      String visitType, String decisionSource, int policyVersion, Instant decidedAt, UUID groupId) {
         UUID id = UUID.randomUUID();
         jdbc.update("INSERT INTO appointments (id, tenant_id, patient_id, doctor_id, start_time, end_time, status, channel, visit_type, "
-                        + "decision_source, policy_version, decided_at, is_follow_up) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        + "decision_source, policy_version, decided_at, is_follow_up, booking_group_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 id, tenantId, patientId, doctorId, Timestamp.from(start), Timestamp.from(end), status, channel, visitType,
-                decisionSource, policyVersion, decidedAt == null ? null : Timestamp.from(decidedAt), "follow_up".equals(visitType));
+                decisionSource, policyVersion, decidedAt == null ? null : Timestamp.from(decidedAt), "follow_up".equals(visitType), groupId);
         return id;
+    }
+
+    /** ADM-053: the booking came through this campaign link. Only a tag the clinic created sticks (case-insensitive, stored as created); any other leaves the column null. */
+    void stampSourceTag(UUID tenantId, UUID appointmentId, String tag) {
+        jdbc.update("UPDATE appointments SET source_tag = (SELECT c.tag FROM campaign_links c WHERE c.tenant_id = ? AND lower(c.tag) = lower(?)) WHERE tenant_id = ? AND id = ?",
+                tenantId, tag, tenantId, appointmentId);
     }
 
     void insertDetails(UUID tenantId, UUID appointmentId, String reason, List<String> flags, String note, Instant slaDueAt) {
@@ -77,7 +84,8 @@ class BookingRequestRepository {
     }
 
     List<ListRow> list(UUID tenantId, boolean open, UUID doctorId, Instant decidedSince, int limit, int offset) {
-        StringBuilder sql = new StringBuilder("SELECT " + REQ_COLS + ", p.name AS patient_name, p.dob FROM appointments a "
+        StringBuilder sql = new StringBuilder("SELECT " + REQ_COLS + ", p.name AS patient_name, p.dob, "
+                + "CASE WHEN a.booking_group_id IS NULL THEN 1 ELSE (SELECT count(*) FROM appointments g WHERE g.tenant_id = a.tenant_id AND g.booking_group_id = a.booking_group_id) END AS group_size FROM appointments a "
                 + "JOIN booking_request_details d ON d.appointment_id = a.id JOIN patients p ON p.id = a.patient_id WHERE a.tenant_id = ? ");
         List<Object> args = new ArrayList<>(List.of(tenantId));
         if (open) {
@@ -86,6 +94,9 @@ class BookingRequestRepository {
             sql.append("AND a.status <> 'requested' AND a.decided_at >= ? ");
             args.add(Timestamp.from(decidedSince));
         }
+        // ACC-046: a group is one card, shown by its first member
+        sql.append("AND (a.booking_group_id IS NULL OR a.id = (SELECT g.id FROM appointments g WHERE g.tenant_id = a.tenant_id AND g.booking_group_id = a.booking_group_id "
+                + "AND g.status = a.status ORDER BY g.start_time, g.id LIMIT 1)) ");
         if (doctorId != null) {
             sql.append("AND a.doctor_id = ? ");
             args.add(doctorId);
@@ -94,7 +105,7 @@ class BookingRequestRepository {
         sql.append("LIMIT ? OFFSET ?");
         args.add(limit);
         args.add(offset);
-        return jdbc.query(sql.toString(), (rs, i) -> new ListRow(req(rs), rs.getString("patient_name"), rs.getDate("dob").toLocalDate()), args.toArray());
+        return jdbc.query(sql.toString(), (rs, i) -> new ListRow(req(rs), rs.getString("patient_name"), rs.getDate("dob").toLocalDate(), rs.getInt("group_size")), args.toArray());
     }
 
     /** Auto-confirmed count and median reply time (seconds) of the requests decided since the given instant. */
@@ -115,6 +126,12 @@ class BookingRequestRepository {
         return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM appointments WHERE tenant_id = ? AND doctor_id = ? AND id <> ? "
                 + "AND booking_kind = 'slot' AND status IN ('requested','scheduled','arrived') AND tstzrange(start_time, end_time, '[)') && tstzrange(?, ?, '[)'))",
                 Boolean.class, tenantId, doctorId, exceptId, Timestamp.from(start), Timestamp.from(end)));
+    }
+
+    /** The other still-held members of the request's booking group (ACC-046), first slot first. */
+    List<UUID> heldGroupMates(UUID tenantId, UUID groupId, UUID exceptId) {
+        return jdbc.queryForList("SELECT id FROM appointments WHERE tenant_id = ? AND booking_group_id = ? AND id <> ? AND status = 'requested' ORDER BY start_time, id",
+                UUID.class, tenantId, groupId, exceptId);
     }
 
     /** The compare-and-set every decision goes through: 0 rows means someone else decided first. */
@@ -179,7 +196,8 @@ class BookingRequestRepository {
         for (Object o : (Object[]) rs.getArray("triage_flags").getArray()) flags.add((String) o);
         return new Req(rs.getObject("id", UUID.class), rs.getObject("patient_id", UUID.class), rs.getObject("doctor_id", UUID.class),
                 rs.getTimestamp("start_time").toInstant(), rs.getTimestamp("end_time").toInstant(), rs.getString("status"), rs.getString("channel"),
-                rs.getString("visit_type"), rs.getString("review_reason"), flags, rs.getTimestamp("sla_due_at").toInstant(), rs.getTimestamp("created_at").toInstant());
+                rs.getString("visit_type"), rs.getString("review_reason"), flags, rs.getTimestamp("sla_due_at").toInstant(), rs.getTimestamp("created_at").toInstant(),
+                rs.getObject("booking_group_id", UUID.class));
     }
 
     /** Flags are validated against [a-z0-9_]+ and instants are ISO text, so a plain quoted literal is safe. */

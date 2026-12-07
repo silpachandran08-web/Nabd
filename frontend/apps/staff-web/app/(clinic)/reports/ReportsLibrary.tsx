@@ -14,9 +14,10 @@ import { can } from "../../lib/permissions";
 import { usePaymentMethodLabel } from "../../lib/paymentMethodText";
 import { key as queryKey } from "../../lib/query";
 import { getIdentity } from "../../lib/session";
-import { GROUPS, daySpan, decodeBase64, defaultRange, framePath, presetRange, rangeProblem, reportHref, tabsOf, visibleReports, words, type Preset } from "./libraryModel";
+import { GROUPS, daySpan, defaultRange, framePath, presetRange, rangeProblem, reportHref, tabsOf, visibleReports, words, type Preset } from "./libraryModel";
 import ReportTabs from "./ReportTabs";
 import ScheduleDeliver from "./ScheduleDeliver";
+import TaxExportsCard from "./TaxExportsCard";
 import s from "./library.module.css";
 
 // ADM-047: the reports library. Library list left, report right: range filters, KPI tiles (tap opens the rows behind them), the rule,
@@ -29,7 +30,7 @@ type Frame = {
   kpis: Kpi[]; chart: { kind: "column" | "bar"; title: string; time: boolean; categories: string[]; series: { id: string; label: string; values: (number | string)[] }[] } | null;
   columns: Col[]; rows: Record<string, unknown>[]; nextCursor: string | null; masked: boolean; aggregateOnly: boolean;
 };
-type Exported = { contentType: string; fileName: string; rows: number; masked: boolean; contentBase64: string };
+type Exported = { fileName: string; rows: number; masked: boolean; downloadPath: string }; // 202: the file is fetched from downloadPath (ADM-047)
 type Export = { state: "idle" } | { state: "busy" } | { state: "done"; rows: number; masked: boolean } | { state: "error"; message: string };
 
 const PRESETS: Preset[] = ["d7", "d30", "month"];
@@ -111,7 +112,7 @@ export default function ReportsLibrary() {
     setExp({ state: "busy" });
     try {
       const r = await api.post<Exported>(`/reports/${def!.key}/exports`, { format, from, to, ...(branch ? { branch } : {}) });
-      const url = URL.createObjectURL(new Blob([decodeBase64(r.contentBase64)], { type: r.contentType }));
+      const url = URL.createObjectURL(await api.get<Blob>(r.downloadPath, { as: "blob" }));
       const a = document.createElement("a");
       a.href = url;
       a.download = r.fileName;
@@ -251,6 +252,7 @@ export default function ReportsLibrary() {
               </div>
             </section>
           )}
+          <TaxExportsCard /> {/* FIN-011 */}
         </div>
       </div>
     </main>

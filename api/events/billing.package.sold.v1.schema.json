@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nabd:event-schema:billing.package.sold.v1",
   "title": "billing.package.sold.v1",
-  "description": "A treatment package was sold and paid at the desk (COM-044). Core billing (packages) requests the package card message. Read the instance for details.",
+  "description": "A treatment package was sold and paid at the desk (COM-044) or through the WhatsApp payment link (COM-045). Core billing (packages) requests the package card message. Read the instance for details.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -26,6 +26,11 @@
       "type": "string",
       "format": "uuid",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["whatsapp"],
+      "description": "COM-045: present (only) when the patient bought and paid through the WhatsApp payment link; the consumer then also sends the invoice link. Absent for a desk sale."
     },
     "version": {
       "type": "integer",

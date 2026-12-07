@@ -193,4 +193,57 @@ class CheckInFlowTest extends EdgeTestBase {
         assertFalse(CheckInFlow.claims(new FlowHandler.Message("location", "CHECKIN ABCD2345", null)));
         assertTrue(CheckInFlow.claims(new FlowHandler.Message("button", "", CheckInFlow.IM_HERE)));
     }
+
+    private static void walkInContext(UUID t, String hash, boolean geo, UUID... doctors) {
+        UP.checkInContext = "{\"facilityCode\":\"ABCD2345\",\"geofenceRequired\":" + geo + ",\"walkinAllowed\":true,\"candidates\":[]}";
+        UP.households.put(hash, new java.util.concurrent.CopyOnWriteArrayList<>(java.util.List.of(FakeUpstreams.member("ref-w", "Wali", 34, "self"))));
+        StringBuilder docs = new StringBuilder();
+        for (int i = 0; i < doctors.length; i++) {
+            docs.append(i == 0 ? "" : ",").append("{\"doctorId\":\"").append(doctors[i]).append("\",\"name\":\"Dr Doc").append(i).append("\"}");
+        }
+        UP.profiles.put(t.toString(), "{\"clinicName\":\"Test Clinic\",\"timeZone\":\"Asia/Kolkata\",\"doctors\":[" + docs + "]}");
+    }
+
+    /** ACC-033 walk-in: no appointment today and walk-ins on, so the patient taps a doctor and Core is called with walkIn.doctorId. */
+    @Test
+    void aWalkInTapsTheDoctorAndCoreGetsAWalkInNotAnAppointment() {
+        UUID t = UUID.randomUUID();
+        UUID d0 = UUID.randomUUID(), d1 = UUID.randomUUID();
+        walkInContext(t, "hash-ci9", false, d0, d1);
+        text(t, "hash-ci9", "CHECKIN ABCD2345");
+        assertTrue(lastText().contains("Which doctor"), lastText());
+        assertTrue(UP.checkIns.isEmpty(), "nothing is issued before the choice");
+        tap(t, "hash-ci9", "Dr Doc1");
+        assertEquals(1, UP.checkIns.size());
+        JsonNode sent = json.readTree(UP.checkIns.get(0).substring(UP.checkIns.get(0).indexOf(' ') + 1));
+        assertEquals(d1.toString(), sent.path("walkIn").path("doctorId").asString());
+        assertFalse(sent.has("appointmentId"));
+        assertEquals("ref-w", sent.path("patientRef").asString());
+        assertTrue(lastText().contains("Your token is 7"), lastText());
+        assertEquals("DONE", state(t));
+    }
+
+    @Test
+    void aWalkInWithOneDoctorAsksNothingAndAWalkInWithGeofenceAsksForALocationFirst() {
+        UUID t = UUID.randomUUID();
+        UUID d0 = UUID.randomUUID();
+        walkInContext(t, "hash-ci10", true, d0);
+        text(t, "hash-ci10", "CHECKIN ABCD2345");
+        assertTrue(lastText().contains("share your location"));
+        assertTrue(UP.checkIns.isEmpty());
+        String id = FakeUpstreams.id();
+        UP.location(id, "hash-ci10", "12.98,77.59,15");
+        engine.process(t, id, "whatsapp", "hash-ci10");
+        assertEquals(1, UP.checkIns.size());
+        assertTrue(UP.checkIns.get(0).contains(d0.toString()) && UP.checkIns.get(0).contains("\"walkIn\""), UP.checkIns.get(0));
+    }
+
+    @Test
+    void aWalkInWhenTheClinicTurnedWalkInsOffAfterwardsGoesToTheDesk() {
+        UUID t = UUID.randomUUID();
+        walkInContext(t, "hash-ci11", false, UUID.randomUUID());
+        UP.checkInReplies.add(new Object[]{422, "{\"code\":\"WALKIN_NOT_ALLOWED\"}"});
+        text(t, "hash-ci11", "CHECKIN ABCD2345");
+        assertTrue(lastText().contains("front desk"), lastText());
+    }
 }

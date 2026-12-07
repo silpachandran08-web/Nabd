@@ -10,4 +10,4 @@ export type Grants = { queueCreate: boolean; queueEdit: boolean; checkout: boole
 // A today's-schedule appointment not yet checked in: the "Check in" quick action's picker (a view model, not an API type).
 export type AppointmentOption = { id: string; patientId: string; patientName: string; doctorId: string; doctorName: string; startTime: string };
 export const NO_GRANTS: Grants = { queueCreate: false, queueEdit: false, checkout: false, vitalsRecord: false, patientsView: false, patientsCreate: false };
-export type DoctorQueue = Staff & { waiting: number; estimatedMinutes?: number; delay: { delayMinutes?: number; reason?: string } | null };
+export type DoctorQueue = Staff & { waiting: number; estimatedMinutes?: number; delay: { delayId?: string; delayMinutes?: number; reason?: string } | null };

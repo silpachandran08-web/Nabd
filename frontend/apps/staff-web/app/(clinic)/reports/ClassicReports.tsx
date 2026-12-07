@@ -3,6 +3,7 @@
 import { formatNumber, moneyFormatter } from "@nabd/i18n";
 import { useCallback, useEffect, useState } from "react";
 import styles from "./reports.module.css";
+import RevenueTab from "./RevenueTab";
 import Link from "next/link";
 import { getIdentity } from "../../lib/session";
 import { formatClinicTime } from "../../lib/clinicTime";
@@ -14,7 +15,7 @@ import { api, ApiError, reasonText } from "../../lib/api";
 
 // E20 Owner Insights, scoped to live queries (see ReportsController) — NB-229/230/231/232/233/234/235/236/237.
 // OWN-024: revenue / untaggedCount are additive (S3 contract); every new field is optional so an older backend still renders.
-type SourceRow = { source: string; visitCount: number; revenue?: number | null };
+type SourceRow = { source: string; sourceTag?: string | null; bookingCount?: number | null; visitCount: number; revenue?: number | null }; // ADM-053: a campaign row is per link tag
 // OWN-025: handledCount / discountCount / overrideCount are additive and optional for the same reason.
 type StaffRow = { staffId: string; staffName: string; collected: number; paymentCount: number; handledCount?: number | null; discountCount?: number | null; overrideCount?: number | null };
 type StaffPerformanceReport = { scopeNote: string; rows: StaffRow[] };
@@ -63,8 +64,8 @@ const shortDate = (iso: string) => {
 // DESIGN.md owner "Reports": period switch, then seven tabs.
 type Period = "today" | "yesterday" | "week" | "month" | "custom";
 const PERIODS: [Period, string][] = [["today", "Today"], ["yesterday", "Yesterday"], ["week", "This week"], ["month", "This month"], ["custom", "Custom"]];
-type Tab = "money" | "sources" | "staff" | "packages" | "leakage" | "retention" | "punctuality";
-const TABS: [Tab, string][] = [["money", "Today's money"], ["sources", "Sources"], ["staff", "Staff"], ["packages", "Packages"], ["leakage", "Leakage"], ["retention", "Retention"], ["punctuality", "Punctuality"]];
+type Tab = "money" | "revenue" | "sources" | "staff" | "packages" | "leakage" | "retention" | "punctuality";
+const TABS: [Tab, string][] = [["money", "Today's money"], ["revenue", "Revenue"], ["sources", "Sources"], ["staff", "Staff"], ["packages", "Packages"], ["leakage", "Leakage"], ["retention", "Retention"], ["punctuality", "Punctuality"]];
 // Chart series colours (DESIGN §8.22); each column also carries its text label.
 const TENDER_COLORS: Record<string, string> = { cash: "var(--rp-series-1)", upi: "var(--rp-series-2)", card: "var(--rp-series-3)", other: "var(--nb-text-tertiary)" };
 
@@ -373,10 +374,10 @@ export default function ClassicReports() {
           <div className={styles.muted}>No visits recorded yet.</div>
         ) : (
           <div style={{ overflowX: "auto" }}><table className={styles.table}>
-            <thead><tr><th scope="col">Source</th><th scope="col">Visits</th><th scope="col">Revenue{m ? ` (${m.currency})` : ""}</th></tr></thead>
+            <thead><tr><th scope="col">Source</th><th scope="col">Tag</th><th scope="col">Bookings</th><th scope="col">Visits</th><th scope="col">Revenue{m ? ` (${m.currency})` : ""}</th></tr></thead>
             <tbody>
               {sources.map((s) => (
-                <tr key={s.source}><td>{s.source.replace("_", " ")}</td><td>{s.visitCount}</td>
+                <tr key={`${s.source}/${s.sourceTag ?? ""}`}><td>{s.source.replace("_", " ")}</td><td>{s.sourceTag ?? "—"}</td><td>{s.bookingCount ?? "—"}</td><td>{s.visitCount}</td>
                   <td>{typeof s.revenue === "number" ? money(s.revenue) : "—"}</td></tr>
               ))}
             </tbody>
@@ -435,6 +436,8 @@ export default function ClassicReports() {
 
         </>
       )}
+
+      {tab === "revenue" && <RevenueTab from={range.from} to={range.to} />}
 
       {tab === "packages" && (
         <>

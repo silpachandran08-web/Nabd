@@ -26,4 +26,7 @@ public interface ChargeCatalogue {
     void update(UUID actorId, UUID chargeId, String name, BigDecimal baseAmount, String taxCode, boolean active);
 
     Map<UUID, Charge> find(Collection<UUID> ids);
+
+    /** CLN-058: the active head with this exact code, empty when the price master has none (or it is switched off). */
+    java.util.Optional<Charge> activeByCode(String code);
 }

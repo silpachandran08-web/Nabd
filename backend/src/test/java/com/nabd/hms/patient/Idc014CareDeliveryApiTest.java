@@ -137,6 +137,27 @@ class Idc014CareDeliveryApiTest extends ApiTestBase {
     }
 
     @Test
+    void ac1_aSummaryWithInstructionsSendsEachRecipientAnOtpLink_withNoClinicalTextInTheMessage() {
+        Family f = family("1955-06-01");
+        inTenantTx(f.t().id(), () -> jdbc.update("INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count, status) "
+                + "VALUES (?, 'secure_link', ?, 'en', 'UTILITY', 'Clinic', 'Hello {{1}}, open {{2}}', 2, 'approved')", f.t().id(), "m_" + UUID.randomUUID().toString().replace("-", "")));
+        UUID entry2 = inTenantTx(f.t().id(), () -> jdbc.queryForObject("INSERT INTO queue_entries (tenant_id, patient_id, doctor_id, department_id, queue_date, token_number) VALUES (?,?,?,(SELECT id FROM departments WHERE is_default),current_date,?) RETURNING id",
+                UUID.class, f.t().id(), f.father(), f.doctor(), SEQ.incrementAndGet()));
+        inTenantTx(f.t().id(), () -> jdbc.update("INSERT INTO clinical_documents (tenant_id, patient_id, queue_entry_id, doctor_id, doc_type, status, body, header, created_by, issued_by, issued_at) "
+                + "VALUES (?,?,?,?,'visit_summary','issued','{\"patientInstructions\":\"Rest and drink water\",\"diagnosis\":\"SECRET-DX\"}'::jsonb,'{}'::jsonb,?,?,now())",
+                f.t().id(), f.father(), entry2, f.doctor(), f.doctor(), f.doctor()));
+        consume(f, "care-visit-instructions", "visit.completed.v1", Map.of("entryId", entry2.toString()));
+        assertThat(sentTo(f, "secure_link")).containsExactlyInAnyOrder(f.father(), f.full()); // not the BOOK_ONLY daughter
+        assertThat(sentTo(f, "visit_instructions")).isEmpty();
+        UUID req = inTenantTx(f.t().id(), () -> jdbc.queryForObject("SELECT id FROM notification_requests WHERE purpose = 'secure_link' AND recipient_patient_id = ?", UUID.class, f.full()));
+        List<String> params = notifications.claim(req).params();
+        assertThat(params).hasSize(2);
+        assertThat(params.get(0)).isEqualTo("Arun"); // the caregiver's own first name
+        assertThat(params.get(1)).contains("/l/").doesNotContain("SECRET-DX").doesNotContain("Rest and drink");
+        assertThat(inTenantTx(f.t().id(), () -> jdbc.queryForObject("SELECT count(*) FROM secure_links WHERE patient_id = ? AND document_type = 'document'", Integer.class, f.father()))).isEqualTo(2);
+    }
+
+    @Test
     void sendTime_aCaregiverDowngradedAfterTheRequestGetsNothing() {
         Family f = family("1955-06-01");
         consume(f, "care-visit-instructions", "visit.completed.v1", Map.of("entryId", closedVisit(f).toString()));

@@ -12,6 +12,8 @@ import com.nabd.hms.common.StepUpVerifier;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.patient.dto.DuplicateCandidatesResponse;
 import com.nabd.hms.patient.dto.GuardianReviewResponse;
+import com.nabd.hms.patient.dto.IdDocumentVerifyRequest;
+import com.nabd.hms.patient.dto.IdDocumentVerifyResponse;
 import com.nabd.hms.patient.dto.MergeRequest;
 import com.nabd.hms.patient.dto.PageMeta;
 import com.nabd.hms.patient.dto.PatientDetailResponse;
@@ -58,11 +60,13 @@ public class PatientService {
     private final ActorDirectory actors;
     private final com.nabd.hms.organization.api.DataGatePort dataGate; // ADM-002
     private final com.nabd.hms.patient.internal.PhoneReverificationService reverifications; // COM-041
+    private final NationalIdSupport nationalIds; // ACC-036
 
     PatientService(PatientRepository repo, TenantContext tenantContext, FieldCipher cipher,
                     StepUpVerifier stepUpVerifier, StaffService staffService, AuditService auditService, ClinicClock clock,
                     com.nabd.hms.common.EventPublisher events, ActorDirectory actors, com.nabd.hms.organization.api.DataGatePort dataGate,
-                    com.nabd.hms.patient.internal.PhoneReverificationService reverifications) {
+                    com.nabd.hms.patient.internal.PhoneReverificationService reverifications, NationalIdSupport nationalIds) {
+        this.nationalIds = nationalIds;
         this.reverifications = reverifications;
         this.dataGate = dataGate;
         this.events = events;
@@ -255,7 +259,7 @@ public class PatientService {
         String phone = PhoneNumbers.require(req.phone(), repo.region(tenantId), "phone"); // ACC-028: valid for the clinic country, stored E.164
         List<MatchCandidateRow> candidates = Boolean.TRUE.equals(req.confirmedNotDuplicate())
                 ? List.of() // reviewed and confirmed distinct; the registry's Duplicate review flag still surfaces it
-                : repo.findDuplicateCandidates(tenantId, phone, req.name(), dob, 5);
+                : repo.findDuplicateCandidates(tenantId, phone, req.name(), dob, paper, 5);
         if (!candidates.isEmpty()) {
             // count only — candidate ids/names/phones are PHI, don't belong in an operational log
             log.info("patient registration blocked by {}: {} duplicate candidate(s) (tenant {})",
@@ -266,9 +270,13 @@ public class PatientService {
         }
 
         UUID id = UUID.randomUUID();
-        byte[] nationalIdEnc = encryptOrNull(tenantId, id, req.nationalId());
+        NationalIdSupport.Prepared natId = prepareNationalId(tenantId, req.nationalIdType(), req.nationalId());
+        byte[] nationalIdEnc = encryptOrNull(tenantId, id, natId == null ? req.nationalId() : natId.number());
         repo.insert(id, tenantId, req.name(), phone, dob, req.gender(),
                 req.guardianId(), req.address(), nationalIdEnc, synthetic);
+        if (natId != null) {
+            repo.update(tenantId, id, Map.of("national_id_type", natId.type(), "national_id_hash", natId.hash())); // ACC-036
+        }
         if (Boolean.TRUE.equals(req.brandDirectoryOptOut())) {
             repo.update(tenantId, id, Map.of("brand_directory_opt_out", true)); // PLT-024: opted out before the row can ever be listed
         }
@@ -311,7 +319,7 @@ public class PatientService {
                     : "must be at most 120");
         }
         Object out = register(tenantId, staffId, new PatientWriteRequest(name.strip(), phone, LocalDate.of(thisYear - ageYears, 1, 1), gender,
-                null, null, null, confirmedNotDuplicate, null, false, null, null, null, null));
+                null, null, null, null, confirmedNotDuplicate, null, false, null, null, null, null));
         if (!(out instanceof PatientResponse created)) {
             throw new ApiException(HttpStatus.CONFLICT, "possible-duplicate-patient", "Patient may already exist",
                     "A patient with this phone and a similar name is already registered. Pick them from the phone matches, or confirm this is another person.");
@@ -319,6 +327,63 @@ public class PatientService {
         repo.markYearOnlyDob(tenantId, created.id());
         audit(tenantId, staffId, "patient.registered_walk_in", created.id(), null, Map.of("source", "lab_walk_in"));
         return created.id();
+    }
+
+    private static final java.util.Set<String> CUSTOMER_BASES = java.util.Set.of("consent", "contract", "legal_obligation");
+    private static final LocalDate NO_DOB = com.nabd.hms.shared.UnknownDob.VALUE; // PHL-033: a counter customer is not asked; flagged dob_year_only, never shown as an age
+
+    private static com.nabd.hms.patient.api.PharmacyCustomers.Customer customer(PatientRepository.CustomerRow r) {
+        return new com.nabd.hms.patient.api.PharmacyCustomers.Customer(r.id(), r.name(), r.phone(), r.hasAddress());
+    }
+
+    /**
+     * PHL-033: light pharmacy customers by phone (at least 3 digits) or name (at least 3 letters). Anything shorter answers an empty list:
+     * the POS asks as the pharmacist types and a short fragment would scan the clinic.
+     */
+    @Transactional(readOnly = true)
+    public List<com.nabd.hms.patient.api.PharmacyCustomers.Customer> pharmacyCustomerSearch(UUID tenantId, String q, int limit) {
+        if (q == null || q.isBlank()) return List.of();
+        String t = q.trim();
+        String phoneKey = t.matches("[0-9+()\\-\\s]+") ? SearchKeys.last10(t) : null;
+        if (phoneKey != null && phoneKey.length() < PHONE_MIN) phoneKey = null;
+        String name = t.chars().anyMatch(Character::isLetter) ? SearchKeys.normaliseName(t) : null;
+        if (name != null && name.length() < NAME_MIN) name = null;
+        int k = Math.max(1, Math.min(limit, 20));
+        return repo.searchPharmacyCustomers(tenantId, phoneKey, name, k).stream().map(PatientService::customer).toList();
+    }
+
+    /**
+     * PHL-033: adds a light customer: name and phone only (address optional). The pharmacist states the lawful basis after showing the
+     * privacy notice; it is stored on the record and as a data_processing consent row. The same phone and name answers the existing customer.
+     */
+    @Transactional
+    public com.nabd.hms.patient.api.PharmacyCustomers.Created registerPharmacyCustomer(UUID tenantId, UUID staffId, String name, String rawPhone,
+                                                                                         String address, String consentBasis) {
+        requireVerifiedAndResolveScope(tenantId, staffId);
+        dataGate.requireRealData();
+        if (name == null || name.isBlank()) throw invalidField("name", "must not be blank");
+        if (consentBasis == null || !CUSTOMER_BASES.contains(consentBasis)) throw invalidField("consentBasis", "must be consent, contract or legal_obligation");
+        String phone = PhoneNumbers.require(rawPhone, repo.region(tenantId), "phone");
+        var same = repo.findSamePharmacyCustomer(tenantId, phone, SearchKeys.normaliseName(name));
+        if (same.isPresent()) return new com.nabd.hms.patient.api.PharmacyCustomers.Created(customer(same.get()), false);
+        UUID id = UUID.randomUUID();
+        String addr = address == null || address.isBlank() ? null : address.strip();
+        repo.insert(id, tenantId, name.strip(), phone, NO_DOB, "other", null, addr, null, false);
+        repo.markPharmacyCustomer(tenantId, id, consentBasis);
+        repo.grantCounterConsent(tenantId, id, staffId, consentBasis);
+        consentChanged(tenantId, id, "data_processing", "granted");
+        audit(tenantId, staffId, "patient.registered_pharmacy_customer", id, null, Map.of("source", "pharmacy_customer", "consentBasis", consentBasis, "hasAddress", addr != null));
+        return new com.nabd.hms.patient.api.PharmacyCustomers.Created(customer(repo.findPharmacyCustomer(tenantId, id).orElseThrow()), true);
+    }
+
+    /** PHL-033: the address the H1 register needs, asked only when such an item is sold. 404 for anyone who is not a light customer of this clinic. */
+    @Transactional
+    public com.nabd.hms.patient.api.PharmacyCustomers.Customer setPharmacyCustomerAddress(UUID tenantId, UUID staffId, UUID customerId, String address) {
+        requireVerifiedAndResolveScope(tenantId, staffId);
+        if (address == null || address.isBlank()) throw invalidField("address", "must not be blank");
+        if (repo.setCustomerAddress(tenantId, customerId, address.strip()) == 0) throw ApiException.notFound();
+        audit(tenantId, staffId, "patient.pharmacy_customer_address_set", customerId, null, Map.of("source", "pharmacy_customer"));
+        return customer(repo.findPharmacyCustomer(tenantId, customerId).orElseThrow(ApiException::notFound));
     }
 
     private static final String PAPER_IMPORT = "paper_import";
@@ -341,6 +406,25 @@ public class PatientService {
             throw invalidField("yearOfBirth", "may be under 18: register with the full date of birth and a guardian");
         }
         return LocalDate.of(year, 1, 1);
+    }
+
+    /** ACC-036: null when no typed ID was sent (the value is stored as before); a validated Emirates ID otherwise. */
+    private NationalIdSupport.Prepared prepareNationalId(UUID tenantId, String type, String number) {
+        return type == null || number == null || number.isBlank() ? null : nationalIds.prepare(tenantId, type, number);
+    }
+
+    /** ACC-036: validates an ID document (and the signed card data, when sent) and reports another patient holding the same ID. */
+    @Transactional // writes the audit row, so not readOnly
+    public IdDocumentVerifyResponse verifyIdDocument(UUID tenantId, UUID callerStaffId, IdDocumentVerifyRequest req) {
+        requireVerifiedAndResolveScope(tenantId, callerStaffId);
+        NationalIdSupport.Prepared p = nationalIds.prepare(tenantId, req.type(), req.number());
+        if (req.cardData() != null) {
+            nationalIds.requireCardMatches(req.cardData().payload(), req.cardData().signature(), p.number());
+        }
+        UUID dup = nationalIds.duplicateOf(tenantId, p.hash(), null).orElse(null);
+        // no ID number in the audit row or the log
+        audit(tenantId, callerStaffId, "patient.id_document.verified", null, null, Map.of("type", req.type(), "fromCard", req.cardData() != null, "duplicate", dup != null));
+        return new IdDocumentVerifyResponse(true, p.number(), dup);
     }
 
     private static ApiException invalidField(String field, String message) {
@@ -441,7 +525,15 @@ public class PatientService {
             changes.put("guardian_review_kept_by", null);
         }
         if (req.has("address")) changes.put("address", req.address());
-        if (req.has("nationalId")) changes.put("national_id_enc", encryptOrNull(tenantId, id, req.nationalId()));
+        if (req.has("nationalIdType") && !req.has("nationalId")) {
+            throw invalidField("nationalIdType", "can only be sent together with nationalId");
+        }
+        if (req.has("nationalId")) {
+            NationalIdSupport.Prepared natId = prepareNationalId(tenantId, req.nationalIdType(), req.nationalId()); // ACC-036
+            changes.put("national_id_enc", encryptOrNull(tenantId, id, natId == null ? req.nationalId() : natId.number()));
+            changes.put("national_id_type", natId == null ? null : natId.type());
+            changes.put("national_id_hash", natId == null ? null : natId.hash()); // a changed or cleared ID never keeps the old hash
+        }
         repo.update(tenantId, id, changes);
         auditUpdate(tenantId, callerStaffId, id, before, req, changes.get("phone"), hadNationalId);
         if (changes.get("phone") != null && !Objects.equals(before.phone(), changes.get("phone"))) {

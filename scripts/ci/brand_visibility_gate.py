@@ -8,8 +8,10 @@ import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PAT = re.compile(r"(accessible|visible)_tenant_ids")
-BASELINE = {f"V{n}" for n in (1220, 1222, 1223, 1230, 1232, 1290, 150, 1530, 17, 19, 210, 211, 2521, 312, 42, 6, 8)}
-JAVA_ALLOWED = {"TenantContext.java", "TenantTransactionBinder.java", "OwnerService.java"}  # OwnerService: comment only
+BASELINE = {f"V{n}" for n in (1220, 1222, 1223, 1230, 1232, 1290, 150, 1530, 17, 19, 210, 211, 2521, 312, 42, 6, 8,
+                                  # applied before the gate caught them (R6c): history, never edited
+                                  2500, 2540, 2720, 2860, 2902, 2950, 3510, 3540, 3701, 3780, 4250)}
+JAVA_ALLOWED = {"TenantContext.java", "TenantTransactionBinder.java", "OwnerService.java", "ExchangeReaderDb.java"}  # OwnerService, ExchangeReaderDb: comment only
 
 
 def version(p):

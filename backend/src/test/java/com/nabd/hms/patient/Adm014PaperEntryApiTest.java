@@ -186,4 +186,27 @@ class Adm014PaperEntryApiTest extends ApiTestBase {
         assertThat(again.getBody().get("id")).isEqualTo(first.getBody().get("id"));
         assertThat(patients(d)).isEqualTo(1);
     }
+
+    @Test
+    void sameNameAndBirthYearOnADifferentMobile_isADuplicate_fromEitherSide_butAnotherYearIsNot() { // the year-only card cannot match on a full date
+        Desk d = desk(patients(true));
+        assertThat(post(d, Map.of("name", "Mohanlal Varghese", "phone", phone(), "dob", "1980-06-15", "gender", "male")).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+        Map<String, Object> sameYear = card(phone());
+        sameYear.put("name", "Mohanlal Varghese");
+        sameYear.put("yearOfBirth", 1980);
+        assertThat(post(d, sameYear).getStatusCode()).as("paper card, same name, same year").isEqualTo(HttpStatus.CONFLICT);
+
+        Map<String, Object> otherYear = card(phone());
+        otherYear.put("name", "Mohanlal Varghese");
+        otherYear.put("yearOfBirth", 1985);
+        assertThat(post(d, otherYear).getStatusCode()).as("another year is another person").isEqualTo(HttpStatus.CREATED);
+
+        // the other direction: a year-only card is on file, the desk registers the same person with a full date
+        Map<String, Object> paper = card(phone());
+        paper.put("name", "Saraswathi Menon");
+        paper.put("yearOfBirth", 1962);
+        assertThat(post(d, paper).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(post(d, Map.of("name", "Saraswathi Menon", "phone", phone(), "dob", "1962-11-03", "gender", "female")).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+    }
 }

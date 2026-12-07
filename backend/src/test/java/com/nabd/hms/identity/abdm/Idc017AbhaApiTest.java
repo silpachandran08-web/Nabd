@@ -195,7 +195,7 @@ class Idc017AbhaApiTest extends ApiTestBase {
         }
         assertThat(inTenantTx(c1.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM patient_identifiers", Integer.class))).isEqualTo(2);
         assertThat(inTenantTx(c2.tenant().id(), () -> jdbc.queryForObject("SELECT count(*) FROM patient_identifiers WHERE tenant_id = ?", Integer.class, c1.tenant().id()))).isZero();
-        assertThat(su().queryForList("SELECT DISTINCT blind_index FROM patient_identifiers WHERE id_type = 'ABHA_NUMBER'", String.class)).as("the index is keyed per tenant").hasSize(2);
+        assertThat(su().queryForList("SELECT DISTINCT blind_index FROM patient_identifiers WHERE id_type = 'ABHA_NUMBER' AND tenant_id IN (?, ?)", String.class, c1.tenant().id(), c2.tenant().id())).as("the index is keyed per tenant").hasSize(2);
         assertThat(verify(c1, p2, Map.of("step", "init", "abhaNumberOrAddress", NUMBER)).getStatusCode()).as("another clinic's patient").isEqualTo(HttpStatus.NOT_FOUND);
     }
 

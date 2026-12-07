@@ -185,6 +185,23 @@ class ReminderFlowTest extends EdgeTestBase {
         assertTrue(text().contains("cancelled"));
     }
 
+    /** ACC-007 AC3: a clinic's own reason ('Weather') and the patient's language come from Core's list, not from a fixed one. */
+    @Test
+    void theReasonListIsCoresForThisClinicAndLanguage() {
+        var base = UP.coreHook;
+        UP.coreHook = (line, body) -> line.startsWith("GET /reason-codes")
+                ? new String[]{"200", "{\"items\":[{\"code\":\"weather\",\"label\":\"Weather\",\"requiresNote\":false},{\"code\":\"other\",\"label\":\"Other\",\"requiresNote\":true}]}"} : base.apply(line, body);
+        tapAction(act("cancel"));
+        List<String> titles = new java.util.ArrayList<>();
+        var choices = last().has("rows") ? last().path("rows") : last().path("buttons"); // three or fewer go as buttons, more as a list
+        choices.forEach(r -> titles.add(r.path("title").asString()));
+        assertEquals(List.of("Weather", "Other"), titles);
+        assertTrue(UP.coreLog.stream().anyMatch(l -> l.startsWith("GET /reason-codes?kind=cancel")));
+        tapTitle("Weather");
+        String call = UP.coreLog.stream().filter(l -> l.startsWith("POST /appointments/" + appt + "/cancel")).findFirst().orElseThrow();
+        assertTrue(call.contains("\"reasonCode\":\"weather\"") && !call.contains("\"note\""), call);
+    }
+
     @Test
     void otherCarriesTheNoteAcc007Requires() {
         tapAction(act("cancel"));

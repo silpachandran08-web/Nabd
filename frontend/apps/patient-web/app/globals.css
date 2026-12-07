@@ -53,4 +53,10 @@ body {
 :lang(te) body, body:lang(te) { font-family: var(--font-telu), system-ui, sans-serif; }
 :lang(kn) body, body:lang(kn) { font-family: var(--font-knda), system-ui, sans-serif; }
 :lang(hi) body, body:lang(hi) { font-family: var(--font-deva), system-ui, sans-serif; }
+/* FEF-042: Hinglish is Latin script; :lang(hi) also matches hi-Latn, so put the plain system stack back. */
+:lang(hi-Latn) body, body:lang(hi-Latn) { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* FEF-042: Tamil, Malayalam, Bengali use the OS's Noto/system faces until the Noto web fonts are approved (DECISIONS_PENDING, FEF-042). */
+:lang(ta) body, body:lang(ta) { font-family: "Noto Sans Tamil", "Nirmala UI", Latha, "Tamil Sangam MN", system-ui, sans-serif; }
+:lang(ml) body, body:lang(ml) { font-family: "Noto Sans Malayalam", "Nirmala UI", Kartika, "Malayalam Sangam MN", system-ui, sans-serif; }
+:lang(bn) body, body:lang(bn) { font-family: "Noto Sans Bengali", "Nirmala UI", Vrinda, "Bangla Sangam MN", system-ui, sans-serif; }
 :focus-visible { outline: 3px solid var(--nb-focus-ring); outline-offset: 2px; }

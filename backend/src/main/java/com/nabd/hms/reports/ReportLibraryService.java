@@ -17,7 +17,10 @@ import com.nabd.hms.reports.dto.ReportFrame.Column;
 import com.nabd.hms.reports.dto.ReportFrame.Kpi;
 import com.nabd.hms.reports.dto.ReportFrame.Series;
 import com.nabd.hms.staff.StaffService;
+import com.nabd.hms.common.FieldCipher;
+import com.nabd.hms.shared.files.ObjectStorage;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -36,6 +40,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * ADM-047: the reports library. One registry, one frame (ReportFrame), one audited export path. Aggregates (KPIs, charts) come from
@@ -49,6 +55,8 @@ public class ReportLibraryService {
 
     static final int PAGE = 50;
     static final int EXPORT_CAP = 10_000;
+    static final java.time.Duration EXPORT_LINK_TTL = java.time.Duration.ofMinutes(15);
+    static final int EXPORT_MAX_DOWNLOADS = 3;
     static final int MAX_RANGE_DAYS = 366;
     private static final int NO_SHOW_LOOKBACK_DAYS = 90;
     private static final int NO_SHOW_THRESHOLD = 2;
@@ -81,12 +89,16 @@ public class ReportLibraryService {
                 "Aggregate only: repeat patients are those with two or more completed visits to date. No individual patient list is returned.", null);
         reg("no-show-watch", "patients", "No-show risk",
                 "Patients in today's queue with " + NO_SHOW_THRESHOLD + " or more no-shows in the last " + NO_SHOW_LOOKBACK_DAYS + " days.", null);
+        reg("patient-wait-times", "patients", "Waits and consult time",
+                "Per clinic day, from the daily rollups: median wait, check-in to consult start, consult length, online booking response and the share of patients called within the time we showed. A range value is the mean of the daily medians weighted by the day's visits.", null);
         reg("staff-activity", "team", "Staff performance",
                 "Payments collected, visits handled, discounted invoices and prescription overrides per staff member in the range.", null);
         reg("doctor-productivity", "team", "Doctor productivity",
-                "Visits, completions, no-shows, billed and collected per doctor from the daily rollups. Billed for a past day catches up on the next event of that day.", null);
+                "Visits, completions, no-shows, average consult minutes, utilisation (consult minutes / scheduled minutes), billed, collected and collected per consult hour per doctor from the daily rollups. Billed for a past day catches up on the next event of that day.", null);
         reg("doctor-on-time", "team", "Doctor punctuality",
                 "Doctor-announced delays in the range and their average length. Session start times are not recorded yet, so lateness against a 5-minute rule cannot be measured.", null);
+        reg("rx-alert-overrides", "team", "Prescription alert overrides",
+                "Per prescription warning rule, from the nightly rollups (the last two days may still be filling in): how often it was shown, overridden and removed, and the reason doctors gave. Interruptive per 20 Rx = interruptive warnings per 20 signed prescriptions. Only this clinic, rule names and reason codes, no patient data.", null);
     }
 
     private static void reg(String id, String group, String title, String rule, String requires) {
@@ -107,9 +119,18 @@ public class ReportLibraryService {
     private final ClinicClock clock;
     private final RegionRules regions;
     private final PackageReports packageReports;
+    private final ObjectStorage storage;
+    private final FieldCipher cipher;
+    private final JdbcTemplate jdbc;
+    private final AlertAnalyticsRepository alerts;
 
     ReportLibraryService(ReportLibraryRepository lib, ReportsRepository repo, StaffService staffService, AuditService audit, EventPublisher events,
-                         ActorDirectory actors, ClinicClock clock, RegionRules regions, PackageReports packageReports) {
+                         ActorDirectory actors, ClinicClock clock, RegionRules regions, PackageReports packageReports, ObjectStorage storage, FieldCipher cipher,
+                         JdbcTemplate jdbc, AlertAnalyticsRepository alerts) {
+        this.alerts = alerts;
+        this.storage = storage;
+        this.cipher = cipher;
+        this.jdbc = jdbc;
         this.packageReports = packageReports;
         this.lib = lib;
         this.repo = repo;
@@ -196,8 +217,10 @@ public class ReportLibraryService {
             case "patient-sources" -> patientSources(c);
             case "patient-retention" -> retention(c);
             case "no-show-watch" -> noShowWatch(c);
+            case "patient-wait-times" -> waitTimes(c);
             case "staff-activity" -> staffActivity(c);
             case "doctor-productivity" -> doctorProductivity(c);
+            case "rx-alert-overrides" -> rxAlertOverrides(c);
             default -> doctorOnTime(c);
         };
     }
@@ -289,7 +312,7 @@ public class ReportLibraryService {
         boolean more = raw.size() > c.limit();
         List<Map<String, Object>> page = raw.subList(0, Math.min(raw.size(), c.limit()));
         String next = more ? enc(page.get(page.size() - 1).get("day").toString(), (UUID) page.get(page.size() - 1).get("id")) : null;
-        List<String> cats = sources.stream().limit(CHART_CATEGORIES).map(ReportsModels.SourceCount::source).toList();
+        List<String> cats = sources.stream().limit(CHART_CATEGORIES).map(x -> x.sourceTag() == null ? x.source() : x.source() + " " + x.sourceTag()).toList();
         Chart chart = sources.isEmpty() ? null : new Chart("bar", "Visits by source", false, cats,
                 List.of(new Series("visits", "Visits", sources.stream().limit(CHART_CATEGORIES).map(s -> BigDecimal.valueOf(s.visitCount())).toList())));
         return frame(c, List.of(new Kpi("visits", "Visits", visits, "count"), new Kpi("revenue", "Billed from these visits", revenue, "money"),
@@ -342,17 +365,82 @@ public class ReportLibraryService {
                 rows, all.size() > off + c.limit() ? String.valueOf(off + c.limit()) : null, teamNote(c), null, false);
     }
 
+    /** ADM-041: the report behind the overview's time tiles. Rollups only; a day nobody measured is not listed. */
+    private ReportFrame waitTimes(Ctx c) {
+        List<Map<String, Object>> all = lib.flowRollups(c.tenant(), c.from(), c.to());
+        BigDecimal sixty = BigDecimal.valueOf(60);
+        List<Map<String, Object>> days = all.stream().map(r -> row("day", r.get("day"), "wait", mins(r.get("wait_p50_s"), sixty), "doorToDoctor", mins(r.get("door_to_doctor_p50_s"), sixty),
+                "consultMin", mins(r.get("consult_p50_s"), sixty), "bookingResponse", mins(r.get("booking_response_p50_s"), sixty),
+                "etaPct", r.get("eta_within_range_pct") == null ? null : num(r.get("eta_within_range_pct")).multiply(BigDecimal.valueOf(100)).setScale(1, RoundingMode.HALF_UP))).toList();
+        int off = offset(c.cursor());
+        Chart chart = barChart("Check-in to consult start per day", days.stream().filter(r -> r.get("doorToDoctor") != null).toList(), r -> r.get("day").toString(), r -> (BigDecimal) r.get("doorToDoctor"));
+        // a figure nobody measured is left out, never shown as 0; "days" keeps the frame's KPI list non-empty
+        List<Kpi> kpis = Stream.of(new Kpi("wait", "Median wait", weighted(all, "wait_p50_s", "flow_n"), "minutes"),
+                        new Kpi("doorToDoctor", "Check-in to consult start", weighted(all, "door_to_doctor_p50_s", "flow_n"), "minutes"),
+                        new Kpi("consultTime", "Consult length", weighted(all, "consult_p50_s", "consult_n"), "minutes"),
+                        new Kpi("bookingResponse", "Booking response", weighted(all, "booking_response_p50_s", "booking_response_n"), "minutes"),
+                        new Kpi("etaAccuracy", "Called within the time we showed", weightedPct(all), "percent"))
+                .filter(k -> k.value() != null).collect(Collectors.toCollection(ArrayList::new));
+        kpis.add(new Kpi("days", "Days measured", all.size(), "count"));
+        return frame(c, kpis,
+                chart, cols("day", "Date", "text", "wait", "Median wait (min)", "number", "doorToDoctor", "Check-in to consult start (min)", "number",
+                        "consultMin", "Consult length (min)", "number", "bookingResponse", "Booking response (min)", "number", "etaPct", "Called on time (%)", "number"),
+                days.stream().skip(off).limit(c.limit()).toList(), days.size() > off + c.limit() ? String.valueOf(off + c.limit()) : null, null, asOf(c, all), false);
+    }
+
+    private static BigDecimal mins(Object seconds, BigDecimal sixty) {
+        return seconds == null ? null : num(seconds).divide(sixty, 1, RoundingMode.HALF_UP);
+    }
+
+    /** Mean of the daily medians weighted by the day's observations, in minutes; null when nothing was measured. */
+    private static BigDecimal weighted(List<Map<String, Object>> rows, String seconds, String n) {
+        BigDecimal sum = BigDecimal.ZERO;
+        long w = 0;
+        for (Map<String, Object> r : rows) {
+            long k = r.get(n) == null ? 0 : ((Number) r.get(n)).longValue();
+            if (r.get(seconds) != null && k > 0) {
+                sum = sum.add(num(r.get(seconds)).multiply(BigDecimal.valueOf(k)));
+                w += k;
+            }
+        }
+        return w == 0 ? null : sum.divide(BigDecimal.valueOf(w * 60), 1, RoundingMode.HALF_UP);
+    }
+
+    private static BigDecimal weightedPct(List<Map<String, Object>> rows) {
+        BigDecimal hits = BigDecimal.ZERO;
+        long w = 0;
+        for (Map<String, Object> r : rows) {
+            long k = r.get("eta_n") == null ? 0 : ((Number) r.get("eta_n")).longValue();
+            if (r.get("eta_within_range_pct") != null && k > 0) {
+                hits = hits.add(num(r.get("eta_within_range_pct")).multiply(BigDecimal.valueOf(k)));
+                w += k;
+            }
+        }
+        return w == 0 ? null : hits.multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(w), 1, RoundingMode.HALF_UP);
+    }
+
     private ReportFrame doctorProductivity(Ctx c) {
         List<Map<String, Object>> all = lib.doctorRollups(c.tenant(), c.from(), c.to(), c.teamView() ? null : c.staff());
+        all.forEach(ReportLibraryService::derivePerformance);
         int off = offset(c.cursor());
         List<Map<String, Object>> rows = all.stream().skip(off).limit(c.limit()).map(r -> row("doctor", r.get("doctor"), "visits", r.get("visits"),
-                "completed", r.get("completed"), "noShows", r.get("no_shows"), "billed", r.get("billed"), "collected", r.get("collected"))).toList();
+                "completed", r.get("completed"), "noShows", r.get("no_shows"), "avgConsultMin", r.get("avgConsultMin"), "utilisationPct", r.get("utilisationPct"),
+                "billed", r.get("billed"), "collected", r.get("collected"), "revenuePerHour", r.get("revenuePerHour"))).toList();
         return frame(c, List.of(new Kpi("doctors", "Doctors with activity", (long) all.size(), "count"), new Kpi("visits", "Visits", sum(all, "visits").longValue(), "count"),
                         new Kpi("completed", "Completed", sum(all, "completed").longValue(), "count"), new Kpi("collected", "Collected", sum(all, "collected"), "money")),
-                barChart("Collected per doctor", all, r -> (String) r.get("doctor"), r -> num(r.get("collected"))),
+                barChart("Revenue per consult hour", all.stream().filter(r -> r.get("revenuePerHour") != null).toList(), r -> (String) r.get("doctor"), r -> num(r.get("revenuePerHour"))),
                 cols("doctor", "Doctor", "text", "visits", "Visits", "number", "completed", "Completed", "number", "noShows", "No-shows", "number",
-                        "billed", "Billed", "money", "collected", "Collected", "money"),
+                        "avgConsultMin", "Avg consult (min)", "number", "utilisationPct", "Utilisation (%)", "number",
+                        "billed", "Billed", "money", "collected", "Collected", "money", "revenuePerHour", "Revenue per consult hour", "money"),
                 rows, all.size() > off + c.limit() ? String.valueOf(off + c.limit()) : null, teamNote(c), asOf(c, all), false);
+    }
+
+    /** ADM-052: utilisation = consult minutes / scheduled session minutes; revenue = collected per consult hour. Null when the divisor is zero (no data, not 0). */
+    private static void derivePerformance(Map<String, Object> r) {
+        BigDecimal consults = num(r.get("consults")), mins = num(r.get("consult_minutes")), sched = num(r.get("scheduled_minutes"));
+        r.put("avgConsultMin", consults.signum() > 0 ? mins.divide(consults, 1, RoundingMode.HALF_UP) : null);
+        r.put("utilisationPct", sched.signum() > 0 ? mins.multiply(BigDecimal.valueOf(100)).divide(sched, 1, RoundingMode.HALF_UP) : null);
+        r.put("revenuePerHour", mins.signum() > 0 ? num(r.get("collected")).multiply(BigDecimal.valueOf(60)).divide(mins, 2, RoundingMode.HALF_UP) : null);
     }
 
     private ReportFrame doctorOnTime(Ctx c) {
@@ -368,6 +456,27 @@ public class ReportLibraryService {
                 barChart("Delays per doctor", all, r -> (String) r.get("doctor"), r -> num(r.get("delays"))),
                 cols("doctor", "Doctor", "text", "delays", "Delays", "number", "avg", "Average (min)", "number", "repeat", "Days with 2+ delays", "number"),
                 rows, all.size() > off + c.limit() ? String.valueOf(off + c.limit()) : null, teamNote(c), null, false);
+    }
+
+    private ReportFrame rxAlertOverrides(Ctx c) {
+        List<AlertAnalyticsRepository.Rule> all = alerts.tenantRules(c.tenant(), c.from(), c.to(), false);
+        long shown = all.stream().mapToLong(AlertAnalyticsRepository.Rule::shown).sum();
+        long overridden = all.stream().mapToLong(AlertAnalyticsRepository.Rule::overridden).sum();
+        long rx = alerts.tenantRx(c.tenant(), c.from(), c.to());
+        BigDecimal per20 = rx == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(alerts.tenantInterruptive(c.tenant(), c.from(), c.to()) * 20.0 / rx).setScale(1, RoundingMode.HALF_UP);
+        BigDecimal rate = shown == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(overridden * 100.0 / shown).setScale(1, RoundingMode.HALF_UP);
+        int off = offset(c.cursor());
+        List<Map<String, Object>> rows = all.stream().skip(off).limit(c.limit()).map(r -> row("rule", r.ruleId(), "shown", r.shown(),
+                "overridePct", BigDecimal.valueOf(r.overridden() * 100.0 / r.shown()).setScale(1, RoundingMode.HALF_UP),
+                "removedPct", BigDecimal.valueOf(r.removed() * 100.0 / r.shown()).setScale(1, RoundingMode.HALF_UP),
+                "reasons", r.reasons().entrySet().stream().map(e -> e.getKey() + " " + e.getValue()).collect(Collectors.joining(", ")))).toList();
+        return frame(c, List.of(new Kpi("alerts", "Warnings shown", shown, "count"), new Kpi("overridePct", "Overridden", rate, "percent"),
+                        new Kpi("interruptive", "Interruptive per 20 Rx", per20, "number")),
+                barChart("Override rate per rule (%)", all, AlertAnalyticsRepository.Rule::ruleId,
+                        r -> BigDecimal.valueOf(r.overridden() * 100.0 / r.shown()).setScale(1, RoundingMode.HALF_UP)),
+                cols("rule", "Rule", "text", "shown", "Shown", "number", "overridePct", "Overridden (%)", "number", "removedPct", "Line removed (%)", "number",
+                        "reasons", "Override reasons", "text"),
+                rows, all.size() > off + c.limit() ? String.valueOf(off + c.limit()) : null, null, null, true);
     }
 
     // ── frame helpers ──
@@ -523,6 +632,7 @@ public class ReportLibraryService {
             }
         }
         UUID exportId = UUID.randomUUID();
+        Instant now = clock.now();
         ActorDirectory.Actor actor = actors.findActor(tenantId, staffId).orElseThrow(ApiException::notFound);
         Map<String, Object> filters = new LinkedHashMap<>();
         filters.put("reportId", reportId);
@@ -537,6 +647,45 @@ public class ReportLibraryService {
         events.publish(tenantId, DomainEventType.REPORTING_EXPORT_CREATED, exportId,
                 Map.of("exportId", exportId, "reportId", reportId, "actor", staffId, "format", req.format(), "rows", f.rows().size()));
         String name = reportId + "-" + f.from() + "-" + f.to() + "." + req.format();
-        return new ReportExportResponse(exportId, reportId, req.format(), name, type, f.rows().size(), f.masked(), Base64.getEncoder().encodeToString(bytes));
+        // ADM-047: the answer is a link, not the file: stored encrypted, bound to the requester, short-lived (expired ones of this clinic are swept here)
+        sweepExpired(tenantId, now);
+        String key = "tenant/" + tenantId + "/report-exports/" + exportId + "." + req.format() + ".enc";
+        storage.put(ObjectStorage.Bucket.CLEAN, key, cipher.encrypt(bytes, fileAad(tenantId, exportId)));
+        Instant expires = now.plus(EXPORT_LINK_TTL);
+        jdbc.update("INSERT INTO report_exports (id, tenant_id, report_id, format, file_name, content_type, row_count, masked, requested_by, object_key, expires_at, max_downloads) "
+                + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", exportId, tenantId, reportId, req.format(), name, type, f.rows().size(), f.masked(), staffId, key,
+                Timestamp.from(expires), EXPORT_MAX_DOWNLOADS);
+        return new ReportExportResponse(exportId, reportId, req.format(), name, type, f.rows().size(), f.masked(), "ready",
+                "/reports/exports/" + exportId + "/file", expires);
+    }
+
+    /** The file behind the link: only the staff member who asked, before it expires, at most EXPORT_MAX_DOWNLOADS times. Anything else is the same 404. */
+    @Transactional
+    public Download download(UUID tenantId, UUID staffId, String ip, UUID exportId) {
+        Map<String, Object> e = jdbc.queryForList("SELECT * FROM report_exports WHERE id = ? AND tenant_id = ? AND requested_by = ? FOR UPDATE", exportId, tenantId, staffId)
+                .stream().findFirst().orElseThrow(ApiException::notFound);
+        if (!((Timestamp) e.get("expires_at")).toInstant().isAfter(clock.now()) || (Integer) e.get("downloads") >= (Integer) e.get("max_downloads")) {
+            throw new ApiException(HttpStatus.GONE, "export-expired", "Link expired", "This export link has expired. Run the export again.");
+        }
+        byte[] enc = storage.get(ObjectStorage.Bucket.CLEAN, (String) e.get("object_key")).orElseThrow(ApiException::notFound);
+        jdbc.update("UPDATE report_exports SET downloads = downloads + 1 WHERE id = ?", exportId);
+        ActorDirectory.Actor actor = actors.findActor(tenantId, staffId).orElseThrow(ApiException::notFound);
+        audit.record(tenantId, "staff", staffId, actor.name(), actor.role(), ip, "report.export_downloaded", "report", exportId, null,
+                Map.of("reportId", e.get("report_id"), "format", e.get("format"), "download", (Integer) e.get("downloads") + 1));
+        return new Download((String) e.get("file_name"), (String) e.get("content_type"), cipher.decrypt(enc, fileAad(tenantId, exportId)));
+    }
+
+    public record Download(String fileName, String contentType, byte[] file) {
+    }
+
+    private void sweepExpired(UUID tenantId, Instant now) {
+        for (Map<String, Object> d : jdbc.queryForList("SELECT id, object_key FROM report_exports WHERE tenant_id = ? AND expires_at < ? LIMIT 50", tenantId, Timestamp.from(now))) {
+            storage.delete(ObjectStorage.Bucket.CLEAN, (String) d.get("object_key"));
+            jdbc.update("DELETE FROM report_exports WHERE id = ?", d.get("id"));
+        }
+    }
+
+    private static FieldCipher.Aad fileAad(UUID tenantId, UUID exportId) {
+        return FieldCipher.Aad.of(tenantId, "report_exports", "file", exportId);
     }
 }

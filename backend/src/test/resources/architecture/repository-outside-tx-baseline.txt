@@ -45,8 +45,11 @@ com.nabd.hms.owner.OwnerService.ownerFrom
 com.nabd.hms.packages.PackageCatalogueService.floorPercent
 com.nabd.hms.packages.PackageCatalogueService.listValue
 com.nabd.hms.packages.PackageCatalogueService.toResponse
+com.nabd.hms.packages.PackageChangeService.newTotalMinor
+com.nabd.hms.packages.PackageChangeService.target
 com.nabd.hms.packages.PackageInstanceService.requireActionable
 com.nabd.hms.packages.PackageInstanceService.toResponse
+com.nabd.hms.packages.PackageTransferService.requireMovable
 com.nabd.hms.patient.BrandDirectoryService.gate
 com.nabd.hms.patient.BrandDirectoryService.visible
 com.nabd.hms.patient.PatientService.changeGuardian

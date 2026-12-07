@@ -22,7 +22,7 @@ class GatewayRefundRepository {
     }
 
     record Advance(UUID id, UUID patientId, UUID appointmentId, String provider, String gatewayRef, long amountMinor, String currency,
-                   long appliedMinor, String status) {
+                   long appliedMinor, String status, String source) {
         long heldMinor() {
             return amountMinor - appliedMinor;
         }
@@ -36,10 +36,10 @@ class GatewayRefundRepository {
             rs.getString("failure_reason"), rs.getObject("requested_by", UUID.class), rs.getTimestamp("created_at").toInstant(),
             rs.getTimestamp("completed_at") == null ? null : rs.getTimestamp("completed_at").toInstant());
 
-    private static final String ADVANCE_COLS = "id, patient_id, appointment_id, provider, gateway_ref, amount_minor, currency, applied_minor, status";
+    private static final String ADVANCE_COLS = "id, patient_id, appointment_id, provider, gateway_ref, amount_minor, currency, applied_minor, status, source";
     private static final RowMapper<Advance> ADVANCE = (rs, i) -> new Advance(rs.getObject("id", UUID.class), rs.getObject("patient_id", UUID.class),
             rs.getObject("appointment_id", UUID.class), rs.getString("provider"), rs.getString("gateway_ref"), rs.getLong("amount_minor"),
-            rs.getString("currency"), rs.getLong("applied_minor"), rs.getString("status"));
+            rs.getString("currency"), rs.getLong("applied_minor"), rs.getString("status"), rs.getString("source"));
 
     private final JdbcTemplate jdbc;
 
@@ -113,10 +113,22 @@ class GatewayRefundRepository {
                 .stream().findFirst();
     }
 
+    /** COM-059: a referral reward as a held credit (no payment, no gateway); empty when this attribution was already issued (a repeated sweep). */
+    Optional<UUID> insertReferralCredit(UUID tenantId, UUID patientId, UUID attributionId, long amountMinor, String currency, java.time.Instant expiresAt) {
+        return jdbc.query("INSERT INTO patient_advances (tenant_id, patient_id, source, source_ref, amount_minor, currency, expires_at) VALUES (?,?,'referral_reward',?,?,?,?) " +
+                        "ON CONFLICT (tenant_id, source_ref) WHERE source_ref IS NOT NULL DO NOTHING RETURNING id",
+                (rs, i) -> rs.getObject("id", UUID.class), tenantId, patientId, attributionId, amountMinor, currency, java.sql.Timestamp.from(expiresAt)).stream().findFirst();
+    }
+
+    /** COM-059: the credit already issued for this attribution, when a sweep died between issuing and telling engagement. */
+    Optional<UUID> referralCreditOf(UUID tenantId, UUID attributionId) {
+        return jdbc.query("SELECT id FROM patient_advances WHERE tenant_id = ? AND source_ref = ?", (rs, i) -> rs.getObject(1, UUID.class), tenantId, attributionId).stream().findFirst();
+    }
+
     /** Held advances that can be applied: locked, then any with a refund in flight dropped (FIN-021-D1). */
     List<Advance> lockHeld(UUID tenantId, UUID patientId) {
         return jdbc.query("SELECT " + ADVANCE_COLS + " FROM patient_advances WHERE tenant_id = ? AND patient_id = ? AND status = 'held' " +
-                "ORDER BY created_at, id FOR UPDATE", ADVANCE, tenantId, patientId).stream().filter(a -> !refundInFlight(a.id())).toList();
+                "AND (expires_at IS NULL OR expires_at > now()) ORDER BY created_at, id FOR UPDATE", ADVANCE, tenantId, patientId).stream().filter(a -> !refundInFlight(a.id())).toList();
     }
 
     /** Call after locking the advance: a separate statement takes a fresh snapshot, so it sees a refund committed while we waited on the lock. */

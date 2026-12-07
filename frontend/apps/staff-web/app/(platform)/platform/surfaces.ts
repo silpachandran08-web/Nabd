@@ -24,6 +24,7 @@ export const PLATFORM_NAV: NavItem[] = [
   { id: "tenants", href: "/platform/fleet", label: "Clinics", short: "Clinics", icon: "building", perms: ["clinics_fleet:view"], owner: CP },
   { id: "onboard", href: "/platform/provisioning", label: "Onboarding", short: "Onboard", icon: "plusSquare", perms: ["onboarding_provisioning:view"], owner: CP },
   { id: "regions", href: "/platform/territories", label: "Territories", short: "Territories", icon: "globe", perms: ["territories:view"], owner: CP },
+  { id: "aggregator", href: "/platform/aggregator", label: "Aggregator demand", short: "Demand", icon: "chart", perms: ["aggregator_demand:view"], owner: "Patient Edge" }, // ACC-054
   // No screen or API yet: absent until a module for it is entitled (the operator session carries none today).
   { id: "health", href: "/platform/health", label: "Platform health", short: "Health", icon: "pulse", perms: ["platform_health:view"], owner: "Data & Infra", planned: { module: ["platform_health"] } },
   { id: "support", href: "/platform/support", label: "Support tickets", short: "Tickets", icon: "lifebuoy", perms: ["support_tickets:view"], owner: CP },
@@ -31,6 +32,7 @@ export const PLATFORM_NAV: NavItem[] = [
   { id: "revenue", href: "/platform/billing", label: "Billing & Revenue", short: "Billing", icon: "wallet", perms: ["billing_revenue:view"], owner: CP },
   { id: "senders", href: "/platform/senders", label: "WhatsApp Senders", short: "Senders", icon: "bolt", perms: ["clinics_fleet:view"], owner: CP },
   { id: "pricing", href: "/platform/plans", label: "Pricing & Packaging", short: "Pricing", icon: "sparkle", perms: ["pricing_packaging:view"], owner: CP },
+  { id: "alertTiers", href: "/platform/alert-tiers", label: "Alert tiers", short: "Alerts", icon: "alert", perms: ["kb_import:edit"], owner: CP },
   { id: "audit", href: "/platform/audit", label: "Audit & Compliance", short: "Audit", icon: "scroll", perms: ["audit_compliance:view"], owner: CP },
   { id: "command", href: "/platform", label: "Command Centre", short: "Today", icon: "chart", perms: ["command_centre:view"], owner: CP },
 ];

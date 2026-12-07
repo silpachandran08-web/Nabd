@@ -82,7 +82,9 @@ public class DermPhotoController {
                         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Signed single-object GET URL, valid 5 minutes") String url,
                         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant urlExpiresAt,
                         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Scope of the consent the photo was taken under",
-                                allowableValues = {"record_only", "record_and_teaching"}) String consentBadge) {
+                                allowableValues = {"record_only", "record_and_teaching"}) String consentBadge,
+                        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Who took it: staff, or patient_submitted (sent by the patient through a follow-up link)",
+                                allowableValues = {"staff", "patient_submitted"}) String source) {
     }
 
     @Schema(name = "DermPhotoSiteGroup")

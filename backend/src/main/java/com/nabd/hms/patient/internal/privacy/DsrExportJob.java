@@ -70,7 +70,7 @@ public class DsrExportJob {
                 tenantScope.run(tenant, () -> exports.build(c));
                 done++;
             } catch (RuntimeException e) {
-                log.warn("privacy request {} of clinic {} not delivered ({})", c.id(), tenant, e.getClass().getSimpleName());
+                log.warn("privacy request {} of clinic {} not delivered ({})", c.id(), tenant, e.getClass().getSimpleName()); // log-phi-ok: exception class name
                 tenantScope.run(tenant, () -> exports.failed(c, DsrExportService.describe(e)));
             }
         }
@@ -82,6 +82,7 @@ public class DsrExportJob {
         int reminded = 0;
         for (UUID tenant : jdbc.queryForList("SELECT id FROM tenants", UUID.class)) {
             reminded += tenantScope.run(tenant, () -> requests.remindDue(now));
+            tenantScope.run(tenant, () -> requests.escalateOverdue(now)); // IDC-022
         }
         return reminded;
     }

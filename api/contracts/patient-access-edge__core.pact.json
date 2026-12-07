@@ -1,0 +1,56 @@
+{
+  "consumer": { "name": "patient-access-edge" },
+  "provider": { "name": "core" },
+  "metadata": {
+    "pactSpecification": { "version": "3.0.0" },
+    "note": "ACC-038. Consumer contract of the Patient Access Edge CoreClient (no PHI; ids are examples). The Edge test Acc038CoreContractTest drives the real CoreClient against this file; the Core test Acc038PactProviderTest replays it against the real /internal/v1 API. In request.path {tid} and {phoneHash} are filled in by the verifier; in a request body {{dob.minor}} and {{dob.adult}} become a date 6 and 30 years ago. A response body lists the keys the Edge reads: the provider must send each of them with the same JSON type (it may send more)."
+  },
+  "interactions": [
+    {
+      "description": "the household of a verified phone",
+      "providerStates": [{ "name": "a clinic with an adult patient on the phone" }],
+      "request": { "method": "GET", "path": "/internal/v1/tenants/{tid}/households/{phoneHash}" },
+      "response": {
+        "status": 200,
+        "body": {
+          "members": [{ "patientRef": "ref-example", "firstName": "Asha", "age": "18-39", "relation": "self", "isGuardian": false, "years": 36 }],
+          "packageSessions": []
+        }
+      }
+    },
+    {
+      "description": "the household of a phone Core does not know",
+      "providerStates": [{ "name": "no patient on the phone" }],
+      "request": { "method": "GET", "path": "/internal/v1/tenants/{tid}/households/{phoneHash}" },
+      "response": { "status": 404, "body": {} }
+    },
+    {
+      "description": "add a child from chat",
+      "providerStates": [{ "name": "a clinic with an adult patient on the phone" }],
+      "request": {
+        "method": "POST",
+        "path": "/internal/v1/tenants/{tid}/households/{phoneHash}/dependants",
+        "headers": { "Idempotency-Key": "required" },
+        "body": { "firstName": "Aarav", "dob": "{{dob.minor}}", "sex": "male" }
+      },
+      "response": { "status": 201, "body": { "patientRef": "ref-example" } }
+    },
+    {
+      "description": "add an adult as a dependant is refused",
+      "providerStates": [{ "name": "a clinic with an adult patient on the phone" }],
+      "request": {
+        "method": "POST",
+        "path": "/internal/v1/tenants/{tid}/households/{phoneHash}/dependants",
+        "headers": { "Idempotency-Key": "required" },
+        "body": { "firstName": "Old", "dob": "{{dob.adult}}", "sex": "male" }
+      },
+      "response": { "status": 400, "body": { "code": "NOT_A_MINOR" } }
+    },
+    {
+      "description": "the booking profile of the clinic",
+      "providerStates": [{ "name": "a clinic with an adult patient on the phone" }],
+      "request": { "method": "GET", "path": "/internal/v1/tenants/{tid}/booking-profile" },
+      "response": { "status": 200, "body": { "clinicName": "Example Clinic", "timeZone": "Asia/Kolkata", "doctors": [] } }
+    }
+  ]
+}

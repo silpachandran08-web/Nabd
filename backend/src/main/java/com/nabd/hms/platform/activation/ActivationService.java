@@ -191,7 +191,7 @@ public class ActivationService {
             try {
                 ok = tenantScope.run(c.tenantId(), () -> nudge(c));
             } catch (RuntimeException e) {
-                log.warn("setup nudge for tenant {} step {} failed: {}", c.tenantId(), c.step(), e.getClass().getSimpleName());
+                log.warn("setup nudge for tenant {} step {} failed: {}", c.tenantId(), c.step(), e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
             if (ok) {
                 sent++;
@@ -224,7 +224,7 @@ public class ActivationService {
         try {
             tenantScope.run(c.tenantId(), () -> repo.putBack(c.tenantId(), c.step(), c.previousNudgedAt()));
         } catch (RuntimeException e) {
-            log.warn("setup nudge claim for tenant {} step {} not put back: {}", c.tenantId(), c.step(), e.getClass().getSimpleName());
+            log.warn("setup nudge claim for tenant {} step {} not put back: {}", c.tenantId(), c.step(), e.getClass().getSimpleName()); // log-phi-ok: exception class name
         }
     }
 

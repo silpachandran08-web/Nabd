@@ -108,7 +108,7 @@ public class NotificationService implements NotificationPort {
                 .orElseThrow(() -> new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "template-not-sendable",
                         "Notification template not available",
                         "No approved template for " + purpose.code() + " in " + language + ".", Map.of("code", "TEMPLATE_NOT_SENDABLE")));
-        TemplateRules.checkParams(r.params(), template.paramCount());
+        TemplateRules.checkParams(r.params(), template.paramCount() + purpose.extraParams());
 
         String category = purpose.preferenceCategory();
         // COM-025: a kind of message the patient switched off is kept as 'blocked' and never sent (a caregiver's copy follows the patient's choice for them)
@@ -151,7 +151,7 @@ public class NotificationService implements NotificationPort {
         }
         String chosen = prefs == null || prefs.language() == null ? "en" : prefs.language();
         if (!"en".equals(chosen) && templates.findByName(tenantId, purpose.templateKey(), chosen).filter(WhatsAppTemplateRepository.Template::queueable).isEmpty()) {
-            log.info("template language fallback: {} has no approved '{}' version in this clinic, English is used", purpose.code(), chosen);
+            log.info("template language fallback: {} has no approved '{}' version in this clinic, English is used", purpose.code(), chosen); // log-phi-ok: purpose enum code
             return "en";
         }
         return chosen;
@@ -191,7 +191,10 @@ public class NotificationService implements NotificationPort {
         UUID tenantId = tx.execute(s -> repo.tenantOf(id)).orElseThrow(() -> ApiException.notFound(NOT_FOUND)); // the caller knows only the id
         NotificationClaim c = tenantScope.run(tenantId, () -> {
             var row = repo.find(tenantId, id).orElseThrow(() -> ApiException.notFound(NOT_FOUND));
-            if (!careAllowed(row)) { // IDC-014: the caregiver lost the scope (or the patient the consent) since the request
+            var purpose = NotificationPurpose.ofCode(row.purpose());
+            boolean consentWithdrawn = purpose.consentClass() != ConsentClass.NONE && row.recipientPatientId() != null
+                && !repo.hasConsent(tenantId, row.recipientPatientId(), purpose.consentClass().consentType());
+            if (consentWithdrawn || !careAllowed(row)) { // consent withdrawn, or IDC-014: the caregiver lost the scope, since the request
                 if (repo.move(tenantId, id, "cancelled")) {
                     cancelled(tenantId, id, CancelReason.CONSENT_WITHDRAWN);
                 }
@@ -226,6 +229,10 @@ public class NotificationService implements NotificationPort {
                     Math.min(MAX_DEFER_SECONDS, Math.max(1, Duration.between(now, row.notBefore()).toSeconds())));
         }
         var purpose = NotificationPurpose.ofCode(row.purpose());
+        if (purpose.extraParams() > 0) { // COM-047: a Flow button needs the Comms Gateway; the in-process sender cannot carry it, so it never sends this
+            repo.move(tenantId, id, "cancelled");
+            return;
+        }
         if (purpose.consentClass() != ConsentClass.NONE && row.recipientPatientId() != null
                 && !repo.hasConsent(tenantId, row.recipientPatientId(), purpose.consentClass().consentType())) {
             repo.move(tenantId, id, "cancelled"); // withdrawn between request and send
@@ -243,6 +250,7 @@ public class NotificationService implements NotificationPort {
         repo.setMessage(tenantId, id, messageId); // COM-044: status events of the message map back to this request
     }
 
+    @Transactional(propagation = Propagation.MANDATORY) // only called inside claim()'s TenantScope or deliver()'s transaction
     private NotificationClaim render(NotificationRequestRepository.Row row, java.util.function.Supplier<java.util.Optional<String>> patientPhone) {
         if ("cancelled".equals(row.status()) || "blocked".equals(row.status()) || row.paramsEnc() == null) {
             throw gone();
@@ -255,7 +263,8 @@ public class NotificationService implements NotificationPort {
         var purpose = NotificationPurpose.ofCode(row.purpose());
         return new NotificationClaim(row.id(), row.tenantId(), purpose.code(), purpose.templateKey(), row.language(), params,
                 new NotificationClaim.Recipient(phone, row.recipientPatientId()), purpose.consentClass().name().toLowerCase(),
-                row.notBefore(), row.notAfter());
+                row.notBefore(), row.notAfter(), "requested".equals(row.status()) && cutover.remote(row.tenantId()),
+                repo.subjectIsMinor(row.tenantId(), row.aboutPatientId() != null ? row.aboutPatientId() : row.recipientPatientId(), java.time.LocalDate.ofInstant(clock.now(), clock.zone(row.tenantId()))));
     }
 
     private void cancelled(UUID tenantId, UUID id, CancelReason reason) {

@@ -117,7 +117,7 @@ class S18QaFin018DiscountApprovalApiTest extends S10QaBillingSupport {
     void fApi01to05_thresholdBoundariesAmountPercentBothAndNone() {
         Fx f = fx();
         // F-API-05: no threshold row: 15% applies directly
-        assertThat(bill(f.desk(), atCheckout(f.env()), SVC, List.of(pct(15, "goodwill")), null).getStatusCode()).as("no threshold").isEqualTo(HttpStatus.OK);
+        assertThat(bill(f.desk(), atCheckout(f.env()), SVC, List.of(pct(15, "goodwill")), null).getStatusCode()).as("no threshold").isEqualTo(HttpStatus.CREATED);
 
         setPolicy(f, "discount_threshold_percent", "10");
         // F-API-01
@@ -129,13 +129,13 @@ class S18QaFin018DiscountApprovalApiTest extends S10QaBillingSupport {
         assertThat(num(above.getBody().get("percent"))).isEqualTo(15.0);
         assertThat(invoicesFor(f, e1)).as("nothing issued while above the threshold").isZero();
         // F-API-02: exactly 10% passes, 10.01% does not
-        assertThat(bill(f.desk(), atCheckout(f.env()), SVC, List.of(amt(50, "goodwill")), null).getStatusCode()).as("50.00 = 10.00%").isEqualTo(HttpStatus.OK);
+        assertThat(bill(f.desk(), atCheckout(f.env()), SVC, List.of(amt(50, "goodwill")), null).getStatusCode()).as("50.00 = 10.00%").isEqualTo(HttpStatus.CREATED);
         assertThat(code(bill(f.desk(), atCheckout(f.env()), SVC, List.of(amt(50.05, "goodwill")), null))).as("50.05 = 10.01%").isEqualTo("APPROVAL_REQUIRED");
 
         // F-API-03: amount only
         setPolicy(f, "discount_threshold_percent", "off");
         setPolicy(f, "discount_threshold_amount", "5000");
-        assertThat(bill(f.desk(), atCheckout(f.env()), SVC, List.of(amt(50, "waiver")), null).getStatusCode()).as("amount = threshold").isEqualTo(HttpStatus.OK);
+        assertThat(bill(f.desk(), atCheckout(f.env()), SVC, List.of(amt(50, "waiver")), null).getStatusCode()).as("amount = threshold").isEqualTo(HttpStatus.CREATED);
         assertThat(code(bill(f.desk(), atCheckout(f.env()), SVC, List.of(amt(50.01, "waiver")), null))).as("one paisa above").isEqualTo("APPROVAL_REQUIRED");
 
         // F-API-04: both set, either triggers
@@ -144,12 +144,12 @@ class S18QaFin018DiscountApprovalApiTest extends S10QaBillingSupport {
         assertThat(code(bill(f.desk(), atCheckout(f.env()), SVC, List.of(amt(60, "waiver")), null))).as("12%% under amount").isEqualTo("APPROVAL_REQUIRED");
         assertThat(code(bill(f.desk(), atCheckout(f.env()), List.of(line("XRAY", 1)), List.of(amt(110, "waiver")), null))).as("9.2%% over amount")
                 .isEqualTo("APPROVAL_REQUIRED");
-        assertThat(bill(f.desk(), atCheckout(f.env()), List.of(line("XRAY", 1)), List.of(amt(50, "waiver")), null).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(bill(f.desk(), atCheckout(f.env()), List.of(line("XRAY", 1)), List.of(amt(50, "waiver")), null).getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
         // F-API-05: "off" restores the old behaviour
         setPolicy(f, "discount_threshold_amount", "off");
         setPolicy(f, "discount_threshold_percent", "off");
-        assertThat(bill(f.desk(), atCheckout(f.env()), SVC, List.of(pct(15, "goodwill")), null).getStatusCode()).as("off").isEqualTo(HttpStatus.OK);
+        assertThat(bill(f.desk(), atCheckout(f.env()), SVC, List.of(pct(15, "goodwill")), null).getStatusCode()).as("off").isEqualTo(HttpStatus.CREATED);
     }
 
     @Test
@@ -185,7 +185,7 @@ class S18QaFin018DiscountApprovalApiTest extends S10QaBillingSupport {
         assertThat(code(checkout(f.desk(), atCheckout(f.env()), List.of(free)))).as("free-text charge without reason").isEqualTo("REASON_REQUIRED");
         assertThat(code(checkout(f.desk(), atCheckout(f.env()), SVC, "discount", 20))).as("legacy scalar discount").isEqualTo("REASON_REQUIRED");
         ResponseEntity<Map> ok = bill(f.desk(), atCheckout(f.env()), SVC, List.of(pct(5, "price_match")), null);
-        assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(count(f.env(), "SELECT count(*) FROM invoice_discounts WHERE invoice_id = ?::uuid AND reason_code = 'price_match' AND approval_id IS NULL",
                 ok.getBody().get("id"))).isEqualTo(1);
     }
@@ -213,7 +213,7 @@ class S18QaFin018DiscountApprovalApiTest extends S10QaBillingSupport {
         assertThat(code(bill(f.desk(), a, SVC, List.of(pct(20, "goodwill")), id))).isEqualTo("APPROVAL_NOT_USABLE");
         // F-API-08: issued with it, once
         ResponseEntity<Map> issued = bill(f.desk(), a, SVC, List.of(pct(15, "goodwill")), id);
-        assertThat(issued.getStatusCode()).as("%s", issued.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(issued.getStatusCode()).as("%s", issued.getBody()).isEqualTo(HttpStatus.CREATED);
         assertThat(count(f.env(), "SELECT count(*) FROM invoice_discounts WHERE invoice_id = ?::uuid AND approval_id = ?::uuid", issued.getBody().get("id"), id))
                 .isEqualTo(1);
         assertThat(code(bill(f.desk(), atCheckout(f.env()), SVC, List.of(pct(15, "goodwill")), id))).isEqualTo("APPROVAL_NOT_USABLE");
@@ -436,7 +436,7 @@ class S18QaFin018DiscountApprovalApiTest extends S10QaBillingSupport {
         Object ovId = askOk(f.desk(), oe, List.of(ov), List.of());
         assertThat(decide(owner, ovId, "approve", "in_app", null).getStatusCode()).isEqualTo(HttpStatus.OK);
         ResponseEntity<Map> ovBill = checkout(f.desk(), oe, List.of(ov), "discountApprovalId", String.valueOf(ovId));
-        assertThat(ovBill.getStatusCode()).as("%s", ovBill.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(ovBill.getStatusCode()).as("%s", ovBill.getBody()).isEqualTo(HttpStatus.CREATED);
         String ovInvoice = (String) ovBill.getBody().get("id");
         // pay the override bill, then an approved refund of 100.00
         assertThat(pay(owner, ovInvoice, "cash", ovBill.getBody().get("total")).getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -492,7 +492,7 @@ class S18QaFin018DiscountApprovalApiTest extends S10QaBillingSupport {
         ResponseEntity<Map> later = exchange("/v1/billing/discount-approvals/" + id + "/pay-later", HttpMethod.POST, authed(f.desk()), Map.class);
         assertThat(later.getBody()).containsEntry("payLater", true).containsEntry("billStatus", "awaiting_approval");
         decide(f.owner(), id, "approve", "in_app", null);
-        assertThat(bill(f.desk(), entry, SVC, List.of(pct(15, "goodwill")), id).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(bill(f.desk(), entry, SVC, List.of(pct(15, "goodwill")), id).getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(exchange("/v1/billing/discount-approvals/" + id + "/pay-later", HttpMethod.POST, authed(f.desk()), Map.class).getStatusCode())
                 .as("used approval").isEqualTo(HttpStatus.CONFLICT);
     }

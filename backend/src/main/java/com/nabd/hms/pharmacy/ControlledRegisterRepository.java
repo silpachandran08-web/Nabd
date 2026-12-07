@@ -53,6 +53,22 @@ class ControlledRegisterRepository {
                 t, invoiceId);
     }
 
+    /** PHL-027: the statutory register an item is entered in (by its schedule class and the clinic's market); empty for an uncontrolled item. */
+    Optional<String> registerTypeOf(UUID t, UUID itemId) {
+        return jdbc.query("SELECT r.register_type FROM pharmacy_item_profiles p JOIN tenants tn ON tn.id = p.tenant_id " +
+                        "JOIN pharmacy_schedule_rules r ON r.schedule_class = p.schedule_class AND r.market = trim(tn.region_code) " +
+                        "WHERE p.tenant_id = ? AND p.item_id = ? AND r.register_type IS NOT NULL",
+                (rs, n) -> rs.getString(1), t, itemId).stream().findFirst();
+    }
+
+    /** PHL-038: the register type of the item sold under a price-list code (empty for an uncontrolled item or an unknown code). */
+    Optional<String> registerTypeOfCode(UUID t, String chargeCode) {
+        return jdbc.query("SELECT r.register_type FROM charge_catalogue c JOIN pharmacy_item_profiles p ON p.tenant_id = c.tenant_id AND p.item_id = c.id " +
+                        "JOIN tenants tn ON tn.id = c.tenant_id JOIN pharmacy_schedule_rules r ON r.schedule_class = p.schedule_class AND r.market = trim(tn.region_code) " +
+                        "WHERE c.tenant_id = ? AND c.code = ? AND r.register_type IS NOT NULL",
+                (rs, n) -> rs.getString(1), t, chargeCode).stream().findFirst();
+    }
+
     /** name and address of a patient, for the register row (the row stores them encrypted). */
     Optional<String[]> patient(UUID t, UUID patientId) {
         if (patientId == null) {
@@ -71,12 +87,13 @@ class ControlledRegisterRepository {
 
     void insert(UUID id, UUID t, String registerType, long seq, String kind, UUID itemId, UUID batchId, int qty, Integer balance, UUID movementId,
                 UUID invoiceId, byte[] nameEnc, byte[] addressEnc, String prescriberName, String prescriberRegNo, String rxRef, UUID recordedBy,
-                java.time.Instant recordedAt, LocalDate entryDate, UUID corrects, String correctionField, String correctionReason, LocalDate retainUntil) {
+                java.time.Instant recordedAt, LocalDate entryDate, UUID corrects, String correctionField, String correctionReason, LocalDate retainUntil, java.time.Instant occurredAt, boolean recordedLate) {
         jdbc.update("INSERT INTO controlled_register_entries (id, tenant_id, register_type, seq, entry_kind, item_id, batch_id, qty, running_balance, " +
                         "movement_id, invoice_id, patient_name_enc, patient_address_enc, prescriber_name, prescriber_reg_no, rx_ref, recorded_by, recorded_at, " +
-                        "entry_date, corrects_entry_id, correction_field, correction_reason, retain_until) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        "entry_date, corrects_entry_id, correction_field, correction_reason, retain_until, occurred_at, recorded_late) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 id, t, registerType, seq, kind, itemId, batchId, qty, balance, movementId, invoiceId, nameEnc, addressEnc, prescriberName, prescriberRegNo,
-                rxRef, recordedBy, java.sql.Timestamp.from(recordedAt), Date.valueOf(entryDate), corrects, correctionField, correctionReason, Date.valueOf(retainUntil));
+                rxRef, recordedBy, java.sql.Timestamp.from(recordedAt), Date.valueOf(entryDate), corrects, correctionField, correctionReason, Date.valueOf(retainUntil),
+                occurredAt == null ? null : java.sql.Timestamp.from(occurredAt), recordedLate);
     }
 
     Optional<Stored> find(UUID t, String registerType, UUID id) {
@@ -109,6 +126,22 @@ class ControlledRegisterRepository {
                 ROW, t, registerType, Date.valueOf(from), Date.valueOf(to), afterSeq, limit);
     }
 
+    long count(UUID t, String registerType, LocalDate from, LocalDate to) {
+        return jdbc.queryForObject("SELECT count(*) FROM controlled_register_entries WHERE tenant_id = ? AND register_type = ? AND entry_date BETWEEN ? AND ?",
+                Long.class, t, registerType, Date.valueOf(from), Date.valueOf(to));
+    }
+
+    /** Deletes entries whose retain_until is before today and that no still-retained row refers to; returns the number per register type. The flag is transaction-local. */
+    java.util.Map<String, Integer> purgeExpired(UUID t, LocalDate today) {
+        jdbc.queryForObject("SELECT set_config('app.register_purge', 'on', true)", String.class);
+        java.util.Map<String, Integer> out = new java.util.TreeMap<>();
+        jdbc.query("DELETE FROM controlled_register_entries e WHERE e.tenant_id = ? AND e.retain_until < ? AND NOT EXISTS (SELECT 1 FROM controlled_register_entries k " +
+                        "WHERE k.tenant_id = e.tenant_id AND k.corrects_entry_id = e.id AND k.retain_until >= ?) RETURNING e.register_type",
+                (org.springframework.jdbc.core.RowCallbackHandler) rs -> out.merge(rs.getString(1), 1, Integer::sum), t, Date.valueOf(today), Date.valueOf(today));
+        jdbc.queryForObject("SELECT set_config('app.register_purge', 'off', true)", String.class);
+        return out;
+    }
+
     private static final String SELECT_ROW = "SELECT e.*, c.name AS item_name, b.batch_no, (SELECT k.seq FROM controlled_register_entries k WHERE k.id = e.corrects_entry_id) AS corrects_seq " +
             "FROM controlled_register_entries e JOIN charge_catalogue c ON c.id = e.item_id LEFT JOIN stock_batches b ON b.id = e.batch_id ";
 
@@ -117,7 +150,8 @@ class ControlledRegisterRepository {
                 rs.getObject("running_balance", Integer.class), rs.getBytes("patient_name_enc"), rs.getBytes("patient_address_enc"),
                 rs.getString("prescriber_name"), rs.getString("prescriber_reg_no"), rs.getString("rx_ref"), rs.getObject("recorded_by", UUID.class),
                 rs.getTimestamp("recorded_at").toInstant(), rs.getDate("entry_date").toLocalDate(), rs.getObject("corrects_entry_id", UUID.class),
-                rs.getString("correction_field"), rs.getString("correction_reason"), rs.getDate("retain_until").toLocalDate(), rs.getObject("corrects_seq", Long.class));
+                rs.getString("correction_field"), rs.getString("correction_reason"), rs.getDate("retain_until").toLocalDate(), rs.getObject("corrects_seq", Long.class),
+                rs.getTimestamp("occurred_at") == null ? null : rs.getTimestamp("occurred_at").toInstant(), rs.getBoolean("recorded_late"));
 
     Optional<Row> one(UUID t, String registerType, UUID id) {
         return jdbc.query(SELECT_ROW + "WHERE e.tenant_id = ? AND e.register_type = ? AND e.id = ?", ROW, t, registerType, id).stream().findFirst();
@@ -127,10 +161,10 @@ class ControlledRegisterRepository {
     record Row(UUID id, long seq, String registerType, String entryKind, UUID itemId, String itemName, UUID batchId, String batchNo, int qty,
                Integer runningBalance, byte[] nameEnc, byte[] addressEnc, String prescriberName, String prescriberRegNo, String rxRef, UUID recordedBy,
                java.time.Instant recordedAt, LocalDate entryDate, UUID correctsEntryId, String correctionField, String correctionReason,
-               LocalDate retainUntil, Long correctsSeq) {
+               LocalDate retainUntil, Long correctsSeq, java.time.Instant occurredAt, boolean recordedLate) {
         RegisterDtos.Entry toEntry(String name, String address) {
             return new RegisterDtos.Entry(id, seq, registerType, entryKind, itemId, itemName, batchId, batchNo, qty, runningBalance, name, address,
-                    prescriberName, prescriberRegNo, rxRef, recordedBy, recordedAt, entryDate, correctsEntryId, correctsSeq, correctionField, correctionReason, retainUntil);
+                    prescriberName, prescriberRegNo, rxRef, recordedBy, recordedAt, entryDate, correctsEntryId, correctsSeq, correctionField, correctionReason, retainUntil, occurredAt, recordedLate);
         }
     }
 }

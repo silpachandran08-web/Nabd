@@ -49,7 +49,7 @@ public class ReportScheduleJob {
                 try {
                     if (Boolean.TRUE.equals(tenantScope.run(tenant, () -> service.runOne(id)))) runs++;
                 } catch (RuntimeException e) {
-                    log.warn("report schedule {} run failed for tenant {} ({})", id, tenant, e.getClass().getSimpleName());
+                    log.warn("report schedule {} run failed for tenant {} ({})", id, tenant, e.getClass().getSimpleName()); // log-phi-ok: exception class name
                     tenantScope.run(tenant, () -> service.runFailed(id));
                 }
             }
@@ -62,7 +62,7 @@ public class ReportScheduleJob {
                                     + "It works for 7 days and 3 downloads:\n\n" + d.url());
                     sent = true;
                 } catch (RuntimeException e) {
-                    log.warn("report delivery {} email failed ({})", d.deliveryId(), e.getClass().getSimpleName());
+                    log.warn("report delivery {} email failed ({})", d.deliveryId(), e.getClass().getSimpleName()); // log-phi-ok: exception class name
                     sent = false;
                 }
                 boolean ok = sent;

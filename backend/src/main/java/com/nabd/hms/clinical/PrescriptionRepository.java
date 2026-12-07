@@ -53,6 +53,7 @@ class PrescriptionRepository {
     /** CLN-023: revoked_at comes from this module's prescription_rx_tokens (null = never issued or not revoked). */
     private static final String COLS = "id, tenant_id, queue_entry_id, patient_id, doctor_id, status, created_at, signed_at, allergy_snapshot, "
             + "safety_dictionary_version, signed_by, signed_by_registration_no, allergy_snapshot::text AS allergy_snapshot_json, "
+            + "cds_source, cds_rule_versions::text AS cds_rule_versions_json, "
             + "(SELECT t.revoked_at FROM prescription_rx_tokens t WHERE t.tenant_id = prescriptions.tenant_id "
             + "AND t.prescription_id = prescriptions.id) AS revoked_at";
 
@@ -75,7 +76,7 @@ class PrescriptionRepository {
     }
 
     List<PrescriptionItemRow> findItems(UUID tenantId, UUID prescriptionId) {
-        return jdbc.query("SELECT id, tenant_id, prescription_id, drug_name, dosage, frequency, duration, instructions, allergy_override_reason, display_order, overrides, brand_name, sig_pattern, route, quantity, quantity_unit, drug_id, generic_name_snapshot, validity_days, refills_allowed, overrides::text AS overrides_json FROM prescription_items WHERE tenant_id = ? AND prescription_id = ? " +
+        return jdbc.query("SELECT id, tenant_id, prescription_id, drug_name, dosage, frequency, duration, instructions, allergy_override_reason, display_order, overrides, brand_name, sig_pattern, route, quantity, quantity_unit, drug_id, generic_name_snapshot, validity_days, refills_allowed, no_substitution, line_kind, remedy::text AS remedy_json, herbal::text AS herbal_json, overrides::text AS overrides_json FROM prescription_items WHERE tenant_id = ? AND prescription_id = ? " +
                         "ORDER BY display_order",
                 itemMapper(), tenantId, prescriptionId);
     }
@@ -99,13 +100,14 @@ class PrescriptionRepository {
         for (PrescriptionItemRow item : items) {
             jdbc.update("INSERT INTO prescription_items (tenant_id, prescription_id, drug_name, dosage, frequency, " +
                             "  duration, instructions, allergy_override_reason, display_order, overrides, brand_name, sig_pattern, " +
-                            "  route, quantity, quantity_unit, drug_id, generic_name_snapshot, validity_days, refills_allowed) " +
-                            "VALUES (?,?,?,?,?,?,?,?,?,?::jsonb,?,?,?,?,?,?, " + GENERIC_OF + ", ?, ?)",
+                            "  route, quantity, quantity_unit, drug_id, generic_name_snapshot, validity_days, refills_allowed, no_substitution, line_kind, remedy, herbal) " +
+                            "VALUES (?,?,?,?,?,?,?,?,?,?::jsonb,?,?,?,?,?,?, " + GENERIC_OF + ", ?, ?, ?, ?, ?::jsonb, ?::jsonb)",
                     tenantId, prescriptionId, item.drugName(), item.dosage(), item.frequency(), item.duration(),
                     item.instructions(), item.allergyOverrideReason(), order++,
                     item.overridesJson() == null ? "[]" : item.overridesJson(),
                     item.brandName(), item.sigPattern(), item.route(), item.quantity(), item.quantityUnit(), item.drugId(), item.drugId(),
-                    item.validityDays(), item.refillsAllowed());
+                    item.validityDays(), item.refillsAllowed(), item.noSubstitution(), item.lineKind() == null ? "allopathic" : item.lineKind(),
+                    item.remedyJson(), item.herbalJson());
         }
     }
 
@@ -180,26 +182,28 @@ class PrescriptionRepository {
      * DOC-R3: the allergy snapshot is written in the same UPDATE as the status flip. V51's trigger refuses any later
      * UPDATE of a signed row, so this is the only moment it can be written. */
     int sign(UUID tenantId, UUID prescriptionId, String allergySnapshotJson, String safetyDictionaryVersion,
-             UUID signedBy, String signedByRegistrationNo) {
+             UUID signedBy, String signedByRegistrationNo, String cdsSource, String cdsRuleVersionsJson) {
+        // CLN-035: cds_source / cds_rule_versions are written with the status flip, like the snapshot (V51 freezes the row after).
         // CLN-005: signer and the licence number it signed under are stored with the status flip (V1221 CHECK).
         return jdbc.update("UPDATE prescriptions SET status = 'signed', signed_at = now(), allergy_snapshot = ?::jsonb, " +
-                "safety_dictionary_version = ?, signed_by = ?, signed_by_registration_no = ? " +
+                "safety_dictionary_version = ?, signed_by = ?, signed_by_registration_no = ?, cds_source = ?, cds_rule_versions = ?::jsonb " +
                 "WHERE tenant_id = ? AND id = ? AND status = 'draft'",
-                allergySnapshotJson, safetyDictionaryVersion, signedBy, signedByRegistrationNo, tenantId, prescriptionId);
+                allergySnapshotJson, safetyDictionaryVersion, signedBy, signedByRegistrationNo, cdsSource, cdsRuleVersionsJson, tenantId, prescriptionId);
     }
 
     /** CLN-020 type-ahead. Three sources in one statement, in this order: (0) the regional drug master (prefix on every word
      * or the brand, trigram for 3+ characters), boosted by this clinic's and this doctor's usage (drug_usage, a small table:
      * no scan of prescription history); (1) pharmacy items not linked to a drug; (2) names this tenant prescribed before
      * that are free text (prefix only, V53 index). `like` is the brand pattern, `legacyLike`/`prefix` are already-escaped
-     * lower-cased patterns. Names and drug ids only: no patient, doctor or prescription identifiers leave this query. */
+     * lower-cased patterns. CLN-026: in_stock is read live from active, unexpired stock_batches (FEFO-usable), NULL for external-mode tenants, never cached. Names and drug ids only: no patient, doctor or prescription identifiers leave this query. */
     List<DrugSuggestionRow> searchDrugs(UUID tenantId, UUID doctorId, String region, String tsQuery, String brandLike,
                                         String legacyLike, String prefix, int limit) {
         return jdbc.query(
                 "SELECT name, source, code, in_stock, rx_only, drug_id, brand, strength, form, generic, schedule FROM (" +
                         " SELECT name, source, code, in_stock, rx_only, drug_id, brand, strength, form, generic, schedule, src_rank, boost, pfx FROM (" +
                         "  SELECT m.brand AS name, 'master' AS source, NULL::text AS code, " +
-                        "   EXISTS (SELECT 1 FROM charge_catalogue c WHERE c.tenant_id = ? AND c.drug_id = m.id AND c.active AND c.stock_qty > 0) AS in_stock, " +
+                        "   CASE WHEN EXISTS (SELECT 1 FROM pharmacy_settings ps WHERE ps.tenant_id = ? AND ps.mode <> 'external') THEN EXISTS (SELECT 1 FROM charge_catalogue c WHERE c.tenant_id = ? AND c.drug_id = m.id AND c.active AND " +
+                        "   EXISTS (SELECT 1 FROM stock_batches b WHERE b.tenant_id = c.tenant_id AND b.item_id = c.id AND b.status = 'active' AND b.qty_on_hand > 0 AND (b.expiry_date IS NULL OR b.expiry_date >= current_date))) END AS in_stock, " +
                         "   (cardinality(m.schedule) > 0) AS rx_only, m.id AS drug_id, m.brand AS brand, m.strength AS strength, m.form AS form, " +
                         "   (SELECT array_agg(g.name ORDER BY g.name) FROM drug_ingredients d JOIN ingredients g ON g.id = d.ingredient_id WHERE d.drug_id = m.id) AS generic, " +
                         "   m.schedule AS schedule, 0 AS src_rank, t.boost AS boost, t.pfx AS pfx " +
@@ -213,7 +217,7 @@ class PrescriptionRepository {
                         "        ORDER BY COALESCE(u.boost, 0) DESC, (lower(m2.brand) LIKE ? ESCAPE '\\') DESC, rnk DESC, m2.brand, m2.id LIMIT ?) t " +
                         "  JOIN drug_master m ON m.id = t.id) master_rows " +
                         " UNION ALL " +
-                        " SELECT c.name, 'pharmacy', c.code, (c.stock_qty > 0), c.is_rx, NULL, NULL, NULL, NULL, NULL::text[], NULL::text[], 1, 0, false " +
+                        " SELECT c.name, 'pharmacy', c.code, CASE WHEN EXISTS (SELECT 1 FROM pharmacy_settings ps WHERE ps.tenant_id = ? AND ps.mode <> 'external') THEN EXISTS (SELECT 1 FROM stock_batches b WHERE b.tenant_id = c.tenant_id AND b.item_id = c.id AND b.status = 'active' AND b.qty_on_hand > 0 AND (b.expiry_date IS NULL OR b.expiry_date >= current_date)) END, c.is_rx, NULL, NULL, NULL, NULL, NULL::text[], NULL::text[], 1, 0, false " +
                         "  FROM charge_catalogue c " +
                         "  WHERE c.tenant_id = ? AND c.stock_qty IS NOT NULL AND c.active AND c.drug_id IS NULL AND lower(c.name) LIKE ? ESCAPE '\\' " +
                         " UNION ALL " +
@@ -229,8 +233,8 @@ class PrescriptionRepository {
                         (Boolean) rs.getObject("in_stock"), (Boolean) rs.getObject("rx_only"), rs.getString("drug_id"),
                         rs.getString("brand"), rs.getString("strength"), rs.getString("form"), strings(rs.getArray("generic")),
                         strings(rs.getArray("schedule"))),
-                tenantId, prefix, tsQuery, tenantId, doctorId, region, tsQuery, brandLike, prefix, limit,
-                tenantId, legacyLike, tenantId, prefix, prefix, limit);
+                tenantId, tenantId, prefix, tsQuery, tenantId, doctorId, region, tsQuery, brandLike, prefix, limit,
+                tenantId, tenantId, legacyLike, tenantId, prefix, prefix, limit);
     }
 
     private static List<String> strings(java.sql.Array a) throws java.sql.SQLException {
@@ -344,7 +348,8 @@ class PrescriptionRepository {
                 rs.getString("safety_dictionary_version"),
                 rs.getString("signed_by") == null ? null : UUID.fromString(rs.getString("signed_by")),
                 rs.getString("signed_by_registration_no"),
-                rs.getTimestamp("revoked_at") == null ? null : rs.getTimestamp("revoked_at").toInstant());
+                rs.getTimestamp("revoked_at") == null ? null : rs.getTimestamp("revoked_at").toInstant(),
+                rs.getString("cds_source"), rs.getString("cds_rule_versions_json"));
     }
 
     private RowMapper<PrescriptionItemRow> itemMapper() {
@@ -367,6 +372,8 @@ class PrescriptionRepository {
                 rs.getString("drug_id"),
                 rs.getString("generic_name_snapshot"),
                 rs.getObject("validity_days", Integer.class),
-                rs.getInt("refills_allowed"));
+                rs.getInt("refills_allowed"),
+                rs.getBoolean("no_substitution"),
+                rs.getString("line_kind"), rs.getString("remedy_json"), rs.getString("herbal_json"));
     }
 }

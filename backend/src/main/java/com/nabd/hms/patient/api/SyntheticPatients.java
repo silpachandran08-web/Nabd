@@ -15,4 +15,10 @@ public interface SyntheticPatients {
     Batch purgeBatch(int limit);
 
     long remaining();
+
+    /** ADM-003: inserts {@code count} demo patients (is_synthetic) for the calling clinic; phones are prefix + zero-padded sequence. */
+    void seed(String phonePrefix, int nsnLength, int count);
+
+    /** ADM-003: ids of the calling clinic's demo patients, ordered by name, at most {@code limit}. */
+    java.util.List<java.util.UUID> ids(int limit);
 }

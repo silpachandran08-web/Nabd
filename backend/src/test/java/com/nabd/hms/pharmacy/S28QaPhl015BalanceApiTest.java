@@ -419,7 +419,7 @@ class S28QaPhl015BalanceApiTest extends ApiTestBase {
             su().execute(sql);
             su().execute(sql);
         }
-        assertThat(su().queryForObject("SELECT count(*) FROM template_catalogue WHERE key = 'rx_balance_ready'", Integer.class)).isEqualTo(before).isEqualTo(4);
+        assertThat(su().queryForObject("SELECT count(*) FROM template_catalogue WHERE key = 'rx_balance_ready'", Integer.class)).isEqualTo(before).isEqualTo(8); // en, hi, kn, te (V3901) + the FEF-042 languages (V4961)
         assertThat(su().queryForObject("SELECT count(*) FROM information_schema.columns WHERE table_name = 'pharmacy_worklist_entries' AND column_name IN "
                 + "('refill_count_allowed','refill_interval_days','fills_done','last_fill_at','balance_notified_at')", Integer.class)).isEqualTo(5);
     }

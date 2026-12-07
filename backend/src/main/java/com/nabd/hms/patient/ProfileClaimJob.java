@@ -44,7 +44,7 @@ public class ProfileClaimJob {
                 tenantScope.run(tenantId, () -> service.runDaily());
                 n++;
             } catch (RuntimeException e) {
-                log.warn("profile claim pass failed for tenant {} ({}); the next run retries", tenantId, e.getClass().getSimpleName());
+                log.warn("profile claim pass failed for tenant {} ({}); the next run retries", tenantId, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
         }
         return n;

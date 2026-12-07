@@ -6,9 +6,9 @@ import StatusPill from "../../ui/StatusPill";
 import { EmptyState, ErrorState } from "../../ui/StateViews";
 import type { DoctorQueue, Grants } from "../types";
 
-export default function SideColumn({ doctors, rosterFailed, onRetryRoster, callbacks, grants, onAnnounce, onClear }: {
+export default function SideColumn({ doctors, rosterFailed, onRetryRoster, callbacks, grants, onAnnounce, onClear, onReplies }: {
   doctors: DoctorQueue[]; rosterFailed: boolean; onRetryRoster: () => void; callbacks: CallbackEntryResponse[]; grants: Grants;
-  onAnnounce: (doctorId: string) => void; onClear: (doctorId: string) => void;
+  onAnnounce: (doctorId: string) => void; onClear: (doctorId: string) => void; onReplies?: (doctorId: string, delayId: string) => void;
 }) {
   const t = useTranslations("arrivals.side");
   const tc = useTranslations("common");
@@ -36,6 +36,7 @@ export default function SideColumn({ doctors, rosterFailed, onRetryRoster, callb
               {d.delay ? (
                 <div className={styles.delayLine}>
                   <span><StatusPill tone="danger" label={t("delayed")} icon="clock" /> {d.delay.reason ? t("lateReason", { min: d.delay.delayMinutes ?? 0, reason: d.delay.reason }) : t("late", { min: d.delay.delayMinutes ?? 0 })}</span>
+                  {d.delay.delayId && onReplies && <button type="button" className={styles.actionBtn} onClick={() => onReplies(d.id, d.delay!.delayId as string)}>{t("delayReplies")}</button>}
                   {grants.queueEdit && <button type="button" className={styles.actionBtn} onClick={() => onClear(d.id)}>{t("clearDelay")}</button>}
                 </div>
               ) : grants.queueEdit && (

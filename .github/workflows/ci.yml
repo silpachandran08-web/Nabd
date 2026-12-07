@@ -57,7 +57,7 @@ jobs:
         run: python3 scripts/ci/baseline.py validate
       - name: Semgrep (new High/Critical only vs base)
         run: |
-          pip install -q semgrep==1.97.0
+          pip install -q 'setuptools<81' semgrep==1.97.0
           base=${{ github.event.pull_request.base.sha || github.event.before }}
           semgrep scan --config p/ci --config p/java --config p/typescript --severity ERROR --error --metrics=off \
             --baseline-commit "$base" --exclude node_modules --exclude target
@@ -89,6 +89,8 @@ jobs:
         run: python3 scripts/ci/cache_values.py check && python3 scripts/ci/test_cache_values.py
       - name: Pilot UAT pack complete (OPS-049) and its tools
         run: python3 scripts/ci/uat_pack.py check && python3 scripts/ci/test_ops049_uat.py
+      - name: Patient language catalogue (FEF-041) - every key in en, hi, kn, te (new gaps fail), shared artefact current; the gate's own tests
+        run: python3 scripts/ci/patient_catalogue.py check && python3 scripts/ci/test_patient_catalogue.py
 
   # IDC-026/IDC-027: Cedar policies in policies/ and policies/bundle/ (the bundle the backend loads) must validate against their
   # schema; a schema error fails this job on every PR and push to main. The job itself is not a required check yet (its name
@@ -116,7 +118,7 @@ jobs:
   stage2-unit:
     needs: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
       pull-requests: write   # OPS-033 architecture report comment

@@ -10,6 +10,7 @@ import { navAllowed, useEntitlements } from "../../lib/entitlements";
 import { useHasMounted } from "../../lib/useHasMounted";
 import { nextWaiting, useCallNext } from "./callNext";
 import { useSoloQueue, type SoloRow } from "./useSoloQueue";
+import { useSoloSession } from "./useSoloSession";
 
 const STAGE: Record<string, string> = { checked_in: "Arrived", waiting: "Waiting", vitals_pending: "Vitals", vitals_done: "Ready", in_consult: "In consult", procedures_pending: "Procedures" };
 const waitMin = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -25,6 +26,7 @@ export default function SoloToday() {
   const next = nextWaiting(open);
   const call = useCallNext(next, refetch);
   const canMove = mounted && can("queue:edit");
+  const session = useSoloSession(canMove);
   const canConsult = mounted && can("clinical:view");
   const ent = useEntitlements();
   const canRx = mounted && can("clinical:edit");
@@ -46,6 +48,7 @@ export default function SoloToday() {
         </div>
       )}
       {call.error && <div className={styles.notice} role="alert">{call.error}</div>}
+      {session.error && <div className={styles.notice} role="alert">{session.error}</div>}
 
       {loading ? <Skeleton rows={5} label="Loading your queue" />
         : error ? <ErrorState message={error} onRetry={() => void refetch()} />
@@ -63,6 +66,8 @@ export default function SoloToday() {
           {canMove && <button type="button" className={`${styles.barBtn} ${styles.barPrimary}`} disabled={!next || call.busy || !!inRoom} onClick={() => void call.callNext()}>
             {call.busy ? "Calling…" : "Call next"}
           </button>}
+          {canMove && session.state === "in" && <button type="button" className={styles.barBtn} disabled={session.busy} onClick={() => void session.pause()}>Pause</button>}
+          {canMove && session.state === "paused" && <button type="button" className={`${styles.barBtn} ${styles.barPrimary}`} disabled={session.busy} onClick={() => void session.resume()}>Resume</button>}
           {inRoom && canConsult && <button type="button" className={styles.barBtn} onClick={() => router.push(`/solo/consult?entry=${encodeURIComponent(inRoom.id)}`)}>Start</button>}
           {inRoom && canRx && <button type="button" className={styles.barBtn} onClick={() => router.push(`/consult?entry=${encodeURIComponent(inRoom.id)}&step=plan`)}>Rx</button>}
           {canPay && <button type="button" className={styles.barBtn} onClick={() => router.push(payNext ? `/checkout/${encodeURIComponent(payNext.id)}` : "/billing")}>Take payment</button>}

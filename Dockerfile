@@ -33,6 +33,8 @@ USER 10001:10001
 # MIGRATE_DB_USER and MIGRATE_DB_PASSWORD are set only on this job. Roles: infra/db/bootstrap-roles.sql (once per database).
 FROM base AS migrate
 COPY db/migrations /app/db/migrations
+COPY db/identity/migrations /app/db/identity/migrations
+COPY db/consent/migrations /app/db/consent/migrations
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-cp", "app.jar:lib/*", "com.nabd.hms.common.MigrateMain"]
 
 # API image: Flyway off (application.yml), actuator on 8081 (never routed by the ingress), OpenTelemetry agent for traces.

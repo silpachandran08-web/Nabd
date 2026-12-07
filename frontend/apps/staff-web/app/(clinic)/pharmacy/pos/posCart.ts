@@ -17,6 +17,7 @@ export type CartLine = {
 /** One more of the item (a new line, or +1). Never above the stock on hand; `added` is false when nothing changed. */
 export function addItem(cart: CartLine[], item: PosItem): { cart: CartLine[]; added: boolean } {
   const cur = cart.find((l) => l.item.code === item.code);
+  if (item.blocked) return { cart, added: false }; // PHL-035: offline, an Rx / scheduled / unpriced item needs the server
   if ((cur?.qty ?? 0) >= item.onHand) return { cart, added: false };
   return { cart: cur ? cart.map((l) => (l === cur ? { ...l, qty: l.qty + 1 } : l)) : [...cart, { item, qty: 1 }], added: true };
 }
@@ -35,7 +36,7 @@ export const tenderSettles = (rows: Tender[], totalMinor: number): boolean =>
   totalMinor > 0 && tenderError(rows, totalMinor) === null && tenderTotalMinor(rows) === totalMinor;
 
 /** `tenders` omitted = a bill without payments (a role that cannot record payments). */
-export function saleBody(cart: CartLine[], tenders?: Tender[]) {
+export function saleBody(cart: CartLine[], tenders?: Tender[], customerId?: string) {
   return {
     lineItems: cart.map((l) => ({
       chargeCode: l.item.code, quantity: l.qty,
@@ -43,6 +44,7 @@ export function saleBody(cart: CartLine[], tenders?: Tender[]) {
       ...(l.paperRxLineId ? { paperRxLineId: l.paperRxLineId } : {}),
       ...(l.ackReason ? { scheduleAckReason: l.ackReason } : {}),
     })),
+    ...(customerId ? { customerId } : {}), // PHL-033: the sale shows in this customer's last purchases
     ...(tenders ? { payments: filled(tenders).map((t) => ({ method: t.method, amount: (toMinor(t.amount) ?? 0) / 100 })) } : {}),
   };
 }

@@ -2,6 +2,7 @@ package com.nabd.hms.reports;
 
 import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.reports.dto.MoneyResponse;
+import com.nabd.hms.reports.dto.RevenueResponse;
 import com.nabd.hms.reports.dto.OverviewResponse;
 import com.nabd.hms.reports.dto.PackagesReportResponse;
 import com.nabd.hms.common.ClinicClock;
@@ -168,6 +169,26 @@ public class ReportsService {
                 repo.tenderBetween(tenantId, start, end), repo.topServicesBetween(tenantId, start, end, 5), null);
     }
 
+    /** ADM-048 Revenue by service, doctor or payer type for a period of clinic days (inclusive). */
+    @Transactional(readOnly = true)
+    public RevenueResponse revenue(UUID tenantId, Range r, String groupBy) {
+        if (!java.util.Set.of("service", "doctor", "payer").contains(groupBy)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid-group-by", "Invalid groupBy", "groupBy must be service, doctor or payer.");
+        }
+        ZoneId zone = clock.zone(tenantId);
+        Instant start = r.from().atStartOfDay(zone).toInstant();
+        Instant end = r.to().plusDays(1).atStartOfDay(zone).toInstant();
+        var region = regions.region(repo.region(tenantId).orElse("IN"));
+        var mix = repo.revenueByPayerType(tenantId, start, end);
+        var rows = switch (groupBy) {
+            case "service" -> repo.revenueByService(tenantId, start, end);
+            case "doctor" -> repo.revenueByDoctor(tenantId, start, end);
+            default -> mix;
+        };
+        return new RevenueResponse(r.from(), r.to(), groupBy, region.currency(), repo.revenueTotalMinor(tenantId, start, end), rows, mix,
+                mix.stream().anyMatch(m -> m.key().equals("insurer")), List.of());
+    }
+
     /** OWN-026 Reports → Packages for a period of clinic days (inclusive). No revenue recognition split. */
     @Transactional(readOnly = true)
     public PackagesReportResponse packages(UUID tenantId, Range r) {
@@ -184,8 +205,17 @@ public class ReportsService {
     public List<SourceBreakdownResponse> sourceBreakdown(UUID tenantId, Range r) {
         tenantContext.set(tenantId);
         long untagged = repo.untaggedVisits(tenantId, r.from(), r.to());
-        return repo.sourceBreakdown(tenantId, r.from(), r.to()).stream()
-                .map(s -> new SourceBreakdownResponse(s.source(), s.visitCount(), s.revenue(), untagged)).toList();
+        ZoneId zone = clock.zone(tenantId);
+        java.util.Map<String, Long> bookings = new java.util.HashMap<>(repo.campaignBookings(tenantId,
+                r.from().atStartOfDay(zone).toInstant(), r.to().plusDays(1).atStartOfDay(zone).toInstant()));
+        List<SourceBreakdownResponse> rows = new java.util.ArrayList<>();
+        for (var s : repo.sourceBreakdown(tenantId, r.from(), r.to())) {
+            Long b = s.sourceTag() == null ? null : bookings.remove(s.sourceTag());
+            rows.add(new SourceBreakdownResponse(s.source(), s.sourceTag(), s.visitCount(), s.revenue(), untagged, s.sourceTag() == null ? null : b == null ? 0L : b));
+        }
+        // a tag with bookings but nobody attended yet still shows, with zero visits
+        bookings.forEach((tag, n) -> rows.add(new SourceBreakdownResponse("campaign", tag, 0, java.math.BigDecimal.ZERO, untagged, n)));
+        return rows;
     }
 
     /** NB-231: same row-scoping convention as NB-051 — "own_patients_only" staff see only their own row. */
@@ -283,9 +313,9 @@ public class ReportsService {
             case "sources" -> {
                 List<SourceBreakdownResponse> rows = sourceBreakdown(tenantId, period);
                 rowCount = rows.size();
-                StringBuilder sb = new StringBuilder("source,visitCount,revenue\n");
-                rows.forEach(r -> sb.append(csvField(r.source())).append(',').append(r.visitCount())
-                        .append(',').append(r.revenue()).append('\n'));
+                StringBuilder sb = new StringBuilder("source,visitCount,revenue,tag,bookingCount\n");
+                rows.forEach(r -> sb.append(csvField(r.source())).append(',').append(r.visitCount()).append(',').append(r.revenue())
+                        .append(',').append(csvField(r.sourceTag() == null ? "" : r.sourceTag())).append(',').append(r.bookingCount() == null ? "" : r.bookingCount()).append('\n'));
                 csv = sb.toString();
             }
             case "staff-performance" -> {

@@ -81,7 +81,10 @@ class LogPhiLeakS9QaTest extends ApiTestBase {
         assertThat(SECRETS).hasSizeGreaterThanOrEqualTo(2);
         assertThat(v.getStatusCode().value()).isIn(200, 202);
         PhiMaskingConverter conv = new PhiMaskingConverter();
-        for (ILoggingEvent e : appender.list) {
+        // background threads (outbox, schedulers) still log: stop the appender so the list is no longer written while we iterate it
+        root.detachAppender(appender);
+        appender.stop();
+        for (ILoggingEvent e : List.copyOf(appender.list)) {
             String raw = e.getFormattedMessage() + (e.getThrowableProxy() == null ? "" : ThrowableProxyUtil.asString(e.getThrowableProxy()));
             String masked = conv.convert(e) + new String(new PhiJsonEncoder().encode(e));
             for (String x : SECRETS) {

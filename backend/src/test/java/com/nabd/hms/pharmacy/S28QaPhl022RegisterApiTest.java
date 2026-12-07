@@ -9,7 +9,6 @@ import com.nabd.hms.support.ClinicianFixture;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +25,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -42,6 +40,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * Tests named "PHL-022-Dn open" are open defects, disabled with the reason; the rest pass and pin what holds. Names are fixtures.
  */
 @SuppressWarnings({"unchecked", "rawtypes"})
+@org.springframework.test.context.TestPropertySource(properties = "app.pharmacy.register-export-cap=8")
 class S28QaPhl022RegisterApiTest extends ApiTestBase {
 
     private static final AtomicInteger SEQ = new AtomicInteger((int) (System.nanoTime() % 300_000) + 100_000);
@@ -59,8 +58,6 @@ class S28QaPhl022RegisterApiTest extends ApiTestBase {
     private OutboxDispatcher dispatcher;
     @Autowired
     private ControlledRegisterService registers;
-    @Autowired
-    private ApplicationContext appContext;
 
     private static JdbcTemplate su() {
         return new JdbcTemplate(superuserDataSource());
@@ -452,12 +449,61 @@ class S28QaPhl022RegisterApiTest extends ApiTestBase {
     }
 
     @Test
-    @Disabled("PHL-022-D3 open: the inspector export of patient name/address (and the register read) writes no audit event; only corrections are audited")
-    void PHL_022_D3_open_exportOfThePatientRegisterIsAudited() {
+    void PHL_022_D3_registerReadsAndExportsAreAuditedWithoutPatientData() {
         Ctx c = ctx();
         sellH1(c, h1(c, "Qa Audit H1"), "Meera Nair");
+        entries(c.token());
         exportCsv(c.token());
-        assertThat(count("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action LIKE 'pharmacy.register%export%'", c.t())).isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'pharmacy.register_read'", c.t())).isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'pharmacy.register_exported'", c.t())).isEqualTo(1);
+        String after = su().queryForObject("SELECT string_agg(after::text, ' ') FROM audit_log WHERE tenant_id = ? AND action LIKE 'pharmacy.register_%'", String.class, c.t());
+        assertThat(after).contains("\"rows\": 1").contains("\"format\": \"csv\"").doesNotContain("Meera").doesNotContain("Qa Audit");
+        // a refused export (too large, bad format) leaves no export row
+        assertThat(export(c.token(), "?format=zip").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(count("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'pharmacy.register_exported'", c.t())).isEqualTo(1);
+    }
+
+    @Test
+    void anExportOverTheRowCapIsRefusedWith422AndNothingIsAudited() {
+        Ctx c = ctx();
+        String[] item = h1(c, "Qa Cap H1");
+        for (int i = 0; i < 9; i++) sellH1(c, item, "Meera Nair");
+        ResponseEntity<byte[]> r = export(c.token(), "?from=" + today() + "&to=" + today() + "&format=csv");
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(new String(r.getBody(), StandardCharsets.UTF_8)).contains("EXPORT_TOO_LARGE");
+        assertThat(count("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'pharmacy.register_exported'", c.t())).isZero();
+        // the page read is not capped
+        assertThat(entries(c.token())).hasSize(9);
+    }
+
+    @Test
+    void theRetentionJobDeletesOnlyEntriesPastRetainUntilAndAuditsTheCount() {
+        Ctx c = ctx();
+        sellH1(c, h1(c, "Qa Retention H1"), "Meera Nair");
+        UUID live = UUID.fromString((String) entries(c.token()).get(0).get("id"));
+        UUID old = UUID.randomUUID();
+        UUID keepsOriginal = UUID.randomUUID();
+        UUID youngCorrection = UUID.randomUUID();
+        String base = "INSERT INTO controlled_register_entries (id, tenant_id, register_type, seq, entry_kind, item_id, qty, recorded_by, recorded_at, entry_date, retain_until%s) " +
+                "SELECT ?, tenant_id, 'IN_H1', ?, '%s', item_id, 1, recorded_by, now() - interval '4 years', current_date - 1500, current_date - %d%s FROM controlled_register_entries WHERE id = ?";
+        su().update(String.format(base, "", "issue", 400, ""), old, 901, live);
+        su().update(String.format(base, "", "issue", 400, ""), keepsOriginal, 902, live);
+        // a correction still inside its retention keeps the expired original it refers to (the foreign key and the audit trail)
+        su().update(String.format(base, ", corrects_entry_id", "correction", -10, ", '" + keepsOriginal + "'"), youngCorrection, 903, live);
+        assertThat(registersJob().runOnce()).isGreaterThanOrEqualTo(1);
+        assertThat(count("SELECT count(*) FROM controlled_register_entries WHERE id = ?", old)).isZero();
+        assertThat(count("SELECT count(*) FROM controlled_register_entries WHERE id IN (?, ?, ?)", live, keepsOriginal, youngCorrection)).isEqualTo(3);
+        assertThat(count("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'pharmacy.register_purged'", c.t())).isEqualTo(1);
+        registersJob().runOnce(); // nothing more of this clinic's to delete: no second audit row, and the purge flag did not leak into the next transaction
+        assertThat(count("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'pharmacy.register_purged'", c.t())).isEqualTo(1);
+        assertThatThrownBy(() -> su().update("DELETE FROM controlled_register_entries WHERE id = ?", youngCorrection)).hasMessageContaining("append-only");
+    }
+
+    @Autowired
+    private ControlledRegisterRetentionJob retentionJob;
+
+    private ControlledRegisterRetentionJob registersJob() {
+        return retentionJob;
     }
 
     // ---- export validation, CSV injection, PDF scripts ---------------------------------------------------------------------
@@ -625,12 +671,5 @@ class S28QaPhl022RegisterApiTest extends ApiTestBase {
             return null;
         });
         assertThat(count("SELECT count(*) FROM controlled_register_entries WHERE id IN (?, ?)", old, boundary)).isEqualTo(2);
-    }
-
-    @Test
-    @Disabled("PHL-022-D5 open: nothing sets app.register_purge, so no job ever archives an entry past retain_until (spec NFR: 'Retention enforced by job'); the trigger only permits it")
-    void PHL_022_D5_open_aRetentionJobExists() {
-        Set<String> names = Set.of(appContext.getBeanDefinitionNames());
-        assertThat(names.stream().anyMatch(n -> n.toLowerCase().contains("register") && (n.toLowerCase().contains("purge") || n.toLowerCase().contains("retention")))).isTrue();
     }
 }

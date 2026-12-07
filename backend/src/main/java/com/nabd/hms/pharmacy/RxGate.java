@@ -77,10 +77,12 @@ public class RxGate {
             if (l.isRx() && l.prescriptionItemId() == null && l.paperRxLineId() == null) {
                 block(tenantId, staffId, ip, l, "rx-required", "Prescription required",
                         l.chargeCode() + " is prescription-only. Link it to a signed prescription line before billing it.");
+                continue; // PHL-037: only reached for an offline bill, where the finding is recorded and the bill stands
             }
         }
         paper.refusal(tenantId, lines).ifPresent(r -> block(tenantId, staffId, ip, r.line(), r.type(), r.title(), r.detail())); // PHL-020
         Map<UUID, Integer> requested = new LinkedHashMap<>();
+        java.util.Set<UUID> noClaim = new java.util.HashSet<>(); // PHL-037: offline lines the gate let through with a finding: no claim is booked for them
         for (Line l : lines) {
             if (l.prescriptionItemId() != null) requested.merge(l.prescriptionItemId(), l.quantity(), Integer::sum);
         }
@@ -88,6 +90,8 @@ public class RxGate {
 
         Map<UUID, RxItemRow> rows = repo.lockItems(tenantId, requested.keySet());
         Map<UUID, BigDecimal> dispensed = repo.dispensed(tenantId, requested.keySet()); // after the lock: sees committed fills
+        Map<UUID, BigDecimal> elsewhere = repo.claimedElsewhere(requested.keySet());
+        elsewhere.forEach((id, q) -> dispensed.merge(id, q, BigDecimal::add)); // PHL-034: another pharmacy's fill counts
         UUID owner = patientId;
         for (Line l : lines) {
             if (l.prescriptionItemId() == null) continue;
@@ -95,6 +99,8 @@ public class RxGate {
             if (row == null) { // unknown or another tenant's id: same answer, nothing leaked
                 block(tenantId, staffId, ip, l, "rx-required", "Prescription required",
                         "The linked prescription line for " + l.chargeCode() + " was not found. Link a signed prescription line.");
+                noClaim.add(l.prescriptionItemId());
+                continue;
             }
             if (!"signed".equals(row.status())) {
                 block(tenantId, staffId, ip, l, "rx-not-signed", "Prescription not signed",
@@ -112,7 +118,8 @@ public class RxGate {
         }
         java.util.Set<UUID> lapsed = worklist.lapsedLines(tenantId, requested.keySet().toArray(UUID[]::new)); // PHL-012: In-house Rx validity
         for (Line l : lines) {
-            if (l.prescriptionItemId() != null && (lapsed.contains(l.prescriptionItemId()) || rows.get(l.prescriptionItemId()).lapsed())) { // CLN-024: per-line validity
+            if (l.prescriptionItemId() != null && !noClaim.contains(l.prescriptionItemId())
+                    && (lapsed.contains(l.prescriptionItemId()) || rows.get(l.prescriptionItemId()).lapsed())) { // CLN-024: per-line validity
                 block(tenantId, staffId, ip, l, "rx-expired", "Prescription expired",
                         "The prescription for " + l.chargeCode() + " has passed its validity date and can no longer be dispensed.");
             }
@@ -121,7 +128,7 @@ public class RxGate {
         Map<UUID, Instant> nextRefill = worklist.nextRefillAt(tenantId, requested.keySet().toArray(UUID[]::new));
         Instant now = clock.now();
         for (Line l : lines) {
-            if (l.prescriptionItemId() == null) continue;
+            if (l.prescriptionItemId() == null || noClaim.contains(l.prescriptionItemId())) continue;
             RxItemRow row = rows.get(l.prescriptionItemId());
             BigDecimal done = dispensed.getOrDefault(row.id(), BigDecimal.ZERO);
             Instant next = nextRefill.get(row.id());
@@ -144,13 +151,25 @@ public class RxGate {
                 if (row.refills() > 0 && done.compareTo(allowed) >= 0) {
                     block(tenantId, staffId, ip, l, "REFILLS_EXHAUSTED", "No refills left",
                             "The prescription for " + l.chargeCode() + " has been dispensed with all " + row.refills() + " refills.");
+                } else {
+                    block(tenantId, staffId, ip, l, "rx-quantity-exhausted", "Prescription quantity used up",
+                            "The linked prescription line for " + l.chargeCode() + " has "
+                                    + remaining(allowed, dispensed.get(row.id())).toPlainString() + " left; this bill asks for "
+                                    + requested.get(row.id()) + ".");
                 }
-                block(tenantId, staffId, ip, l, "rx-quantity-exhausted", "Prescription quantity used up",
-                        "The linked prescription line for " + l.chargeCode() + " has "
-                                + remaining(allowed, dispensed.get(row.id())).toPlainString() + " left; this bill asks for "
-                                + requested.get(row.id()) + ".");
+                noClaim.add(row.id()); // PHL-037: reached only for an offline bill: the network claim is refused, the bill stands
             }
         }
+        requested.forEach((id, q) -> { // PHL-034: the network sees this fill; rolls back with the bill
+            if (noClaim.contains(id)) return;
+            BigDecimal booked = repo.recordInHouse(id, BigDecimal.valueOf(q));
+            // W14-CS-race backstop: booked short because another pharmacy claimed the units (a refill past the manifest legitimately books less)
+            if (booked != null && booked.compareTo(BigDecimal.valueOf(q)) < 0 && elsewhere.getOrDefault(id, BigDecimal.ZERO).signum() > 0) {
+                if (lines.stream().filter(x -> id.equals(x.prescriptionItemId())).findFirst().map(x -> OfflineGateRelax.collect("rx-claimed-elsewhere", x.chargeCode(), x.prescriptionItemId(), x.paperRxLineId())).orElse(false)) return; // PHL-037
+                throw new ApiException(HttpStatus.CONFLICT, "rx-claimed-elsewhere", "Prescription claimed at another pharmacy",
+                        "Another pharmacy filled part of this prescription line while this bill was being made.");
+            }
+        });
         return owner;
     }
 
@@ -188,7 +207,9 @@ public class RxGate {
         return quantity.subtract(dispensed == null ? BigDecimal.ZERO : dispensed).max(BigDecimal.ZERO);
     }
 
+    /** Records the refusal and throws 422, except for an offline bill's relaxed findings (PHL-037), which are noted and the caller goes on. */
     private void block(UUID tenantId, UUID staffId, String ip, Line l, String type, String title, String detail) {
+        if (!counter.isControlled(tenantId, l.catalogueId()) && OfflineGateRelax.collect(type, l.chargeCode(), l.prescriptionItemId(), l.paperRxLineId())) return;
         recorder.record(tenantId, staffId, ip, l.chargeCode(), l.catalogueId(), type);
         throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, type, title, detail, Map.of("chargeCode", l.chargeCode()));
     }

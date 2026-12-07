@@ -114,12 +114,12 @@ class NursingRepository {
     }
 
     UUID insertVaccineRecord(UUID tenantId, UUID patientId, UUID queueEntryId, UUID recordedBy, String vaccineName,
-                              String dose, String route, String site, String lotNumber, LocalDate expiryDate, String notes) {
+                              String dose, String route, String site, String lotNumber, LocalDate expiryDate, String notes, String scheduleDoseCode) {
         return jdbc.queryForObject(
                 "INSERT INTO vaccine_records (tenant_id, patient_id, queue_entry_id, recorded_by, vaccine_name, dose, " +
-                        "route, site, lot_number, expiry_date, notes) VALUES (?,?,?,?,?,?,?,?,?,?,?) RETURNING id",
+                        "route, site, lot_number, expiry_date, notes, schedule_dose_code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id",
                 UUID.class, tenantId, patientId, queueEntryId, recordedBy, vaccineName, dose, route, site, lotNumber,
-                expiryDate == null ? null : java.sql.Date.valueOf(expiryDate), notes);
+                expiryDate == null ? null : java.sql.Date.valueOf(expiryDate), notes, scheduleDoseCode);
     }
 
     private static final String VACCINE_COLS = "id, patient_id, queue_entry_id, recorded_by, vaccine_name, dose, route, site, " +
@@ -180,6 +180,24 @@ class NursingRepository {
                         "LEFT JOIN procedure_consents c ON c.tenant_id = p.tenant_id AND c.procedure_order_id = p.id " +
                         "WHERE p.tenant_id = ? AND q.queue_date = ? AND p.status != 'cancelled' ORDER BY p.created_at",
                 this::mapProcedure, tenantId, java.sql.Date.valueOf(day));
+    }
+
+    /** CLN-048: the visit's newest ordered or prepped order for the charge code. */
+    Optional<UUID> findOpenOrderId(UUID tenantId, UUID queueEntryId, String chargeCode) {
+        return jdbc.query("SELECT id FROM procedure_orders WHERE tenant_id = ? AND queue_entry_id = ? AND charge_code = ? "
+                + "AND status IN ('ordered', 'prepped') ORDER BY created_at DESC LIMIT 1",
+                (rs, i) -> rs.getObject(1, UUID.class), tenantId, queueEntryId, chargeCode).stream().findFirst();
+    }
+
+    /** CLN-054: open orders for the charge codes since an instant whose consent is unsigned or withdrawn. */
+    List<com.nabd.hms.nursing.api.ProcedureOrders.PendingConsent> pendingConsents(UUID tenantId, java.util.Collection<String> chargeCodes, java.time.Instant since) {
+        if (chargeCodes.isEmpty()) return List.of();
+        return jdbc.query("SELECT id, queue_entry_id, patient_id, charge_code, charge_name, created_at FROM procedure_orders "
+                + "WHERE tenant_id = ? AND status IN ('ordered', 'prepped') AND created_at >= ? AND charge_code = ANY (?) "
+                + "AND (consent_signed_at IS NULL OR consent_withdrawn_at IS NOT NULL) ORDER BY created_at LIMIT 200",
+                (rs, i) -> new com.nabd.hms.nursing.api.ProcedureOrders.PendingConsent(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class),
+                        rs.getObject(3, UUID.class), rs.getString(4), rs.getString(5), rs.getTimestamp(6).toInstant()),
+                tenantId, java.sql.Timestamp.from(since), chargeCodes.toArray(new String[0]));
     }
 
     Optional<ProcedureOrderRow> findProcedureOrder(UUID tenantId, UUID id) {

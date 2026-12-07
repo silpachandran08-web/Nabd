@@ -25,12 +25,17 @@ public class FieldCrypto {
     }
 
     public byte[] encrypt(String plain) {
+        return encrypt(plain.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** COM-033: the same scheme for media bytes. */
+    public byte[] encrypt(byte[] plain) {
         try {
             byte[] iv = new byte[12];
             random.nextBytes(iv);
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
             c.init(Cipher.ENCRYPT_MODE, aes, new GCMParameterSpec(128, iv));
-            byte[] ct = c.doFinal(plain.getBytes(StandardCharsets.UTF_8));
+            byte[] ct = c.doFinal(plain);
             return ByteBuffer.allocate(iv.length + ct.length).put(iv).put(ct).array();
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("encryption failed", e);
@@ -38,10 +43,14 @@ public class FieldCrypto {
     }
 
     public String decrypt(byte[] enc) {
+        return new String(decryptBytes(enc), StandardCharsets.UTF_8);
+    }
+
+    public byte[] decryptBytes(byte[] enc) {
         try {
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
             c.init(Cipher.DECRYPT_MODE, aes, new GCMParameterSpec(128, enc, 0, 12));
-            return new String(c.doFinal(enc, 12, enc.length - 12), StandardCharsets.UTF_8);
+            return c.doFinal(enc, 12, enc.length - 12);
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("decryption failed", e);
         }

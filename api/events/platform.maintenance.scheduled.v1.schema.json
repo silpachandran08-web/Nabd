@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:platform.maintenance.scheduled.v1",
+  "title": "platform.maintenance.scheduled.v1",
+  "description": "A planned maintenance window was scheduled for this clinic (PLT-060). One event per affected clinic; tenantIds lists that clinic only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "windowId",
+    "tenantIds",
+    "startsAt",
+    "endsAt",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "windowId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "tenantIds": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      }
+    },
+    "startsAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "endsAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "windowId": "22222222-2222-4222-8222-222222222222",
+      "tenantIds": [
+        "11111111-1111-4111-8111-111111111111"
+      ],
+      "startsAt": "2026-12-10T16:30:00Z",
+      "endsAt": "2026-12-10T22:30:00Z",
+      "version": 1
+    }
+  ]
+}

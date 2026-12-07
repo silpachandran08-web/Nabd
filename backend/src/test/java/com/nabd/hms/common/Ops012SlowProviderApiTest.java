@@ -121,10 +121,12 @@ class Ops012SlowProviderApiTest extends SlowProviderTestBase {
         SeededTenant t = seedTenant();
         String phone = mobile();
         seedStaff(t, seedFullAccessRole(t.id()), "ops012x-" + SEQ.get() + "@a.com", phone, false);
+        STUB.reset(0);
         post("/v1/auth/otp/request", Map.of("tenantSlug", t.slug(), "mobilePhone", phone));
         inTenantTx(t.id(), () -> jdbc.update("UPDATE otp_requests SET expires_at = now() - interval '1 second' WHERE tenant_id = ?", t.id()));
         dispatcher.poll();
-        assertThat(STUB.requests.get()).isZero();
+        // the stub is shared by every tenant in the DB, so assert on this tenant's row, not the global request count
+        assertThat(inTenantTx(t.id(), () -> jdbc.queryForObject("SELECT sent_at IS NULL FROM otp_requests WHERE tenant_id = ?", Boolean.class, t.id()))).isTrue();
         assertThat(inTenantTx(t.id(), () -> jdbc.queryForObject("SELECT code_enc IS NULL FROM otp_requests WHERE tenant_id = ?", Boolean.class, t.id()))).isTrue();
     }
 

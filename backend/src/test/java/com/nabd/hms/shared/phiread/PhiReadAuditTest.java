@@ -38,7 +38,10 @@ class PhiReadAuditTest extends ApiTestBase {
             "/v1/clinical/safety-dictionary", "/v1/clinical/prescriptions/{queueEntryId}/signing-authority",
             "/v1/clinical/drug-knowledge-base", "/v1/clinical/drugs", "/v1/clinical/drugs/{drugId}", "/v1/clinical/drugs/client-index",
             "/v1/clinical/rx-validity-rules", // licence attribution (source + data month) and CLN-024 rule reference data: no patient data
-            "/v1/clinical/alert-tiers"); // CLN-033: the region's alert tier table, reference data: no patient data
+            "/v1/clinical/icd10/search", // CLN-012: ICD-10 code typeahead over the regional reference lists, @NoPatientData
+            "/v1/clinical/alert-tiers", // CLN-033: the region's alert tier table, reference data: no patient data
+            "/v1/clinical/purchase-reports/summary", // CLN-0xx aggregate percentages only, @NoPatientData
+            "/v1/clinical/prescriptions/{queueEntryId}/routing"); // PHL-034 choice, item ids and a pharmacy name: no patient name, phone or id
 
     @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings;
     @Autowired PhiReadRecorder recorder;
@@ -430,10 +433,10 @@ class PhiReadAuditTest extends ApiTestBase {
         SeededTenant t = seedTenant();
         SeededStaff doc = seedStaff(t, seedBreakGlassDoctorRole(t.id()), "plt039-bg@a.com", "+919600039010", false);
         String token = loginAndGetAccessToken(doc);
-        ResponseEntity<Map> act = activateBreakGlass(token, "Unconscious patient brought in, no history available", null);
+        UUID patient = seedPatient(t.id(), 5);
+        ResponseEntity<Map> act = activateBreakGlass(token, "Unconscious patient brought in, no history available", null, patient);
         assertThat(act.getStatusCode().is2xxSuccessful()).as(String.valueOf(act.getBody())).isTrue();
         String bgToken = (String) act.getBody().get("accessToken");
-        UUID patient = seedPatient(t.id(), 5);
         Hit h = get(bgToken, "/v1/clinical/patients/" + patient + "/allergies");
         assertThat(h.status()).isEqualTo(200);
         drain();

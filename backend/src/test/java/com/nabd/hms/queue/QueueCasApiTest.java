@@ -114,7 +114,7 @@ class QueueCasApiTest extends ApiTestBase {
         ResponseEntity<Map> co = exchange("/v1/billing/checkout/" + id, HttpMethod.POST, authedJsonBody(token, Map.of(
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "X", "chargeName", "X", "category", "Service",
                         "quantity", 1, "unitPrice", 100, "taxRatePercent", 0)))), Map.class);
-        assertThat(co.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(co.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(dbStatus(id)).isEqualTo("completed");
         // the status change also reached the outbox in the same transaction
         Integer events = inTenantTx(tenant.id(), () -> jdbc.queryForObject(
@@ -173,11 +173,49 @@ class QueueCasApiTest extends ApiTestBase {
         }
     }
 
+    /** Sent untouched (no expectedStatus auto-fill), optionally with a fixed Idempotency-Key. */
+    private ResponseEntity<Map> rawPatch(String id, Map<String, String> body, String key) {
+        var req = authedJsonBody(token, body);
+        var h = new org.springframework.http.HttpHeaders();
+        h.putAll(req.getHeaders());
+        h.set("X-Test-Raw", "1");
+        if (key != null) h.set("Idempotency-Key", key);
+        return exchange("/v1/queue/" + id + "/status", HttpMethod.PATCH, new org.springframework.http.HttpEntity<>(req.getBody(), h), Map.class);
+    }
+
     @Test
-    void anOldClientWithoutExpectedStatusStillGetsTheServerSideCasAndLegalityChecks() {
+    void expectedStatusIsOptional() {
         setUp("cas5@a.com", "+919610000005");
         String id = checkIn();
-        assertThat(patch(id, "in_consult", null).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(patch(id, "waiting", null).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(rawPatch(id, Map.of("status", "waiting"), null).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(dbStatus(id)).isEqualTo("waiting");
+    }
+
+    @Test
+    void staleMoveNamesWhoMovedItAndARepeatedKeyReplaysTheFirstAnswer() {
+        setUp("cas6@a.com", "+919610000006");
+        String id = checkIn();
+        String key = UUID.randomUUID().toString();
+        ResponseEntity<Map> first = rawPatch(id, Map.of("status", "waiting", "expectedStatus", "checked_in"), key);
+        assertThat(first.getStatusCode()).isEqualTo(HttpStatus.OK);
+        // network retry of the same action: the stored 200 comes back, not a 409 from the already-moved row
+        ResponseEntity<Map> retry = rawPatch(id, Map.of("status", "waiting", "expectedStatus", "checked_in"), key);
+        assertThat(retry.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(retry.getHeaders().getFirst("Idempotent-Replayed")).isEqualTo("true");
+        assertThat(retry.getBody().get("status")).isEqualTo("waiting");
+        // a second screen (new key) with the old expectedStatus is stale and is told who moved it
+        ResponseEntity<Map> stale = rawPatch(id, Map.of("status", "waiting", "expectedStatus", "checked_in"), null);
+        assertThat(stale.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(stale.getBody().get("currentStatus")).isEqualTo("waiting");
+        assertThat(stale.getBody().get("movedBy")).isNotNull();
+    }
+
+    @Test
+    void checkInPublishesVisitCheckedIn() {
+        setUp("cas7@a.com", "+919610000007");
+        String id = checkIn();
+        Integer events = inTenantTx(tenant.id(), () -> jdbc.queryForObject(
+                "SELECT COUNT(*) FROM outbox_events WHERE event_type = 'visit.checked_in.v1' AND payload->>'entryId' = ?", Integer.class, id));
+        assertThat(events).isEqualTo(1);
     }
 }

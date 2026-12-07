@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** NUR-B2: what the nurse typed. Nothing here is derived from a schedule. */
+/** NUR-B2: what the nurse typed. CLN-052: scheduleDoseCode optionally links it to the child's calendar dose. */
 public record VaccineRecordRequest(
         @NotNull UUID patientId,
         UUID queueEntryId,
@@ -18,6 +18,7 @@ public record VaccineRecordRequest(
         @Size(max = 100) String site,
         @Size(max = 100) String lotNumber,
         LocalDate expiryDate,
-        @Size(max = 1000) String notes
+        @Size(max = 1000) String notes,
+        @Pattern(regexp = "^[A-Za-z0-9_.-]{1,40}$") @io.swagger.v3.oas.annotations.media.Schema(description = "CLN-052: the child's schedule dose this record gives; 409 DOSE_ALREADY_GIVEN if it is already given") String scheduleDoseCode
 ) {
 }

@@ -28,9 +28,154 @@
   "en",
   "hi",
   "kn",
-  "te"
+  "te",
+  "hi-Latn",
+  "ta",
+  "ml",
+  "bn"
  ],
  "patient": {
+  "bn": {
+   "approve": "অনুমতি দিন",
+   "bookingStatus": "অবস্থা",
+   "bookingTitle": "আপনার অ্যাপয়েন্টমেন্ট",
+   "bookingWhen": "কখন",
+   "bookingWhere": "কোথায়",
+   "bookingWith": "কার সঙ্গে",
+   "cat_allergies": "অ্যালার্জি",
+   "cat_diagnoses": "রোগ নির্ণয়",
+   "cat_imaging": "ইমেজিং রিপোর্ট",
+   "cat_invoices": "বিল ও রসিদ",
+   "cat_lab_reports": "ল্যাব রিপোর্ট",
+   "cat_prescriptions": "প্রেসক্রিপশন",
+   "cat_visit_notes": "ভিজিটের নোট",
+   "claimDone": "হয়ে গেছে। আপনার প্রোফাইল এখন আপনার।",
+   "claimIntro": "{clinic}-এ {guardian} অভিভাবক হিসেবে আপনার প্রোফাইল সামলাচ্ছিলেন। 18তম জন্মদিন থেকে আপনি নিজের ফোনে আসা কোড দিয়ে সেটি নিজের হাতে নিতে পারবেন।",
+   "claimKeepLabel": "{guardian} এখনও আপনার জন্য কী কী করতে পারবেন?",
+   "claimKeepNone": "কিছুই না: আমার অভিভাবকের অ্যাক্সেস শেষ হবে",
+   "claimNotOpen": "{date} থেকে আপনি নিজের প্রোফাইল নিতে পারবেন।",
+   "claimOwnPhone": "ক্লিনিকের কাছে আপনার নিজের ফোন নম্বর নেই। প্রোফাইল নিতে ক্লিনিকের ডেস্কে যান।",
+   "claimSubmit": "আমার প্রোফাইল নিন",
+   "claimTitle": "আপনার প্রোফাইল এখন আপনার, {name}",
+   "consentApproved": "আপনি এই অনুরোধে অনুমতি দিয়েছেন।",
+   "consentChangedHint": "আপনি খোলার পর ক্লিনিক অনুরোধটি বদলেছে। সিদ্ধান্ত নেওয়ার আগে আবার পড়ে নিন।",
+   "consentChangedTitle": "অনুরোধটি বদলে গেছে",
+   "consentData": "কী শেয়ার করা হবে",
+   "consentDeclined": "আপনি এই অনুরোধে অনুমতি দেননি।",
+   "consentPurpose": "কেন",
+   "consentRange": "কোন সময়ের রেকর্ড",
+   "consentReload": "বদলানো অনুরোধটি দেখুন",
+   "consentRequester": "কে চাইছে",
+   "consentTitle": "একটি ক্লিনিক আপনার রেকর্ড শেয়ার করার অনুমতি চাইছে",
+   "consentValid": "এই অনুরোধ বৈধ থাকবে",
+   "decline": "অনুমতি দেবেন না",
+   "docNotHere": "এই নথিটি এখনও এই পাতায় খোলা যাচ্ছে না। ক্লিনিকের কাছ থেকে একটি কপি চেয়ে নিন।",
+   "docOpen": "খুলুন বা সেভ করুন",
+   "docPreviewTitle": "নথির প্রিভিউ",
+   "docTitle": "আপনার নথি",
+   "docUnsupported": "এই ফাইলটি এখানে দেখানো যাচ্ছে না। বোতামটি ব্যবহার করে খুলুন বা সেভ করুন।",
+   "dxDownload": "আমার ডেটা ডাউনলোড করুন",
+   "dxHint": "আপনি ক্লিনিকের কাছে যে ডেটার কপি চেয়েছিলেন তা এই ফাইলে আছে: আপনার রেকর্ড, পড়ার মতো একটি সারাংশ এবং কারা আপনার রেকর্ড খুলেছে তার তালিকা।",
+   "dxPrivate": "ফাইলটি গোপন রাখুন। এতে আপনার চিকিৎসার তথ্য আছে। লিংকটি 72 ঘণ্টা চলবে।",
+   "dxTitle": "আপনার ডেটা",
+   "errorHint": "আপনার ইন্টারনেট সংযোগ দেখে নিয়ে আবার চেষ্টা করুন।",
+   "errorTitle": "কিছু একটা গোলমাল হয়েছে",
+   "expiredFull": "এই লিংকের মেয়াদ শেষ হয়ে গেছে — ক্লিনিককে আবার পাঠাতে বলুন",
+   "expiredHint": "ক্লিনিককে আবার পাঠাতে বলুন।",
+   "expiredTitle": "এই লিংকের মেয়াদ শেষ হয়ে গেছে",
+   "exportChecksum": "আর্কাইভের ভেতরের manifest.json-এর সঙ্গে মিলিয়ে দেখুন: প্রতিটি ফাইলের সারির সংখ্যা ও SHA-256 সেখানে লেখা আছে।",
+   "exportDone": "ডাউনলোড শুরু হয়েছে। ফাইলটি নিরাপদ জায়গায় রাখুন: এতে আপনার ক্লিনিকের রেকর্ড আছে।",
+   "exportDownload": "আর্কাইভ ডাউনলোড করুন",
+   "exportIntro": "এই লিংক {date} পর্যন্ত চলবে এবং আর {left} বার ডাউনলোড করা যাবে। প্রতিটি ডাউনলোডের জন্য ক্লিনিকের মালিকের মোবাইলে একটি কোড যায়।",
+   "exportTitle": "আপনার ক্লিনিকের ডেটা এক্সপোর্ট",
+   "landingHint": "ক্লিনিক আপনাকে যে মেসেজ পাঠিয়েছে সেটি ব্যবহার করুন। সেটি ছাড়া এই পাতায় দেখানোর মতো কিছু নেই।",
+   "landingTitle": "আপনার ক্লিনিকের লিংকটি খুলুন",
+   "langLabel": "ভাষা",
+   "loading": "লোড হচ্ছে…",
+   "lvClinic": "ক্লিনিক",
+   "lvCurrent": "এটিই বর্তমান সংস্করণ।",
+   "lvGenuine": "{clinic}-এর দেওয়া আসল রিপোর্ট",
+   "lvHash": "ফাইলের ফিঙ্গারপ্রিন্ট (SHA-256)",
+   "lvIssued": "দেওয়ার তারিখ",
+   "lvPrivacy": "এই পাতা শুধু নিশ্চিত করে যে রিপোর্টটি আসল। রোগীর তথ্য, পরীক্ষা বা ফলাফল দেখানো হয় না।",
+   "lvSuperseded": "এই রিপোর্টের একটি নতুন সংস্করণ আছে (সংস্করণ {n})। এটির ওপর ভরসা করবেন না।",
+   "lvTitle": "ল্যাব রিপোর্ট যাচাই",
+   "lvUnknownHint": "QR কোডটি নষ্ট, বদলানো, অথবা Nabd-এর নয়। এই রিপোর্টের ওপর ভরসা করবেন না।",
+   "lvUnknownTitle": "এই রিপোর্ট যাচাই করা যায়নি",
+   "lvVersion": "সংস্করণ",
+   "otpHint": "{clinic}-এ নথিভুক্ত আপনার ফোন নম্বরে আমরা একটি 6 সংখ্যার কোড পাঠাব।",
+   "otpHintPlain": "ক্লিনিকে নথিভুক্ত আপনার ফোন নম্বরে আমরা একটি 6 সংখ্যার কোড পাঠাব।",
+   "otpLabel": "6 সংখ্যার কোড",
+   "otpResend": "নতুন কোড পাঠান",
+   "otpSend": "কোড পাঠান",
+   "otpSent": "কোড পাঠানো হয়েছে। নিচে লিখুন।",
+   "otpTitle": "নিশ্চিত করুন যে এটি আপনি",
+   "otpTooMany": "অনেকবার চেষ্টা হয়ে গেছে। কয়েক মিনিট অপেক্ষা করুন, তারপর নতুন কোড চান।",
+   "otpVerify": "এগিয়ে যান",
+   "otpWrong": "কোডটি ঠিক নয়। দেখে নিয়ে আবার চেষ্টা করুন।",
+   "pkgBookHint": "{total}টির মধ্যে {next} নম্বর সেশন বুক করতে ক্লিনিককে হোয়াটসঅ্যাপে মেসেজ করুন এবং Book-এ ট্যাপ করুন।",
+   "pkgDue": "এখনও দিতে হবে",
+   "pkgGraceUntil": "এখনও ব্যবহার করা যাবে",
+   "pkgPaid": "দেওয়া হয়েছে",
+   "pkgSaved": "এই প্যাকেজে আপনি {amount} বাঁচিয়েছেন",
+   "pkgSessions": "সেশন",
+   "pkgSessionsValue": "{total}টির মধ্যে {used}টি ব্যবহার হয়েছে, বাকি {left}টি",
+   "pkgStatus": "অবস্থা",
+   "pkgStatus_active": "চালু",
+   "pkgStatus_cancelled": "বাতিল",
+   "pkgStatus_completed": "সব সেশন ব্যবহার হয়ে গেছে",
+   "pkgStatus_expired": "মেয়াদ শেষ",
+   "pkgStatus_grace": "অতিরিক্ত সময়ে আছে",
+   "pkgStatus_refunded": "টাকা ফেরত দেওয়া হয়েছে",
+   "pkgTitle": "আপনার প্যাকেজ কার্ড",
+   "pkgValidUntil": "বৈধ থাকবে",
+   "proxyAccept": "নিশ্চিত করুন",
+   "proxyDone": "ধন্যবাদ। {name} এখন আপনার ভিজিটের ব্যাপারে সাহায্য করতে পারবেন।",
+   "proxyIntro": "{name} ({relation}) {clinic}-এ আপনার ভিজিটের ব্যাপারে সাহায্য করতে চেয়েছেন। তিনি কী কী করতে পারবেন তা বেছে নিন।",
+   "proxyScopeBook": "শুধু ভিজিট বুক করতে পারবেন",
+   "proxyScopeBookHint": "তিনি আপনার অ্যাপয়েন্টমেন্ট বুক করতে ও বদলাতে পারবেন। আপনার চিকিৎসার রেকর্ড দেখতে পারবেন না।",
+   "proxyScopeFull": "সব রকম সাহায্য",
+   "proxyScopeFullHint": "ওপরের সবকিছু, সঙ্গে পেমেন্ট ও ফর্ম।",
+   "proxyScopeLabel": "তিনি কী করতে পারবেন?",
+   "proxyScopeRecords": "ভিজিট বুক করতে ও আমার রেকর্ড দেখতে পারবেন",
+   "proxyScopeRecordsHint": "তিনি আপনার প্রেসক্রিপশন ও রিপোর্টও দেখতে পারবেন।",
+   "proxyTitle": "{name}-কে আপনার চিকিৎসায় সাহায্য করার অনুমতি দিন",
+   "purpose_insurance_claim": "বিমার দাবি",
+   "purpose_personal_record": "আপনার নিজের রেকর্ড",
+   "purpose_referral": "রেফারেল",
+   "purpose_second_opinion": "দ্বিতীয় মতামত",
+   "purpose_treatment": "আপনার চিকিৎসা",
+   "reportDone": "ডাউনলোড শুরু হয়েছে। রিপোর্টে ক্লিনিকের ডেটা আছে: এটি গোপন রাখুন।",
+   "reportDownload": "রিপোর্ট ডাউনলোড করুন",
+   "reportIntro": "এই লিংক {date} পর্যন্ত চলবে এবং আর {left} বার ডাউনলোড করা যাবে। প্রতিটি ডাউনলোডের জন্য আপনাকে একটি কোড পাঠানো হয়।",
+   "reportTitle": "আপনার নির্ধারিত রিপোর্ট",
+   "retry": "আবার চেষ্টা করুন",
+   "rxCouncil": "কাউন্সিল",
+   "rxDispensed": "{date} তারিখে সম্পূর্ণ ওষুধ দেওয়া হয়ে গেছে",
+   "rxDispensedNoDate": "সম্পূর্ণ ওষুধ দেওয়া হয়ে গেছে",
+   "rxDoctor": "ডাক্তার",
+   "rxExpired": "{date} তারিখে মেয়াদ শেষ হয়েছে",
+   "rxIssued": "দেওয়ার তারিখ",
+   "rxLines": "এই প্রেসক্রিপশনের ওষুধ",
+   "rxNoExpiry": "কোনও মেয়াদ নির্ধারণ করা নেই",
+   "rxOfflineHint": "ইন্টারনেট নেই: সইটি প্রকাশিত কী-এর সঙ্গে মিলছে, কিন্তু ওষুধ দেওয়া হয়েছে কি না বা বাতিল হয়েছে কি না তা শুধু অনলাইনে দেখা যায়।",
+   "rxOfflineNoKey": "ইন্টারনেট নেই এবং এই ফোনে কোনও কী সেভ করা নেই, তাই এখন প্রেসক্রিপশন যাচাই করা যাচ্ছে না।",
+   "rxOfflineValid": "সইটি অফলাইনে যাচাই হয়েছে",
+   "rxPrivacy": "এই পাতায় শুধু ডাক্তার ও বৈধতা দেখানো হয়। রোগীর কোনও তথ্য বা ওষুধ দেখানো হয় না।",
+   "rxRegNo": "রেজিস্ট্রেশন নম্বর",
+   "rxRevoked": "ডাক্তার বাতিল করেছেন। ওষুধ দেবেন না।",
+   "rxTitle": "প্রেসক্রিপশন যাচাই",
+   "rxTooMany": "এই নেটওয়ার্ক থেকে অনেকবার যাচাই হয়েছে। এক মিনিট পরে আবার চেষ্টা করুন।",
+   "rxUnknownHint": "QR কোডটি নষ্ট, বদলানো, অথবা Nabd-এর নয়। এর ভিত্তিতে ওষুধ দেবেন না।",
+   "rxUnknownTitle": "এই প্রেসক্রিপশন যাচাই করা যায়নি",
+   "rxValid": "বৈধ প্রেসক্রিপশন",
+   "rxValidUntil": "বৈধ থাকবে",
+   "status_cancelled": "বাতিল",
+   "status_confirmed": "নিশ্চিত",
+   "status_held": "ক্লিনিকের নিশ্চিত করার অপেক্ষায়",
+   "title": "Nabd",
+   "to": "থেকে"
+  },
   "en": {
    "approve": "Approve",
    "bookingStatus": "Status",
@@ -88,6 +233,17 @@
    "landingTitle": "Open the link from your clinic",
    "langLabel": "Language",
    "loading": "Loading…",
+   "lvClinic": "Clinic",
+   "lvCurrent": "This is the current version.",
+   "lvGenuine": "A genuine report issued by {clinic}",
+   "lvHash": "File fingerprint (SHA-256)",
+   "lvIssued": "Issued",
+   "lvPrivacy": "This page only confirms that the report is genuine. No patient details, tests or results are shown.",
+   "lvSuperseded": "A newer version of this report exists (version {n}). Do not rely on this one.",
+   "lvTitle": "Lab report check",
+   "lvUnknownHint": "The QR code is damaged, altered or not from Nabd. Do not rely on this report.",
+   "lvUnknownTitle": "This report could not be verified",
+   "lvVersion": "Version",
    "otpHint": "We will send a 6-digit code to your phone number on file at {clinic}.",
    "otpHintPlain": "We will send a 6-digit code to the phone number the clinic has for you.",
    "otpLabel": "6-digit code",
@@ -218,6 +374,17 @@
    "landingTitle": "अपने क्लिनिक का लिंक खोलें",
    "langLabel": "भाषा",
    "loading": "लोड हो रहा है…",
+   "lvClinic": "क्लिनिक",
+   "lvCurrent": "यह मौजूदा संस्करण है।",
+   "lvGenuine": "{clinic} द्वारा जारी असली रिपोर्ट",
+   "lvHash": "फ़ाइल फ़िंगरप्रिंट (SHA-256)",
+   "lvIssued": "जारी किया गया",
+   "lvPrivacy": "यह पेज केवल पुष्टि करता है कि रिपोर्ट असली है। मरीज़ की जानकारी, जाँचें या नतीजे नहीं दिखाए जाते।",
+   "lvSuperseded": "इस रिपोर्ट का नया संस्करण मौजूद है (संस्करण {n})। इस पर भरोसा न करें।",
+   "lvTitle": "लैब रिपोर्ट की जाँच",
+   "lvUnknownHint": "QR कोड खराब है, बदला गया है या Nabd का नहीं है। इस रिपोर्ट पर भरोसा न करें।",
+   "lvUnknownTitle": "इस रिपोर्ट की जाँच नहीं हो सकी",
+   "lvVersion": "संस्करण",
    "otpHint": "{clinic} में दर्ज आपके फ़ोन नंबर पर हम 6 अंकों का कोड भेजेंगे।",
    "otpHintPlain": "क्लिनिक में दर्ज आपके फ़ोन नंबर पर हम 6 अंकों का कोड भेजेंगे।",
    "otpLabel": "6 अंकों का कोड",
@@ -291,6 +458,147 @@
    "title": "Nabd",
    "to": "से"
   },
+  "hi-Latn": {
+   "approve": "Manzoor karein",
+   "bookingStatus": "Status",
+   "bookingTitle": "Aapka appointment",
+   "bookingWhen": "Kab",
+   "bookingWhere": "Kahan",
+   "bookingWith": "Kiske saath",
+   "cat_allergies": "Allergies",
+   "cat_diagnoses": "Diagnosis",
+   "cat_imaging": "Imaging reports",
+   "cat_invoices": "Bill aur receipt",
+   "cat_lab_reports": "Lab reports",
+   "cat_prescriptions": "Prescriptions",
+   "cat_visit_notes": "Visit ke notes",
+   "claimDone": "Ho gaya. Aapki profile ab aapki hai.",
+   "claimIntro": "{clinic} mein {guardian} ne guardian ke taur par aapki profile sambhali hai. 18 saal ke hone par aap apne phone par aaye code se ise khud sambhal sakte hain.",
+   "claimKeepLabel": "{guardian} ab bhi aapke liye kya kar sakte hain?",
+   "claimKeepNone": "Kuch nahi: mere guardian ka access khatam ho jaye",
+   "claimNotOpen": "Aap {date} se apni profile claim kar sakte hain.",
+   "claimOwnPhone": "Clinic ke paas aapka apna phone number nahi hai. Profile claim karne ke liye clinic ke desk par aayein.",
+   "claimSubmit": "Meri profile claim karein",
+   "claimTitle": "Aapki profile ab aapki hai, {name}",
+   "consentApproved": "Aapne yeh request manzoor ki.",
+   "consentChangedHint": "Aapke kholne ke baad clinic ne request badli hai. Faisla karne se pehle ise phir se padhein.",
+   "consentChangedTitle": "Yeh request badal gayi hai",
+   "consentData": "Kya share hoga",
+   "consentDeclined": "Aapne yeh request mana kar di.",
+   "consentPurpose": "Kyon",
+   "consentRange": "In dinon ke records",
+   "consentReload": "Badli hui request dikhayein",
+   "consentRequester": "Kaun maang raha hai",
+   "consentTitle": "Ek clinic aapke records share karne ki ijazat maang raha hai",
+   "consentValid": "Yeh request is tareekh tak valid hai",
+   "decline": "Mana karein",
+   "docNotHere": "Yeh document abhi is page par nahi khul sakta. Clinic se iski copy maangein.",
+   "docOpen": "Kholein ya save karein",
+   "docPreviewTitle": "Document ka preview",
+   "docTitle": "Aapka document",
+   "docUnsupported": "Yeh file yahan nahi dikhayi ja sakti. Button se ise kholein ya save karein.",
+   "dxDownload": "Mera data download karein",
+   "dxHint": "Is file mein aapke data ki woh copy hai jo aapne clinic se maangi thi: aapka record, padhne layak summary aur un logon ki list jinhone aapka record khola.",
+   "dxPrivate": "Is file ko private rakhein. Yeh aapki medical jaankari hai. Link 72 ghante chalega.",
+   "dxTitle": "Aapka data",
+   "errorHint": "Apna connection check karein aur dobara try karein.",
+   "errorTitle": "Kuch gadbad ho gayi",
+   "expiredFull": "Yeh link expire ho gaya hai — clinic se dobara bhejne ko kahein",
+   "expiredHint": "Clinic se ise dobara bhejne ko kahein.",
+   "expiredTitle": "Yeh link expire ho gaya hai",
+   "exportChecksum": "Archive ko uske andar ki manifest.json se milayein: har file ke saath uski row count aur SHA-256 likhi hai.",
+   "exportDone": "Download shuru ho gaya. File ko kisi surakshit jagah rakhein: ismein aapke clinic ke records hain.",
+   "exportDownload": "Archive download karein",
+   "exportIntro": "Yeh link {date} tak chalega aur {left} aur download ke liye. Har download ke liye clinic owner ke mobile par ek code bheja jata hai.",
+   "exportTitle": "Aapke clinic ke data ka export",
+   "landingHint": "Clinic ne jo message bheja hai, usi ka use karein. Uske bina yahan kuch nahi dikhega.",
+   "landingTitle": "Apne clinic ka link kholein",
+   "langLabel": "Bhasha",
+   "loading": "Load ho raha hai…",
+   "lvClinic": "Clinic",
+   "lvCurrent": "Yeh abhi ka version hai.",
+   "lvGenuine": "{clinic} ki taraf se jaari asli report",
+   "lvHash": "File ka fingerprint (SHA-256)",
+   "lvIssued": "Jaari hui",
+   "lvPrivacy": "Yeh page sirf yeh confirm karta hai ki report asli hai. Patient ki details, tests ya results nahi dikhaye jate.",
+   "lvSuperseded": "Is report ka naya version maujood hai (version {n}). Is par bharosa na karein.",
+   "lvTitle": "Lab report ki jaanch",
+   "lvUnknownHint": "QR code kharab hai, badla gaya hai ya Nabd ka nahi hai. Is report par bharosa na karein.",
+   "lvUnknownTitle": "Is report ki jaanch nahi ho saki",
+   "lvVersion": "Version",
+   "otpHint": "{clinic} mein darj aapke phone number par hum 6 ank ka code bhejenge.",
+   "otpHintPlain": "Clinic mein darj aapke phone number par hum 6 ank ka code bhejenge.",
+   "otpLabel": "6 ank ka code",
+   "otpResend": "Naya code bhejein",
+   "otpSend": "Code bhejein",
+   "otpSent": "Code bhej diya gaya hai. Neeche daalein.",
+   "otpTitle": "Confirm karein ki yeh aap hain",
+   "otpTooMany": "Bahut zyada try ho gaye. Kuch minute rukein, phir naya code maangein.",
+   "otpVerify": "Aage badhein",
+   "otpWrong": "Yeh code sahi nahi hai. Check karke dobara try karein.",
+   "pkgBookHint": "{total} mein se session {next} book karne ke liye clinic ko WhatsApp par message karein aur Book dabayein.",
+   "pkgDue": "Dena baaki",
+   "pkgGraceUntil": "Tab tak use ho sakta hai",
+   "pkgPaid": "Diya gaya",
+   "pkgSaved": "Is package se aapne {amount} bachaye",
+   "pkgSessions": "Sessions",
+   "pkgSessionsValue": "{total} mein se {used} use hue, {left} baaki",
+   "pkgStatus": "Status",
+   "pkgStatus_active": "Active",
+   "pkgStatus_cancelled": "Cancel ho gaya",
+   "pkgStatus_completed": "Saare sessions use ho gaye",
+   "pkgStatus_expired": "Expire ho gaya",
+   "pkgStatus_grace": "Grace period mein",
+   "pkgStatus_refunded": "Refund ho gaya",
+   "pkgTitle": "Aapka package card",
+   "pkgValidUntil": "Valid hai",
+   "proxyAccept": "Confirm karein",
+   "proxyDone": "Shukriya. {name} ab aapke visits mein madad kar sakte hain.",
+   "proxyIntro": "{name} ({relation}) ne {clinic} mein aapke visits mein madad karne ko kaha hai. Chunein ki woh kya kar sakte hain.",
+   "proxyScopeBook": "Sirf visit book karna",
+   "proxyScopeBookHint": "Woh aapke appointment book aur change kar sakte hain. Woh aapke medical records nahi dekh sakte.",
+   "proxyScopeFull": "Poori madad",
+   "proxyScopeFullHint": "Upar ka sab kuch, aur saath mein payments aur forms.",
+   "proxyScopeLabel": "Woh kya kar sakte hain?",
+   "proxyScopeRecords": "Visit book karna aur mere records dekhna",
+   "proxyScopeRecordsHint": "Woh aapke prescriptions aur reports bhi dekh sakte hain.",
+   "proxyTitle": "{name} ko aapki dekhbhal mein madad karne dein",
+   "purpose_insurance_claim": "Insurance claim ke liye",
+   "purpose_personal_record": "Aapke apne records ke liye",
+   "purpose_referral": "Referral ke liye",
+   "purpose_second_opinion": "Doosri raay ke liye",
+   "purpose_treatment": "Aapka ilaaj",
+   "reportDone": "Download shuru ho gaya. Report mein clinic ka data hai: ise private rakhein.",
+   "reportDownload": "Report download karein",
+   "reportIntro": "Yeh link {date} tak chalega aur {left} aur download ke liye. Har download ke liye aapko ek code bheja jata hai.",
+   "reportTitle": "Aapki scheduled report",
+   "retry": "Dobara try karein",
+   "rxCouncil": "Council",
+   "rxDispensed": "{date} ko poori tarah de di gayi thi",
+   "rxDispensedNoDate": "Pehle hi poori tarah de di gayi",
+   "rxDoctor": "Doctor",
+   "rxExpired": "{date} ko expire ho gayi",
+   "rxIssued": "Jaari hui",
+   "rxLines": "Is prescription ki dawaiyan",
+   "rxNoExpiry": "Koi expiry set nahi hai",
+   "rxOfflineHint": "Connection nahi hai: signature published key se match karta hai, lekin dawai di gayi ya radd hui, yeh sirf online check ho sakta hai.",
+   "rxOfflineNoKey": "Connection nahi hai aur is phone mein saved key nahi hai, isliye prescription abhi check nahi ho sakti.",
+   "rxOfflineValid": "Signature offline verify ho gaya",
+   "rxPrivacy": "Yeh page sirf doctor aur validity dikhata hai. Patient ki details ya dawaiyan nahi dikhayi jatin.",
+   "rxRegNo": "Registration no.",
+   "rxRevoked": "Doctor ne radd kar di. Dawai na dein.",
+   "rxTitle": "Prescription ki jaanch",
+   "rxTooMany": "Is network se bahut zyada checks hue. Ek minute baad dobara try karein.",
+   "rxUnknownHint": "QR code kharab hai, badla gaya hai ya Nabd ka nahi hai. Is par dawai na dein.",
+   "rxUnknownTitle": "Is prescription ki jaanch nahi ho saki",
+   "rxValid": "Valid prescription",
+   "rxValidUntil": "Valid hai",
+   "status_cancelled": "Cancel ho gaya",
+   "status_confirmed": "Confirm ho gaya",
+   "status_held": "Clinic ke confirm karne ka intezaar",
+   "title": "Nabd",
+   "to": "se"
+  },
   "kn": {
    "approve": "ಒಪ್ಪಿಗೆ ನೀಡಿ",
    "bookingStatus": "ಸ್ಥಿತಿ",
@@ -348,6 +656,17 @@
    "landingTitle": "ನಿಮ್ಮ ಕ್ಲಿನಿಕ್‌ನ ಲಿಂಕ್ ತೆರೆಯಿರಿ",
    "langLabel": "ಭಾಷೆ",
    "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+   "lvClinic": "ಕ್ಲಿನಿಕ್",
+   "lvCurrent": "ಇದು ಪ್ರಸ್ತುತ ಆವೃತ್ತಿ.",
+   "lvGenuine": "{clinic} ನೀಡಿದ ನಿಜವಾದ ವರದಿ",
+   "lvHash": "ಫೈಲ್ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ (SHA-256)",
+   "lvIssued": "ನೀಡಿದ ದಿನ",
+   "lvPrivacy": "ವರದಿ ನಿಜವಾದುದು ಎಂದು ಮಾತ್ರ ಈ ಪುಟ ದೃಢಪಡಿಸುತ್ತದೆ. ರೋಗಿಯ ವಿವರಗಳು, ಪರೀಕ್ಷೆಗಳು ಅಥವಾ ಫಲಿತಾಂಶಗಳನ್ನು ತೋರಿಸುವುದಿಲ್ಲ.",
+   "lvSuperseded": "ಈ ವರದಿಯ ಹೊಸ ಆವೃತ್ತಿ ಇದೆ (ಆವೃತ್ತಿ {n}). ಇದನ್ನು ನಂಬಬೇಡಿ.",
+   "lvTitle": "ಲ್ಯಾಬ್ ವರದಿ ಪರಿಶೀಲನೆ",
+   "lvUnknownHint": "QR ಕೋಡ್ ಹಾನಿಯಾಗಿದೆ, ಬದಲಾಗಿದೆ ಅಥವಾ Nabd ಅದಲ್ಲ. ಈ ವರದಿಯನ್ನು ನಂಬಬೇಡಿ.",
+   "lvUnknownTitle": "ಈ ವರದಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ",
+   "lvVersion": "ಆವೃತ್ತಿ",
    "otpHint": "{clinic} ನಲ್ಲಿರುವ ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆಗೆ ನಾವು 6 ಅಂಕಿಗಳ ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ.",
    "otpHintPlain": "ಕ್ಲಿನಿಕ್‌ನಲ್ಲಿರುವ ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆಗೆ ನಾವು 6 ಅಂಕಿಗಳ ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ.",
    "otpLabel": "6 ಅಂಕಿಗಳ ಕೋಡ್",
@@ -421,6 +740,288 @@
    "title": "Nabd",
    "to": "ರಿಂದ"
   },
+  "ml": {
+   "approve": "അംഗീകരിക്കുക",
+   "bookingStatus": "നില",
+   "bookingTitle": "നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റ്",
+   "bookingWhen": "എപ്പോൾ",
+   "bookingWhere": "എവിടെ",
+   "bookingWith": "ആരോടൊപ്പം",
+   "cat_allergies": "അലർജികൾ",
+   "cat_diagnoses": "രോഗനിർണയങ്ങൾ",
+   "cat_imaging": "ഇമേജിംഗ് റിപ്പോർട്ടുകൾ",
+   "cat_invoices": "ബില്ലുകളും രസീതുകളും",
+   "cat_lab_reports": "ലാബ് റിപ്പോർട്ടുകൾ",
+   "cat_prescriptions": "കുറിപ്പടികൾ",
+   "cat_visit_notes": "സന്ദർശന കുറിപ്പുകൾ",
+   "claimDone": "ആയി. നിങ്ങളുടെ പ്രൊഫൈൽ ഇപ്പോൾ നിങ്ങളുടേതാണ്.",
+   "claimIntro": "{clinic}-ൽ {guardian} രക്ഷിതാവായി നിങ്ങളുടെ പ്രൊഫൈൽ കൈകാര്യം ചെയ്തുവരികയായിരുന്നു. 18-ാം പിറന്നാൾ മുതൽ നിങ്ങളുടെ സ്വന്തം ഫോണിൽ വരുന്ന കോഡ് ഉപയോഗിച്ച് അത് ഏറ്റെടുക്കാം.",
+   "claimKeepLabel": "{guardian}-ന് ഇനിയും നിങ്ങൾക്കായി എന്തെല്ലാം ചെയ്യാം?",
+   "claimKeepNone": "ഒന്നുമില്ല: എന്റെ രക്ഷിതാവിന്റെ അനുമതി അവസാനിക്കും",
+   "claimNotOpen": "{date} മുതൽ നിങ്ങൾക്ക് പ്രൊഫൈൽ ഏറ്റെടുക്കാം.",
+   "claimOwnPhone": "ക്ലിനിക്കിൽ നിങ്ങളുടെ സ്വന്തം ഫോൺ നമ്പർ ഇല്ല. പ്രൊഫൈൽ ഏറ്റെടുക്കാൻ ക്ലിനിക്കിലെ ഡെസ്കിൽ എത്തുക.",
+   "claimSubmit": "എന്റെ പ്രൊഫൈൽ ഏറ്റെടുക്കുക",
+   "claimTitle": "നിങ്ങളുടെ പ്രൊഫൈൽ ഇനി നിങ്ങളുടേതാണ്, {name}",
+   "consentApproved": "നിങ്ങൾ ഈ അഭ്യർഥന അംഗീകരിച്ചു.",
+   "consentChangedHint": "നിങ്ങൾ തുറന്നതിനു ശേഷം ക്ലിനിക്ക് അഭ്യർഥന പുതുക്കി. തീരുമാനിക്കുന്നതിന് മുമ്പ് ദയവായി വീണ്ടും വായിക്കുക.",
+   "consentChangedTitle": "ഈ അഭ്യർഥന മാറിയിട്ടുണ്ട്",
+   "consentData": "എന്താണ് പങ്കിടുന്നത്",
+   "consentDeclined": "നിങ്ങൾ ഈ അഭ്യർഥന നിരസിച്ചു.",
+   "consentPurpose": "എന്തിന്",
+   "consentRange": "ഇതു മുതലുള്ള രേഖകൾ",
+   "consentReload": "പുതുക്കിയ അഭ്യർഥന കാണിക്കുക",
+   "consentRequester": "ആരാണ് ആവശ്യപ്പെടുന്നത്",
+   "consentTitle": "ഒരു ക്ലിനിക്ക് നിങ്ങളുടെ രേഖകൾ പങ്കിടാൻ അഭ്യർഥിക്കുന്നു",
+   "consentValid": "ഈ അഭ്യർഥന ഇതുവരെ സാധുവാണ്",
+   "decline": "നിരസിക്കുക",
+   "docNotHere": "ഈ രേഖ ഇപ്പോൾ ഈ പേജിൽ തുറക്കാൻ കഴിയില്ല. ഒരു പകർപ്പിനായി ക്ലിനിക്കിനോട് ചോദിക്കുക.",
+   "docOpen": "തുറക്കുക അല്ലെങ്കിൽ സേവ് ചെയ്യുക",
+   "docPreviewTitle": "രേഖയുടെ പ്രിവ്യൂ",
+   "docTitle": "നിങ്ങളുടെ രേഖ",
+   "docUnsupported": "ഈ ഫയൽ ഇവിടെ കാണിക്കാൻ കഴിയില്ല. തുറക്കാനോ സേവ് ചെയ്യാനോ ബട്ടൺ ഉപയോഗിക്കുക.",
+   "dxDownload": "എന്റെ ഡാറ്റ ഡൗൺലോഡ് ചെയ്യുക",
+   "dxHint": "നിങ്ങൾ ക്ലിനിക്കിനോട് ആവശ്യപ്പെട്ട ഡാറ്റയുടെ പകർപ്പ് ഈ ഫയലിലുണ്ട്: നിങ്ങളുടെ രേഖ, വായിക്കാവുന്ന ഒരു സംഗ്രഹം, നിങ്ങളുടെ രേഖ ആരൊക്കെ തുറന്നു എന്നതിന്റെ പട്ടിക.",
+   "dxPrivate": "ഈ ഫയൽ സ്വകാര്യമായി സൂക്ഷിക്കുക. ഇത് നിങ്ങളുടെ മെഡിക്കൽ വിവരമാണ്. ലിങ്ക് 72 മണിക്കൂർ പ്രവർത്തിക്കും.",
+   "dxTitle": "നിങ്ങളുടെ ഡാറ്റ",
+   "errorHint": "നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+   "errorTitle": "എന്തോ പിശക് സംഭവിച്ചു",
+   "expiredFull": "ഈ ലിങ്കിന്റെ കാലാവധി കഴിഞ്ഞു — ക്ലിനിക്കിനോട് വീണ്ടും അയയ്ക്കാൻ ആവശ്യപ്പെടുക",
+   "expiredHint": "ക്ലിനിക്കിനോട് വീണ്ടും അയയ്ക്കാൻ ആവശ്യപ്പെടുക.",
+   "expiredTitle": "ഈ ലിങ്കിന്റെ കാലാവധി കഴിഞ്ഞു",
+   "exportChecksum": "ആർക്കൈവിനുള്ളിലെ manifest.json-മായി ഒത്തുനോക്കുക: ഓരോ ഫയലും അതിന്റെ വരികളുടെ എണ്ണവും SHA-256-ഉം സഹിതം ലിസ്റ്റ് ചെയ്തിട്ടുണ്ട്.",
+   "exportDone": "ഡൗൺലോഡ് തുടങ്ങി. ഫയൽ സുരക്ഷിതമായ സ്ഥലത്ത് സൂക്ഷിക്കുക: അതിൽ നിങ്ങളുടെ ക്ലിനിക്കിന്റെ രേഖകളുണ്ട്.",
+   "exportDownload": "ആർക്കൈവ് ഡൗൺലോഡ് ചെയ്യുക",
+   "exportIntro": "ഈ ലിങ്ക് {date} വരെയും ഇനി {left} ഡൗൺലോഡിനും പ്രവർത്തിക്കും. ഓരോ ഡൗൺലോഡിനും ക്ലിനിക്ക് ഉടമയുടെ മൊബൈലിലേക്ക് ഒരു കോഡ് അയയ്ക്കും.",
+   "exportTitle": "നിങ്ങളുടെ ക്ലിനിക്ക് ഡാറ്റ എക്സ്പോർട്ട്",
+   "landingHint": "ക്ലിനിക്ക് അയച്ച സന്ദേശം ഉപയോഗിക്കുക. അതില്ലാതെ ഈ പേജിൽ കാണിക്കാൻ ഒന്നുമില്ല.",
+   "landingTitle": "നിങ്ങളുടെ ക്ലിനിക്ക് അയച്ച ലിങ്ക് തുറക്കുക",
+   "langLabel": "ഭാഷ",
+   "loading": "ലോഡ് ചെയ്യുന്നു…",
+   "lvClinic": "ക്ലിനിക്ക്",
+   "lvCurrent": "ഇതാണ് നിലവിലെ പതിപ്പ്.",
+   "lvGenuine": "{clinic} നൽകിയ യഥാർഥ റിപ്പോർട്ട്",
+   "lvHash": "ഫയൽ ഫിംഗർപ്രിന്റ് (SHA-256)",
+   "lvIssued": "നൽകിയ തീയതി",
+   "lvPrivacy": "ഈ പേജ് റിപ്പോർട്ട് യഥാർഥമാണെന്ന് മാത്രമേ സ്ഥിരീകരിക്കൂ. രോഗിയുടെ വിവരങ്ങളോ പരിശോധനകളോ ഫലങ്ങളോ കാണിക്കില്ല.",
+   "lvSuperseded": "ഈ റിപ്പോർട്ടിന്റെ പുതിയ പതിപ്പ് ഉണ്ട് (പതിപ്പ് {n}). ഇതിനെ ആശ്രയിക്കരുത്.",
+   "lvTitle": "ലാബ് റിപ്പോർട്ട് പരിശോധന",
+   "lvUnknownHint": "QR കോഡ് കേടായതോ മാറ്റം വരുത്തിയതോ Nabd-ൽ നിന്നുള്ളതല്ലാത്തതോ ആണ്. ഈ റിപ്പോർട്ടിനെ ആശ്രയിക്കരുത്.",
+   "lvUnknownTitle": "ഈ റിപ്പോർട്ട് പരിശോധിക്കാൻ കഴിഞ്ഞില്ല",
+   "lvVersion": "പതിപ്പ്",
+   "otpHint": "{clinic}-ൽ രജിസ്റ്റർ ചെയ്തിട്ടുള്ള നിങ്ങളുടെ ഫോൺ നമ്പറിലേക്ക് ഞങ്ങൾ 6 അക്ക കോഡ് അയയ്ക്കും.",
+   "otpHintPlain": "ക്ലിനിക്കിൽ നിങ്ങളുടെ പേരിലുള്ള ഫോൺ നമ്പറിലേക്ക് ഞങ്ങൾ 6 അക്ക കോഡ് അയയ്ക്കും.",
+   "otpLabel": "6 അക്ക കോഡ്",
+   "otpResend": "പുതിയ കോഡ് അയയ്ക്കുക",
+   "otpSend": "കോഡ് അയയ്ക്കുക",
+   "otpSent": "കോഡ് അയച്ചു. താഴെ നൽകുക.",
+   "otpTitle": "നിങ്ങൾ തന്നെയാണെന്ന് സ്ഥിരീകരിക്കുക",
+   "otpTooMany": "വളരെയധികം ശ്രമങ്ങൾ. കുറച്ച് മിനിറ്റ് കാത്തിരുന്ന ശേഷം പുതിയ കോഡ് ആവശ്യപ്പെടുക.",
+   "otpVerify": "തുടരുക",
+   "otpWrong": "ആ കോഡ് ശരിയല്ല. പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+   "pkgBookHint": "{total}-ൽ {next}-ാമത്തെ സെഷൻ ബുക്ക് ചെയ്യാൻ ക്ലിനിക്കിന് WhatsApp-ൽ സന്ദേശം അയച്ച് Book അമർത്തുക.",
+   "pkgDue": "ഇനി അടയ്ക്കാനുള്ളത്",
+   "pkgGraceUntil": "ഇതുവരെ ഇനിയും ഉപയോഗിക്കാം",
+   "pkgPaid": "അടച്ചത്",
+   "pkgSaved": "ഈ പാക്കേജിലൂടെ നിങ്ങൾ {amount} ലാഭിച്ചു",
+   "pkgSessions": "സെഷനുകൾ",
+   "pkgSessionsValue": "{total}-ൽ {used} ഉപയോഗിച്ചു, {left} ബാക്കി",
+   "pkgStatus": "നില",
+   "pkgStatus_active": "സജീവം",
+   "pkgStatus_cancelled": "റദ്ദാക്കി",
+   "pkgStatus_completed": "എല്ലാ സെഷനുകളും ഉപയോഗിച്ചു",
+   "pkgStatus_expired": "കാലാവധി കഴിഞ്ഞു",
+   "pkgStatus_grace": "ഗ്രേസ് കാലയളവിൽ",
+   "pkgStatus_refunded": "പണം തിരികെ നൽകി",
+   "pkgTitle": "നിങ്ങളുടെ പാക്കേജ് കാർഡ്",
+   "pkgValidUntil": "ഇതുവരെ സാധുവാണ്",
+   "proxyAccept": "സ്ഥിരീകരിക്കുക",
+   "proxyDone": "നന്ദി. {name}-ന് ഇനി നിങ്ങളുടെ സന്ദർശനങ്ങളിൽ സഹായിക്കാം.",
+   "proxyIntro": "{clinic}-ലെ നിങ്ങളുടെ സന്ദർശനങ്ങളിൽ സഹായിക്കാൻ {name} ({relation}) അഭ്യർഥിച്ചു. അവർക്ക് എന്തെല്ലാം ചെയ്യാമെന്ന് തിരഞ്ഞെടുക്കുക.",
+   "proxyScopeBook": "സന്ദർശനം ബുക്ക് ചെയ്യാൻ മാത്രം",
+   "proxyScopeBookHint": "അവർക്ക് നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റുകൾ ബുക്ക് ചെയ്യാനും മാറ്റാനും കഴിയും. നിങ്ങളുടെ മെഡിക്കൽ രേഖകൾ കാണാൻ കഴിയില്ല.",
+   "proxyScopeFull": "പൂർണ്ണ സഹായം",
+   "proxyScopeFullHint": "മുകളിൽ പറഞ്ഞതെല്ലാം, കൂടാതെ പേയ്മെന്റുകളും ഫോമുകളും.",
+   "proxyScopeLabel": "അവർക്ക് എന്തെല്ലാം ചെയ്യാം?",
+   "proxyScopeRecords": "സന്ദർശനം ബുക്ക് ചെയ്യാനും എന്റെ രേഖകൾ കാണാനും",
+   "proxyScopeRecordsHint": "അവർക്ക് നിങ്ങളുടെ കുറിപ്പടികളും റിപ്പോർട്ടുകളും കൂടി കാണാൻ കഴിയും.",
+   "proxyTitle": "നിങ്ങളുടെ പരിചരണത്തിൽ സഹായിക്കാൻ {name}-നെ അനുവദിക്കുക",
+   "purpose_insurance_claim": "ഒരു ഇൻഷുറൻസ് ക്ലെയിം",
+   "purpose_personal_record": "നിങ്ങളുടെ സ്വന്തം രേഖകൾ",
+   "purpose_referral": "ഒരു റഫറൽ",
+   "purpose_second_opinion": "രണ്ടാമത്തെ അഭിപ്രായം",
+   "purpose_treatment": "നിങ്ങളുടെ ചികിത്സ",
+   "reportDone": "ഡൗൺലോഡ് തുടങ്ങി. റിപ്പോർട്ടിൽ ക്ലിനിക്ക് ഡാറ്റയുണ്ട്: സ്വകാര്യമായി സൂക്ഷിക്കുക.",
+   "reportDownload": "റിപ്പോർട്ട് ഡൗൺലോഡ് ചെയ്യുക",
+   "reportIntro": "ഈ ലിങ്ക് {date} വരെയും ഇനി {left} ഡൗൺലോഡിനും പ്രവർത്തിക്കും. ഓരോ ഡൗൺലോഡിനും നിങ്ങൾക്ക് ഒരു കോഡ് അയയ്ക്കും.",
+   "reportTitle": "നിങ്ങളുടെ ഷെഡ്യൂൾ ചെയ്ത റിപ്പോർട്ട്",
+   "retry": "വീണ്ടും ശ്രമിക്കുക",
+   "rxCouncil": "കൗൺസിൽ",
+   "rxDispensed": "{date}-ന് പൂർണ്ണമായും നൽകിക്കഴിഞ്ഞു",
+   "rxDispensedNoDate": "പൂർണ്ണമായും നൽകിക്കഴിഞ്ഞു",
+   "rxDoctor": "ഡോക്ടർ",
+   "rxExpired": "{date}-ന് കാലാവധി കഴിഞ്ഞു",
+   "rxIssued": "നൽകിയ തീയതി",
+   "rxLines": "ഈ കുറിപ്പടിയിലെ മരുന്നുകൾ",
+   "rxNoExpiry": "കാലാവധി നിശ്ചയിച്ചിട്ടില്ല",
+   "rxOfflineHint": "കണക്ഷനില്ല: ഒപ്പ് പ്രസിദ്ധീകരിച്ച കീയുമായി ഒത്തുപോകുന്നു, പക്ഷേ മരുന്ന് നൽകിയോ റദ്ദാക്കിയോ എന്ന് ഓൺലൈനിൽ മാത്രമേ പരിശോധിക്കാൻ കഴിയൂ.",
+   "rxOfflineNoKey": "കണക്ഷനില്ല, ഈ ഫോണിൽ സേവ് ചെയ്ത കീയുമില്ല, അതിനാൽ ഇപ്പോൾ കുറിപ്പടി പരിശോധിക്കാൻ കഴിയില്ല.",
+   "rxOfflineValid": "ഒപ്പ് ഓഫ്‌ലൈനായി പരിശോധിച്ചു",
+   "rxPrivacy": "ഈ പേജ് ഡോക്ടറെയും സാധുതയും മാത്രമേ കാണിക്കൂ. രോഗിയുടെ വിവരങ്ങളോ മരുന്നുകളോ കാണിക്കില്ല.",
+   "rxRegNo": "രജിസ്ട്രേഷൻ നമ്പർ",
+   "rxRevoked": "ഡോക്ടർ റദ്ദാക്കി. മരുന്ന് നൽകരുത്.",
+   "rxTitle": "കുറിപ്പടി പരിശോധന",
+   "rxTooMany": "ഈ നെറ്റ്‌വർക്കിൽ നിന്ന് വളരെയധികം പരിശോധനകൾ. ഒരു മിനിറ്റിനു ശേഷം വീണ്ടും ശ്രമിക്കുക.",
+   "rxUnknownHint": "QR കോഡ് കേടായതോ മാറ്റം വരുത്തിയതോ Nabd-ൽ നിന്നുള്ളതല്ലാത്തതോ ആണ്. ഇതനുസരിച്ച് മരുന്ന് നൽകരുത്.",
+   "rxUnknownTitle": "ഈ കുറിപ്പടി പരിശോധിക്കാൻ കഴിഞ്ഞില്ല",
+   "rxValid": "സാധുവായ കുറിപ്പടി",
+   "rxValidUntil": "ഇതുവരെ സാധുവാണ്",
+   "status_cancelled": "റദ്ദാക്കി",
+   "status_confirmed": "സ്ഥിരീകരിച്ചു",
+   "status_held": "ക്ലിനിക്ക് സ്ഥിരീകരിക്കാൻ കാത്തിരിക്കുന്നു",
+   "title": "Nabd",
+   "to": "വരെ"
+  },
+  "ta": {
+   "approve": "ஒப்புக்கொள்",
+   "bookingStatus": "நிலை",
+   "bookingTitle": "உங்கள் முன்பதிவு நேரம்",
+   "bookingWhen": "எப்போது",
+   "bookingWhere": "எங்கே",
+   "bookingWith": "யாருடன்",
+   "cat_allergies": "ஒவ்வாமைகள்",
+   "cat_diagnoses": "நோய்கண்டறிதல்கள்",
+   "cat_imaging": "இமேஜிங் அறிக்கைகள்",
+   "cat_invoices": "பில்களும் ரசீதுகளும்",
+   "cat_lab_reports": "ஆய்வக அறிக்கைகள்",
+   "cat_prescriptions": "மருந்துச் சீட்டுகள்",
+   "cat_visit_notes": "வருகைக் குறிப்புகள்",
+   "claimDone": "முடிந்தது. உங்கள் சுயவிவரம் இப்போது உங்களுடையது.",
+   "claimIntro": "{clinic} இல் உங்கள் பாதுகாவலர் {guardian} உங்கள் சுயவிவரத்தை நிர்வகித்து வந்தார். உங்களுக்கு 18 வயது ஆனதிலிருந்து, உங்கள் சொந்த தொலைபேசிக்கு வரும் குறியீட்டைக் கொண்டு அதை நீங்களே ஏற்கலாம்.",
+   "claimKeepLabel": "{guardian} இன்னும் உங்களுக்காக என்ன செய்யலாம்?",
+   "claimKeepNone": "எதுவும் வேண்டாம்: என் பாதுகாவலரின் அணுகல் முடிவடையும்",
+   "claimNotOpen": "{date} முதல் உங்கள் சுயவிவரத்தை நீங்கள் ஏற்கலாம்.",
+   "claimOwnPhone": "கிளினிக்கிடம் உங்களுக்கென்று சொந்த தொலைபேசி எண் இல்லை. உங்கள் சுயவிவரத்தை ஏற்க கிளினிக் வரவேற்பிற்கு வாருங்கள்.",
+   "claimSubmit": "என் சுயவிவரத்தை ஏற்கிறேன்",
+   "claimTitle": "உங்கள் சுயவிவரம் இப்போது உங்களுடையது, {name}",
+   "consentApproved": "இந்தக் கோரிக்கையை நீங்கள் ஒப்புக்கொண்டீர்கள்.",
+   "consentChangedHint": "நீங்கள் திறந்த பிறகு கிளினிக் கோரிக்கையை மாற்றியுள்ளது. முடிவு செய்வதற்கு முன் மீண்டும் படியுங்கள்.",
+   "consentChangedTitle": "இந்தக் கோரிக்கை மாறியுள்ளது",
+   "consentData": "எவை பகிரப்படும்",
+   "consentDeclined": "இந்தக் கோரிக்கையை நீங்கள் நிராகரித்தீர்கள்.",
+   "consentPurpose": "ஏன்",
+   "consentRange": "இந்தக் காலத்தின் பதிவுகள்",
+   "consentReload": "மாற்றப்பட்ட கோரிக்கையைக் காட்டு",
+   "consentRequester": "யார் கேட்கிறார்கள்",
+   "consentTitle": "ஒரு கிளினிக் உங்கள் பதிவுகளைப் பகிர அனுமதி கேட்கிறது",
+   "consentValid": "இந்தக் கோரிக்கை இதுவரை செல்லுபடியாகும்",
+   "decline": "நிராகரி",
+   "docNotHere": "இந்த ஆவணத்தை இந்தப் பக்கத்தில் இப்போது திறக்க முடியாது. கிளினிக்கிடம் ஒரு நகல் கேளுங்கள்.",
+   "docOpen": "திற அல்லது சேமி",
+   "docPreviewTitle": "ஆவணத்தின் முன்னோட்டம்",
+   "docTitle": "உங்கள் ஆவணம்",
+   "docUnsupported": "இந்தக் கோப்பை இங்கே காட்ட முடியாது. பொத்தானைப் பயன்படுத்தித் திறக்கவும் அல்லது சேமிக்கவும்.",
+   "dxDownload": "என் தரவைப் பதிவிறக்கு",
+   "dxHint": "நீங்கள் கிளினிக்கிடம் கேட்ட உங்கள் தரவின் நகல் இந்தக் கோப்பில் உள்ளது: உங்கள் பதிவு, படிக்கக்கூடிய சுருக்கம், மற்றும் உங்கள் பதிவை யார் திறந்தார்கள் என்ற பட்டியல்.",
+   "dxPrivate": "இந்தக் கோப்பை ரகசியமாக வைத்திருங்கள். இது உங்கள் மருத்துவத் தகவல். இணைப்பு 72 மணி நேரம் செயல்படும்.",
+   "dxTitle": "உங்கள் தரவு",
+   "errorHint": "உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+   "errorTitle": "ஏதோ தவறு நடந்துவிட்டது",
+   "expiredFull": "இந்த இணைப்பின் காலம் முடிந்துவிட்டது — கிளினிக்கிடம் மீண்டும் அனுப்பச் சொல்லுங்கள்",
+   "expiredHint": "கிளினிக்கிடம் மீண்டும் அனுப்பச் சொல்லுங்கள்.",
+   "expiredTitle": "இந்த இணைப்பின் காலம் முடிந்துவிட்டது",
+   "exportChecksum": "தொகுப்பை அதற்குள் உள்ள manifest.json உடன் ஒப்பிட்டுச் சரிபாருங்கள்: ஒவ்வொரு கோப்பும் அதன் வரிசை எண்ணிக்கையுடனும் SHA-256 உடனும் பட்டியலிடப்பட்டுள்ளது.",
+   "exportDone": "பதிவிறக்கம் தொடங்கியது. கோப்பை பாதுகாப்பான இடத்தில் வைத்திருங்கள்: அதில் உங்கள் கிளினிக்கின் பதிவுகள் உள்ளன.",
+   "exportDownload": "தொகுப்பைப் பதிவிறக்கு",
+   "exportIntro": "இந்த இணைப்பு {date} வரை செயல்படும், மேலும் {left} பதிவிறக்கம்(கள்) செய்யலாம். ஒவ்வொரு பதிவிறக்கத்திற்கும் கிளினிக் உரிமையாளரின் மொபைலுக்கு ஒரு குறியீடு அனுப்பப்படும்.",
+   "exportTitle": "உங்கள் கிளினிக் தரவு ஏற்றுமதி",
+   "landingHint": "கிளினிக் உங்களுக்கு அனுப்பிய செய்தியைப் பயன்படுத்துங்கள். அது இல்லாமல் இந்தப் பக்கத்தில் காட்ட எதுவும் இல்லை.",
+   "landingTitle": "உங்கள் கிளினிக் அனுப்பிய இணைப்பைத் திறக்கவும்",
+   "langLabel": "மொழி",
+   "loading": "ஏற்றுகிறது…",
+   "lvClinic": "கிளினிக்",
+   "lvCurrent": "இதுவே தற்போதைய பதிப்பு.",
+   "lvGenuine": "{clinic} வழங்கிய உண்மையான அறிக்கை",
+   "lvHash": "கோப்பின் கைரேகை (SHA-256)",
+   "lvIssued": "வழங்கப்பட்ட தேதி",
+   "lvPrivacy": "இந்த அறிக்கை உண்மையானது என்பதை மட்டுமே இந்தப் பக்கம் உறுதிப்படுத்துகிறது. நோயாளி விவரங்கள், பரிசோதனைகள் அல்லது முடிவுகள் காட்டப்படுவதில்லை.",
+   "lvSuperseded": "இந்த அறிக்கையின் புதிய பதிப்பு உள்ளது (பதிப்பு {n}). இதை நம்ப வேண்டாம்.",
+   "lvTitle": "ஆய்வக அறிக்கைச் சரிபார்ப்பு",
+   "lvUnknownHint": "QR குறியீடு சேதமடைந்துள்ளது, மாற்றப்பட்டுள்ளது அல்லது Nabd இடமிருந்து வந்தது அல்ல. இந்த அறிக்கையை நம்ப வேண்டாம்.",
+   "lvUnknownTitle": "இந்த அறிக்கையைச் சரிபார்க்க முடியவில்லை",
+   "lvVersion": "பதிப்பு",
+   "otpHint": "{clinic} இடம் பதிவில் உள்ள உங்கள் தொலைபேசி எண்ணுக்கு 6 இலக்கக் குறியீட்டை அனுப்புவோம்.",
+   "otpHintPlain": "கிளினிக்கிடம் உள்ள உங்கள் தொலைபேசி எண்ணுக்கு 6 இலக்கக் குறியீட்டை அனுப்புவோம்.",
+   "otpLabel": "6 இலக்கக் குறியீடு",
+   "otpResend": "புதிய குறியீட்டை அனுப்பு",
+   "otpSend": "குறியீட்டை அனுப்பு",
+   "otpSent": "குறியீடு அனுப்பப்பட்டது. கீழே உள்ளிடவும்.",
+   "otpTitle": "இது நீங்கள்தான் என்பதை உறுதிப்படுத்துங்கள்",
+   "otpTooMany": "அதிகமுறை முயற்சித்துவிட்டீர்கள். சில நிமிடங்கள் காத்திருந்து, புதிய குறியீட்டைக் கேளுங்கள்.",
+   "otpVerify": "தொடரவும்",
+   "otpWrong": "இந்தக் குறியீடு சரியில்லை. சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+   "pkgBookHint": "{total} இல் {next}-ஆவது அமர்வை முன்பதிவு செய்ய, WhatsApp இல் கிளினிக்கிற்குச் செய்தி அனுப்பி Book ஐத் தட்டவும்.",
+   "pkgDue": "இன்னும் செலுத்த வேண்டியது",
+   "pkgGraceUntil": "இதுவரை இன்னும் பயன்படுத்தலாம்",
+   "pkgPaid": "செலுத்தியது",
+   "pkgSaved": "இந்தத் தொகுப்பால் நீங்கள் {amount} சேமித்தீர்கள்",
+   "pkgSessions": "அமர்வுகள்",
+   "pkgSessionsValue": "{total} இல் {used} பயன்படுத்தப்பட்டது, {left} மீதம்",
+   "pkgStatus": "நிலை",
+   "pkgStatus_active": "செயலில் உள்ளது",
+   "pkgStatus_cancelled": "ரத்து செய்யப்பட்டது",
+   "pkgStatus_completed": "அனைத்து அமர்வுகளும் பயன்படுத்தப்பட்டன",
+   "pkgStatus_expired": "காலாவதியானது",
+   "pkgStatus_grace": "சலுகைக் காலத்தில் உள்ளது",
+   "pkgStatus_refunded": "பணம் திருப்பித் தரப்பட்டது",
+   "pkgTitle": "உங்கள் தொகுப்பு அட்டை",
+   "pkgValidUntil": "செல்லுபடியாகும் வரை",
+   "proxyAccept": "உறுதிசெய்",
+   "proxyDone": "நன்றி. {name} இனி உங்கள் வருகைகளுக்கு உதவலாம்.",
+   "proxyIntro": "{clinic} இல் உங்கள் வருகைகளுக்கு உதவ {name} ({relation}) கேட்டுள்ளார். அவர் என்ன செய்யலாம் என்பதைத் தேர்ந்தெடுங்கள்.",
+   "proxyScopeBook": "வருகை முன்பதிவு மட்டும்",
+   "proxyScopeBookHint": "உங்கள் முன்பதிவுகளைச் செய்யவும் மாற்றவும் முடியும். உங்கள் மருத்துவப் பதிவுகளைப் பார்க்க முடியாது.",
+   "proxyScopeFull": "முழு உதவி",
+   "proxyScopeFullHint": "மேலே உள்ள அனைத்தும், கூடவே கட்டணங்களும் படிவங்களும்.",
+   "proxyScopeLabel": "அவர் என்ன செய்யலாம்?",
+   "proxyScopeRecords": "வருகை முன்பதிவும் என் பதிவுகளைப் பார்ப்பதும்",
+   "proxyScopeRecordsHint": "உங்கள் மருந்துச் சீட்டுகளையும் அறிக்கைகளையும் அவர் பார்க்கலாம்.",
+   "proxyTitle": "உங்கள் சிகிச்சையில் உதவ {name} அவர்களை அனுமதியுங்கள்",
+   "purpose_insurance_claim": "காப்பீட்டு உரிமைக் கோரிக்கை",
+   "purpose_personal_record": "உங்கள் சொந்தப் பதிவுகள்",
+   "purpose_referral": "பரிந்துரை",
+   "purpose_second_opinion": "இரண்டாவது கருத்து",
+   "purpose_treatment": "உங்கள் சிகிச்சை",
+   "reportDone": "பதிவிறக்கம் தொடங்கியது. அறிக்கையில் கிளினிக் தரவு உள்ளது: அதை ரகசியமாக வைத்திருங்கள்.",
+   "reportDownload": "அறிக்கையைப் பதிவிறக்கு",
+   "reportIntro": "இந்த இணைப்பு {date} வரை செயல்படும், மேலும் {left} பதிவிறக்கம்(கள்) செய்யலாம். ஒவ்வொரு பதிவிறக்கத்திற்கும் உங்களுக்கு ஒரு குறியீடு அனுப்பப்படும்.",
+   "reportTitle": "உங்கள் திட்டமிட்ட அறிக்கை",
+   "retry": "மீண்டும் முயற்சிக்கவும்",
+   "rxCouncil": "கவுன்சில்",
+   "rxDispensed": "{date} அன்று முழுமையாக வழங்கப்பட்டுவிட்டது",
+   "rxDispensedNoDate": "முழுமையாக ஏற்கெனவே வழங்கப்பட்டுவிட்டது",
+   "rxDoctor": "மருத்துவர்",
+   "rxExpired": "{date} அன்று காலாவதியானது",
+   "rxIssued": "வழங்கப்பட்ட தேதி",
+   "rxLines": "இந்த மருந்துச் சீட்டில் உள்ள மருந்துகள்",
+   "rxNoExpiry": "காலாவதி தேதி இல்லை",
+   "rxOfflineHint": "இணைப்பு இல்லை: கையொப்பம் வெளியிடப்பட்ட சாவியுடன் பொருந்துகிறது, ஆனால் மருந்து வழங்கப்பட்டதா அல்லது ரத்து செய்யப்பட்டதா என்பதை இணைப்பில் இருந்தால் மட்டுமே சரிபார்க்க முடியும்.",
+   "rxOfflineNoKey": "இணைப்பு இல்லை, இந்தத் தொலைபேசியில் சேமித்த சாவியும் இல்லை, அதனால் மருந்துச் சீட்டை இப்போது சரிபார்க்க முடியாது.",
+   "rxOfflineValid": "கையொப்பம் இணைப்பின்றிச் சரிபார்க்கப்பட்டது",
+   "rxPrivacy": "இந்தப் பக்கம் மருத்துவரையும் செல்லுபடியாகும் காலத்தையும் மட்டுமே காட்டுகிறது. நோயாளி விவரங்களோ மருந்துகளோ காட்டப்படுவதில்லை.",
+   "rxRegNo": "பதிவு எண்",
+   "rxRevoked": "மருத்துவரால் ரத்து செய்யப்பட்டது. மருந்து வழங்க வேண்டாம்.",
+   "rxTitle": "மருந்துச் சீட்டுச் சரிபார்ப்பு",
+   "rxTooMany": "இந்த நெட்வொர்க்கிலிருந்து அதிகமுறை சரிபார்க்கப்பட்டது. ஒரு நிமிடம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+   "rxUnknownHint": "QR குறியீடு சேதமடைந்துள்ளது, மாற்றப்பட்டுள்ளது அல்லது Nabd இடமிருந்து வந்தது அல்ல. இதைக் கொண்டு மருந்து வழங்க வேண்டாம்.",
+   "rxUnknownTitle": "இந்த மருந்துச் சீட்டைச் சரிபார்க்க முடியவில்லை",
+   "rxValid": "செல்லுபடியாகும் மருந்துச் சீட்டு",
+   "rxValidUntil": "செல்லுபடியாகும் வரை",
+   "status_cancelled": "ரத்து செய்யப்பட்டது",
+   "status_confirmed": "உறுதிசெய்யப்பட்டது",
+   "status_held": "கிளினிக்கின் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது",
+   "title": "Nabd",
+   "to": "முதல்"
+  },
   "te": {
    "approve": "అంగీకరించండి",
    "bookingStatus": "స్థితి",
@@ -478,6 +1079,17 @@
    "landingTitle": "మీ క్లినిక్ లింక్‌ను తెరవండి",
    "langLabel": "భాష",
    "loading": "లోడ్ అవుతోంది…",
+   "lvClinic": "క్లినిక్",
+   "lvCurrent": "ఇది ప్రస్తుత వెర్షన్.",
+   "lvGenuine": "{clinic} జారీ చేసిన నిజమైన నివేదిక",
+   "lvHash": "ఫైల్ ఫింగర్‌ప్రింట్ (SHA-256)",
+   "lvIssued": "జారీ చేసినది",
+   "lvPrivacy": "ఈ పేజీ నివేదిక నిజమైనదని మాత్రమే నిర్ధారిస్తుంది. రోగి వివరాలు, పరీక్షలు లేదా ఫలితాలు చూపబడవు.",
+   "lvSuperseded": "ఈ నివేదిక కొత్త వెర్షన్ ఉంది (వెర్షన్ {n}). దీన్ని నమ్మవద్దు.",
+   "lvTitle": "ల్యాబ్ నివేదిక తనిఖీ",
+   "lvUnknownHint": "QR కోడ్ దెబ్బతిన్నది, మార్చబడింది లేదా Nabd నుండి కాదు. ఈ నివేదికను నమ్మవద్దు.",
+   "lvUnknownTitle": "ఈ నివేదికను ధృవీకరించలేకపోయాం",
+   "lvVersion": "వెర్షన్",
    "otpHint": "{clinic} వద్ద ఉన్న మీ ఫోన్ నంబర్‌కు మేము 6 అంకెల కోడ్ పంపుతాము.",
    "otpHintPlain": "క్లినిక్ వద్ద ఉన్న మీ ఫోన్ నంబర్‌కు మేము 6 అంకెల కోడ్ పంపుతాము.",
    "otpLabel": "6 అంకెల కోడ్",
@@ -553,6 +1165,537 @@
   }
  },
  "review": {
+  "bn": {
+   "patient": {
+    "approve": {
+     "status": "unreviewed"
+    },
+    "bookingStatus": {
+     "status": "unreviewed"
+    },
+    "bookingTitle": {
+     "status": "unreviewed"
+    },
+    "bookingWhen": {
+     "status": "unreviewed"
+    },
+    "bookingWhere": {
+     "status": "unreviewed"
+    },
+    "bookingWith": {
+     "status": "unreviewed"
+    },
+    "cat_allergies": {
+     "status": "unreviewed"
+    },
+    "cat_diagnoses": {
+     "status": "unreviewed"
+    },
+    "cat_imaging": {
+     "status": "unreviewed"
+    },
+    "cat_invoices": {
+     "status": "unreviewed"
+    },
+    "cat_lab_reports": {
+     "status": "unreviewed"
+    },
+    "cat_prescriptions": {
+     "status": "unreviewed"
+    },
+    "cat_visit_notes": {
+     "status": "unreviewed"
+    },
+    "claimDone": {
+     "status": "unreviewed"
+    },
+    "claimIntro": {
+     "status": "unreviewed"
+    },
+    "claimKeepLabel": {
+     "status": "unreviewed"
+    },
+    "claimKeepNone": {
+     "status": "unreviewed"
+    },
+    "claimNotOpen": {
+     "status": "unreviewed"
+    },
+    "claimOwnPhone": {
+     "status": "unreviewed"
+    },
+    "claimSubmit": {
+     "status": "unreviewed"
+    },
+    "claimTitle": {
+     "status": "unreviewed"
+    },
+    "consentApproved": {
+     "status": "unreviewed"
+    },
+    "consentChangedHint": {
+     "status": "unreviewed"
+    },
+    "consentChangedTitle": {
+     "status": "unreviewed"
+    },
+    "consentData": {
+     "status": "unreviewed"
+    },
+    "consentDeclined": {
+     "status": "unreviewed"
+    },
+    "consentPurpose": {
+     "status": "unreviewed"
+    },
+    "consentRange": {
+     "status": "unreviewed"
+    },
+    "consentReload": {
+     "status": "unreviewed"
+    },
+    "consentRequester": {
+     "status": "unreviewed"
+    },
+    "consentTitle": {
+     "status": "unreviewed"
+    },
+    "consentValid": {
+     "status": "unreviewed"
+    },
+    "decline": {
+     "status": "unreviewed"
+    },
+    "docNotHere": {
+     "status": "unreviewed"
+    },
+    "docOpen": {
+     "status": "unreviewed"
+    },
+    "docPreviewTitle": {
+     "status": "unreviewed"
+    },
+    "docTitle": {
+     "status": "unreviewed"
+    },
+    "docUnsupported": {
+     "status": "unreviewed"
+    },
+    "dxDownload": {
+     "status": "unreviewed"
+    },
+    "dxHint": {
+     "status": "unreviewed"
+    },
+    "dxPrivate": {
+     "status": "unreviewed"
+    },
+    "dxTitle": {
+     "status": "unreviewed"
+    },
+    "errorHint": {
+     "status": "unreviewed"
+    },
+    "errorTitle": {
+     "status": "unreviewed"
+    },
+    "expiredFull": {
+     "status": "unreviewed"
+    },
+    "expiredHint": {
+     "status": "unreviewed"
+    },
+    "expiredTitle": {
+     "status": "unreviewed"
+    },
+    "exportChecksum": {
+     "status": "unreviewed"
+    },
+    "exportDone": {
+     "status": "unreviewed"
+    },
+    "exportDownload": {
+     "status": "unreviewed"
+    },
+    "exportIntro": {
+     "status": "unreviewed"
+    },
+    "exportTitle": {
+     "status": "unreviewed"
+    },
+    "landingHint": {
+     "status": "unreviewed"
+    },
+    "landingTitle": {
+     "status": "unreviewed"
+    },
+    "langLabel": {
+     "status": "unreviewed"
+    },
+    "loading": {
+     "status": "unreviewed"
+    },
+    "lvClinic": {
+     "status": "unreviewed"
+    },
+    "lvCurrent": {
+     "status": "unreviewed"
+    },
+    "lvGenuine": {
+     "status": "unreviewed"
+    },
+    "lvHash": {
+     "status": "unreviewed"
+    },
+    "lvIssued": {
+     "status": "unreviewed"
+    },
+    "lvPrivacy": {
+     "status": "unreviewed"
+    },
+    "lvSuperseded": {
+     "status": "unreviewed"
+    },
+    "lvTitle": {
+     "status": "unreviewed"
+    },
+    "lvUnknownHint": {
+     "status": "unreviewed"
+    },
+    "lvUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "lvVersion": {
+     "status": "unreviewed"
+    },
+    "otpHint": {
+     "status": "unreviewed"
+    },
+    "otpHintPlain": {
+     "status": "unreviewed"
+    },
+    "otpLabel": {
+     "status": "unreviewed"
+    },
+    "otpResend": {
+     "status": "unreviewed"
+    },
+    "otpSend": {
+     "status": "unreviewed"
+    },
+    "otpSent": {
+     "status": "unreviewed"
+    },
+    "otpTitle": {
+     "status": "unreviewed"
+    },
+    "otpTooMany": {
+     "status": "unreviewed"
+    },
+    "otpVerify": {
+     "status": "unreviewed"
+    },
+    "otpWrong": {
+     "status": "unreviewed"
+    },
+    "pkgBookHint": {
+     "status": "unreviewed"
+    },
+    "pkgDue": {
+     "status": "unreviewed"
+    },
+    "pkgGraceUntil": {
+     "status": "unreviewed"
+    },
+    "pkgPaid": {
+     "status": "unreviewed"
+    },
+    "pkgSaved": {
+     "status": "unreviewed"
+    },
+    "pkgSessions": {
+     "status": "unreviewed"
+    },
+    "pkgSessionsValue": {
+     "status": "unreviewed"
+    },
+    "pkgStatus": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_active": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_cancelled": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_completed": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_expired": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_grace": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_refunded": {
+     "status": "unreviewed"
+    },
+    "pkgTitle": {
+     "status": "unreviewed"
+    },
+    "pkgValidUntil": {
+     "status": "unreviewed"
+    },
+    "proxyAccept": {
+     "status": "unreviewed"
+    },
+    "proxyDone": {
+     "status": "unreviewed"
+    },
+    "proxyIntro": {
+     "status": "unreviewed"
+    },
+    "proxyScopeBook": {
+     "status": "unreviewed"
+    },
+    "proxyScopeBookHint": {
+     "status": "unreviewed"
+    },
+    "proxyScopeFull": {
+     "status": "unreviewed"
+    },
+    "proxyScopeFullHint": {
+     "status": "unreviewed"
+    },
+    "proxyScopeLabel": {
+     "status": "unreviewed"
+    },
+    "proxyScopeRecords": {
+     "status": "unreviewed"
+    },
+    "proxyScopeRecordsHint": {
+     "status": "unreviewed"
+    },
+    "proxyTitle": {
+     "status": "unreviewed"
+    },
+    "purpose_insurance_claim": {
+     "status": "unreviewed"
+    },
+    "purpose_personal_record": {
+     "status": "unreviewed"
+    },
+    "purpose_referral": {
+     "status": "unreviewed"
+    },
+    "purpose_second_opinion": {
+     "status": "unreviewed"
+    },
+    "purpose_treatment": {
+     "status": "unreviewed"
+    },
+    "reportDone": {
+     "status": "unreviewed"
+    },
+    "reportDownload": {
+     "status": "unreviewed"
+    },
+    "reportIntro": {
+     "status": "unreviewed"
+    },
+    "reportTitle": {
+     "status": "unreviewed"
+    },
+    "retry": {
+     "status": "unreviewed"
+    },
+    "rxCouncil": {
+     "status": "unreviewed"
+    },
+    "rxDispensed": {
+     "status": "unreviewed"
+    },
+    "rxDispensedNoDate": {
+     "status": "unreviewed"
+    },
+    "rxDoctor": {
+     "status": "unreviewed"
+    },
+    "rxExpired": {
+     "status": "unreviewed"
+    },
+    "rxIssued": {
+     "status": "unreviewed"
+    },
+    "rxLines": {
+     "status": "unreviewed"
+    },
+    "rxNoExpiry": {
+     "status": "unreviewed"
+    },
+    "rxOfflineHint": {
+     "status": "unreviewed"
+    },
+    "rxOfflineNoKey": {
+     "status": "unreviewed"
+    },
+    "rxOfflineValid": {
+     "status": "unreviewed"
+    },
+    "rxPrivacy": {
+     "status": "unreviewed"
+    },
+    "rxRegNo": {
+     "status": "unreviewed"
+    },
+    "rxRevoked": {
+     "status": "unreviewed"
+    },
+    "rxTitle": {
+     "status": "unreviewed"
+    },
+    "rxTooMany": {
+     "status": "unreviewed"
+    },
+    "rxUnknownHint": {
+     "status": "unreviewed"
+    },
+    "rxUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "rxValid": {
+     "status": "unreviewed"
+    },
+    "rxValidUntil": {
+     "status": "unreviewed"
+    },
+    "status_cancelled": {
+     "status": "unreviewed"
+    },
+    "status_confirmed": {
+     "status": "unreviewed"
+    },
+    "status_held": {
+     "status": "unreviewed"
+    },
+    "title": {
+     "status": "unreviewed"
+    },
+    "to": {
+     "status": "unreviewed"
+    }
+   },
+   "templates": {
+    "appt_cancelled_by_clinic": {
+     "status": "unreviewed"
+    },
+    "appt_confirmed": {
+     "status": "unreviewed"
+    },
+    "appt_nudge": {
+     "status": "unreviewed"
+    },
+    "appt_reminder_24h": {
+     "status": "unreviewed"
+    },
+    "appt_reminder_2h": {
+     "status": "unreviewed"
+    },
+    "appt_rescheduled": {
+     "status": "unreviewed"
+    },
+    "checkin_feedback": {
+     "status": "unreviewed"
+    },
+    "deposit_refunded": {
+     "status": "unreviewed"
+    },
+    "doctor_delay": {
+     "status": "unreviewed"
+    },
+    "estimate_ready": {
+     "status": "unreviewed"
+    },
+    "feedback_request": {
+     "status": "unreviewed"
+    },
+    "lab_fasting": {
+     "status": "unreviewed"
+    },
+    "leave_now": {
+     "status": "unreviewed"
+    },
+    "optout_confirm": {
+     "status": "unreviewed"
+    },
+    "otp_login": {
+     "status": "unreviewed"
+    },
+    "package_card": {
+     "status": "unreviewed"
+    },
+    "package_expiry": {
+     "status": "unreviewed"
+    },
+    "package_grace": {
+     "status": "unreviewed"
+    },
+    "package_session_nudge": {
+     "status": "unreviewed"
+    },
+    "photo_followup_due": {
+     "status": "unreviewed"
+    },
+    "photo_followup_visit_due": {
+     "status": "unreviewed"
+    },
+    "queue_paused": {
+     "status": "unreviewed"
+    },
+    "queue_your_turn": {
+     "status": "unreviewed"
+    },
+    "recall_due": {
+     "status": "unreviewed"
+    },
+    "refill_ready": {
+     "status": "unreviewed"
+    },
+    "refill_reminder": {
+     "status": "unreviewed"
+    },
+    "refill_visit_reminder": {
+     "status": "unreviewed"
+    },
+    "review_request": {
+     "status": "unreviewed"
+    },
+    "rx_balance_ready": {
+     "status": "unreviewed"
+    },
+    "secure_link_ready": {
+     "status": "unreviewed"
+    },
+    "teleconsult_confirmed": {
+     "status": "unreviewed"
+    },
+    "teleconsult_hold_expired": {
+     "status": "unreviewed"
+    },
+    "teleconsult_join": {
+     "status": "unreviewed"
+    },
+    "vaccine_due": {
+     "status": "unreviewed"
+    },
+    "vaccine_due_with_visit": {
+     "status": "unreviewed"
+    },
+    "visit_intake_offer": {
+     "status": "unreviewed"
+    }
+   }
+  },
   "hi": {
    "patient": {
     "approve": {
@@ -723,6 +1866,39 @@
     "loading": {
      "status": "unreviewed"
     },
+    "lvClinic": {
+     "status": "unreviewed"
+    },
+    "lvCurrent": {
+     "status": "unreviewed"
+    },
+    "lvGenuine": {
+     "status": "unreviewed"
+    },
+    "lvHash": {
+     "status": "unreviewed"
+    },
+    "lvIssued": {
+     "status": "unreviewed"
+    },
+    "lvPrivacy": {
+     "status": "unreviewed"
+    },
+    "lvSuperseded": {
+     "status": "unreviewed"
+    },
+    "lvTitle": {
+     "status": "unreviewed"
+    },
+    "lvUnknownHint": {
+     "status": "unreviewed"
+    },
+    "lvUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "lvVersion": {
+     "status": "unreviewed"
+    },
     "otpHint": {
      "status": "unreviewed"
     },
@@ -959,10 +2135,16 @@
     "appt_rescheduled": {
      "status": "unreviewed"
     },
+    "checkin_feedback": {
+     "status": "unreviewed"
+    },
     "deposit_refunded": {
      "status": "unreviewed"
     },
     "doctor_delay": {
+     "status": "unreviewed"
+    },
+    "estimate_ready": {
      "status": "unreviewed"
     },
     "feedback_request": {
@@ -1001,6 +2183,15 @@
     "recall_due": {
      "status": "unreviewed"
     },
+    "refill_ready": {
+     "status": "unreviewed"
+    },
+    "refill_reminder": {
+     "status": "unreviewed"
+    },
+    "refill_visit_reminder": {
+     "status": "unreviewed"
+    },
     "review_request": {
      "status": "unreviewed"
     },
@@ -1008,6 +2199,537 @@
      "status": "unreviewed"
     },
     "secure_link_ready": {
+     "status": "unreviewed"
+    }
+   }
+  },
+  "hi-Latn": {
+   "patient": {
+    "approve": {
+     "status": "unreviewed"
+    },
+    "bookingStatus": {
+     "status": "unreviewed"
+    },
+    "bookingTitle": {
+     "status": "unreviewed"
+    },
+    "bookingWhen": {
+     "status": "unreviewed"
+    },
+    "bookingWhere": {
+     "status": "unreviewed"
+    },
+    "bookingWith": {
+     "status": "unreviewed"
+    },
+    "cat_allergies": {
+     "status": "unreviewed"
+    },
+    "cat_diagnoses": {
+     "status": "unreviewed"
+    },
+    "cat_imaging": {
+     "status": "unreviewed"
+    },
+    "cat_invoices": {
+     "status": "unreviewed"
+    },
+    "cat_lab_reports": {
+     "status": "unreviewed"
+    },
+    "cat_prescriptions": {
+     "status": "unreviewed"
+    },
+    "cat_visit_notes": {
+     "status": "unreviewed"
+    },
+    "claimDone": {
+     "status": "unreviewed"
+    },
+    "claimIntro": {
+     "status": "unreviewed"
+    },
+    "claimKeepLabel": {
+     "status": "unreviewed"
+    },
+    "claimKeepNone": {
+     "status": "unreviewed"
+    },
+    "claimNotOpen": {
+     "status": "unreviewed"
+    },
+    "claimOwnPhone": {
+     "status": "unreviewed"
+    },
+    "claimSubmit": {
+     "status": "unreviewed"
+    },
+    "claimTitle": {
+     "status": "unreviewed"
+    },
+    "consentApproved": {
+     "status": "unreviewed"
+    },
+    "consentChangedHint": {
+     "status": "unreviewed"
+    },
+    "consentChangedTitle": {
+     "status": "unreviewed"
+    },
+    "consentData": {
+     "status": "unreviewed"
+    },
+    "consentDeclined": {
+     "status": "unreviewed"
+    },
+    "consentPurpose": {
+     "status": "unreviewed"
+    },
+    "consentRange": {
+     "status": "unreviewed"
+    },
+    "consentReload": {
+     "status": "unreviewed"
+    },
+    "consentRequester": {
+     "status": "unreviewed"
+    },
+    "consentTitle": {
+     "status": "unreviewed"
+    },
+    "consentValid": {
+     "status": "unreviewed"
+    },
+    "decline": {
+     "status": "unreviewed"
+    },
+    "docNotHere": {
+     "status": "unreviewed"
+    },
+    "docOpen": {
+     "status": "unreviewed"
+    },
+    "docPreviewTitle": {
+     "status": "unreviewed"
+    },
+    "docTitle": {
+     "status": "unreviewed"
+    },
+    "docUnsupported": {
+     "status": "unreviewed"
+    },
+    "dxDownload": {
+     "status": "unreviewed"
+    },
+    "dxHint": {
+     "status": "unreviewed"
+    },
+    "dxPrivate": {
+     "status": "unreviewed"
+    },
+    "dxTitle": {
+     "status": "unreviewed"
+    },
+    "errorHint": {
+     "status": "unreviewed"
+    },
+    "errorTitle": {
+     "status": "unreviewed"
+    },
+    "expiredFull": {
+     "status": "unreviewed"
+    },
+    "expiredHint": {
+     "status": "unreviewed"
+    },
+    "expiredTitle": {
+     "status": "unreviewed"
+    },
+    "exportChecksum": {
+     "status": "unreviewed"
+    },
+    "exportDone": {
+     "status": "unreviewed"
+    },
+    "exportDownload": {
+     "status": "unreviewed"
+    },
+    "exportIntro": {
+     "status": "unreviewed"
+    },
+    "exportTitle": {
+     "status": "unreviewed"
+    },
+    "landingHint": {
+     "status": "unreviewed"
+    },
+    "landingTitle": {
+     "status": "unreviewed"
+    },
+    "langLabel": {
+     "status": "unreviewed"
+    },
+    "loading": {
+     "status": "unreviewed"
+    },
+    "lvClinic": {
+     "status": "unreviewed"
+    },
+    "lvCurrent": {
+     "status": "unreviewed"
+    },
+    "lvGenuine": {
+     "status": "unreviewed"
+    },
+    "lvHash": {
+     "status": "unreviewed"
+    },
+    "lvIssued": {
+     "status": "unreviewed"
+    },
+    "lvPrivacy": {
+     "status": "unreviewed"
+    },
+    "lvSuperseded": {
+     "status": "unreviewed"
+    },
+    "lvTitle": {
+     "status": "unreviewed"
+    },
+    "lvUnknownHint": {
+     "status": "unreviewed"
+    },
+    "lvUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "lvVersion": {
+     "status": "unreviewed"
+    },
+    "otpHint": {
+     "status": "unreviewed"
+    },
+    "otpHintPlain": {
+     "status": "unreviewed"
+    },
+    "otpLabel": {
+     "status": "unreviewed"
+    },
+    "otpResend": {
+     "status": "unreviewed"
+    },
+    "otpSend": {
+     "status": "unreviewed"
+    },
+    "otpSent": {
+     "status": "unreviewed"
+    },
+    "otpTitle": {
+     "status": "unreviewed"
+    },
+    "otpTooMany": {
+     "status": "unreviewed"
+    },
+    "otpVerify": {
+     "status": "unreviewed"
+    },
+    "otpWrong": {
+     "status": "unreviewed"
+    },
+    "pkgBookHint": {
+     "status": "unreviewed"
+    },
+    "pkgDue": {
+     "status": "unreviewed"
+    },
+    "pkgGraceUntil": {
+     "status": "unreviewed"
+    },
+    "pkgPaid": {
+     "status": "unreviewed"
+    },
+    "pkgSaved": {
+     "status": "unreviewed"
+    },
+    "pkgSessions": {
+     "status": "unreviewed"
+    },
+    "pkgSessionsValue": {
+     "status": "unreviewed"
+    },
+    "pkgStatus": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_active": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_cancelled": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_completed": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_expired": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_grace": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_refunded": {
+     "status": "unreviewed"
+    },
+    "pkgTitle": {
+     "status": "unreviewed"
+    },
+    "pkgValidUntil": {
+     "status": "unreviewed"
+    },
+    "proxyAccept": {
+     "status": "unreviewed"
+    },
+    "proxyDone": {
+     "status": "unreviewed"
+    },
+    "proxyIntro": {
+     "status": "unreviewed"
+    },
+    "proxyScopeBook": {
+     "status": "unreviewed"
+    },
+    "proxyScopeBookHint": {
+     "status": "unreviewed"
+    },
+    "proxyScopeFull": {
+     "status": "unreviewed"
+    },
+    "proxyScopeFullHint": {
+     "status": "unreviewed"
+    },
+    "proxyScopeLabel": {
+     "status": "unreviewed"
+    },
+    "proxyScopeRecords": {
+     "status": "unreviewed"
+    },
+    "proxyScopeRecordsHint": {
+     "status": "unreviewed"
+    },
+    "proxyTitle": {
+     "status": "unreviewed"
+    },
+    "purpose_insurance_claim": {
+     "status": "unreviewed"
+    },
+    "purpose_personal_record": {
+     "status": "unreviewed"
+    },
+    "purpose_referral": {
+     "status": "unreviewed"
+    },
+    "purpose_second_opinion": {
+     "status": "unreviewed"
+    },
+    "purpose_treatment": {
+     "status": "unreviewed"
+    },
+    "reportDone": {
+     "status": "unreviewed"
+    },
+    "reportDownload": {
+     "status": "unreviewed"
+    },
+    "reportIntro": {
+     "status": "unreviewed"
+    },
+    "reportTitle": {
+     "status": "unreviewed"
+    },
+    "retry": {
+     "status": "unreviewed"
+    },
+    "rxCouncil": {
+     "status": "unreviewed"
+    },
+    "rxDispensed": {
+     "status": "unreviewed"
+    },
+    "rxDispensedNoDate": {
+     "status": "unreviewed"
+    },
+    "rxDoctor": {
+     "status": "unreviewed"
+    },
+    "rxExpired": {
+     "status": "unreviewed"
+    },
+    "rxIssued": {
+     "status": "unreviewed"
+    },
+    "rxLines": {
+     "status": "unreviewed"
+    },
+    "rxNoExpiry": {
+     "status": "unreviewed"
+    },
+    "rxOfflineHint": {
+     "status": "unreviewed"
+    },
+    "rxOfflineNoKey": {
+     "status": "unreviewed"
+    },
+    "rxOfflineValid": {
+     "status": "unreviewed"
+    },
+    "rxPrivacy": {
+     "status": "unreviewed"
+    },
+    "rxRegNo": {
+     "status": "unreviewed"
+    },
+    "rxRevoked": {
+     "status": "unreviewed"
+    },
+    "rxTitle": {
+     "status": "unreviewed"
+    },
+    "rxTooMany": {
+     "status": "unreviewed"
+    },
+    "rxUnknownHint": {
+     "status": "unreviewed"
+    },
+    "rxUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "rxValid": {
+     "status": "unreviewed"
+    },
+    "rxValidUntil": {
+     "status": "unreviewed"
+    },
+    "status_cancelled": {
+     "status": "unreviewed"
+    },
+    "status_confirmed": {
+     "status": "unreviewed"
+    },
+    "status_held": {
+     "status": "unreviewed"
+    },
+    "title": {
+     "status": "unreviewed"
+    },
+    "to": {
+     "status": "unreviewed"
+    }
+   },
+   "templates": {
+    "appt_cancelled_by_clinic": {
+     "status": "unreviewed"
+    },
+    "appt_confirmed": {
+     "status": "unreviewed"
+    },
+    "appt_nudge": {
+     "status": "unreviewed"
+    },
+    "appt_reminder_24h": {
+     "status": "unreviewed"
+    },
+    "appt_reminder_2h": {
+     "status": "unreviewed"
+    },
+    "appt_rescheduled": {
+     "status": "unreviewed"
+    },
+    "checkin_feedback": {
+     "status": "unreviewed"
+    },
+    "deposit_refunded": {
+     "status": "unreviewed"
+    },
+    "doctor_delay": {
+     "status": "unreviewed"
+    },
+    "estimate_ready": {
+     "status": "unreviewed"
+    },
+    "feedback_request": {
+     "status": "unreviewed"
+    },
+    "lab_fasting": {
+     "status": "unreviewed"
+    },
+    "leave_now": {
+     "status": "unreviewed"
+    },
+    "optout_confirm": {
+     "status": "unreviewed"
+    },
+    "otp_login": {
+     "status": "unreviewed"
+    },
+    "package_card": {
+     "status": "unreviewed"
+    },
+    "package_expiry": {
+     "status": "unreviewed"
+    },
+    "package_grace": {
+     "status": "unreviewed"
+    },
+    "package_session_nudge": {
+     "status": "unreviewed"
+    },
+    "photo_followup_due": {
+     "status": "unreviewed"
+    },
+    "photo_followup_visit_due": {
+     "status": "unreviewed"
+    },
+    "queue_paused": {
+     "status": "unreviewed"
+    },
+    "queue_your_turn": {
+     "status": "unreviewed"
+    },
+    "recall_due": {
+     "status": "unreviewed"
+    },
+    "refill_ready": {
+     "status": "unreviewed"
+    },
+    "refill_reminder": {
+     "status": "unreviewed"
+    },
+    "refill_visit_reminder": {
+     "status": "unreviewed"
+    },
+    "review_request": {
+     "status": "unreviewed"
+    },
+    "rx_balance_ready": {
+     "status": "unreviewed"
+    },
+    "secure_link_ready": {
+     "status": "unreviewed"
+    },
+    "teleconsult_confirmed": {
+     "status": "unreviewed"
+    },
+    "teleconsult_hold_expired": {
+     "status": "unreviewed"
+    },
+    "teleconsult_join": {
+     "status": "unreviewed"
+    },
+    "vaccine_due": {
+     "status": "unreviewed"
+    },
+    "vaccine_due_with_visit": {
+     "status": "unreviewed"
+    },
+    "visit_intake_offer": {
      "status": "unreviewed"
     }
    }
@@ -1182,6 +2904,39 @@
     "loading": {
      "status": "unreviewed"
     },
+    "lvClinic": {
+     "status": "unreviewed"
+    },
+    "lvCurrent": {
+     "status": "unreviewed"
+    },
+    "lvGenuine": {
+     "status": "unreviewed"
+    },
+    "lvHash": {
+     "status": "unreviewed"
+    },
+    "lvIssued": {
+     "status": "unreviewed"
+    },
+    "lvPrivacy": {
+     "status": "unreviewed"
+    },
+    "lvSuperseded": {
+     "status": "unreviewed"
+    },
+    "lvTitle": {
+     "status": "unreviewed"
+    },
+    "lvUnknownHint": {
+     "status": "unreviewed"
+    },
+    "lvUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "lvVersion": {
+     "status": "unreviewed"
+    },
     "otpHint": {
      "status": "unreviewed"
     },
@@ -1424,6 +3179,9 @@
     "doctor_delay": {
      "status": "unreviewed"
     },
+    "estimate_ready": {
+     "status": "unreviewed"
+    },
     "feedback_request": {
      "status": "unreviewed"
     },
@@ -1467,6 +3225,1068 @@
      "status": "unreviewed"
     },
     "secure_link_ready": {
+     "status": "unreviewed"
+    }
+   }
+  },
+  "ml": {
+   "patient": {
+    "approve": {
+     "status": "unreviewed"
+    },
+    "bookingStatus": {
+     "status": "unreviewed"
+    },
+    "bookingTitle": {
+     "status": "unreviewed"
+    },
+    "bookingWhen": {
+     "status": "unreviewed"
+    },
+    "bookingWhere": {
+     "status": "unreviewed"
+    },
+    "bookingWith": {
+     "status": "unreviewed"
+    },
+    "cat_allergies": {
+     "status": "unreviewed"
+    },
+    "cat_diagnoses": {
+     "status": "unreviewed"
+    },
+    "cat_imaging": {
+     "status": "unreviewed"
+    },
+    "cat_invoices": {
+     "status": "unreviewed"
+    },
+    "cat_lab_reports": {
+     "status": "unreviewed"
+    },
+    "cat_prescriptions": {
+     "status": "unreviewed"
+    },
+    "cat_visit_notes": {
+     "status": "unreviewed"
+    },
+    "claimDone": {
+     "status": "unreviewed"
+    },
+    "claimIntro": {
+     "status": "unreviewed"
+    },
+    "claimKeepLabel": {
+     "status": "unreviewed"
+    },
+    "claimKeepNone": {
+     "status": "unreviewed"
+    },
+    "claimNotOpen": {
+     "status": "unreviewed"
+    },
+    "claimOwnPhone": {
+     "status": "unreviewed"
+    },
+    "claimSubmit": {
+     "status": "unreviewed"
+    },
+    "claimTitle": {
+     "status": "unreviewed"
+    },
+    "consentApproved": {
+     "status": "unreviewed"
+    },
+    "consentChangedHint": {
+     "status": "unreviewed"
+    },
+    "consentChangedTitle": {
+     "status": "unreviewed"
+    },
+    "consentData": {
+     "status": "unreviewed"
+    },
+    "consentDeclined": {
+     "status": "unreviewed"
+    },
+    "consentPurpose": {
+     "status": "unreviewed"
+    },
+    "consentRange": {
+     "status": "unreviewed"
+    },
+    "consentReload": {
+     "status": "unreviewed"
+    },
+    "consentRequester": {
+     "status": "unreviewed"
+    },
+    "consentTitle": {
+     "status": "unreviewed"
+    },
+    "consentValid": {
+     "status": "unreviewed"
+    },
+    "decline": {
+     "status": "unreviewed"
+    },
+    "docNotHere": {
+     "status": "unreviewed"
+    },
+    "docOpen": {
+     "status": "unreviewed"
+    },
+    "docPreviewTitle": {
+     "status": "unreviewed"
+    },
+    "docTitle": {
+     "status": "unreviewed"
+    },
+    "docUnsupported": {
+     "status": "unreviewed"
+    },
+    "dxDownload": {
+     "status": "unreviewed"
+    },
+    "dxHint": {
+     "status": "unreviewed"
+    },
+    "dxPrivate": {
+     "status": "unreviewed"
+    },
+    "dxTitle": {
+     "status": "unreviewed"
+    },
+    "errorHint": {
+     "status": "unreviewed"
+    },
+    "errorTitle": {
+     "status": "unreviewed"
+    },
+    "expiredFull": {
+     "status": "unreviewed"
+    },
+    "expiredHint": {
+     "status": "unreviewed"
+    },
+    "expiredTitle": {
+     "status": "unreviewed"
+    },
+    "exportChecksum": {
+     "status": "unreviewed"
+    },
+    "exportDone": {
+     "status": "unreviewed"
+    },
+    "exportDownload": {
+     "status": "unreviewed"
+    },
+    "exportIntro": {
+     "status": "unreviewed"
+    },
+    "exportTitle": {
+     "status": "unreviewed"
+    },
+    "landingHint": {
+     "status": "unreviewed"
+    },
+    "landingTitle": {
+     "status": "unreviewed"
+    },
+    "langLabel": {
+     "status": "unreviewed"
+    },
+    "loading": {
+     "status": "unreviewed"
+    },
+    "lvClinic": {
+     "status": "unreviewed"
+    },
+    "lvCurrent": {
+     "status": "unreviewed"
+    },
+    "lvGenuine": {
+     "status": "unreviewed"
+    },
+    "lvHash": {
+     "status": "unreviewed"
+    },
+    "lvIssued": {
+     "status": "unreviewed"
+    },
+    "lvPrivacy": {
+     "status": "unreviewed"
+    },
+    "lvSuperseded": {
+     "status": "unreviewed"
+    },
+    "lvTitle": {
+     "status": "unreviewed"
+    },
+    "lvUnknownHint": {
+     "status": "unreviewed"
+    },
+    "lvUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "lvVersion": {
+     "status": "unreviewed"
+    },
+    "otpHint": {
+     "status": "unreviewed"
+    },
+    "otpHintPlain": {
+     "status": "unreviewed"
+    },
+    "otpLabel": {
+     "status": "unreviewed"
+    },
+    "otpResend": {
+     "status": "unreviewed"
+    },
+    "otpSend": {
+     "status": "unreviewed"
+    },
+    "otpSent": {
+     "status": "unreviewed"
+    },
+    "otpTitle": {
+     "status": "unreviewed"
+    },
+    "otpTooMany": {
+     "status": "unreviewed"
+    },
+    "otpVerify": {
+     "status": "unreviewed"
+    },
+    "otpWrong": {
+     "status": "unreviewed"
+    },
+    "pkgBookHint": {
+     "status": "unreviewed"
+    },
+    "pkgDue": {
+     "status": "unreviewed"
+    },
+    "pkgGraceUntil": {
+     "status": "unreviewed"
+    },
+    "pkgPaid": {
+     "status": "unreviewed"
+    },
+    "pkgSaved": {
+     "status": "unreviewed"
+    },
+    "pkgSessions": {
+     "status": "unreviewed"
+    },
+    "pkgSessionsValue": {
+     "status": "unreviewed"
+    },
+    "pkgStatus": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_active": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_cancelled": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_completed": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_expired": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_grace": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_refunded": {
+     "status": "unreviewed"
+    },
+    "pkgTitle": {
+     "status": "unreviewed"
+    },
+    "pkgValidUntil": {
+     "status": "unreviewed"
+    },
+    "proxyAccept": {
+     "status": "unreviewed"
+    },
+    "proxyDone": {
+     "status": "unreviewed"
+    },
+    "proxyIntro": {
+     "status": "unreviewed"
+    },
+    "proxyScopeBook": {
+     "status": "unreviewed"
+    },
+    "proxyScopeBookHint": {
+     "status": "unreviewed"
+    },
+    "proxyScopeFull": {
+     "status": "unreviewed"
+    },
+    "proxyScopeFullHint": {
+     "status": "unreviewed"
+    },
+    "proxyScopeLabel": {
+     "status": "unreviewed"
+    },
+    "proxyScopeRecords": {
+     "status": "unreviewed"
+    },
+    "proxyScopeRecordsHint": {
+     "status": "unreviewed"
+    },
+    "proxyTitle": {
+     "status": "unreviewed"
+    },
+    "purpose_insurance_claim": {
+     "status": "unreviewed"
+    },
+    "purpose_personal_record": {
+     "status": "unreviewed"
+    },
+    "purpose_referral": {
+     "status": "unreviewed"
+    },
+    "purpose_second_opinion": {
+     "status": "unreviewed"
+    },
+    "purpose_treatment": {
+     "status": "unreviewed"
+    },
+    "reportDone": {
+     "status": "unreviewed"
+    },
+    "reportDownload": {
+     "status": "unreviewed"
+    },
+    "reportIntro": {
+     "status": "unreviewed"
+    },
+    "reportTitle": {
+     "status": "unreviewed"
+    },
+    "retry": {
+     "status": "unreviewed"
+    },
+    "rxCouncil": {
+     "status": "unreviewed"
+    },
+    "rxDispensed": {
+     "status": "unreviewed"
+    },
+    "rxDispensedNoDate": {
+     "status": "unreviewed"
+    },
+    "rxDoctor": {
+     "status": "unreviewed"
+    },
+    "rxExpired": {
+     "status": "unreviewed"
+    },
+    "rxIssued": {
+     "status": "unreviewed"
+    },
+    "rxLines": {
+     "status": "unreviewed"
+    },
+    "rxNoExpiry": {
+     "status": "unreviewed"
+    },
+    "rxOfflineHint": {
+     "status": "unreviewed"
+    },
+    "rxOfflineNoKey": {
+     "status": "unreviewed"
+    },
+    "rxOfflineValid": {
+     "status": "unreviewed"
+    },
+    "rxPrivacy": {
+     "status": "unreviewed"
+    },
+    "rxRegNo": {
+     "status": "unreviewed"
+    },
+    "rxRevoked": {
+     "status": "unreviewed"
+    },
+    "rxTitle": {
+     "status": "unreviewed"
+    },
+    "rxTooMany": {
+     "status": "unreviewed"
+    },
+    "rxUnknownHint": {
+     "status": "unreviewed"
+    },
+    "rxUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "rxValid": {
+     "status": "unreviewed"
+    },
+    "rxValidUntil": {
+     "status": "unreviewed"
+    },
+    "status_cancelled": {
+     "status": "unreviewed"
+    },
+    "status_confirmed": {
+     "status": "unreviewed"
+    },
+    "status_held": {
+     "status": "unreviewed"
+    },
+    "title": {
+     "status": "unreviewed"
+    },
+    "to": {
+     "status": "unreviewed"
+    }
+   },
+   "templates": {
+    "appt_cancelled_by_clinic": {
+     "status": "unreviewed"
+    },
+    "appt_confirmed": {
+     "status": "unreviewed"
+    },
+    "appt_nudge": {
+     "status": "unreviewed"
+    },
+    "appt_reminder_24h": {
+     "status": "unreviewed"
+    },
+    "appt_reminder_2h": {
+     "status": "unreviewed"
+    },
+    "appt_rescheduled": {
+     "status": "unreviewed"
+    },
+    "checkin_feedback": {
+     "status": "unreviewed"
+    },
+    "deposit_refunded": {
+     "status": "unreviewed"
+    },
+    "doctor_delay": {
+     "status": "unreviewed"
+    },
+    "estimate_ready": {
+     "status": "unreviewed"
+    },
+    "feedback_request": {
+     "status": "unreviewed"
+    },
+    "lab_fasting": {
+     "status": "unreviewed"
+    },
+    "leave_now": {
+     "status": "unreviewed"
+    },
+    "optout_confirm": {
+     "status": "unreviewed"
+    },
+    "otp_login": {
+     "status": "unreviewed"
+    },
+    "package_card": {
+     "status": "unreviewed"
+    },
+    "package_expiry": {
+     "status": "unreviewed"
+    },
+    "package_grace": {
+     "status": "unreviewed"
+    },
+    "package_session_nudge": {
+     "status": "unreviewed"
+    },
+    "photo_followup_due": {
+     "status": "unreviewed"
+    },
+    "photo_followup_visit_due": {
+     "status": "unreviewed"
+    },
+    "queue_paused": {
+     "status": "unreviewed"
+    },
+    "queue_your_turn": {
+     "status": "unreviewed"
+    },
+    "recall_due": {
+     "status": "unreviewed"
+    },
+    "refill_ready": {
+     "status": "unreviewed"
+    },
+    "refill_reminder": {
+     "status": "unreviewed"
+    },
+    "refill_visit_reminder": {
+     "status": "unreviewed"
+    },
+    "review_request": {
+     "status": "unreviewed"
+    },
+    "rx_balance_ready": {
+     "status": "unreviewed"
+    },
+    "secure_link_ready": {
+     "status": "unreviewed"
+    },
+    "teleconsult_confirmed": {
+     "status": "unreviewed"
+    },
+    "teleconsult_hold_expired": {
+     "status": "unreviewed"
+    },
+    "teleconsult_join": {
+     "status": "unreviewed"
+    },
+    "vaccine_due": {
+     "status": "unreviewed"
+    },
+    "vaccine_due_with_visit": {
+     "status": "unreviewed"
+    },
+    "visit_intake_offer": {
+     "status": "unreviewed"
+    }
+   }
+  },
+  "ta": {
+   "patient": {
+    "approve": {
+     "status": "unreviewed"
+    },
+    "bookingStatus": {
+     "status": "unreviewed"
+    },
+    "bookingTitle": {
+     "status": "unreviewed"
+    },
+    "bookingWhen": {
+     "status": "unreviewed"
+    },
+    "bookingWhere": {
+     "status": "unreviewed"
+    },
+    "bookingWith": {
+     "status": "unreviewed"
+    },
+    "cat_allergies": {
+     "status": "unreviewed"
+    },
+    "cat_diagnoses": {
+     "status": "unreviewed"
+    },
+    "cat_imaging": {
+     "status": "unreviewed"
+    },
+    "cat_invoices": {
+     "status": "unreviewed"
+    },
+    "cat_lab_reports": {
+     "status": "unreviewed"
+    },
+    "cat_prescriptions": {
+     "status": "unreviewed"
+    },
+    "cat_visit_notes": {
+     "status": "unreviewed"
+    },
+    "claimDone": {
+     "status": "unreviewed"
+    },
+    "claimIntro": {
+     "status": "unreviewed"
+    },
+    "claimKeepLabel": {
+     "status": "unreviewed"
+    },
+    "claimKeepNone": {
+     "status": "unreviewed"
+    },
+    "claimNotOpen": {
+     "status": "unreviewed"
+    },
+    "claimOwnPhone": {
+     "status": "unreviewed"
+    },
+    "claimSubmit": {
+     "status": "unreviewed"
+    },
+    "claimTitle": {
+     "status": "unreviewed"
+    },
+    "consentApproved": {
+     "status": "unreviewed"
+    },
+    "consentChangedHint": {
+     "status": "unreviewed"
+    },
+    "consentChangedTitle": {
+     "status": "unreviewed"
+    },
+    "consentData": {
+     "status": "unreviewed"
+    },
+    "consentDeclined": {
+     "status": "unreviewed"
+    },
+    "consentPurpose": {
+     "status": "unreviewed"
+    },
+    "consentRange": {
+     "status": "unreviewed"
+    },
+    "consentReload": {
+     "status": "unreviewed"
+    },
+    "consentRequester": {
+     "status": "unreviewed"
+    },
+    "consentTitle": {
+     "status": "unreviewed"
+    },
+    "consentValid": {
+     "status": "unreviewed"
+    },
+    "decline": {
+     "status": "unreviewed"
+    },
+    "docNotHere": {
+     "status": "unreviewed"
+    },
+    "docOpen": {
+     "status": "unreviewed"
+    },
+    "docPreviewTitle": {
+     "status": "unreviewed"
+    },
+    "docTitle": {
+     "status": "unreviewed"
+    },
+    "docUnsupported": {
+     "status": "unreviewed"
+    },
+    "dxDownload": {
+     "status": "unreviewed"
+    },
+    "dxHint": {
+     "status": "unreviewed"
+    },
+    "dxPrivate": {
+     "status": "unreviewed"
+    },
+    "dxTitle": {
+     "status": "unreviewed"
+    },
+    "errorHint": {
+     "status": "unreviewed"
+    },
+    "errorTitle": {
+     "status": "unreviewed"
+    },
+    "expiredFull": {
+     "status": "unreviewed"
+    },
+    "expiredHint": {
+     "status": "unreviewed"
+    },
+    "expiredTitle": {
+     "status": "unreviewed"
+    },
+    "exportChecksum": {
+     "status": "unreviewed"
+    },
+    "exportDone": {
+     "status": "unreviewed"
+    },
+    "exportDownload": {
+     "status": "unreviewed"
+    },
+    "exportIntro": {
+     "status": "unreviewed"
+    },
+    "exportTitle": {
+     "status": "unreviewed"
+    },
+    "landingHint": {
+     "status": "unreviewed"
+    },
+    "landingTitle": {
+     "status": "unreviewed"
+    },
+    "langLabel": {
+     "status": "unreviewed"
+    },
+    "loading": {
+     "status": "unreviewed"
+    },
+    "lvClinic": {
+     "status": "unreviewed"
+    },
+    "lvCurrent": {
+     "status": "unreviewed"
+    },
+    "lvGenuine": {
+     "status": "unreviewed"
+    },
+    "lvHash": {
+     "status": "unreviewed"
+    },
+    "lvIssued": {
+     "status": "unreviewed"
+    },
+    "lvPrivacy": {
+     "status": "unreviewed"
+    },
+    "lvSuperseded": {
+     "status": "unreviewed"
+    },
+    "lvTitle": {
+     "status": "unreviewed"
+    },
+    "lvUnknownHint": {
+     "status": "unreviewed"
+    },
+    "lvUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "lvVersion": {
+     "status": "unreviewed"
+    },
+    "otpHint": {
+     "status": "unreviewed"
+    },
+    "otpHintPlain": {
+     "status": "unreviewed"
+    },
+    "otpLabel": {
+     "status": "unreviewed"
+    },
+    "otpResend": {
+     "status": "unreviewed"
+    },
+    "otpSend": {
+     "status": "unreviewed"
+    },
+    "otpSent": {
+     "status": "unreviewed"
+    },
+    "otpTitle": {
+     "status": "unreviewed"
+    },
+    "otpTooMany": {
+     "status": "unreviewed"
+    },
+    "otpVerify": {
+     "status": "unreviewed"
+    },
+    "otpWrong": {
+     "status": "unreviewed"
+    },
+    "pkgBookHint": {
+     "status": "unreviewed"
+    },
+    "pkgDue": {
+     "status": "unreviewed"
+    },
+    "pkgGraceUntil": {
+     "status": "unreviewed"
+    },
+    "pkgPaid": {
+     "status": "unreviewed"
+    },
+    "pkgSaved": {
+     "status": "unreviewed"
+    },
+    "pkgSessions": {
+     "status": "unreviewed"
+    },
+    "pkgSessionsValue": {
+     "status": "unreviewed"
+    },
+    "pkgStatus": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_active": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_cancelled": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_completed": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_expired": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_grace": {
+     "status": "unreviewed"
+    },
+    "pkgStatus_refunded": {
+     "status": "unreviewed"
+    },
+    "pkgTitle": {
+     "status": "unreviewed"
+    },
+    "pkgValidUntil": {
+     "status": "unreviewed"
+    },
+    "proxyAccept": {
+     "status": "unreviewed"
+    },
+    "proxyDone": {
+     "status": "unreviewed"
+    },
+    "proxyIntro": {
+     "status": "unreviewed"
+    },
+    "proxyScopeBook": {
+     "status": "unreviewed"
+    },
+    "proxyScopeBookHint": {
+     "status": "unreviewed"
+    },
+    "proxyScopeFull": {
+     "status": "unreviewed"
+    },
+    "proxyScopeFullHint": {
+     "status": "unreviewed"
+    },
+    "proxyScopeLabel": {
+     "status": "unreviewed"
+    },
+    "proxyScopeRecords": {
+     "status": "unreviewed"
+    },
+    "proxyScopeRecordsHint": {
+     "status": "unreviewed"
+    },
+    "proxyTitle": {
+     "status": "unreviewed"
+    },
+    "purpose_insurance_claim": {
+     "status": "unreviewed"
+    },
+    "purpose_personal_record": {
+     "status": "unreviewed"
+    },
+    "purpose_referral": {
+     "status": "unreviewed"
+    },
+    "purpose_second_opinion": {
+     "status": "unreviewed"
+    },
+    "purpose_treatment": {
+     "status": "unreviewed"
+    },
+    "reportDone": {
+     "status": "unreviewed"
+    },
+    "reportDownload": {
+     "status": "unreviewed"
+    },
+    "reportIntro": {
+     "status": "unreviewed"
+    },
+    "reportTitle": {
+     "status": "unreviewed"
+    },
+    "retry": {
+     "status": "unreviewed"
+    },
+    "rxCouncil": {
+     "status": "unreviewed"
+    },
+    "rxDispensed": {
+     "status": "unreviewed"
+    },
+    "rxDispensedNoDate": {
+     "status": "unreviewed"
+    },
+    "rxDoctor": {
+     "status": "unreviewed"
+    },
+    "rxExpired": {
+     "status": "unreviewed"
+    },
+    "rxIssued": {
+     "status": "unreviewed"
+    },
+    "rxLines": {
+     "status": "unreviewed"
+    },
+    "rxNoExpiry": {
+     "status": "unreviewed"
+    },
+    "rxOfflineHint": {
+     "status": "unreviewed"
+    },
+    "rxOfflineNoKey": {
+     "status": "unreviewed"
+    },
+    "rxOfflineValid": {
+     "status": "unreviewed"
+    },
+    "rxPrivacy": {
+     "status": "unreviewed"
+    },
+    "rxRegNo": {
+     "status": "unreviewed"
+    },
+    "rxRevoked": {
+     "status": "unreviewed"
+    },
+    "rxTitle": {
+     "status": "unreviewed"
+    },
+    "rxTooMany": {
+     "status": "unreviewed"
+    },
+    "rxUnknownHint": {
+     "status": "unreviewed"
+    },
+    "rxUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "rxValid": {
+     "status": "unreviewed"
+    },
+    "rxValidUntil": {
+     "status": "unreviewed"
+    },
+    "status_cancelled": {
+     "status": "unreviewed"
+    },
+    "status_confirmed": {
+     "status": "unreviewed"
+    },
+    "status_held": {
+     "status": "unreviewed"
+    },
+    "title": {
+     "status": "unreviewed"
+    },
+    "to": {
+     "status": "unreviewed"
+    }
+   },
+   "templates": {
+    "appt_cancelled_by_clinic": {
+     "status": "unreviewed"
+    },
+    "appt_confirmed": {
+     "status": "unreviewed"
+    },
+    "appt_nudge": {
+     "status": "unreviewed"
+    },
+    "appt_reminder_24h": {
+     "status": "unreviewed"
+    },
+    "appt_reminder_2h": {
+     "status": "unreviewed"
+    },
+    "appt_rescheduled": {
+     "status": "unreviewed"
+    },
+    "checkin_feedback": {
+     "status": "unreviewed"
+    },
+    "deposit_refunded": {
+     "status": "unreviewed"
+    },
+    "doctor_delay": {
+     "status": "unreviewed"
+    },
+    "estimate_ready": {
+     "status": "unreviewed"
+    },
+    "feedback_request": {
+     "status": "unreviewed"
+    },
+    "lab_fasting": {
+     "status": "unreviewed"
+    },
+    "leave_now": {
+     "status": "unreviewed"
+    },
+    "optout_confirm": {
+     "status": "unreviewed"
+    },
+    "otp_login": {
+     "status": "unreviewed"
+    },
+    "package_card": {
+     "status": "unreviewed"
+    },
+    "package_expiry": {
+     "status": "unreviewed"
+    },
+    "package_grace": {
+     "status": "unreviewed"
+    },
+    "package_session_nudge": {
+     "status": "unreviewed"
+    },
+    "photo_followup_due": {
+     "status": "unreviewed"
+    },
+    "photo_followup_visit_due": {
+     "status": "unreviewed"
+    },
+    "queue_paused": {
+     "status": "unreviewed"
+    },
+    "queue_your_turn": {
+     "status": "unreviewed"
+    },
+    "recall_due": {
+     "status": "unreviewed"
+    },
+    "refill_ready": {
+     "status": "unreviewed"
+    },
+    "refill_reminder": {
+     "status": "unreviewed"
+    },
+    "refill_visit_reminder": {
+     "status": "unreviewed"
+    },
+    "review_request": {
+     "status": "unreviewed"
+    },
+    "rx_balance_ready": {
+     "status": "unreviewed"
+    },
+    "secure_link_ready": {
+     "status": "unreviewed"
+    },
+    "teleconsult_confirmed": {
+     "status": "unreviewed"
+    },
+    "teleconsult_hold_expired": {
+     "status": "unreviewed"
+    },
+    "teleconsult_join": {
+     "status": "unreviewed"
+    },
+    "vaccine_due": {
+     "status": "unreviewed"
+    },
+    "vaccine_due_with_visit": {
+     "status": "unreviewed"
+    },
+    "visit_intake_offer": {
      "status": "unreviewed"
     }
    }
@@ -1641,6 +4461,39 @@
     "loading": {
      "status": "unreviewed"
     },
+    "lvClinic": {
+     "status": "unreviewed"
+    },
+    "lvCurrent": {
+     "status": "unreviewed"
+    },
+    "lvGenuine": {
+     "status": "unreviewed"
+    },
+    "lvHash": {
+     "status": "unreviewed"
+    },
+    "lvIssued": {
+     "status": "unreviewed"
+    },
+    "lvPrivacy": {
+     "status": "unreviewed"
+    },
+    "lvSuperseded": {
+     "status": "unreviewed"
+    },
+    "lvTitle": {
+     "status": "unreviewed"
+    },
+    "lvUnknownHint": {
+     "status": "unreviewed"
+    },
+    "lvUnknownTitle": {
+     "status": "unreviewed"
+    },
+    "lvVersion": {
+     "status": "unreviewed"
+    },
     "otpHint": {
      "status": "unreviewed"
     },
@@ -1883,6 +4736,9 @@
     "doctor_delay": {
      "status": "unreviewed"
     },
+    "estimate_ready": {
+     "status": "unreviewed"
+    },
     "feedback_request": {
      "status": "unreviewed"
     },
@@ -1934,6 +4790,10 @@
  "schemaVersion": 1,
  "templates": {
   "appt_cancelled_by_clinic": {
+   "bn": {
+    "body": "নমস্কার {{1}}, দুঃখিত, {{2}} তারিখে {{3}}-এর আপনার অ্যাপয়েন্টমেন্টটি আমাদের বাতিল করতে হয়েছে। নতুন সময়ের জন্য ক্লিনিকে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, we are sorry, we had to cancel your appointment on {{2}} at {{3}}. Please contact the clinic to book a new time.",
     "category": "UTILITY"
@@ -1942,8 +4802,20 @@
     "body": "नमस्ते {{1}}, खेद है कि हमें {{2}} को {{3}} बजे की आपकी अपॉइंटमेंट रद्द करनी पड़ी। नया समय लेने के लिए कृपया क्लिनिक से संपर्क करें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, humein khed hai, humein {{2}} ko {{3}} baje ka aapka appointment cancel karna pada. Naya samay book karne ke liye clinic se sampark karein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ಕ್ಷಮಿಸಿ, {{2}} ರಂದು {{3}} ಗಂಟೆಯ ನಿಮ್ಮ ಭೇಟಿಯನ್ನು ರದ್ದುಪಡಿಸಬೇಕಾಯಿತು. ಹೊಸ ಸಮಯಕ್ಕಾಗಿ ದಯವಿಟ್ಟು ಕ್ಲಿನಿಕ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, ക്ഷമിക്കണം, {{2}} തീയതി {{3}} മണിക്കുള്ള നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റ് ഞങ്ങൾക്ക് റദ്ദാക്കേണ്ടി വന്നു. പുതിയ സമയം ബുക്ക് ചെയ്യാൻ ദയവായി ക്ലിനിക്കിനെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, மன்னிக்கவும், {{2}} அன்று {{3}} மணிக்கான உங்கள் முன்பதிவை ரத்து செய்ய வேண்டியதாயிற்று. புதிய நேரத்தை முன்பதிவு செய்ய கிளினிக்கைத் தொடர்புகொள்ளுங்கள்.",
     "category": "UTILITY"
    },
    "te": {
@@ -1952,6 +4824,10 @@
    }
   },
   "appt_confirmed": {
+   "bn": {
+    "body": "নমস্কার {{1}}, {{2}} তারিখে {{3}}-এ {{4}}-এর সঙ্গে আপনার অ্যাপয়েন্টমেন্ট নিশ্চিত হয়েছে। ধন্যবাদ।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, your appointment is confirmed for {{2}} at {{3}} with {{4}}. Thank you.",
     "category": "UTILITY"
@@ -1960,8 +4836,20 @@
     "body": "नमस्ते {{1}}, आपकी अपॉइंटमेंट {{2}} को {{3}} बजे {{4}} के साथ पक्की हो गई है। धन्यवाद।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapka appointment {{2}} ko {{3}} baje {{4}} ke saath confirm ho gaya hai. Shukriya.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಭೇಟಿ {{2}} ರಂದು {{3}} ಗಂಟೆಗೆ {{4}} ಅವರೊಂದಿಗೆ ದೃಢಪಟ್ಟಿದೆ. ಧನ್ಯವಾದಗಳು.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റ് {{2}} തീയതി {{3}} മണിക്ക് {{4}}-നൊപ്പം സ്ഥിരീകരിച്ചു. നന്ദി.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் முன்பதிவு {{2}} அன்று {{3}} மணிக்கு {{4}} உடன் உறுதிசெய்யப்பட்டுள்ளது. நன்றி.",
     "category": "UTILITY"
    },
    "te": {
@@ -1970,6 +4858,10 @@
    }
   },
   "appt_nudge": {
+   "bn": {
+    "body": "নমস্কার {{1}}, {{2}} তারিখে {{3}}-এর আপনার অ্যাপয়েন্টমেন্ট নিয়ে আপনার কাছ থেকে কিছু শুনিনি। নিশ্চিত করতে উত্তর দিন, বা বদলাতে আমাদের জানান।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, we have not heard from you about your appointment on {{2}} at {{3}}. Please reply to confirm, or contact us to change it.",
     "category": "UTILITY"
@@ -1978,8 +4870,20 @@
     "body": "नमस्ते {{1}}, {{2}} को {{3}} बजे की आपकी अपॉइंटमेंट के बारे में हमें आपका जवाब नहीं मिला। कृपया पुष्टि के लिए जवाब दें, या बदलने के लिए हमसे संपर्क करें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, {{2}} ko {{3}} baje ke aapke appointment par humein aapka jawab nahi mila. Confirm karne ke liye reply karein, ya badalne ke liye humse sampark karein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, {{2}} ರಂದು {{3}} ಗಂಟೆಗೆ ಇರುವ ನಿಮ್ಮ ಭೇಟಿಯ ಬಗ್ಗೆ ನಿಮ್ಮಿಂದ ಉತ್ತರ ಬಂದಿಲ್ಲ. ದೃಢೀಕರಿಸಲು ದಯವಿಟ್ಟು ಉತ್ತರಿಸಿ, ಅಥವಾ ಬದಲಾಯಿಸಲು ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, {{2}} തീയതി {{3}} മണിക്കുള്ള നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റിനെക്കുറിച്ച് ഞങ്ങൾക്ക് മറുപടി ലഭിച്ചില്ല. സ്ഥിരീകരിക്കാൻ മറുപടി നൽകുക, മാറ്റാൻ ഞങ്ങളെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, {{2}} அன்று {{3}} மணிக்கான உங்கள் முன்பதிவு பற்றி உங்களிடமிருந்து தகவல் வரவில்லை. உறுதிசெய்ய பதிலளிக்கவும், அல்லது மாற்ற எங்களைத் தொடர்புகொள்ளுங்கள்.",
     "category": "UTILITY"
    },
    "te": {
@@ -1988,6 +4892,10 @@
    }
   },
   "appt_reminder_24h": {
+   "bn": {
+    "body": "নমস্কার {{1}}, মনে করিয়ে দিচ্ছি, কাল {{2}} তারিখে {{3}}-এ আপনার অ্যাপয়েন্টমেন্ট আছে। রিমাইন্ডার বন্ধ করতে STOP লিখে পাঠান।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, this is a reminder of your appointment tomorrow, {{2}}, at {{3}}. Reply STOP to stop reminders.",
     "category": "UTILITY"
@@ -1996,8 +4904,20 @@
     "body": "नमस्ते {{1}}, आपको याद दिलाना है कि आपकी अपॉइंटमेंट कल {{2}} को {{3}} बजे है। संदेश बंद करने के लिए STOP लिखें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, yaad dilana hai ki kal, {{2}} ko {{3}} baje aapka appointment hai. Reminder band karne ke liye STOP likhkar bhejein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಾಳೆ {{2}} ರಂದು {{3}} ಗಂಟೆಗೆ ನಿಮ್ಮ ಭೇಟಿ ಇದೆ ಎಂದು ನೆನಪಿಸುತ್ತಿದ್ದೇವೆ. ಸಂದೇಶ ನಿಲ್ಲಿಸಲು STOP ಎಂದು ಕಳುಹಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നാളെ {{2}} തീയതി {{3}} മണിക്ക് നിങ്ങൾക്ക് അപ്പോയിന്റ്മെന്റ് ഉണ്ടെന്ന് ഓർമ്മിപ്പിക്കുന്നു. ഓർമ്മപ്പെടുത്തലുകൾ നിർത്താൻ STOP എന്ന് മറുപടി നൽകുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, நாளை {{2}} அன்று {{3}} மணிக்கு உங்கள் முன்பதிவு நேரம் உள்ளது என்பதை நினைவூட்டுகிறோம். நினைவூட்டல்களை நிறுத்த STOP என்று பதிலளிக்கவும்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2006,6 +4926,10 @@
    }
   },
   "appt_reminder_2h": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আজ {{2}}-এ আপনার অ্যাপয়েন্টমেন্ট। আপনার অপেক্ষায় রইলাম।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, your appointment is today at {{2}}. We look forward to seeing you.",
     "category": "UTILITY"
@@ -2014,8 +4938,20 @@
     "body": "नमस्ते {{1}}, आपकी अपॉइंटमेंट आज {{2}} बजे है। हम आपका इंतज़ार करेंगे।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aaj {{2}} baje aapka appointment hai. Hum aapka intezaar karenge.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಭೇಟಿ ಇಂದು {{2}} ಗಂಟೆಗೆ ಇದೆ. ನಿಮ್ಮನ್ನು ಎದುರು ನೋಡುತ್ತಿದ್ದೇವೆ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റ് ഇന്ന് {{2}}-ന് ആണ്. നിങ്ങളെ കാണാൻ കാത്തിരിക്കുന്നു.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, இன்று {{2}} மணிக்கு உங்கள் முன்பதிவு நேரம் உள்ளது. உங்களை எதிர்பார்த்திருக்கிறோம்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2024,6 +4960,10 @@
    }
   },
   "appt_rescheduled": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার অ্যাপয়েন্টমেন্ট সরিয়ে {{2}} তারিখে {{3}}-এ করা হয়েছে। এই সময় অসুবিধা হলে আমাদের জানান।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, your appointment has been moved to {{2}} at {{3}}. Please contact us if this time does not suit you.",
     "category": "UTILITY"
@@ -2032,8 +4972,20 @@
     "body": "नमस्ते {{1}}, आपकी अपॉइंटमेंट अब {{2}} को {{3}} बजे कर दी गई है। यदि यह समय सुविधाजनक न हो तो कृपया हमसे संपर्क करें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapka appointment {{2}} ko {{3}} baje kar diya gaya hai. Agar yeh samay aapke liye theek nahi hai to humse sampark karein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಭೇಟಿಯನ್ನು {{2}} ರಂದು {{3}} ಗಂಟೆಗೆ ಬದಲಾಯಿಸಲಾಗಿದೆ. ಈ ಸಮಯ ಅನುಕೂಲವಾಗದಿದ್ದರೆ ದಯವಿಟ್ಟು ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റ് {{2}} തീയതി {{3}} മണിയിലേക്ക് മാറ്റി. ഈ സമയം സൗകര്യപ്രദമല്ലെങ്കിൽ ദയവായി ഞങ്ങളെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் முன்பதிவு {{2}} அன்று {{3}} மணிக்கு மாற்றப்பட்டுள்ளது. இந்த நேரம் உங்களுக்கு ஒத்துவரவில்லை என்றால் எங்களைத் தொடர்புகொள்ளுங்கள்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2041,7 +4993,37 @@
     "category": "UTILITY"
    }
   },
+  "checkin_feedback": {
+   "bn": {
+    "body": "নমস্কার, আশা করি ভালো আছেন। {{1}}-এর সঙ্গে ভিজিটের পর আপনি কেমন বোধ করছেন? ক্লিনিককে জানাতে নিচের একটি বোতামে ট্যাপ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello, we hope you are doing well. How are you feeling after your visit with {{1}}? Tap a button below to let the clinic know.",
+    "category": "UTILITY"
+   },
+   "hi": {
+    "body": "नमस्ते, उम्मीद है आप ठीक होंगे। {{1}} के साथ आपकी मुलाकात के बाद आप कैसा महसूस कर रहे हैं? क्लिनिक को बताने के लिए नीचे एक बटन दबाएं।",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste, umeed hai aap theek hain. {{1}} ke saath visit ke baad aap kaisa mehsoos kar rahe hain? Clinic ko batane ke liye neeche ka button dabayein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം, സുഖമായിരിക്കുന്നു എന്ന് കരുതുന്നു. {{1}}-നൊപ്പമുള്ള സന്ദർശനത്തിന് ശേഷം നിങ്ങൾക്ക് എങ്ങനെയുണ്ട്? ക്ലിനിക്കിനെ അറിയിക്കാൻ താഴെയുള്ള ഒരു ബട്ടൺ അമർത്തുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம், நீங்கள் நலமாக இருக்கிறீர்கள் என்று நம்புகிறோம். {{1}} உடனான உங்கள் வருகைக்குப் பிறகு எப்படி உணர்கிறீர்கள்? கிளினிக்கிற்குத் தெரிவிக்க கீழே உள்ள பொத்தானைத் தட்டவும்.",
+    "category": "UTILITY"
+   }
+  },
   "deposit_refunded": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার অ্যাপয়েন্টমেন্ট সময়মতো বাতিল হয়েছিল, তাই আপনার বুকিং ডিপোজিট যে মাধ্যমে দিয়েছিলেন সেখানেই ফেরত দেওয়া হয়েছে। দেখাতে কয়েক দিন লাগতে পারে। কোনও প্রশ্ন থাকলে ক্লিনিকে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, your appointment was cancelled in time, so we have refunded your booking deposit to your original payment method. It may take a few days to show. If you have questions, contact the clinic.",
     "category": "UTILITY"
@@ -2050,8 +5032,20 @@
     "body": "नमस्ते {{1}}, आपकी अपॉइंटमेंट समय पर रद्द हुई, इसलिए हमने आपकी बुकिंग जमा राशि आपके मूल भुगतान माध्यम में वापस कर दी है। इसे दिखने में कुछ दिन लग सकते हैं। कोई सवाल हो तो क्लिनिक से संपर्क करें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapka appointment samay par cancel hua tha, isliye aapka booking deposit aapke original payment method mein wapas kar diya gaya hai. Dikhne mein kuch din lag sakte hain. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಅಪಾಯಿಂಟ್ಮೆಂಟ್ ಸಮಯಕ್ಕೆ ರದ್ದಾಗಿದೆ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಬುಕಿಂಗ್ ಠೇವಣಿಯನ್ನು ನಿಮ್ಮ ಮೂಲ ಪಾವತಿ ವಿಧಾನಕ್ಕೆ ಹಿಂತಿರುಗಿಸಿದ್ದೇವೆ. ಕಾಣಿಸಲು ಕೆಲವು ದಿನಗಳು ಬೇಕಾಗಬಹುದು. ಪ್ರಶ್ನೆಗಳಿದ್ದರೆ ಕ್ಲಿನಿಕ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റ് സമയത്ത് റദ്ദാക്കിയതിനാൽ ബുക്കിംഗ് ഡെപ്പോസിറ്റ് നിങ്ങളുടെ ആദ്യത്തെ പേയ്മെന്റ് രീതിയിലേക്ക് തിരികെ നൽകി. കാണിക്കാൻ കുറച്ച് ദിവസമെടുത്തേക്കാം. സംശയങ്ങളുണ്ടെങ്കിൽ ക്ലിനിക്കിനെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் முன்பதிவு சரியான நேரத்தில் ரத்து செய்யப்பட்டதால், உங்கள் முன்பதிவு முன்பணத்தை நீங்கள் செலுத்திய அதே முறையில் திருப்பித் தந்துள்ளோம். அது தெரிய சில நாட்கள் ஆகலாம். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளுங்கள்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2060,6 +5054,10 @@
    }
   },
   "doctor_delay": {
+   "bn": {
+    "body": "নমস্কার {{1}}, {{2}} আসতে একটু দেরি হচ্ছে। নতুন আনুমানিক সময় {{3}}। ধৈর্য ধরার জন্য ধন্যবাদ।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, {{2}} is running late. Your new expected time is {{3}}. Thank you for your patience.",
     "category": "UTILITY"
@@ -2068,8 +5066,20 @@
     "body": "नमस्ते {{1}}, {{2}} को आने में देर हो रही है। आपका नया अनुमानित समय {{3}} है। आपके धैर्य के लिए धन्यवाद।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, {{2}} ko der ho rahi hai. Aapka naya andaza samay {{3}} hai. Aapke sabr ke liye shukriya.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, {{2}} ಅವರು ಬರಲು ತಡವಾಗುತ್ತಿದೆ. ನಿಮ್ಮ ಹೊಸ ಅಂದಾಜು ಸಮಯ {{3}}. ನಿಮ್ಮ ತಾಳ್ಮೆಗೆ ಧನ್ಯವಾದಗಳು.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, {{2}} എത്താൻ വൈകുന്നു. നിങ്ങളുടെ പുതിയ പ്രതീക്ഷിത സമയം {{3}} ആണ്. ക്ഷമയോടെ കാത്തിരുന്നതിന് നന്ദി.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, {{2}} வர தாமதமாகிறது. உங்களுக்கான புதிய எதிர்பார்க்கப்படும் நேரம் {{3}}. உங்கள் பொறுமைக்கு நன்றி.",
     "category": "UTILITY"
    },
    "te": {
@@ -2077,7 +5087,45 @@
     "category": "UTILITY"
    }
   },
+  "estimate_ready": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার এস্টিমেট {{2}} তৈরি। দেখে অনুমোদন করতে এখানে খুলুন: {{3}} ধন্যবাদ।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, your estimate {{2}} is ready. Open it here to review and approve: {{3}} Thank you.",
+    "category": "UTILITY"
+   },
+   "hi": {
+    "body": "नमस्ते {{1}}, आपका अनुमान {{2}} तैयार है। देखने और स्वीकृत करने के लिए इसे यहाँ खोलें: {{3}} धन्यवाद।",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapka estimate {{2}} taiyaar hai. Dekhne aur approve karne ke liye ise yahan kholein: {{3}} Shukriya.",
+    "category": "UTILITY"
+   },
+   "kn": {
+    "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಅಂದಾಜು {{2}} ಸಿದ್ಧವಾಗಿದೆ. ಪರಿಶೀಲಿಸಿ ಅನುಮೋದಿಸಲು ಇಲ್ಲಿ ತೆರೆಯಿರಿ: {{3}} ಧನ್ಯವಾದಗಳು.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ എസ്റ്റിമേറ്റ് {{2}} തയ്യാറാണ്. പരിശോധിച്ച് അംഗീകരിക്കാൻ ഇവിടെ തുറക്കുക: {{3}} നന്ദി.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் மதிப்பீடு {{2}} தயாராக உள்ளது. பார்த்து ஒப்புதல் அளிக்க இங்கே திறக்கவும்: {{3}} நன்றி.",
+    "category": "UTILITY"
+   },
+   "te": {
+    "body": "నమస్కారం {{1}}, మీ అంచనా {{2}} సిద్ధంగా ఉంది. సమీక్షించి ఆమోదించడానికి ఇక్కడ తెరవండి: {{3}} ధన్యవాదాలు.",
+    "category": "UTILITY"
+   }
+  },
   "feedback_request": {
+   "bn": {
+    "body": "নমস্কার {{1}}, {{2}}-এর সঙ্গে আপনার ভিজিট কেমন লাগল? এখানে দু-চার কথায় জানান: {{3}} ধন্যবাদ।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, how was your visit with {{2}}? Please share a few words here: {{3}} Thank you.",
     "category": "UTILITY"
@@ -2086,8 +5134,20 @@
     "body": "नमस्ते {{1}}, {{2}} के साथ आपकी मुलाकात कैसी रही? कृपया यहाँ दो शब्द लिखें: {{3}} धन्यवाद।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, {{2}} ke saath aapka visit kaisa raha? Kripya yahan kuch shabd likhein: {{3}} Shukriya.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, {{2}} ಅವರೊಂದಿಗಿನ ನಿಮ್ಮ ಭೇಟಿ ಹೇಗಿತ್ತು? ದಯವಿಟ್ಟು ಇಲ್ಲಿ ಎರಡು ಮಾತು ಬರೆಯಿರಿ: {{3}} ಧನ್ಯವಾದಗಳು.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, {{2}}-നൊപ്പമുള്ള നിങ്ങളുടെ സന്ദർശനം എങ്ങനെയായിരുന്നു? ദയവായി ഇവിടെ രണ്ട് വാക്ക് പങ്കുവയ്ക്കുക: {{3}} നന്ദി.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, {{2}} உடனான உங்கள் வருகை எப்படி இருந்தது? உங்கள் கருத்தைச் சில வார்த்தைகளில் இங்கே பகிருங்கள்: {{3}} நன்றி.",
     "category": "UTILITY"
    },
    "te": {
@@ -2096,6 +5156,10 @@
    }
   },
   "lab_fasting": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার ডাক্তার বলেছেন পরের ভিজিটের আগে আপনি উপবাস করবেন। আসার আগে {{2}} ঘণ্টা কিছু খাবেন না। কোনও প্রশ্ন থাকলে ক্লিনিকে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, your doctor has asked you to fast before your next visit. Please do not eat for {{2}} hours before you come. If you have questions, contact the clinic.",
     "category": "UTILITY"
@@ -2104,8 +5168,20 @@
     "body": "नमस्ते {{1}}, आपके डॉक्टर ने अगली बार आने से पहले खाली पेट रहने को कहा है। कृपया आने से पहले {{2}} घंटे तक कुछ न खाएं। कोई सवाल हो तो क्लिनिक से संपर्क करें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapke doctor ne kaha hai ki agle visit se pehle aap fast karein. Aane se pehle {{2}} ghante tak kuch na khayein. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ಮುಂದಿನ ಭೇಟಿಗೆ ಮೊದಲು ಖಾಲಿ ಹೊಟ್ಟೆಯಲ್ಲಿ ಇರಲು ನಿಮ್ಮ ವೈದ್ಯರು ಹೇಳಿದ್ದಾರೆ. ದಯವಿಟ್ಟು ಬರುವ ಮೊದಲು {{2}} ಗಂಟೆಗಳ ಕಾಲ ಏನನ್ನೂ ತಿನ್ನಬೇಡಿ. ಪ್ರಶ್ನೆಗಳಿದ್ದರೆ ಕ್ಲಿನಿಕ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, അടുത്ത സന്ദർശനത്തിന് മുമ്പ് ഉപവസിക്കാൻ നിങ്ങളുടെ ഡോക്ടർ ആവശ്യപ്പെട്ടിട്ടുണ്ട്. വരുന്നതിന് {{2}} മണിക്കൂർ മുമ്പ് മുതൽ ഒന്നും കഴിക്കരുത്. സംശയങ്ങളുണ്ടെങ്കിൽ ക്ലിനിക്കിനെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் அடுத்த வருகைக்கு முன் நோன்பு இருக்குமாறு (உணவு உண்ணாமல் இருக்குமாறு) மருத்துவர் கேட்டுள்ளார். வருவதற்கு முன் {{2}} மணி நேரம் எதுவும் சாப்பிட வேண்டாம். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளுங்கள்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2114,6 +5190,10 @@
    }
   },
   "leave_now": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার পালা প্রায় এসে গেছে। আপনার টোকেন নম্বর {{2}}। দয়া করে এখনই ক্লিনিকের জন্য রওনা দিন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, it is almost your turn. Your token number is {{2}}. Please start for the clinic now.",
     "category": "UTILITY"
@@ -2122,8 +5202,20 @@
     "body": "नमस्ते {{1}}, आपकी बारी लगभग आ गई है। आपका टोकन नंबर {{2}} है। कृपया अब क्लिनिक के लिए निकलिए।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapki baari lagbhag aa gayi hai. Aapka token number {{2}} hai. Kripya ab clinic ke liye nikal padein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಸರದಿ ಸಮೀಪಿಸಿದೆ. ನಿಮ್ಮ ಟೋಕನ್ ಸಂಖ್ಯೆ {{2}}. ದಯವಿಟ್ಟು ಈಗ ಕ್ಲಿನಿಕ್ ಕಡೆಗೆ ಹೊರಡಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ ഊഴം ഏകദേശം എത്തി. നിങ്ങളുടെ ടോക്കൺ നമ്പർ {{2}} ആണ്. ദയവായി ഇപ്പോൾ ക്ലിനിക്കിലേക്ക് പുറപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் முறை கிட்டத்தட்ட வந்துவிட்டது. உங்கள் டோக்கன் எண் {{2}}. தயவுசெய்து இப்போதே கிளினிக்கிற்குப் புறப்படுங்கள்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2132,6 +5224,10 @@
    }
   },
   "optout_confirm": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনি আমাদের মেসেজ পাওয়া বন্ধ করেছেন। আবার মেসেজ পেতে START লিখে পাঠান।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, you have stopped receiving messages from us. Reply START to receive them again.",
     "category": "UTILITY"
@@ -2140,8 +5236,20 @@
     "body": "नमस्ते {{1}}, आपने हमारे संदेश लेना बंद कर दिया है। दोबारा पाने के लिए START लिखें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapko ab hamare messages nahi milenge. Dobara paane ke liye START likhkar bhejein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನೀವು ನಮ್ಮ ಸಂದೇಶಗಳನ್ನು ಪಡೆಯುವುದನ್ನು ನಿಲ್ಲಿಸಿದ್ದೀರಿ. ಮತ್ತೆ ಪಡೆಯಲು START ಎಂದು ಕಳುಹಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, ഞങ്ങളുടെ സന്ദേശങ്ങൾ ഇനി നിങ്ങൾക്ക് ലഭിക്കില്ല. വീണ്ടും ലഭിക്കാൻ START എന്ന് മറുപടി നൽകുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, எங்களிடமிருந்து செய்திகள் பெறுவதை நிறுத்திவிட்டீர்கள். மீண்டும் பெற START என்று பதிலளிக்கவும்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2150,6 +5258,10 @@
    }
   },
   "otp_login": {
+   "bn": {
+    "body": "আপনার ভেরিফিকেশন কোড {{1}}। এটি কাউকে বলবেন না।",
+    "category": "AUTHENTICATION"
+   },
    "en": {
     "body": "Your verification code is {{1}}. Do not share it with anyone.",
     "category": "AUTHENTICATION"
@@ -2158,8 +5270,20 @@
     "body": "आपका सत्यापन कोड {{1}} है। इसे किसी के साथ साझा न करें।",
     "category": "AUTHENTICATION"
    },
+   "hi-Latn": {
+    "body": "Aapka verification code {{1}} hai. Ise kisi ke saath share na karein.",
+    "category": "AUTHENTICATION"
+   },
    "kn": {
     "body": "ನಿಮ್ಮ ಪರಿಶೀಲನಾ ಕೋಡ್ {{1}}. ಇದನ್ನು ಯಾರೊಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ.",
+    "category": "AUTHENTICATION"
+   },
+   "ml": {
+    "body": "നിങ്ങളുടെ വെരിഫിക്കേഷൻ കോഡ് {{1}} ആണ്. ഇത് ആരുമായും പങ്കിടരുത്.",
+    "category": "AUTHENTICATION"
+   },
+   "ta": {
+    "body": "உங்கள் சரிபார்ப்புக் குறியீடு {{1}}. இதை யாருடனும் பகிர வேண்டாம்.",
     "category": "AUTHENTICATION"
    },
    "te": {
@@ -2168,6 +5292,10 @@
    }
   },
   "package_card": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার প্যাকেজ কার্ড তৈরি। আপনার ভিজিটগুলি দেখতে এখানে খুলুন: {{2}} ধন্যবাদ।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, your package card is ready. Open it here: {{2}} to see your visits. Thank you.",
     "category": "UTILITY"
@@ -2176,8 +5304,20 @@
     "body": "नमस्ते {{1}}, आपका पैकेज कार्ड तैयार है। अपनी मुलाकातें देखने के लिए इसे यहाँ खोलिए: {{2}} धन्यवाद।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapka package card taiyaar hai. Apne visits dekhne ke liye ise yahan kholein: {{2}} Shukriya.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಪ್ಯಾಕೇಜ್ ಕಾರ್ಡ್ ಸಿದ್ಧವಾಗಿದೆ. ನಿಮ್ಮ ಭೇಟಿಗಳನ್ನು ನೋಡಲು ಇಲ್ಲಿ ತೆರೆಯಿರಿ: {{2}} ಧನ್ಯವಾದಗಳು.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ പാക്കേജ് കാർഡ് തയ്യാറാണ്. സന്ദർശനങ്ങൾ കാണാൻ ഇവിടെ തുറക്കുക: {{2}} നന്ദി.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் தொகுப்பு அட்டை தயாராக உள்ளது. உங்கள் வருகைகளைப் பார்க்க இங்கே திறக்கவும்: {{2}} நன்றி.",
     "category": "UTILITY"
    },
    "te": {
@@ -2186,6 +5326,10 @@
    }
   },
   "package_expiry": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার প্যাকেজের মেয়াদ {{2}} তারিখে শেষ হবে। বাকি ভিজিটগুলি ব্যবহার করতে ক্লিনিকে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, your package expires on {{2}}. Please contact the clinic to use your remaining visits.",
     "category": "UTILITY"
@@ -2194,8 +5338,20 @@
     "body": "नमस्ते {{1}}, आपका पैकेज {{2}} को समाप्त हो रहा है। बची हुई मुलाकातों के लिए कृपया क्लिनिक से संपर्क करें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapka package {{2}} ko expire ho raha hai. Bache hue visits use karne ke liye clinic se sampark karein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಪ್ಯಾಕೇಜ್ {{2}} ರಂದು ಮುಕ್ತಾಯವಾಗುತ್ತದೆ. ಉಳಿದ ಭೇಟಿಗಳಿಗಾಗಿ ದಯವಿಟ್ಟು ಕ್ಲಿನಿಕ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ പാക്കേജിന്റെ കാലാവധി {{2}}-ന് അവസാനിക്കും. ബാക്കിയുള്ള സന്ദർശനങ്ങൾ ഉപയോഗിക്കാൻ ദയവായി ക്ലിനിക്കിനെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் தொகுப்பு {{2}} அன்று காலாவதியாகிறது. மீதமுள்ள வருகைகளைப் பயன்படுத்த கிளினிக்கைத் தொடர்புகொள்ளுங்கள்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2204,6 +5360,10 @@
    }
   },
   "package_grace": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার প্যাকেজের মেয়াদ শেষ হয়ে গেছে। {{2}} পর্যন্ত আপনি বাকি সেশনগুলি ব্যবহার করতে পারবেন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, your package validity has ended. Until {{2}}, you can still use your remaining sessions.",
     "category": "UTILITY"
@@ -2212,8 +5372,20 @@
     "body": "नमस्ते {{1}}, आपके पैकेज की वैधता समाप्त हो गई है। आप {{2}} तक अपने बचे हुए सेशन अभी भी उपयोग कर सकते हैं।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapke package ki validity khatam ho gayi hai. {{2}} tak aap apne bache hue sessions use kar sakte hain.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಪ್ಯಾಕೇಜ್ ಮಾನ್ಯತೆ ಮುಗಿದಿದೆ. {{2}} ರವರೆಗೆ ಉಳಿದ ಸೆಶನ್ಗಳನ್ನು ನೀವು ಇನ್ನೂ ಬಳಸಬಹುದು.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ പാക്കേജിന്റെ കാലാവധി അവസാനിച്ചു. {{2}} വരെ ബാക്കിയുള്ള സെഷനുകൾ ഇനിയും ഉപയോഗിക്കാം.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் தொகுப்பின் செல்லுபடி காலம் முடிந்துவிட்டது. {{2}} வரை மீதமுள்ள அமர்வுகளை இன்னும் பயன்படுத்தலாம்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2222,6 +5394,10 @@
    }
   },
   "package_session_nudge": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার প্যাকেজের পরবর্তী সেশনের সময় হয়েছে। সময় ঠিক করতে এই মেসেজের উত্তর দিন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, it is time for your next package session. Reply to this message to book a time.",
     "category": "UTILITY"
@@ -2230,8 +5406,20 @@
     "body": "नमस्ते {{1}}, आपके पैकेज के अगले सेशन का समय हो गया है। समय बुक करने के लिए इस संदेश का जवाब दें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapke agle package session ka samay ho gaya hai. Samay book karne ke liye is message ka reply karein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಮುಂದಿನ ಪ್ಯಾಕೇಜ್ ಸೆಶನ್ ಸಮಯ ಬಂದಿದೆ. ಸಮಯ ಕಾಯ್ದಿರಿಸಲು ಈ ಸಂದೇಶಕ್ಕೆ ಉತ್ತರಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ അടുത്ത പാക്കേജ് സെഷന് സമയമായി. സമയം ബുക്ക് ചെയ്യാൻ ഈ സന്ദേശത്തിന് മറുപടി നൽകുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் தொகுப்பின் அடுத்த அமர்வுக்கான நேரம் வந்துவிட்டது. நேரத்தை முன்பதிவு செய்ய இந்தச் செய்திக்குப் பதிலளிக்கவும்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2239,7 +5427,55 @@
     "category": "UTILITY"
    }
   },
+  "photo_followup_due": {
+   "bn": {
+    "body": "নমস্কার, আপনার ক্লিনিক আপনার কাছ থেকে একটি ফলো-আপ ছবি চায়। অনুগ্রহ করে এই নিরাপদ লিংকের মাধ্যমে পাঠান: {{1}} লিংকটি শুধু একবার কাজ করবে এবং ৪৮ ঘণ্টার মধ্যে মেয়াদ শেষ হবে। কোনো প্রশ্ন থাকলে ক্লিনিকের সঙ্গে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello, your clinic would like a follow-up photo from you. Please send it through this secure link: {{1}} The link works once and expires in 48 hours. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste, aapke clinic ko aapse ek follow-up photo chahiye. Kripya ise is surakshit link se bhejein: {{1}} Yeh link sirf ek baar chalta hai aur 48 ghante mein khatam ho jata hai. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം, നിങ്ങളുടെ ക്ലിനിക്കിന് നിങ്ങളിൽ നിന്ന് ഒരു ഫോളോ-അപ്പ് ഫോട്ടോ വേണം. ദയവായി ഈ സുരക്ഷിത ലിങ്ക് വഴി അയയ്ക്കുക: {{1}} ഈ ലിങ്ക് ഒരു തവണ മാത്രമേ പ്രവർത്തിക്കൂ, 48 മണിക്കൂറിനുള്ളിൽ കാലഹരണപ്പെടും. സംശയമുണ്ടെങ്കിൽ ക്ലിനിക്കുമായി ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம், உங்கள் கிளினிக் உங்களிடமிருந்து ஒரு பின்தொடர் புகைப்படத்தை எதிர்பார்க்கிறது. இந்தப் பாதுகாப்பான இணைப்பின் வழியாக அனுப்பவும்: {{1}} இந்த இணைப்பு ஒரு முறை மட்டுமே செயல்படும்; 48 மணி நேரத்தில் காலாவதியாகும். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளவும்.",
+    "category": "UTILITY"
+   }
+  },
+  "photo_followup_visit_due": {
+   "bn": {
+    "body": "নমস্কার, ফলো-আপের জন্য আপনার ক্লিনিক আপনাকে দেখতে চায়। ভিজিট বুক করতে অনুগ্রহ করে ক্লিনিকের সঙ্গে যোগাযোগ করুন। কোনো প্রশ্ন থাকলে ক্লিনিকের সঙ্গে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello, your clinic would like to see you for a follow-up. Please contact the clinic to book a visit. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste, aapke clinic ko follow-up ke liye aapse milna hai. Visit book karne ke liye kripya clinic se sampark karein. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം, ഫോളോ-അപ്പിനായി നിങ്ങളുടെ ക്ലിനിക്ക് നിങ്ങളെ കാണാൻ ആഗ്രഹിക്കുന്നു. സന്ദർശനം ബുക്ക് ചെയ്യാൻ ദയവായി ക്ലിനിക്കുമായി ബന്ധപ്പെടുക. സംശയമുണ്ടെങ്കിൽ ക്ലിനിക്കുമായി ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம், பின்தொடர் பரிசோதனைக்காக உங்கள் கிளினிக் உங்களைச் சந்திக்க விரும்புகிறது. வருகையைப் பதிவு செய்ய கிளினிக்கைத் தொடர்புகொள்ளவும். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளவும்.",
+    "category": "UTILITY"
+   }
+  },
   "queue_paused": {
+   "bn": {
+    "body": "ডাক্তার কিছুক্ষণের জন্য নেই; আমরা আপনাকে জানাব।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "The doctor is briefly unavailable; we will update you.",
     "category": "UTILITY"
@@ -2248,8 +5484,20 @@
     "body": "डॉक्टर कुछ देर के लिए उपलब्ध नहीं हैं; हम आपको जानकारी देंगे।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Doctor thodi der ke liye available nahi hain; hum aapko batayenge.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ವೈದ್ಯರು ಸ್ವಲ್ಪ ಸಮಯ ಲಭ್ಯವಿಲ್ಲ; ನಾವು ನಿಮಗೆ ತಿಳಿಸುತ್ತೇವೆ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "ഡോക്ടർ അൽപനേരത്തേക്ക് ലഭ്യമല്ല; ഞങ്ങൾ നിങ്ങളെ അറിയിക്കാം.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "மருத்துவர் சிறிது நேரம் இல்லை; நாங்கள் உங்களுக்குத் தெரிவிப்போம்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2258,6 +5506,10 @@
    }
   },
   "queue_your_turn": {
+   "bn": {
+    "body": "নমস্কার {{1}}, এবার আপনার পালা, আপনার টোকেন নম্বর {{2}}। দয়া করে রিসেপশনে আসুন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, your token number {{2}} is next. Please come to the reception.",
     "category": "UTILITY"
@@ -2266,8 +5518,20 @@
     "body": "नमस्ते {{1}}, आपका टोकन नंबर {{2}} अगला है। कृपया रिसेप्शन पर आइए।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapka token number {{2}} agla hai. Kripya reception par aayein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಟೋಕನ್ ಸಂಖ್ಯೆ {{2}} ಮುಂದಿನದು. ದಯವಿಟ್ಟು ಸ್ವಾಗತ ಕೌಂಟರ್ ಬಳಿ ಬನ್ನಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ ടോക്കൺ നമ്പർ {{2}} അടുത്തതാണ്. ദയവായി റിസപ്ഷനിലേക്ക് വരിക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, அடுத்தது உங்கள் டோக்கன் எண் {{2}}. தயவுசெய்து வரவேற்புக்கு வாருங்கள்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2276,6 +5540,10 @@
    }
   },
   "recall_due": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার পরবর্তী ভিজিটের সময় হয়েছে। আপনার সুবিধামতো সময় ঠিক করতে আমাদের ফোন করুন বা এই মেসেজের উত্তর দিন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, it is time for your next visit. Please call us or reply to choose a time that suits you.",
     "category": "UTILITY"
@@ -2284,8 +5552,20 @@
     "body": "नमस्ते {{1}}, आपकी अगली मुलाकात का समय हो गया है। अपनी सुविधा का समय तय करने के लिए कृपया हमें कॉल करें या जवाब दें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapke agle visit ka samay ho gaya hai. Apne anukool samay ke liye humein call karein ya reply karein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಮುಂದಿನ ಭೇಟಿಯ ಸಮಯ ಬಂದಿದೆ. ನಿಮಗೆ ಅನುಕೂಲವಾದ ಸಮಯ ನಿಗದಿಪಡಿಸಲು ದಯವಿಟ್ಟು ನಮಗೆ ಕರೆ ಮಾಡಿ ಅಥವಾ ಉತ್ತರಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ അടുത്ത സന്ദർശനത്തിനുള്ള സമയമായി. നിങ്ങൾക്ക് സൗകര്യപ്രദമായ സമയം തിരഞ്ഞെടുക്കാൻ ദയവായി ഞങ്ങളെ വിളിക്കുകയോ മറുപടി നൽകുകയോ ചെയ്യുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் அடுத்த வருகைக்கான நேரம் வந்துவிட்டது. உங்களுக்கு ஏற்ற நேரத்தைத் தேர்ந்தெடுக்க எங்களை அழைக்கவும் அல்லது பதிலளிக்கவும்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2293,7 +5573,89 @@
     "category": "UTILITY"
    }
   },
+  "refill_ready": {
+   "bn": {
+    "body": "নমস্কার {{1}}, ক্লিনিকের ফার্মেসিতে আপনার রিফিল প্যাক করা আছে, নেওয়ার জন্য তৈরি। সুবিধামতো এসে নিয়ে যান। কোনও প্রশ্ন থাকলে ক্লিনিকে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, your refill from the clinic pharmacy is packed and ready for pickup. Please visit us when you can. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi": {
+    "body": "नमस्ते {{1}}, क्लिनिक फार्मेसी से आपकी रीफिल पैक हो गई है और लेने के लिए तैयार है। कृपया सुविधा से आकर ले जाएं। कोई सवाल हो तो क्लिनिक से संपर्क करें।",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, clinic pharmacy se aapka refill pack hokar pickup ke liye taiyaar hai. Jab ho sake tab aayein. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, ക്ലിനിക്ക് ഫാർമസിയിൽ നിന്നുള്ള നിങ്ങളുടെ റീഫിൽ പാക്ക് ചെയ്ത് എടുക്കാൻ തയ്യാറാണ്. സൗകര്യം പോലെ വരിക. സംശയങ്ങളുണ്ടെങ്കിൽ ക്ലിനിക്കിനെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, கிளினிக் மருந்தகத்தில் உங்கள் மறுநிரப்பல் பொதி செய்யப்பட்டு எடுத்துச் செல்லத் தயாராக உள்ளது. உங்களுக்கு வசதியான நேரத்தில் வாருங்கள். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளுங்கள்.",
+    "category": "UTILITY"
+   }
+  },
+  "refill_reminder": {
+   "bn": {
+    "body": "নমস্কার {{1}}, ক্লিনিকের ফার্মেসি থেকে নেওয়া আপনার ওষুধ হয়তো ফুরিয়ে আসছে। এই মেসেজের উত্তর দিন বা ক্লিনিকে যোগাযোগ করুন, আমরা রিফিল তৈরি রাখব।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, your supply from the clinic pharmacy may be running low. Reply to this message or contact the clinic and we will get a refill ready for you.",
+    "category": "UTILITY"
+   },
+   "hi": {
+    "body": "नमस्ते {{1}}, क्लिनिक फार्मेसी से आपका ऑर्डर जल्द खत्म हो सकता है। इस संदेश का जवाब दें या क्लिनिक से संपर्क करें, हम आपके लिए रीफिल तैयार रखेंगे।",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, clinic pharmacy se aapka stock kam ho sakta hai. Is message ka reply karein ya clinic se sampark karein, hum aapka refill taiyaar rakhenge.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, ക്ലിനിക്ക് ഫാർമസിയിൽ നിന്നുള്ള നിങ്ങളുടെ മരുന്ന് തീരാറായിട്ടുണ്ടാകാം. ഈ സന്ദേശത്തിന് മറുപടി നൽകുകയോ ക്ലിനിക്കിനെ ബന്ധപ്പെടുകയോ ചെയ്യുക, ഞങ്ങൾ റീഫിൽ തയ്യാറാക്കാം.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, கிளினிக் மருந்தகத்திலிருந்து நீங்கள் வாங்கிய மருந்து தீர்ந்துபோகும் நிலையில் இருக்கலாம். இந்தச் செய்திக்குப் பதிலளிக்கவும் அல்லது கிளினிக்கைத் தொடர்புகொள்ளவும், நாங்கள் மீண்டும் தயார் செய்து வைக்கிறோம்.",
+    "category": "UTILITY"
+   }
+  },
+  "refill_visit_reminder": {
+   "bn": {
+    "body": "নমস্কার {{1}}, ক্লিনিকের ফার্মেসি থেকে নেওয়া আপনার ওষুধ হয়তো ফুরিয়ে আসছে। দয়া করে নিজে ক্লিনিকে আসুন এবং কাগজপত্র সঙ্গে আনুন। কোনও প্রশ্ন থাকলে ক্লিনিকে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, your supply from the clinic pharmacy may be running low. Please visit the clinic in person and bring your papers. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi": {
+    "body": "नमस्ते {{1}}, क्लिनिक फार्मेसी से आपका ऑर्डर जल्द खत्म हो सकता है। कृपया अपने कागज़ात के साथ क्लिनिक आएं। कोई सवाल हो तो क्लिनिक से संपर्क करें।",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, clinic pharmacy se aapka stock kam ho sakta hai. Kripya apne papers lekar clinic aayein. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, ക്ലിനിക്ക് ഫാർമസിയിൽ നിന്നുള്ള നിങ്ങളുടെ മരുന്ന് തീരാറായിട്ടുണ്ടാകാം. ദയവായി നിങ്ങളുടെ രേഖകളുമായി ക്ലിനിക്കിൽ നേരിട്ട് വരിക. സംശയങ്ങളുണ്ടെങ്കിൽ ക്ലിനിക്കിനെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, கிளினிக் மருந்தகத்திலிருந்து நீங்கள் வாங்கிய மருந்து தீர்ந்துபோகும் நிலையில் இருக்கலாம். உங்கள் ஆவணங்களுடன் நேரில் கிளினிக்கிற்கு வாருங்கள். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளுங்கள்.",
+    "category": "UTILITY"
+   }
+  },
   "review_request": {
+   "bn": {
+    "body": "নমস্কার {{1}}, {{2}} তারিখে আমাদের এখানে আসার জন্য ধন্যবাদ। আপনার মতামত আমাদের কাছে মূল্যবান: {{3}} ধন্যবাদ।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, thank you for visiting us on {{2}}. We would value your feedback: {{3}} Thank you.",
     "category": "UTILITY"
@@ -2302,8 +5664,20 @@
     "body": "नमस्ते {{1}}, {{2}} को हमारे यहाँ आने के लिए धन्यवाद। हमें आपकी राय जानकर खुशी होगी: {{3}} धन्यवाद।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, {{2}} ko aane ke liye shukriya. Humein aapki raay jaan kar khushi hogi: {{3}} Shukriya.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, {{2}} ರಂದು ನಮ್ಮಲ್ಲಿಗೆ ಬಂದಿದ್ದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯ ತಿಳಿಸಿ: {{3}} ಧನ್ಯವಾದಗಳು.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, {{2}}-ന് ഞങ്ങളെ സന്ദർശിച്ചതിന് നന്ദി. നിങ്ങളുടെ അഭിപ്രായം ഞങ്ങൾക്ക് വിലപ്പെട്ടതാണ്: {{3}} നന്ദി.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, {{2}} அன்று எங்களிடம் வந்ததற்கு நன்றி. உங்கள் கருத்தை மதிக்கிறோம்: {{3}} நன்றி.",
     "category": "UTILITY"
    },
    "te": {
@@ -2312,6 +5686,10 @@
    }
   },
   "rx_balance_ready": {
+   "bn": {
+    "body": "নমস্কার {{1}}, ক্লিনিকের ফার্মেসিতে আপনার অর্ডারের বাকি অংশ এখন নেওয়ার জন্য তৈরি। সুবিধামতো এসে নিয়ে যান। কোনও প্রশ্ন থাকলে ক্লিনিকে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, the rest of your order from the clinic pharmacy is now ready for pickup. Please visit us when you can. If you have questions, contact the clinic.",
     "category": "UTILITY"
@@ -2320,8 +5698,20 @@
     "body": "नमस्ते {{1}}, क्लिनिक फार्मेसी से आपके ऑर्डर का बाकी हिस्सा अब लेने के लिए तैयार है। कृपया सुविधा से आकर ले जाएं। कोई सवाल हो तो क्लिनिक से संपर्क करें।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, clinic pharmacy se aapke order ka baaki saman ab pickup ke liye taiyaar hai. Jab ho sake tab aayein. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ಕ್ಲಿನಿಕ್ ಫಾರ್ಮಸಿಯಲ್ಲಿನ ನಿಮ್ಮ ಆರ್ಡರ್ನ ಉಳಿದ ಭಾಗ ಈಗ ತೆಗೆದುಕೊಳ್ಳಲು ಸಿದ್ಧವಾಗಿದೆ. ದಯವಿಟ್ಟು ಅನುಕೂಲವಾದಾಗ ಬನ್ನಿ. ಪ್ರಶ್ನೆಗಳಿದ್ದರೆ ಕ್ಲಿನಿಕ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, ക്ലിനിക്ക് ഫാർമസിയിലെ നിങ്ങളുടെ ഓർഡറിന്റെ ബാക്കി ഇപ്പോൾ എടുക്കാൻ തയ്യാറാണ്. സൗകര്യം പോലെ വരിക. സംശയങ്ങളുണ്ടെങ്കിൽ ക്ലിനിക്കിനെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, கிளினிக் மருந்தகத்தில் உங்கள் ஆர்டரின் மீதமுள்ள பகுதி இப்போது எடுத்துச் செல்லத் தயாராக உள்ளது. உங்களுக்கு வசதியான நேரத்தில் வாருங்கள். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளுங்கள்.",
     "category": "UTILITY"
    },
    "te": {
@@ -2330,6 +5720,10 @@
    }
   },
   "secure_link_ready": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার ক্লিনিক থেকে একটি সুরক্ষিত মেসেজ তৈরি আছে। এখানে খুলুন: {{2}} তারপর ধাপগুলি অনুসরণ করুন।",
+    "category": "UTILITY"
+   },
    "en": {
     "body": "Hello {{1}}, a secure message from your clinic is ready. Open it here: {{2}} then follow the steps.",
     "category": "UTILITY"
@@ -2338,15 +5732,159 @@
     "body": "नमस्ते {{1}}, आपके क्लिनिक का एक सुरक्षित संदेश तैयार है। इसे यहाँ खोलिए: {{2}} और आगे के निर्देश देखिए।",
     "category": "UTILITY"
    },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapke clinic ka ek surakshit message taiyaar hai. Ise yahan kholein: {{2}} phir bataye gaye steps follow karein.",
+    "category": "UTILITY"
+   },
    "kn": {
     "body": "ನಮಸ್ಕಾರ {{1}}, ನಿಮ್ಮ ಕ್ಲಿನಿಕ್ ಕಡೆಯಿಂದ ಒಂದು ಸುರಕ್ಷಿತ ಸಂದೇಶ ಸಿದ್ಧವಾಗಿದೆ. ಇಲ್ಲಿ ತೆರೆಯಿರಿ: {{2}} ನಂತರ ಮುಂದಿನ ಹಂತಗಳನ್ನು ಅನುಸರಿಸಿ.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ ക്ലിനിക്കിൽ നിന്നുള്ള ഒരു സുരക്ഷിത സന്ദേശം തയ്യാറാണ്. ഇവിടെ തുറക്കുക: {{2}} എന്നിട്ട് നിർദേശങ്ങൾ പാലിക്കുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் கிளினிக்கிலிருந்து ஒரு பாதுகாப்பான செய்தி தயாராக உள்ளது. இங்கே திறக்கவும்: {{2}} பிறகு படிகளைப் பின்பற்றவும்.",
     "category": "UTILITY"
    },
    "te": {
     "body": "నమస్కారం {{1}}, మీ క్లినిక్ నుండి ఒక సురక్షిత సందేశం సిద్ధంగా ఉంది. ఇక్కడ తెరవండి: {{2}} తరువాత సూచనలను అనుసరించండి.",
     "category": "UTILITY"
    }
+  },
+  "teleconsult_confirmed": {
+   "bn": {
+    "body": "নমস্কার, আপনার ভিডিও পরামর্শ {{1}} তারিখে {{2}} টায় বুক করা হয়েছে। যোগ দেওয়ার লিংক ১০ মিনিট আগে পাঠানো হবে। কোনো প্রশ্ন থাকলে ক্লিনিকের সঙ্গে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello, your video consultation is booked for {{1}} at {{2}}. We will send the joining link 10 minutes before. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste, aapki video consultation {{1}} ko {{2}} baje book ho gayi hai. Joining link hum 10 minute pehle bhejenge. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം, നിങ്ങളുടെ വീഡിയോ കൺസൾട്ടേഷൻ {{1}} ന് {{2}} മണിക്ക് ബുക്ക് ചെയ്തിട്ടുണ്ട്. ചേരാനുള്ള ലിങ്ക് 10 മിനിറ്റ് മുൻപ് അയയ്ക്കും. സംശയമുണ്ടെങ്കിൽ ക്ലിനിക്കുമായി ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம், உங்கள் வீடியோ ஆலோசனை {{1}} அன்று {{2}} மணிக்குப் பதிவு செய்யப்பட்டுள்ளது. சேர்வதற்கான இணைப்பை 10 நிமிடங்களுக்கு முன் அனுப்புவோம். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளவும்.",
+    "category": "UTILITY"
+   }
+  },
+  "teleconsult_hold_expired": {
+   "bn": {
+    "body": "নমস্কার, সময়মতো পেমেন্ট পাওয়া যায়নি, তাই ভিডিও পরামর্শের স্লটটি ছেড়ে দেওয়া হয়েছে। আপনি যেকোনো সময় আবার বুক করতে পারেন। কোনো প্রশ্ন থাকলে ক্লিনিকের সঙ্গে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello, we did not receive the payment in time, so the video consultation slot was released. You can book again at any time. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste, humein samay par bhugtan nahi mila, isliye video consultation ka slot chhod diya gaya hai. Aap kabhi bhi dobara book kar sakte hain. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം, പണമടയ്ക്കൽ സമയത്ത് ലഭിക്കാത്തതിനാൽ വീഡിയോ കൺസൾട്ടേഷൻ സ്ലോട്ട് വിട്ടുകൊടുത്തു. നിങ്ങൾക്ക് എപ്പോൾ വേണമെങ്കിലും വീണ്ടും ബുക്ക് ചെയ്യാം. സംശയമുണ്ടെങ്കിൽ ക്ലിനിക്കുമായി ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம், கட்டணம் உரிய நேரத்தில் கிடைக்கவில்லை, எனவே வீடியோ ஆலோசனைக்கான நேரம் விடுவிக்கப்பட்டது. நீங்கள் எப்போது வேண்டுமானாலும் மீண்டும் பதிவு செய்யலாம். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளவும்.",
+    "category": "UTILITY"
+   }
+  },
+  "teleconsult_join": {
+   "bn": {
+    "body": "নমস্কার, আপনার ভিডিও পরামর্শ {{1}} টায় শুরু হবে। অনুগ্রহ করে এখানে যোগ দিন: {{2}} এই লিংকটি শুধু আপনার জন্য। কোনো প্রশ্ন থাকলে ক্লিনিকের সঙ্গে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello, your video consultation starts at {{1}}. Please join here: {{2}} The link is for you only. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste, aapki video consultation {{1}} baje shuru hogi. Kripya yahan judein: {{2}} Yeh link sirf aapke liye hai. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം, നിങ്ങളുടെ വീഡിയോ കൺസൾട്ടേഷൻ {{1}} ന് ആരംഭിക്കും. ദയവായി ഇവിടെ ചേരുക: {{2}} ഈ ലിങ്ക് നിങ്ങൾക്കു മാത്രമുള്ളതാണ്. സംശയമുണ്ടെങ്കിൽ ക്ലിനിക്കുമായി ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம், உங்கள் வீடியோ ஆலோசனை {{1}} மணிக்குத் தொடங்கும். இங்கே சேரவும்: {{2}} இந்த இணைப்பு உங்களுக்கு மட்டுமே. கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளவும்.",
+    "category": "UTILITY"
+   }
+  },
+  "vaccine_due": {
+   "bn": {
+    "body": "নমস্কার, আপনার সন্তানের নির্ধারিত টিকার তারিখ {{1}}। ভিজিট বুক করতে ক্লিনিকে যোগাযোগ করুন। কোনও প্রশ্ন থাকলে ক্লিনিকে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello, a scheduled vaccination for your child is due on {{1}}. Please contact the clinic to book a visit. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste, aapke bachche ka tay kiya hua teeka {{1}} ko lagna hai. Visit book karne ke liye clinic se sampark karein. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം, നിങ്ങളുടെ കുട്ടിക്കുള്ള ഷെഡ്യൂൾ ചെയ്ത വാക്സിനേഷൻ {{1}}-ന് ആണ്. സന്ദർശനം ബുക്ക് ചെയ്യാൻ ദയവായി ക്ലിനിക്കിനെ ബന്ധപ്പെടുക. സംശയങ്ങളുണ്ടെങ്കിൽ ക്ലിനിക്കിനെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம், உங்கள் குழந்தைக்கான திட்டமிட்ட தடுப்பூசி {{1}} அன்று போடவேண்டியுள்ளது. வருகையை முன்பதிவு செய்ய கிளினிக்கைத் தொடர்புகொள்ளுங்கள். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளுங்கள்.",
+    "category": "UTILITY"
+   }
+  },
+  "vaccine_due_with_visit": {
+   "bn": {
+    "body": "নমস্কার, আপনার সন্তানের নির্ধারিত টিকার তারিখ {{1}}। আপনার সন্তানের ভিজিট আগেই {{2}} তারিখে বুক করা আছে, তাই দুটোই ওই ভিজিটে সেরে নেওয়ার পরিকল্পনা করুন। কোনও প্রশ্ন থাকলে ক্লিনিকে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello, a scheduled vaccination for your child is due on {{1}}. Your child already has a visit booked on {{2}}, so please plan for both on that visit. If you have questions, contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste, aapke bachche ka tay kiya hua teeka {{1}} ko lagna hai. Aapke bachche ka visit pehle se {{2}} ko book hai, isliye dono usi visit mein plan karein. Koi sawal ho to clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം, നിങ്ങളുടെ കുട്ടിക്കുള്ള ഷെഡ്യൂൾ ചെയ്ത വാക്സിനേഷൻ {{1}}-ന് ആണ്. കുട്ടിക്ക് {{2}}-ന് ഒരു സന്ദർശനം ബുക്ക് ചെയ്തിട്ടുണ്ട്, അതിനാൽ ആ സന്ദർശനത്തിൽ രണ്ടും ചെയ്യാൻ ആസൂത്രണം ചെയ്യുക. സംശയങ്ങളുണ്ടെങ്കിൽ ക്ലിനിക്കിനെ ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம், உங்கள் குழந்தைக்கான திட்டமிட்ட தடுப்பூசி {{1}} அன்று போடவேண்டியுள்ளது. உங்கள் குழந்தைக்கு {{2}} அன்று ஏற்கெனவே ஒரு வருகை முன்பதிவு செய்யப்பட்டுள்ளது, எனவே இரண்டையும் அந்த வருகையில் திட்டமிடுங்கள். கேள்விகள் இருந்தால் கிளினிக்கைத் தொடர்புகொள்ளுங்கள்.",
+    "category": "UTILITY"
+   }
+  },
+  "visit_intake_offer": {
+   "bn": {
+    "body": "নমস্কার {{1}}, {{2}}-এর সঙ্গে আপনার ভিজিট বুক করা হয়েছে। আসার আগে একটি ছোট ঐচ্ছিক ফর্ম পূরণ করতে নিচের বোতামে ট্যাপ করুন, যাতে ক্লিনিককে আবার জিজ্ঞাসা করতে না হয়।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, your visit with {{2}} is booked. Tap the button below to fill in a short optional form before you arrive, so the clinic does not need to ask you again.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, {{2}} ke saath aapka visit book ho gaya hai. Aane se pehle ek chhota optional form bharne ke liye neeche diye button par tap karein, taaki clinic ko aapse dobara na poochna pade.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, {{2}} യുമായുള്ള നിങ്ങളുടെ സന്ദർശനം ബുക്ക് ചെയ്തിട്ടുണ്ട്. എത്തുന്നതിന് മുൻപ് ഒരു ചെറിയ ഓപ്ഷണൽ ഫോം പൂരിപ്പിക്കാൻ താഴെയുള്ള ബട്ടണിൽ ടാപ്പ് ചെയ്യുക, ക്ലിനിക്കിന് വീണ്ടും ചോദിക്കേണ്ടി വരില്ല.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, {{2}} உடனான உங்கள் வருகை பதிவு செய்யப்பட்டது. வருவதற்கு முன் ஒரு சிறிய விருப்பப் படிவத்தை நிரப்ப கீழே உள்ள பொத்தானைத் தட்டவும்; அப்போது கிளினிக் மீண்டும் கேட்க வேண்டியதில்லை.",
+    "category": "UTILITY"
+   }
   }
  },
- "version": "335d527ff330"
+ "version": "18713b23b4b8"
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { FieldError, useFormErrors } from "../../lib/formErrors";
+import { ErrorSummary, FieldError, useFormErrors } from "../../lib/formErrors";
 import { useFormValidation, useUnsavedGuard } from "../../lib/formValidation";
 import { checkInSchema } from "../../lib/formSchemas";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -8,7 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Dialog from "../ui/Dialog";
 import { PAYMENT_METHODS, isKsa } from "@nabd/domain";
 import { getIdentity } from "../../lib/session";
-import { api, errorText, intentKeys } from "../../lib/api";
+import { ApiError, api, errorText, intentKeys } from "../../lib/api";
 import type { StaffOption, WaitEstimate } from "@nabd/api-client/types";
 import type { QueueEntry } from "@nabd/domain";
 import { PrintSheet } from "@nabd/ui";
@@ -154,7 +154,7 @@ export function CheckInDialog({ patient, onClose, onDone, onCheckedIn }: {
     e.preventDefault();
     if (!booked && !v.submit(checkInSchema, { doctorId }, e.currentTarget)) return; // FEF-033
     setSaving(true);
-    setError(null);
+    setError(null); fe.clear();
     try {
       const intake = { presentingComplaint: complaint.trim() || null, paymentMode };
       const body = booked
@@ -169,7 +169,9 @@ export function CheckInDialog({ patient, onClose, onDone, onCheckedIn }: {
       setResult({ tokenNumber: entry.tokenNumber, patientName: patient.name, doctorId: dId, doctorName: dName, entryId: entry.id });
       onCheckedIn?.(entry.tokenNumber);
     } catch (e) {
-      setError(errorText(e, t("checkin.fail")));
+      if (e instanceof ApiError && e.status === 400 && e.errors.length > 0) { fe.fail(e, t("checkin.fail")); return; } // FEF-033: server field errors land on the same fields (finally still clears saving)
+      // ACC-001: an appointment dated another clinic day is refused (409 appointment-not-today).
+      setError(e instanceof ApiError && e.status === 409 && String(e.problem.type ?? "").endsWith("appointment-not-today") ? t("checkin.notToday") : errorText(e, t("checkin.fail")));
     } finally {
       setSaving(false);
     }
@@ -198,6 +200,7 @@ export function CheckInDialog({ patient, onClose, onDone, onCheckedIn }: {
           </>
         )}
         <CheckInIntakeFields complaint={complaint} onComplaint={setComplaint} paymentMode={paymentMode} onPaymentMode={setPaymentMode} region={region} />
+        <ErrorSummary fe={fe} className={styles.error} />
         {error && <div className={styles.error} role="alert">{error}</div>}
         <div className={styles.actions}>
           <button type="button" className={styles.secondaryBtn} onClick={onClose}>{t("dialog.cancel")}</button>

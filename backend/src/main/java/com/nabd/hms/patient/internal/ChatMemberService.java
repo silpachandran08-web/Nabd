@@ -10,6 +10,7 @@ import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.organization.api.DataGatePort;
 import com.nabd.hms.patient.api.ConsentRegistry;
 import com.nabd.hms.patient.api.PatientRefs;
+import com.nabd.hms.patient.api.ProxyAccess;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -56,9 +57,10 @@ class ChatMemberService {
     private final EventPublisher events;
     private final AuditService audit;
     private final ObjectMapper json;
+    private final ProxyAccess proxies;
 
     ChatMemberService(JdbcTemplate jdbc, TenantContext tenantContext, ClinicClock clock, PatientRefs refs, ConsentRegistry registry,
-                      DataGatePort dataGate, EventPublisher events, AuditService audit, ObjectMapper json) {
+                      DataGatePort dataGate, EventPublisher events, AuditService audit, ObjectMapper json, ProxyAccess proxies) {
         this.jdbc = jdbc;
         this.tenantContext = tenantContext;
         this.clock = clock;
@@ -68,6 +70,7 @@ class ChatMemberService {
         this.events = events;
         this.audit = audit;
         this.json = json;
+        this.proxies = proxies;
     }
 
     private record Caregiver(UUID id, String phone) {
@@ -117,8 +120,12 @@ class ChatMemberService {
         }
         jdbc.update("INSERT INTO chat_added_members (tenant_id, caregiver_patient_id, member_patient_id, relation, proxy_scope, proxy_status) VALUES (?,?,?,?,?,?)",
                 tenant, cg.id(), id, req.relation(), scope, status);
+        if (ownPhone) { // IDC-009: the consent link goes to the member's own number; they stay "awaiting consent" until they accept
+            proxies.inviteAdultMember(cg.id(), id, req.relation(), serviceId);
+        }
         audit.record(tenant, "system", null, "patient via edge", serviceId, null, "patient.member_added", "patient", id, null,
                 Map.of("relation", req.relation(), "minor", minor, "proxyStatus", status, "proxyScope", scope));
+        events.publish(tenant, DomainEventType.PATIENT_MEMBER_ADDED, id, Map.of("caregiverRef", caregiverRef, "memberRef", refs.refFor(id), "minor", minor));
         return new Result(refs.refFor(id), status, minor, true);
     }
 
@@ -142,8 +149,13 @@ class ChatMemberService {
     List<Listed> members(String caregiverRef) {
         UUID tenant = tenantContext.current();
         Caregiver cg = caregiver(caregiverRef);
-        return jdbc.query("SELECT m.member_patient_id, p.name, m.relation, m.proxy_status, m.proxy_scope FROM chat_added_members m "
-                        + "JOIN patients p ON p.tenant_id = m.tenant_id AND p.id = m.member_patient_id WHERE m.tenant_id = ? AND m.caregiver_patient_id = ? ORDER BY m.created_at, m.id",
+        // IDC-010: an adult who accepted the consent invite (IDC-009) is no longer "awaiting consent": the live proxy row says so and gives the scope they chose
+        return jdbc.query("SELECT m.member_patient_id, p.name, m.relation, "
+                        + "CASE WHEN m.proxy_status = 'awaiting_consent' AND x.status = 'active' THEN 'active' ELSE m.proxy_status END, "
+                        + "CASE WHEN m.proxy_status = 'awaiting_consent' AND x.status = 'active' THEN x.scope ELSE m.proxy_scope END FROM chat_added_members m "
+                        + "JOIN patients p ON p.tenant_id = m.tenant_id AND p.id = m.member_patient_id "
+                        + "LEFT JOIN patient_proxies x ON x.tenant_id = m.tenant_id AND x.proxy_patient_id = m.caregiver_patient_id AND x.subject_patient_id = m.member_patient_id AND x.status <> 'revoked' "
+                        + "WHERE m.tenant_id = ? AND m.caregiver_patient_id = ? ORDER BY m.created_at, m.id",
                 (rs, i) -> new Listed(refs.refFor(rs.getObject(1, UUID.class)), firstName(rs.getString(2)), rs.getString(3), rs.getString(4), rs.getString(5)), tenant, cg.id());
     }
 

@@ -11,7 +11,8 @@ final class PrescriptionModels {
     /** allergySnapshotJson (DOC-R3): prescriptions.allergy_snapshot as text; null for drafts and pre-V79 signed rows. */
     record PrescriptionRow(UUID id, UUID queueEntryId, UUID patientId, UUID doctorId, String status,
                             Instant createdAt, Instant signedAt, String allergySnapshotJson, String safetyDictionaryVersion,
-                            UUID signedBy, String signedByRegistrationNo, Instant revokedAt) {
+                            UUID signedBy, String signedByRegistrationNo, Instant revokedAt,
+                            String cdsSource, String cdsRuleVersionsJson) {
     }
 
     record PrescriptionItemRow(UUID id, UUID prescriptionId, String drugName, String dosage, String frequency,
@@ -19,7 +20,11 @@ final class PrescriptionModels {
                                 String overridesJson, String brandName, String sigPattern, String route,
                                 java.math.BigDecimal quantity, String quantityUnit, String drugId, String genericName,
                                 // CLN-024: requested (draft) or applied (signed) validity days, null = class default / none; refills after the first dispense
-                                Integer validityDays, int refillsAllowed) {
+                                Integer validityDays, int refillsAllowed,
+                                // PHL-016: the prescriber forbids a pharmacist substitution (set on the draft, final once signed)
+                                boolean noSubstitution,
+                                // CLN-057: line_kind plus the remedy / herbal JSON text (null for the other kinds)
+                                String lineKind, String remedyJson, String herbalJson) {
     }
 
     /** DOC-033: tenant-scoped drug name suggestion (see DrugSuggestionResponse). */

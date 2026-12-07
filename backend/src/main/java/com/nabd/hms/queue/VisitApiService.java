@@ -35,6 +35,12 @@ class VisitApiService implements VisitCommands, VisitQueries {
 
     @Override
     @Transactional
+    public int seedDemoQueue(UUID tenantId, List<UUID> patients, List<UUID> doctors, UUID departmentId, LocalDate day, List<String> statuses) {
+        return repo.insertDemoQueue(tenantId, patients, doctors, departmentId, day, statuses);
+    }
+
+    @Override
+    @Transactional
     public void completeVisit(UUID tenantId, UUID staffId, UUID visitId, String expectedStatus) {
         queue.move(tenantId, staffId, visitId, expectedStatus, "completed");
     }

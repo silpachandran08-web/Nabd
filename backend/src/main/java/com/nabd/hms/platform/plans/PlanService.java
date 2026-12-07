@@ -2,6 +2,7 @@ package com.nabd.hms.platform.plans;
 
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.platform.PlatformAudit;
+import com.nabd.hms.platform.entitlements.EntitlementEvents;
 import com.nabd.hms.platform.entitlements.PlanEntitlements;
 import com.nabd.hms.platform.plans.dto.PlanCatalogueEntry;
 import com.nabd.hms.platform.plans.dto.PlanResponse;
@@ -32,10 +33,12 @@ public class PlanService {
 
     private final PlanRepository repo;
     private final PlatformAudit audit;
+    private final EntitlementEvents events;
 
-    PlanService(PlanRepository repo, PlatformAudit audit) {
+    PlanService(PlanRepository repo, PlatformAudit audit, EntitlementEvents events) {
         this.repo = repo;
         this.audit = audit;
+        this.events = events;
     }
 
     public List<PlanResponse> list() {
@@ -88,10 +91,30 @@ public class PlanService {
                 || !new HashSet<>(modules).equals(new HashSet<>(curModules));
         if (changed) {
             repo.publishVersion(id, cur.version() + 1, req.monthlyPriceCents(), seats, branches, visits, modules);
+            announce(id, cur.version() + 1, modules, seats, branches, visits);
         }
         PlanResponse after = toResponse(repo.findById(id).orElseThrow());
         audit.record(null, operatorId, ip, "platform_plan.updated", "plan", id, before, after);
         return after;
+    }
+
+    /** ADM-034: plans.plan.published.v1 once the version is committed (a rolled-back edit publishes nothing). */
+    @Transactional(readOnly = true) // private: no proxy; documents that update() is transactional
+    private void announce(UUID id, int version, List<String> modules, int seats, Integer branches, Integer visits) {
+        java.util.Map<String, Object> limits = new java.util.LinkedHashMap<>();
+        limits.put("seats", seats);
+        if (branches != null) limits.put("branches", branches);
+        if (visits != null) limits.put("visitsPerMonth", visits);
+        List<UUID> clinics = repo.tenantsOn(id);
+        Runnable send = () -> clinics.forEach(t -> events.planPublished(t, id, version, modules, limits));
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override public void afterCommit() { send.run(); }
+                    });
+        } else {
+            send.run();
+        }
     }
 
     @Transactional(readOnly = true)
@@ -114,7 +137,8 @@ public class PlanService {
     private static List<String> validModules(List<String> modules) {
         if (modules == null) return List.of();
         for (String m : modules) {
-            if (!PlanEntitlements.MODULES.contains(m) && !PlanEntitlements.isSpecialty(m)) {
+            if (!PlanEntitlements.MODULES.contains(m) && !PlanEntitlements.isSpecialty(m)
+                    && !com.nabd.hms.organization.api.HospitalModules.isEntitlementCode(m)) { // HOS-002: hospital_<module>
                 throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "unknown-module", "UNKNOWN_MODULE", "Unknown module code.");
             }
         }

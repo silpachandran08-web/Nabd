@@ -2,6 +2,7 @@ package com.nabd.hms.auth;
 
 import com.nabd.hms.auth.dto.BreakGlassAlertResponse;
 import com.nabd.hms.auth.dto.BreakGlassReadsResponse;
+import com.nabd.hms.auth.dto.BreakGlassRemovedResponse;
 import com.nabd.hms.auth.dto.BreakGlassReviewQueueResponse;
 import com.nabd.hms.auth.dto.BreakGlassResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-class BreakGlassRepository {
+class BreakGlassRepository implements com.nabd.hms.auth.api.BreakGlass {
 
     record Grant(UUID id, UUID staffId, UUID sessionId, boolean active) {
     }
@@ -30,6 +31,17 @@ class BreakGlassRepository {
         this.revokedSessions = revokedSessions;
     }
 
+    @Override
+    public Optional<UUID> activePatient(UUID tenantId, UUID staffId, String grantId) {
+        try {
+            return jdbc.queryForList("SELECT patient_id FROM break_glass_grants WHERE tenant_id = ? AND id = ? AND staff_id = ? "
+                    + "AND deactivated_at IS NULL AND expires_at > now() AND patient_id IS NOT NULL", UUID.class, tenantId, UUID.fromString(grantId), staffId)
+                    .stream().findFirst();
+        } catch (IllegalArgumentException e) { // a malformed claim names no grant
+            return Optional.empty();
+        }
+    }
+
     boolean hasActive(UUID staffId) {
         Integer n = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM break_glass_grants WHERE staff_id = ? AND deactivated_at IS NULL AND expires_at > now()",
@@ -38,11 +50,34 @@ class BreakGlassRepository {
     }
 
     UUID insert(UUID tenantId, UUID staffId, String reasonCode, String reasonText, UUID patientId, Instant expiresAt, UUID sessionId,
-                String deviceLabel) {
+                String deviceLabel, UUID stepUpJti) {
         return jdbc.queryForObject(
-                "INSERT INTO break_glass_grants (tenant_id, staff_id, reason_code, reason, patient_id, expires_at, session_id, step_up_verified, device_label) " +
-                        "VALUES (?,?,?,?,?,?,?,true,?) RETURNING id",
-                UUID.class, tenantId, staffId, reasonCode, reasonText, patientId, Timestamp.from(expiresAt), sessionId, deviceLabel);
+                "INSERT INTO break_glass_grants (tenant_id, staff_id, reason_code, reason, patient_id, expires_at, session_id, step_up_verified, device_label, step_up_jti) " +
+                        "VALUES (?,?,?,?,?,?,?,true,?,?) RETURNING id",
+                UUID.class, tenantId, staffId, reasonCode, reasonText, patientId, Timestamp.from(expiresAt), sessionId, deviceLabel, stepUpJti);
+    }
+
+    boolean patientExists(UUID tenantId, UUID patientId) {
+        return !jdbc.queryForList("SELECT 1 FROM patients WHERE tenant_id = ? AND id = ?", Integer.class, tenantId, patientId).isEmpty();
+    }
+
+    /** PLT-012: this step-up token already opened a grant. */
+    boolean stepUpUsed(UUID jti) {
+        return !jdbc.queryForList("SELECT 1 FROM break_glass_grants WHERE step_up_jti = ?", Integer.class, jti).isEmpty();
+    }
+
+    /** PLT-012: staff whose clinical:breakGlass an owner removed after a 'not justified' review (newest first). */
+    List<BreakGlassRemovedResponse.Item> removedHolders(UUID tenantId) {
+        return jdbc.query("SELECT id, name, break_glass_revoked_at FROM staff WHERE tenant_id = ? AND break_glass_revoked_at IS NOT NULL " +
+                        "ORDER BY break_glass_revoked_at DESC",
+                (rs, i) -> new BreakGlassRemovedResponse.Item(rs.getObject("id", UUID.class), rs.getString("name"),
+                        rs.getTimestamp("break_glass_revoked_at").toInstant()), tenantId);
+    }
+
+    /** PLT-012: gives clinical:breakGlass back to one staff member; false when it was not removed. */
+    boolean restoreBreakGlass(UUID tenantId, UUID staffId) {
+        return jdbc.update("UPDATE staff SET break_glass_revoked_at = NULL WHERE tenant_id = ? AND id = ? AND break_glass_revoked_at IS NOT NULL",
+                tenantId, staffId) == 1;
     }
 
     Optional<Grant> find(UUID tenantId, UUID id) {
@@ -138,6 +173,10 @@ class BreakGlassRepository {
                 tenantId, reviewed, ts(afterActivatedAt), ts(afterActivatedAt), afterId, limit);
     }
 
+    int countUnreviewed() {
+        return jdbc.queryForObject("SELECT count(*) FROM break_glass_grants g WHERE g.tenant_id = app_tenant_id() AND " + ENDED + " AND g.reviewed_at IS NULL", Integer.class);
+    }
+
     Optional<ReviewTarget> reviewTarget(UUID tenantId, UUID id) {
         return jdbc.query("SELECT g.id, g.staff_id, " + ENDED + " AS ended, g.reviewed_at IS NOT NULL AS reviewed FROM break_glass_grants g " +
                         "WHERE g.tenant_id = ? AND g.id = ?",
@@ -174,6 +213,20 @@ class BreakGlassRepository {
     List<Due> dueReminders(Instant now) {
         return jdbc.query("SELECT tenant_id, id FROM due_break_glass_reminders(?)",
                 (rs, i) -> new Due(rs.getObject("tenant_id", UUID.class), rs.getObject("id", UUID.class)), Timestamp.from(now));
+    }
+
+    /** IDC-030: grants unreviewed 72 h after they ended (all clinics, ids only). */
+    List<Due> dueEscalations(Instant now) {
+        return jdbc.query("SELECT tenant_id, id FROM due_break_glass_escalations(?)",
+                (rs, i) -> new Due(rs.getObject("tenant_id", UUID.class), rs.getObject("id", UUID.class)), Timestamp.from(now));
+    }
+
+    /** IDC-030: stamps the one escalation; empty when it was already sent or the grant got reviewed meanwhile. */
+    Optional<Reminder> stampEscalation(UUID tenantId, UUID id) {
+        return jdbc.query("UPDATE break_glass_grants SET escalated_at = now() " +
+                        "WHERE tenant_id = ? AND id = ? AND escalated_at IS NULL AND reviewed_at IS NULL RETURNING staff_id, activated_at",
+                (rs, i) -> new Reminder(rs.getObject("staff_id", UUID.class), rs.getTimestamp("activated_at").toInstant()),
+                tenantId, id).stream().findFirst();
     }
 
     /** Stamps the one reminder; empty when it was already sent or the grant got reviewed meanwhile. */

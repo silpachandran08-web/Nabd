@@ -163,6 +163,22 @@ class CheckoutRepository {
                 number.formatted(), number.seriesId(), number.number());
     }
 
+    /** PHL-036: what makes an invoice an offline bill (the sale time is the GST date, not the sync time). */
+    void stampOffline(UUID tenantId, UUID invoiceId, String provisionalNo, java.time.Instant soldAt, String deviceId) {
+        jdbc.update("UPDATE invoices SET provisional_no = ?, created_offline_at = ?, device_id = ? WHERE tenant_id = ? AND id = ?",
+                provisionalNo, java.sql.Timestamp.from(soldAt), deviceId, tenantId, invoiceId);
+    }
+
+    BigDecimal invoiceTotal(UUID tenantId, UUID invoiceId) {
+        return jdbc.queryForObject("SELECT total FROM invoices WHERE tenant_id = ? AND id = ?", BigDecimal.class, tenantId, invoiceId);
+    }
+
+    /** PHL-038: a 'UPI - verify later' claim from an offline bill; not a payment (invoice_payments is untouched), so it is never counted as collected. */
+    void insertPendingPayment(UUID tenantId, UUID invoiceId, BigDecimal amount, String externalRef, UUID recordedBy) {
+        jdbc.update("INSERT INTO invoice_pending_payments (tenant_id, invoice_id, amount, external_ref, recorded_by) VALUES (?,?,?,?,?)",
+                tenantId, invoiceId, amount, externalRef, recordedBy);
+    }
+
     void insertLineItems(UUID tenantId, UUID invoiceId, List<LineItemInput> items, UUID staffId) {
         appendLineItems(tenantId, invoiceId, items, 0, staffId);
     }
@@ -175,16 +191,19 @@ class CheckoutRepository {
         List<com.nabd.hms.pharmacy.api.RxDispensing.Line> dispensed = new java.util.ArrayList<>();
         for (LineItemInput item : items) {
             var issued = decrementPharmacyStockIfApplicable(invoiceId, item, dispensed);
+            // PHL-037: an Rx item an offline bill sold without a valid link is stored unlinked and marked (the review conflict is raised by the sync)
+            boolean unlinkedOffline = item.isRx() && com.nabd.hms.pharmacy.OfflineGateRelax.unlinked(item.chargeCode(), item.prescriptionItemId(), item.paperRxLineId());
             BigDecimal lineTotal = item.unitPrice().multiply(BigDecimal.valueOf(item.quantity()));
             jdbc.update(
                     "INSERT INTO invoice_line_items (tenant_id, invoice_id, charge_code, charge_name, category, " +
                             "quantity, unit_price, tax_rate_percent, line_total, display_order, charge_catalogue_id, list_unit_price, " +
-                            "tier, override_reason_code, override_note, overridden_by, is_rx, prescription_item_id, schedule_class, batch_id, paper_rx_line_id) " +
-                            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                            "tier, override_reason_code, override_note, overridden_by, is_rx, prescription_item_id, schedule_class, batch_id, paper_rx_line_id, rx_unlinked_offline) " +
+                            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     tenantId, invoiceId, item.chargeCode(), item.chargeName(), item.category(), item.quantity(),
                     item.unitPrice(), item.taxRatePercent(), lineTotal, order++, item.catalogueId(), item.listUnitPrice(),
-                    item.tier(), item.overrideReasonCode(), item.overrideNote(), item.overriddenBy(), item.isRx(), item.prescriptionItemId(),
-                    issued == null ? null : issued.scheduleClass(), issued == null ? null : issued.batchId(), item.paperRxLineId());
+                    item.tier(), item.overrideReasonCode(), item.overrideNote(), item.overriddenBy(), item.isRx(),
+                    unlinkedOffline ? null : item.prescriptionItemId(),
+                    issued == null ? null : issued.scheduleClass(), issued == null ? null : issued.batchId(), unlinkedOffline ? null : item.paperRxLineId(), unlinkedOffline);
         }
         dispensing.record(invoiceId, staffId, dispensed); // PHL-018: dispenses row + stock discrepancies
         dispensing.registerIssues(invoiceId, staffId); // PHL-022: Schedule H1 register, same transaction

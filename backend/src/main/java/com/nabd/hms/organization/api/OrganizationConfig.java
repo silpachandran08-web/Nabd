@@ -8,4 +8,7 @@ public interface OrganizationConfig {
 
     /** A department's queue pipeline: checked_in/waiting first, checkout_pending/completed last, its workflow steps in between. */
     List<String> resolveStatusSequence(UUID tenantId, UUID departmentId);
+
+    /** ADM-003: the tenant's oldest department, when it has one. */
+    java.util.Optional<UUID> firstDepartment(UUID tenantId);
 }

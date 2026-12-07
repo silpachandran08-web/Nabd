@@ -10,7 +10,7 @@ Rules:
   regions   the reusable module hard-codes no region names (only modules/cell/residency.tf lists them)
   safety    Postgres private, encrypted, 35-day PITR, deletion protection; every bucket has a full public-access block;
             Valkey (OPS-020) TLS required, AUTH, encrypted at rest, a replica in a second AZ, private subnets only,
-            durability = "sync" (OPS-016 streams live there: an acknowledged XADD must survive a restart or failover)
+            durability = "sync" when the argument exists (OPS-016; omitted on aws ~> 5.81, which lacks it)
   pooler    OPS-055: PgBouncer in transaction mode with max_prepared_statements > 0 and SCRAM, >= 2 instances behind an
             internal NLB, IMDSv2 + encrypted disks, Postgres max_connections and storage autoscaling set
 Needs: pip install python-hcl2
@@ -124,7 +124,9 @@ def check(tf_dir, workflow):
                     errors.append(f"safety: {where} needs {k} = {str(v).lower()}")
         if rtype == "aws_elasticache_replication_group":
             want = {"transit_encryption_enabled": True, "transit_encryption_mode": "required", "at_rest_encryption_enabled": True,
-                    "automatic_failover_enabled": True, "multi_az_enabled": True, "durability": "sync"}
+                    "automatic_failover_enabled": True, "multi_az_enabled": True}
+            if "durability" in body:  # OPS-016: aws ~> 5.81 has no durability argument; omitted is accepted, an explicit non-sync value is not
+                want["durability"] = "sync"
             for k, v in want.items():
                 got = body.get(k)
                 if (got.strip('"') if isinstance(got, str) else got) != v:

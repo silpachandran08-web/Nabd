@@ -61,6 +61,14 @@ class CheckoutDiscountPermissionApiTest extends ApiTestBase {
     }
 
     @Test
+    void clientCannotSendTheSystemMemberReasonToSkipApproval() { // FIN-031 gate blocker: "member" is system-applied only
+        ResponseEntity<Map> resp = otc(tokenFor(true, "member@a.com", "+919700000106"),
+                Map.of("discounts", List.of(Map.of("kind", "amount", "value", 90, "reasonCode", "member"))));
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(resp.getBody().get("code")).isEqualTo("REASON_INVALID");
+    }
+
+    @Test
     void zeroDiscountIsAllowedWithoutPermission() {
         assertThat(otc(tokenFor(false, "zero@a.com", "+919700000103"), 0).getStatusCode()).isEqualTo(HttpStatus.OK);
     }

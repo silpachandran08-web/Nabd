@@ -47,9 +47,9 @@ test("AC1: the POS shows the dialog on the line and offers no Pay button (and F9
   assert.match(screen, /if \(!index \|\| !rules\) return <main className=\{co\.page\}><Skeleton/, "nothing is sold before the rules are known");
   assert.match(screen, /const waitingAck = !!rules && cart\.some\(\(l\) => needsAck\(l, rules\)\)/);
   assert.match(screen, /needsAck\(l, rules\) && linking !== code && paperFor !== code && <ScheduleAckDialog /);
-  assert.match(screen, /cart\.length > 0 && !waitingRx && !waitingAck && \(\s*<button ref=\{payRef\}/, "no pay button while a line waits");
-  assert.match(screen, /if \(busy \|\| cart\.length === 0 \|\| waitingRx \|\| waitingAck\) return;/, "completeSale");
-  assert.match(screen, /if \(invoice \|\| cart\.length === 0 \|\| waitingRx \|\| waitingAck\) return;/, "F9 / pay");
+  assert.match(screen, /cart\.length > 0 && !waitingRx && !waitingAck && !waitingAddress && !offline && \(\s*<button ref=\{payRef\}/, "no pay button while a line waits");
+  assert.match(screen, /if \(busy \|\| offline \|\| cart\.length === 0 \|\| waitingRx \|\| waitingAck \|\| waitingAddress\) return;/, "completeSale");
+  assert.match(screen, /if \(invoice \|\| offline \|\| cart\.length === 0 \|\| waitingRx \|\| waitingAck \|\| waitingAddress\) return;/, "F9 / pay");
   const dialog = src("components/checkout/ScheduleAckDialog.tsx");
   assert.match(dialog, /role="dialog"/);
   assert.match(dialog, /const r = ackReason\(reason\);\s*if \(r\) onConfirm\(r\);\s*else setBad\(true\);/, "no confirmation without a reason");

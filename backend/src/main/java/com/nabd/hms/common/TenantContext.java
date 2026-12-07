@@ -106,7 +106,9 @@ public class TenantContext {
         if (!TransactionSynchronizationManager.isActualTransactionActive()) {
             throw new IllegalStateException("TenantContext.current outside a transaction: no tenant is bound");
         }
-        UUID t = jdbc.queryForObject("SELECT app_tenant_id()", UUID.class);
+        // OPS-020: set() recorded the tenant for this transaction, so a bound one needs no round trip (several per request add up)
+        UUID t = TransactionSynchronizationManager.getResource(jdbc.getDataSource()) instanceof ConnectionHolder h ? BOUND.get(h) : null;
+        if (t == null) t = jdbc.queryForObject("SELECT app_tenant_id()", UUID.class);
         if (t == null) {
             throw new IllegalStateException("no tenant is bound to this transaction");
         }

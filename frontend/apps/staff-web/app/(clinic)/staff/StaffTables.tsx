@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, Skeleton } from "../../components/ui/StateViews
 import PermissionMatrix from "../../components/staff/PermissionMatrix";
 import styles from "./staff.module.css";
 import { mfaBadge } from "./mfaStatus";
+import { registrationBadge } from "./registrationBadge";
 import { needsMfaReminder, type staffKpis } from "./staffKpis";
 import { LOGIN_METHOD_LABELS, MODULES, REVIEW_REASON, STATUS_PILL, relativeTime, restrictionOf, roleNameOf, type Role, type Staff } from "./staffModel";
 import type { useStaffData } from "./useStaffData";
@@ -31,7 +32,7 @@ export function TeamSummary({ kpis, tab, setTab }: { kpis: ReturnType<typeof sta
         {kpis.seatsText && <li className={styles.kpi} data-testid="kpi-seats"><span className={styles.kpiValue}>{kpis.seatsText}</span><span className={styles.kpiLabel}>Seats{kpis.seatsLeft != null ? ` · ${kpis.seatsLeft} left` : ""}</span></li>}
       </ul>
       <div className={styles.tabs} role="tablist" aria-label="Staff sections">
-        {([["people", "People"], ["roles", "Roles & permissions"], ["invites", `Invites${kpis.pendingInvites ? ` (${kpis.pendingInvites})` : ""}`]] as const).map(([k, label]) => (
+        {([["people", "People"], ["roles", "Roles & permissions"], ["invites", `Invites & delegations${kpis.pendingInvites ? ` (${kpis.pendingInvites})` : ""}`]] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`${styles.tab} ${tab === k ? styles.tabActive : ""}`} onClick={() => setTab(k)}>{label}</button>
         ))}
       </div>
@@ -100,6 +101,7 @@ export function PeopleCard({ d, hidden, g, rows, su, onRegEdit, onSpecEdit }: { 
                     <span className={styles.staffName}>{s.name}</span>
                     <span className={styles.staffEmail}>{s.email}</span>
                     {s.clinician && <span className={`${styles.pill} ${styles.pillCustom}`}>Clinician</span>}
+                    {(() => { const b = registrationBadge(d.registrations.find((r) => r.staffId === s.id)?.registrations); return b ? <span data-testid="registration-badge"><StatusPill tone={b.tone} label={b.label} /></span> : null; })()}
                   </td>
                   <td><span className={`${styles.pill} ${styles.pillRole}`}>{roleNameOf(roles, s.roleId)}</span></td>
                   <td><StatusPill tone={STATUS_PILL[s.status].tone} label={STATUS_PILL[s.status].label} /></td>

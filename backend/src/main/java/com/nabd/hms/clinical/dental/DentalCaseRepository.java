@@ -2,14 +2,11 @@ package com.nabd.hms.clinical.dental;
 
 import com.nabd.hms.clinical.dental.dto.DentalCaseDtos.ChairNoteItem;
 import com.nabd.hms.clinical.dental.dto.DentalCaseDtos.ImageItem;
-import com.nabd.hms.clinical.dental.dto.DentalCaseDtos.LaLot;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Date;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -103,29 +100,6 @@ class DentalCaseRepository {
                         rs.getInt(4), rs.getString(5), rs.getString(6), rs.getObject(7, UUID.class), rs.getString(8),
                         rs.getObject(9, UUID.class), rs.getTimestamp(10).toInstant()),
                 args.toArray());
-    }
-
-    // shortcut: clinical reads pharmacy's stock_batches and billing's charge_catalogue directly (sql-ownership debt, same as
-    // PrescriptionRepository); a clinical -> pharmacy.api call would close a module cycle (pharmacy already uses clinical.api).
-    // Upgrade to a pharmacy read API once the cycle is broken.
-    private static final String USABLE_LOTS = "SELECT b.item_id, c.name, b.batch_no, b.expiry_date FROM stock_batches b "
-            + "JOIN charge_catalogue c ON c.tenant_id = b.tenant_id AND c.id = b.item_id "
-            + "WHERE b.tenant_id = ? AND b.status = 'active' AND b.qty_on_hand > 0 AND c.active AND (b.expiry_date IS NULL OR b.expiry_date >= ?) ";
-
-    /** Active, in-stock, in-date lots of the pharmacy items whose name contains {@code query}, earliest expiry first. */
-    List<LaLot> usableLots(UUID tenantId, LocalDate today, String query, int limit) {
-        return jdbc.query(USABLE_LOTS + "AND position(lower(?) in lower(c.name)) > 0 ORDER BY b.expiry_date NULLS LAST, c.name, b.id LIMIT ?",
-                (rs, i) -> lot(rs), tenantId, Date.valueOf(today), query, limit);
-    }
-
-    Optional<LaLot> usableLot(UUID tenantId, LocalDate today, UUID itemId, String lot) {
-        return jdbc.query(USABLE_LOTS + "AND b.item_id = ? AND b.batch_no = ? LIMIT 1", (rs, i) -> lot(rs),
-                tenantId, Date.valueOf(today), itemId, lot).stream().findFirst();
-    }
-
-    private static LaLot lot(java.sql.ResultSet rs) throws java.sql.SQLException {
-        Date d = rs.getDate(4);
-        return new LaLot(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), d == null ? null : d.toLocalDate());
     }
 
     private static String pgArray(List<Integer> teeth) {

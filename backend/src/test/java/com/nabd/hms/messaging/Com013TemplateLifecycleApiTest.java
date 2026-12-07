@@ -70,6 +70,11 @@ class Com013TemplateLifecycleApiTest extends ApiTestBase {
     @Autowired private OutboxDispatcher dispatcher;
     @Autowired private WhatsAppInboundProcessor inboundProcessor;
     @Autowired private CatalogueSubmissionJob submissionJob;
+    @Autowired private TemplateCatalogueRepository catalogueRepo;
+    @Autowired private com.nabd.hms.common.TenantScope tenantScope;
+    @Autowired private java.time.Clock clock;
+    @Autowired private TemplateLifecycle lifecycle;
+    @Autowired private WhatsAppTemplateService templateService;
 
     @BeforeEach
     void reset() {
@@ -243,8 +248,11 @@ class Com013TemplateLifecycleApiTest extends ApiTestBase {
         META.createStatus = "pending";
         assertThat(exchange("/v1/setup/profile", HttpMethod.PATCH, authedJsonBody(token, Map.of("name", "Sunrise Dental " + tenant.slug(),
                 "timezone", "Asia/Kolkata")), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
-        for (int i = 0; i < 30 && pendingVersions(tenant.id()) < 2; i++) {
-            submissionJob.runOnce(); // a bounded number per run, shared with other clinics in this database
+        // the job drains stale headers and due submissions across ALL clinics in this shared database, ordered by tenant id, so this
+        // clinic can sit behind thousands of other tests' rows: a bigger batch per run, and enough runs to reach it
+        var drain = new CatalogueSubmissionJob(catalogueRepo, META, tenantScope, clock, 500, lifecycle, templateService);
+        for (int i = 0; i < 200 && pendingVersions(tenant.id()) < 2; i++) {
+            drain.runOnce();
         }
 
         List<Map<String, Object>> rows = inTenantTx(tenant.id(), () -> jdbc.queryForList(

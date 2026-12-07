@@ -107,6 +107,9 @@ export default function DoctorBoard() {
                 {d.nowServing ? <span>{t("nowServing", { token: String(d.nowServing) })}</span> : null}
                 {d.delayMinutes ? <span className={styles.delay}>{t("late", { minutes: d.delayMinutes })}</span> : null}
               </div>
+              {d.reservedWalkInTimes && d.reservedWalkInTimes.length > 0 && (
+                <div className={styles.cardSub} data-testid="reserved-walkin">{t("reserved", { times: d.reservedWalkInTimes.join(", ") })}</div>
+              )}
             </header>
             {d.entries.length === 0 ? <p className={styles.empty}>{t("noPatients")}</p> : (
               <ul className={styles.list}>

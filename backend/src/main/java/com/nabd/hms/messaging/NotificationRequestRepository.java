@@ -95,6 +95,23 @@ class NotificationRequestRepository {
                 .stream().findFirst();
     }
 
+    /** IDC-008: null = no patient or no dob. A 29 February birthday turns 18 on 1 March in a common year (the longer protection), as Comms' MinorSubject. */
+    Boolean subjectIsMinor(UUID tenantId, UUID patientId, java.time.LocalDate today) {
+        if (patientId == null) {
+            return null;
+        }
+        java.time.LocalDate dob = jdbc.query("SELECT dob FROM patients WHERE tenant_id = ? AND id = ?",
+                (rs, i) -> rs.getObject(1, java.time.LocalDate.class), tenantId, patientId).stream().findFirst().orElse(null);
+        if (dob == null) {
+            return null;
+        }
+        java.time.LocalDate eighteenth = dob.plusYears(18);
+        if (dob.getMonthValue() == 2 && dob.getDayOfMonth() == 29 && !eighteenth.isLeapYear()) {
+            eighteenth = eighteenth.plusDays(1);
+        }
+        return today.isBefore(eighteenth);
+    }
+
     private static java.sql.Timestamp ts(Instant i) {
         return i == null ? null : java.sql.Timestamp.from(i);
     }

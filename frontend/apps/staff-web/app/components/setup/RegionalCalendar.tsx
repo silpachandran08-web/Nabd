@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText } from "../../lib/api";
 import styles from "../../(clinic)/setup/setup.module.css";
+import CalendarProfileCard from "./CalendarProfileCard";
+import { clinicToday } from "../../lib/clinicTime";
 
 type Hours = { from: string; to: string };
 export type CalHoliday = { id: string; holidayDate: string; name: string; recurring: boolean; effect?: string; hours?: Hours[] | null; source?: string | null; bookingsToMove?: number | null };
@@ -52,7 +54,8 @@ export default function RegionalCalendar({ holidays, canEdit, onChanged }: { hol
 
   return (
     <section aria-label="Regional calendar">
-      <h3 className={styles.cardTitle}>Regional calendar (India)</h3>
+      <h3 className={styles.cardTitle}>Regional calendar</h3>
+      <CalendarProfileCard canEdit={canEdit} today={clinicToday()} />
       {error && <div role="alert" className={styles.errorState}>{error}</div>}
       {msg && <div role="status">{msg}</div>}
       {templates && templates.length === 0 && <p>No state calendars are available yet. Add holidays by hand below.</p>}

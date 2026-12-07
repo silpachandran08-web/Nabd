@@ -21,12 +21,14 @@ class QueueApiTest extends ApiTestBase {
     }
 
     private void addWorkingHours(String token, UUID doctorId, Integer maxPatients) {
-        Map<String, Object> body = new java.util.HashMap<>(Map.of("dayOfWeek", pgDayOfWeek(LocalDate.now(ZoneOffset.UTC)),
-                "startTime", "00:00:00", "endTime", "23:45:00", "slotMinutes", 15));
-        if (maxPatients != null) {
-            body.put("maxPatients", maxPatients);
+        for (int d = 0; d <= 1; d++) { // tomorrow too: a slot booked after 23:30 UTC lands on the next day
+            Map<String, Object> body = new java.util.HashMap<>(Map.of("dayOfWeek", pgDayOfWeek(LocalDate.now(ZoneOffset.UTC).plusDays(d)),
+                    "startTime", "00:00:00", "endTime", "23:45:00", "slotMinutes", 15));
+            if (maxPatients != null) {
+                body.put("maxPatients", maxPatients);
+            }
+            exchange("/v1/doctors/" + doctorId + "/working-hours", HttpMethod.POST, authedJsonBody(token, body), Map.class);
         }
-        exchange("/v1/doctors/" + doctorId + "/working-hours", HttpMethod.POST, authedJsonBody(token, body), Map.class);
     }
 
     private String registerPatient(String token, String name, String phone) {
@@ -170,11 +172,12 @@ class QueueApiTest extends ApiTestBase {
         String token = loginAndGetAccessToken(staff);
         addWorkingHours(token, staff.id(), 2);
         String booked = registerPatientWithDob(token, "CapB", "+919999910110");
-        java.time.Instant slot = nextQuarterHour(); // ACC-004: bookings must sit on the 15-minute grid
+        java.time.Instant slot = bookableSlot(); // ACC-004: bookings must sit on the 15-minute grid
         ResponseEntity<Map> appt = exchange("/v1/appointments", HttpMethod.POST, authedJsonBody(token, Map.of(
                 "doctorId", staff.id().toString(), "patientId", booked, "startTime", slot.toString())), Map.class);
         assertThat(appt.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         UUID apptId = UUID.fromString((String) appt.getBody().get("id"));
+        bookToday(tenant.id(), apptId);
         inTenantTx(tenant.id(), () -> jdbc.update("UPDATE appointments SET status = 'completed' WHERE id = ?", apptId));
 
         assertThat(walkIn(token, registerPatientWithDob(token, "CapW1", "+919999910111"), staff.id())
@@ -192,9 +195,11 @@ class QueueApiTest extends ApiTestBase {
         String token = loginAndGetAccessToken(staff);
         addWorkingHours(token, staff.id(), 1);
         String patient = registerPatientWithDob(token, "CapA", "+919999910120");
-        java.time.Instant slot = nextQuarterHour(); // ACC-004: bookings must sit on the 15-minute grid
+        java.time.Instant slot = bookableSlot(); // ACC-004: bookings must sit on the 15-minute grid
         ResponseEntity<Map> appt = exchange("/v1/appointments", HttpMethod.POST, authedJsonBody(token, Map.of(
                 "doctorId", staff.id().toString(), "patientId", patient, "startTime", slot.toString())), Map.class);
+        assertThat(appt.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        bookToday(tenant.id(), appt.getBody().get("id"));
         Map<String, Object> body = Map.of("appointmentId", appt.getBody().get("id"), "patientId", patient,
                 "doctorId", staff.id().toString());
 
@@ -406,7 +411,7 @@ class QueueApiTest extends ApiTestBase {
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "CONSULT", "chargeName", "Consultation fee",
                         "category", "Consultation", "quantity", 1, "unitPrice", 500.00, "taxRatePercent", 0.00)),
                 "discount", 0)), Map.class);
-        assertThat(interim.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(interim.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(((Number) interim.getBody().get("total")).doubleValue()).isEqualTo(500.00);
         String invoiceId = (String) interim.getBody().get("id");
 
@@ -422,7 +427,7 @@ class QueueApiTest extends ApiTestBase {
         // line items, on the SAME invoice, for the same total ("checkout with 0 payment").
         ResponseEntity<Map> finalCheckout = exchange("/v1/billing/checkout/" + entryId, HttpMethod.POST, authedJsonBody(token, Map.of(
                 "lineItems", List.of(), "discount", 0)), Map.class);
-        assertThat(finalCheckout.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(finalCheckout.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(finalCheckout.getBody().get("id")).isEqualTo(invoiceId);
         assertThat(((Number) finalCheckout.getBody().get("total")).doubleValue()).isEqualTo(500.00);
         assertThat(queueStatus(tenant.id(), entryId)).isEqualTo("completed");
@@ -465,7 +470,7 @@ class QueueApiTest extends ApiTestBase {
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "FILLING", "chargeName", "Tooth filling",
                         "category", "Procedure", "quantity", 1, "unitPrice", 2000.00, "taxRatePercent", 0.00)),
                 "discount", 0)), Map.class);
-        assertThat(firstBill.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(firstBill.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String invoiceId = (String) firstBill.getBody().get("id");
         assertThat(((Number) firstBill.getBody().get("total")).doubleValue()).isEqualTo(2000.00);
 
@@ -477,7 +482,7 @@ class QueueApiTest extends ApiTestBase {
                 "lineItems", List.of(Map.of("override", Map.of("reasonCode", "other"), "chargeCode", "XRAY", "chargeName", "Dental X-ray",
                         "category", "Procedure", "quantity", 1, "unitPrice", 300.00, "taxRatePercent", 0.00)),
                 "discount", 0)), Map.class);
-        assertThat(secondBill.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(secondBill.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(secondBill.getBody().get("id")).isEqualTo(invoiceId); // same invoice, accumulated
         assertThat(((Number) secondBill.getBody().get("total")).doubleValue()).isEqualTo(2300.00);
         List<Map<String, Object>> lineItems = (List<Map<String, Object>>) secondBill.getBody().get("lineItems");
@@ -774,5 +779,19 @@ class QueueApiTest extends ApiTestBase {
         long q = 15 * 60;
         long t = java.time.Instant.now().plusSeconds(5 * 60).getEpochSecond();
         return java.time.Instant.ofEpochSecond((t + q - 1) / q * q);
+    }
+
+    /** nextQuarterHour(), except in the last quarter of the UTC day (hours end 23:45, so 23:45 is not bookable):
+     * then tomorrow 00:00, and the booking is moved to now so it is still "today" for the cap and check-in rules. */
+    private void bookToday(UUID tenantId, Object apptId) {
+        inTenantTx(tenantId, () -> jdbc.update(
+                "UPDATE appointments SET start_time = now(), end_time = now() + interval '15 minutes' WHERE id = ?::uuid", String.valueOf(apptId)));
+    }
+
+    private static java.time.Instant bookableSlot() {
+        java.time.Instant s = nextQuarterHour();
+        var utc = java.time.ZoneOffset.UTC;
+        return s.atZone(utc).toLocalTime().equals(java.time.LocalTime.of(23, 45))
+                ? java.time.LocalDate.now(utc).plusDays(1).atStartOfDay(utc).toInstant() : s;
     }
 }

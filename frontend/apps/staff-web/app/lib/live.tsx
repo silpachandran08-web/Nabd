@@ -25,7 +25,9 @@ function topicsFor(): string[] {
   if (perms.includes("queue:create")) t.push("requests"); // ACC-010: held booking requests
   if (perms.includes("nursing:view")) t.push("nursing");
   if (perms.includes("patients:view")) t.push("messages"); // COM-006: delivery ticks on the patient file
+  if (perms.includes("inbox:view")) t.push("inbox"); // COM-030: thread list, assignment, mode and clinical tag changes
   if (perms.includes("billing:view")) t.push("billing"); // FIN-018: discount approvals reach the desk and the owner
+  if (perms.includes("pharmacy:edit")) t.push("pharmacy.sync"); // PHL-037: a new offline-sync conflict reaches the open inbox
   if (perms.includes("pharmacy:dispense")) t.push("pharmacy.worklist"); // PHL-012: signed prescriptions reach every pharmacist
   if (perms.includes("reports:view")) t.push("ops"); // ADM-042: alerts on the owner's live operations board
   return t;

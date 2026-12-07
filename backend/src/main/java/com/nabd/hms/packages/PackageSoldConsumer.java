@@ -18,11 +18,13 @@ import java.util.UUID;
 class PackageSoldConsumer implements OutboxEventHandler, EventConsumer {
 
     private final PackageMessagingService service;
+    private final PackageOrderService orders;
     private final TenantScope tenantScope;
     private final ObjectMapper json;
 
-    PackageSoldConsumer(PackageMessagingService service, TenantScope tenantScope, ObjectMapper json) {
+    PackageSoldConsumer(PackageMessagingService service, PackageOrderService orders, TenantScope tenantScope, ObjectMapper json) {
         this.service = service;
+        this.orders = orders;
         this.tenantScope = tenantScope;
         this.json = json;
     }
@@ -60,7 +62,11 @@ class PackageSoldConsumer implements OutboxEventHandler, EventConsumer {
 
     private void apply(JsonNode d) {
         if (d.hasNonNull("packageInstanceId")) {
-            service.sendCard(UUID.fromString(d.path("packageInstanceId").asString()));
+            UUID instanceId = UUID.fromString(d.path("packageInstanceId").asString());
+            service.sendCard(instanceId);
+            if ("whatsapp".equals(d.path("channel").asString(""))) { // COM-045: the tax invoice follows the card in the same thread
+                orders.sendInvoiceLink(instanceId);
+            }
         }
     }
 }

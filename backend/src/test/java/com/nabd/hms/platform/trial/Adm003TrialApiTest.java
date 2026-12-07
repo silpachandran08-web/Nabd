@@ -19,8 +19,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
-/** ADM-003 (sign-up half): rate limit, 90-day rule, region pinning, hashed mobile, OTP checks. Provisioning and seed_demo are not part of this test. */
+/** ADM-003: rate limit, 90-day rule, region pinning, hashed mobile, OTP checks, and the provisioning job with seed_demo that verify starts. */
 @SuppressWarnings({"unchecked", "rawtypes"})
 @Import(Adm003TrialApiTest.Cfg.class)
 class Adm003TrialApiTest extends ApiTestBase {
@@ -50,6 +51,10 @@ class Adm003TrialApiTest extends ApiTestBase {
 
     @BeforeEach
     void clean() {
+        await().atMost(java.time.Duration.ofSeconds(90)).until(() -> admin().queryForObject(
+                "SELECT count(*) FROM master.provisioning_jobs WHERE trial_signup_id IS NOT NULL AND status IN ('queued','running')", Integer.class) == 0);
+        admin().update("DELETE FROM master.provisioning_job_steps WHERE job_id IN (SELECT id FROM master.provisioning_jobs WHERE trial_signup_id IS NOT NULL)");
+        admin().update("DELETE FROM master.provisioning_jobs WHERE trial_signup_id IS NOT NULL");
         admin().update("DELETE FROM master.trial_signups");
         SENT.clear();
     }
@@ -90,9 +95,10 @@ class Adm003TrialApiTest extends ApiTestBase {
         assertThat(verify(id, "000000".equals(lastCode()) ? "111111" : "000000").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         ResponseEntity<Map> ok = verify(id, lastCode());
         assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        assertThat(ok.getBody().get("status")).isEqualTo("verified");
+        assertThat(ok.getBody().get("status")).isEqualTo("provisioning");
+        assertThat(ok.getBody().get("jobId")).isNotNull();
         assertThat(ok.getBody().get("pollUrl")).isEqualTo("/v1/public/trials/" + id + "/status");
-        assertThat(http.getForEntity(url("/v1/public/trials/" + id + "/status"), Map.class).getBody().get("status")).isEqualTo("verified");
+        assertThat(http.getForEntity(url("/v1/public/trials/" + id + "/status"), Map.class).getBody().get("status")).isIn("provisioning", "ready");
         assertThat(verify(id, lastCode()).getStatusCode()).isEqualTo(HttpStatus.CREATED); // a retry after success is harmless
         assertThat(admin().queryForObject("SELECT region FROM master.trial_signups WHERE id = ?", String.class, id)).isEqualTo("IN"); // nothing changes it after the OTP step
         assertThat(admin().queryForObject("SELECT otp_hash FROM master.trial_signups WHERE id = ?", String.class, id)).isNull();       // the code hash is dropped
@@ -166,5 +172,31 @@ class Adm003TrialApiTest extends ApiTestBase {
         ResponseEntity<Map> s = start("+966512345678", null);
         assertThat(s.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         assertThat(admin().queryForObject("SELECT region FROM master.trial_signups WHERE id = ?", String.class, UUID.fromString((String) s.getBody().get("signupId")))).isEqualTo("SA");
+    }
+
+    @Test
+    void verifyBuildsTheTrialClinicWithTheSyntheticDemoAndStatusTurnsReady() {
+        UUID id = UUID.fromString((String) start(indianMobile(), null).getBody().get("signupId"));
+        assertThat(verify(id, lastCode()).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        await().atMost(java.time.Duration.ofSeconds(90)).until(() -> "ready".equals(http.getForEntity(url("/v1/public/trials/" + id + "/status"), Map.class).getBody().get("status")));
+        Map status = http.getForEntity(url("/v1/public/trials/" + id + "/status"), Map.class).getBody();
+        assertThat(status.toString()).doesNotContain("loginCode"); // the one-time owner login is not built (DECISIONS_PENDING)
+
+        Map job = admin().queryForMap("SELECT * FROM master.provisioning_jobs WHERE trial_signup_id = ?", id);
+        assertThat(job.get("origin")).isEqualTo("self_serve");
+        assertThat(job.get("plan_code")).isEqualTo("trial");
+        assertThat(job.get("region")).isEqualTo("IN");
+        UUID tenant = (UUID) job.get("created_tenant_id");
+        assertThat(admin().queryForObject("SELECT data_gate FROM tenants WHERE id = ?", String.class, tenant)).isEqualTo("demo_only");
+        assertThat(admin().queryForObject("SELECT count(*) FROM patients WHERE tenant_id = ? AND is_synthetic", Integer.class, tenant)).isEqualTo(120);
+        assertThat(admin().queryForObject("SELECT count(*) FROM patients WHERE tenant_id = ? AND NOT is_synthetic", Integer.class, tenant)).isZero();
+        assertThat(admin().queryForObject("SELECT count(*) FROM staff WHERE tenant_id = ? AND is_clinician AND email LIKE '%@demo.invalid'", Integer.class, tenant)).isEqualTo(3);
+        assertThat(admin().queryForObject("SELECT count(*) FROM queue_entries WHERE tenant_id = ? AND queue_date = (now() AT TIME ZONE 'Asia/Kolkata')::date", Integer.class, tenant)).isPositive(); // the seed uses the clinic-local day (IST), not the DB server date
+        assertThat(admin().queryForObject("SELECT count(*) FROM master.provisioning_job_steps WHERE job_id = ? AND status = 'done'", Integer.class, job.get("id"))).isEqualTo(6);
+        for (String type : List.of("provisioning.job.completed.v1", "provisioning.trial.started.v1")) {
+            assertThat(admin().queryForObject("SELECT count(*) FROM outbox_events WHERE tenant_id = ? AND event_type = ?", Integer.class, tenant, type)).isEqualTo(1);
+        }
+        assertThat(admin().queryForObject("SELECT payload::text FROM outbox_events WHERE tenant_id = ? AND event_type = 'provisioning.trial.started.v1'", String.class, tenant))
+                .doesNotContain("Glow Skin"); // no clinic name or mobile in the event
     }
 }

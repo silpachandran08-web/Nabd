@@ -6,6 +6,8 @@ import com.nabd.hms.patient.dto.PatientRegistryResponse;
 import com.nabd.hms.patient.dto.DuplicateCandidatesResponse;
 import com.nabd.hms.patient.dto.GuardianReviewDecisionRequest;
 import com.nabd.hms.patient.dto.GuardianReviewResponse;
+import com.nabd.hms.patient.dto.IdDocumentVerifyRequest;
+import com.nabd.hms.patient.dto.IdDocumentVerifyResponse;
 import com.nabd.hms.patient.dto.MergeRequest;
 import com.nabd.hms.patient.dto.PatientDetailResponse;
 import com.nabd.hms.patient.dto.PatientPage;
@@ -131,6 +133,13 @@ public class PatientController {
     @PreAuthorize("hasAuthority('patients:create')")
     public Map<String, String> dataGate(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId) {
         return Map.of("dataGate", service.dataGateState(tenantId, staffId));
+    }
+
+    /** ACC-036: checks an ID number (and signed card data) before registration; never stores anything. */
+    @PostMapping("/id-documents/verify")
+    @PreAuthorize("hasAuthority('patients:create')")
+    public IdDocumentVerifyResponse verifyIdDocument(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody IdDocumentVerifyRequest req) {
+        return service.verifyIdDocument(tenantId, staffId, req);
     }
 
     @com.nabd.hms.shared.Idempotent

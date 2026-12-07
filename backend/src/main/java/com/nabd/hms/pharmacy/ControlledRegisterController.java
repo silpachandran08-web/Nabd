@@ -40,20 +40,20 @@ public class ControlledRegisterController {
     @GetMapping
     @RequiresPharmacyMode(PharmacyMode.HYBRID)
     @PreAuthorize("hasAuthority('pharmacy:register')")
-    public RegisterDtos.Page list(@PathVariable String type, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+    public RegisterDtos.Page list(@AuthenticationPrincipal Jwt jwt, HttpServletRequest http, @PathVariable String type, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                   @RequestParam(required = false) String cursor, @RequestParam(defaultValue = "100") @Min(1) @Max(500) int limit) {
-        return service.list(type, from, to, cursor, limit);
+        return service.list(type, from, to, cursor, limit, UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
     }
 
     /** The inspector's copy: format=pdf (statutory column order) or csv. */
     @GetMapping("/export")
     @RequiresPharmacyMode(PharmacyMode.HYBRID)
     @PreAuthorize("hasAuthority('pharmacy:register')")
-    public ResponseEntity<byte[]> export(@PathVariable String type, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+    public ResponseEntity<byte[]> export(@AuthenticationPrincipal Jwt jwt, HttpServletRequest http, @PathVariable String type, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                          @RequestParam(defaultValue = "pdf") String format) {
-        RegisterDtos.Export x = service.export(type, from, to, format);
+        RegisterDtos.Export x = service.export(type, from, to, format, UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
         return ResponseEntity.ok().header("Content-Type", x.contentType())
                 .header("Content-Disposition", "attachment; filename=\"" + x.filename() + "\"").body(x.body());
     }

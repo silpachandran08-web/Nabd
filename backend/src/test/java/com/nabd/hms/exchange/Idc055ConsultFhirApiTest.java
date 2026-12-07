@@ -52,9 +52,11 @@ class Idc055ConsultFhirApiTest extends ApiTestBase {
             jdbc.update("UPDATE staff SET name = 'Dr Test Visit', professional_registration_no = 'TEST/REG/55' WHERE id = ?", doctor);
             jdbc.update("UPDATE staff SET name = 'Dr Test Signer', hpr_id = '71-0000-0000-0055', hpr_verified_at = now() WHERE id = ?", signer);
             jdbc.update("INSERT INTO tenant_integrations_abdm (tenant_id, enabled, hfr_id, verified_at) VALUES (?, true, 'IN-TEST-HFR-55', now())", t.id());
-            UUID patient = jdbc.queryForObject("INSERT INTO patients (tenant_id, name, phone, dob, gender, address, national_id_enc) "
-                            + "VALUES (?, 'Test Patient Fiftyfive', ?, '1988-03-09', 'female', 'Test Street 55', ?) RETURNING id", UUID.class,
-                    t.id(), "+919800055055", FhirFixtures.AADHAAR_SHAPED.getBytes(StandardCharsets.UTF_8));
+            UUID patientId = UUID.randomUUID();
+            UUID patient = jdbc.queryForObject("INSERT INTO patients (tenant_id, id, name, phone, dob, gender, address, national_id_enc) "
+                            + "VALUES (?, ?, 'Test Patient Fiftyfive', ?, '1988-03-09', 'female', 'Test Street 55', ?) RETURNING id", UUID.class,
+                    t.id(), patientId, "+919800055055", cipher.encrypt(FhirFixtures.AADHAAR_SHAPED.getBytes(StandardCharsets.UTF_8),
+                            FieldCipher.Aad.of(t.id(), "patients", "national_id_enc", patientId)));
             identifier(t.id(), patient, "ABHA_NUMBER", "91555555555555");
             identifier(t.id(), patient, "ABHA_ADDRESS", "test.fiftyfive@abdm");
             UUID visit = jdbc.queryForObject("INSERT INTO queue_entries (tenant_id, patient_id, doctor_id, department_id, queue_date, token_number, status) "

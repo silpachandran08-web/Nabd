@@ -35,11 +35,13 @@ public class InvoiceDocumentService {
     private final com.nabd.hms.pharmacy.api.PharmacyTaxInputs pharmacy;
     private final com.nabd.hms.organization.api.RegionRules regions;
     private final com.nabd.hms.billing.einvoice.EinvoiceService einvoices; // FIN-011
+    private final com.nabd.hms.organization.api.CalendarProfiles calendar; // ADM-029: Hijri date beside the Gregorian one
 
     InvoiceDocumentService(CheckoutService checkout, InvoiceDocumentRepository repo, AuditService audit, ActorDirectory actors,
                            com.nabd.hms.common.ClinicClock clock, com.nabd.hms.common.TenantContext tenantContext,
                            com.nabd.hms.pharmacy.api.PharmacyTaxInputs pharmacy, com.nabd.hms.organization.api.RegionRules regions,
-                           com.nabd.hms.billing.einvoice.EinvoiceService einvoices) {
+                           com.nabd.hms.billing.einvoice.EinvoiceService einvoices, com.nabd.hms.organization.api.CalendarProfiles calendar) {
+        this.calendar = calendar;
         this.einvoices = einvoices;
         this.regions = regions;
         this.pharmacy = pharmacy;
@@ -94,7 +96,7 @@ public class InvoiceDocumentService {
         String[] vat = repo.vatIdentity(tenantId);
         String taxIdLine = "GST".equals(regions.region(vat[0]).taxRegime()) ? null : "VAT No: " + (vat[1] == null ? "not registered" : vat[1]);
         supplier = new InvoiceDocumentText.Supplier(supplier.legalName(), supplier.gstin(), supplier.stateCode(), supplier.zone(),
-                pharmacyLines.isEmpty() ? List.of() : pharmacy.licenceLines(), taxIdLine);
+                pharmacyLines.isEmpty() ? List.of() : pharmacy.licenceLines(), taxIdLine, calendar.showHijri(tenantId));
         // PHL-019: a stocked line also says which batch it came from and when that expires
         Map<UUID, String> batches = pharmacyLines.isEmpty() ? Map.of() : pharmacy.batchLines(invoiceId);
         List<String> notes = heads.stream().map(h -> {

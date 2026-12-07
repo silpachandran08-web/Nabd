@@ -39,6 +39,16 @@ class Plt012BreakGlassS9QaTest extends ApiTestBase {
 
     // ---------- helpers ----------
     @SuppressWarnings("unchecked")
+    /** IDC-030: a grant names one patient; adds a throwaway patient of the caller's clinic unless the body already has one. */
+    private Map<String, Object> withPatient(String access, Map<String, Object> body) {
+        if (body.containsKey("patientId")) {
+            return body;
+        }
+        Map<String, Object> m = new java.util.HashMap<>(body);
+        m.put("patientId", seedBreakGlassPatient(access).toString());
+        return m;
+    }
+
     private Map<String, Object> claims(String token) {
         try {
             return objectMapper.readValue(java.util.Base64.getUrlDecoder().decode(token.split("\\.")[1]), Map.class);
@@ -50,7 +60,7 @@ class Plt012BreakGlassS9QaTest extends ApiTestBase {
     private String stepUp(String access, String purpose, String sid, String subject, long ttlSeconds) {
         Map<String, Object> c = claims(access);
         Instant now = Instant.now();
-        JwtClaimsSet.Builder b = JwtClaimsSet.builder().issuer("https://api.nabd.health").issuedAt(now.minusSeconds(1000))
+        JwtClaimsSet.Builder b = JwtClaimsSet.builder().issuer("https://api.nabd.health").issuedAt(now.minusSeconds(1000)).id(UUID.randomUUID().toString())
                 .expiresAt(now.plusSeconds(ttlSeconds)).subject(subject != null ? subject : (String) c.get("sub")).claim("purpose", purpose);
         if (sid != null) {
             b.claim("sid", sid);
@@ -65,7 +75,7 @@ class Plt012BreakGlassS9QaTest extends ApiTestBase {
 
     private ResponseEntity<Map> activate(String access, String stepUpToken, Map<String, Object> body) {
         return exchange("/v1/auth/break-glass/activate", HttpMethod.POST,
-                authedJsonBodyWithHeader(access, "X-Step-Up-Token", stepUpToken, body), Map.class);
+                authedJsonBodyWithHeader(access, "X-Step-Up-Token", stepUpToken, withPatient(access, body)), Map.class);
     }
 
     private Map<String, Object> body() {
@@ -314,7 +324,7 @@ class Plt012BreakGlassS9QaTest extends ApiTestBase {
         inTenantTx(t.id(), () -> jdbc.update("INSERT INTO patients (id, tenant_id, name, phone, dob, gender) VALUES (?,?,?,?,?,?)",
                 patient, t.id(), "Outside Scope", "+919000000003", java.sql.Date.valueOf("1980-01-01"), "other"));
         String tok = loginAndGetAccessToken(doctor(t, "ac4@a.com", "+919400100041"));
-        String bg = (String) activate(tok, good(tok), body()).getBody().get("accessToken");
+        String bg = (String) activate(tok, good(tok), Map.of("reasonCode", "unconscious_patient", "reasonText", REASON, "patientId", patient.toString())).getBody().get("accessToken");
 
         assertThat(get("/v1/patients", bg).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(get("/v1/patients", bg).getBody().toString()).contains("Outside Scope");
