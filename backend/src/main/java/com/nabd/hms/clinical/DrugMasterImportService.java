@@ -150,7 +150,14 @@ public class DrugMasterImportService {
     /** Version switch. Idempotent: activating the already-active import returns its version again. */
     public Map<String, Object> activate(UUID importId, String csoAckRef, UUID operatorId, String ip) {
         DrugMasterRepository.ImportRow r = tx.execute(x -> repo.findImport(importId)).orElseThrow(DrugMasterImportService::importNotFound);
-        DrugMasterRepository.Activated a = tx.execute(x -> repo.activate(importId, csoAckRef));
+        DrugMasterRepository.Activated a;
+        try {
+            a = tx.execute(x -> repo.activate(importId, csoAckRef));
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            // CLN-019: a staged record that breaks a drug_master constraint (e.g. blank brand) rolls the whole switch back; it is the feed's fault, so 409, never 500
+            throw new ApiException(HttpStatus.CONFLICT, "IMPORT_INVALID", "Import cannot be activated",
+                    "A product in this import violates a drug master constraint; nothing was activated. Fix the feed and import it again.");
+        }
         switch (a.outcome()) {
             case "activated" -> { }
             case "already_active" -> {
