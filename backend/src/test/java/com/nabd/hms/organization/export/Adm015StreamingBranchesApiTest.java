@@ -145,6 +145,9 @@ class Adm015StreamingBranchesApiTest extends ApiTestBase {
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'data_export.branch_read'", Integer.class, b.id())).isEqualTo(1);
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'data_export.branch_read'", Integer.class, foreign.id())).isZero();
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'data_export.started'", Integer.class, a.id())).isEqualTo(1);
+        // the start audit names the branch scope (ids only)
+        String scope = su().queryForObject("SELECT after->>'branchScope' FROM audit_log WHERE tenant_id = ? AND action = 'data_export.started'", String.class, a.id());
+        assertThat(scope).contains(a.id().toString(), b.id().toString()).doesNotContain(foreign.id().toString());
         // cross-tenant: the job row itself is invisible from the branch
         assertThat(inTenantTx(b.id(), () -> jdbc.queryForObject("SELECT count(*) FROM data_export_jobs", Integer.class))).isZero();
     }
