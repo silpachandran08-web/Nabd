@@ -38,7 +38,7 @@ class ControlledRegisterRepository {
                 "COALESCE(pr.signed_by_registration_no, pp.prescriber_reg_no) AS prescriber_reg_no, COALESCE(pr.id, pp.id)::text AS rx_ref " +
                 "FROM pharmacy_stock_movements m JOIN invoices i ON i.id = m.invoice_id AND i.tenant_id = m.tenant_id " +
                 "JOIN invoice_line_items li ON li.tenant_id = m.tenant_id AND li.invoice_id = m.invoice_id AND li.charge_catalogue_id = m.item_id " +
-                "AND li.schedule_class = 'IN_H1' " +
+                "AND li.schedule_class IN ('IN_H1', 'IN_NDPS', 'SA_CONTROLLED', 'AE_CD', 'QA_CD') " +
                 "LEFT JOIN prescription_items pi ON pi.id = li.prescription_item_id AND pi.tenant_id = li.tenant_id " +
                 "LEFT JOIN prescriptions pr ON pr.id = pi.prescription_id AND pr.tenant_id = pi.tenant_id " +
                 "LEFT JOIN staff sg ON sg.id = pr.signed_by AND sg.tenant_id = pr.tenant_id " +

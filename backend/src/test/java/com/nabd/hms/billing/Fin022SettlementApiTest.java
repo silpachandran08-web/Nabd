@@ -87,6 +87,15 @@ class Fin022SettlementApiTest extends S15BillingTestBase {
     }
 
     @Test
+    void sameAmountInAnotherCurrencyIsAMismatchNotAMatch() {
+        Env e = env();
+        String inv = invoice(e, patient(e), "CONS");
+        gatewayPayment(e, inv, "pay_inr", "5.00", 0);
+        persist(e, new SettlementReport("razorpay", "setl_cur", today(), "USD", 500, 10, 2, 488, List.of(new SettlementLine("pay_inr", "payment", 500, 10, 2))));
+        assertThat(su().queryForObject("SELECT match_status FROM gateway_settlement_lines WHERE tenant_id = ? AND gateway_ref = 'pay_inr'", String.class, e.tenant().id())).isEqualTo("mismatch");
+    }
+
+    @Test
     void mismatchUnknownRefundAndAdjustmentAreListedAndALatePaymentIsPickedUpOnTheNextRun() {
         Env e = env();
         String inv = invoice(e, patient(e), "CONS");

@@ -224,6 +224,7 @@ public class PharmacyDispenseService {
         DispenseInvoicing.Issued issued;
         try {
             hints.set(hintMap);
+            hints.setWitness(req.witnessStaffId() == null ? null : new DispenseHints.Witness(req.witnessStaffId(), req.witnessPin()));
             issued = invoicing.invoice(staffId, ip, bill, pay);
         } catch (ApiException e) {
             if ("insufficient-stock".equals(e.typeSlug())) { // the spec's code for "not enough on the shelf" is 409

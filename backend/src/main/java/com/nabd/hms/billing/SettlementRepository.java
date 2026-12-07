@@ -19,7 +19,7 @@ class SettlementRepository {
     record OpenLine(UUID id, String gatewayRef, String kind, long amountMinor) {
     }
 
-    record Found(UUID paymentId, long amountMinor) {
+    record Found(UUID paymentId, long amountMinor, String currency) {
     }
 
     private static final String PAYMENT_MINOR = "COALESCE(p.amount_minor, (p.amount * 100)::bigint)";
@@ -56,16 +56,17 @@ class SettlementRepository {
 
     /** A captured payment: the desk's invoice payment first, then a paid intent that has no invoice payment (a booking deposit). */
     Optional<Found> findPayment(UUID tenantId, String provider, String gatewayRef) {
-        Optional<Found> p = jdbc.query("SELECT p.id, " + PAYMENT_MINOR + " AS minor FROM invoice_payments p WHERE p.tenant_id = ? AND p.gateway = ? AND p.gateway_ref = ? AND p.kind = 'payment' LIMIT 1",
-                (rs, i) -> new Found(rs.getObject("id", UUID.class), rs.getLong("minor")), tenantId, provider, gatewayRef).stream().findFirst();
+        Optional<Found> p = jdbc.query("SELECT p.id, " + PAYMENT_MINOR + " AS minor, COALESCE(p.currency, i.currency) AS currency FROM invoice_payments p JOIN invoices i ON i.id = p.invoice_id AND i.tenant_id = p.tenant_id " +
+                        "WHERE p.tenant_id = ? AND p.gateway = ? AND p.gateway_ref = ? AND p.kind = 'payment' LIMIT 1",
+                (rs, i) -> new Found(rs.getObject("id", UUID.class), rs.getLong("minor"), rs.getString("currency")), tenantId, provider, gatewayRef).stream().findFirst();
         if (p.isPresent()) return p;
-        return jdbc.query("SELECT payment_id, amount_minor FROM payment_intents WHERE tenant_id = ? AND provider = ? AND gateway_ref = ? AND status IN ('paid','refunded','partially_refunded') LIMIT 1",
-                (rs, i) -> new Found(rs.getObject("payment_id", UUID.class), rs.getLong("amount_minor")), tenantId, provider, gatewayRef).stream().findFirst();
+        return jdbc.query("SELECT payment_id, amount_minor, currency FROM payment_intents WHERE tenant_id = ? AND provider = ? AND gateway_ref = ? AND status IN ('paid','refunded','partially_refunded') LIMIT 1",
+                (rs, i) -> new Found(rs.getObject("payment_id", UUID.class), rs.getLong("amount_minor"), rs.getString("currency")), tenantId, provider, gatewayRef).stream().findFirst();
     }
 
     Optional<Found> findRefund(UUID tenantId, String provider, String providerRefundId) {
-        return jdbc.query("SELECT payment_id, amount_minor FROM gateway_refunds WHERE tenant_id = ? AND provider = ? AND provider_refund_id = ? AND status = 'processed' LIMIT 1",
-                (rs, i) -> new Found(rs.getObject("payment_id", UUID.class), rs.getLong("amount_minor")), tenantId, provider, providerRefundId).stream().findFirst();
+        return jdbc.query("SELECT payment_id, amount_minor, currency FROM gateway_refunds WHERE tenant_id = ? AND provider = ? AND provider_refund_id = ? AND status = 'processed' LIMIT 1",
+                (rs, i) -> new Found(rs.getObject("payment_id", UUID.class), rs.getLong("amount_minor"), rs.getString("currency")), tenantId, provider, providerRefundId).stream().findFirst();
     }
 
     void setMatch(UUID tenantId, UUID lineId, String status, UUID paymentId, Long nabdAmountMinor) {

@@ -62357,6 +62357,13 @@ components:
         prescriptionId:
           type: string
           format: uuid
+        witnessPin:
+          type: string
+          maxLength: 32
+          minLength: 0
+        witnessStaffId:
+          type: string
+          format: uuid
         worklistEntryId:
           type: string
           format: uuid

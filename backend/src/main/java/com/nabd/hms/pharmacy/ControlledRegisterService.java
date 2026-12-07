@@ -71,10 +71,11 @@ public class ControlledRegisterService {
     private final AuditService audit;
     private final ActorDirectory actors;
     private final SecondSignOff signOff;
+    private final DispenseHints hints;
     private final int exportCap;
 
     ControlledRegisterService(ControlledRegisterRepository repo, FieldCipher cipher, ClinicClock clock, TenantContext tenant, EventPublisher events,
-                              AuditService audit, ActorDirectory actors, SecondSignOff signOff,
+                              AuditService audit, ActorDirectory actors, SecondSignOff signOff, DispenseHints hints,
                               @org.springframework.beans.factory.annotation.Value("${app.pharmacy.register-export-cap:" + DEFAULT_EXPORT_CAP + "}") int exportCap) {
         this.exportCap = exportCap;
         this.repo = repo;
@@ -85,20 +86,35 @@ public class ControlledRegisterService {
         this.audit = audit;
         this.actors = actors;
         this.signOff = signOff;
+        this.hints = hints;
     }
 
-    /** One IN_H1 entry per stock leg of the invoice that has none yet; joins the caller's dispense transaction. Safe to call twice for an invoice. */
+    /**
+     * One entry per stock leg of the invoice that has none yet (Schedule H1 and the witness registers); joins the caller's dispense transaction. Safe to call twice for an invoice.
+     * PHL-024: a leg of a witness register needs the witness the dispense carries (confirmed here with their PIN); a sale with none (counter sale, bill sync) is refused with
+     * 422 witness-required, so no movement of such a drug ever leaves the register behind the stock.
+     */
     @Transactional(propagation = Propagation.MANDATORY)
     public void recordIssues(UUID invoiceId, UUID actorId) {
         UUID t = tenant.current();
         List<ControlledRegisterRepository.Pending> pending = repo.pendingH1(t, invoiceId);
         Instant soldAt = OfflineGateRelax.soldAt(); // PHL-038: a bill made offline is entered at sync time with its own sale time, flagged late
+        UUID witnessId = null;
         for (ControlledRegisterRepository.Pending p : pending) {
+            String type = repo.registerTypeOf(t, p.itemId()).filter(TYPES::contains).orElse(null);
+            if (type == null) {
+                continue;
+            }
+            if (WITNESS_TYPES.contains(type) && witnessId == null) {
+                DispenseHints.Witness w = hints.witness();
+                witnessId = confirmWitness(actorId, w == null ? null : w.staffId(), w == null ? null : w.pin());
+            }
             String[] patient = repo.patient(t, p.patientId()).orElse(new String[]{null, null});
             String name = patient[0] != null ? patient[0] : p.paperCustomer();
             UUID id = UuidV7.next();
-            append(t, id, "IN_H1", "issue", p.itemId(), p.batchId(), p.qty(), p.balance(), p.movementId(), invoiceId, name, patient[1],
-                    p.prescriberName(), p.prescriberRegNo(), p.rxRef(), actorId, null, null, null, soldAt, null, -p.qty(), null);
+            boolean witnessed = WITNESS_TYPES.contains(type);
+            append(t, id, type, "issue", p.itemId(), p.batchId(), p.qty(), witnessed && p.balance() != null ? p.balance() + p.qty() : p.balance(), p.movementId(), invoiceId, name, patient[1],
+                    p.prescriberName(), p.prescriberRegNo(), p.rxRef(), actorId, null, null, null, soldAt, witnessed ? witnessId : null, -p.qty(), null);
         }
     }
 
@@ -192,6 +208,10 @@ public class ControlledRegisterService {
             if (batchId != null) {
                 Optional<Integer> last = repo.lastBalance(t, type, itemId, batchId);
                 bal = qtyDelta != null ? last.orElse(balance == null ? 0 : balance) + qtyDelta : last.orElse(balance);
+                if (bal != null && bal < 0) {
+                    throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "register-balance-negative", "Register balance would go negative",
+                            "This movement would take the register balance below zero. Nothing was changed.");
+                }
             }
         }
         String prev = repo.lastHash(t, type).orElse("");

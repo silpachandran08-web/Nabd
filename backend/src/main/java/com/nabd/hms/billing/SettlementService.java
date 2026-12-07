@@ -63,7 +63,7 @@ public class SettlementService {
         for (SettlementRepository.OpenLine l : repo.openLines(tenantId, id)) {
             var found = "refund".equals(l.kind()) ? repo.findRefund(tenantId, r.provider(), l.gatewayRef())
                     : "payment".equals(l.kind()) ? repo.findPayment(tenantId, r.provider(), l.gatewayRef()) : java.util.Optional.<SettlementRepository.Found>empty();
-            String status = found.isEmpty() ? "unknown" : found.get().amountMinor() == l.amountMinor() ? "matched" : "mismatch";
+            String status = found.isEmpty() ? "unknown" : found.get().amountMinor() == l.amountMinor() && r.currency().trim().equalsIgnoreCase(String.valueOf(found.get().currency()).trim()) ? "matched" : "mismatch";
             repo.setMatch(tenantId, l.id(), status, found.map(SettlementRepository.Found::paymentId).orElse(null), found.map(SettlementRepository.Found::amountMinor).orElse(null));
             if ("matched".equals(status)) matched++;
             else open++;

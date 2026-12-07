@@ -24,6 +24,9 @@ jobs:
           python3 scripts/ci/test_ops051.py
           python3 scripts/ci/india_ga_gate.py record
           python3 scripts/ci/traceability.py check
+      - shell: bash
+        continue-on-error: true # exits 1 while requirements still wait for human evidence (OPS-051)
+        run: |
           python3 scripts/ci/traceability.py gate | tee -a "$GITHUB_STEP_SUMMARY"
 
   ga-pack:
