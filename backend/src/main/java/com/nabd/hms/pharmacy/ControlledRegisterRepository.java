@@ -53,6 +53,33 @@ class ControlledRegisterRepository {
                 t, invoiceId);
     }
 
+    /**
+     * PHL-022: "dispense anyway" units that left the shelf without a stock movement (zero or short stock) are still dispensed, so they still
+     * need an H1 row. The discrepancy row's id stands in for the movement id (unique per tenant), so a second call finds it already entered.
+     * No batch (none was drawn) and a running balance of 0 (the shelf was empty after the sale).
+     */
+    List<Pending> pendingShortfallH1(UUID t, UUID invoiceId) {
+        return jdbc.query("SELECT * FROM (SELECT DISTINCT ON (sd.id) sd.created_at, sd.id, sd.item_id, sd.qty, " +
+                "COALESCE(pr.patient_id, i.patient_id) AS patient_id, pp.customer_name, COALESCE(sg.name, pp.prescriber_name) AS prescriber_name, " +
+                "COALESCE(pr.signed_by_registration_no, pp.prescriber_reg_no) AS prescriber_reg_no, COALESCE(pr.id, pp.id)::text AS rx_ref " +
+                "FROM stock_discrepancies sd JOIN dispenses d ON d.id = sd.dispense_id AND d.tenant_id = sd.tenant_id " +
+                "JOIN invoices i ON i.id = d.invoice_id AND i.tenant_id = d.tenant_id " +
+                "JOIN invoice_line_items li ON li.tenant_id = d.tenant_id AND li.invoice_id = d.invoice_id AND li.charge_catalogue_id = sd.item_id " +
+                "AND li.schedule_class = 'IN_H1' " +
+                "LEFT JOIN prescription_items pi ON pi.id = li.prescription_item_id AND pi.tenant_id = li.tenant_id " +
+                "LEFT JOIN prescriptions pr ON pr.id = pi.prescription_id AND pr.tenant_id = pi.tenant_id " +
+                "LEFT JOIN staff sg ON sg.id = pr.signed_by AND sg.tenant_id = pr.tenant_id " +
+                "LEFT JOIN paper_prescription_lines ppl ON ppl.id = li.paper_rx_line_id AND ppl.tenant_id = li.tenant_id " +
+                "LEFT JOIN paper_prescriptions pp ON pp.id = ppl.paper_rx_id AND pp.tenant_id = ppl.tenant_id " +
+                "WHERE sd.tenant_id = ? AND d.invoice_id = ? " +
+                "AND NOT EXISTS (SELECT 1 FROM controlled_register_entries e WHERE e.tenant_id = sd.tenant_id AND e.movement_id = sd.id) " +
+                "ORDER BY sd.id) x ORDER BY x.created_at, x.id",
+                (rs, n) -> new Pending(rs.getObject("id", UUID.class), rs.getObject("item_id", UUID.class), null,
+                        rs.getInt("qty"), 0, rs.getObject("patient_id", UUID.class),
+                        rs.getString("customer_name"), rs.getString("prescriber_name"), rs.getString("prescriber_reg_no"), rs.getString("rx_ref")),
+                t, invoiceId);
+    }
+
     /** PHL-027: the statutory register an item is entered in (by its schedule class and the clinic's market); empty for an uncontrolled item. */
     Optional<String> registerTypeOf(UUID t, UUID itemId) {
         return jdbc.query("SELECT r.register_type FROM pharmacy_item_profiles p JOIN tenants tn ON tn.id = p.tenant_id " +
