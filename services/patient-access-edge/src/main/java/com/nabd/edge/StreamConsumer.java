@@ -133,11 +133,33 @@ public class StreamConsumer {
         }
     }
 
+    /** COM-032: staff took the thread (mode human) or handed it back (bot). Keyed by threadId, which the inbound event also carries, so no contact hash is needed. */
+    private static final java.time.Duration PAUSE_TTL = java.time.Duration.ofDays(90); // shortcut: a paused thread untouched for 90 days answers again, upgrade to a table if that matters
+
+    private String pauseKey(UUID tenant, String threadId) {
+        return "edge:paused:" + tenant + ":" + threadId;
+    }
+
     private void onComms(JsonNode ce) {
-        if (!"comms.inbound.received.v1".equals(ce.path("type").asString(""))) {
+        String type = ce.path("type").asString("");
+        if ("comms.thread.mode_changed.v1".equals(type)) {
+            JsonNode m = ce.path("data");
+            String key = pauseKey(tenant(ce), m.path("threadId").asString(""));
+            if ("human".equals(m.path("mode").asString(""))) {
+                valkey.opsForValue().set(key, "1", PAUSE_TTL);
+            } else {
+                valkey.delete(key);
+            }
+            return;
+        }
+        if (!"comms.inbound.received.v1".equals(type)) {
             return;
         }
         JsonNode d = ce.path("data");
+        if (d.hasNonNull("threadId") && Boolean.TRUE.equals(valkey.hasKey(pauseKey(tenant(ce), d.path("threadId").asString(""))))) {
+            meters.counter("edge_bot_paused_total").increment(); // a person has the thread: the bot sends nothing until it is handed back
+            return;
+        }
         // `messageId` per the ACC-039 spec; COM-011's published schema names the same id `inboundId`.
         String messageId = d.hasNonNull("messageId") ? d.path("messageId").asString("") : d.path("inboundId").asString("");
         if (messageId.isBlank()) {

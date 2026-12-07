@@ -93,6 +93,21 @@ class InboundFlowTest extends EdgeTestBase {
     }
 
     @Test
+    void humanTakeoverSilencesTheBotUntilTheThreadIsHandedBack() throws Exception {
+        UUID t = UUID.randomUUID();
+        String thread = UUID.randomUUID().toString();
+        publish("ev:in:comms", "comms.thread.mode_changed.v1", t, Map.of("threadId", thread, "mode", "human"));
+        String paused = msg("hash-pause", "hello");
+        publish("ev:in:comms", "comms.inbound.received.v1", t, Map.of("messageId", paused, "channel", "whatsapp", "contactHash", "hash-pause", "threadId", thread));
+        Thread.sleep(1500);
+        assertEquals(0, rows("select count(*) from processed_messages where tenant_id = ?::uuid", t.toString()));
+        publish("ev:in:comms", "comms.thread.mode_changed.v1", t, Map.of("threadId", thread, "mode", "bot"));
+        String back = msg("hash-pause", "hello again");
+        publish("ev:in:comms", "comms.inbound.received.v1", t, Map.of("messageId", back, "channel", "whatsapp", "contactHash", "hash-pause", "threadId", thread));
+        eventually(5000, () -> rows("select count(*) from processed_messages where tenant_id = ?::uuid", t.toString()) == 1);
+    }
+
+    @Test
     void conversationResumesWithin24HoursAndRestartsAfterwards() {
         UUID t = UUID.randomUUID();
         engine.process(t, msg("hash-ttl", "a"), "whatsapp", "hash-ttl");
