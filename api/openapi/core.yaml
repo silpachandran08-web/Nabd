@@ -65744,6 +65744,8 @@ components:
         patientId:
           type: string
           format: uuid
+        patientName:
+          type: string
         scheduleId:
           type: string
           format: uuid
