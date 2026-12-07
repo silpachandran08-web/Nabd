@@ -54,7 +54,8 @@ public final class PoReceiptDtos {
     public record Request(
             @NotBlank @Size(max = 60) String billNumber,
             @NotNull LocalDate billDate,
-            @NotEmpty @Size(max = 200) List<@Valid @NotNull LineRequest> lines) {
+            @NotEmpty @Size(max = 200) List<@Valid @NotNull LineRequest> lines,
+            UUID witnessStaffId, @Size(max = 20) String witnessPin) {
     }
 
     /** rateVariance = received rate - PO rate (negative when cheaper); rateVariancePct is null when the PO rate is 0; rateWarning when the rate is above the PO rate. */

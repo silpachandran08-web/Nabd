@@ -2714,6 +2714,22 @@ schemas:
       retain_until: operational
       recorded_late: operational  # PHL-038
       occurred_at: operational  # PHL-038: the sale time of a bill made offline
+      qty_delta: operational  # PHL-024
+      movement_reason: operational  # PHL-024: write-off method, loss report reference, stock-take reason; no patient data
+      prev_hash: operational  # PHL-024
+      row_hash: operational  # PHL-024
+    controlled_register_flags:
+      id: operational
+      tenant_id: operational
+      register_type: operational
+      item_id: operational
+      batch_id: operational
+      register_balance: operational
+      on_hand: operational
+      raised_at: operational
+      resolved_at: operational
+      resolved_by: operational
+      resolution_note: operational
     controlled_register_counters:
       tenant_id: operational
       register_type: operational

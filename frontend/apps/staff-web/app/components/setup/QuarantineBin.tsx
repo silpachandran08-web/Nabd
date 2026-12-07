@@ -17,6 +17,7 @@ import {
   QUARANTINE_REASONS, WRITE_OFF_METHODS, linesValue, moveLines, needsWitness, supplierIdOf, supplierProblem,
   type MoveLine, type QuarantineReason, type QuarantinedBatch, type WriteOffMethod,
 } from "../../lib/quarantine";
+import { lossReportProblem } from "../../lib/registers";
 
 type Bin = { items: QuarantinedBatch[]; totalValue: number };
 type Valuation = { asOf: string; saleableValue: number; quarantinedValue: number; totalValue: number };
@@ -181,6 +182,7 @@ function WriteOffDialog({ move, onClose, onDone }: { move: Move; onClose: () => 
   const { chosen } = move;
   const [method, setMethod] = useState<WriteOffMethod | "">("");
   const [noteText, setNoteText] = useState("");
+  const [lossRef, setLossRef] = useState("");
   const [approval, setApproval] = useState<Approval>({ approverStaffId: "", approverPin: "" });
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -189,11 +191,14 @@ function WriteOffDialog({ move, onClose, onDone }: { move: Move; onClose: () => 
     e.preventDefault();
     if (busy) return;
     if (!method) { setProblem("Choose how the stock was written off."); return; }
+    const lossProblem = lossReportProblem(method, needsWitness(chosen), lossRef);
+    if (lossProblem) { setProblem(lossProblem); return; }
     if (needsWitness(chosen) && (!approval.approverStaffId || !approval.approverPin)) { setProblem("The second staff member must choose their name and enter their PIN."); return; }
     setBusy(true); setProblem(null);
     try {
       await api.post("/pharmacy/write-offs", {
         method, note: noteText.trim() || undefined, lines: move.lines,
+        ...(method === "lost" && lossRef.trim() ? { lossReportRef: lossRef.trim() } : {}),
         ...(needsWitness(chosen) ? { witnessStaffId: approval.approverStaffId, witnessPin: approval.approverPin } : {}),
       });
       onDone(`${move.lines.length} ${move.lines.length === 1 ? "batch" : "batches"} written off.`);
@@ -222,6 +227,13 @@ function WriteOffDialog({ move, onClose, onDone }: { move: Move; onClose: () => 
             <input id="qw-note" className={styles.input} maxLength={500} value={noteText} onChange={(e) => setNoteText(e.target.value)} />
           </div>
         </div>
+        {method === "lost" && needsWitness(chosen) && (
+          <div className={styles.field}>
+            <p className={`${ph.notice} ${ph.noticeError}`} role="status">A lost controlled drug must be reported to the regulator (police or the narcotics authority of your market). Report it, then enter the reference here.</p>
+            <label className={styles.label} htmlFor="qw-loss">Loss report reference</label>
+            <input id="qw-loss" className={styles.input} maxLength={100} value={lossRef} onChange={(e) => setLossRef(e.target.value)} />
+          </div>
+        )}
         {needsWitness(chosen) && <ApproverStep idPrefix="qw" value={approval} onChange={setApproval} />}
         {problem && <div className={`${ph.notice} ${ph.noticeError}`} role="alert">{problem}</div>}
         <div className={styles.actions}>

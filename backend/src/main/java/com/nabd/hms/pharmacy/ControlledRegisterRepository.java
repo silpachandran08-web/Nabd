@@ -87,13 +87,79 @@ class ControlledRegisterRepository {
 
     void insert(UUID id, UUID t, String registerType, long seq, String kind, UUID itemId, UUID batchId, int qty, Integer balance, UUID movementId,
                 UUID invoiceId, byte[] nameEnc, byte[] addressEnc, String prescriberName, String prescriberRegNo, String rxRef, UUID recordedBy,
-                java.time.Instant recordedAt, LocalDate entryDate, UUID corrects, String correctionField, String correctionReason, LocalDate retainUntil, java.time.Instant occurredAt, boolean recordedLate) {
+                java.time.Instant recordedAt, LocalDate entryDate, UUID corrects, String correctionField, String correctionReason, LocalDate retainUntil, java.time.Instant occurredAt, boolean recordedLate,
+                UUID witnessId, Integer qtyDelta, String movementReason, String prevHash, String rowHash) {
         jdbc.update("INSERT INTO controlled_register_entries (id, tenant_id, register_type, seq, entry_kind, item_id, batch_id, qty, running_balance, " +
                         "movement_id, invoice_id, patient_name_enc, patient_address_enc, prescriber_name, prescriber_reg_no, rx_ref, recorded_by, recorded_at, " +
-                        "entry_date, corrects_entry_id, correction_field, correction_reason, retain_until, occurred_at, recorded_late) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        "entry_date, corrects_entry_id, correction_field, correction_reason, retain_until, occurred_at, recorded_late, " +
+                        "witness_staff_id, qty_delta, movement_reason, prev_hash, row_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 id, t, registerType, seq, kind, itemId, batchId, qty, balance, movementId, invoiceId, nameEnc, addressEnc, prescriberName, prescriberRegNo,
                 rxRef, recordedBy, java.sql.Timestamp.from(recordedAt), Date.valueOf(entryDate), corrects, correctionField, correctionReason, Date.valueOf(retainUntil),
-                occurredAt == null ? null : java.sql.Timestamp.from(occurredAt), recordedLate);
+                occurredAt == null ? null : java.sql.Timestamp.from(occurredAt), recordedLate, witnessId, qtyDelta, movementReason, prevHash, rowHash);
+    }
+
+    /** The register's own latest balance of a batch (corrections carry it forward); empty when the batch has no row with a balance yet. Call after {@link #nextSeq}: that lock serialises writers. */
+    Optional<Integer> lastBalance(UUID t, String registerType, UUID itemId, UUID batchId) {
+        return jdbc.query("SELECT running_balance FROM controlled_register_entries WHERE tenant_id = ? AND register_type = ? AND item_id = ? AND batch_id = ? " +
+                "AND running_balance IS NOT NULL ORDER BY seq DESC LIMIT 1", (rs, n) -> rs.getInt(1), t, registerType, itemId, batchId).stream().findFirst();
+    }
+
+    /** Hash of the newest hashed row of the register; empty before the first one. */
+    Optional<String> lastHash(UUID t, String registerType) {
+        return jdbc.query("SELECT row_hash FROM controlled_register_entries WHERE tenant_id = ? AND register_type = ? AND row_hash IS NOT NULL ORDER BY seq DESC LIMIT 1",
+                (rs, n) -> rs.getString(1), t, registerType).stream().findFirst();
+    }
+
+    /** One hashed row, as needed to recompute its hash. */
+    record Link(long seq, String entryKind, UUID itemId, UUID batchId, int qty, Integer qtyDelta, Integer runningBalance, UUID witnessId, UUID recordedBy,
+                java.time.Instant recordedAt, LocalDate entryDate, UUID correctsId, String prevHash, String rowHash) {
+    }
+
+    List<Link> chain(UUID t, String registerType) {
+        return jdbc.query("SELECT seq, entry_kind, item_id, batch_id, qty, qty_delta, running_balance, witness_staff_id, recorded_by, recorded_at, entry_date, " +
+                        "corrects_entry_id, prev_hash, row_hash FROM controlled_register_entries WHERE tenant_id = ? AND register_type = ? AND row_hash IS NOT NULL ORDER BY seq",
+                (rs, n) -> new Link(rs.getLong("seq"), rs.getString("entry_kind"), rs.getObject("item_id", UUID.class), rs.getObject("batch_id", UUID.class),
+                        rs.getInt("qty"), rs.getObject("qty_delta", Integer.class), rs.getObject("running_balance", Integer.class),
+                        rs.getObject("witness_staff_id", UUID.class), rs.getObject("recorded_by", UUID.class), rs.getTimestamp("recorded_at").toInstant(),
+                        rs.getDate("entry_date").toLocalDate(), rs.getObject("corrects_entry_id", UUID.class), rs.getString("prev_hash"), rs.getString("row_hash")),
+                t, registerType);
+    }
+
+    /** A batch whose register balance (its newest row) is compared with the batch's on hand. */
+    record Balance(String registerType, UUID itemId, String itemName, UUID batchId, String batchNo, int registerBalance, int onHand, UUID flagId) {
+    }
+
+    /** Newest register balance per (item, batch) with the batch's on-hand and the id of its open flag, if any. Batches never entered in the register are not listed. */
+    List<Balance> balances(UUID t, String registerType) {
+        return jdbc.query("SELECT l.register_type, l.item_id, c.name AS item_name, l.batch_id, b.batch_no, l.running_balance, b.qty_on_hand, " +
+                        "(SELECT f.id FROM controlled_register_flags f WHERE f.tenant_id = l.tenant_id AND f.register_type = l.register_type AND f.item_id = l.item_id " +
+                        "AND f.batch_id = l.batch_id AND f.resolved_at IS NULL) AS flag_id " +
+                        "FROM (SELECT DISTINCT ON (item_id, batch_id) tenant_id, register_type, item_id, batch_id, running_balance FROM controlled_register_entries " +
+                        "WHERE tenant_id = ? AND register_type = ? AND batch_id IS NOT NULL AND running_balance IS NOT NULL ORDER BY item_id, batch_id, seq DESC) l " +
+                        "JOIN stock_batches b ON b.id = l.batch_id AND b.tenant_id = l.tenant_id JOIN charge_catalogue c ON c.id = l.item_id ORDER BY c.name, b.batch_no",
+                (rs, n) -> new Balance(rs.getString("register_type"), rs.getObject("item_id", UUID.class), rs.getString("item_name"), rs.getObject("batch_id", UUID.class),
+                        rs.getString("batch_no"), rs.getInt("running_balance"), rs.getInt("qty_on_hand"), rs.getObject("flag_id", UUID.class)), t, registerType);
+    }
+
+    /** Opens a flag unless the batch already has an open one; true when a new flag was raised. */
+    boolean openFlag(UUID id, UUID t, String registerType, UUID itemId, UUID batchId, int registerBalance, int onHand, java.time.Instant now) {
+        return jdbc.update("INSERT INTO controlled_register_flags (id, tenant_id, register_type, item_id, batch_id, register_balance, on_hand, raised_at) VALUES (?,?,?,?,?,?,?,?) " +
+                "ON CONFLICT (tenant_id, register_type, item_id, batch_id) WHERE resolved_at IS NULL DO NOTHING", id, t, registerType, itemId, batchId, registerBalance, onHand,
+                java.sql.Timestamp.from(now)) == 1;
+    }
+
+    /** The open flag with its batch's current register balance and on-hand, locked; empty when unknown, resolved or of another register. */
+    Optional<int[]> lockOpenFlag(UUID t, String registerType, UUID flagId) {
+        return jdbc.query("SELECT f.id, COALESCE((SELECT e.running_balance FROM controlled_register_entries e WHERE e.tenant_id = f.tenant_id AND e.register_type = f.register_type " +
+                        "AND e.item_id = f.item_id AND e.batch_id = f.batch_id AND e.running_balance IS NOT NULL ORDER BY e.seq DESC LIMIT 1), 0) AS reg, b.qty_on_hand " +
+                        "FROM controlled_register_flags f JOIN stock_batches b ON b.id = f.batch_id AND b.tenant_id = f.tenant_id " +
+                        "WHERE f.tenant_id = ? AND f.register_type = ? AND f.id = ? AND f.resolved_at IS NULL FOR UPDATE OF f",
+                (rs, n) -> new int[]{rs.getInt("reg"), rs.getInt("qty_on_hand")}, t, registerType, flagId).stream().findFirst();
+    }
+
+    void resolveFlag(UUID t, UUID flagId, UUID by, String note, java.time.Instant now) {
+        jdbc.update("UPDATE controlled_register_flags SET resolved_at = ?, resolved_by = ?, resolution_note = ? WHERE tenant_id = ? AND id = ?",
+                java.sql.Timestamp.from(now), by, note, t, flagId);
     }
 
     Optional<Stored> find(UUID t, String registerType, UUID id) {
@@ -151,7 +217,8 @@ class ControlledRegisterRepository {
                 rs.getString("prescriber_name"), rs.getString("prescriber_reg_no"), rs.getString("rx_ref"), rs.getObject("recorded_by", UUID.class),
                 rs.getTimestamp("recorded_at").toInstant(), rs.getDate("entry_date").toLocalDate(), rs.getObject("corrects_entry_id", UUID.class),
                 rs.getString("correction_field"), rs.getString("correction_reason"), rs.getDate("retain_until").toLocalDate(), rs.getObject("corrects_seq", Long.class),
-                rs.getTimestamp("occurred_at") == null ? null : rs.getTimestamp("occurred_at").toInstant(), rs.getBoolean("recorded_late"));
+                rs.getTimestamp("occurred_at") == null ? null : rs.getTimestamp("occurred_at").toInstant(), rs.getBoolean("recorded_late"),
+                rs.getObject("witness_staff_id", UUID.class), rs.getObject("qty_delta", Integer.class), rs.getString("movement_reason"));
 
     Optional<Row> one(UUID t, String registerType, UUID id) {
         return jdbc.query(SELECT_ROW + "WHERE e.tenant_id = ? AND e.register_type = ? AND e.id = ?", ROW, t, registerType, id).stream().findFirst();
@@ -161,10 +228,10 @@ class ControlledRegisterRepository {
     record Row(UUID id, long seq, String registerType, String entryKind, UUID itemId, String itemName, UUID batchId, String batchNo, int qty,
                Integer runningBalance, byte[] nameEnc, byte[] addressEnc, String prescriberName, String prescriberRegNo, String rxRef, UUID recordedBy,
                java.time.Instant recordedAt, LocalDate entryDate, UUID correctsEntryId, String correctionField, String correctionReason,
-               LocalDate retainUntil, Long correctsSeq, java.time.Instant occurredAt, boolean recordedLate) {
+               LocalDate retainUntil, Long correctsSeq, java.time.Instant occurredAt, boolean recordedLate, UUID witnessId, Integer qtyDelta, String movementReason) {
         RegisterDtos.Entry toEntry(String name, String address) {
             return new RegisterDtos.Entry(id, seq, registerType, entryKind, itemId, itemName, batchId, batchNo, qty, runningBalance, name, address,
-                    prescriberName, prescriberRegNo, rxRef, recordedBy, recordedAt, entryDate, correctsEntryId, correctsSeq, correctionField, correctionReason, retainUntil, occurredAt, recordedLate);
+                    prescriberName, prescriberRegNo, rxRef, recordedBy, recordedAt, entryDate, correctsEntryId, correctsSeq, correctionField, correctionReason, retainUntil, occurredAt, recordedLate, witnessId, qtyDelta, movementReason);
         }
     }
 }

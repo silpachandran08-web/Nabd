@@ -46,7 +46,8 @@ public final class QuarantineDtos {
      * recorded one at receipt, must match it. */
     @Schema(name = "SupplierReturnRequest")
     public record SupplierReturnRequest(UUID supplierId, @NotBlank @Size(max = 200) String supplierName,
-                                        @NotEmpty @Size(max = 200) List<@Valid LineRequest> lines, @Size(max = 500) String reason) {
+                                        @NotEmpty @Size(max = 200) List<@Valid LineRequest> lines, @Size(max = 500) String reason,
+                                        UUID witnessStaffId, @Size(max = 20) String witnessPin) {
     }
 
     /** registerType: the statutory register of a controlled class on a write-off line; null otherwise. */
@@ -62,11 +63,11 @@ public final class QuarantineDtos {
     }
 
     /** method: destroyed | damaged | lost. A controlled-class line needs the witness: another staff member holding
-     * pharmacy:adjust_approve, confirming with their own PIN. */
+     * pharmacy:adjust_approve, confirming with their own PIN. PHL-024: method lost on a NDPS/SFDA/MOHAP/MOPH line also needs lossReportRef (the regulator loss report's reference). */
     @Schema(name = "StockWriteOffRequest")
     public record WriteOffRequest(@NotEmpty @Size(max = 200) List<@Valid LineRequest> lines,
                                   @NotBlank @Pattern(regexp = "destroyed|damaged|lost") String method, @Size(max = 500) String note,
-                                  UUID witnessStaffId, @Size(max = 20) String witnessPin) {
+                                  UUID witnessStaffId, @Size(max = 20) String witnessPin, @Size(max = 100) String lossReportRef) {
     }
 
     @Schema(name = "StockWriteOff")

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:pharmacy.register.balance_mismatch.v1",
+  "title": "pharmacy.register.balance_mismatch.v1",
+  "description": "The nightly reconciliation found a controlled-drug register (NDPS, SFDA, MOHAP/DHA, MOPH) whose balance for a batch differs from the stock on hand (PHL-024). Subject = the mismatch flag. Ids and the register type only; nothing is adjusted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "registerType",
+    "itemId",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "registerType": {
+      "type": "string",
+      "enum": [
+        "IN_NDPS",
+        "SA_CONTROLLED",
+        "AE_CD",
+        "QA_CD"
+      ]
+    },
+    "itemId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "registerType": "IN_NDPS",
+      "itemId": "99999999-9999-4999-8999-999999999999",
+      "version": 1
+    }
+  ]
+}
