@@ -3702,6 +3702,47 @@ schemas:
       failure_code: operational
       created_at: operational
       updated_at: operational
+    abdm_hiu_requests:  # IDC-059: a doctor's ABDM consent request for outside records (ids, the requested window, the one-time key of the data request)
+      tenant_id: operational
+      id: operational
+      patient_id: pii
+      requested_by: pii
+      purpose_code: operational
+      hi_types: phi
+      date_from: phi
+      date_to: phi
+      expiry: operational
+      status: operational
+      pending_request_id: operational
+      consent_request_id: operational
+      consent_id: pii
+      granted_from: phi
+      granted_to: phi
+      erase_at: operational
+      transaction_id: operational
+      hiu_private_key: pii  # sealed one-time key material (FieldCipher), same tier as auth_secret_enc
+      hiu_public_key: operational
+      hiu_nonce: operational
+      hiu_key_expiry: operational
+      attempts: operational
+      next_attempt_at: operational
+      failure_code: operational
+      received_at: operational
+      records_erased_at: operational
+      created_at: operational
+      updated_at: operational
+    abdm_hiu_records:  # IDC-059: items parsed from the decrypted FHIR bundle of another facility; deleted at erase_at or on revocation
+      tenant_id: operational
+      id: operational
+      request_id: operational
+      patient_id: pii
+      care_context: pii
+      resource_type: operational
+      title: phi
+      effective_at: phi
+      body: phi
+      erase_at: operational
+      created_at: operational
     privacy_notices:
       id: operational
       tenant_id: operational

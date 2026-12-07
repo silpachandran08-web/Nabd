@@ -96,6 +96,12 @@ class HttpAbdmGateway implements AbdmGateway {
      */
     @SuppressWarnings("unchecked")
     Map<String, Object> call(String path, Object body, boolean post) {
+        return call(path, body, post, null);
+    }
+
+    /** IDC-059: as {@link #call(String, Object, boolean)}, with the REQUEST-ID header the caller chose (the gateway's callback echoes it, so the caller can match it). */
+    @SuppressWarnings("unchecked")
+    Map<String, Object> call(String path, Object body, boolean post, UUID requestId) {
         if (props.baseUrl().isBlank() || path == null || path.isBlank()) {
             throw unavailable("abdm-not-configured");
         }
@@ -104,7 +110,7 @@ class HttpAbdmGateway implements AbdmGateway {
                 RestClient.RequestHeadersSpec<?> spec = post
                         ? http.post().uri(props.baseUrl() + path).contentType(MediaType.APPLICATION_JSON).body(body)
                         : http.get().uri(props.baseUrl() + path);
-                Map<String, Object> r = spec.headers(this::gatewayHeaders).header("Authorization", "Bearer " + tokens.current()).retrieve().body(Map.class);
+                Map<String, Object> r = spec.headers(h -> gatewayHeaders(h, requestId)).header("Authorization", "Bearer " + tokens.current()).retrieve().body(Map.class);
                 return r == null ? Map.of() : r;
             } catch (RestClientResponseException e) {
                 int s = e.getStatusCode().value();
@@ -159,7 +165,11 @@ class HttpAbdmGateway implements AbdmGateway {
     }
 
     private void gatewayHeaders(org.springframework.http.HttpHeaders h) {
-        h.set("REQUEST-ID", UUID.randomUUID().toString());
+        gatewayHeaders(h, null);
+    }
+
+    private void gatewayHeaders(org.springframework.http.HttpHeaders h, UUID requestId) {
+        h.set("REQUEST-ID", (requestId == null ? UUID.randomUUID() : requestId).toString());
         h.set("TIMESTAMP", clock.instant().toString());
         h.set("X-CM-ID", props.cmId());
     }
