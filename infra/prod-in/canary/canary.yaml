@@ -1,0 +1,21 @@
+# OPS-038: canary policy per cell. Windows are cell-local (ADR-15); add a cell here, never in code. DEC-21 (platform choice) decides the shift mechanism:
+# `shift` below is a command template per mechanism; defaults to weighted ALB target groups (see infra/prod-in/targets.yaml, edge.target_groups).
+cells:
+  prod-in:
+    timezone: Asia/Kolkata
+    peak_windows: [["10:00", "13:00"], ["17:00", "20:00"]]   # start inclusive, end exclusive
+stages: [5, 25, 100]            # percent of traffic to the new digest
+analysis_seconds: 600           # per stage
+sample_seconds: 60
+thresholds:
+  error_rate_delta_pp: 1.0      # canary 5xx % minus baseline 5xx %
+  p95_ratio_max: 1.20           # canary p95 / baseline p95
+rollback_deadline_seconds: 120
+metrics:
+  url_env: CANARY_PROM_URL      # cell-internal Prometheus, supplied by the deploy environment
+  error_rate_query: 'sum(rate(http_server_requests_seconds_count{track="{track}",status=~"5.."}[5m])) / sum(rate(http_server_requests_seconds_count{track="{track}"}[5m])) * 100'
+  p95_query: 'histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{track="{track}"}[5m])))'
+shift:
+  # {canary_pct}/{stable_pct} are integers; the ARNs come from the environment (outputs of the cell module), never from this file.
+  command: 'aws elbv2 modify-rule --rule-arn "$CORE_RULE_ARN" --actions Type=forward,ForwardConfig={TargetGroups=[{TargetGroupArn=$CORE_STABLE_TG_ARN,Weight={stable_pct}},{TargetGroupArn=$CORE_CANARY_TG_ARN,Weight={canary_pct}}]}'
+  scale_canary: 'kubectl -n prod-in set image deploy/core-canary core={digest}'

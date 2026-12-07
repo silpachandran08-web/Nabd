@@ -3,13 +3,15 @@
 name: prod-in
 on:
   pull_request:
-    paths: ["infra/prod-in/**", "infra/security/**", "infra/terraform/modules/cell/aws/edge_*.tf", ".github/workflows/prod-in.yml"]
+    paths: ["infra/prod-in/**", "scripts/ci/test_ops038_canary.py", "infra/security/**", "infra/terraform/modules/cell/aws/edge_*.tf", ".github/workflows/prod-in.yml"]
   schedule:
     - cron: "17 3 * * *"   # daily TLS check
   workflow_dispatch:
     inputs:
       core_image: { description: "ghcr.io/<org>/nabd-core@sha256:... (the digest that passed staging-in)", required: false }
       web_image: { description: "ghcr.io/<org>/nabd-web@sha256:...", required: false }
+      hotfix: { description: "OPS-038: deploy inside an OPD peak window (needs approver)", type: boolean, default: false }
+      approver: { description: "OPS-038: who approved the hotfix", required: false }
 permissions:
   contents: read
 jobs:
@@ -26,6 +28,7 @@ jobs:
       - run: python3 infra/security/check_edge.py && python3 infra/security/check_edge.py --selftest
       - run: python3 infra/terraform/check-terraform.py
       - run: python3 scripts/ci/test_ops056.py
+      - run: python3 -m unittest scripts.ci.test_ops038_canary   # OPS-038 canary policy, window guard, induced-failure drill (dry run)
 
   tls:
     # testssl-style check of the public endpoints; set repo variable PROD_IN_HOSTS (space separated) once DNS exists.
@@ -74,6 +77,10 @@ jobs:
         run: |
           pip install -q pyyaml
           python3 infra/prod-in/promote.py --core "${{ inputs.core_image }}" --web "${{ inputs.web_image }}" --out out
+      - name: Deploy window guard (OPS-038, cell-local peak hours; hotfix needs an approver)
+        run: python3 infra/prod-in/canary/canary.py guard --cell prod-in ${{ inputs.hotfix && format('--hotfix --approver "{0}"', inputs.approver) || '' }}
+      # Canary 5% -> 25% -> 100% with auto-rollback: `canary.py run --apply` once the canary target group and core-canary Deployment exist
+      # (DEC-21; docs/runbooks/prod-canary-rollback.md). Until then the rolling Apply below remains the deploy.
       - name: Apply
         env: { KUBECONFIG: /home/runner/.kube/prod }
         run: |
