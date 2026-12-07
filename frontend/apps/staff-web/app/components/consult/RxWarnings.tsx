@@ -11,7 +11,7 @@ import ReasonChips from "./rx/ReasonChips";
 import s from "./consultParts.module.css";
 
 /** Glossary ids (packages/i18n/glossary): the warning title is a clinical term, so every screen shows the same reviewed wording. */
-export const WARNING_TITLE_ID: Record<RxWarning["kind"], string> = {
+export const WARNING_TITLE_ID: Record<Exclude<RxWarning["kind"], "tele_rx">, string> = {
   allergy: "allergy.warning.title",
   pregnancy: "pregnancy.warning.title",
   controlled: "controlled.warning.title",
@@ -19,9 +19,12 @@ export const WARNING_TITLE_ID: Record<RxWarning["kind"], string> = {
   duplicate: "duplicate.warning.title",
 };
 
+/** Glossary id of a warning's title. A tele-Rx hard stop (CLN-060) has none: its card carries its own i18n title and the server's rule citation. */
+export const warningTitleId = (kind: RxWarning["kind"]): string => (kind === "tele_rx" ? "" : WARNING_TITLE_ID[kind]);
+
 type Glossary = ReturnType<typeof useTranslations>;
 /** The server's own text for pregnancy and controlled warnings; the allergy one is the glossary sentence around the matched allergy. */
-const warningBody = (g: Glossary, w: RxWarning) => (w.kind === "allergy" ? g("allergy.warning.conflict", { message: w.message }) : w.message);
+const warningBody = (g: Glossary, w: RxWarning) => w.kind === "tele_rx" ? w.message : (w.kind === "allergy" ? g("allergy.warning.conflict", { message: w.message }) : w.message);
 const SEVERITIES = ["mild", "moderate", "severe"];
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
@@ -48,12 +51,29 @@ export default function RxWarnings({
   return (
     <div className={s.warnStack}>
       {warnings.map((w) => {
+        if (w.tier === "hard_stop") { // CLN-060: no reason chips, no override: the line has to go (or the visit's modality / consult type has to be what it really is)
+          return (
+            <div key={w.kind} className={`${s.notice} ${s.noticeDanger} ${s.warnCard}`} role="alert" data-testid="rx-tele-hard-stop">
+              <Icon name="alert" size={16} />
+              <div className={s.warnBody}>
+                <strong>{t("teleRxHardStop")}</strong>
+                <span>{w.message}</span>
+                {!locked && (
+                  <span className={s.row}>
+                    <button type="button" className={s.btn} onClick={onChangeMedicine}>{t("changeMedicine")}</button>
+                    {onRemove && <button type="button" className={s.btn} onClick={onRemove}>{t("removeMedicine")}</button>}
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        }
         const open = w.requiresDecision && !w.resolved;
         return (
           <div key={w.kind} className={`${s.notice} ${open ? s.noticeDanger : w.requiresDecision ? s.noticeInfo : s.noticeWarn} ${s.warnCard}`} role={open ? "alert" : "status"}>
             <Icon name="alert" size={16} />
             <div className={s.warnBody}>
-              <strong>{g(WARNING_TITLE_ID[w.kind])}{w.kind === "allergy" && SEVERITIES.includes(w.severity) && <> · {g(`allergy.severity.${w.severity}`)}</>}{!w.requiresDecision && <> {g("warning.advisory")}</>}</strong>
+              <strong>{g(warningTitleId(w.kind))}{w.kind === "allergy" && SEVERITIES.includes(w.severity) && <> · {g(`allergy.severity.${w.severity}`)}</>}{!w.requiresDecision && <> {g("warning.advisory")}</>}</strong>
               <span>{warningBody(g, w)}</span>
               {source !== undefined && <span className={s.muted}>{source ?? t("sourceSafetyDictionaryVersionUnavailable")}</span>}
               {w.decision && (
@@ -109,7 +129,7 @@ export function OverrideDialog({
       <div className={s.stack}>
         <div className={`${s.notice} ${s.noticeDanger}`}>
           <Icon name="alert" size={16} />
-          <span><strong>{g(WARNING_TITLE_ID[warning.kind])}.</strong> {warningBody(g, warning)} <br />{t("medicine")}{" "}{rxItemLine(item)}</span>
+          <span><strong>{g(warningTitleId(warning.kind))}.</strong> {warningBody(g, warning)} <br />{t("medicine")}{" "}{rxItemLine(item)}</span>
         </div>
         <fieldset className={s.fieldset}>
           <legend className={s.legend}>{t("clinicalReasonMandatory")}</legend>
@@ -128,7 +148,7 @@ export function OverrideDialog({
           <section className={s.card} aria-label={t("whatGetsLogged")}>
             <h3 className={s.cardTitle}>{t("whatGetsLogged")}</h3>
             <ul className={s.list}>
-              <li>{t("warning")}{" "}{g(WARNING_TITLE_ID[warning.kind])} · {warning.matched}</li>
+              <li>{t("warning")}{" "}{g(warningTitleId(warning.kind))} · {warning.matched}</li>
               <li>{t("doctorAcknowledgement")}{" "}{doctorName || t("you")}</li>
               <li>{t("dateAndTime")}{" "}{at.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</li>
               <li>{t("reason", { label: reason.label })}{note.trim() ? ` — ${note.trim()}` : ""}</li>

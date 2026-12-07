@@ -58,7 +58,7 @@ public class PrescriptionController {
     @PreAuthorize("hasAuthority('clinical:edit')")
     public PrescriptionResponse upsert(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @AuthenticationPrincipal Jwt jwt, @PathVariable UUID queueEntryId,
                                         @Valid @RequestBody PrescriptionUpsertRequest req, HttpServletRequest http) {
-        return service.upsert(tenantId, queueEntryId, staffId, canApprove(jwt), RequestMeta.clientIp(http), req.items());
+        return service.upsert(tenantId, queueEntryId, staffId, canApprove(jwt), RequestMeta.clientIp(http), req.items(), req.teleModality());
     }
 
     @com.nabd.hms.shared.Idempotent

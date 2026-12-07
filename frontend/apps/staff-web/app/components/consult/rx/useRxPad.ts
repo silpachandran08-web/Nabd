@@ -12,7 +12,7 @@ import { createAutosave } from "../../../lib/autosave";
 import { onBranchSwitchFlush } from "../../../lib/branches";
 import { deleteDraft, writeDraft } from "../draftStore";
 import { LOCAL_DRAFT_MS } from "../note/noteLogic";
-import type { AuthedFetch, Prescription, PrescriptionItem, Problem } from "../shared";
+import type { AuthedFetch, Prescription, PrescriptionItem, Problem, TeleModality, TeleRx } from "../shared";
 import type { SignAuthority } from "../signAuthority";
 import type { SaveState } from "../visit/types";
 import { BLANK_RX_ITEM, padItems, rxFingerprint } from "./rxLogic";
@@ -33,6 +33,8 @@ export function useRxPad(authedFetch: AuthedFetch, entryId: string) {
   const [rxSaveState, setRxSaveState] = useState<SaveState>("idle");
   const [rxSavedAt, setRxSavedAt] = useState<Date | null>(null);
   const [rxConflict, setRxConflict] = useState<RxConflict | null>(null);
+  const [teleRx, setTeleRx] = useState<TeleRx | null>(null); // CLN-060: null on an ordinary visit
+  const [teleModality, setTeleModality] = useState<TeleModality | null>(null); // what the doctor chose; sent with the next save
 
   const itemsRef = useRef(rxItems);
   const dirtyRef = useRef(rxDirty);
@@ -66,7 +68,14 @@ export function useRxPad(authedFetch: AuthedFetch, entryId: string) {
     baseRef.current = rxFingerprint(items);
     setRxItems(items);
     setRxDirty(false);
+    setTeleRx(rx.teleRx ?? null);
     void deleteDraft(entryId, "rx");
+  }
+  /** CLN-060: how the teleconsult is actually held; the tele-Rx lists are re-checked on the save this triggers. */
+  function chooseTeleModality(m: TeleModality) {
+    setTeleModality(m);
+    setTeleRx((prev) => (prev ? { ...prev, modality: m } : prev));
+    touched();
   }
 
   // Saves the pad and returns the saved prescription (with the server's current warnings), or null.
@@ -114,7 +123,7 @@ export function useRxPad(authedFetch: AuthedFetch, entryId: string) {
           validityDays: i.validityDays ?? undefined, refills: i.refills || undefined, // CLN-024
           overrides: overrides && overrides.index === index ? [{ kind: overrides.kind, reasonCode: overrides.reasonCode, note: overrides.note || undefined, matched: overrides.matched }] : undefined,
         }));
-      const res = await authedFetch(`/clinical/prescriptions/${entryId}`, { method: "PATCH", body: JSON.stringify({ items }) });
+      const res = await authedFetch(`/clinical/prescriptions/${entryId}`, { method: "PATCH", body: JSON.stringify(teleModality ? { items, teleModality } : { items }) });
       if (!res?.ok) {
         const pr: Problem = await res?.json().catch(() => ({ title: "Error", detail: t("saveFailed") }));
         setRxError(pr?.detail || t("saveFailed"));
@@ -165,11 +174,12 @@ export function useRxPad(authedFetch: AuthedFetch, entryId: string) {
   }
 
   return {
+    teleRx, chooseTeleModality,
     rxItems, rxStatus, signAuthority, rxSaving, rxError, rxDirty, rxSaveState, rxSavedAt, rxConflict,
     patchRxItem, addRxItem, removeRxItem, applySaved, saveRx, setRxError, setRxStatus, resolveRxConflict,
     /** For the visit loader: the server copy, or a restored local draft / conflict on top of it. */
     load: {
-      setRxItems, setRxStatus, setSignAuthority,
+      setRxItems, setRxStatus, setSignAuthority, setTeleRx,
       setServer: (items: PrescriptionItem[]) => { baseRef.current = rxFingerprint(items); setRxItems(items); },
       restore: (items: PrescriptionItem[]) => { setRxItems(items); touched(); },
       setConflict: (c: RxConflict) => { conflictRef.current = c; setRxConflict(c); setRxSaveState("error"); },

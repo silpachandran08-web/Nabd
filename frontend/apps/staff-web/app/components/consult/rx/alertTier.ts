@@ -3,6 +3,9 @@
 // and it still blocks signing exactly as before because requiresDecision / resolved are unchanged.
 import type { PrescriptionItem, RxReasonOption, RxWarning } from "../shared";
 
+/** CLN-060: a tele-Rx hard stop. Not a decision to record: nothing overrides it and signing is refused until the line is removed. */
+export const isHardStop = (w: Pick<RxWarning, "tier">): boolean => w.tier === "hard_stop";
+
 export const isInterruptive = (w: Pick<RxWarning, "tier" | "requiresDecision" | "resolved">): boolean =>
   w.tier === "interruptive" && w.requiresDecision && !w.resolved;
 

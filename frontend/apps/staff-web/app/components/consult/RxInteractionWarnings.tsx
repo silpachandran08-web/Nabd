@@ -5,7 +5,7 @@ import Icon from "../ui/Icon";
 import StatusPill from "../ui/StatusPill";
 import { formatClinicDate, formatClinicTime } from "../../lib/clinicTime";
 import { useClinicTimeZone } from "../../lib/useClinicTimeZone";
-import { WARNING_TITLE_ID } from "./RxWarnings";
+import { warningTitleId } from "./RxWarnings";
 import { interactionCards, lineNotChecked } from "./rx/interactionWarnings";
 import ReasonChips from "./rx/ReasonChips";
 import type { PrescriptionItem, RxWarning } from "./shared";
@@ -42,7 +42,7 @@ export default function RxInteractionWarnings({
         <div key={key} className={`${s.notice} ${TONE[tone]} ${s.warnCard}`} role={open ? "alert" : "status"}>
           <Icon name={KIND_ICON[w.kind === "ddi" ? "ddi" : "duplicate"]} size={16} />
           <div className={s.warnBody}>
-            <strong>{g(WARNING_TITLE_ID[w.kind])} · {severityId ? g(severityId) : w.severity}{advisory && <> {g("warning.advisory")}</>}</strong>
+            <strong>{g(warningTitleId(w.kind))} · {severityId ? g(severityId) : w.severity}{advisory && <> {g("warning.advisory")}</>}</strong>
             <span>{t(`with.${other}`, { drug: w.otherDrug ?? "", line: otherLine ?? 0 })} · {w.matched}</span>
             {w.totalDailyDose && <span>{t("totalDailyDose", { dose: w.totalDailyDose })}</span>}
             {hasWhy && (

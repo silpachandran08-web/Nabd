@@ -196,7 +196,8 @@ public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
         return new RxPdf.Sheet(h.clinicName(), h.clinicPhone(), who == null ? "Prescriber" : who.name(), reg, who == null ? null : who.council(), signature,
                 p.name(), age + " / " + (p.gender() == null ? "-" : p.gender()), DAY.format(issued),
                 t.validUntil() == null ? "no expiry set" : DAY.format(t.validUntil().atZone(zone)), allergies(repo.allergySnapshot(tenantId, h.prescriptionId())),
-                meds, DAY_TIME.format(h.signedAt().atZone(zone)), verifyUrl(t.rxToken()), t.payloadSha256().substring(0, 12));
+                meds, DAY_TIME.format(h.signedAt().atZone(zone)), verifyUrl(t.rxToken()), t.payloadSha256().substring(0, 12),
+                repo.teleModality(tenantId, h.prescriptionId()).map(m -> "Teleconsultation (" + m + ")").orElse(null));
     }
 
     /** DOC-R3: the allergy statement captured at signing, never the register at print time. */

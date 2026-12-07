@@ -31,6 +31,31 @@ class PrescriptionRepository {
                 tenantId, queueEntryId).stream().findFirst();
     }
 
+    /** CLN-060: what the tele-Rx rules need about the visit: queue_entries.class (teleconsult = booked as a video visit, CLN-058),
+     * the modality the doctor declared and the consult type stamped at signing (null until then). */
+    record TeleFacts(boolean teleconsult, String modality, String consultType) {
+    }
+
+    Optional<TeleFacts> teleFacts(UUID tenantId, UUID prescriptionId) {
+        return jdbc.query("SELECT q.class, p.tele_modality, p.tele_consult_type FROM prescriptions p JOIN queue_entries q "
+                        + "ON q.tenant_id = p.tenant_id AND q.id = p.queue_entry_id WHERE p.tenant_id = ? AND p.id = ?",
+                (rs, i) -> new TeleFacts("teleconsult".equals(rs.getString("class")), rs.getString("tele_modality"), rs.getString("tele_consult_type")),
+                tenantId, prescriptionId).stream().findFirst();
+    }
+
+    /** CLN-060: a follow-up = this doctor already signed a prescription for this patient since {@code since} (another visit). */
+    boolean hasSignedBySameDoctorSince(UUID tenantId, UUID patientId, UUID doctorId, UUID exceptPrescriptionId, java.time.Instant since) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM prescriptions WHERE tenant_id = ? AND patient_id = ? "
+                        + "AND doctor_id = ? AND status = 'signed' AND signed_at >= ? AND id <> ?)", Boolean.class,
+                tenantId, patientId, doctorId, java.sql.Timestamp.from(since), exceptPrescriptionId));
+    }
+
+    /** Draft only (the V51 trigger freezes a signed row): the declared modality, and at signing the consult type it was written under. */
+    void setTeleContext(UUID tenantId, UUID prescriptionId, String modality, String consultType) {
+        jdbc.update("UPDATE prescriptions SET tele_modality = COALESCE(?, tele_modality), tele_consult_type = COALESCE(?, tele_consult_type) "
+                + "WHERE tenant_id = ? AND id = ? AND status = 'draft'", modality, consultType, tenantId, prescriptionId);
+    }
+
     /** pregnancyStatus: the recorded DOC-021 status (pregnant | lactating | not_pregnant | unknown) or null when nobody has documented it. */
     record PatientProfile(String gender, java.time.LocalDate dob, String pregnancyStatus) {
     }

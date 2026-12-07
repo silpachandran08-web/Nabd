@@ -39,6 +39,13 @@ class PrescriptionPrintRepository {
     }
 
     /** CLN-005: the signer is the stored prescriptions.signed_by (backfilled by V1222), never read from audit_log. */
+    /** CLN-060: the modality a signed teleconsult prescription was written under (video, audio, text); empty on an ordinary visit. */
+    Optional<String> teleModality(UUID tenantId, UUID prescriptionId) {
+        return jdbc.query("SELECT p.tele_modality FROM prescriptions p JOIN queue_entries q ON q.tenant_id = p.tenant_id AND q.id = p.queue_entry_id "
+                        + "WHERE p.tenant_id = ? AND p.id = ? AND q.class = 'teleconsult' AND p.tele_modality IS NOT NULL",
+                (rs, i) -> rs.getString(1), tenantId, prescriptionId).stream().findFirst();
+    }
+
     Optional<Header> findHeader(UUID tenantId, UUID queueEntryId) {
         return jdbc.query("""
                 SELECT p.id, p.status, p.signed_at, p.doctor_id, p.signed_by AS signer_id, p.signed_by_registration_no, p.patient_id,

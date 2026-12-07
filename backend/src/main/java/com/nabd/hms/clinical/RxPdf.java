@@ -27,7 +27,14 @@ final class RxPdf {
     /** Everything printed, already formatted. signature: image bytes (PNG/JPEG) or null. qrText: the verify link. */
     record Sheet(String clinicName, String clinicPhone, String doctorName, String registrationNo, String council, byte[] signature,
                  String patientName, String ageSex, String issuedOn, String validUntil, String allergies, List<Medicine> medicines,
-                 String signedAt, String qrText, String reference) {
+                 String signedAt, String qrText, String reference, String teleLabel) {
+        /** Pre-CLN-060 shape: an ordinary (non-teleconsult) prescription. */
+        Sheet(String clinicName, String clinicPhone, String doctorName, String registrationNo, String council, byte[] signature,
+              String patientName, String ageSex, String issuedOn, String validUntil, String allergies, List<Medicine> medicines,
+              String signedAt, String qrText, String reference) {
+            this(clinicName, clinicPhone, doctorName, registrationNo, council, signature, patientName, ageSex, issuedOn, validUntil,
+                    allergies, medicines, signedAt, qrText, reference, null);
+        }
     }
 
     /** @param here CLN-025: true prints under "Dispensed here", false under "Buy outside"; null (unrouted) prints no section headings */
@@ -67,6 +74,7 @@ final class RxPdf {
         l.text(s.doctorName(), size * 1.15f, true);
         String reg = join("   ", s.registrationNo() == null ? null : "Reg. no: " + s.registrationNo(), s.council() == null ? null : "Council: " + s.council());
         if (!reg.isEmpty()) l.text(reg, size, false);
+        if (s.teleLabel() != null) l.text(s.teleLabel(), size, true); // CLN-060: "Teleconsultation (video)"
         l.rule();
         l.text("Patient: " + s.patientName() + "   Age/Sex: " + s.ageSex(), size, false);
         l.text("Issued: " + s.issuedOn() + "   Valid until: " + s.validUntil(), size, false);

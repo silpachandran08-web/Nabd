@@ -3181,6 +3181,8 @@ schemas:
       routing_recorded_at: operational
       cds_source: operational
       cds_rule_versions: operational
+      tele_modality: operational
+      tele_consult_type: operational
     notice_templates:
       key: operational
       market: operational
