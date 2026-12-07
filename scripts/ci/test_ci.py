@@ -12,7 +12,7 @@ class Pipeline(unittest.TestCase):
     wf = yaml.safe_load(R(".github/workflows/ci.yml"))
     def test_stage_budgets(self):
         j = self.wf["jobs"]
-        for name, mins in [("stage1-static", 15), ("stage2-unit", 20), ("stage3-integration", 120), ("stage6-build-and-scan", 30)]:
+        for name, mins in [("stage1-static", 15), ("stage2-unit", 35), ("stage3-integration", 120), ("stage6-build-and-scan", 30)]:
             self.assertEqual(j[name]["timeout-minutes"], mins, name)
     def test_required_checks_match_jobs(self):
         req = json.load(open(".github/branch-protection.json"))["required_status_checks"]["contexts"]

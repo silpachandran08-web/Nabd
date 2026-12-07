@@ -141,9 +141,16 @@ class PlgLiveCheckoutApiTest extends ApiTestBase {
 
         jdbc.update("UPDATE master.subscriptions SET mrr_cents = 1 WHERE tenant_id = ?", c.t().id());
         assertThat(webhook(body, sign(body), "evt_" + checkoutId).getStatusCode()).as("same event id").isEqualTo(HttpStatus.OK);
-        String charged = event("subscription.charged", ref);
-        assertThat(webhook(charged, sign(charged), "evt_other").getStatusCode()).as("a later charge of an activated checkout").isEqualTo(HttpStatus.OK);
-        assertThat(jdbc.queryForObject("SELECT mrr_cents FROM master.subscriptions WHERE tenant_id = ?", Integer.class, c.t().id())).as("upsert ran once").isEqualTo(1);
+        // M2: a later subscription.charged (new event id) extends the period to the provider's current_end; a repeat of that event id changes nothing
+        java.time.LocalDate before = jdbc.queryForObject("SELECT renewal_date FROM master.subscriptions WHERE tenant_id = ?", java.time.LocalDate.class, c.t().id());
+        long newEnd = java.time.LocalDate.now().plusMonths(2).atStartOfDay(java.time.ZoneOffset.UTC).plusHours(12).toEpochSecond();
+        String charged = "{\"event\":\"subscription.charged\",\"payload\":{\"subscription\":{\"entity\":{\"id\":\"" + ref + "\",\"current_end\":" + newEnd + "}}}}";
+        assertThat(webhook(charged, sign(charged), "evt_renew_1").getStatusCode()).isEqualTo(HttpStatus.OK);
+        java.time.LocalDate after = jdbc.queryForObject("SELECT renewal_date FROM master.subscriptions WHERE tenant_id = ?", java.time.LocalDate.class, c.t().id());
+        assertThat(after).as("renewal extends periodEnd").isAfter(before).isEqualTo(java.time.LocalDate.now().plusMonths(2));
+        jdbc.update("UPDATE master.subscriptions SET renewal_date = ? WHERE tenant_id = ?", before, c.t().id());
+        assertThat(webhook(charged, sign(charged), "evt_renew_1").getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(jdbc.queryForObject("SELECT renewal_date FROM master.subscriptions WHERE tenant_id = ?", java.time.LocalDate.class, c.t().id())).as("same event id is deduplicated").isEqualTo(before);
 
         String stranger = event("subscription.activated", "sub_not_ours");
         assertThat(webhook(stranger, sign(stranger), "evt_x").getStatusCode()).isEqualTo(HttpStatus.OK);

@@ -216,6 +216,19 @@ class PlgLiveVerificationApiTest extends ApiTestBase {
     }
 
     @Test
+    void m8_changingOnlyTheGstStateCodeResetsAVerifiedRegistration() throws Exception {
+        Clinic c = clinic(true);
+        String n = gstin("29");
+        Object id = submit(c, Map.of("kind", "gstin", "number", n, "state", "29")).getBody().get("id");
+        assertThat(decide(operator(), id, "verify", Map.of()).getStatusCode()).isEqualTo(HttpStatus.OK);
+        submit(c, Map.of("kind", "gstin", "number", n, "state", "29")); // identical resubmission stays verified
+        assertThat(jdbc.queryForObject("SELECT status FROM master.tenant_verifications WHERE id = ?", String.class, UUID.fromString((String) id))).isEqualTo("verified");
+        jdbc.update("UPDATE master.tenant_verifications SET state = '27' WHERE id = ?", UUID.fromString((String) id)); // the stored state differs from the resubmitted one
+        submit(c, Map.of("kind", "gstin", "number", n, "state", "29"));
+        assertThat(jdbc.queryForObject("SELECT status FROM master.tenant_verifications WHERE id = ?", String.class, UUID.fromString((String) id))).isEqualTo("format_valid");
+    }
+
+    @Test
     void operatorOnboardedClinicIsNeverGated() {
         Clinic c = clinic(false);
         inTenantTx(c.t().id(), () -> gate.require(OperatorVerification.Need.CONTROLLED_DRUGS));

@@ -116,7 +116,10 @@ class Runner:
                 return 0  # full shift: the final stage has nothing left to compare against
             for _ in range(self.cfg["analysis_seconds"] // self.cfg["sample_seconds"]):
                 self.sleep(self.cfg["sample_seconds"])
-                why = breach(self.cfg, *metrics.sample(self.cfg, pct))
+                try:
+                    why = breach(self.cfg, *metrics.sample(self.cfg, pct))
+                except Exception as e:  # M3: Prometheus down or no data is not healthy: roll back, never stay at the canary share
+                    why = f"no metrics ({type(e).__name__})"
                 if why:
                     ok, took = self.rollback(previous)
                     self.out(f"ABORT at {pct}%: {why}; rolled back to {previous} in {took:.0f}s")

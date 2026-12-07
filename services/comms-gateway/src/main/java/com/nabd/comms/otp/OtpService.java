@@ -64,6 +64,9 @@ public class OtpService {
         if ("trial_signup".equals(purpose) && tenant != null) { // PLG-OTP: trial_signup is pre-tenant only
             throw new InboxException(HttpStatus.BAD_REQUEST, "INVALID_OTP_REQUEST");
         }
+        if (tenant == null && !"staff_login".equals(purpose) && !"trial_signup".equals(purpose)) { // m6: patient purposes always belong to a clinic
+            throw new InboxException(HttpStatus.BAD_REQUEST, "INVALID_OTP_REQUEST");
+        }
         String lang = language != null && LANG.matcher(language).matches() ? language : "en";
         UUID owner = tenant == null ? NO_TENANT : tenant;
         byte[] hash = crypto.hash(phone);

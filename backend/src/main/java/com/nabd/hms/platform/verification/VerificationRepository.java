@@ -50,14 +50,14 @@ class VerificationRepository {
                 Boolean.class, tenantId, kinds.toArray(new String[0])));
     }
 
-    /** Creates or refreshes the registration. The same number that is already verified stays verified; any other change goes back to format_valid. */
+    /** Creates or refreshes the registration. The same number and state that are already verified stay verified; any other change goes back to format_valid. */
     UUID upsert(UUID tenantId, String kind, UUID subject, String number, String state, UUID submittedBy) {
         return jdbc.queryForObject("""
                 INSERT INTO master.tenant_verifications AS v (tenant_id, kind, subject_staff_id, number, state, submitted_by) VALUES (?,?,?,?,?,?)
                 ON CONFLICT (tenant_id, kind, subject_staff_id) DO UPDATE SET
-                  status = CASE WHEN v.status = 'verified' AND v.number = EXCLUDED.number THEN 'verified' ELSE 'format_valid' END,
-                  verified_by = CASE WHEN v.status = 'verified' AND v.number = EXCLUDED.number THEN v.verified_by END,
-                  verified_at = CASE WHEN v.status = 'verified' AND v.number = EXCLUDED.number THEN v.verified_at END,
+                  status = CASE WHEN v.status = 'verified' AND v.number = EXCLUDED.number AND v.state IS NOT DISTINCT FROM EXCLUDED.state THEN 'verified' ELSE 'format_valid' END,
+                  verified_by = CASE WHEN v.status = 'verified' AND v.number = EXCLUDED.number AND v.state IS NOT DISTINCT FROM EXCLUDED.state THEN v.verified_by END,
+                  verified_at = CASE WHEN v.status = 'verified' AND v.number = EXCLUDED.number AND v.state IS NOT DISTINCT FROM EXCLUDED.state THEN v.verified_at END,
                   reject_reason = NULL, number = EXCLUDED.number, state = EXCLUDED.state, submitted_by = EXCLUDED.submitted_by, updated_at = now()
                 RETURNING id
                 """, UUID.class, tenantId, kind, subject, number, state, submittedBy);

@@ -2,8 +2,8 @@
 """OPS-031 static container lint (no Docker needed). Usage: python3 scripts/ci/dockerfile_lint.py [repo-root]
 Every Dockerfile in the repo must: pin each external base image by sha256 digest (an ARG default counts), end in a
 non-root USER, keep secrets out of ARG/ENV, fetch remote files only with --checksum, and have a .dockerignore next to
-its build context. Every third-party workflow action must be pinned to a full commit SHA (GitHub-owned actions/* may use a major tag, which
-the ci.yml monorepo test reads; local ./ workflows excepted)."""
+its build context. Every workflow action in ci.yml and container-scan.yml, GitHub-owned actions/* included, must be pinned to a full commit SHA
+(local ./ workflows excepted)."""
 import re, subprocess, sys
 from pathlib import Path
 
@@ -64,7 +64,7 @@ def lint_workflow(text, name):
     errs = []
     for m in re.finditer(r"(?m)^\s*(?:-\s+)?uses:\s*([^\s#]+)", text):
         ref = m.group(1)
-        if ref.startswith("./") or ref.startswith("actions/"): continue
+        if ref.startswith("./"): continue
         if not re.search(r"@[0-9a-f]{40}$", ref):
             errs.append(f"{name}: action {ref} is not pinned to a commit SHA")
     return errs

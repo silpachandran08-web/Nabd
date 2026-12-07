@@ -59,6 +59,11 @@ class Rollout(unittest.TestCase):
         self.assertIn(OLD, r.log[-1]); self.assertIn("Weight=0", r.log[-2])
         self.assertFalse(any("Weight=25" in c for c in r.log))
 
+    def test_no_metrics_data_rolls_back_not_fails_open(self):
+        r, rc = run({})  # sample() raises: no data for the stage
+        self.assertEqual(rc, 3)
+        self.assertIn(OLD, r.log[-1]); self.assertIn("Weight=0", r.log[-2])
+
     def test_p95_breach_at_second_stage(self):
         slow = {"canary": {"error_rate": 0.2, "p95": 125}, "baseline": {"error_rate": 0.2, "p95": 100}}
         _, rc = run({"5": [GOOD], "25": [slow]})

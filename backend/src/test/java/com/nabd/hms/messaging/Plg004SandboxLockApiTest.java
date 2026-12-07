@@ -55,6 +55,8 @@ class Plg004SandboxLockApiTest extends ApiTestBase {
         su.update("INSERT INTO master.provisioning_jobs (id, tenant_slug, tenant_name, region, owner_email, owner_name, brand_name, path, origin, plan_code, demo_specialty, trial_signup_id, created_tenant_id) " +
                 "VALUES (?,?,?,?,?,?,?,'self_serve','self_serve','trial','dental',?,?)", UUID.randomUUID(), "sbx-" + t.slug(), "Sandbox Clinic", "IN", "o-" + signup + "@trial.nabd.invalid", "Owner", "Sandbox Clinic", signup, t.id());
         su.update("UPDATE tenants SET status = 'trialing', data_gate = 'demo_only' WHERE id = ?", t.id());
+        UUID plan = seedPlan("sbx-" + UUID.randomUUID().toString().substring(0, 8), 1000, "INR", 5);
+        su.update("INSERT INTO master.subscriptions (tenant_id, plan_id, mrr_cents, currency, renewal_date, status, trial_ends_at) VALUES (?,?,1000,'INR',current_date + 30,'trialing', now() + interval '5 days')", t.id(), plan);
         return t;
     }
 
@@ -69,6 +71,18 @@ class Plg004SandboxLockApiTest extends ApiTestBase {
         new JdbcTemplate(superuserDataSource()).update("UPDATE tenants SET status = 'active' WHERE id = ?", t.id()); // converted
         assertThat(inTenantTx(t.id(), () -> lock.active(t.id()))).isFalse();
         assertThat(inTenantTx(t.id(), () -> lock.allowsRecipient(t.id(), OTHER_MOBILE))).isTrue();
+    }
+
+    @Test
+    void m7_theLockFollowsTheUnconvertedSubscription_notTheDataGate() {
+        SeededTenant t = sandboxTenant();
+        JdbcTemplate su = new JdbcTemplate(superuserDataSource());
+        su.update("ALTER TABLE tenants DISABLE TRIGGER USER");
+        try { su.update("UPDATE tenants SET data_gate = 'live' WHERE id = ?", t.id()); } finally { su.update("ALTER TABLE tenants ENABLE TRIGGER USER"); } // the gate flips before payment (trigger bypassed): the anti-spam lock must hold
+        assertThat(inTenantTx(t.id(), () -> lock.active(t.id()))).isTrue();
+        assertThat(inTenantTx(t.id(), () -> lock.allowsRecipient(t.id(), OTHER_MOBILE))).isFalse();
+        su.update("UPDATE master.subscriptions SET trial_ends_at = NULL WHERE tenant_id = ?", t.id()); // conversion clears it
+        assertThat(inTenantTx(t.id(), () -> lock.active(t.id()))).isFalse();
     }
 
     @Test

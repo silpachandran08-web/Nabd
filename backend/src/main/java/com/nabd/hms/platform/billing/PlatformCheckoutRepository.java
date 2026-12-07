@@ -32,6 +32,11 @@ class PlatformCheckoutRepository {
         return jdbc.queryForObject("SELECT r.currency FROM tenants t JOIN regions r ON r.code = t.region_code WHERE t.id = ?", String.class, tenantId);
     }
 
+    java.time.ZoneId tenantZone(UUID tenantId) {
+        String z = jdbc.queryForObject("SELECT timezone FROM tenants WHERE id = ?", String.class, tenantId);
+        return z == null || z.isBlank() ? java.time.ZoneOffset.UTC : java.time.ZoneId.of(z);
+    }
+
     /** false when this step-up confirmation already opened a checkout. */
     boolean insert(UUID id, UUID tenantId, UUID planId, String provider, UUID staffId, UUID stepUpId) {
         try {

@@ -26,6 +26,12 @@ class Plt048ErasureRegistryTest extends ApiTestBase {
     /** Tables the engine deletes itself through their parent before the registry's own DELETEs (ErasureService.finish). */
     private static final Set<String> HANDLED_BY_ENGINE = Set.of("proxy_invites", "secure_link_opens");
 
+    /**
+     * m9: master-schema tables an erasure never touches, with the legal basis. They hold clinic business identifiers (GSTIN, PAN, licence and
+     * registration numbers), not patient data, so no PatientDataExporter declares them. Add a table here only with a stated basis.
+     */
+    private static final Map<String, String> ERASURE_EXEMPT = Map.of("master.tenant_verifications", "tax/regulatory retention");
+
     private final JdbcTemplate su = new JdbcTemplate(superuserDataSource());
 
     @Autowired DsrExportService exports;
@@ -34,6 +40,18 @@ class Plt048ErasureRegistryTest extends ApiTestBase {
         List<Table> all = new ArrayList<>();
         exports.registry().forEach(e -> all.addAll(e.tables()));
         return all;
+    }
+
+    @Test
+    void m9_exemptMasterTablesExistCarryALegalBasisAndAreNeverPatientExports() {
+        Set<String> exported = new TreeSet<>();
+        declared().forEach(t -> exported.add(t.name()));
+        ERASURE_EXEMPT.forEach((table, basis) -> {
+            assertThat(basis).as("legal basis of %s", table).isNotBlank();
+            assertThat(su.queryForObject("SELECT to_regclass(?) IS NOT NULL", Boolean.class, table)).as("%s exists", table).isTrue();
+            assertThat(exported).as("%s is not a patient export", table).doesNotContain(table, table.substring(table.indexOf('.') + 1));
+        });
+        assertThat(ERASURE_EXEMPT).containsEntry("master.tenant_verifications", "tax/regulatory retention");
     }
 
     @Test

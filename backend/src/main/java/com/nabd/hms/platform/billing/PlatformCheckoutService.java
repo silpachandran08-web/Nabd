@@ -141,11 +141,27 @@ public class PlatformCheckoutService {
             return;
         }
         PlatformCheckoutRepository.Checkout c = repo.byRef(ref).orElse(null);
-        if (c == null || !repo.firstDelivery(eventId, provider.provider(), c.tenantId(), type) || !PAID_EVENTS.contains(type) || !repo.activate(c.id())) {
+        if (c == null || !repo.firstDelivery(eventId, provider.provider(), c.tenantId(), type) || !PAID_EVENTS.contains(type)) {
             return;
         }
-        // the first paid event: the same upsert an operator uses (system actor), priced from the plan, a month on
-        billing.upsert(c.tenantId(), new SubscriptionUpsertRequest(c.planId(), null, LocalDate.now(clock).plusMonths(1), false), null, "0.0.0.0");
-        log.info("platform checkout {} activated for tenant {}", c.id(), c.tenantId());
+        // M2: the first paid event activates the checkout; every later new paid event (a renewal charge) extends the period to the provider's current_end.
+        // A repeat of an event id never gets here (firstDelivery); a checkout that is neither created nor activated is left alone.
+        boolean first = repo.activate(c.id());
+        if (!first && !"activated".equals(c.status())) {
+            return;
+        }
+        LocalDate end = periodEnd(root, repo.tenantZone(c.tenantId()));
+        billing.upsert(c.tenantId(), new SubscriptionUpsertRequest(c.planId(), null, end, false), null, "0.0.0.0");
+        log.info("platform checkout {} {} for tenant {}", c.id(), first ? "activated" : "renewed", c.tenantId());
+    }
+
+    /** current_end (epoch seconds) of the provider's subscription in the tenant's time zone; a month on when it is missing or not in the future. */
+    private LocalDate periodEnd(JsonNode root, java.time.ZoneId zone) {
+        long ts = root.path("payload").path("subscription").path("entity").path("current_end").asLong(0);
+        if (ts > 0) {
+            LocalDate d = java.time.Instant.ofEpochSecond(ts).atZone(zone).toLocalDate();
+            if (d.isAfter(LocalDate.now(clock))) return d;
+        }
+        return LocalDate.now(clock).plusMonths(1);
     }
 }

@@ -58,8 +58,11 @@ jobs:
         with: { python-version: "3.12" }
       - uses: sigstore/cosign-installer@v3.7.0
       - name: Verify the cosign signature of both digests (keyless, signed by this repository's CI on main)
+        env:
+          CORE_IMAGE: ${{ inputs.core_image }}
+          WEB_IMAGE: ${{ inputs.web_image }}
         run: |
-          for img in "${{ inputs.core_image }}" "${{ inputs.web_image }}"; do
+          for img in "$CORE_IMAGE" "$WEB_IMAGE"; do
             cosign verify "$img" \
               --certificate-oidc-issuer https://token.actions.githubusercontent.com \
               --certificate-identity "https://github.com/${{ github.repository }}/.github/workflows/ci.yml@refs/heads/main"
@@ -70,15 +73,28 @@ jobs:
           echo "${{ secrets.STAGING_IN_KUBECONFIG }}" | base64 -d > ~/.kube/staging
           echo "${{ secrets.PROD_IN_KUBECONFIG }}" | base64 -d > ~/.kube/prod
       - name: Digest must be the one staging-in is running (promote what was tested)
+        env:
+          CORE_IMAGE: ${{ inputs.core_image }}
         run: |
           live=$(KUBECONFIG=~/.kube/staging kubectl -n staging-in get deploy core -o jsonpath='{.spec.template.spec.containers[0].image}')
-          [ "$live" = "${{ inputs.core_image }}" ] || { echo "staging-in runs $live, not the requested digest"; exit 1; }
+          [ "$live" = "$CORE_IMAGE" ] || { echo "staging-in runs $live, not the requested digest"; exit 1; }
       - name: Render (refuses tags) and check
+        env:
+          CORE_IMAGE: ${{ inputs.core_image }}
+          WEB_IMAGE: ${{ inputs.web_image }}
         run: |
           pip install -q pyyaml
-          python3 infra/prod-in/promote.py --core "${{ inputs.core_image }}" --web "${{ inputs.web_image }}" --out out
+          python3 infra/prod-in/promote.py --core "$CORE_IMAGE" --web "$WEB_IMAGE" --out out
       - name: Deploy window guard (OPS-038, cell-local peak hours; hotfix needs an approver)
-        run: python3 infra/prod-in/canary/canary.py guard --cell prod-in ${{ inputs.hotfix && format('--hotfix --approver "{0}"', inputs.approver) || '' }}
+        env:
+          APPROVER: ${{ inputs.approver }}
+          HOTFIX: ${{ inputs.hotfix }}
+        run: |
+          if [ "$HOTFIX" = "true" ]; then
+            python3 infra/prod-in/canary/canary.py guard --cell prod-in --hotfix --approver "$APPROVER"
+          else
+            python3 infra/prod-in/canary/canary.py guard --cell prod-in
+          fi
       # Canary 5% -> 25% -> 100% with auto-rollback: `canary.py run --apply` once the canary target group and core-canary Deployment exist
       # (DEC-21; docs/runbooks/prod-canary-rollback.md). Until then the rolling Apply below remains the deploy.
       - name: Apply

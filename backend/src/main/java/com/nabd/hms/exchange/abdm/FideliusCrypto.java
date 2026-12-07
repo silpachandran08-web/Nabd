@@ -37,6 +37,7 @@ final class FideliusCrypto {
     private final byte[] senderNonce = new byte[32];
     private final byte[] key;
     private final byte[] iv;
+    private boolean used;
 
     /** @throws IllegalArgumentException when the HIU's key or nonce is not a valid Curve25519 key / 32-byte value: nothing is encrypted */
     FideliusCrypto(String requesterPublicKey, String requesterNonce) {
@@ -59,7 +60,10 @@ final class FideliusCrypto {
         }
     }
 
+    /** One-shot: the GCM key and IV are fixed per instance, so a second call would reuse them. */
     Encrypted encrypt(byte[] plaintext) {
+        if (used) throw new IllegalStateException("FideliusCrypto is one-shot");
+        used = true;
         try {
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
             c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(128, iv));

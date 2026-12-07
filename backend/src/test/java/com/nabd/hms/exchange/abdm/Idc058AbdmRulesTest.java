@@ -97,6 +97,11 @@ class Idc058AbdmRulesTest {
         FideliusCrypto.Encrypted again = new FideliusCrypto(pub, Base64.getEncoder().encodeToString(nonce)).encrypt(plain);
         assertThat(again.content()).isNotEqualTo(e.content());
         assertThat(again.senderPublicKey()).isNotEqualTo(e.senderPublicKey());
+        // M1: two entries never share a sender nonce, and one instance encrypts only once (no GCM key/IV reuse)
+        assertThat(again.senderNonce()).isNotEqualTo(e.senderNonce());
+        FideliusCrypto once = new FideliusCrypto(pub, Base64.getEncoder().encodeToString(nonce));
+        once.encrypt(plain);
+        assertThatThrownBy(() -> once.encrypt(plain)).isInstanceOf(IllegalStateException.class);
         // the X.509 form of the HIU key is accepted too
         byte[] spki = new byte[44];
         System.arraycopy(new byte[]{0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x6e, 0x03, 0x21, 0x00}, 0, spki, 0, 12);

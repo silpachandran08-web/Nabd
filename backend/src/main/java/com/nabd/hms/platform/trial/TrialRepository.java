@@ -111,10 +111,10 @@ class TrialRepository {
                 (rs, i) -> new Refs(UUID.fromString(rs.getString(1)), UUID.fromString(rs.getString(2))), signupId).stream().findFirst();
     }
 
-    /** The owner's mobile hash for a clinic that is a trialing sandbox still on demo data only (converting opens the gate, ADM-009); empty for every other clinic. */
+    /** The owner's mobile hash for a clinic that is a trialing sandbox whose subscription is not converted (trial_ends_at is cleared on conversion; m7: not keyed on data_gate, which ADM-009 may flip before payment); empty for every other clinic. */
     Optional<String> sandboxOwnerMobileHash(UUID tenantId) {
         return jdbc.query("SELECT s.mobile_hash FROM tenants t JOIN master.provisioning_jobs j ON j.created_tenant_id = t.id JOIN master.trial_signups s ON s.id = j.trial_signup_id " +
-                        "WHERE t.id = ? AND t.status = 'trialing' AND t.data_gate = 'demo_only'",
+                        "JOIN master.subscriptions sub ON sub.tenant_id = t.id WHERE t.id = ? AND t.status = 'trialing' AND sub.trial_ends_at IS NOT NULL",
                 (rs, i) -> rs.getString(1), tenantId).stream().findFirst();
     }
 }

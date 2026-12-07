@@ -415,16 +415,13 @@ class AbdmHipService {
         }
         if (p == null) return;
         try {
-            FideliusCrypto crypto = new FideliusCrypto(claimed.hiuPublicKey(), claimed.hiuNonce());
-            List<Map<String, Object>> entries = new ArrayList<>();
-            FideliusCrypto.Encrypted first = null;
+            // M1: a fresh key pair and nonce per bundle (AES-GCM never reuses a key/IV), one entry per page
+            int n = p.bundles().size(), page = 0;
             for (Map.Entry<String, String> b : p.bundles().entrySet()) {
                 byte[] plain = b.getValue().getBytes(StandardCharsets.UTF_8);
-                FideliusCrypto.Encrypted e = crypto.encrypt(plain);
-                if (first == null) first = e;
-                entries.add(entry(b.getKey(), e.content(), plain));
+                FideliusCrypto.Encrypted e = new FideliusCrypto(claimed.hiuPublicKey(), claimed.hiuNonce()).encrypt(plain);
+                push.push(claimed.dataPushUrl(), payload(claimed, e, List.of(entry(b.getKey(), e.content(), plain)), page++, n));
             }
-            push.push(claimed.dataPushUrl(), payload(claimed, first, entries));
         } catch (RuntimeException e) {
             log.warn("abdm push not accepted for tenant {} ({})", tenant, e.getClass().getSimpleName()); // log-phi-ok: id and class only
             if (claimed.attempts() >= MAX_ATTEMPTS || !clock.now().isBefore(claimed.hiuKeyExpiry())) failTerminal(tenant, id, "push-failed");
@@ -494,7 +491,7 @@ class AbdmHipService {
         return e;
     }
 
-    private static Map<String, Object> payload(HiRequests.Row r, FideliusCrypto.Encrypted k, List<Map<String, Object>> entries) {
+    private static Map<String, Object> payload(HiRequests.Row r, FideliusCrypto.Encrypted k, List<Map<String, Object>> entries, int page, int pages) {
         Map<String, Object> dh = new LinkedHashMap<>();
         dh.put("expiry", r.hiuKeyExpiry().toString());
         dh.put("parameters", "Curve25519/32byte random key");
@@ -505,8 +502,8 @@ class AbdmHipService {
         km.put("dhPublicKey", dh);
         km.put("nonce", k.senderNonce());
         Map<String, Object> p = new LinkedHashMap<>();
-        p.put("pageNumber", 0);
-        p.put("pageCount", 1);
+        p.put("pageNumber", page);
+        p.put("pageCount", pages);
         p.put("transactionId", r.transactionId());
         p.put("entries", entries);
         p.put("keyMaterial", km);

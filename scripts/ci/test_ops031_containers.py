@@ -43,7 +43,7 @@ class Lint(unittest.TestCase):
     def test_workflow_actions_must_be_sha_pinned(self):
         sha = "1" * 40
         self.assertEqual(L.lint_workflow(f"- uses: a/b@{sha}  # v1\n- uses: ./.github/workflows/x.yml\n", "w"), [])
-        self.assertEqual(L.lint_workflow("- uses: actions/checkout@v4\n", "w"), [])
+        self.assertTrue(L.lint_workflow("- uses: actions/checkout@v4\n", "w"))  # m5: no actions/ exemption
         self.assertTrue(L.lint_workflow("- uses: a/b@v4\n", "w"))
         self.assertTrue(L.lint_workflow("  uses: a/b@main\n", "w"))
 
