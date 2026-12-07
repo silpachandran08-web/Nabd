@@ -69,7 +69,7 @@ class Rollout(unittest.TestCase):
         self.assertEqual(run({"5": [edge], "25": [edge]})[1], 0)
 
     def test_rollback_over_deadline_is_reported(self):
-        r = canary.Runner(CFG, clock=type("C", (), {"t": 0, "__call__": lambda s: setattr(s, "t", s.t + 100) or s.t})())
+        r = canary.Runner(CFG, clock=type("C", (), {"t": 0, "__call__": lambda s: setattr(s, "t", s.t + 200) or s.t})())
         r.out = lambda s: None
         self.assertFalse(r.rollback(OLD)[0])
 
