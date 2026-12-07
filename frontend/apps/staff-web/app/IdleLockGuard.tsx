@@ -100,7 +100,7 @@ export default function IdleLockGuard({ children }: { children: React.ReactNode 
       }
       // keepSession: a 401 here is a wrong PIN (the token was just refreshed), not an expired session.
       try {
-        await api.post("/auth/unlock", { pin }, { keepSession: true });
+        await api.post("/auth/unlock", { pin }, { keepSession: true, noRetry: true });
       } catch (e) {
         if (!(e instanceof ApiError)) throw e;
         if (e.status === 423) setError(lockedMessage(e.problem.retryAfterSeconds as number | undefined)); // locked out: distinct from a wrong PIN
