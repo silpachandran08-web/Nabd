@@ -28,6 +28,9 @@
   "templates/vaccine_due: missing te",
   "templates/vaccine_due_with_visit: missing hi",
   "templates/vaccine_due_with_visit: missing kn",
-  "templates/vaccine_due_with_visit: missing te"
+  "templates/vaccine_due_with_visit: missing te",
+  "templates/visit_intake_offer: missing hi",
+  "templates/visit_intake_offer: missing kn",
+  "templates/visit_intake_offer: missing te"
  ]
 }
