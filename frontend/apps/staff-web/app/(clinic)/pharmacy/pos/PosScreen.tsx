@@ -182,12 +182,12 @@ export default function PosScreen() {
   const stockProblem = offline ? (cart.some((l) => localPicks?.[l.item.id] === null) ? t("offlineStock") : null) : cart.length > 0 && pickError?.key === cartKey ? pickError.value : null;
   // offline: first-expiry-first on the copy's unexpired active batches, by the clinic date (never earlier than the last sync's date)
   const day = copy ? saleDay(toClinicDateTime(clock).date, toClinicDateTime(copy.syncedAt).date) : "";
-  const localPicks = useMemo(() => {
+  const localPicks = (() => {
     if (!offline || !copy) return null;
     const out: Record<string, ReturnType<typeof pickFefo>> = {};
     for (const l of cart) out[l.item.id] = pickFefo(sellableBatches(copy, l.item.id, day), l.qty);
     return out;
-  }, [offline, copy, cart, day]);
+  })();
   const localLabels = (l: CartLine) => {
     const p = localPicks?.[l.item.id];
     if (!p || !copy) return [];

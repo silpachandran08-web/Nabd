@@ -108,19 +108,21 @@ class TenantFeedTest extends ControlPlaneTestBase {
     @Test
     void aPoisonEventDoesNotBlockTheFeedAndEndsInTheDeadLetterStream() {
         UUID good = UUID.randomUUID();
-        long before = size("ev:in:dlq");
-        valkey.opsForStream().add(StreamRecords.string(Map.of("ce", "{\"specversion\":\"1.0\",\"type\":\"organization.tenant.status_changed.v1\","
-                + "\"tenantid\":\"not-a-uuid\",\"data\":{\"to\":\"active\",\"version\":60}}")).withStreamKey(STREAM));
+        // the cell's dead-letter stream is shared with other tests' poison entries: find ours by its entry id
+        String poisonId = valkey.opsForStream().add(StreamRecords.string(Map.of("ce", "{\"specversion\":\"1.0\",\"type\":\"organization.tenant.status_changed.v1\","
+                + "\"tenantid\":\"not-a-uuid\",\"data\":{\"to\":\"active\",\"version\":60}}")).withStreamKey(STREAM)).getValue();
         publish(STREAM, "organization.tenant.status_changed.v1", good, 61, d -> d.put("to", "active"));
         eventually(10_000, () -> row(good) != null); // not held up behind the poison entry
-        eventually(45_000, () -> size("ev:in:dlq") == before + 1); // 5 attempts, one every 5 s
-        JsonNode last = json.valueToTree(valkey.opsForStream().reverseRange("ev:in:dlq", org.springframework.data.domain.Range.unbounded()).get(0).getValue());
-        assertEquals(STREAM, last.path("originalStream").asString(""));
-        assertEquals(TenantFeed.GROUP, last.path("consumer").asString(""));
+        eventually(45_000, () -> dlqEntry(poisonId) != null); // 5 attempts, one every 5 s
+        JsonNode ours = dlqEntry(poisonId);
+        assertEquals(STREAM, ours.path("originalStream").asString(""));
+        assertEquals(TenantFeed.GROUP, ours.path("consumer").asString(""));
     }
 
-    private long size(String stream) {
-        Long n = valkey.opsForStream().size(stream);
-        return n == null ? 0 : n;
+    private JsonNode dlqEntry(String entryId) {
+        var all = valkey.opsForStream().range("ev:in:dlq", org.springframework.data.domain.Range.unbounded());
+        if (all == null) return null;
+        return all.stream().map(r -> (JsonNode) json.valueToTree(r.getValue()))
+                .filter(n -> entryId.equals(n.path("entryId").asString(""))).findFirst().orElse(null);
     }
 }
