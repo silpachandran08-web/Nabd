@@ -27,7 +27,7 @@ class IncidentMailer {
                 sender.send(address, subject, body);
                 sent++;
             } catch (RuntimeException e) {
-                log.warn("incident mail was not accepted by the sender ({})", e.getClass().getSimpleName());
+                log.warn("incident mail was not accepted by the sender ({})", e.getClass().getSimpleName()); // log-phi-ok: exception class name only
             }
         }
         return sent;

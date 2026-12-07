@@ -56,8 +56,8 @@ class SignedConsultsJdbc implements SignedConsults {
                         rs.getString("sig_pattern"), rs.getString("frequency"), rs.getString("duration"), rs.getString("route"),
                         rs.getString("instructions"), rs.getBigDecimal("quantity"), rs.getString("quantity_unit")),
                 t, queueEntryId);
-        return jdbc.query("SELECT COALESCE(signed_by, doctor_id) AS prescriber_id, signed_at, sensitivity FROM prescriptions p WHERE p.tenant_id = ? AND p.queue_entry_id = ? AND p.status = 'signed'" + live,
-                (rs, i) -> new Prescription(rs.getObject("prescriber_id", UUID.class),
+        return jdbc.query("SELECT id, COALESCE(signed_by, doctor_id) AS prescriber_id, signed_at, sensitivity FROM prescriptions p WHERE p.tenant_id = ? AND p.queue_entry_id = ? AND p.status = 'signed'" + live,
+                (rs, i) -> new Prescription(rs.getObject("id", UUID.class), rs.getObject("prescriber_id", UUID.class),
                         rs.getTimestamp("signed_at") == null ? null : rs.getTimestamp("signed_at").toInstant(), lines,
                         List.copyOf(SensitivityLabeler.labels(rs))),
                 t, queueEntryId).stream().findFirst().orElse(null);

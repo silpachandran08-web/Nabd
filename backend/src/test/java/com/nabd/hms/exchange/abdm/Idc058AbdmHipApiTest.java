@@ -122,6 +122,7 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
     @Autowired TenantContext tenantContext;
     @Autowired AuditService audit;
     @Autowired ActorDirectory actors;
+    @Autowired com.nabd.hms.queue.api.VisitEncounters visits;
 
     private AbdmTenants tenants;
     private HealthIds healthIds;
@@ -208,7 +209,7 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
             }
         };
         ConsentBundles bundles = com.nabd.hms.exchange.ConsentBundlesTestFactory.create(consent, people, readerDb, reader, clock);
-        service = new AbdmHipService(tenants, consent, bundles, healthIds, people, gateway, push, repo, scope, tenantContext, clock, audit, actors, Duration.ofMinutes(15), Duration.ofMinutes(5));
+        service = new AbdmHipService(tenants, consent, bundles, healthIds, people, gateway, push, repo, scope, tenantContext, clock, audit, actors, visits, Duration.ofMinutes(15), Duration.ofMinutes(5));
         hiu = KeyPairGenerator.getInstance("X25519").generateKeyPair();
         hiuNonce = new byte[32];
         new java.security.SecureRandom().nextBytes(hiuNonce);
@@ -361,7 +362,7 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
     @Test
     void ac2_aRequestIsReleasedByTheDoctorAndPushedEncryptedOnlyWithinTheConsent() throws Exception {
         String id = granted("consent-" + UUID.randomUUID());
-        service.healthInformationRequest("HIP-58", "req-hi", hiRequest("tx-1", id));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-hi", hiRequest("tx-1", id));
         verify(gateway, timeout(5000)).acknowledgeHealthInformationRequest("req-hi", "tx-1", true);
         HiRequests.Row queued = row("tx-1");
         assertThat(queued.status()).isEqualTo("AWAITING_REVIEW");
@@ -369,7 +370,7 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
         assertThat(queued.reviewDueAt()).isAfter(queued.createdAt()).isBeforeOrEqualTo(queued.createdAt().plus(Duration.ofMinutes(15).plusSeconds(5)));
         assertThat(queued.escalateAt()).isBefore(queued.reviewDueAt());
         // a redelivery is acknowledged again and queues nothing new
-        service.healthInformationRequest("HIP-58", "req-hi2", hiRequest("tx-1", id));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-hi2", hiRequest("tx-1", id));
         assertThat(inTenantTx(w.tenant(), () -> repo.list(null, 100))).hasSize(1);
         verify(gateway, never()).notifyTransfer(anyString(), anyString(), anyString(), anyBoolean(), anyList(), anyString());
 
@@ -434,20 +435,20 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
         badKey.put("hiRequest", hr);
         bad.put("tx-badkey", badKey);
         for (Map.Entry<String, Map<String, Object>> e : bad.entrySet()) {
-            service.healthInformationRequest("HIP-58", "req-" + e.getKey(), e.getValue());
+            service.healthInformationRequest("HIP-58", "HIU-1", "req-" + e.getKey(), e.getValue());
             assertThat(row(e.getKey())).as(e.getKey()).isNull();
             verify(gateway, timeout(5000)).acknowledgeHealthInformationRequest("req-" + e.getKey(), e.getKey(), false);
         }
         // a push URL the clinic may not call
         when(push.acceptable("https://hiu.example.org/push")).thenReturn(false);
-        service.healthInformationRequest("HIP-58", "req-url", hiRequest("tx-url", id));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-url", hiRequest("tx-url", id));
         assertThat(row("tx-url")).isNull();
         // the same transaction id for another consent is never a replay
         when(push.acceptable(anyString())).thenReturn(true);
-        service.healthInformationRequest("HIP-58", "req-ok", hiRequest("tx-ok", id));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-ok", hiRequest("tx-ok", id));
         assertThat(row("tx-ok")).isNotNull();
         String other = granted("consent-other-" + UUID.randomUUID());
-        service.healthInformationRequest("HIP-58", "req-reuse", hiRequest("tx-ok", other));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-reuse", hiRequest("tx-ok", other));
         verify(gateway, timeout(5000)).acknowledgeHealthInformationRequest("req-reuse", "tx-ok", false);
         assertThat(row("tx-ok").consentRef()).isEqualTo(id);
     }
@@ -458,10 +459,50 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
         World mine = w;
         w = seed(); // a second clinic
         when(tenants.tenantForHip("HIP-OTHER")).thenReturn(Optional.of(w.tenant()));
-        service.healthInformationRequest("HIP-OTHER", "req-x", hiRequest("tx-x", id));
+        service.healthInformationRequest("HIP-OTHER", "HIU-1", "req-x", hiRequest("tx-x", id));
         assertThat(row("tx-x")).isNull(); // the consent plane shows the artefact to its own clinic only
         verify(gateway, timeout(5000)).acknowledgeHealthInformationRequest("req-x", "tx-x", false);
         w = mine;
+    }
+
+    // ------------------------------------------------------------------ Opus gate #1, #4, #9 (IN-3b)
+
+    @Test
+    void gate1_onlyTheTreatingDoctorReleasesOrSeesTheRequest_aSecondClinicianGets403() throws Exception {
+        UUID other = UUID.randomUUID();
+        try (Connection c = su()) {
+            ins(c, "INSERT INTO staff (id, tenant_id, role_id, email, name, status, is_clinician) VALUES (?, ?, (SELECT role_id FROM staff WHERE id = ?), ?, 'Dr Other Test', 'active', true)",
+                    other, w.tenant(), w.doctor(), "idc058-" + other + "@a.com");
+        }
+        String id = granted("consent-" + UUID.randomUUID());
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-g1", hiRequest("tx-g1", id));
+        assertThat(problem(() -> release("tx-g1", other, false)).typeSlug()).isEqualTo("review-not-allowed");
+        UUID rid = row("tx-g1").id();
+        assertThat(problem(() -> inTenantTx(w.tenant(), () -> service.deny(rid, other, false))).typeSlug()).isEqualTo("review-not-allowed");
+        assertThat(row("tx-g1").status()).isEqualTo("AWAITING_REVIEW");
+        // the queue: the treating doctor sees it, the other clinician does not, compliance:view sees all
+        assertThat(inTenantTx(w.tenant(), () -> service.list(null, w.doctor(), false))).extracting(HiRequests.Row::id).contains(rid);
+        assertThat(inTenantTx(w.tenant(), () -> service.list(null, other, false))).extracting(HiRequests.Row::id).doesNotContain(rid);
+        assertThat(inTenantTx(w.tenant(), () -> service.list(null, other, true))).extracting(HiRequests.Row::id).contains(rid);
+        assertThat(release("tx-g1", w.doctor(), false).status()).isEqualTo("RELEASED");
+    }
+
+    @Test
+    void gate4_onlyTheConsentedHiuMayAsk_andAConsentWithoutAnHiuIsNotMirrored() {
+        String id = granted("consent-" + UUID.randomUUID());
+        service.healthInformationRequest("HIP-58", "other-hiu", "req-g4a", hiRequest("tx-g4a", id));
+        service.healthInformationRequest("HIP-58", null, "req-g4b", hiRequest("tx-g4b", id));
+        assertThat(row("tx-g4a")).isNull();
+        assertThat(row("tx-g4b")).isNull();
+        verify(gateway, timeout(5000)).acknowledgeHealthInformationRequest("req-g4a", "tx-g4a", false);
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-g4c", hiRequest("tx-g4c", id));
+        assertThat(row("tx-g4c").status()).isEqualTo("AWAITING_REVIEW");
+
+        String noHiu = "consent-" + UUID.randomUUID();
+        Map<String, Object> n = grant(noHiu);
+        ((Map) ((Map) ((Map) n.get("notification")).get("consentDetail"))).remove("hiu"); // the detail map is the notify() LinkedHashMap
+        service.consentNotify("HIP-58", "req-g4d", n);
+        assertThat(artefacts(noHiu)).isZero();
     }
 
     // ------------------------------------------------------------------ AC3: ABDM revokes or expires
@@ -469,7 +510,7 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
     @Test
     void ac3_aRevokedOrExpiredConsentClosesTheMirrorAtOnceAndEndsOpenRequests() {
         String id = granted("consent-" + UUID.randomUUID());
-        service.healthInformationRequest("HIP-58", "req-a", hiRequest("tx-a", id));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-a", hiRequest("tx-a", id));
         assertThat(row("tx-a").status()).isEqualTo("AWAITING_REVIEW");
         Instant start = Instant.now();
         service.consentNotify("HIP-58", "req-rev", notify(id, "REVOKED", List.of(), "2026-01-01T00:00:00Z", "2026-06-30T00:00:00Z", Instant.now().plusSeconds(60), List.of()));
@@ -479,7 +520,7 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
         assertThat(row("tx-a").failureCode()).isEqualTo("consent-ended");
         assertThat(problem(() -> release("tx-a", w.doctor(), false)).typeSlug()).isEqualTo("illegal-state");
         // nothing new is accepted for it, and a late GRANTED for the same id does not reopen it
-        service.healthInformationRequest("HIP-58", "req-b", hiRequest("tx-b", id));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-b", hiRequest("tx-b", id));
         assertThat(row("tx-b")).isNull();
         service.consentNotify("HIP-58", "req-again", grant(id));
         assertThat(artefactStatus(id)).isEqualTo("REVOKED");
@@ -490,7 +531,7 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
         assertThat(artefactStatus(id2)).isEqualTo("EXPIRED");
         // a revocation of an ACTIVE (already released) consent too, and a push that was due is then never made
         String id3 = granted("consent-" + UUID.randomUUID());
-        service.healthInformationRequest("HIP-58", "req-c", hiRequest("tx-c", id3));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-c", hiRequest("tx-c", id3));
         release("tx-c", w.doctor(), false);
         service.consentNotify("HIP-58", "req-rev3", notify(id3, "REVOKED", List.of(), "2026-01-01T00:00:00Z", "2026-06-30T00:00:00Z", Instant.now().plusSeconds(60), List.of()));
         assertThat(artefactStatus(id3)).isEqualTo("REVOKED");
@@ -507,8 +548,8 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
     @Test
     void anUnreviewedRequestEscalatesToThePrivacyOfficerAndThenTimesOutWithoutReleasing() throws Exception {
         String id = granted("consent-" + UUID.randomUUID());
-        service.healthInformationRequest("HIP-58", "req-e", hiRequest("tx-e", id));
-        service.healthInformationRequest("HIP-58", "req-t", hiRequest("tx-t", id));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-e", hiRequest("tx-e", id));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-t", hiRequest("tx-t", id));
         // the escalation point passes
         SU.update("UPDATE abdm_hi_requests SET escalate_at = now() - interval '1 minute' WHERE transaction_id IN ('tx-e', 'tx-t')");
         service.runTenant(w.tenant());
@@ -530,7 +571,7 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
     @Test
     void aDeniedRequestIsNeverPushed_andAFailingPushRetriesThenFails() throws Exception {
         String id = granted("consent-" + UUID.randomUUID());
-        service.healthInformationRequest("HIP-58", "req-d", hiRequest("tx-d", id));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-d", hiRequest("tx-d", id));
         UUID d = row("tx-d").id();
         assertThat(inTenantTx(w.tenant(), () -> service.deny(d, w.doctor(), false)).status()).isEqualTo("DENIED");
         assertThat(problem(() -> release("tx-d", w.doctor(), false)).typeSlug()).isEqualTo("illegal-state");
@@ -538,7 +579,7 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
         verify(push, never()).push(anyString(), any());
         verify(gateway).notifyTransfer(eq(id), eq("tx-d"), eq("HIP-58"), eq(false), anyList(), anyString());
 
-        service.healthInformationRequest("HIP-58", "req-f", hiRequest("tx-f", id));
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-f", hiRequest("tx-f", id));
         release("tx-f", w.doctor(), false);
         Mockito.doThrow(new IllegalStateException("hiu down")).when(push).push(anyString(), any());
         UUID f = row("tx-f").id();

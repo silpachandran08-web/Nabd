@@ -184,6 +184,11 @@ paths:
         required: false
         schema:
           type: string
+      - in: header
+        name: X-HIU-ID
+        required: false
+        schema:
+          type: string
       requestBody:
         content:
           application/json:

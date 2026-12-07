@@ -39,8 +39,9 @@ class AbdmReviewController {
     @GetMapping("/v1/exchange/abdm/hi-requests")
     @PreAuthorize("hasAnyAuthority('clinical:view', 'compliance:view')")
     @PhiRead(value = "abdm_hi_request_list", key = "patientId")
-    List<HiRequestView> list(@RequestParam(required = false) String status) {
-        return service.list(status).stream().map(AbdmReviewController::view).toList();
+    List<HiRequestView> list(@AuthenticationPrincipal Jwt jwt, Authentication auth, @RequestParam(required = false) String status) {
+        boolean seeAll = auth.getAuthorities().stream().anyMatch(a -> "compliance:view".equals(a.getAuthority()));
+        return service.list(status, UUID.fromString(jwt.getSubject()), seeAll).stream().map(AbdmReviewController::view).toList();
     }
 
     @PostMapping("/v1/exchange/abdm/hi-requests/{id}/release")

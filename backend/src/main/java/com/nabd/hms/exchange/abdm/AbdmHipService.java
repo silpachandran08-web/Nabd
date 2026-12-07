@@ -12,6 +12,7 @@ import com.nabd.hms.identity.api.AbdmHipGateway;
 import com.nabd.hms.identity.api.AbdmTenants;
 import com.nabd.hms.identity.api.HealthIds;
 import com.nabd.hms.identity.api.PersonPatients;
+import com.nabd.hms.queue.api.VisitEncounters;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -75,6 +76,7 @@ class AbdmHipService {
     private final ClinicClock clock;
     private final AuditService audit;
     private final ActorDirectory actors;
+    private final VisitEncounters visits;
     private final Duration reviewSla;
     private final Duration escalateAfter;
     private final ExecutorService replies = Executors.newCachedThreadPool(r -> {
@@ -85,6 +87,7 @@ class AbdmHipService {
 
     AbdmHipService(AbdmTenants tenants, ConsentArtefacts artefacts, ConsentBundles bundles, HealthIds healthIds, PersonPatients personPatients, AbdmHipGateway gateway,
                    HiuDataPush push, HiRequests repo, TenantScope scope, TenantContext tenantContext, ClinicClock clock, AuditService audit, ActorDirectory actors,
+                   VisitEncounters visits,
                    @Value("${app.exchange.abdm.review-sla:PT15M}") Duration reviewSla, @Value("${app.exchange.abdm.escalate-after:PT5M}") Duration escalateAfter) {
         this.tenants = tenants;
         this.artefacts = artefacts;
@@ -99,6 +102,7 @@ class AbdmHipService {
         this.clock = clock;
         this.audit = audit;
         this.actors = actors;
+        this.visits = visits;
         this.reviewSla = reviewSla;
         this.escalateAfter = escalateAfter;
     }
@@ -178,7 +182,9 @@ class AbdmHipService {
         Optional<UUID> patient = abhaAddress == null ? Optional.empty() : healthIds.patientByAbhaAddress(abhaAddress);
         Optional<UUID> person = patient.flatMap(p -> personPatients.personOf(clock.region(tenant), tenant, p));
         if (person.isEmpty()) return refuse(tenant, "patient-not-linked"); // fail closed: no ABHA match, or the patient has no Nabd identity to bind the artefact to
-        AbdmScope sc = new AbdmScope(new ArrayList<>(hiTypes), from, to, expiry, str(obj(d, "hiu"), "id"), careContexts);
+        String hiuId = str(obj(d, "hiu"), "id");
+        if (hiuId == null || hiuId.isBlank() || hiuId.length() > 100) return refuse(tenant, "hiu-unknown"); // the consent names who may ask; without it nobody can be checked
+        AbdmScope sc = new AbdmScope(new ArrayList<>(hiTypes), from, to, expiry, hiuId.strip(), careContexts);
         ConsentArtefacts.Mirrored m = artefacts.mirrorExternal(new ConsentArtefacts.MirrorCmd(person.get(), consentId, purpose, AbdmScope.categories(hiTypes), expiry, sc.toJson()));
         audit.record(tenant, "system", null, "ABDM", "System", null, "exchange.abdm.consent_mirrored", "consent_artefact", m.id(), null,
                 Map.of("created", m.created(), "hiTypes", sc.hiTypes()));
@@ -200,7 +206,7 @@ class AbdmHipService {
 
     // ---------------------------------------------------------------- 2. health-information request
 
-    void healthInformationRequest(String hipHeader, String requestId, Map<String, Object> body) {
+    void healthInformationRequest(String hipHeader, String hiuHeader, String requestId, Map<String, Object> body) {
         Optional<UUID> tenant = hipHeader == null || hipHeader.isBlank() ? Optional.empty() : tenants.tenantForHip(hipHeader.strip());
         if (tenant.isEmpty()) {
             log.warn("abdm health-information request for an unknown or disabled facility id ignored");
@@ -209,7 +215,7 @@ class AbdmHipService {
         String transactionId = str(body, "transactionId");
         boolean accepted;
         try {
-            accepted = scope.run(tenant.get(), () -> processRequest(tenant.get(), body));
+            accepted = scope.run(tenant.get(), () -> processRequest(tenant.get(), hiuHeader, body));
         } catch (RuntimeException e) {
             log.warn("abdm health-information request failed for tenant {} ({})", tenant.get(), e.getClass().getSimpleName()); // log-phi-ok: id and class only
             accepted = false;
@@ -226,7 +232,7 @@ class AbdmHipService {
         }
     }
 
-    private boolean processRequest(UUID tenant, Map<String, Object> body) {
+    private boolean processRequest(UUID tenant, String hiuHeader, Map<String, Object> body) {
         Instant now = clock.now();
         String transactionId = str(body, "transactionId");
         Map<String, Object> hi = obj(body, "hiRequest");
@@ -257,6 +263,7 @@ class AbdmHipService {
         AbdmScope sc = AbdmScope.fromJson(ext.scopeJson());
         Optional<String> reason = refusal(ext.status(), ext.validUntil(), sc, from, to, now);
         if (reason.isPresent()) return refuse(tenant, reason.get());
+        if (sc.hiuId() == null || hiuHeader == null || !sc.hiuId().equals(hiuHeader.strip())) return refuse(tenant, "other-hiu"); // only the HIU the patient consented to may ask
         UUID patient = personPatients.patientAt(clock.region(tenant), ext.personId(), tenant).orElse(null);
         if (patient == null) return refuse(tenant, "patient-not-linked");
         Instant due = now.plus(reviewSla);
@@ -287,8 +294,19 @@ class AbdmHipService {
     // ---------------------------------------------------------------- 3. review (the doctor, or the privacy officer once escalated)
 
     @Transactional(readOnly = true)
-    List<HiRequests.Row> list(String status) {
-        return repo.list(status == null || status.isBlank() ? null : status, 100);
+    List<HiRequests.Row> list(String status, UUID staff, boolean seeAll) {
+        List<HiRequests.Row> rows = repo.list(status == null || status.isBlank() ? null : status, 100);
+        return seeAll ? rows : rows.stream().filter(r -> treating(staff, r)).toList();
+    }
+
+    /** True when {@code staff} is the doctor of one of the care-context encounters the request's consent names. */
+    private boolean treating(UUID staff, HiRequests.Row r) {
+        ConsentArtefacts.External ext = artefacts.externalOf(r.consentRef()).orElse(null);
+        if (ext == null) return false;
+        for (String ctx : AbdmScope.fromJson(ext.scopeJson()).careContexts()) {
+            if (isUuid(ctx) && visits.forVisit(UUID.fromString(ctx)).map(VisitEncounters.Encounter::doctorId).filter(staff::equals).isPresent()) return true;
+        }
+        return false;
     }
 
     @Transactional(readOnly = true)
@@ -338,7 +356,8 @@ class AbdmHipService {
     /** The treating doctor (a clinician) reviews; the privacy officer only takes over after escalation. Anyone else: 403, whatever permission got them here. */
     private void authorise(UUID tenant, UUID staff, HiRequests.Row r, boolean officer) {
         boolean clinician = actors.findActor(tenant, staff).map(ActorDirectory.Actor::clinician).orElse(false);
-        if (!clinician && !(officer && "ESCALATED".equals(r.status()))) {
+        boolean takeover = officer && "ESCALATED".equals(r.status());
+        if (!takeover && !(clinician && treating(staff, r))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "review-not-allowed", "Not allowed", "Only the treating doctor reviews this request, or the privacy officer once it escalated.");
         }
     }

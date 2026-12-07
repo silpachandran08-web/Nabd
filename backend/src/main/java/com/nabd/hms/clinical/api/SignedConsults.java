@@ -26,8 +26,8 @@ public interface SignedConsults {
                   String instructions, BigDecimal quantity, String quantityUnit) {
     }
 
-    /** @param prescriberId who signed (the visit's doctor when the signer was not recorded); @param lines in prescription order */
-    record Prescription(UUID prescriberId, Instant signedAt, List<RxLine> lines, List<String> sensitivity) {
+    /** @param prescriptionId the signed prescription's row (a re-prescribed visit has a newer one); @param prescriberId who signed (the visit's doctor when the signer was not recorded); @param lines in prescription order */
+    record Prescription(UUID prescriptionId, UUID prescriberId, Instant signedAt, List<RxLine> lines, List<String> sensitivity) {
     }
 
     /** @param prescription null when the visit has no signed prescription */

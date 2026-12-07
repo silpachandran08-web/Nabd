@@ -27,5 +27,4 @@
 .btnPrimary { composes: btn; background: var(--nb-accent-500); border-color: var(--nb-accent-500); color: var(--nb-on-accent); font-weight: 600; }
 .notice { padding: var(--nb-space-8) var(--nb-space-12); border-radius: var(--nb-radius-md); background: var(--nb-ok-tint); }
 .noticeError { composes: notice; background: var(--nb-danger-tint); color: var(--nb-danger-500); }
-.overlay { border: 1px solid var(--nb-accent-500); border-radius: var(--nb-radius-md); padding: var(--nb-space-12); display: grid; gap: var(--nb-space-8); }
 .more { min-block-size: 44px; }

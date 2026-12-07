@@ -134,11 +134,11 @@ class Idc058AbdmRulesTest {
         };
         AbdmHipController c = new AbdmHipController(deny, service);
         assertThatThrownBy(() -> c.consentNotify(null, "h", "r", Map.of())).hasMessageContaining("no");
-        assertThatThrownBy(() -> c.healthInformationRequest("Bearer x", "h", "r", Map.of())).hasMessageContaining("no");
+        assertThatThrownBy(() -> c.healthInformationRequest("Bearer x", "h", "r", "u", Map.of())).hasMessageContaining("no");
         Mockito.verifyNoInteractions(service);
         // a request without a facility id is refused after the signature
         AbdmHipController signed = new AbdmHipController(a -> { }, service);
-        assertThatThrownBy(() -> signed.healthInformationRequest("Bearer x", null, "r", Map.of())).isInstanceOf(com.nabd.hms.common.ApiException.class);
+        assertThatThrownBy(() -> signed.healthInformationRequest("Bearer x", null, "r", "u", Map.of())).isInstanceOf(com.nabd.hms.common.ApiException.class);
         Mockito.verifyNoInteractions(service);
     }
 }

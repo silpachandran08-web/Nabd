@@ -11,7 +11,7 @@ import java.util.UUID;
 public interface ApprovedPreauthSource {
 
     /** @param externalRef the partner's reference, sent with the claim; approvedMinor in minor units of {@code currency} */
-    record Approved(UUID id, UUID payerId, String externalRef, long approvedMinor, String currency) {
+    record Approved(UUID id, UUID payerId, UUID patientId, String externalRef, long approvedMinor, String currency) {
     }
 
     /** The pre-auth when it is approved (fully or partly) and belongs to this tenant; empty for an unknown, pending or rejected one. */

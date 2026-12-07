@@ -34,7 +34,7 @@ export function useRxPad(authedFetch: AuthedFetch, entryId: string) {
   const [rxSavedAt, setRxSavedAt] = useState<Date | null>(null);
   const [rxConflict, setRxConflict] = useState<RxConflict | null>(null);
   const [teleRx, setTeleRx] = useState<TeleRx | null>(null); // CLN-060: null on an ordinary visit
-  const [teleModality, setTeleModality] = useState<TeleModality | null>(null); // what the doctor chose; sent with the next save
+  const teleModality = useRef<TeleModality | null>(null); // what the doctor chose; sent with the next save (never rendered, so a ref, not state)
 
   const itemsRef = useRef(rxItems);
   const dirtyRef = useRef(rxDirty);
@@ -73,7 +73,7 @@ export function useRxPad(authedFetch: AuthedFetch, entryId: string) {
   }
   /** CLN-060: how the teleconsult is actually held; the tele-Rx lists are re-checked on the save this triggers. */
   function chooseTeleModality(m: TeleModality) {
-    setTeleModality(m);
+    teleModality.current = m;
     setTeleRx((prev) => (prev ? { ...prev, modality: m } : prev));
     touched();
   }
@@ -123,7 +123,7 @@ export function useRxPad(authedFetch: AuthedFetch, entryId: string) {
           validityDays: i.validityDays ?? undefined, refills: i.refills || undefined, // CLN-024
           overrides: overrides && overrides.index === index ? [{ kind: overrides.kind, reasonCode: overrides.reasonCode, note: overrides.note || undefined, matched: overrides.matched }] : undefined,
         }));
-      const res = await authedFetch(`/clinical/prescriptions/${entryId}`, { method: "PATCH", body: JSON.stringify(teleModality ? { items, teleModality } : { items }) });
+      const res = await authedFetch(`/clinical/prescriptions/${entryId}`, { method: "PATCH", body: JSON.stringify(teleModality.current ? { items, teleModality: teleModality.current } : { items }) });
       if (!res?.ok) {
         const pr: Problem = await res?.json().catch(() => ({ title: "Error", detail: t("saveFailed") }));
         setRxError(pr?.detail || t("saveFailed"));

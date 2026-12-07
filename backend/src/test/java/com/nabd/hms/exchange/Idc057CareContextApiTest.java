@@ -343,6 +343,7 @@ class Idc057CareContextApiTest extends ApiTestBase {
         assertThat(((Map<?, ?>) callbacks.init(w.hfr(), "req-i4", "tx-i4", ADDRESS, ref, List.of(cc)).orElseThrow().get("link")).get("referenceNumber")).as("a repeated init is idempotent").isEqualTo(linkRef);
 
         assertThat(callbacks.confirm(w.hfr(), "req-c0", "tx-c0", linkRef, " ").orElseThrow()).as("no token").containsKey("error");
+        Map<String, Object> strangerBefore = rows(stranger.tenant()).get(0);
         assertThat(callbacks.confirm(stranger.hfr(), "req-c1", "tx-c1", linkRef, "123456").orElseThrow()).as("another clinic cannot use it").containsKey("error");
         assertThat(rows(w.tenant()).get(0)).containsEntry("link_status", "failed");
 
@@ -353,7 +354,7 @@ class Idc057CareContextApiTest extends ApiTestBase {
         assertThat(count(w.tenant(), "SELECT count(*) FROM audit_log WHERE action = 'exchange.care_context_linked'")).isEqualTo(1);
         assertThat(callbacks.confirm(w.hfr(), "req-c3", "tx-c3", linkRef, "123456").orElseThrow()).as("replay").containsKey("error");
         assertThat(callbacks.discover(w.hfr(), "req-d9", "tx-d9", ADDRESS, List.of()).orElseThrow()).as("nothing left to link").containsKey("error");
-        assertThat(rows(stranger.tenant()).get(0)).as("the other clinic's row is untouched (its job never ran)").containsEntry("link_status", "pending");
+        assertThat(rows(stranger.tenant()).get(0)).as("the other clinic's row is untouched by the cross-clinic confirm").isEqualTo(strangerBefore);
 
         World expired = world(true, true); // an expired reference
         close(expired);

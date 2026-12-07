@@ -1,7 +1,7 @@
 package com.nabd.hms.clinical;
 
 import com.nabd.hms.common.AuditService;
-import com.nabd.hms.common.TenantContext;
+import com.nabd.hms.common.TenantScope;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,19 +16,18 @@ import java.util.UUID;
 class TeleRxHardStopRecorder {
 
     private final AuditService auditService;
-    private final TenantContext tenantContext;
+    private final TenantScope tenantScope;
 
-    TeleRxHardStopRecorder(AuditService auditService, TenantContext tenantContext) {
+    TeleRxHardStopRecorder(AuditService auditService, TenantScope tenantScope) {
         this.auditService = auditService;
-        this.tenantContext = tenantContext;
+        this.tenantScope = tenantScope;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void record(UUID tenantId, UUID staffId, String actorName, String actorRole, String ip, UUID prescriptionId, String modality, List<String> reasons) {
-        tenantContext.set(tenantId);
         Map<String, Object> after = new LinkedHashMap<>();
         after.put("modality", modality == null ? "unknown" : modality);
         after.put("lists", reasons);
-        auditService.record(tenantId, "staff", staffId, actorName, actorRole, ip, "clinical.tele_rx_hard_stop", "prescription", prescriptionId, null, after);
+        tenantScope.run(tenantId, () -> auditService.record(tenantId, "staff", staffId, actorName, actorRole, ip, "clinical.tele_rx_hard_stop", "prescription", prescriptionId, null, after));
     }
 }

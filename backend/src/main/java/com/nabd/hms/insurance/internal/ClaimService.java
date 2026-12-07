@@ -166,6 +166,9 @@ public class ClaimService {
             if (!a.payerId().equals(inv.payerId())) {
                 throw unprocessable("preauth-payer-mismatch", "PREAUTH_PAYER_MISMATCH", "Wrong insurer", "That pre-authorisation is with a different insurer than this bill.");
             }
+            if (!a.patientId().equals(inv.patientId()) || !a.currency().equalsIgnoreCase(inv.currency())) {
+                throw unprocessable("preauth-patient-mismatch", "PREAUTH_PATIENT_MISMATCH", "Wrong patient", "That pre-authorisation is for a different patient or currency than this bill.");
+            }
             preauthRef = a.externalRef();
         }
         List<UUID> docs = req.documentIds() == null ? List.of() : List.copyOf(new LinkedHashSet<>(req.documentIds()));

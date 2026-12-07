@@ -41,10 +41,11 @@ class AbdmHipController {
     @PostMapping("/abdm/v3/hip/health-information/request")
     ResponseEntity<Void> healthInformationRequest(@RequestHeader(value = "Authorization", required = false) String authorization,
                                                   @RequestHeader(value = "X-HIP-ID", required = false) String hip, @RequestHeader(value = "REQUEST-ID", required = false) String requestId,
+                                                  @RequestHeader(value = "X-HIU-ID", required = false) String hiu,
                                                   @Valid @RequestBody Map<String, Object> body) {
         auth.require(authorization);
         if (hip == null || hip.isBlank()) throw new ApiException(HttpStatus.BAD_REQUEST, "invalid-request", "Invalid request", "X-HIP-ID is required.");
-        service.healthInformationRequest(hip, requestId, body);
+        service.healthInformationRequest(hip, hiu, requestId, body);
         return ResponseEntity.accepted().build();
     }
 }

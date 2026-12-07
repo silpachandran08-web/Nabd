@@ -133,14 +133,14 @@ public class IncidentService {
                         Map.of("caseId", id, "severity", severity, "affectedTenantIds", tenants)));
                 queued = true;
             } catch (RuntimeException e) {
-                log.warn("incident {}: opened event not queued, paging directly ({})", id, e.getClass().getSimpleName());
+                log.warn("incident {}: opened event not queued, paging directly ({})", id, e.getClass().getSimpleName()); // log-phi-ok: id and exception class name only
             }
         }
         if (!queued) {
             try {
                 pager.page(id);
             } catch (RuntimeException e) {
-                log.error("incident {}: DPO page failed ({})", id, e.getClass().getSimpleName()); // the case stays open and visible on the console
+                log.error("incident {}: DPO page failed ({})", id, e.getClass().getSimpleName()); // log-phi-ok: id and class only; the case stays open and visible on the console
             }
         }
         return new Opened(id, due.get(IncidentClocks.KEY_CERT_IN), due.get(IncidentClocks.KEY_DPDP));

@@ -59,10 +59,11 @@ export function refusalKey(status: number, code?: string | null): "alreadyDone" 
 }
 
 /** The R shortcut: only on the list or detail, never while typing in a field. */
-export function isReviewKey(e: { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; target?: { tagName?: string; isContentEditable?: boolean } | null }): boolean {
+export function isReviewKey(e: { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; target?: object | null }): boolean { // object: a DOM KeyboardEvent's EventTarget is not narrowed to the two fields read below
   if (e.key.toLowerCase() !== "r" || e.ctrlKey || e.metaKey || e.altKey) return false;
-  const tag = e.target?.tagName?.toUpperCase();
-  return !(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable);
+  const t = e.target as { tagName?: string; isContentEditable?: boolean } | null | undefined;
+  const tag = t?.tagName?.toUpperCase();
+  return !(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || t?.isContentEditable);
 }
 
 export const messageBody = (text: string, lang: string | null) => ({ text: text.trim(), ...(lang ? { lang } : {}) });

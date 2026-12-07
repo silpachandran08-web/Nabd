@@ -4,10 +4,11 @@
 // countdown; a critical value is acknowledged with a read-back, anything else is marked reviewed (shortcut key R). "Message patient"
 // sends a secure link (the WhatsApp text names nothing); "Add to next visit" puts the item in the next visit's summary.
 // Live on the SSE topic "results" (ids only: a delta refetches); polls every 15 s while there is no stream. A refetch keeps the list on screen.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import styles from "./results.module.css";
 import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
+import Dialog from "../ui/Dialog";
 import { api, ApiError, errorText, intentKeys, reasonText } from "../../lib/api";
 import { can } from "../../lib/permissions";
 import { useLiveRefresh } from "../../lib/live";
@@ -97,17 +98,13 @@ export default function ResultsInbox() {
     } finally { setBusy(false); }
   }, [load, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (!canAct || !selected || selected.status !== "new") return;
-    const onKey = (e: KeyboardEvent) => {
-      if (!isReviewKey(e)) return;
-      e.preventDefault();
-      if (needsReadBack(selected)) readBackRef.current?.focus(); // a critical value is never closed by one key
-      else void acknowledge(selected, "", addNext);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [canAct, selected, acknowledge, addNext]);
+  // R acknowledges: a handler on the page (not window), so it fires with focus anywhere inside the inbox.
+  const onKeyDown = (e: ReactKeyboardEvent) => {
+    if (!canAct || !selected || selected.status !== "new" || !isReviewKey(e)) return;
+    e.preventDefault();
+    if (needsReadBack(selected)) readBackRef.current?.focus(); // a critical value is never closed by one key
+    else void acknowledge(selected, "", addNext);
+  };
 
   const send = async (r: ResultItem) => {
     const problem = messageProblem(text);
@@ -130,7 +127,7 @@ export default function ResultsInbox() {
   const flagClass = (r: ResultItem) => (r.flag === "critical" ? styles.flagCritical : r.flag === "abnormal" ? styles.flagAbnormal : styles.flagNormal);
 
   return (
-    <main>
+    <main onKeyDown={onKeyDown}>
       <h1>{t("title")}{counts && counts.newCount > 0 ? ` (${t("newCount", { n: counts.newCount })})` : ""}</h1>
       <div className={styles.tabs} role="tablist" aria-label={t("filters")}>
         {FILTERS.map((f) => (
@@ -204,7 +201,7 @@ export default function ResultsInbox() {
                 )}
 
                 {canAct && messaging && (
-                  <div className={styles.overlay} role="dialog" aria-label={t("messagePatient")}>
+                  <Dialog title={t("messagePatient")} onClose={() => setMessaging(false)}>
                     <p className={styles.sub}>{t("messageNote")}</p>
                     <label className={styles.field}>
                       <span>{t("messageText")}</span>
@@ -220,7 +217,7 @@ export default function ResultsInbox() {
                       <button type="button" className={styles.btnPrimary} disabled={busy} onClick={() => void send(selected)}>{t("send")}</button>
                       <button type="button" className={styles.btn} onClick={() => setMessaging(false)}>{t("cancel")}</button>
                     </div>
-                  </div>
+                  </Dialog>
                 )}
               </section>
             )}

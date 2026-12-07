@@ -18,7 +18,7 @@ import { useRxSets } from "../../../lib/useRxSets";
 import RxQuickActions from "./RxQuickActions";
 import MedicinesList from "../MedicinesList";
 import RxPad from "../RxPad";
-import RxWarnings, { OverrideDialog, warningTitleId } from "../RxWarnings";
+import RxWarnings, { OverrideDialog, WARNING_TITLE_ID } from "../RxWarnings";
 import RxInteractionWarnings from "../RxInteractionWarnings";
 import InterruptiveAlert from "./InterruptiveAlert";
 import { nextInterruptive } from "./alertTier";
@@ -167,9 +167,9 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
               <span>
                 {tx("decisionsRecordedOnThisPrescription")}
                 <ul className={p.noticeList}>
-                  {rxItems.flatMap((i) => (i.warnings ?? []).filter((w) => w.decision).map((w) => (
-                    <li key={`${i.drugName}-${w.kind}-${w.matched}`}>{i.drugName}: {g(warningTitleId(w.kind))} — {w.decision?.reasonLabel ?? w.decision?.reasonCode}{w.decision?.byName ? ` (${w.decision.byName})` : ""}</li>
-                  )))}
+                  {rxItems.flatMap((i) => (i.warnings ?? []).flatMap((w) => (w.decision && w.kind !== "tele_rx" ? [(
+                    <li key={`${i.drugName}-${w.kind}-${w.matched}`}>{i.drugName}: {g(WARNING_TITLE_ID[w.kind])} — {w.decision?.reasonLabel ?? w.decision?.reasonCode}{w.decision?.byName ? ` (${w.decision.byName})` : ""}</li>
+                  )] : [])))}
                 </ul>
               </span>
             </div>
@@ -181,7 +181,7 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
                 {tx("advisoryWarningsOnThisPrescription")}
                 <ul className={p.noticeList}>
                   {advisoryItems.map((i, n) => (
-                    <li key={n}>{i.drugName}: {(i.warnings ?? []).filter((w) => !w.requiresDecision && w.tier !== "hard_stop").map((w) => `${g(warningTitleId(w.kind)).toLowerCase()} — ${w.message}`).join("; ")}</li>
+                    <li key={n}>{i.drugName}: {(i.warnings ?? []).flatMap((w) => (w.requiresDecision || w.tier === "hard_stop" || w.kind === "tele_rx" ? [] : [`${g(WARNING_TITLE_ID[w.kind]).toLowerCase()} — ${w.message}`])).join("; ")}</li>
                   ))}
                 </ul>
                 <label className={`${p.check} ${p.mtS}`}>

@@ -78,7 +78,7 @@ import java.util.UUID;
  * partner fetches them; ids are not checked against the vault), patient demographics in the Claim (waits for the partner's profile).
  */
 @Service
-public class PreauthService {
+public class PreauthService implements com.nabd.hms.insurance.api.ApprovedPreauthSource {
 
     private static final Logger log = LoggerFactory.getLogger(PreauthService.class);
     private static final int BATCH = 10;
@@ -263,6 +263,20 @@ public class PreauthService {
         Instant now = clock.now();
         Views cache = new Views();
         return new PreauthList(repo.list(tenantId, status, patientId, visitId).stream().map(r -> view(tenantId, r, now, cache)).toList(), now);
+    }
+
+    /** FIN-038 port: the chain's root when it or an enhancement is approved in this tenant; the amount is the whole chain's approved total. */
+    @Override
+    @Transactional
+    public Optional<Approved> approved(UUID tenantId, UUID preauthId) {
+        Row row = repo.find(tenantId, preauthId).orElse(null);
+        if (row == null) return Optional.empty();
+        Row root = row.parentId() == null ? row : repo.find(tenantId, row.parentId()).orElse(null);
+        if (root == null || root.externalRef() == null || !PreauthStates.APPROVED.contains(root.status())) return Optional.empty();
+        List<Row> chain = new ArrayList<>(List.of(root));
+        chain.addAll(repo.children(tenantId, root.id()));
+        long total = chain.stream().filter(r -> PreauthStates.APPROVED.contains(r.status())).mapToLong(r -> r.approvedMinor() == null ? 0 : r.approvedMinor()).sum();
+        return Optional.of(new Approved(root.id(), root.payerId(), root.patientId(), root.externalRef(), total, root.currency()));
     }
 
     @Transactional

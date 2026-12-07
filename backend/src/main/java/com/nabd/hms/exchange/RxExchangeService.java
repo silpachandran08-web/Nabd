@@ -162,7 +162,7 @@ class RxExchangeService implements RxRecordExchange {
         HealthIds.PatientIds ids = healthIds.ofPatient(s.patientId());
         if (ids.abhaNumber() == null) return skip(tenant, s, "no-abha", now);
         SignedConsults.Prescription rx = consults.prescriptionForVisit(s.queueEntryId()).orElse(null);
-        if (rx == null || rx.lines().isEmpty()) return skip(tenant, s, "superseded", now); // revoked, or no longer signed
+        if (rx == null || rx.lines().isEmpty() || !s.prescriptionId().equals(rx.prescriptionId())) return skip(tenant, s, "superseded", now); // revoked, no longer signed, or the visit was re-prescribed
         if (!rx.sensitivity().isEmpty()) return skip(tenant, s, "sensitive", now); // a labelled prescription is shared only on the patient's own consent request
         PatientDemographics.Demographics d = patients.find(s.patientId()).orElse(null);
         VisitEncounters.Encounter v = encounters.forVisit(s.queueEntryId()).orElse(null);

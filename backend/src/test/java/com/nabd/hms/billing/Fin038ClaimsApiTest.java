@@ -49,7 +49,6 @@ class Fin038ClaimsApiTest extends S10QaBillingSupport {
         static final List<ClaimSubmissionGateway.Submission> SUBMITTED = new CopyOnWriteArrayList<>();
         static final List<String> REPLIES = new CopyOnWriteArrayList<>();
         static volatile ClaimSubmissionGateway.StatusUpdate nextStatus;
-        static final Map<UUID, ApprovedPreauthSource.Approved> PREAUTHS = new java.util.concurrent.ConcurrentHashMap<>();
 
         @Bean
         ClaimSubmissionGateway fakeClaimsPartner() {
@@ -65,11 +64,6 @@ class Fin038ClaimsApiTest extends S10QaBillingSupport {
                 public void respond(String externalRef, String message) { REPLIES.add(externalRef + ":" + message); }
                 public Optional<StatusUpdate> status(String externalRef) { return Optional.ofNullable(nextStatus); }
             };
-        }
-
-        @Bean
-        ApprovedPreauthSource fakePreauths() {
-            return (tenantId, id) -> Optional.ofNullable(PREAUTHS.get(id));
         }
     }
 
@@ -138,6 +132,15 @@ class Fin038ClaimsApiTest extends S10QaBillingSupport {
         return new String[]{(String) inv.getBody().get("id"), payer, patient};
     }
 
+    /** An approved pre-auth row for the invoice's patient and insurer, read back through the real PreauthService (FIN-037). */
+    private UUID approvedPreauth(Env e, String[] inv, String ref, long approvedMinor, String currency) {
+        return inTenantTx(e.tenant().id(), () -> {
+            UUID policy = jdbc.queryForObject("SELECT id FROM patient_policies WHERE patient_id = ?::uuid ORDER BY created_at DESC LIMIT 1", UUID.class, inv[2]);
+            return jdbc.queryForObject("INSERT INTO preauth_requests (tenant_id, patient_id, policy_id, payer_id, partner, external_ref, status, requested_minor, approved_minor, currency, created_by) "
+                    + "VALUES (?,?::uuid,?,?::uuid,'test',?,'approved',?,?,?,?) RETURNING id", UUID.class, e.tenant().id(), inv[2], policy, inv[1], ref, approvedMinor, approvedMinor, currency, e.owner().id());
+        });
+    }
+
     private ResponseEntity<Map> submit(Env e, String invoice, Object... extra) {
         Map<String, Object> b = new HashMap<>(Map.of("invoiceId", invoice));
         for (int i = 0; i < extra.length; i += 2) b.put((String) extra[i], extra[i + 1]);
@@ -167,8 +170,7 @@ class Fin038ClaimsApiTest extends S10QaBillingSupport {
     void ac1_submitSendsThePayerShareWithTheApprovedPreauth_andTheClaimIsSubmittedWithAnExternalRef() {
         Env e = clinic();
         String[] inv = insuredInvoice(e, 2);
-        UUID preauth = UUID.randomUUID();
-        Fakes.PREAUTHS.put(preauth, new ApprovedPreauthSource.Approved(preauth, UUID.fromString(inv[1]), "PA-EXT-7", 90000, "INR"));
+        UUID preauth = approvedPreauth(e, inv, "PA-EXT-7", 90000, "INR");
 
         ResponseEntity<Map> r = submit(e, inv[0], "preauthId", preauth.toString());
         assertThat(r.getStatusCode()).as("%s", r.getBody()).isEqualTo(HttpStatus.CREATED);
@@ -194,6 +196,18 @@ class Fin038ClaimsApiTest extends S10QaBillingSupport {
         assertThat(code(unknown)).isEqualTo("PREAUTH_NOT_APPROVED");
         ResponseEntity<Map> other = submit(e, insuredInvoice(e, 1)[0], "preauthId", preauth.toString());
         assertThat(code(other)).isEqualTo("PREAUTH_PAYER_MISMATCH");
+        // the real PreauthService answers: another patient's, or another currency's, approved pre-auth is refused even from the same insurer
+        String[] target = insuredInvoice(e, 1);
+        String[] otherPatient = insuredInvoice(e, 1);
+        UUID otherPatientPreauth = approvedPreauth(e, otherPatient, "PA-EXT-8", 90000, "INR");
+        assertThat(code(submit(e, target[0], "preauthId", otherPatientPreauth.toString()))).isEqualTo("PREAUTH_PAYER_MISMATCH");
+        inTenantTx(e.tenant().id(), () -> jdbc.update("UPDATE preauth_requests SET payer_id = ?::uuid WHERE id = ?", target[1], otherPatientPreauth)); // same insurer now: only the patient differs
+        assertThat(code(submit(e, target[0], "preauthId", otherPatientPreauth.toString()))).isEqualTo("PREAUTH_PATIENT_MISMATCH");
+        UUID otherCurrency = approvedPreauth(e, target, "PA-EXT-9", 90000, "SAR");
+        assertThat(code(submit(e, target[0], "preauthId", otherCurrency.toString()))).isEqualTo("PREAUTH_PATIENT_MISMATCH");
+        UUID pending = approvedPreauth(e, target, "PA-EXT-10", 90000, "INR");
+        inTenantTx(e.tenant().id(), () -> jdbc.update("UPDATE preauth_requests SET status = 'submitted' WHERE id = ?", pending));
+        assertThat(code(submit(e, target[0], "preauthId", pending.toString()))).isEqualTo("PREAUTH_NOT_APPROVED");
         assertThat(count(e, "SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'insurance.claim_submitted' AND entity_id = ?", e.tenant().id(), UUID.fromString(claimId(r)))).isEqualTo(1);
         assertThat(count(e, "SELECT count(*) FROM outbox_events WHERE tenant_id = ? AND event_type = 'insurance.claim.submitted.v1' AND aggregate_id = ?", e.tenant().id(), UUID.fromString(claimId(r)))).isEqualTo(1);
         // an unknown document is refused
