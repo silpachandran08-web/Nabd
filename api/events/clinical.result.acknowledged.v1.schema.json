@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:clinical.result.acknowledged.v1",
+  "title": "clinical.result.acknowledged.v1",
+  "description": "A doctor reviewed a result in the results inbox (outcome reviewed, or critical_acknowledged with a read-back, which also stops the lab's escalation). Ids and the outcome only: no value, no read-back text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "reviewId",
+    "sourceId",
+    "outcome",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "reviewId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "sourceId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "reviewed",
+        "critical_acknowledged"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "reviewId": "99999999-9999-4999-8999-999999999999",
+      "sourceId": "88888888-8888-4888-8888-888888888888",
+      "outcome": "critical_acknowledged",
+      "version": 1
+    }
+  ]
+}

@@ -10,7 +10,7 @@ export type CacheLike = {
 };
 
 /** Resources that live messages keep fresh; a snapshot (connect, resume gap) invalidates all of them. */
-export const LIVE_RESOURCES = ["queue", "wait-estimate", "doctor-delay", "nursing", "roster", "doctor-status", "patient-messages", "desk-exceptions", "pharmacy-worklist", "pharmacy-sync", "live-ops"] as const;
+export const LIVE_RESOURCES = ["queue", "wait-estimate", "doctor-delay", "nursing", "roster", "doctor-status", "patient-messages", "desk-exceptions", "pharmacy-worklist", "pharmacy-sync", "live-ops", "results-inbox"] as const;
 
 /** Event type (without the .vN suffix) -> the cache resources it makes stale. */
 export function resourcesFor(rawType: string): readonly string[] {
@@ -26,6 +26,7 @@ export function resourcesFor(rawType: string): readonly string[] {
   if (type.startsWith("billing.discount.")) return ["discount-approvals"]; // FIN-018: desk banner + owner inbox
   if (type.startsWith("pharmacy.worklist.")) return ["pharmacy-worklist"]; // PHL-012: the In-house dispensing worklist
   if (type.startsWith("pharmacy.sync.")) return ["pharmacy-sync"]; // PHL-037: the offline-sync conflicts inbox
+  if (type.startsWith("lab.result.") || type.startsWith("clinical.result.")) return ["results-inbox"]; // CLN-015: the doctor's results inbox
   if (type.startsWith("reporting.ops_alert.")) return ["live-ops"]; // ADM-042: the owner's live operations board
   return [];
 }

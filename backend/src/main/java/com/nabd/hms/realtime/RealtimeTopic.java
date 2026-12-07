@@ -17,6 +17,7 @@ public enum RealtimeTopic {
     PHARMACY_SYNC("pharmacy.sync", "pharmacy:edit"), // PHL-037: the offline-sync conflicts inbox count (ids, type and severity only)
     LAB_WORKLIST("lab.worklist", "lab:view"), // PHL-043: a lab order was placed (ids, priority and count only)
     LAB_CRITICAL("lab.critical", "lab:view"), // PHL-050: a critical value alert opened, escalated or was acknowledged (ids and step only)
+    RESULTS("results", "clinical:view"), // CLN-015: a result was released or acknowledged (ids only; the doctor's inbox then re-reads /v1/clinical/results-inbox)
     OPS("ops", "reports:view"); // ADM-042: the owner's live operations alerts (doctor late, pharmacy wait, booking requests waiting)
 
     private final String wire;

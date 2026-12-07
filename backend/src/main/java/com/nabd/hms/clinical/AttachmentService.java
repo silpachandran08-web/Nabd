@@ -21,13 +21,15 @@ class AttachmentService {
     private final AuditService audit;
     private final ActorDirectory actors;
     private final TenantContext tenantContext;
+    private final ResultsInboxService results;
 
-    AttachmentService(AttachmentRepository repo, FileStore files, AuditService audit, ActorDirectory actors, TenantContext tenantContext) {
+    AttachmentService(AttachmentRepository repo, FileStore files, AuditService audit, ActorDirectory actors, TenantContext tenantContext, ResultsInboxService results) {
         this.repo = repo;
         this.files = files;
         this.audit = audit;
         this.actors = actors;
         this.tenantContext = tenantContext;
+        this.results = results;
     }
 
     @Transactional
@@ -49,6 +51,7 @@ class AttachmentService {
         } catch (org.springframework.dao.DuplicateKeyException e) {
             throw new ApiException(HttpStatus.CONFLICT, "FILE_NOT_AVAILABLE", "File not available", "The file is already attached to this visit.");
         }
+        if ("outside_report".equals(kind)) results.onOutsideReport(patientId, id); // CLN-015: an outside report is a result for the last treating doctor to review
         ActorDirectory.Actor actor = actors.findActor(tenantId, staffId).orElseThrow(ApiException::notFound);
         audit.record(tenantId, "staff", staffId, actor.name(), actor.role(), ip, "attachment.added", "visit_attachment", id, null,
                 Map.of("kind", kind, "fileId", fileId.toString())); // ids and kind only: the note is free text
