@@ -137,6 +137,7 @@ public abstract class ApiTestBase {
         registry.add("app.registry.poll-interval-ms", () -> String.valueOf(Integer.MAX_VALUE)); // OPS-007: tests call drain() themselves
         registry.add("app.registry.reconcile-cron", () -> "-"); // never fires; tests call runAll()
         registry.add("app.billing.einvoice-worker-ms", () -> String.valueOf(Integer.MAX_VALUE)); // FIN-011: tests run the e-invoice worker themselves
+        registry.add("app.insurance.preauth.worker-ms", () -> String.valueOf(Integer.MAX_VALUE)); // FIN-037: tests run the pre-auth worker themselves
         // default 20/min is realistic for one browser, not for a suite of HTTP calls from one loopback IP
         registry.add("app.auth.rate-limit-per-ip-per-minute", () -> "100000");
     }

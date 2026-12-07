@@ -260,7 +260,8 @@
       "summary": "{mode}: {payer}, मरीज़ {percent}% देता है",
       "summarySelf": "स्वयं भुगतान",
       "option": "{payer} · {plan} · {member} · {to} तक मान्य",
-      "optionNoPlan": "{payer} · {member} · {to} तक मान्य"
+      "optionNoPlan": "{payer} · {member} · {to} तक मान्य",
+      "requestPreauth": "पूर्व-प्राधिकरण माँगें"
     },
     "warnings": {
       "expired": "यह पॉलिसी इस विज़िट की तारीख से पहले समाप्त हो चुकी है। नवीनीकृत पॉलिसी जोड़ें, या विज़िट का बिल स्वयं भुगतान पर बनाएँ।",

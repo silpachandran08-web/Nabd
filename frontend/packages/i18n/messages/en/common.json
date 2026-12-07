@@ -274,7 +274,8 @@
       "summary": "{mode}: {payer}, patient pays {percent}%",
       "summarySelf": "Self-pay",
       "option": "{payer} · {plan} · {member} · valid to {to}",
-      "optionNoPlan": "{payer} · {member} · valid to {to}"
+      "optionNoPlan": "{payer} · {member} · valid to {to}",
+      "requestPreauth": "Request pre-authorisation"
     },
     "warnings": {
       "expired": "This policy has expired before the date of this visit. Add the renewed policy, or bill the visit as self-pay.",

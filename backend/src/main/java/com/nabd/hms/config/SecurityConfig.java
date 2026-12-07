@@ -258,6 +258,7 @@ public class SecurityConfig {
                                 "/v1/plans/catalogue", // ADM-034: public plan comparison
                                 "/v1/billing/gateway-webhooks/*/*", // FIN-020: HMAC-signed by the payment gateway, verified in PaymentGatewayWebhookController
                                 "/v1/webhooks/whatsapp", // HMAC-signed by Meta, verified in WhatsAppWebhookController
+                                "/v1/insurance/webhooks/*", // FIN-037: HMAC-signed by the claims partner, verified in PreauthService.receive
                                 "/internal/v1/notification-requests/*", // COM-004: internal service token, checked in NotificationClaimController
                                 "/internal/v1/patients/*/recipients", // IDC-014: same token, checked in InternalRecipientsController
                                 "/internal/v1/feedback" // COM-057: same token, checked in InternalFeedbackController

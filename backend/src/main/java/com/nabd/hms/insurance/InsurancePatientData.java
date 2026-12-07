@@ -17,6 +17,8 @@ class InsurancePatientData implements PatientDataExporter {
     @Override
     public List<Table> tables() {
         // retained, not deleted: visit_coverages (the insured visit's payer split) keeps pointing at the policy. DPO to review the kept member-id ciphertext.
-        return List.of(Table.of("patient_policies").omit("member_id_enc", "policy_number_enc", "card_document_ids").retain("tax"));
+        Table preauths = Table.of("preauth_requests").retain("tax"); // FIN-037: claims paperwork is kept with the invoice for the tax period
+        return List.of(Table.of("patient_policies").omit("member_id_enc", "policy_number_enc", "card_document_ids").retain("tax"), preauths,
+                Table.child("preauth_events", "preauth_id", preauths).retain("tax"));
     }
 }

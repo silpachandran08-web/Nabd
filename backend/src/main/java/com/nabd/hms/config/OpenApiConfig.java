@@ -40,7 +40,7 @@ public class OpenApiConfig {
             "/v1/staff/invitations/*/accept", "/v1/owners/auth/login", "/v1/owners/invitations/*/accept",
             "/v1/owners/auth/mfa/*", "/v1/platform/auth/mfa/enroll", "/v1/platform/auth/mfa/confirm", // PLT-005: challenge/setup token in the body
             "/v1/platform/auth/login", "/v1/platform/auth/mfa/verify", "/v1/platform/auth/refresh",
-            "/.well-known/jwks.json", "/.well-known/jwks/*.json", "/v1/webhooks/whatsapp", "/v1/billing/gateway-webhooks/*/*",
+            "/.well-known/jwks.json", "/.well-known/jwks/*.json", "/v1/webhooks/whatsapp", "/v1/billing/gateway-webhooks/*/*", "/v1/insurance/webhooks/*",
             "/internal/v1/notification-requests/*", // COM-004: service token, not a bearer
             "/internal/v1/consents:export", // COM-008: same service token
             "/internal/v1/consents:sms-keyword", // COM-028: same service token
