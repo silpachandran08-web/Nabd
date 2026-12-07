@@ -184,11 +184,11 @@ class QueueCasApiTest extends ApiTestBase {
     }
 
     @Test
-    void expectedStatusIsRequired() {
+    void expectedStatusIsOptional() {
         setUp("cas5@a.com", "+919610000005");
         String id = checkIn();
-        assertThat(rawPatch(id, Map.of("status", "waiting"), null).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(dbStatus(id)).isEqualTo("checked_in");
+        assertThat(rawPatch(id, Map.of("status", "waiting"), null).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(dbStatus(id)).isEqualTo("waiting");
     }
 
     @Test

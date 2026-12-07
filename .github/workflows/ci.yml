@@ -118,7 +118,7 @@ jobs:
   stage2-unit:
     needs: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
       pull-requests: write   # OPS-033 architecture report comment

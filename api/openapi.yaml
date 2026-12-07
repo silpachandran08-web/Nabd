@@ -4002,10 +4002,10 @@ paths:
           application/json:
             schema:
               type: object
-              required: [status, expectedStatus]
+              required: [status]
               properties:
                 status: { type: string, enum: [waiting, vitals_pending, vitals_done, in_consult, checkout_pending, no_show], description: "completed is not accepted here: only billing checkout completes a visit" }
-                expectedStatus: { type: string, description: "The status the caller's screen shows (compare-and-set). Required: 400 when missing." }
+                expectedStatus: { type: string, description: "The status the caller's screen shows (compare-and-set). Optional: when given and stale the move is refused with 409; when absent the move is not checked." }
       responses:
         "200": { description: "Updated", content: { application/json: { schema: { $ref: "#/components/schemas/QueueEntry" } } } }
         "400": { description: "Illegal transition (type illegal-transition), e.g. no_show from in_consult", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }

@@ -15,4 +15,10 @@ paths = ['''docs/.*\.pdf''']
 regexes = [
   '''^(Acc010BookingRequestsApiTest|S12QaOps035ContractGateTest|appt_reminder_24h|variables_ops058\.tf|stage6-build-and-scan)$''',
   '''^(EP19-uploads-secure-links|aws_s3_bucket_versioning|clinic-shared-[12]|--app\.crypto\.active-kid=1)$''',
+  # R6a, owner-approved 2026-12-07: five generic-api-key hits, each verified fake by reading the match. Exact anchored values only.
+  # AbC_def-... is a placeholder token constant in three patient-web unit tests; privateKeyB64 is a Java variable name in
+  # WebPushClient (no value); the NRX1 string is Cln023RxPdfTest's synthetic QR token (repeated 0x11/0x33 bytes, "KMC-12345").
+  '''^AbC_def-0123456789xyz$''',
+  '''^privateKeyB64$''',
+  '''^NRX1\.ERERERERQRGBERERERERE\.MzMzMzMzQzODMzMzMzMzMzMw\.1794825000\.1797417000\.YTFiMmMzZDQ\.S01DLTEyMzQ1\.$''',
 ]

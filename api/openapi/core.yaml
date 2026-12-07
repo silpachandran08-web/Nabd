@@ -65132,12 +65132,10 @@ components:
       properties:
         expectedStatus:
           type: string
-          minLength: 1
         status:
           type: string
           minLength: 1
       required:
-      - expectedStatus
       - status
     QuietHoursRequest:
       type: object

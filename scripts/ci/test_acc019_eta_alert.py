@@ -8,9 +8,10 @@ root = pathlib.Path(__file__).resolve().parents[2]
 rules = yaml.safe_load((root / "infra/observability/eta-accuracy.rules.yml").read_text())["groups"][0]["rules"]
 assert len(rules) == 1
 r = rules[0]
+assert "tenant" not in r["expr"], "Decision L: the ETA gauges carry no tenant label"
 assert r["alert"] == "NabdEtaP80CoverageDrift"
-assert re.search(r"nabd_eta_p80_coverage\{tenant!=\"other\"\}\s*<\s*0\.70", r["expr"]), r["expr"]
-assert re.search(r"nabd_eta_visits_today\{tenant!=\"other\"\}\s*>=\s*30", r["expr"]), "low-confidence clinics (<30 visits) must not alert"
+assert re.search(r"nabd_eta_p80_coverage\s*<\s*0\.70", r["expr"]), r["expr"]
+assert re.search(r"nabd_eta_visits_today\s*>=\s*30", r["expr"]), "low-confidence clinics (<30 visits) must not alert"
 assert r["labels"]["severity"] == "warning" and r["labels"]["team"] == "patient-access", "an alert, not a page"
 # detection budget: 5 min metric refresh + for: must stay inside 15 minutes
 assert int(re.match(r"(\d+)m", r["for"]).group(1)) + 5 <= 15

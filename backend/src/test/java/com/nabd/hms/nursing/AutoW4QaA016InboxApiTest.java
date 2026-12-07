@@ -216,7 +216,8 @@ class AutoW4QaA016InboxApiTest extends ApiTestBase {
             assertThat(r.getStatusCode()).isEqualTo(s);
         }
         COMMS.refuse.set(new ApiException(HttpStatus.BAD_GATEWAY, "gw", "gw", "gw"));
-        not5xx(reply(c.nurseToken(), id, Map.of("text", "hello")), "gateway 502 passes through (informational)");
+        // W17-CI-PLAT-1 (owner decision 2026-12-07): a gateway outage is a 502 on purpose, not mapped to 503
+        assertThat(reply(c.nurseToken(), id, Map.of("text", "hello")).getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY);
         assertThat(items(c.nurseToken(), "open")).hasSize(1);
         assertThat(auditCount(c, "nursing.inbox_answered")).isZero();
     }
