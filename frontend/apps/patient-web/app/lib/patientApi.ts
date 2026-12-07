@@ -13,6 +13,8 @@
 // answers with the content, so there is no session token.
 //   POST {base}/public/links/{token}/otp                -> 202 (no body)      (410 link-expired, 423 link-locked, 429)
 //   POST {base}/public/links/{token}/open {otp}         -> 200 {fileUrl, mime, title, packageCard, dataExport}   (401 otp-invalid, 410, 423)
+//   GET  {base}/public/tele/{token}                     -> TeleSession        (CLN-059, public; 404 unknown, 410 LINK_EXPIRED, 429)
+//   POST {base}/public/tele/{token}/device-check        -> 204                (CLN-059)
 //   GET  {base}/public/rx/keys                          -> JWKS               (CLN-023, public)
 //   GET  {base}/public/lab/verify/{code}                -> LabVerification    (PHL-049, public; 404 unknown)
 //
@@ -20,6 +22,7 @@
 
 import type { LabVerification } from "./labVerify";
 import type { Jwks, RxVerification } from "./rxVerify";
+import type { TeleSession } from "./teleJoin";
 
 export const API_BASE = (process.env.NEXT_PUBLIC_PATIENT_API_BASE_URL ?? "http://localhost:8080/v1").replace(/\/$/, "");
 const TIMEOUT_MS = 15000;
@@ -132,6 +135,8 @@ export const patientApi = (f: Fetch = (...a) => fetch(...a)) => ({
   // CLN-023: public Rx verification (no sign-in; the token is the signed QR payload) and the keys an offline check uses
   rxVerify: async (token: string): Promise<RxVerification> => (await call(f, `/public/rx/verify/${enc(token)}`)).json(),
   rxKeys: async (): Promise<Jwks> => (await call(f, "/public/rx/keys")).json(),
+  teleSession: async (token: string): Promise<TeleSession> => (await call(f, `/public/tele/${enc(token)}`)).json(),
+  teleDeviceCheck: async (token: string): Promise<void> => { await call(f, `/public/tele/${enc(token)}/device-check`, { method: "POST" }); },
   // PHL-049: public lab report verify (the QR on the report PDF)
   labVerify: async (code: string): Promise<LabVerification> => (await call(f, `/public/lab/verify/${enc(code)}`)).json(),
   exportLink: async (token: string): Promise<ExportLink> => (await call(f, `/public/exports/${enc(token)}`)).json(),

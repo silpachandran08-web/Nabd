@@ -27,7 +27,13 @@ public interface VisitQueries {
     record NoShow(UUID appointmentId, String patientName, UUID doctorId, Instant startTime) {
     }
 
+    /** CLN-059: a booked, paid video consultation (its booking and start); empty for a visit that was not booked as one or not yet paid. */
+    record Teleconsult(UUID appointmentId, Instant startsAt) {
+    }
+
     Optional<Visit> visit(UUID tenantId, UUID visitId);
+
+    Optional<Teleconsult> teleconsult(UUID tenantId, UUID visitId);
 
     /** FIN-036: the clinic date of a visit (a policy is checked against the day of the visit, not today); empty when unknown. */
     Optional<LocalDate> visitDate(UUID tenantId, UUID visitId);

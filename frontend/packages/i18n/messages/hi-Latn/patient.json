@@ -137,5 +137,16 @@
   "lvHash": "File ka fingerprint (SHA-256)",
   "lvPrivacy": "Yeh page sirf yeh confirm karta hai ki report asli hai. Patient ki details, tests ya results nahi dikhaye jate.",
   "lvUnknownTitle": "Is report ki jaanch nahi ho saki",
-  "lvUnknownHint": "QR code kharab hai, badla gaya hai ya Nabd ka nahi hai. Is report par bharosa na karein."
+  "lvUnknownHint": "QR code kharab hai, badla gaya hai ya Nabd ka nahi hai. Is report par bharosa na karein.",
+  "tjTitle": "Video consultation",
+  "tjStarts": "Shuru hoga",
+  "tjTooEarly": "Call shuru hone se 10 minute pehle khulegi. Kripya tab wapas aayein.",
+  "tjWaiting": "Doctor ke shuru karne ka intezaar hai. Yeh page apne aap update hota hai.",
+  "tjDeviceIntro": "Judne se pehle check karein ki aapka camera aur microphone kaam kar rahe hain.",
+  "tjDeviceBtn": "Mere devices check karein",
+  "tjDeviceFail": "Hum aapke camera ya microphone tak nahin pahunch sake. Browser mein permission dein aur phir koshish karein.",
+  "tjJoin": "Call mein judein",
+  "tjEnded": "Yeh consultation khatam ho chuki hai.",
+  "tjExpiredTitle": "Yeh link expire ho gaya hai",
+  "tjExpiredHint": "Clinic se naya link maangein."
 }

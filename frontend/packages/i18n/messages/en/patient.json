@@ -137,5 +137,16 @@
  "lvHash": "File fingerprint (SHA-256)",
  "lvPrivacy": "This page only confirms that the report is genuine. No patient details, tests or results are shown.",
  "lvUnknownTitle": "This report could not be verified",
- "lvUnknownHint": "The QR code is damaged, altered or not from Nabd. Do not rely on this report."
+ "lvUnknownHint": "The QR code is damaged, altered or not from Nabd. Do not rely on this report.",
+ "tjTitle": "Video consultation",
+ "tjStarts": "Starts",
+ "tjTooEarly": "The call opens 10 minutes before the start. Please come back then.",
+ "tjWaiting": "Waiting for the doctor to start. This page updates by itself.",
+ "tjDeviceIntro": "Before you join, check that your camera and microphone work.",
+ "tjDeviceBtn": "Check my devices",
+ "tjDeviceFail": "We could not reach your camera or microphone. Allow access in your browser, then try again.",
+ "tjJoin": "Join the call",
+ "tjEnded": "This consultation has ended.",
+ "tjExpiredTitle": "This link has expired",
+ "tjExpiredHint": "Ask the clinic for a new link."
 }

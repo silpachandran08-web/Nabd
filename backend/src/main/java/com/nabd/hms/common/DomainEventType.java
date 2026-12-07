@@ -36,6 +36,8 @@ public enum DomainEventType {
     ALLERGY_CHANGED("clinical.allergy.changed.v1", "core/clinical"),
     /** CLN-013: a doctor referred a patient to another department (ids only; the letter is a clinical document). */
     REFERRAL_CREATED("clinical.referral.created.v1", "core/clinical"),
+    /** CLN-059: a teleconsult ended (queue entry id, duration in seconds and modality only). Consumers: core.visit (the visit record), core.reporting. */
+    TELECONSULT_ENDED("clinical.teleconsult.ended.v1", "core/clinical"),
     INVOICE_PAID("billing.invoice.paid.v1", "core/billing"),
     /** PLT-035: the visit's bill was settled at its terminal billing stop (checkout). Consumer: queue.InvoiceSettledConsumer (visit status). */
     INVOICE_SETTLED("billing.invoice.settled.v1", "core/billing"),
