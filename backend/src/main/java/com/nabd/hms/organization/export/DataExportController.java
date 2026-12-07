@@ -84,6 +84,14 @@ class DataExportController {
         return service.start(staff, su.assertionId(), new DataExportService.StartRequest(b.scope(), b.datasets(), b.format(), b.branchIds()), RequestMeta.clientIp(http));
     }
 
+    @GetMapping("/v1/setup/export-branches")
+    @PreAuthorize("hasAuthority('setup:export')")
+    List<DataExportService.BranchOption> branches(@AuthenticationPrincipal Jwt jwt) {
+        UUID staff = UUID.fromString(jwt.getSubject());
+        service.requireOwner(staff);
+        return service.ownedBranches(staff);
+    }
+
     @GetMapping("/v1/setup/export-jobs/{id}")
     @PreAuthorize("hasAuthority('setup:export')")
     DataExportService.Job get(@PathVariable UUID id) {

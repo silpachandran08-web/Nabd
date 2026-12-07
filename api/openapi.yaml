@@ -2557,6 +2557,14 @@ paths:
       responses:
         "202": { description: "Export started { id, status: running, estimateMinutes }" }
 
+  /setup/export-branches:
+    get:
+      tags: [Setup]
+      summary: Branches the owner may pick for a full export (ADM-015); their own clinic plus, for the brand owner account, the brand's other branches. Owner only; ids and names, no PHI. Pass the chosen ids as branchIds on POST /setup/export-jobs (omit for this clinic only). 403 for a non-owner, 403 BRANCH_NOT_ALLOWED when a branchId is not owned.
+      x-required-permission: setup:export
+      responses:
+        "200": { description: "Branch options", content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/DataExportBranchOption" } } } } }
+
   /setup/licences:
     get:
       tags: [Setup]
@@ -11539,6 +11547,14 @@ components:
         items: { type: array, items: { $ref: "#/components/schemas/ImportDuplicateRow" } }
         nextAfterRow: { type: [integer, "null"] }
 
+    DataExportBranchOption:
+      type: object
+      required: [id, name, current]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        branchCode: { type: string, nullable: true }
+        current: { type: boolean, description: "True for the clinic the owner is signed in to" }
     ExportJob:
       type: object
       properties:
