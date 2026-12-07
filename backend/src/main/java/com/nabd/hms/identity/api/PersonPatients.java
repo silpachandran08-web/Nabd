@@ -11,4 +11,9 @@ public interface PersonPatients {
 
     /** Empty when the Person has no record at that clinic in that region. */
     Optional<UUID> patientAt(String region, UUID personId, UUID tenantId);
+
+    /** IDC-058: the Person a clinic patient is linked to, for the custodian's own clinic only (the reverse of {@link #patientAt}); empty when the patient is not linked. */
+    default Optional<UUID> personOf(String region, UUID tenantId, UUID patientId) {
+        return Optional.empty(); // fail closed: an implementation that cannot answer links nothing
+    }
 }

@@ -41,6 +41,12 @@ class HealthIdsJdbc implements HealthIds {
     }
 
     @Override
+    public Optional<UUID> patientByAbhaAddress(String abhaAddress) {
+        if (abhaAddress == null || abhaAddress.isBlank()) return Optional.empty();
+        return identifiers.findPatient(AbhaIdentifiers.ADDRESS, AbhaIdentifiers.normalise(AbhaIdentifiers.ADDRESS, abhaAddress));
+    }
+
+    @Override
     public Optional<String> facilityHfrId() {
         return jdbc.queryForList("SELECT hfr_id FROM tenant_integrations_abdm WHERE tenant_id = ? AND hfr_id IS NOT NULL AND verified_at IS NOT NULL",
                 String.class, tenantContext.current()).stream().findFirst();

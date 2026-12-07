@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 /** IDC-018: the gateway-signature check of {@link AbdmCallbackController} for the /abdm/v3/hip/ endpoints: fails closed without a key set, anything not signed by the gateway is 401. */
 @Component
-class AbdmCallbackAuth implements AbdmCallbackSignature {
+class AbdmCallbackAuth implements AbdmCallbackSignature, com.nabd.hms.identity.api.AbdmGatewayAuth {
 
     private static final Logger log = LoggerFactory.getLogger(AbdmCallbackAuth.class);
 

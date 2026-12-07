@@ -21,4 +21,9 @@ class PersonPatientsService implements PersonPatients {
     public Optional<UUID> patientAt(String region, UUID personId, UUID tenantId) {
         return persons.patientAt(region, personId, tenantId);
     }
+
+    @Override
+    public Optional<UUID> personOf(String region, UUID tenantId, UUID patientId) {
+        return persons.linkedPerson(region, tenantId, patientId);
+    }
 }

@@ -16,7 +16,7 @@ class ExchangePatientData implements PatientDataExporter {
 
     @Override
     public List<Table> tables() {
-        return List.of(Table.of("lab_exchange_submissions").retain("clinical"), Table.of("hie_opt_outs").retain("audit"),
+        return List.of(Table.of("abdm_hi_requests").retain("consent"), Table.of("lab_exchange_submissions").retain("clinical"), Table.of("hie_opt_outs").retain("audit"),
                 Table.of("abdm_care_contexts").retain("clinical"), Table.of("abdm_link_requests").delete());
     }
 }
