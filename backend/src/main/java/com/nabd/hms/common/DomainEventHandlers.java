@@ -62,6 +62,9 @@ class DomainEventHandlers {
                     if (t == DomainEventType.PHARMACY_STOCK_BATCH_CHANGED) {
                         continue; // PHL-025: pharmacy.DailySalesProjector keeps the daily sales rollup of the reorder suggestions
                     }
+                    if (t == DomainEventType.LAB_REPORT_RELEASED) {
+                        continue; // PHL-051: exchange.LabExchangeConsumer queues the report for ABDM / the HL7 health exchanges
+                    }
                     if (t == DomainEventType.VISIT_COMPLETED || t == DomainEventType.APPOINTMENT_NO_SHOW) {
                         continue; // IDC-014: patient.proxy.VisitInstructionsConsumer / MissedVisitAlertConsumer (care fan-out)
                     }

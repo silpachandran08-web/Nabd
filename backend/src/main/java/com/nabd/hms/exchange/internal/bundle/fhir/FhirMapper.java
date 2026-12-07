@@ -101,7 +101,7 @@ public final class FhirMapper {
                 });
                 released.forEach(l -> out.add(labObservation(pid, l)));
                 each(r.labReports(), rep -> {
-                    if ("released".equals(rep.status())) out.add(diagnosticReport(pid, rep, released));
+                    if ("released".equals(rep.status()) || "amended".equals(rep.status())) out.add(diagnosticReport(pid, rep, released));
                 });
             }
             case DISCHARGE_SUMMARY -> each(r.documents(), d -> {
@@ -184,8 +184,11 @@ public final class FhirMapper {
         security(r, l.sensitivity());
         r.put("status", "amended".equals(l.status()) ? "amended" : "final");
         r.putArray("category").add(coded(OBS_CATEGORY, "laboratory", "Laboratory"));
-        // text only: the lab test master carries no LOINC code
-        r.putObject("code").put("text", text(l.testName()) == null ? "Laboratory test" : text(l.testName()));
+        ObjectNode code = r.putObject("code"); // PHL-051: LOINC from the lab test master (PHL-041) when it has one, else text only
+        if (l.loinc() != null && !l.loinc().isBlank()) {
+            code.putArray("coding").addObject().put("system", LOINC).put("code", l.loinc().strip());
+        }
+        code.put("text", text(l.testName()) == null ? "Laboratory test" : text(l.testName()));
         withSubject(r, pid, "subject");
         if (l.effectiveAt() != null) r.put("effectiveDateTime", instant(l.effectiveAt()));
         if (l.valueNumeric() != null) {
@@ -223,7 +226,7 @@ public final class FhirMapper {
             }
         }
         security(r, List.copyOf(labels));
-        r.put("status", "final");
+        r.put("status", "amended".equals(rep.status()) ? "amended" : "final");
         r.putArray("category").add(coded("http://terminology.hl7.org/CodeSystem/v2-0074", "LAB", "Laboratory"));
         r.putObject("code").put("text", text(rep.title()) == null ? "Laboratory report" : text(rep.title()));
         withSubject(r, pid, "subject");

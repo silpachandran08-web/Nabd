@@ -58,12 +58,17 @@ public interface ClinicalFhir {
                   Integer pulseBpm, BigDecimal tempCelsius, Integer spo2Percent) {
     }
 
-    /** @param status lab_results.status: only released and amended results are mapped; @param flag N, H, L, HH, LL, C or A */
+    /** @param status lab_results.status: only released and amended results are mapped; @param flag N, H, L, HH, LL, C or A; @param loinc the test's LOINC code (PHL-041), null when none */
     record LabResult(UUID id, String testName, BigDecimal valueNumeric, String valueText, String unit, String flag, String comment,
-                     String status, Instant effectiveAt, List<String> sensitivity) {
+                     String status, Instant effectiveAt, List<String> sensitivity, String loinc) {
+        /** PHL-051: without a LOINC code (the test master's loinc is optional): the observation code is text only. */
+        public LabResult(UUID id, String testName, BigDecimal valueNumeric, String valueText, String unit, String flag, String comment,
+                         String status, Instant effectiveAt, List<String> sensitivity) {
+            this(id, testName, valueNumeric, valueText, unit, flag, comment, status, effectiveAt, sensitivity, null);
+        }
     }
 
-    /** @param status released maps to final, superseded rows are not mapped; @param resultIds the LabResult ids the report lists */
+    /** @param status released maps to final, amended (PHL-051: a corrected version) to amended, superseded rows are not mapped; @param resultIds the LabResult ids the report lists */
     record LabReport(UUID id, String title, String status, Instant issuedAt, List<UUID> resultIds, List<String> sensitivity) {
     }
 

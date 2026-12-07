@@ -1535,6 +1535,31 @@ schemas:
       net_minor: financial
       currency: operational
       fetched_at: operational
+    hie_connections:  # PHL-051: which HL7 health exchange a clinic is connected to (no secrets; the facility code is the HIE-assigned sender id)
+      tenant_id: operational
+      target: operational
+      enabled: operational
+      facility_code: operational
+      created_at: operational
+    hie_opt_outs:  # PHL-051: the patient's choice not to be shared with any health exchange
+      tenant_id: operational
+      patient_id: pii
+      opted_out_at: operational
+    lab_exchange_submissions:  # PHL-051: one outbound exchange submission per released lab report version and target (ids and status only, no values)
+      id: operational
+      tenant_id: operational
+      report_id: operational
+      patient_id: pii
+      report_version: operational
+      target: operational
+      status: operational
+      external_ref: operational
+      attempts: operational
+      last_error: operational
+      next_attempt_at: operational
+      sent_at: operational
+      created_at: operational
+      updated_at: operational
     gateway_settlement_lines:  # FIN-022: one gateway entry per payment, refund or adjustment, with its match to a Nabd payment
       id: operational
       tenant_id: operational

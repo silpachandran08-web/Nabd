@@ -43,4 +43,10 @@ class HealthIdsJdbc implements HealthIds {
         return jdbc.queryForList("SELECT hfr_id FROM tenant_integrations_abdm WHERE tenant_id = ? AND hfr_id IS NOT NULL AND verified_at IS NOT NULL",
                 String.class, tenantContext.current()).stream().findFirst();
     }
+
+    @Override
+    public boolean abdmEnabled() {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT COALESCE((SELECT enabled FROM tenant_integrations_abdm WHERE tenant_id = ?), false)", Boolean.class,
+                tenantContext.current()));
+    }
 }
