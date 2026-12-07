@@ -27,7 +27,13 @@ class PharmacyTaxInputsImpl implements PharmacyTaxInputs {
     private final PharmacyTaxInputsRepository repo;
     private final TenantContext tenant;
 
-    PharmacyTaxInputsImpl(PharmacyTaxInputsRepository repo, TenantContext tenant) {
+    private final PharmacyRepository pharmacy;
+    private final com.nabd.hms.clinical.api.DrugScheduleLookup drugs;
+
+    PharmacyTaxInputsImpl(PharmacyTaxInputsRepository repo, TenantContext tenant, PharmacyRepository pharmacy,
+                          com.nabd.hms.clinical.api.DrugScheduleLookup drugs) {
+        this.pharmacy = pharmacy;
+        this.drugs = drugs;
         this.repo = repo;
         this.tenant = tenant;
     }
@@ -36,6 +42,21 @@ class PharmacyTaxInputsImpl implements PharmacyTaxInputs {
     public Map<UUID, Inputs> inputs(Collection<UUID> itemIds) {
         Map<UUID, Inputs> out = new HashMap<>();
         repo.inputs(tenant.current(), itemIds).forEach((id, r) -> out.put(id, new Inputs(r.priceInclusive(), r.zeroRated())));
+        return out;
+    }
+
+    @Override
+    public java.util.Set<UUID> rxOnly(Collection<UUID> itemIds) {
+        java.util.Set<UUID> out = new java.util.HashSet<>();
+        if (itemIds.isEmpty()) return out;
+        UUID t = tenant.current();
+        List<PharmacyModels.RuleRow> rx = pharmacy.rulesForMarket(pharmacy.tenantMarket(t)).stream().filter(PharmacyModels.RuleRow::requiresRx).toList();
+        for (var f : repo.rxFacts(t, itemIds)) {
+            boolean byClass = f.scheduleClass() != null && rx.stream().anyMatch(r -> r.code().equals(f.scheduleClass()));
+            boolean byDrug = f.drugId() != null && drugs.scheduleFlags(f.drugId()).stream()
+                    .anyMatch(flag -> rx.stream().anyMatch(r -> flag.equals(r.drugMasterFlag())));
+            if (f.isRx() || byClass || byDrug) out.add(f.id());
+        }
         return out;
     }
 
