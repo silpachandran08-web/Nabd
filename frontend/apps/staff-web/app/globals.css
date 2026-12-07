@@ -30,6 +30,8 @@ body {
   min-height: 100vh;
 }
 
+.appShellContent:has([data-demo-watermark]) { --nb-demo-bar: 44px; }
+
 .appShellContent {
   display: flex;
   flex-direction: column;

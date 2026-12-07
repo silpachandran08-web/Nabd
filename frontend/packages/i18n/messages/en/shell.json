@@ -553,7 +553,8 @@
     "inbox": "Clinical inbox",
     "lab": "Lab",
     "owner": "Workspaces",
-    "platform": "Platform console"
+    "platform": "Platform console",
+    "signup": "Try Nabd"
   },
   "routeError": {
     "title": "This panel failed",
@@ -1912,5 +1913,6 @@
       "system": "Nabd",
       "patient": "The patient"
     }
-  }
+  },
+  "demoWatermark": "DEMO MODE — DO NOT ENTER REAL PATIENT DATA"
 }
