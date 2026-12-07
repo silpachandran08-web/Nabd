@@ -562,6 +562,36 @@ export const Fin022SettlementLinesSchema = z.object({ items: z.array(Fin022Settl
 export const Fin022SettlementPageSchema = z.object({ items: z.array(Fin022SettlementItemSchema).optional(), nextCursor: z.string().optional() });
 export const Fin022UnsettledPaymentSchema = z.object({ amountMinor: z.number().int().optional(), currency: z.string().optional(), gatewayRef: z.string().optional(), invoiceId: z.string().optional(), method: z.string().optional(), paymentId: z.string().optional(), provider: z.string().optional(), recordedAt: z.string().optional() });
 export const Fin022UnsettledListSchema = z.object({ asOf: z.string().optional(), graceDays: z.number().int().optional(), items: z.array(Fin022UnsettledPaymentSchema).optional(), total: z.number().int().optional() });
+export const Fin037CreatedSchema = z.object({ externalRef: z.string().optional(), outsidePackage: z.array(z.string()).optional(), preauthId: z.string().optional(), status: z.string().optional() });
+export const Fin037EnhancementCreatedSchema = z.object({ enhancementId: z.string().optional(), status: z.string().optional() });
+export const Fin037EnhancementRequestSchema = z.object({ additionalAmount: z.number().gte(0.01), documentIds: z.array(z.string()).optional(), reason: z.string().min(0).max(1000) });
+export const Fin037EventSchema = z.object({ actorId: z.string().optional(), approvedMinor: z.number().int().optional(), createdAt: z.string().optional(), documentIds: z.array(z.string()).optional(), id: z.string().optional(), kind: z.string().optional(), message: z.string().optional() });
+export const Fin037ProcedureViewSchema = z.object({ code: z.string().optional(), description: z.string().optional(), inPackage: z.boolean().optional(), packageName: z.string().optional(), packageRateMinor: z.number().int().optional() });
+export const Fin037PackageCheckSchema = z.object({ governmentScheme: z.boolean().optional(), outsidePackage: z.array(z.string()).optional(), procedures: z.array(Fin037ProcedureViewSchema).optional() });
+export const Fin037ProcedureInputSchema = z.object({ code: z.string().min(0).max(40).optional(), description: z.string().min(0).max(200) });
+export const Fin037PackageCheckRequestSchema = z.object({ policyId: z.string(), procedures: z.array(Fin037ProcedureInputSchema) });
+export const Fin037PackageItemSchema = z.object({ code: z.string().optional(), id: z.string().optional(), name: z.string().optional(), rateMinor: z.number().int().optional() });
+export const Fin037PackageListSchema = z.object({ items: z.array(Fin037PackageItemSchema).optional() });
+export const Fin037PackageRequestSchema = z.object({ code: z.string().min(0).max(40), name: z.string().min(0).max(200), rate: z.number().gte(0) });
+export const Fin037PreauthSchema = z.object({ approvedMinor: z.number().int().optional(), attempts: z.number().int().optional(), createdAt: z.string().optional(), currency: z.string().optional(), decidedAt: z.string().optional(), diagnosisCodes: z.array(z.string()).optional(), documentIds: z.array(z.string()).optional(), externalRef: z.string().optional(), id: z.string().optional(), lastError: z.string().optional(), parentId: z.string().optional(), patientId: z.string().optional(), patientName: z.string().optional(), patientShareEstimateMinor: z.number().int().optional(), payerKind: z.string().optional(), payerName: z.string().optional(), policyId: z.string().optional(), procedures: z.array(Fin037ProcedureViewSchema).optional(), queryText: z.string().optional(), reason: z.string().optional(), requestedMinor: z.number().int().optional(), slaBreached: z.boolean().optional(), slaDueAt: z.string().optional(), status: z.string().optional(), visitId: z.string().optional() });
+export const Fin037PreauthDetailSchema = z.object({ asOf: z.string().optional(), cumulativeApprovedMinor: z.number().int().optional(), cumulativeRequestedMinor: z.number().int().optional(), enhancements: z.array(Fin037PreauthSchema).optional(), events: z.array(Fin037EventSchema).optional(), patientId: z.string().optional(), patientShareEstimateMinor: z.number().int().optional(), preauth: Fin037PreauthSchema.optional() });
+export const Fin037PreauthListSchema = z.object({ asOf: z.string().optional(), items: z.array(Fin037PreauthSchema).optional() });
+export const Fin037PreauthRequestSchema = z.object({ diagnosisCodes: z.array(z.string()), documentIds: z.array(z.string()).optional(), estimatedAmount: z.number().gte(0.01), policyId: z.string(), procedures: z.array(Fin037ProcedureInputSchema), visitId: z.string() });
+export const Fin037QueryResponseRequestSchema = z.object({ documentIds: z.array(z.string()).optional(), text: z.string().min(0).max(2000) });
+export const Fin038ClaimDeductionSchema = z.object({ amountMinor: z.number().int().optional(), createdAt: z.string().optional(), decision: z.string().optional(), id: z.string().optional(), reason: z.string().optional(), reasonCode: z.string().optional() });
+export const Fin038ClaimEventSchema = z.object({ createdAt: z.string().optional(), fromStatus: z.string().optional(), id: z.string().optional(), kind: z.string().optional(), message: z.string().optional(), toStatus: z.string().optional() });
+export const Fin038ClaimLineSchema = z.object({ approvedMinor: z.number().int().optional(), claimedMinor: z.number().int().optional(), code: z.string().optional(), codeSystem: z.string().optional(), denialCode: z.string().optional(), id: z.string().optional(), invoiceLineId: z.string().optional() });
+export const Fin038ClaimSummarySchema = z.object({ approvedMinor: z.number().int().optional(), claimId: z.string().optional(), claimedMinor: z.number().int().optional(), currency: z.string().optional(), deductedMinor: z.number().int().optional(), externalRef: z.string().optional(), failureReason: z.string().optional(), invoiceId: z.string().optional(), outstandingMinor: z.number().int().optional(), paidMinor: z.number().int().optional(), patientId: z.string().optional(), payerId: z.string().optional(), payerName: z.string().optional(), preauthId: z.string().optional(), settledAt: z.string().optional(), status: z.string().optional(), submittedAt: z.string().optional() });
+export const Fin038ClaimDetailSchema = z.object({ claim: Fin038ClaimSummarySchema.optional(), deductions: z.array(Fin038ClaimDeductionSchema).optional(), events: z.array(Fin038ClaimEventSchema).optional(), lines: z.array(Fin038ClaimLineSchema).optional(), patientId: z.string().optional(), replayed: z.boolean().optional() });
+export const Fin038ClaimListSchema = z.object({ items: z.array(Fin038ClaimSummarySchema).optional(), nextCursor: z.string().optional() });
+export const Fin038ClaimRequestSchema = z.object({ documentIds: z.array(z.string()).optional(), invoiceId: z.string(), preauthId: z.string().optional() });
+export const Fin038DeductionSchema = z.object({ amountMinor: z.number().int().gte(1), reason: z.string().min(0).max(500).optional(), reasonCode: z.string().min(0).max(64) });
+export const Fin038ReceivableBucketsSchema = z.object({ days0to30Minor: z.number().int().optional(), days31to60Minor: z.number().int().optional(), days61to90Minor: z.number().int().optional(), daysOver90Minor: z.number().int().optional(), totalMinor: z.number().int().optional() });
+export const Fin038PayerReceivableSchema = z.object({ buckets: Fin038ReceivableBucketsSchema.optional(), claimCount: z.number().int().optional(), currency: z.string().optional(), payerId: z.string().optional(), payerName: z.string().optional() });
+export const Fin038QueryReplySchema = z.object({ message: z.string().min(0).max(2000) });
+export const Fin038ReceivablesSchema = z.object({ asOf: z.string().optional(), items: z.array(Fin038PayerReceivableSchema).optional() });
+export const Fin038RejectionRequestSchema = z.object({ noticeRef: z.string().min(0).max(100), reason: z.string().min(0).max(500).optional(), reasonCode: z.string().min(0).max(64) });
+export const Fin038SettlementRequestSchema = z.object({ deductions: z.array(Fin038DeductionSchema).optional(), paidMinor: z.number().int().gte(0), settlementRef: z.string().min(0).max(100) });
 export const FlagRequestSchema = z.object({ enabled: z.boolean().optional(), reason: z.string().min(0).max(500) });
 export const TenantSummaryResponseSchema = z.object({ brandName: z.string().optional(), createdAt: z.string().optional(), id: z.string().optional(), name: z.string().optional(), ownerEmail: z.string().optional(), ownerName: z.string().optional(), privilegedMfaEnrolled: z.number().int().optional(), privilegedMfaPercent: z.number().int().optional(), privilegedUsers: z.number().int().optional(), region: z.string().optional(), slug: z.string().optional(), status: z.string().optional() });
 export const FleetPageSchema = z.object({ data: z.array(TenantSummaryResponseSchema).optional(), page: PageMetaSchema.optional() });
@@ -630,6 +660,16 @@ export const Icd10SearchResponseSchema = z.object({ items: z.array(Icd10SearchIt
 export const IdDocumentCardDataSchema = z.object({ payload: z.string().min(0).max(4000), signature: z.string().min(0).max(200) });
 export const IdDocumentVerifyRequestSchema = z.object({ cardData: IdDocumentCardDataSchema.optional(), number: z.string().min(0).max(32), type: z.string().min(1) });
 export const IdDocumentVerifyResponseSchema = z.object({ duplicateOf: z.string().optional(), normalised: z.string().optional(), valid: z.boolean().optional() });
+export const Idc057CareContextRefSchema = z.object({ referenceNumber: z.string().optional() });
+export const Idc057CareContextSummarySchema = z.object({ dead: z.number().int().optional(), lastLinkedAt: z.string().optional(), linked: z.number().int().optional(), skipped: z.number().int().optional(), waiting: z.number().int().optional() });
+export const Idc057ConfirmationSchema = z.object({ linkRefNumber: z.string().optional(), token: z.string().optional() });
+export const Idc057ConfirmRequestSchema = z.object({ confirmation: Idc057ConfirmationSchema.optional(), hipId: z.string().optional(), requestId: z.string().optional(), transactionId: z.string().optional() });
+export const Idc057IdentifierSchema = z.object({ type: z.string().optional(), value: z.string().optional() });
+export const Idc057DiscoverPatientSchema = z.object({ id: z.string().optional(), verifiedIdentifiers: z.array(Idc057IdentifierSchema).optional() });
+export const Idc057DiscoverRequestSchema = z.object({ hipId: z.string().optional(), patient: Idc057DiscoverPatientSchema.optional(), requestId: z.string().optional(), transactionId: z.string().optional() });
+export const Idc057InitPatientSchema = z.object({ careContexts: z.array(Idc057CareContextRefSchema).optional(), id: z.string().optional(), referenceNumber: z.string().optional() });
+export const Idc057InitRequestSchema = z.object({ hipId: z.string().optional(), patient: Idc057InitPatientSchema.optional(), requestId: z.string().optional(), transactionId: z.string().optional() });
+export const Idc058HiRequestSchema = z.object({ consentRef: z.string().optional(), createdAt: z.string().optional(), dataFrom: z.string().optional(), dataTo: z.string().optional(), decidedAt: z.string().optional(), escalatedAt: z.string().optional(), failureCode: z.string().optional(), hiTypes: z.array(z.string()).optional(), id: z.string().optional(), patientId: z.string().optional(), pushedAt: z.string().optional(), reviewDueAt: z.string().optional(), status: z.string().optional() });
 export const ImportColumnSchema = z.object({ source: z.string().min(1), target: z.string().min(1) });
 export const ImportDecisionSchema = z.object({ action: z.string().min(1), row: z.number().int().optional() });
 export const ImportCommitRequestSchema = z.object({ duplicateDecisions: z.array(ImportDecisionSchema).optional() });
@@ -1189,7 +1229,7 @@ export const RxDecisionViewSchema = z.object({ at: z.string().optional(), by: z.
 export const RxReasonOptionSchema = z.object({ code: z.string().optional(), label: z.string().optional() });
 export const RxWarningResponseSchema = z.object({ decision: RxDecisionViewSchema.optional(), kind: z.string().optional(), management: z.string().optional(), matched: z.string().optional(), mechanism: z.string().optional(), message: z.string().optional(), otherDrug: z.string().optional(), otherFrom: z.string().optional(), otherLineRef: z.number().int().optional(), reasonOptions: z.array(RxReasonOptionSchema).optional(), requiresDecision: z.boolean().optional(), resolved: z.boolean().optional(), severity: z.string().optional(), source: z.string().optional(), sourceRef: z.string().optional(), tier: z.string().optional(), totalDailyDose: z.string().optional(), warningKey: z.string().optional() });
 export const PrescriptionItemResponseSchema = z.object({ allergyOverrideReason: z.string().optional(), allergyWarning: z.string().optional(), brandName: z.string().optional(), coded: z.boolean().optional(), controlledSubstanceWarning: z.string().optional(), displayOrder: z.number().int().optional(), dosage: z.string().optional(), drugId: z.string().optional(), drugName: z.string().optional(), duration: z.string().optional(), frequency: z.string().optional(), genericName: z.string().optional(), herbal: RxHerbalLineResponseSchema.optional(), id: z.string().optional(), instructions: z.string().optional(), interactionCheck: z.string().optional(), lineKind: z.string().optional(), noSubstitution: z.boolean().optional(), pregnancyWarning: z.string().optional(), quantity: z.number().optional(), quantityUnit: z.string().optional(), refills: z.number().int().optional(), remedy: RxRemedyLineSchema.optional(), route: z.string().optional(), sigPattern: z.string().optional(), validity: RxLineValidityResponseSchema.optional(), validityDays: z.number().int().optional(), warnings: z.array(RxWarningResponseSchema).optional() });
-export const PrescriptionPrintHeaderResponseSchema = z.object({ clinicName: z.string().optional(), clinicPhone: z.string().optional(), clinicRegion: z.string().optional(), genericFirst: z.boolean().optional(), prescriberId: z.string().optional(), prescriberName: z.string().optional(), prescriptionId: z.string().optional(), professionalRegistrationNo: z.string().optional(), qrPayload: z.string().optional(), qrSvg: z.string().optional(), registrationCouncil: z.string().optional(), revokeReason: z.string().optional(), revokedAt: z.string().optional(), signedAt: z.string().optional(), validUntil: z.string().optional() });
+export const PrescriptionPrintHeaderResponseSchema = z.object({ abhaShare: z.string().optional(), clinicName: z.string().optional(), clinicPhone: z.string().optional(), clinicRegion: z.string().optional(), genericFirst: z.boolean().optional(), prescriberId: z.string().optional(), prescriberName: z.string().optional(), prescriptionId: z.string().optional(), professionalRegistrationNo: z.string().optional(), qrPayload: z.string().optional(), qrSvg: z.string().optional(), registrationCouncil: z.string().optional(), revokeReason: z.string().optional(), revokedAt: z.string().optional(), signedAt: z.string().optional(), validUntil: z.string().optional() });
 export const PrescriptionWarningResponseSchema = z.object({ itemIndex: z.number().int().optional(), kind: z.string().optional(), message: z.string().optional(), severity: z.string().optional() });
 export const PrescriptionResponseSchema = z.object({ allergySnapshot: PrescriptionAllergySnapshotResponseSchema.optional(), cdsRuleVersions: z.record(z.string(), z.string()).optional(), cdsSource: z.string().optional(), createdAt: z.string().optional(), doctorId: z.string().optional(), id: z.string().optional(), interactionKb: z.string().optional(), items: z.array(PrescriptionItemResponseSchema).optional(), patientId: z.string().optional(), queueEntryId: z.string().optional(), revokedAt: z.string().optional(), safetyDictionaryVersion: z.string().optional(), signedAt: z.string().optional(), signedBy: z.string().optional(), signedByName: z.string().optional(), signedByRegistrationNo: z.string().optional(), status: z.string().optional(), teleRx: Cln060TeleRxContextSchema.optional(), unresolvedWarnings: z.number().int().optional(), warnings: z.array(PrescriptionWarningResponseSchema).optional() });
 export const PrescriptionUpsertRequestSchema = z.object({ items: z.array(PrescriptionItemRequestSchema), teleModality: z.string().optional() });
@@ -1613,6 +1653,11 @@ export const operationSchemas = {
   JwksController_jwks: { response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   JwksController_jwksFor: { response: z.record(z.string(), z.record(z.string(), z.unknown())) },
   AbdmCallbackController_callback: {  },
+  AbdmHipController_consentNotify: { body: z.record(z.string(), z.record(z.string(), z.unknown())) },
+  CareContextCallbackController_discover: { body: Idc057DiscoverRequestSchema },
+  AbdmHipController_healthInformationRequest: { body: z.record(z.string(), z.record(z.string(), z.unknown())) },
+  CareContextCallbackController_confirm: { body: Idc057ConfirmRequestSchema },
+  CareContextCallbackController_init: { body: Idc057InitRequestSchema },
   AbdmShareController_share: { body: AbdmShareRequestSchema },
   BlobController_get: { response: z.string() },
   BlobController_put: { body: z.string() },
@@ -1960,6 +2005,9 @@ export const operationSchemas = {
   RecallController_create: { body: RecallOrderRequestSchema, response: RecallOrderResponseSchema },
   JourneyController_journey: { response: JourneyViewSchema },
   EventsController_stream: { response: SseEmitterSchema },
+  AbdmReviewController_list: { response: z.array(Idc058HiRequestSchema) },
+  AbdmReviewController_deny: { response: Idc058HiRequestSchema },
+  AbdmReviewController_release: { response: Idc058HiRequestSchema },
   ChainDirectoryController_persons: { response: ChainDirectoryPersonsSchema },
   ConsentController_list: { response: ConsentSummaryPageSchema },
   ConsentController_get: { response: ConsentArtefactViewSchema },
@@ -2007,14 +2055,32 @@ export const operationSchemas = {
   InboxController_read: { body: z.record(z.string(), z.record(z.string(), z.unknown())) },
   InboxController_reply: { body: z.record(z.string(), z.record(z.string(), z.unknown())), response: z.record(z.string(), z.unknown()) },
   InboxController_templateSend: { body: z.record(z.string(), z.record(z.string(), z.unknown())), response: z.record(z.string(), z.unknown()) },
+  ClaimController_list: { response: Fin038ClaimListSchema },
+  ClaimController_submit: { body: Fin038ClaimRequestSchema, response: Fin038ClaimDetailSchema },
+  ClaimController_get: { response: Fin038ClaimDetailSchema },
+  ClaimController_reply: { body: Fin038QueryReplySchema, response: Fin038ClaimDetailSchema },
+  ClaimController_reject: { body: Fin038RejectionRequestSchema, response: Fin038ClaimDetailSchema },
+  ClaimController_settle: { body: Fin038SettlementRequestSchema, response: Fin038ClaimDetailSchema },
+  ClaimController_sync: { response: Fin038ClaimDetailSchema },
   InsuranceController_recordPayerPayment: { body: PayerPaymentRequestSchema, response: PayerPositionSchema },
   InsuranceController_policies: { response: PolicyListSchema },
   InsuranceController_addPolicy: { body: PolicyRequestSchema, response: PolicySchema },
   InsuranceController_payers: { response: PayerListSchema },
   InsuranceController_createPayer: { body: PayerRequestSchema, response: PayerSchema },
+  PreauthController_packages: { response: Fin037PackageListSchema },
+  PreauthController_addPackage: { body: Fin037PackageRequestSchema, response: Fin037PackageItemSchema },
   InsuranceController_createPlan: { body: PlanRequestSchema, response: PlanSchema },
+  PreauthController_list: { response: Fin037PreauthListSchema },
+  PreauthController_create: { body: Fin037PreauthRequestSchema, response: Fin037CreatedSchema },
+  PreauthController_packageCheck: { body: Fin037PackageCheckRequestSchema, response: Fin037PackageCheckSchema },
+  PreauthController_detail: { response: Fin037PreauthDetailSchema },
+  PreauthController_cancel: {  },
+  PreauthController_enhance: { body: Fin037EnhancementRequestSchema, response: Fin037EnhancementCreatedSchema },
+  PreauthController_answerQuery: { body: Fin037QueryResponseRequestSchema },
+  ClaimController_receivables: { response: Fin038ReceivablesSchema },
   InsuranceController_coverage: { response: CoverageSchema },
   InsuranceController_setCoverage: { body: CoverageRequestSchema, response: CoverageSchema },
+  PreauthWebhookController_webhook: { body: z.string() },
   WhatsAppSignupController_overview: { response: OverviewSchema },
   WhatsAppSignupController_signup: { body: WhatsAppEmbeddedSignupRequestSchema, response: StartedSchema },
   JourneyController_list: { response: z.array(TemplateResponseSchema) },
@@ -2516,6 +2582,7 @@ export const operationSchemas = {
   SecureLinkController_issue: { body: SecureLinkIssueRequestSchema, response: SecureLinkIssueResponseSchema },
   AbdmController_get: { response: AbdmSettingsSchema },
   AbdmController_put: { body: AbdmSettingsRequestSchema, response: AbdmSettingsSchema },
+  CareContextSummaryController_get: { response: Idc057CareContextSummarySchema },
   AccessPolicyController_get: { response: AccessPolicyFullSchema },
   AccessPolicyController_putPolicy: { body: PolicyChangeSchema, response: AccessPolicyFullSchema },
   BrandDirectoryController_settings: { response: SettingsSchema },

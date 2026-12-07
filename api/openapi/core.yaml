@@ -82,6 +82,210 @@ paths:
       tags:
       - identity
       x-required-permission: public
+  /abdm/v3/hip/consent/notify:
+    post:
+      operationId: AbdmHipController_consentNotify
+      parameters:
+      - in: header
+        name: Authorization
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: X-HIP-ID
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: REQUEST-ID
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: authenticated
+  /abdm/v3/hip/discover:
+    post:
+      operationId: CareContextCallbackController_discover
+      parameters:
+      - in: header
+        name: Authorization
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: X-HIP-ID
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Idc057DiscoverRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: authenticated
+  /abdm/v3/hip/health-information/request:
+    post:
+      operationId: AbdmHipController_healthInformationRequest
+      parameters:
+      - in: header
+        name: Authorization
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: X-HIP-ID
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: REQUEST-ID
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: authenticated
+  /abdm/v3/hip/link/confirm:
+    post:
+      operationId: CareContextCallbackController_confirm
+      parameters:
+      - in: header
+        name: Authorization
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: X-HIP-ID
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Idc057ConfirmRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: authenticated
+  /abdm/v3/hip/link/init:
+    post:
+      operationId: CareContextCallbackController_init
+      parameters:
+      - in: header
+        name: Authorization
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: X-HIP-ID
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Idc057InitRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: authenticated
   /abdm/v3/hip/patient/share:
     post:
       operationId: AbdmShareController_share
@@ -14757,6 +14961,148 @@ paths:
       tags:
       - realtime
       x-required-permission: authenticated
+  /v1/exchange/abdm/hi-requests:
+    get:
+      operationId: AbdmReviewController_list
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Idc058HiRequest"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: clinical:view | compliance:view
+  /v1/exchange/abdm/hi-requests/{id}/deny:
+    post:
+      operationId: AbdmReviewController_deny
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Idc058HiRequest"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: clinical:edit | compliance:approve
+  /v1/exchange/abdm/hi-requests/{id}/release:
+    post:
+      operationId: AbdmReviewController_release
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Idc058HiRequest"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: clinical:edit | compliance:approve
   /v1/exchange/chain-directory/persons:
     get:
       operationId: ChainDirectoryController_persons
@@ -16771,6 +17117,304 @@ paths:
       tags:
       - messaging
       x-required-permission: inbox:edit
+  /v1/insurance/claims:
+    get:
+      operationId: ClaimController_list
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: payerId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin038ClaimList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:view
+    post:
+      operationId: ClaimController_submit
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Fin038ClaimRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin038ClaimDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:edit
+  /v1/insurance/claims/{claimId}:
+    get:
+      operationId: ClaimController_get
+      parameters:
+      - in: path
+        name: claimId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin038ClaimDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:view
+  /v1/insurance/claims/{claimId}/query-reply:
+    post:
+      operationId: ClaimController_reply
+      parameters:
+      - in: path
+        name: claimId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Fin038QueryReply"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin038ClaimDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:edit
+  /v1/insurance/claims/{claimId}/rejection:
+    post:
+      operationId: ClaimController_reject
+      parameters:
+      - in: path
+        name: claimId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Fin038RejectionRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin038ClaimDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:edit
+  /v1/insurance/claims/{claimId}/settlements:
+    post:
+      operationId: ClaimController_settle
+      parameters:
+      - in: path
+        name: claimId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Fin038SettlementRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin038ClaimDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:edit
+  /v1/insurance/claims/{claimId}/sync:
+    post:
+      operationId: ClaimController_sync
+      parameters:
+      - in: path
+        name: claimId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin038ClaimDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:edit
   /v1/insurance/invoices/{invoiceId}/payer-payments:
     post:
       operationId: InsuranceController_recordPayerPayment
@@ -16974,6 +17618,87 @@ paths:
       tags:
       - insurance
       x-required-permission: insurance:edit
+  /v1/insurance/payers/{payerId}/packages:
+    get:
+      operationId: PreauthController_packages
+      parameters:
+      - in: path
+        name: payerId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin037PackageList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:view
+    post:
+      operationId: PreauthController_addPackage
+      parameters:
+      - in: path
+        name: payerId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Fin037PackageRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin037PackageItem"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:edit
   /v1/insurance/payers/{payerId}/plans:
     post:
       operationId: InsuranceController_createPlan
@@ -17018,6 +17743,322 @@ paths:
       tags:
       - insurance
       x-required-permission: insurance:edit
+  /v1/insurance/preauths:
+    get:
+      operationId: PreauthController_list
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: patientId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: visitId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin037PreauthList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:view
+    post:
+      operationId: PreauthController_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Fin037PreauthRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin037Created"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:edit
+  /v1/insurance/preauths/package-check:
+    post:
+      operationId: PreauthController_packageCheck
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Fin037PackageCheckRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin037PackageCheck"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:view
+  /v1/insurance/preauths/{id}:
+    get:
+      operationId: PreauthController_detail
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin037PreauthDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:view
+  /v1/insurance/preauths/{id}/cancel:
+    post:
+      operationId: PreauthController_cancel
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:edit
+  /v1/insurance/preauths/{id}/enhancements:
+    post:
+      operationId: PreauthController_enhance
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Fin037EnhancementRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin037EnhancementCreated"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:edit
+  /v1/insurance/preauths/{id}/query-responses:
+    post:
+      operationId: PreauthController_answerQuery
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Fin037QueryResponseRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: insurance:edit
+  /v1/insurance/receivables:
+    get:
+      operationId: ClaimController_receivables
+      parameters:
+      - in: query
+        name: asOf
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Fin038Receivables"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: reports:view
   /v1/insurance/visits/{visitId}/coverage:
     get:
       operationId: InsuranceController_coverage
@@ -17099,6 +18140,39 @@ paths:
       tags:
       - insurance
       x-required-permission: insurance:edit
+  /v1/insurance/webhooks/{partner}:
+    post:
+      operationId: PreauthWebhookController_webhook
+      parameters:
+      - in: path
+        name: partner
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: X-Webhook-Signature
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: string
+              format: byte
+        required: true
+      responses:
+        "200":
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - insurance
+      x-required-permission: public
   /v1/integrations/whatsapp:
     get:
       operationId: WhatsAppSignupController_overview
@@ -38139,6 +39213,37 @@ paths:
       tags:
       - identity
       x-required-permission: setup:edit
+  /v1/settings/integrations/abdm/care-contexts:
+    get:
+      operationId: CareContextSummaryController_get
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Idc057CareContextSummary"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - exchange
+      x-required-permission: setup:view
   /v1/settings/privacy/access-policy:
     get:
       operationId: AccessPolicyController_get
@@ -55000,6 +56105,594 @@ components:
         recordedAt:
           type: string
           format: date-time
+    Fin037Created:
+      type: object
+      properties:
+        externalRef:
+          type: string
+        outsidePackage:
+          type: array
+          items:
+            type: string
+        preauthId:
+          type: string
+          format: uuid
+        status:
+          type: string
+    Fin037EnhancementCreated:
+      type: object
+      properties:
+        enhancementId:
+          type: string
+          format: uuid
+        status:
+          type: string
+    Fin037EnhancementRequest:
+      type: object
+      properties:
+        additionalAmount:
+          type: number
+          exclusiveMinimum: false
+          minimum: 0.01
+        documentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 20
+          minItems: 0
+        reason:
+          type: string
+          maxLength: 1000
+          minLength: 0
+      required:
+      - additionalAmount
+      - reason
+    Fin037Event:
+      type: object
+      properties:
+        actorId:
+          type: string
+          format: uuid
+        approvedMinor:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        documentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        message:
+          type: string
+    Fin037PackageCheck:
+      type: object
+      properties:
+        governmentScheme:
+          type: boolean
+        outsidePackage:
+          type: array
+          items:
+            type: string
+        procedures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin037ProcedureView"
+    Fin037PackageCheckRequest:
+      type: object
+      properties:
+        policyId:
+          type: string
+          format: uuid
+        procedures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin037ProcedureInput"
+          maxItems: 20
+          minItems: 0
+      required:
+      - policyId
+      - procedures
+    Fin037PackageItem:
+      type: object
+      properties:
+        code:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        rateMinor:
+          type: integer
+          format: int64
+    Fin037PackageList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin037PackageItem"
+    Fin037PackageRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 40
+          minLength: 0
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+        rate:
+          type: number
+          exclusiveMinimum: false
+          minimum: 0
+      required:
+      - code
+      - name
+      - rate
+    Fin037Preauth:
+      type: object
+      properties:
+        approvedMinor:
+          type: integer
+          format: int64
+        attempts:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+          format: date-time
+        currency:
+          type: string
+        decidedAt:
+          type: string
+          format: date-time
+        diagnosisCodes:
+          type: array
+          items:
+            type: string
+        documentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        externalRef:
+          type: string
+        id:
+          type: string
+          format: uuid
+        lastError:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        patientShareEstimateMinor:
+          type: integer
+          format: int64
+        payerKind:
+          type: string
+        payerName:
+          type: string
+        policyId:
+          type: string
+          format: uuid
+        procedures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin037ProcedureView"
+        queryText:
+          type: string
+        reason:
+          type: string
+        requestedMinor:
+          type: integer
+          format: int64
+        slaBreached:
+          type: boolean
+        slaDueAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+        visitId:
+          type: string
+          format: uuid
+    Fin037PreauthDetail:
+      type: object
+      properties:
+        asOf:
+          type: string
+          format: date-time
+        cumulativeApprovedMinor:
+          type: integer
+          format: int64
+        cumulativeRequestedMinor:
+          type: integer
+          format: int64
+        enhancements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin037Preauth"
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin037Event"
+        patientId:
+          type: string
+          format: uuid
+        patientShareEstimateMinor:
+          type: integer
+          format: int64
+        preauth:
+          $ref: "#/components/schemas/Fin037Preauth"
+    Fin037PreauthList:
+      type: object
+      properties:
+        asOf:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin037Preauth"
+    Fin037PreauthRequest:
+      type: object
+      properties:
+        diagnosisCodes:
+          type: array
+          items:
+            type: string
+            pattern: "^[A-Z][0-9]{2}(\\.[A-Z0-9]{1,4})?$"
+          maxItems: 10
+          minItems: 0
+        documentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 20
+          minItems: 0
+        estimatedAmount:
+          type: number
+          exclusiveMinimum: false
+          minimum: 0.01
+        policyId:
+          type: string
+          format: uuid
+        procedures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin037ProcedureInput"
+          maxItems: 20
+          minItems: 0
+        visitId:
+          type: string
+          format: uuid
+      required:
+      - diagnosisCodes
+      - estimatedAmount
+      - policyId
+      - procedures
+      - visitId
+    Fin037ProcedureInput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 40
+          minLength: 0
+        description:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - description
+    Fin037ProcedureView:
+      type: object
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+        inPackage:
+          type: boolean
+        packageName:
+          type: string
+        packageRateMinor:
+          type: integer
+          format: int64
+    Fin037QueryResponseRequest:
+      type: object
+      properties:
+        documentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 20
+          minItems: 0
+        text:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - text
+    Fin038ClaimDeduction:
+      type: object
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        decision:
+          type: string
+        id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        reasonCode:
+          type: string
+    Fin038ClaimDetail:
+      type: object
+      properties:
+        claim:
+          $ref: "#/components/schemas/Fin038ClaimSummary"
+        deductions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin038ClaimDeduction"
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin038ClaimEvent"
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin038ClaimLine"
+        patientId:
+          type: string
+          format: uuid
+        replayed:
+          type: boolean
+    Fin038ClaimEvent:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        fromStatus:
+          type: string
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        message:
+          type: string
+        toStatus:
+          type: string
+    Fin038ClaimLine:
+      type: object
+      properties:
+        approvedMinor:
+          type: integer
+          format: int64
+        claimedMinor:
+          type: integer
+          format: int64
+        code:
+          type: string
+        codeSystem:
+          type: string
+        denialCode:
+          type: string
+        id:
+          type: string
+          format: uuid
+        invoiceLineId:
+          type: string
+          format: uuid
+    Fin038ClaimList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin038ClaimSummary"
+        nextCursor:
+          type: string
+    Fin038ClaimRequest:
+      type: object
+      properties:
+        documentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 20
+          minItems: 0
+        invoiceId:
+          type: string
+          format: uuid
+        preauthId:
+          type: string
+          format: uuid
+      required:
+      - invoiceId
+    Fin038ClaimSummary:
+      type: object
+      properties:
+        approvedMinor:
+          type: integer
+          format: int64
+        claimId:
+          type: string
+          format: uuid
+        claimedMinor:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        deductedMinor:
+          type: integer
+          format: int64
+        externalRef:
+          type: string
+        failureReason:
+          type: string
+        invoiceId:
+          type: string
+          format: uuid
+        outstandingMinor:
+          type: integer
+          format: int64
+        paidMinor:
+          type: integer
+          format: int64
+        patientId:
+          type: string
+          format: uuid
+        payerId:
+          type: string
+          format: uuid
+        payerName:
+          type: string
+        preauthId:
+          type: string
+          format: uuid
+        settledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+    Fin038Deduction:
+      type: object
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+          minimum: 1
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+        reasonCode:
+          type: string
+          maxLength: 64
+          minLength: 0
+      required:
+      - amountMinor
+      - reasonCode
+    Fin038PayerReceivable:
+      type: object
+      properties:
+        buckets:
+          $ref: "#/components/schemas/Fin038ReceivableBuckets"
+        claimCount:
+          type: integer
+          format: int32
+        currency:
+          type: string
+        payerId:
+          type: string
+          format: uuid
+        payerName:
+          type: string
+    Fin038QueryReply:
+      type: object
+      properties:
+        message:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - message
+    Fin038ReceivableBuckets:
+      type: object
+      properties:
+        days0to30Minor:
+          type: integer
+          format: int64
+        days31to60Minor:
+          type: integer
+          format: int64
+        days61to90Minor:
+          type: integer
+          format: int64
+        daysOver90Minor:
+          type: integer
+          format: int64
+        totalMinor:
+          type: integer
+          format: int64
+    Fin038Receivables:
+      type: object
+      properties:
+        asOf:
+          type: string
+          format: date
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin038PayerReceivable"
+    Fin038RejectionRequest:
+      type: object
+      properties:
+        noticeRef:
+          type: string
+          maxLength: 100
+          minLength: 0
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+        reasonCode:
+          type: string
+          maxLength: 64
+          minLength: 0
+      required:
+      - noticeRef
+      - reasonCode
+    Fin038SettlementRequest:
+      type: object
+      properties:
+        deductions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fin038Deduction"
+          maxItems: 20
+          minItems: 0
+        paidMinor:
+          type: integer
+          format: int64
+          minimum: 0
+        settlementRef:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - paidMinor
+      - settlementRef
     FlagRequest:
       type: object
       properties:
@@ -56119,6 +57812,136 @@ components:
           type: string
         valid:
           type: boolean
+    Idc057CareContextRef:
+      type: object
+      properties:
+        referenceNumber:
+          type: string
+    Idc057CareContextSummary:
+      type: object
+      properties:
+        dead:
+          type: integer
+          format: int64
+        lastLinkedAt:
+          type: string
+          format: date-time
+        linked:
+          type: integer
+          format: int64
+        skipped:
+          type: integer
+          format: int64
+        waiting:
+          type: integer
+          format: int64
+    Idc057ConfirmRequest:
+      type: object
+      properties:
+        confirmation:
+          $ref: "#/components/schemas/Idc057Confirmation"
+        hipId:
+          type: string
+        requestId:
+          type: string
+        transactionId:
+          type: string
+    Idc057Confirmation:
+      type: object
+      properties:
+        linkRefNumber:
+          type: string
+        token:
+          type: string
+    Idc057DiscoverPatient:
+      type: object
+      properties:
+        id:
+          type: string
+        verifiedIdentifiers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Idc057Identifier"
+    Idc057DiscoverRequest:
+      type: object
+      properties:
+        hipId:
+          type: string
+        patient:
+          $ref: "#/components/schemas/Idc057DiscoverPatient"
+        requestId:
+          type: string
+        transactionId:
+          type: string
+    Idc057Identifier:
+      type: object
+      properties:
+        type:
+          type: string
+        value:
+          type: string
+    Idc057InitPatient:
+      type: object
+      properties:
+        careContexts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Idc057CareContextRef"
+        id:
+          type: string
+        referenceNumber:
+          type: string
+    Idc057InitRequest:
+      type: object
+      properties:
+        hipId:
+          type: string
+        patient:
+          $ref: "#/components/schemas/Idc057InitPatient"
+        requestId:
+          type: string
+        transactionId:
+          type: string
+    Idc058HiRequest:
+      type: object
+      properties:
+        consentRef:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        dataFrom:
+          type: string
+          format: date-time
+        dataTo:
+          type: string
+          format: date-time
+        decidedAt:
+          type: string
+          format: date-time
+        escalatedAt:
+          type: string
+          format: date-time
+        failureCode:
+          type: string
+        hiTypes:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        pushedAt:
+          type: string
+          format: date-time
+        reviewDueAt:
+          type: string
+          format: date-time
+        status:
+          type: string
     ImportColumn:
       type: object
       properties:
@@ -66311,6 +68134,9 @@ components:
     PrescriptionPrintHeaderResponse:
       type: object
       properties:
+        abhaShare:
+          type: string
+          description: "CLN-028: null, queued, shared or not_shared"
         clinicName:
           type: string
         clinicPhone:
