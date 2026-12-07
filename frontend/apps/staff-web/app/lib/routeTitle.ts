@@ -6,7 +6,7 @@ export const PAGES: [prefix: string, name: string][] = [
   ["/staff", "Staff & Access"], ["/reports", "Reports"], ["/setup", "Setup"], ["/account", "My account"],
   ["/my-day", "My Day"], ["/solo/consult", "Consult summary"], ["/solo", "Today"], ["/my-schedule", "My Schedule"], ["/prescriptions", "Prescriptions"], ["/encounters", "Encounters"],
   ["/follow-ups", "Follow-ups"], ["/nursing", "Nursing"], ["/overview", "Overview"], ["/compliance", "Support access"],
-  ["/documents", "Documents"], ["/security", "Security"], ["/login", "Sign in"], ["/accept-invite", "Accept invitation"],
+  ["/documents", "Documents"], ["/security", "Security"], ["/login", "Sign in"], ["/accept-invite", "Accept invitation"], ["/signup", "Try Nabd"],
   ["/requests", "Booking requests"], ["/checkin", "Self check-in"], ["/display", "Display"], ["/messages", "WhatsApp inbox"], ["/results", "Results"],
   ["/inpatients", "Ward rounds"], ["/records", "Record requests"], ["/specialty", "Specialty workspace"], ["/recalls", "Recalls"], ["/tele", "Teleconsult"], ["/inbox", "Clinical inbox"], ["/lab", "Lab"],
   ["/owner", "Workspaces"], ["/platform", "Platform console"],

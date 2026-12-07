@@ -9,6 +9,7 @@ import MaintenanceBanner from "./MaintenanceBanner";
 import CriticalBanner from "./CriticalBanner";
 import { useClinicTimeZoneBoot } from "./lib/useClinicTimeZone";
 import TopBar from "./TopBar";
+import DemoWatermark from "./components/setup/DemoWatermark";
 import RouteChrome from "./RouteChrome";
 import CommandPalette from "./shell/CommandPalette";
 import ShellHotkeys from "./shell/ShellHotkeys";
@@ -63,6 +64,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <ClinicNav collapsed={collapsed} />
       </Suspense>
       <div className="appShellContent">
+        <DemoWatermark />
         <TopBar collapsed={collapsed} onToggleCollapse={toggleCollapsed} />
         <div className="appShellBody" id="app-body"><CriticalBanner /><MaintenanceBanner /><TenantStatusBanner /><EntitlementsBanner /><RouteGate>{children}</RouteGate></div>
       </div>
