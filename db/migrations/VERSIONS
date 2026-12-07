@@ -433,3 +433,7 @@ V5550 IDC-058 abdm_hi_requests (ABDM HIP health-information requests: review, re
 V5560 CLN-028 rx_exchange_submissions (signed Rx -> ABDM PrescriptionRecord care-context link) (in-3-s3)
 V5580 FIN-037 preauth_requests, preauth_events, payer_packages, regions.preauth_scheme/preauth_sla_minutes, preauth_tenant_for_ref + preauth_due_tenants definers (in-3-s5)
 V5590 FIN-038 claims, claim_lines, claim_settlements (idempotent per remittance ref), claim_deductions (decision queue), claim_events (in-3-s6)
+V5620 PLG-LIVE master.tenant_verifications (operator-owned self-asserted registrations, format_valid -> verified/rejected, retained) (in-4-s3)
+V5621 ADM-004 tenants.export_until (trial expiry + 30 d read/export window) (in-4-s3)
+V5622 PLG-LIVE regions.operator_verification_required + master.tenant_verification_submissions (single-use step-up per submission) (in-4-s3)
+V5623 PLG-LIVE master.platform_checkouts + master.platform_payment_events (Razorpay Subscriptions checkout, webhook idempotency) (in-4-s3)

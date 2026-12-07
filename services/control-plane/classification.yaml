@@ -402,6 +402,43 @@ schemas:
       status: operational
       job_id: operational
       created_at: operational
+    tenant_verifications:
+      id: operational
+      tenant_id: operational
+      kind: operational
+      subject_staff_id: operational
+      number: pii
+      state: operational
+      status: operational
+      reject_reason: pii
+      submitted_by: operational
+      verified_by: operational
+      verified_at: operational
+      created_at: operational
+      updated_at: operational
+    tenant_verification_submissions:
+      step_up_id: operational
+      verification_id: operational
+      tenant_id: operational
+      submitted_by: operational
+      created_at: operational
+    platform_checkouts:
+      id: operational
+      tenant_id: operational
+      plan_id: operational
+      provider: operational
+      provider_ref: operational
+      status: operational
+      requested_by: operational
+      step_up_id: operational
+      created_at: operational
+      updated_at: operational
+    platform_payment_events:
+      event_id: operational
+      provider: operational
+      tenant_id: operational
+      event_type: operational
+      received_at: operational
     white_glove_engagements:
       id: operational
       tenant_id: operational

@@ -256,6 +256,7 @@ public class SecurityConfig {
                                 "/.well-known/jwks.json",
                                 "/.well-known/jwks/*.json", // PLT-009: one JWKS per population
                                 "/v1/plans/catalogue", // ADM-034: public plan comparison
+                                "/v1/billing/subscription-webhooks/razorpay", // PLG-LIVE: HMAC-signed by the provider, verified in PlatformCheckoutService.receive
                                 "/v1/billing/gateway-webhooks/*/*", // FIN-020: HMAC-signed by the payment gateway, verified in PaymentGatewayWebhookController
                                 "/v1/webhooks/whatsapp", // HMAC-signed by Meta, verified in WhatsAppWebhookController
                                 "/v1/insurance/webhooks/*", // FIN-037: HMAC-signed by the claims partner, verified in PreauthService.receive

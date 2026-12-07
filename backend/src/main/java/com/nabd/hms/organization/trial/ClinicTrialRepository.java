@@ -26,6 +26,12 @@ class ClinicTrialRepository {
         return jdbc.queryForObject("SELECT status FROM tenants WHERE id = ?", String.class, tenant.current());
     }
 
+    /** ADM-004 AC4: set when an unconverted trial ended; null for every other clinic. */
+    java.time.Instant exportUntil() {
+        java.sql.Timestamp t = jdbc.queryForObject("SELECT export_until FROM tenants WHERE id = ?", java.sql.Timestamp.class, tenant.current());
+        return t == null ? null : t.toInstant();
+    }
+
     boolean hasDpa() {
         return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM dpa_acceptances WHERE tenant_id = ?)", Boolean.class, tenant.current()));
     }

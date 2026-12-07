@@ -1,6 +1,7 @@
 package com.nabd.hms.identity.abdm;
 
 import com.nabd.hms.common.AuditService;
+import com.nabd.hms.common.OperatorVerification;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.iam.api.ActorDirectory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -28,8 +29,10 @@ class AbdmSettingsService {
     private final TenantContext tenantContext;
     private final AuditService audit;
     private final ActorDirectory actors;
+    private final OperatorVerification verification;
 
-    AbdmSettingsService(JdbcTemplate jdbc, TenantContext tenantContext, AuditService audit, ActorDirectory actors) {
+    AbdmSettingsService(JdbcTemplate jdbc, TenantContext tenantContext, AuditService audit, ActorDirectory actors, OperatorVerification verification) {
+        this.verification = verification;
         this.jdbc = jdbc;
         this.tenantContext = tenantContext;
         this.audit = audit;
@@ -45,6 +48,9 @@ class AbdmSettingsService {
     /** Null hfrId / verifiedAt keep what is stored (switching off never forgets a verified facility). */
     void save(boolean enabled, String hfrId, Instant verifiedAt, UUID staffId, String ip) {
         UUID tenant = tenantContext.current();
+        if (enabled) { // PLG-LIVE: a self-serve clinic's HFR link waits for an operator to verify its registration
+            verification.require(OperatorVerification.Need.HEALTH_EXCHANGE);
+        }
         jdbc.update("INSERT INTO tenant_integrations_abdm AS t (tenant_id, enabled, hfr_id, verified_at, updated_by) VALUES (?,?,?,?,?) " +
                 "ON CONFLICT (tenant_id) DO UPDATE SET enabled = EXCLUDED.enabled, hfr_id = COALESCE(EXCLUDED.hfr_id, t.hfr_id), " +
                 "verified_at = COALESCE(EXCLUDED.verified_at, t.verified_at), updated_by = EXCLUDED.updated_by, updated_at = now()",

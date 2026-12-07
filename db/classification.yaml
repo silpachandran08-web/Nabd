@@ -4129,6 +4129,7 @@ schemas:
       show_hijri_default: operational
       friday_break_default: operational
       advertising_permit_required: operational
+      operator_verification_required: operational
     price_templates:
       id: operational
       specialty: operational
@@ -4855,6 +4856,7 @@ schemas:
       branch_label: operational
       branch_address: operational
       branch_state_code: operational
+      export_until: operational
     vaccine_records:
       id: operational
       tenant_id: operational
