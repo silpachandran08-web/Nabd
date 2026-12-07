@@ -184,7 +184,6 @@ class Artefacts(unittest.TestCase):
         self.assertIn("--severity ERROR --error", t)
         self.assertIn("--audit-level=high", t)
 
-    @unittest.skip("KNOWN GAP (Sprint 9 integration): dependency-check action floats on @main; pin to a reviewed release/SHA (OPS-031/FEF-001)")
 
     def test_actions_are_pinned_not_floating(self):
         floating = re.findall(r"uses:\s*([\w./-]+@(?:main|master|latest))", R(".github/workflows/ci.yml"))
