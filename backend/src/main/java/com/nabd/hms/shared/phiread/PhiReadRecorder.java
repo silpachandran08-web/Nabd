@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * PLT-039: writes captured reads to phi_read_log on one background thread, so the request never waits on the insert,
- * then applies the read-volume rule (distinct patients per actor in the last hour, list views included). A full queue
+ * then applies the read-volume rule (distinct patients per actor in the last hour, list views excluded). A full queue
  * runs the write on the caller instead of dropping it.
  */
 @Component
@@ -100,8 +100,13 @@ public class PhiReadRecorder {
      * Same row as an annotated read; staff sessions only; call after the read is authorised and found. Identifiers only.
      */
     public void recordRead(UUID patientId, String resourceType, UUID resourceId) {
-        if (!(SecurityContextHolder.getContext().getAuthentication() instanceof Authentication a) || !(a.getPrincipal() instanceof Jwt jwt)
-                || jwt.getClaimAsString("tenantId") == null || patientId == null
+        recordRead(patientId == null ? List.of() : List.of(patientId), resourceType, resourceId);
+    }
+
+    /** One submitted Read for several patients (an export), so the queue and the volume query run once. */
+    public void recordRead(List<UUID> patientIds, String resourceType, UUID resourceId) {
+        if (patientIds.isEmpty() || !(SecurityContextHolder.getContext().getAuthentication() instanceof Authentication a) || !(a.getPrincipal() instanceof Jwt jwt)
+                || jwt.getClaimAsString("tenantId") == null
                 || !(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) {
             return;
         }
@@ -112,7 +117,7 @@ public class PhiReadRecorder {
         submit(new Read(UUID.fromString(jwt.getClaimAsString("tenantId")), uuidOrNull(jwt.getSubject()), uuidOrNull(jwt.getClaimAsString("sid")),
                 perms != null && perms.contains("clinical:edit"), bg, bg != null ? "break_glass" : "treatment", resourceType, resourceId,
                 (String) http.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE), RequestMeta.clientIp(http),
-                MDC.get(RequestCorrelationFilter.MDC_KEY), List.of(patientId), null, resourceType.endsWith("_list"), System.currentTimeMillis(),
+                MDC.get(RequestCorrelationFilter.MDC_KEY), List.copyOf(patientIds), null, resourceType.endsWith("_list"), System.currentTimeMillis(),
                 decided == null ? null : decided.version(), decided == null ? null : "permit", PhiReadDecisions.ids(decided)));
     }
 
@@ -145,7 +150,7 @@ public class PhiReadRecorder {
                     return;
                 }
                 repo.insert(r, patients);
-                if (r.actorId() != null) { // PLT-039: list views count too, a bulk list read is the pattern the rule exists for
+                if (!r.list() && r.actorId() != null) { // RC3-D1: list views are logged but do not count toward the volume alert
                     int distinct = repo.distinctPatientsLastHour(r.tenantId(), r.actorId());
                     if (distinct > (r.clinician() ? clinicianLimit : nonClinicianLimit)
                             && repo.insertAlert(r.tenantId(), r.actorId(), distinct, WINDOW_MINUTES)) {

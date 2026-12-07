@@ -161,9 +161,10 @@ public class StreamConsumer {
             return;
         }
         String channel = d.path("channel").asString("whatsapp");
+        long version = d.path("version").asLong(0); // stale redeliveries (older version) are ignored by HandoffService
         switch (d.path("mode").asString("")) {
-            case "human" -> handoff.takeOver(tenant(ce), channel, hash);
-            case "bot" -> handoff.handBack(tenant(ce), channel, hash);
+            case "human" -> handoff.takeOver(tenant(ce), channel, hash, version);
+            case "bot" -> handoff.handBack(tenant(ce), channel, hash, version);
             default -> { }
         }
     }

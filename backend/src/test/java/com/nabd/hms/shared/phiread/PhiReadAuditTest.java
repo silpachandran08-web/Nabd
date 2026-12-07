@@ -428,7 +428,7 @@ class PhiReadAuditTest extends ApiTestBase {
     }
 
     @Test
-    void listReadsCountTowardsTheVolumeAlert() throws Exception {
+    void listReadsAreLoggedButDoNotCountTowardsTheVolumeAlert() throws Exception {
         SeededTenant t = seedTenant();
         UUID recRole = seedRole(t.id(), "Receptionist", false, fullGrant("patients"), fullGrant("queue"),
                 new ModuleGrant("clinical", true, false, false, false, false, false, false));
@@ -438,7 +438,7 @@ class PhiReadAuditTest extends ApiTestBase {
         assertThat(get(token, "/v1/patients?limit=100").status()).isEqualTo(200);
         drain();
         assertThat(su().queryForObject("SELECT count(*) FROM phi_read_volume_alerts WHERE tenant_id = ? AND actor_id = ?", Integer.class, t.id(), rec.id()))
-                .as("one list view of 61 patients is 61 distinct patients opened").isEqualTo(1);
+                .as("RC3-D1: a list view is logged but is not 61 records opened").isZero();
     }
 
     @Test

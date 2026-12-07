@@ -74,7 +74,7 @@ class PhiReadRepository {
     int distinctPatientsLastHour(UUID tenantId, UUID actorId) {
         Integer n = jdbc.queryForObject("""
                 SELECT count(DISTINCT patient_id) FROM phi_read_log
-                WHERE tenant_id = ? AND actor_id = ? AND read_at > now() - interval '1 hour'""",
+                WHERE tenant_id = ? AND actor_id = ? AND read_at > now() - interval '1 hour' AND resource_type NOT LIKE '%\\_list'""",
                 Integer.class, tenantId, actorId);
         return n == null ? 0 : n;
     }

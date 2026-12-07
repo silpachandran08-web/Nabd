@@ -55,7 +55,6 @@ public class ReplyService {
         this.events = events;
     }
 
-    /** COM-032: ids and the new value only, never text. Published inside the transaction, so a failed XADD rolls the change back. */
     /** COM-002/COM-030 contract with the Edge: the contact key is the lower-case hex of the thread's phone hash (HMAC, never the number). */
     static String contactHash(byte[] phoneHash) {
         return java.util.HexFormat.of().formatHex(phoneHash);
@@ -69,6 +68,7 @@ public class ReplyService {
         publish(type, tenant, threadId, field, value, Map.of());
     }
 
+    /** COM-032: ids and the new value only, never text. Published inside the transaction, so a failed XADD rolls the change back. */
     private void publish(String type, UUID tenant, UUID threadId, String field, Object value, Map<String, Object> extra) {
         long v = clock.millis();
         Map<String, Object> d = new java.util.LinkedHashMap<>();

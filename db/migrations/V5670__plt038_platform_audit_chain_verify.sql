@@ -7,7 +7,7 @@ SET lock_timeout = '5s';
 -- First bad row id of the platform chain, or NULL when intact. p_from_id NULL = whole chain; otherwise resumed at a checkpoint
 -- exactly like verify_audit_chain_from (the checkpointed row is re-hashed and must still carry the signed hash).
 CREATE FUNCTION verify_platform_audit_chain(p_from_id bigint, p_from_hash text) RETURNS bigint
-  LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   r record;
   prev text := NULL;
@@ -35,7 +35,7 @@ $$;
 
 -- Newest row of the platform chain (no row = no result).
 CREATE FUNCTION platform_audit_chain_tip() RETURNS TABLE (last_id bigint, last_hash text)
-  LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public AS $$
+  LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public, pg_temp AS $$
   SELECT id, row_hash FROM audit_log WHERE tenant_id IS NULL ORDER BY id DESC LIMIT 1;
 $$;
 

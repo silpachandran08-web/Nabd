@@ -92,6 +92,7 @@ public class AuditTrailService {
                     Map.of("code", "TOO_MANY_ROWS"));
         }
         UUID id = repo.insertExport(tenant, actor(caller), toJson(filterMap(r)), rows.size(), AuditCsv.render(rows));
+        phiReads.recordRead(AuditCsv.patientIds(rows), "audit_export", id); // PLT-039: one Read row set for every patient in the file
         Map<String, Object> after = new LinkedHashMap<>(filterMap(r));
         after.put("rows", rows.size());
         audit.record(tenant, "staff", actor(caller), caller.getClaimAsString("staffName"), caller.getClaimAsString("roleName"), ip,
@@ -109,7 +110,6 @@ public class AuditTrailService {
         }
         audit.record(tenant, "staff", actor(caller), caller.getClaimAsString("staffName"), caller.getClaimAsString("roleName"), ip,
                 "audit.export_downloaded", "audit_export", id, null, Map.of("rows", e.rowCount()));
-        AuditCsv.patientIds(e.csv()).forEach(p -> phiReads.recordRead(p, "audit_export", id)); // PLT-039: each patient in the file
         return e;
     }
 

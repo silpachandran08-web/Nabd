@@ -334,6 +334,14 @@ class BookingFlowTest extends BookingTestBase {
         say(d, "Hi");
         assertEquals(m, UP.sent.size());
         consumer.onModeChanged(json.readTree("{\"data\":{\"tenantId\":\"" + d.tenant() + "\",\"mode\":\"human\"}}")); // no contactHash: ignored
+        // a stale human (v100) redelivered after bot (v200) must not silence the bot again
+        Clinic e = clinic("Quebec", "Asia/Kolkata");
+        String ev = "{\"data\":{\"tenantId\":\"" + e.tenant() + "\",\"channel\":\"whatsapp\",\"contactHash\":\"" + e.hash() + "\",\"mode\":\"%s\",\"version\":%d}}";
+        consumer.onModeChanged(json.readTree(ev.formatted("human", 100)));
+        consumer.onModeChanged(json.readTree(ev.formatted("bot", 200)));
+        consumer.onModeChanged(json.readTree(ev.formatted("human", 100)));
+        say(e, "Hi");
+        assertEquals("MENU", state(e));
     }
 
     @Test

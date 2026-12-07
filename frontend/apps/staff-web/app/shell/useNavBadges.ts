@@ -44,7 +44,6 @@ export function useNavBadges(role: RoleContext | null, perms: readonly string[],
     "stock-alerts": badgeCount(stockAlerts?.counts),
     results: results && typeof results.unread === "number" ? results.unread : undefined,
     recalls: recalls && Array.isArray(recalls.items) ? recalls.items.length : undefined, // a further page (nextCursor) is not counted
-
   };
   return { badges, me, mine };
 }
