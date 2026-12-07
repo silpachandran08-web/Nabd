@@ -99,7 +99,11 @@ class Plg004SandboxLockApiTest extends ApiTestBase {
         }
         UUID toOther = inTenantTx(t.id(), () -> service.queueTemplate(null, OTHER_MOBILE, "appointment_reminder", "en", List.of("Dr. A", "10:00")));
         UUID toOwner = inTenantTx(t.id(), () -> service.queueTemplate(null, OWNER_MOBILE, "appointment_reminder", "en", List.of("Dr. A", "10:00")));
-        dispatcher.poll();
+        // one poll() is one batch: in a full suite other tests' due events can come first, so poll until both rows left 'queued'
+        for (int i = 0; i < 20 && inTenantTx(t.id(), () -> jdbc.queryForObject(
+                "SELECT count(*) FROM whatsapp_messages WHERE status = 'queued' AND id IN (?, ?)", Integer.class, toOther, toOwner)) > 0; i++) {
+            dispatcher.poll();
+        }
 
         assertThat(inTenantTx(t.id(), () -> jdbc.queryForObject("SELECT status FROM whatsapp_messages WHERE id = ?", String.class, toOther))).isEqualTo("blocked");
         assertThat(inTenantTx(t.id(), () -> jdbc.queryForObject("SELECT status FROM whatsapp_messages WHERE id = ?", String.class, toOwner))).isEqualTo("sent");
