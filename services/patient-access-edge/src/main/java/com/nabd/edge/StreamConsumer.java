@@ -42,12 +42,14 @@ public class StreamConsumer {
     private final EtaNotifications notifications;
     private final WaitlistIntent waitlist;
     private final AggregatorIndex aggregator;
+    private final HandoffService handoff;
     private final ConcurrentHashMap<String, Integer> attempts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Long> lastPending = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> groups = new ConcurrentHashMap<>();
 
     StreamConsumer(StringRedisTemplate valkey, ObjectMapper json, EdgeProperties props, MeterRegistry meters, ConversationEngine engine,
-                   AvailabilityProjection projection, EtaNotifications notifications, WaitlistIntent waitlist, AggregatorIndex aggregator) {
+                   AvailabilityProjection projection, EtaNotifications notifications, WaitlistIntent waitlist, AggregatorIndex aggregator, HandoffService handoff) {
+        this.handoff = handoff;
         this.aggregator = aggregator;
         this.valkey = valkey;
         this.json = json;
@@ -134,6 +136,10 @@ public class StreamConsumer {
     }
 
     private void onComms(JsonNode ce) {
+        if ("comms.thread.mode_changed.v1".equals(ce.path("type").asString(""))) {
+            onModeChanged(ce);
+            return;
+        }
         if (!"comms.inbound.received.v1".equals(ce.path("type").asString(""))) {
             return;
         }
@@ -144,6 +150,22 @@ public class StreamConsumer {
             throw new IllegalArgumentException("inbound event without message id");
         }
         engine.process(tenant(ce), messageId, d.path("channel").asString("whatsapp"), d.path("contactHash").asString(""));
+    }
+
+    /** COM-002/COM-030: staff took the thread (human) or gave it back (bot). contactHash is Comms' hex of the thread's phone hash, never the number;
+     * an event without it (older publisher) cannot be matched to a conversation and is skipped. */
+    void onModeChanged(JsonNode ce) {
+        JsonNode d = ce.path("data");
+        String hash = d.path("contactHash").asString("");
+        if (hash.isBlank()) {
+            return;
+        }
+        String channel = d.path("channel").asString("whatsapp");
+        switch (d.path("mode").asString("")) {
+            case "human" -> handoff.takeOver(tenant(ce), channel, hash);
+            case "bot" -> handoff.handBack(tenant(ce), channel, hash);
+            default -> { }
+        }
     }
 
     /** ACC-044: visit.eta.updated.v1 { tenantId, appointmentId, p50, mode, arrived } drives the leave-now / ETA-shift rules. */
