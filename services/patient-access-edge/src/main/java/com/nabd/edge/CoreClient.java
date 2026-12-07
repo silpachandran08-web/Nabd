@@ -610,6 +610,20 @@ public class CoreClient {
         }
     }
 
+    /**
+     * COM-058: opens a complaint at Core for the person behind patientRef and returns the public reference the patient is shown. The words travel in this one
+     * call (Core seals them) and are never kept here. Throws Http.UpstreamStatusException: 400/403/404/422 are refusals, anything else an outage.
+     */
+    public String createComplaint(UUID tenantId, String patientRef, String category, String description, String idempotencyKey) {
+        java.util.Map<String, String> body = new java.util.LinkedHashMap<>();
+        body.put("patientRef", patientRef);
+        body.put("category", category);
+        if (description != null) {
+            body.put("description", description);
+        }
+        return json.readTree(http.post(base + "/internal/v1/tenants/" + tenantId + "/complaints", json.writeValueAsString(body), idempotencyKey)).path("complaintRef").asString("");
+    }
+
     /** COM-059: a new patient arrived with a friend's code. Core's refusals (unknown code, self-referral, staff, programme off) are not the patient's business: they are swallowed. */
     public void recordReferral(UUID tenantId, String code, String newPatientRef, String idempotencyKey) {
         try {

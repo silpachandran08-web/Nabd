@@ -2,6 +2,12 @@
  "gaps": [
   "templates/checkin_feedback: missing kn",
   "templates/checkin_feedback: missing te",
+  "templates/complaint_ack: missing hi",
+  "templates/complaint_ack: missing kn",
+  "templates/complaint_ack: missing te",
+  "templates/complaint_status: missing hi",
+  "templates/complaint_status: missing kn",
+  "templates/complaint_status: missing te",
   "templates/photo_followup_due: missing hi",
   "templates/photo_followup_due: missing kn",
   "templates/photo_followup_due: missing te",

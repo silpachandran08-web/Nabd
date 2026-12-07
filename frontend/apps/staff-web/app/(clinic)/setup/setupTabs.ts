@@ -18,6 +18,7 @@ export const TABS = [
   { key: "branches", label: "Branches" },
   { key: "data", label: "Import / Export" },
   { key: "licences", label: "Licences" },
+  { key: "compliance", label: "Compliance health" },
   { key: "pharmacy", label: "Pharmacy" },
 ];
 

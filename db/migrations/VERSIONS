@@ -422,3 +422,5 @@ V5450 OPS-069 partition outbox_events (weekly), sessions, login_attempts, whatsa
 V5470 PHL-051 lab_exchange_submissions, hie_connections, hie_opt_outs (in-2-s1)
 V5480 CLN-015 result_reviews (doctor's results inbox) (in-2-s2)
 V5490 PLT-051 master.incident_cases, master.incident_events (in-2-s3)
+V5500 COM-058 complaints, complaint_events (append-only), regions.grievance_resolve_days + einvoice_onboarding_due (in-2-s4)
+V5501 COM-058 complaint_ack, complaint_status templates en/hi-Latn/ta/ml/bn (in-2-s4)

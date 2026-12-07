@@ -434,6 +434,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("pharmacy.register.balance_mismatch.v1"); // PHL-024: Phl024RegisterBalanceApiTest
         expected.remove("engagement.checkin.not_well.v1"); // COM-046: Com046CheckinApiTest
         expected.remove("engagement.intake.submitted.v1"); // COM-047: Com047IntakeApiTest
+        expected.remove("engagement.complaint.opened.v1"); // COM-058: Com058ComplaintsApiTest
         expected.remove("pharmacy.rx.ready_for_pickup.v1"); // PHL-015: Phl015PartialBalanceApiTest
         expected.remove("pharmacy.return.accepted.v1"); // PHL-011: Phl011PharmacyReturnApiTest
         expected.remove("patient.proxy.changed.v1"); // IDC-013: Idc013ProxyChangeApiTest

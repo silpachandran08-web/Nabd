@@ -23,7 +23,9 @@ public interface FlowHandler {
         /** PLT-047: 'my data' (own flow class MyDataFlow) */
         MYDATA_OTP, MYDATA_DOB, MYDATA_WHO,
         /** COM-051: the correction text and the erasure confirmation */
-        MYDATA_TEXT, MYDATA_CONFIRM }
+        MYDATA_TEXT, MYDATA_CONFIRM,
+        /** COM-058: 'complain' from any step: pick what it is about, then type it */
+        COMPLAINT_CATEGORY, COMPLAINT_TEXT }
 
     /** Context keys the Edge may keep: ids, first name, age. Anything else is refused (no clinical content in the Edge DB). */
     Set<String> CONTEXT_KEYS = Set.of("doctorId", "slotStart", "holdId", "firstName", "age", "step", "lang", "noticeVersion", "care", "cands", "ciChannel",
@@ -35,6 +37,7 @@ public interface FlowHandler {
             "sex", "consentId",
             "wiRef", "wiName", "docs", // ACC-033: walk-in check-in: opaque patientRef, first name and the clinic's doctor ids/names offered
             "mdType", // COM-051: access | correction | erasure, set when a privacy request starts
+            "cmCat", // COM-058: the complaint's category (service | billing | privacy), chosen by tapping; never the text
             "caregiverRef", "memRel", "memName", "memDob", "memPhone", "otpChal", "otpHash", "otpTry"); // IDC-010 add-a-member flow // ACC-043: the answers so far (name is firstName, the date of birth is never kept), the consent record id
 
     record Conversation(UUID id, UUID tenantId, String channel, String contactHash, State state, Map<String, String> context,

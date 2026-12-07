@@ -1607,6 +1607,12 @@
     "checkin_feedback": {
      "status": "unreviewed"
     },
+    "complaint_ack": {
+     "status": "unreviewed"
+    },
+    "complaint_status": {
+     "status": "unreviewed"
+    },
     "deposit_refunded": {
      "status": "unreviewed"
     },
@@ -2645,6 +2651,12 @@
     "checkin_feedback": {
      "status": "unreviewed"
     },
+    "complaint_ack": {
+     "status": "unreviewed"
+    },
+    "complaint_status": {
+     "status": "unreviewed"
+    },
     "deposit_refunded": {
      "status": "unreviewed"
     },
@@ -3671,6 +3683,12 @@
     "checkin_feedback": {
      "status": "unreviewed"
     },
+    "complaint_ack": {
+     "status": "unreviewed"
+    },
+    "complaint_status": {
+     "status": "unreviewed"
+    },
     "deposit_refunded": {
      "status": "unreviewed"
     },
@@ -4200,6 +4218,12 @@
      "status": "unreviewed"
     },
     "checkin_feedback": {
+     "status": "unreviewed"
+    },
+    "complaint_ack": {
+     "status": "unreviewed"
+    },
+    "complaint_status": {
      "status": "unreviewed"
     },
     "deposit_refunded": {
@@ -5016,6 +5040,50 @@
    },
    "ta": {
     "body": "வணக்கம், நீங்கள் நலமாக இருக்கிறீர்கள் என்று நம்புகிறோம். {{1}} உடனான உங்கள் வருகைக்குப் பிறகு எப்படி உணர்கிறீர்கள்? கிளினிக்கிற்குத் தெரிவிக்க கீழே உள்ள பொத்தானைத் தட்டவும்.",
+    "category": "UTILITY"
+   }
+  },
+  "complaint_ack": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার অভিযোগ আমরা পেয়েছি। আপনার রেফারেন্স {{2}}। ক্লিনিকের একজন বিষয়টি দেখবেন এবং আমরা এখানেই আপনাকে জানাব। পরবর্তী যোগাযোগের জন্য রেফারেন্সটি রেখে দিন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, we have received your complaint. Your reference is {{2}}. A member of the clinic will look into it and we will update you here. Please keep the reference for any follow-up.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, humein aapki shikayat mil gayi hai. Aapka reference {{2}} hai. Clinic ka ek sadasya ise dekhega aur hum aapko yahin update denge. Aage ki baat ke liye kripya reference sambhal kar rakhein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ പരാതി ഞങ്ങൾക്ക് ലഭിച്ചു. നിങ്ങളുടെ റഫറൻസ് {{2}} ആണ്. ക്ലിനിക്കിലെ ഒരാൾ ഇത് പരിശോധിക്കും, ഞങ്ങൾ ഇവിടെ തന്നെ അറിയിക്കും. തുടർനടപടികൾക്കായി ഈ റഫറൻസ് സൂക്ഷിക്കുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் புகார் எங்களுக்குக் கிடைத்தது. உங்கள் குறிப்பு எண் {{2}}. கிளினிக் ஊழியர் ஒருவர் இதைப் பார்ப்பார்; நாங்கள் இங்கேயே தகவல் தருவோம். பின்தொடர்வுக்கு இந்தக் குறிப்பு எண்ணை வைத்திருக்கவும்.",
+    "category": "UTILITY"
+   }
+  },
+  "complaint_status": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার অভিযোগ {{2}} ক্লিনিক দেখেছে এবং বন্ধ করেছে। সন্তুষ্ট না হলে অনুগ্রহ করে ক্লিনিকের সঙ্গে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, your complaint {{2}} has been looked into and closed by the clinic. If you are not satisfied, please contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapki shikayat {{2}} par clinic ne dhyan diya aur ise band kar diya hai. Agar aap santusht nahi hain to kripya clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ പരാതി {{2}} ക്ലിനിക്ക് പരിശോധിച്ച് അവസാനിപ്പിച്ചു. തൃപ്തിയില്ലെങ്കിൽ ദയവായി ക്ലിനിക്കുമായി ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் புகார் {{2}} கிளினிக்கால் பரிசீலிக்கப்பட்டு முடிக்கப்பட்டது. திருப்தி இல்லையெனில் கிளினிக்கைத் தொடர்புகொள்ளவும்.",
     "category": "UTILITY"
    }
   },
@@ -5886,5 +5954,5 @@
    }
   }
  },
- "version": "18713b23b4b8"
+ "version": "2946c8cdbaf7"
 }
