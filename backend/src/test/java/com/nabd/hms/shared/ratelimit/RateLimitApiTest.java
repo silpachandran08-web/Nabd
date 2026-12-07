@@ -210,7 +210,7 @@ class RateLimitApiTest extends ApiTestBase {
     }
 
     @Test
-    void anonymousCallsUseTheIpBucketButOtpRequestsStaySilent202() throws Exception {
+    void anonymousCallsUseTheIpBucketAndOtpRequestsHaveTheirOwnIpBucket() throws Exception {
         String key = "rl:ip:" + RateLimitFilter.hash("127.0.0.1");
         valkey.opsForHash().putAll(key, Map.of("t", "0", "ts", "99999999999999")); // drain this IP's bucket
         try {
@@ -221,7 +221,28 @@ class RateLimitApiTest extends ApiTestBase {
             SeededTenant t = seedTenant();
             ResponseEntity<String> otp = http.postForEntity(url("/v1/auth/otp/request"),
                     jsonBody(Map.of("tenantSlug", t.slug(), "mobilePhone", newPhone())), String.class);
-            assertThat(otp.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+            assertThat(otp.getStatusCode()).as("login's drained bucket is not OTP's").isEqualTo(HttpStatus.ACCEPTED);
+        } finally {
+            valkey.delete(key);
+        }
+    }
+
+    /** PLT-008 gap: an anonymous IP could burn the clinic's 200/h OTP quota. Now the IP is cut off first, with a 429. */
+    @Test
+    void otpRequestOverThePerIpLimitGets429IdenticalForKnownAndUnknownClinics() throws Exception {
+        String key = "rl:otpip:" + RateLimitFilter.hash("127.0.0.1");
+        valkey.opsForHash().putAll(key, Map.of("t", "0", "ts", "99999999999999")); // drain this IP's OTP bucket
+        try {
+            SeededTenant t = seedTenant();
+            ResponseEntity<Map> known = http.postForEntity(url("/v1/auth/otp/request"),
+                    jsonBody(Map.of("tenantSlug", t.slug(), "mobilePhone", newPhone())), Map.class);
+            valkey.opsForHash().putAll(key, Map.of("t", "0", "ts", "99999999999999")); // a denied take moves the bucket's clock; drain again
+            ResponseEntity<Map> unknown = http.postForEntity(url("/v1/auth/otp/request"),
+                    jsonBody(Map.of("tenantSlug", "no-such-" + UUID.randomUUID().toString().substring(0, 8), "mobilePhone", newPhone())), Map.class);
+            assertRateLimited(known, "ip");
+            assertRateLimited(unknown, "ip");
+            assertThat(known.getBody().keySet()).isEqualTo(unknown.getBody().keySet());
+            assertThat(valkey.keys("rl:*").stream().noneMatch(k -> k.contains("127.0.0.1") || k.contains(t.slug()))).isTrue();
         } finally {
             valkey.delete(key);
         }
