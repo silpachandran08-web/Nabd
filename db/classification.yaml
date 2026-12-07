@@ -1523,6 +1523,31 @@ schemas:
       actor_id: operational
       effective_from: operational
       created_at: operational
+    gateway_settlements:  # FIN-022: the gateway's daily payout to the clinic's bank (money only, no payer data)
+      id: operational
+      tenant_id: operational
+      provider: operational
+      provider_settlement_id: operational
+      settled_on: operational
+      gross_minor: financial
+      fees_minor: financial
+      tax_on_fees_minor: financial
+      net_minor: financial
+      currency: operational
+      fetched_at: operational
+    gateway_settlement_lines:  # FIN-022: one gateway entry per payment, refund or adjustment, with its match to a Nabd payment
+      id: operational
+      tenant_id: operational
+      settlement_id: operational
+      gateway_ref: operational
+      amount_minor: financial
+      fee_minor: financial
+      tax_minor: financial
+      kind: operational
+      match_status: operational
+      payment_id: operational
+      nabd_amount_minor: financial
+      matched_at: operational
     payment_gateway_accounts:
       id: operational
       tenant_id: operational

@@ -28,7 +28,8 @@ public record DayCloseSummaryResponse(
         int voidedCount,             // OWN-019: invoices whose voided_at falls in this day (whenever they were raised)
         BigDecimal voidedTotal,      // sum of those invoices' total
         List<Method> refunds,        // FIN-013: money handed back today by method (positive amounts); methods[] and expected cash already net them
-        CreditNotes creditNotes      // PHL-011: credit notes issued today (refunds and pharmacy returns), tax reversed included
+        CreditNotes creditNotes,     // PHL-011: credit notes issued today (refunds and pharmacy returns), tax reversed included
+        Fin022Settlements.DayCloseGateway gateway // FIN-022: gateway collections and settlement exceptions, apart from cash (minor units)
 ) {
     /** Positive amounts in major units; tax is the output tax the day's credit notes reversed. */
     public record CreditNotes(int count, BigDecimal taxable, BigDecimal tax, BigDecimal total) {

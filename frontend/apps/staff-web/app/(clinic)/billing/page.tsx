@@ -17,6 +17,8 @@ import { getter, key } from "../../lib/query";
 import { useHasMounted } from "../../lib/useHasMounted";
 import DeskSummary from "./DeskSummary";
 import OwnerFinanceTabs from "./OwnerFinanceTabs";
+import GatewaySettlement from "./GatewaySettlement";
+import { canSeeSettlements, type GatewayDayClose } from "./settlementModel";
 import { expectedCashOf, prefillCounted } from "./deskSummaryModel";
 import { ErrorSummary, FieldError, useFormErrors } from "../../lib/formErrors";
 import type { Full } from "../../lib/gen";
@@ -26,6 +28,7 @@ import type { Close as GClose, DayCloseHistoryItem, DayCloseSummaryResponse, Met
 type Summary = Omit<Full<DayCloseSummaryResponse, "close" | "voidedCount" | "voidedTotal">, "totals" | "methods" | "outstanding" | "unbilled" | "taxBands" | "close"> & {
   totals: Full<GTotals>; methods: Full<GMethod>[]; outstanding: Full<GOutstanding>; unbilled: Full<GUnbilled, "doctorName">[]; taxBands: Full<GTaxBand>[];
   close: Full<GClose, "note" | "reopenedByName" | "reopenedAt" | "reopenReason"> | null;
+  gateway?: GatewayDayClose; // FIN-022 (Fin022DayCloseGateway, minor units); until the client is regenerated it is typed here
 };
 // FIN-005: GET /v1/billing/day-close/history — every close and reopen, newest first.
 type HistoryItem = Full<DayCloseHistoryItem, "expectedCash" | "countedCash" | "variance" | "note" | "actorName">;
@@ -268,6 +271,8 @@ export default function BillingPage() {
             <span className={styles.amtMuted}>—</span>
           </div>
         </section>
+
+        {mounted && s.gateway && canSeeSettlements(getPermissions()) && <GatewaySettlement day={s.date} currency={s.currency} gateway={s.gateway} />}
 
         <section className={styles.card} aria-label={t("closeHistory")}>
           <div className={styles.cardHead}>{t("closeHistory")}</div>

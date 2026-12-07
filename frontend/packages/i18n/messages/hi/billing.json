@@ -122,7 +122,34 @@
       "unlocking": "अनलॉक हो रहा है…",
       "fieldReason": "कारण"
     },
-    "cancel": "रद्द करें"
+    "cancel": "रद्द करें",
+    "gateway": {
+      "title": "गेटवे संग्रह और निपटान",
+      "none": "इस दिन कोई गेटवे भुगतान या पेआउट नहीं।",
+      "needsAttention": "ध्यान चाहिए",
+      "allMatched": "सब मिलान हुए",
+      "collected": "गेटवे से प्राप्त",
+      "payments": "{count, plural, one {# भुगतान} other {# भुगतान}}",
+      "refunded": "गेटवे से लौटाया गया",
+      "settled": "बैंक में निपटाया गया",
+      "payouts": "{count, plural, one {# पेआउट} other {# पेआउट}}",
+      "exceptions": "पेआउट की बिना मिलान वाली पंक्तियाँ",
+      "unsettled": "{days} दिन बाद भी निपटान नहीं",
+      "loadFailed": "निपटान रिपोर्ट लोड नहीं हो सकी। एक मिनट बाद फिर कोशिश करें।",
+      "loading": "लोड हो रहा है...",
+      "breakdown": "कुल {gross}, शुल्क {fees}, शुल्क पर कर {tax}",
+      "notTied": "जोड़ नहीं मिलता, गेटवे से जाँच करें",
+      "review": "{count, plural, one {# अपवाद देखें} other {# अपवाद देखें}}",
+      "noExceptions": "इस पेआउट में कोई अपवाद नहीं।",
+      "unsettledRow": "निपटान बाकी भुगतान {ref}",
+      "nabdHas": "Nabd में दर्ज {amount}",
+      "status": {
+        "matched": "मिलान हुआ",
+        "mismatch": "राशि Nabd से अलग है",
+        "unknown": "Nabd भुगतान के बिना जमा",
+        "pending": "मिलान की प्रतीक्षा"
+      }
+    }
   },
   "ownerFinance": {
     "region": "छूट अनुमोदन और रिसाव",

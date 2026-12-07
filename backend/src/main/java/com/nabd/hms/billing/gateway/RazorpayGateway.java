@@ -9,7 +9,10 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -65,6 +68,50 @@ class RazorpayGateway implements PaymentGateway {
                 .contentType(MediaType.APPLICATION_JSON).body(Map.of("amount", amountMinor)).retrieve().body(Map.class));
         if (r == null || r.get("id") == null) throw new GatewayException(GatewayException.UNAVAILABLE);
         return new Refund(r.get("id").toString(), String.valueOf(r.get("status")));
+    }
+
+    /**
+     * FIN-022: the settlement reconciliation report for one settlement day (GET /settlements/recon/combined, amounts in paise), grouped
+     * by settlement id. shortcut: field names follow the public Razorpay docs and a local fake in the test, not a live sandbox; paging is
+     * capped at 100 pages of 100 entries a day, upgrade when a clinic settles more than 10,000 entries a day.
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<SettlementReport> fetchSettlementReports(Credentials c, LocalDate day) {
+        Map<String, List<Map<String, Object>>> bySettlement = new LinkedHashMap<>();
+        for (int page = 0; page < 100; page++) {
+            int skip = page * 100;
+            Map<String, Object> r = call(c, () -> http.get().uri("/settlements/recon/combined?year={y}&month={m}&day={d}&count=100&skip={s}",
+                    day.getYear(), day.getMonthValue(), day.getDayOfMonth(), skip).header(HttpHeaders.AUTHORIZATION, basic(c)).retrieve().body(Map.class));
+            List<Map<String, Object>> items = r == null || !(r.get("items") instanceof List<?>) ? List.of() : (List<Map<String, Object>>) r.get("items");
+            for (Map<String, Object> it : items) {
+                if (it.get("settlement_id") == null || it.get("entity_id") == null) continue;
+                bySettlement.computeIfAbsent(it.get("settlement_id").toString(), k -> new ArrayList<>()).add(it);
+            }
+            if (items.size() < 100) break;
+        }
+        List<SettlementReport> out = new ArrayList<>();
+        for (var e : bySettlement.entrySet()) {
+            List<SettlementLine> lines = new ArrayList<>();
+            long gross = 0, fees = 0, tax = 0;
+            for (Map<String, Object> it : e.getValue()) {
+                String type = String.valueOf(it.get("type"));
+                String kind = "payment".equals(type) ? "payment" : "refund".equals(type) ? "refund" : "adjustment";
+                long amount = num(it.get("amount"));
+                if ("adjustment".equals(kind)) amount = num(it.get("credit")) - num(it.get("debit"));
+                long fee = num(it.get("fee")), t = num(it.get("tax"));
+                lines.add(new SettlementLine(it.get("entity_id").toString(), kind, amount, fee, t));
+                gross += "refund".equals(kind) ? -amount : amount;
+                fees += fee;
+                tax += t;
+            }
+            out.add(new SettlementReport(provider(), e.getKey(), day, currency(), gross, fees, tax, gross - fees - tax, List.copyOf(lines)));
+        }
+        return out;
+    }
+
+    private static long num(Object o) {
+        return o instanceof Number n ? n.longValue() : 0L;
     }
 
     /** 401/403 = the keys are wrong; anything else (5xx, timeout, open breaker) = the gateway is unavailable. */

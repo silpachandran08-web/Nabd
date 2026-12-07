@@ -52,8 +52,11 @@ public class GatewayAccountService {
     private final ObjectProvider<GatewaySecrets> secrets;
     private final ObjectMapper json;
     private final EventPublisher events;
+    private final com.nabd.hms.common.TenantScope scope;
 
-    GatewayAccountService(GatewayAccountStore store, List<PaymentGateway> gateways, ObjectProvider<GatewaySecrets> secrets, ObjectMapper json, EventPublisher events) {
+    GatewayAccountService(GatewayAccountStore store, List<PaymentGateway> gateways, ObjectProvider<GatewaySecrets> secrets, ObjectMapper json, EventPublisher events,
+                          com.nabd.hms.common.TenantScope scope) {
+        this.scope = scope;
         this.events = events;
         this.store = store;
         this.gateways = gateways;
@@ -101,6 +104,19 @@ public class GatewayAccountService {
             vault.delete(tenantId, name); // the pointer row was not saved: do not leave orphan keys behind
             throw e;
         }
+    }
+
+    /**
+     * FIN-022: the payouts the clinic's own gateway settled on {@code day}. Empty when the clinic has no verified account. The keys are
+     * read in a short tenant transaction and the gateway is called afterwards, outside any (ExternalCallGuard). Throws {@link GatewayException}.
+     */
+    public List<PaymentGateway.SettlementReport> settlementReports(UUID tenantId, java.time.LocalDate day) {
+        Account a = scope.run(tenantId, () -> store.current().orElse(null));
+        if (a == null || !"verified".equals(a.status())) return List.of();
+        PaymentGateway gw = gateways.stream().filter(g -> g.enabled() && g.provider().equals(a.provider())).findFirst().orElse(null);
+        if (gw == null) return List.of();
+        PaymentGateway.Credentials keys = scope.run(tenantId, () -> store.credentials(a));
+        return gw.fetchSettlementReports(keys, day);
     }
 
     public Current current() {
