@@ -7,6 +7,7 @@ import com.nabd.hms.common.DomainEventType;
 import com.nabd.hms.common.EventPublisher;
 import com.nabd.hms.common.FieldCipher;
 import com.nabd.hms.common.FieldCipher.Aad;
+import com.nabd.hms.common.OperatorVerification;
 import com.nabd.hms.common.TenantContext;
 import com.nabd.hms.auth.api.SecondSignOff;
 import com.nabd.hms.iam.api.ActorDirectory;
@@ -73,11 +74,13 @@ public class ControlledRegisterService {
     private final SecondSignOff signOff;
     private final DispenseHints hints;
     private final int exportCap;
+    private final OperatorVerification verification;
 
     ControlledRegisterService(ControlledRegisterRepository repo, FieldCipher cipher, ClinicClock clock, TenantContext tenant, EventPublisher events,
-                              AuditService audit, ActorDirectory actors, SecondSignOff signOff, DispenseHints hints,
+                              AuditService audit, ActorDirectory actors, SecondSignOff signOff, DispenseHints hints, OperatorVerification verification,
                               @org.springframework.beans.factory.annotation.Value("${app.pharmacy.register-export-cap:" + DEFAULT_EXPORT_CAP + "}") int exportCap) {
         this.exportCap = exportCap;
+        this.verification = verification;
         this.repo = repo;
         this.cipher = cipher;
         this.clock = clock;
@@ -197,6 +200,9 @@ public class ControlledRegisterService {
                         String patientName, String patientAddress, String prescriberName, String prescriberRegNo, String rxRef, UUID actorId,
                         UUID corrects, String correctionField, String correctionReason, Instant occurredAt,
                         UUID witnessId, Integer qtyDelta, String movementReason) {
+        if (!"void".equals(kind) && !"correction".equals(kind)) { // PLG-LIVE: no new controlled-drug movement on a self-asserted licence; undoing or fixing an existing entry is never blocked
+            verification.require(OperatorVerification.Need.CONTROLLED_DRUGS);
+        }
         Instant now = clock.now().truncatedTo(ChronoUnit.MICROS);
         LocalDate day = clock.clinicDate(t, now);
         long seq = repo.nextSeq(t, type);
