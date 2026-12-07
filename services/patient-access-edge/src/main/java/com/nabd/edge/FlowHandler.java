@@ -30,6 +30,7 @@ public interface FlowHandler {
             /* ACC-040/042: who (opaque patientRef), day, misses (unrecognised messages in a row), urgent, cname/dob (child being added) */
             "who", "day", "misses", "urgent", "cname", "dob",
             "mode", // CLN-058: "video" while a prepaid video consultation is being booked (no clinical content)
+            "recallDue", // COM-054: the due date (yyyy-MM-dd) of the recall being booked; with doctorId it pre-filters the days
             "pkg", // COM-044: the package instance id being booked ('none' = a regular visit)
             "appointmentId", "patientRef", "flow",
             "sex", "consentId",

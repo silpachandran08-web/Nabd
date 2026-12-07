@@ -20,6 +20,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.FormatStyle;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -202,7 +203,24 @@ class BookingFlow {
         Map<String, String> ctx = new HashMap<>(c.context());
         ctx.put("lang", a.substring(5));
         languages.save(c.tenantId(), c.channel(), c.contactHash(), a.substring(5));
-        return askMenu(c, ctx);
+        return ctx.get("recallDue") != null ? beginBooking(c, ctx) : askMenu(c, ctx); // COM-054: a recall button skips the menu
+    }
+
+    /** COM-054: the recall message's Book button. Same booking steps, with the recall's doctor chosen and the days around the due date offered first. */
+    Outcome beginRecall(Conversation c, UUID doctor, LocalDate due) {
+        Map<String, String> ctx = new HashMap<>(c.context());
+        ctx.remove("misses");
+        if (content(c).profile().doctors().stream().anyMatch(d -> d.id().equals(doctor))) { // a doctor of another clinic is never named
+            ctx.put("doctorId", doctor.toString());
+            ctx.put("recallDue", due.toString());
+        }
+        if (ctx.get("lang") == null) {
+            languages.find(c.tenantId(), c.channel(), c.contactHash()).filter(offered()::contains).ifPresent(l -> ctx.put("lang", l));
+        }
+        if (ctx.get("lang") == null && offered().size() == 1) {
+            ctx.put("lang", offered().get(0));
+        }
+        return ctx.get("lang") == null ? askLanguage(c, ctx) : beginBooking(c, ctx);
     }
 
     private Outcome askMenu(Conversation c, Map<String, String> ctx) {
@@ -404,6 +422,13 @@ class BookingFlow {
         if (docs.isEmpty()) {
             return handoff(c, "day.none");
         }
+        if (ctx.get("recallDue") != null) {
+            if (docs.stream().anyMatch(d -> d.id().toString().equals(ctx.get("doctorId")))) {
+                return askDay(c, ctx); // COM-054: the recall's own doctor
+            }
+            ctx.remove("recallDue"); // that doctor is not bookable here (left, or not offered for this visit): the normal steps
+            ctx.remove("doctorId");
+        }
         if (docs.size() == 1) {
             ctx.put("doctorId", docs.get(0).id().toString());
             return askDay(c, ctx);
@@ -465,7 +490,17 @@ class BookingFlow {
         String l = lang(ctx);
         ZoneId zone = ZoneId.of(content(c).profile().timeZone());
         LocalDate today = clock.instant().atZone(zone).toLocalDate();
-        List<LocalDate> days = content(c).freeDays(UUID.fromString(ctx.get("doctorId")), today, today.plusDays(13)).stream().limit(3).toList();
+        UUID doctor = UUID.fromString(ctx.get("doctorId"));
+        List<LocalDate> days = List.of();
+        if (ctx.get("recallDue") != null) { // COM-054: within 7 days either side of the due date, nearest first
+            LocalDate due = LocalDate.parse(ctx.get("recallDue"));
+            LocalDate from = due.minusDays(7).isBefore(today) ? today : due.minusDays(7);
+            days = content(c).freeDays(doctor, from, due.plusDays(7)).stream()
+                    .sorted(Comparator.comparingLong((LocalDate d) -> Math.abs(ChronoUnit.DAYS.between(due, d))).thenComparing(Comparator.naturalOrder())).limit(3).toList();
+        }
+        if (days.isEmpty()) {
+            days = content(c).freeDays(doctor, today, today.plusDays(13)).stream().limit(3).toList();
+        }
         if (days.isEmpty()) {
             Outcome h = handoff(c, "day.none");
             Map<String, String> keep = new HashMap<>(h.context());
