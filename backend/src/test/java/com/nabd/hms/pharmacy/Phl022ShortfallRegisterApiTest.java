@@ -187,4 +187,23 @@ class Phl022ShortfallRegisterApiTest extends ApiTestBase {
         assertThat(e).allSatisfy(m -> assertThat(m).containsEntry("patientName", "Meera Nair").containsEntry("entryKind", "issue"));
         assertThat(count("SELECT count(*) FROM controlled_register_entries WHERE tenant_id = ?", c.t())).isEqualTo(2);
     }
+
+    /** Opus gate #1: two H1 lines of the same drug on one invoice (two Rx, two prescribers): each shortfall row carries its own line's Rx. */
+    @Test
+    void twoRxForTheSameH1DrugOnOneInvoiceEachShortfallRowKeepsItsOwnRx() {
+        Ctx c = ctx();
+        String[] d = h1(c, "Sf H1 two rx", 0);
+        List<String> rxA = paperRx(c, "Patient Alpha", d[0]);
+        List<String> rxB = paperRx(c, "Patient Bravo", d[0]);
+        Map<String, Object> a = saleLine(d[1], 1, rxA.get(0));
+        a.put("shortfallReason", "Shelf count not updated");
+        Map<String, Object> b = saleLine(d[1], 2, rxB.get(0));
+        b.put("shortfallReason", "Shelf count not updated");
+        assertThat(sale(c, a, b).getStatusCode()).isEqualTo(HttpStatus.OK);
+        List<Map<String, Object>> e = entries(c.token());
+        assertThat(e).hasSize(2);
+        Map<Object, Object> nameByQty = new HashMap<>();
+        e.forEach(m -> nameByQty.put(m.get("qty"), m.get("patientName")));
+        assertThat(nameByQty).containsEntry(1, "Patient Alpha").containsEntry(2, "Patient Bravo");
+    }
 }

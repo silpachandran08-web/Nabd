@@ -59,25 +59,34 @@ class ControlledRegisterRepository {
      * No batch (none was drawn) and a running balance of 0 (the shelf was empty after the sale).
      */
     List<Pending> pendingShortfallH1(UUID t, UUID invoiceId) {
-        return jdbc.query("SELECT * FROM (SELECT DISTINCT ON (sd.id) sd.created_at, sd.id, sd.item_id, sd.qty, " +
+        // Deterministic pairing without a schema change: the n-th discrepancy of an item (insertion order) belongs to the n-th short line of that item in
+        // dispenses.lines, and the m-th element of that item there is the m-th invoice line of the item by display_order (every IN_H1 line is a stocked, recorded line).
+        return jdbc.query("WITH sl AS (SELECT d.id AS dispense_id, (e.elem->>'itemId')::uuid AS item_id, " +
+                "row_number() OVER (PARTITION BY d.id, e.elem->>'itemId' ORDER BY e.ord) AS item_pos, (e.elem->>'shortQty')::int AS short_qty, " +
+                "e.ord FROM dispenses d, jsonb_array_elements(d.lines) WITH ORDINALITY e(elem, ord) WHERE d.tenant_id = ? AND d.invoice_id = ?), " +
+                "sls AS (SELECT sl.*, row_number() OVER (PARTITION BY dispense_id, item_id ORDER BY ord) AS short_rank FROM sl WHERE short_qty > 0), " +
+                "sdr AS (SELECT sd.*, row_number() OVER (PARTITION BY sd.dispense_id, sd.item_id ORDER BY sd.created_at, sd.id) AS short_rank " +
+                "FROM stock_discrepancies sd WHERE sd.tenant_id = ?), " +
+                "lir AS (SELECT li.*, row_number() OVER (PARTITION BY li.charge_catalogue_id ORDER BY li.display_order, li.id) AS item_pos " +
+                "FROM invoice_line_items li WHERE li.tenant_id = ? AND li.invoice_id = ? AND li.schedule_class = 'IN_H1') " +
+                "SELECT sdr.created_at, sdr.id, sdr.item_id, sdr.qty, " +
                 "COALESCE(pr.patient_id, i.patient_id) AS patient_id, pp.customer_name, COALESCE(sg.name, pp.prescriber_name) AS prescriber_name, " +
                 "COALESCE(pr.signed_by_registration_no, pp.prescriber_reg_no) AS prescriber_reg_no, COALESCE(pr.id, pp.id)::text AS rx_ref " +
-                "FROM stock_discrepancies sd JOIN dispenses d ON d.id = sd.dispense_id AND d.tenant_id = sd.tenant_id " +
-                "JOIN invoices i ON i.id = d.invoice_id AND i.tenant_id = d.tenant_id " +
-                "JOIN invoice_line_items li ON li.tenant_id = d.tenant_id AND li.invoice_id = d.invoice_id AND li.charge_catalogue_id = sd.item_id " +
-                "AND li.schedule_class = 'IN_H1' " +
+                "FROM sdr JOIN sls ON sls.dispense_id = sdr.dispense_id AND sls.item_id = sdr.item_id AND sls.short_rank = sdr.short_rank " +
+                "JOIN invoices i ON i.id = ? AND i.tenant_id = sdr.tenant_id " +
+                "JOIN lir li ON li.charge_catalogue_id = sdr.item_id AND li.item_pos = sls.item_pos " +
                 "LEFT JOIN prescription_items pi ON pi.id = li.prescription_item_id AND pi.tenant_id = li.tenant_id " +
                 "LEFT JOIN prescriptions pr ON pr.id = pi.prescription_id AND pr.tenant_id = pi.tenant_id " +
                 "LEFT JOIN staff sg ON sg.id = pr.signed_by AND sg.tenant_id = pr.tenant_id " +
                 "LEFT JOIN paper_prescription_lines ppl ON ppl.id = li.paper_rx_line_id AND ppl.tenant_id = li.tenant_id " +
                 "LEFT JOIN paper_prescriptions pp ON pp.id = ppl.paper_rx_id AND pp.tenant_id = ppl.tenant_id " +
-                "WHERE sd.tenant_id = ? AND d.invoice_id = ? " +
-                "AND NOT EXISTS (SELECT 1 FROM controlled_register_entries e WHERE e.tenant_id = sd.tenant_id AND e.movement_id = sd.id) " +
-                "ORDER BY sd.id) x ORDER BY x.created_at, x.id",
+                "WHERE sdr.dispense_id IN (SELECT dispense_id FROM sl) " +
+                "AND NOT EXISTS (SELECT 1 FROM controlled_register_entries e WHERE e.tenant_id = sdr.tenant_id AND e.movement_id = sdr.id) " +
+                "ORDER BY sdr.created_at, sdr.id",
                 (rs, n) -> new Pending(rs.getObject("id", UUID.class), rs.getObject("item_id", UUID.class), null,
                         rs.getInt("qty"), 0, rs.getObject("patient_id", UUID.class),
                         rs.getString("customer_name"), rs.getString("prescriber_name"), rs.getString("prescriber_reg_no"), rs.getString("rx_ref")),
-                t, invoiceId);
+                t, invoiceId, t, t, invoiceId, invoiceId);
     }
 
     /** PHL-027: the statutory register an item is entered in (by its schedule class and the clinic's market); empty for an uncontrolled item. */

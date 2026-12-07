@@ -108,6 +108,15 @@ class InboundFlowTest extends EdgeTestBase {
     }
 
     @Test
+    void takeoverWithABlankThreadIdPausesNothing() throws Exception {
+        UUID t = UUID.randomUUID();
+        publish("ev:in:comms", "comms.thread.mode_changed.v1", t, Map.of("threadId", "", "mode", "human"));
+        String id = msg("hash-blank", "hello");
+        publish("ev:in:comms", "comms.inbound.received.v1", t, Map.of("messageId", id, "channel", "whatsapp", "contactHash", "hash-blank", "threadId", ""));
+        eventually(5000, () -> rows("select count(*) from processed_messages where tenant_id = ?::uuid", t.toString()) == 1);
+    }
+
+    @Test
     void conversationResumesWithin24HoursAndRestartsAfterwards() {
         UUID t = UUID.randomUUID();
         engine.process(t, msg("hash-ttl", "a"), "whatsapp", "hash-ttl");

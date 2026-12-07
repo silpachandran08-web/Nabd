@@ -144,7 +144,11 @@ public class StreamConsumer {
         String type = ce.path("type").asString("");
         if ("comms.thread.mode_changed.v1".equals(type)) {
             JsonNode m = ce.path("data");
-            String key = pauseKey(tenant(ce), m.path("threadId").asString(""));
+            String threadId = m.path("threadId").asString("");
+            if (threadId.isBlank()) {
+                return; // no thread to pause: never write the bare "edge:paused:<tenant>:" key
+            }
+            String key = pauseKey(tenant(ce), threadId);
             if ("human".equals(m.path("mode").asString(""))) {
                 valkey.opsForValue().set(key, "1", PAUSE_TTL);
             } else {
