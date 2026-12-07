@@ -427,3 +427,4 @@ V5501 COM-058 complaint_ack, complaint_status templates en/hi-Latn/ta/ml/bn (in-
 V5510 CLN-059 teleconsult_sessions (checks, partner room, secure link hash, call times) (in-2-s5)
 V5520 CLN-060 tele_rx_category dictionary kind (no seed), prescriptions.tele_modality/tele_consult_type (in-2-s6)
 V5530 OPS-061 regions.tele_rx_lists_apply, incident_cert_hours, incident_board_hours (CLN-060/PLT-051 no region equals in code) (in-2 fix)
+V5590 FIN-038 claims, claim_lines, claim_settlements (idempotent per remittance ref), claim_deductions (decision queue), claim_events (in-3-s6)

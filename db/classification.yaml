@@ -1816,6 +1816,69 @@ schemas:
       updated_by: operational
       created_at: operational
       updated_at: operational
+    claims:  # FIN-038: money and status only; the insurer's reference is a business id
+      id: operational
+      tenant_id: operational
+      invoice_id: operational
+      patient_id: pii
+      preauth_id: operational
+      payer_id: operational
+      market: operational
+      external_ref: operational
+      status: operational
+      claimed_minor: financial
+      approved_minor: financial
+      paid_minor: financial
+      deducted_minor: financial
+      currency: operational
+      document_ids: pii
+      failure_reason: operational
+      submitted_at: operational
+      settled_at: operational
+      created_by: operational
+      created_at: operational
+      updated_at: operational
+    claim_lines:
+      id: operational
+      tenant_id: operational
+      claim_id: operational
+      invoice_line_id: operational
+      code_system: operational
+      code: operational
+      claimed_minor: financial
+      approved_minor: financial
+      denial_code: operational
+    claim_settlements:
+      id: operational
+      tenant_id: operational
+      claim_id: operational
+      settlement_ref: financial
+      kind: operational
+      paid_minor: financial
+      deduction_minor: financial
+      recorded_by: operational
+      recorded_at: operational
+    claim_deductions:
+      id: operational
+      tenant_id: operational
+      claim_id: operational
+      settlement_id: operational
+      amount_minor: financial
+      reason_code: operational
+      reason: pii  # the insurer's free-text reason may name the patient or the condition
+      decision: operational
+      created_at: operational
+    claim_events:
+      id: operational
+      tenant_id: operational
+      claim_id: operational
+      kind: operational
+      from_status: operational
+      to_status: operational
+      message: pii  # an insurer query or the desk's reply: free text, may carry clinical detail
+      event_ref: operational
+      actor_id: operational
+      created_at: operational
     brand_logins:
       id: operational
       brand_id: operational

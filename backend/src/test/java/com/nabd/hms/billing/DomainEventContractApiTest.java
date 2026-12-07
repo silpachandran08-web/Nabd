@@ -369,6 +369,8 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.LISTING_CHANGED.type()); // ACC-051: Acc051AggregatorListingApiTest
         expected.remove(DomainEventType.PHARMACY_REGISTER_ENTRY_RECORDED.type()); // PHL-022: Phl022ControlledRegisterApiTest
         expected.remove(DomainEventType.TELECONSULT_ENDED.type()); // CLN-059: Cln059TeleconsultApiTest
+        expected.remove(DomainEventType.INSURANCE_CLAIM_SUBMITTED.type()); // FIN-038: Fin038ClaimsApiTest
+        expected.remove(DomainEventType.INSURANCE_CLAIM_SETTLED.type()); // FIN-038: Fin038ClaimsApiTest
         expected.remove(DomainEventType.PHARMACY_REGISTER_BALANCE_MISMATCH.type()); // PHL-024: Phl024RegisterBalanceApiTest
         expected.remove(DomainEventType.PHARMACY_RX_READY_FOR_PICKUP.type()); // PHL-015: Phl015PartialBalanceApiTest
         expected.remove(DomainEventType.EINVOICE_ACCEPTED.type()); // FIN-011: Fin011EinvoiceApiTest

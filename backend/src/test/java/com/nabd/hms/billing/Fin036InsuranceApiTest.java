@@ -215,7 +215,7 @@ class Fin036InsuranceApiTest extends S10QaBillingSupport {
                 }
             }
         }
-        assertThat(checked).as("insurance operations found").isEqualTo(8);
+        assertThat(checked).as("insurance operations found").isEqualTo(16); // FIN-038: + 8 claims operations (submit, board, one claim, settlement, rejection, sync, query reply, receivables)
         Map ent = get(e.token(), "/v1/me/entitlements").getBody();
         assertThat(((List<Map<String, Object>>) ent.get("modules")).stream().filter(x -> "insurance".equals(x.get("code"))).findFirst().orElseThrow()
                 .get("enabled")).as("what the screens are hidden by").isEqualTo(false);
