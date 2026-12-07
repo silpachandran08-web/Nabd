@@ -1,0 +1,1743 @@
+ref,family,stories,state,signed_off,screens,test_files
+02 finding 2,02,IDC-030,built,no,doctor.consult;owner.compliance;owner.privacy,7
+ACR communication guideline,ACR,HOS-033,missing,no,radiology.critical;radiology.report,0
+AD-01,AD-01,ACC-013;ADM-009;ADM-010;HOS-001,partial,no,owner.setup;owner.staff;owner.workflows;platform.tenants;solo.setup;solo.today;ward.beds,4
+AD-02,AD-02,ADM-018;CLN-005;PLT-015;PLT-016,partial,no,doctor.consult;owner.staff,47
+AD-03,AD-03,ACC-005;ADM-028;ADM-031;ADM-054;FEF-045,partial,no,doctor.schedule;owner.hr;owner.setup;reception.arrivals;reception.calendar,13
+AD-04,AD-04,COM-011;COM-012,built,no,owner.integrations;reception.messages;solo.setup;whatsapp.chat,6
+AD-05,AD-05,ADM-007;ADM-011;ADM-012;ADM-013,built,no,owner.setup;solo.setup,21
+ADHICS,ADHICS,PLT-055,built,no,platform.regions,1
+ADM-033,ADM-033,IDC-025,built,no,owner.compliance;owner.privacy,4
+ADR-01,ADR-01,ACC-038;ACC-039;ADM-045;CLN-036;COM-004;COM-007;COM-008;COM-029;HOS-003;OPS-024;OPS-055;PLT-061,partial,no,billing.invoices;doctor.consult;owner.integrations;owner.overview;owner.reports;patient.home;platform.regions;platform.tenants;whatsapp.chat,27
+"ADR-01 (/otp, 3 s budget)",ADR-01,COM-009,built,no,,3
+ADR-02,ADR-02,OPS-033;PLT-032;PLT-033;PLT-035;PLT-036,built,no,,27
+ADR-02 (runtime guard),ADR-02,OPS-012,built,no,reception.arrivals,12
+ADR-03,ADR-03,ACC-039;COM-004;HOS-003;OPS-014;OPS-015;OPS-016,partial,no,owner.integrations;platform.health;whatsapp.chat,21
+ADR-03 §4,ADR-03,OPS-017,built,no,platform.health,3
+ADR-03 §5,ADR-03,OPS-018;OPS-019,missing,no,,0
+ADR-04,ADR-04,ACC-022;ACC-039;HOS-006;OPS-020;OPS-021;PLT-052,partial,no,doctor.inpatients;owner.prices;owner.workflows;reception.arrivals;ward.beds;whatsapp.chat,21
+ADR-04 PHI rules,ADR-04,OPS-011,built,no,owner.reports,4
+ADR-05,ADR-05,ACC-017;ACC-021;ACC-048;ADM-042;FEF-020;HOS-006;HOS-022;OPS-024,partial,no,connect.branded;doctor.inpatients;doctor.myday;er.board;nurse.triage;owner.ops;patient.home;reception.arrivals;solo.today;ward.beds;whatsapp.chat,21
+ADR-06,ADR-06,FEF-007;FEF-009;FEF-010;FEF-012;FEF-015;OPS-035,built,no,billing.checkout;nurse.triage;reception.arrivals,34
+ADR-07,ADR-07,IDC-032;OPS-003;OPS-055;PHL-003;PLT-018;PLT-019;PLT-021,built,no,owner.privacy;platform.regions,33
+ADR-07 §6,ADR-07,OPS-005,built,no,,2
+ADR-08,ADR-08,IDC-026;IDC-027;IDC-030;IDC-032;IDC-033;IDC-035;IDC-040;IDC-044;IDC-050;PHL-034;PLT-001;PLT-024,partial,no,doctor.consult;er.board;overlay:scanrx;owner.compliance;owner.privacy;patient.family;patient.home;pharmacist.dispense;reception.patients,33
+ADR-09,ADR-09,ADM-045;OPS-026;OPS-052;OPS-055;OPS-056;OPS-057;OPS-058;OPS-059;OPS-061;OPS-062;OPS-063;OPS-064;OPS-066;PLT-045;PLT-061;PLT-062;PLT-063,partial,no,owner.integrations;owner.overview;owner.setup;platform.health;platform.onboard;platform.regions;platform.tenants,44
+ADR-10,ADR-10,FEF-014;OPS-034;OPS-035;OPS-037,built,no,,24
+ADR-11,ADR-11,FEF-036;FEF-037;FEF-038;FEF-039;FEF-040;FEF-043;FEF-051,partial,no,billing.checkout;billing.dayclose;doctor.consult;nurse.triage;owner.finance;patient.home;reception.arrivals,29
+ADR-12,ADR-12,ACC-059;ACC-060;FEF-012;FEF-035;FEF-048;FEF-061;HOS-013,partial,no,doctor.consult;doctor.myday;patient.book;patient.family;patient.home;patient.packages;patient.privacy;patient.records;solo.today;ward.mar,14
+ADR-13,ADR-13,CLN-035;CLN-036;CLN-038;CLN-040,partial,no,doctor.consult;owner.compliance;owner.privacy,2
+ADR-13 alert tiers,ADR-13,CLN-033,built,no,doctor.consult,9
+ADR-13 order 1,ADR-13,CLN-032,built,no,doctor.consult,3
+ADR-13 weekly review,ADR-13,CLN-034,built,no,owner.reports;platform.health,4
+ADR-14,ADR-14,ACC-019;OPS-025;OPS-026;OPS-027;OPS-028;PLT-037,built,no,owner.ops;owner.overview;platform.health;platform.regions,23
+ADR-15,ADR-15,OPS-002;OPS-025;OPS-031;OPS-036;OPS-038;OPS-052;OPS-053;OPS-054;OPS-056,partial,no,platform.health;platform.regions,18
+AERB,AERB,HOS-034,missing,no,radiology.report;radiology.worklist,0
+AGG-01,AGG-01,ACC-052;PLT-006,partial,no,connect.search;whatsapp.chat,9
+AGG-03,AGG-03,ACC-052,missing,no,connect.search;whatsapp.chat,0
+AGG-04,AGG-04,ACC-054,built,no,platform.revenue,2
+AGG-05,AGG-05,ACC-053,missing,no,connect.clinic,0
+AHA/ASA stroke targets,AHA/ASA,HOS-023,missing,no,er.pathways;er.triage,0
+AI-01,AI-01,CLN-004;CLN-018;CLN-021;CLN-032,built,no,doctor.consult;doctor.rx,21
+AI-02,AI-02,CLN-003,built,no,doctor.consult;doctor.rx,6
+AI-03,AI-03,CLN-033;CLN-034;CLN-039,partial,no,doctor.consult;owner.reports;platform.health,13
+AI-04,AI-04,CLN-037,missing,no,doctor.consult;doctor.results,0
+AI-04 context,AI-04,CLN-015,missing,no,doctor.myday;doctor.results,0
+AI-05,AI-05,CLN-038,missing,no,owner.compliance;owner.privacy,0
+AI-06,AI-06,CLN-040;CLN-041,missing,no,doctor.consult,0
+AI-07,AI-07,CLN-040,missing,no,doctor.consult,0
+AI-07 (no AI triage),AI-07,CLN-016,built,no,nurse.inbox;reception.messages,5
+ARCH §10.1,ARCH,PHL-032,built,no,owner.setup;pharmacist.pos;platform.onboard,5
+ARCH §10.3,ARCH,CLN-035,built,no,doctor.consult,2
+ARCH §10.3.5,ARCH,OPS-024,missing,no,patient.home,0
+ARCH §10.4,ARCH,OPS-018,missing,no,,0
+ARCH-01,ARCH-01,PLT-001,built,no,,6
+ARCH-03,ARCH-03,PLT-002,built,no,,1
+ARCH-04,ARCH-04,FIN-001,built,no,billing.checkout;reception.billing;solo.money,11
+ARCH-05,ARCH-05,ACC-002,built,no,doctor.myday;nurse.triage;reception.arrivals,12
+ARCH-06,ARCH-06,ACC-004,built,no,doctor.schedule;reception.calendar,9
+ARCH-07,ARCH-07,OPS-067;PLT-038,built,no,doctor.consult;owner.compliance;platform.health,8
+ARCH-08,ARCH-08,PLT-003,built,no,,9
+ARCH-09,ARCH-09,OPS-028;PLT-037,built,no,,12
+ARCH-10,ARCH-10,OPS-012,built,no,reception.arrivals,12
+ARCH-11,ARCH-11,OPS-033;PHL-003;PLT-033;PLT-035;PLT-036,built,no,,23
+ARCH-12,ARCH-12,OPS-034,built,no,,7
+ARCH-13,ARCH-13,OPS-007,built,no,reception.patients,6
+ARCH-14,ARCH-14,OPS-025,built,no,platform.health,5
+ARCH-15,ARCH-15,OPS-014,built,no,platform.health,7
+ARCH-17,ARCH-17,PLT-007;PLT-009;PLT-061,built,no,owner.staff;platform.tenants,17
+ARCH-18,ARCH-18,PLT-012,built,no,doctor.consult;owner.compliance;owner.privacy,9
+ARCH-19,ARCH-19,PLT-019,built,no,,10
+ARCH-20,ARCH-20,OPS-020,built,no,reception.arrivals,10
+ARCH-21,ARCH-21,FEF-037;FIN-006,built,no,billing.checkout;billing.invoices;owner.finance;owner.setup,8
+ARCH-23,ARCH-23,PLT-027,built,no,,9
+ARCH-24,ARCH-24,PLT-027,built,no,,9
+ARCH-25,ARCH-25,FEF-008;PLT-026,built,no,billing.checkout;reception.arrivals;reception.billing,14
+ARCH-26,ARCH-26,PLT-058,built,no,platform.onboard,2
+ARCH-27,ARCH-27,OPS-025,built,no,platform.health,5
+ARCH-28,ARCH-28,OPS-028;PLT-037,built,no,,12
+ARCH-29,ARCH-29,PLT-033;PLT-034,built,no,,16
+ARCH-30,ARCH-30,PLT-033;PLT-034,built,no,,16
+ARCH-31,ARCH-31,PLT-033;PLT-034,built,no,,16
+ARCH-32,ARCH-32,COM-001,built,no,reception.messages;whatsapp.chat,7
+ARCH-35,ARCH-35,OPS-002,built,no,,1
+ARCH-36,ARCH-36,PLT-044,built,no,,5
+ARCH-37,ARCH-37,OPS-033;PLT-018;PLT-021,built,no,,11
+ARCH-38,ARCH-38,PLT-006;PLT-008,built,no,,17
+ARCH-39,ARCH-39,PLT-009;PLT-061,built,no,platform.tenants,10
+ARCH-40,ARCH-40,ACC-005;FEF-011;PLT-028,built,no,doctor.myday;doctor.schedule;reception.arrivals;reception.calendar,22
+ARCH-41,ARCH-41,ACC-003;PLT-034,built,no,reception.arrivals;reception.calendar,14
+ARCH-42,ARCH-42,PLT-034,built,no,,9
+ASM-02,ASM-02,PHL-045,built,no,lab.collect;overlay:lbprint,6
+ASM-04,ASM-04,ACC-013;ACC-032;FEF-062,built,no,doctor.myday;nurse.triage;owner.overview;owner.workflows;reception.arrivals;solo.setup;solo.today,11
+ASM-05,ASM-05,ACC-012,built,no,doctor.myday;owner.workflows;reception.arrivals,5
+AYU-01,AYU-01,CLN-057,built,no,doctor.consult;doctor.specialty,3
+AYU-02,AYU-02,CLN-057,built,no,doctor.consult;doctor.specialty,3
+AYU-03,AYU-03,CLN-057,built,no,doctor.consult;doctor.specialty,3
+Audit 17 Oct 2026,Audit,COM-018;FEF-025;FEF-063;OPS-039;OPS-051,partial,no,billing.checkout;billing.packages;doctor.consult;doctor.specialty;er.board;hospops.bloodbank;owner.compliance;owner.growth;owner.overview;platform.health;platform.onboard;radiology.worklist;reception.arrivals;reception.checkin;solo.today;ward.beds,6
+B-01,B-01,ACC-040;ACC-043;ACC-045,built,no,patient.book;platform.health;reception.arrivals;whatsapp.chat,8
+B-02,B-02,COM-050;COM-051;IDC-010;IDC-048;PLT-047,partial,no,owner.privacy;patient.family;patient.privacy;patient.records;whatsapp.chat,18
+B-03,B-03,COM-043,built,no,reception.arrivals;reception.calendar;whatsapp.chat,7
+B-05,B-05,ACC-009;ACC-040;ACC-050,built,no,connect.clinic;connect.search;owner.workflows;patient.book;reception.requests;whatsapp.chat,15
+B-06,B-06,ACC-049;ACC-050,built,no,connect.clinic;connect.search,7
+B-08,B-08,COM-016;COM-017,built,no,owner.integrations;platform.onboard;whatsapp.chat,15
+B-10,B-10,ACC-017;ACC-044,built,no,patient.home;reception.arrivals;whatsapp.chat,10
+B-11,B-11,ACC-044,built,no,patient.home;whatsapp.chat,3
+B-12,B-12,ACC-024,built,no,doctor.myday;reception.arrivals;solo.today;whatsapp.chat,9
+B-13,B-13,COM-043,built,no,reception.arrivals;reception.calendar;whatsapp.chat,7
+B-14,B-14,ACC-023,built,yes,reception.display,3
+B-15,B-15,ACC-013;CLN-011;CLN-042;CLN-045,built,no,doctor.consult;doctor.rx;doctor.specialty;owner.plan;owner.staff;owner.workflows;solo.consult;solo.setup;solo.today,19
+B-16,B-16,ACC-020;CLN-013;IDC-029,built,no,doctor.consult;lab.collect;owner.privacy;reception.arrivals;whatsapp.chat,11
+B-17,B-17,ACC-008,built,yes,owner.workflows,5
+B-18,B-18,ACC-008;ACC-009,built,no,owner.workflows;reception.requests;whatsapp.chat,11
+B-19,B-19,ACC-008;ACC-009;ACC-010,built,no,owner.workflows;reception.requests;solo.today;whatsapp.chat,17
+B-20,B-20,ACC-013;CLN-008;CLN-010,built,no,owner.workflows;solo.consult;solo.money;solo.setup;solo.today,9
+B-21,B-21,ACC-057;IDC-054;IDC-063;PLT-010;PLT-022,partial,no,hospops.mrd;owner.overview;owner.privacy;owner.setup;owner.staff;reception.calendar;reception.patients,8
+B-22,B-22,ACC-008;ACC-033,built,no,owner.workflows;reception.checkin;whatsapp.chat,14
+B-23,B-23,FEF-033,built,no,billing.checkout;reception.arrivals;reception.calendar,2
+B-24,B-24,ACC-043;COM-047,built,no,doctor.consult;reception.arrivals;whatsapp.chat,9
+B-25,B-25,OPS-005;PLT-018;PLT-021;PLT-024,built,no,owner.privacy;reception.patients,10
+B-26,B-26,IDC-041;IDC-042;IDC-043,missing,no,doctor.consult;doctor.records;owner.privacy;patient.home;patient.privacy;whatsapp.chat,0
+B-27,B-27,IDC-046,missing,no,owner.privacy;patient.privacy,0
+B-28,B-28,IDC-040;IDC-042;IDC-047;IDC-052;PLT-040,partial,no,owner.compliance;owner.privacy;patient.home;patient.privacy;whatsapp.chat,7
+B-29,B-29,IDC-046;IDC-047;PLT-039;PLT-041,partial,no,owner.compliance;owner.privacy;patient.privacy,12
+B-30,B-30,IDC-027;IDC-028;IDC-029;IDC-031,partial,no,doctor.consult;owner.privacy,19
+B-31,B-31,IDC-030;IDC-050;PLT-012;PLT-013,partial,no,doctor.consult;er.board;owner.compliance;owner.privacy,15
+B-32,B-32,ACC-031;FEF-023;FEF-027;FEF-033;FEF-034;FEF-052,built,no,billing.checkout;doctor.consult;doctor.myday;owner.overview;owner.setup;owner.staff;reception.arrivals;reception.calendar;reception.display;reception.patients,14
+B-33,B-33,ACC-019;ADM-007;ADM-041;ADM-042;ADM-052,built,no,owner.ops;owner.overview;owner.reports;owner.setup;solo.setup,25
+B-34,B-34,ACC-021;FEF-004;FEF-020,built,no,doctor.myday;nurse.triage;reception.arrivals;solo.today,7
+B-35,B-35,CLN-040;CLN-041,missing,no,doctor.consult,0
+B-36,B-36,CLN-018;CLN-032;CLN-037;PHL-017,partial,no,doctor.consult;doctor.results;doctor.rx;overlay:dispenserx;pharmacist.dispense,11
+B-37,B-37,IDC-033;IDC-063,partial,no,hospops.mrd;owner.overview;patient.family;patient.home;reception.patients,5
+B-38,B-38,ACC-055;IDC-037;IDC-039,partial,no,doctor.myday;doctor.schedule;owner.staff;reception.calendar,6
+B-39,B-39,IDC-037;IDC-038,partial,no,doctor.schedule;owner.staff,6
+B-40,B-40,IDC-044;IDC-045,partial,no,doctor.consult;doctor.records,2
+B-41,B-41,ADM-002;ADM-033;IDC-003;IDC-025;PLT-049,partial,no,owner.compliance;owner.overview;owner.plan;owner.privacy;owner.setup;platform.onboard,21
+B-42,B-42,IDC-060;PLT-048;PLT-055,partial,no,owner.integrations;owner.privacy;patient.privacy;platform.regions,8
+B-44,B-44,PLT-038;PLT-039;PLT-040,built,no,owner.compliance;patient.privacy;platform.health,14
+B-46,B-46,ACC-049,built,no,connect.search,3
+B-47,B-47,CLN-023;CLN-025;IDC-015;PHL-013;PHL-034,built,no,doctor.consult;overlay:scanrx;patient.records;pharmacist.dispense;reception.billing;whatsapp.chat,29
+B-48,B-48,CLN-024,built,no,doctor.consult;pharmacist.dispense,8
+B-49,B-49,CLN-018,built,no,doctor.rx,3
+B-51,B-51,PHL-032;PLT-059,built,no,owner.plan;owner.setup;pharmacist.pos;platform.onboard;platform.revenue;platform.tenants,23
+B-52,B-52,PHL-032,built,no,owner.setup;pharmacist.pos;platform.onboard,5
+B-53,B-53,PHL-041;PHL-043;PHL-047;PHL-048;PHL-055,built,no,doctor.consult;lab.catalog;lab.results;lab.validate;lab.worklist;overlay:labresult,25
+B-54,B-54,PHL-056;PHL-057;PHL-058,built,no,lab.catalog;lab.collect;lab.worklist;owner.reports;platform.onboard,10
+B-55,B-55,HOS-001;HOS-004;HOS-005;HOS-006;HOS-007;HOS-008;HOS-009;HOS-010;HOS-011;HOS-012;HOS-013,missing,no,billing.checkout;doctor.consult;doctor.inpatients;owner.setup;ward.admit;ward.beds;ward.discharge;ward.mar,0
+B-56,B-56,HOS-014;HOS-015;HOS-016;HOS-017,missing,no,owner.ops;ward.ot,0
+B-57,B-57,HOS-018;HOS-019,missing,no,doctor.inpatients;patient.records;ward.beds;ward.discharge,0
+B-58,B-58,HOS-020;HOS-021;HOS-022;HOS-023;HOS-024;HOS-025;HOS-027,missing,no,er.ambulance;er.board;er.mlc;er.pathways;er.triage,0
+B-59,B-59,HOS-029;HOS-030;HOS-031;HOS-032;HOS-033;HOS-034,missing,no,doctor.consult;owner.integrations;radiology.critical;radiology.report;radiology.schedule;radiology.worklist,0
+B-60,B-60,HOS-035;HOS-036;HOS-037;HOS-038;HOS-039,missing,no,er.pathways;hospops.bloodbank;ward.mar,0
+B-62,B-62,HOS-044;HOS-045;HOS-046;HOS-047;PHL-025;PHL-028,partial,no,hospops.stores;pharmacist.purchase;ward.beds,8
+B-63,B-63,HOS-040;HOS-041,missing,no,hospops.cssd,0
+B-64,B-64,HOS-042;HOS-043,missing,no,hospops.dietary;ward.beds,0
+B-65,B-65,HOS-053;HOS-054,missing,no,hospops.roster;owner.hr,0
+B-68,B-68,HOS-048;HOS-049;HOS-050,missing,no,doctor.records;hospops.mrd;patient.privacy,0
+B-69,B-69,HOS-051;HOS-052,missing,no,er.board;hospops.mrd;ward.discharge,0
+B-70,B-70,HOS-026;HOS-027;HOS-028,missing,no,er.ambulance;er.board;hospops.fleet,0
+B-71,B-71,COM-057;COM-058,partial,no,owner.compliance;owner.growth;owner.overview;owner.privacy;whatsapp.chat,3
+B-72,B-72,CLN-058,built,no,doctor.tele;owner.workflows;whatsapp.chat,4
+B-73,B-73,COM-052;COM-054,built,no,doctor.consult;doctor.recalls;solo.consult;whatsapp.chat,7
+B-74,B-74,CLN-052,built,no,doctor.myday;doctor.specialty;nurse.procedures;whatsapp.chat,5
+B-75,B-75,CLN-042;CLN-043;CLN-044;CLN-047,built,no,doctor.consult;doctor.myday;doctor.specialty;owner.plan;owner.staff;solo.specialty;solo.today,19
+B-76,B-76,FEF-047,built,no,billing.checkout;billing.invoices;reception.billing,2
+B-78,B-78,ADM-041;ADM-046;ADM-047;ADM-048;ADM-051;PLT-025,partial,no,owner.finance;owner.overview;owner.reports;owner.setup,21
+B-79,B-79,FEF-036;FEF-041,built,no,patient.home;patient.records;reception.arrivals;whatsapp.chat,12
+B-80,B-80,PLT-032;PLT-034,built,no,,15
+B-81,B-81,PLT-061,built,no,platform.tenants,4
+B-83,B-83,FEF-012;FEF-028;PLT-034,built,no,reception.arrivals,26
+B-85,B-85,ACC-021;FEF-002;FEF-020,built,no,doctor.consult;doctor.myday;nurse.triage;reception.arrivals;solo.today,8
+B-88,B-88,FEF-052;FEF-053;FEF-054;FEF-055;FEF-056;FEF-057;FEF-058;FEF-059;FEF-060;FEF-063;HOS-002,partial,no,billing.checkout;billing.claims;billing.dayclose;billing.invoices;billing.packages;billing.preauth;doctor.consult;doctor.inpatients;doctor.myday;doctor.patients;doctor.recalls;doctor.records;doctor.results;doctor.rx;doctor.schedule;doctor.specialty;doctor.tele;er.ambulance;er.board;er.mlc;er.pathways;er.triage;hospops.bloodbank;hospops.cssd;hospops.dietary;hospops.fleet;hospops.mrd;hospops.roster;hospops.stores;lab.catalog;lab.collect;lab.results;lab.validate;lab.worklist;nurse.inbox;nurse.orders;nurse.procedures;nurse.triage;owner.bookingpage;owner.compliance;owner.finance;owner.growth;owner.hr;owner.integrations;owner.ops;owner.overview;owner.payouts;owner.plan;owner.prices;owner.privacy;owner.reports;owner.setup;owner.staff;owner.workflows;pharmacist.dispense;pharmacist.insights;pharmacist.pos;pharmacist.purchase;pharmacist.registers;pharmacist.stock;platform.health;platform.onboard;platform.regions;platform.revenue;platform.support;platform.tenants;radiology.critical;radiology.report;radiology.schedule;radiology.worklist;reception.arrivals;reception.billing;reception.calendar;reception.checkin;reception.display;reception.messages;reception.patients;reception.requests;solo.consult;solo.money;solo.patients;solo.setup;solo.specialty;solo.today;ward.admit;ward.beds;ward.discharge;ward.mar;ward.ot,16
+B-89,B-89,FEF-006;FEF-022;FEF-023,built,no,billing.checkout;owner.overview;owner.staff;reception.arrivals;reception.display,6
+B-90,B-90,FEF-025,built,no,billing.checkout;doctor.consult;owner.overview;reception.arrivals,2
+B-91,B-91,CLN-008;FEF-024;FEF-048;FEF-061,built,no,doctor.myday;patient.book;patient.home;patient.privacy;patient.records;reception.arrivals;solo.consult;solo.today,8
+B-92,B-92,ACC-034;FEF-021;PHL-035;PLT-031,built,no,pharmacist.pos;reception.arrivals,11
+BI-01,BI-01,FIN-006;FIN-013;FIN-036,built,no,billing.checkout;billing.claims;billing.dayclose;billing.invoices;billing.preauth;owner.finance;owner.setup;reception.patients,16
+BI-02,BI-02,CLN-030;FIN-039,missing,no,billing.preauth;pharmacist.dispense;reception.arrivals;reception.requests;whatsapp.chat,0
+BI-03,BI-03,FIN-042;FIN-057,missing,no,billing.claims;billing.preauth;owner.finance,0
+BI-04,BI-04,FIN-053;FIN-054;FIN-055;FIN-056,missing,no,billing.claims;billing.preauth;doctor.consult;reception.arrivals,0
+BI-05,BI-05,CLN-012;FIN-040;FIN-041;FIN-042,partial,no,billing.claims;billing.preauth;doctor.consult;owner.finance,3
+BI-06,BI-06,FIN-043;FIN-044;FIN-055,missing,no,billing.claims;owner.finance,0
+BI-07,BI-07,FIN-039,missing,no,billing.preauth;reception.arrivals;reception.requests;whatsapp.chat,0
+BI-08,BI-08,FIN-011;FIN-024;FIN-046;FIN-047;FIN-051,partial,no,billing.checkout;billing.dayclose;billing.invoices;owner.compliance;owner.integrations;owner.reports,9
+BIL-05,BIL-05,FEF-047,built,no,billing.checkout;billing.invoices;reception.billing,2
+BIL-06,BIL-06,FIN-014,built,no,billing.invoices;owner.finance;reception.billing,4
+BIL-07,BIL-07,CLN-048;FIN-030,built,no,billing.checkout;billing.packages;doctor.specialty;nurse.procedures;whatsapp.chat,12
+BIL-09,BIL-09,FEF-047,built,no,billing.checkout;billing.invoices;reception.billing,2
+BIL-11,BIL-11,FIN-038,missing,no,billing.claims;owner.finance,0
+BQ-01,BQ-01,ACC-004;ACC-011;ACC-040,built,no,doctor.schedule;patient.book;reception.calendar;whatsapp.chat,18
+BQ-02,BQ-02,ACC-008;ACC-009;ACC-010,built,no,owner.workflows;reception.requests;solo.today;whatsapp.chat,17
+BQ-03,BQ-03,ACC-015;ACC-016;ACC-017,built,no,doctor.myday;owner.ops;patient.home;reception.arrivals;solo.today;whatsapp.chat,16
+BQ-04,BQ-04,ACC-018,built,no,doctor.schedule;owner.workflows,4
+BQ-05,BQ-05,ACC-012,built,no,doctor.myday;owner.workflows;reception.arrivals,5
+BQ-06,BQ-06,ACC-024;HOS-021,partial,no,doctor.myday;er.board;er.triage;reception.arrivals;solo.today;whatsapp.chat,9
+BQ-07,BQ-07,ACC-024,built,no,doctor.myday;reception.arrivals;solo.today;whatsapp.chat,9
+BQ-08,BQ-08,ACC-025,built,yes,owner.workflows;reception.arrivals,5
+BQ-09,BQ-09,ACC-026;ACC-027,built,no,reception.calendar;whatsapp.chat,8
+BQ-10,BQ-10,ACC-020,built,no,lab.collect;reception.arrivals;whatsapp.chat,5
+BQ-11,BQ-11,ACC-046,built,no,reception.requests;whatsapp.chat,3
+BQ-12,BQ-12,ACC-014,built,no,doctor.schedule;owner.workflows;whatsapp.chat,2
+BQ-13,BQ-13,ACC-023,built,yes,reception.display,3
+BSH transfusion guidelines,BSH,HOS-038,missing,no,hospops.bloodbank;ward.mar,0
+Brief B-04,Brief,ACC-059,missing,no,patient.book;patient.family;patient.home,0
+Brief B-07,Brief,ACC-048,built,no,connect.branded;patient.home,4
+Brief B-09,Brief,ACC-047,built,no,connect.branded;owner.bookingpage,7
+Brief B-15,Brief,ADM-009,missing,no,owner.setup;owner.staff;owner.workflows,0
+Brief B-17,Brief,ADM-009;ADM-010;ADM-021,missing,no,owner.setup;owner.staff;owner.workflows;platform.tenants,0
+Brief B-45,Brief,ACC-052,missing,no,connect.search;whatsapp.chat,0
+Brief B-46,Brief,ACC-051,built,no,connect.forclinics;connect.search;owner.bookingpage,5
+Brief B-55,Brief,FIN-058;FIN-059,missing,no,billing.invoices;billing.preauth;ward.beds;ward.discharge,0
+Brief B-57,Brief,FIN-058;FIN-060,missing,no,billing.invoices;ward.beds;ward.discharge,0
+Brief B-61,Brief,FIN-035;FIN-036;FIN-037;FIN-038,partial,no,billing.checkout;billing.claims;billing.invoices;billing.preauth;owner.finance;reception.patients,11
+Brief B-65,Brief,ADM-054;ADM-055;ADM-056;ADM-057,missing,no,owner.hr,0
+Brief B-66,Brief,FIN-033;FIN-034,built,no,owner.payouts;reception.patients,8
+Brief B-67,Brief,FIN-033,built,no,owner.payouts,6
+CAD-01,CAD-01,ACC-023,built,yes,reception.display,3
+CAD-02,CAD-02,PLT-007;PLT-015;PLT-016,built,no,owner.staff;platform.tenants,20
+CAD-05,CAD-05,ACC-005;FEF-045,partial,no,doctor.schedule;reception.arrivals;reception.calendar,8
+CAD-06,CAD-06,ACC-008,built,yes,owner.workflows,5
+CAD-08,CAD-08,IDC-002;IDC-003,built,no,owner.privacy;owner.setup,7
+CAD-11,CAD-11,ADM-034;PLT-059,built,no,owner.plan;platform.revenue;platform.tenants,19
+CAD-13,CAD-13,PLT-059,built,no,owner.plan;platform.revenue;platform.tenants,18
+CC-24,CC-24,FEF-047,built,no,billing.checkout;billing.invoices;reception.billing,2
+CEO-06,CEO-06,FEF-047,built,no,billing.checkout;billing.invoices;reception.billing,2
+CEO-13,CEO-13,ACC-014;COM-049,partial,no,doctor.schedule;owner.workflows;whatsapp.chat,2
+CEO-14,CEO-14,ACC-053,missing,no,connect.clinic,0
+CEO-14 emergency interception,CEO-14,ACC-040,built,no,patient.book;whatsapp.chat,4
+CEO-18,CEO-18,CLN-058;CLN-059,partial,no,doctor.tele;owner.workflows;whatsapp.chat,4
+CEO-21,CEO-21,ADM-006,built,no,connect.forclinics;owner.setup;platform.onboard,3
+CEO-22,CEO-22,PLT-053,built,no,,1
+CEO-23,CEO-23,ACC-034,built,no,reception.arrivals,3
+CEO-25,CEO-25,CLN-027,built,no,doctor.consult;reception.arrivals,4
+CEO-26,CEO-26,ADM-034;PHL-004;PLT-059,built,no,owner.plan;owner.setup;pharmacist.stock;platform.revenue;platform.tenants,25
+CEO-27,CEO-27,PHL-002;PHL-017;PHL-022;PHL-023,built,no,overlay:dispenserx;pharmacist.dispense;pharmacist.pos;pharmacist.registers;pharmacist.stock,19
+CGV-02,CGV-02,IDC-009;IDC-010,built,no,patient.family;whatsapp.chat,11
+CGV-03,CGV-03,IDC-012;IDC-036,partial,no,patient.family;patient.privacy;reception.patients,6
+CGV-04,CGV-04,IDC-011,built,no,patient.family;reception.calendar,4
+CGV-05,CGV-05,IDC-014,built,no,patient.family;whatsapp.chat,2
+CGV-06,CGV-06,IDC-013;IDC-036,partial,no,patient.family;patient.privacy,5
+CGV-09,CGV-09,IDC-014,built,no,patient.family;whatsapp.chat,2
+CI-01,CI-01,IDC-002;IDC-004;IDC-005;IDC-042;IDC-047;PLT-039;PLT-040,partial,no,owner.compliance;owner.privacy;patient.home;patient.privacy;reception.checkin;reception.patients;whatsapp.chat,23
+CI-02,CI-02,IDC-041;IDC-043,missing,no,doctor.consult;doctor.records;owner.privacy,0
+CI-03,CI-03,IDC-007;IDC-042,partial,no,patient.family;patient.home;patient.privacy;reception.patients;whatsapp.chat,2
+CI-04,CI-04,ACC-058;IDC-036,missing,no,patient.family;patient.privacy,0
+CI-05,CI-05,IDC-001;IDC-027;IDC-028;IDC-029;IDC-031,partial,no,doctor.consult;doctor.patients;owner.privacy,27
+CI-06,CI-06,IDC-033,built,no,patient.family;patient.home,5
+CI-07,CI-07,IDC-055;IDC-056;PHL-051;PHL-052,partial,no,lab.catalog;lab.results;patient.records,6
+CI-08,CI-08,CLN-028;IDC-016;IDC-017;IDC-018;IDC-019;IDC-020;IDC-057;IDC-058;IDC-059,partial,no,doctor.consult;doctor.records;owner.integrations;patient.records;reception.checkin;reception.display;reception.patients,13
+CI-09,CI-09,CLN-029;FIN-057;IDC-060;IDC-061;IDC-062,missing,no,billing.claims;billing.preauth;doctor.consult;owner.integrations;patient.privacy,0
+CL-01,CL-01,CLN-008;FEF-030,built,no,doctor.consult;solo.consult;solo.today,10
+CL-02,CL-02,CLN-008;CLN-009;CLN-010,built,no,doctor.rx;solo.consult;solo.money;solo.today,9
+CL-03,CL-03,CLN-046;HOS-009,partial,no,doctor.inpatients;doctor.myday;doctor.recalls;doctor.specialty;nurse.triage;ward.beds,4
+CL-04,CL-04,CLN-011;CLN-045,built,no,doctor.consult;doctor.rx;owner.workflows;solo.consult;solo.setup,11
+CL-05,CL-05,CLN-012;FIN-040,partial,no,billing.preauth;doctor.consult,3
+CL-06,CL-06,CLN-013,built,no,doctor.consult,4
+CL-07,CL-07,CLN-052;CLN-053,built,no,doctor.myday;doctor.specialty;nurse.procedures;nurse.triage;reception.display;whatsapp.chat,8
+CMP-01,CMP-01,FEF-041;IDC-002;IDC-003,built,no,owner.privacy;owner.setup;patient.home;patient.records;whatsapp.chat,14
+CMP-02,CMP-02,IDC-002;IDC-004;IDC-005;IDC-006,built,no,owner.privacy;patient.privacy;reception.checkin;reception.patients;whatsapp.chat,16
+CMP-03,CMP-03,IDC-022;PLT-047;PLT-048,built,no,owner.privacy;patient.privacy;whatsapp.chat,16
+CMP-04,CMP-04,ADM-019;IDC-008;IDC-012;IDC-036,partial,no,owner.staff;patient.family;patient.privacy;reception.patients,13
+CMP-05,CMP-05,PLT-049,built,no,owner.privacy,8
+CMP-06,CMP-06,PLT-051,missing,no,platform.health;platform.support,0
+CMP-09,CMP-09,FEF-047,built,no,billing.checkout;billing.invoices;reception.billing,2
+CMP-11,CMP-11,FIN-035,built,no,billing.claims;billing.invoices,2
+CMP-12,CMP-12,IDC-025,built,no,owner.compliance;owner.privacy,4
+CMX-05,CMX-05,IDC-003;IDC-008;PLT-047;PLT-048;PLT-051,partial,no,owner.privacy;owner.setup;patient.family;patient.privacy;platform.health;platform.support;whatsapp.chat,20
+CMX-06,CMX-06,IDC-016;IDC-017;IDC-018,built,no,owner.integrations;reception.checkin;reception.display;reception.patients,12
+CMX-07,CMX-07,CLN-058,built,no,doctor.tele;owner.workflows;whatsapp.chat,4
+CMX-07 TPG 2020,CMX-07,CLN-059;CLN-060,missing,no,doctor.consult;doctor.tele;whatsapp.chat,0
+CMX-08,CMX-08,FEF-047,built,no,billing.checkout;billing.invoices;reception.billing,2
+CMX-09,CMX-09,PHL-020;PHL-023;PHL-031;PHL-038,built,no,overlay:attachrx;overlay:rxqr;pharmacist.dispense;pharmacist.pos;pharmacist.registers;whatsapp.chat,16
+CMX-10,CMX-10,ADM-032,built,no,owner.compliance;owner.hr;owner.setup;owner.staff,8
+CMX-11,CMX-11,PLT-043;PLT-051,missing,no,owner.compliance;platform.health;platform.support,0
+CMX-14,CMX-14,IDC-034,missing,no,patient.privacy;reception.patients,0
+CMX-17,CMX-17,ADM-032,built,no,owner.compliance;owner.hr;owner.setup;owner.staff,8
+CMX-18,CMX-18,PHL-040,missing,no,pharmacist.dispense;pharmacist.pos,0
+CMX-19,CMX-19,CLN-058;CLN-060,partial,no,doctor.consult;doctor.tele;owner.workflows;whatsapp.chat,4
+CMX-19 MOH telehealth,CMX-19,CLN-059,missing,no,doctor.tele;whatsapp.chat,0
+CMX-24,CMX-24,PLT-052,built,no,,6
+CMX-25,CMX-25,PLT-053,built,no,,1
+CONS §2,CONS,PLT-023,built,no,doctor.myday;owner.setup,5
+CONS §2.1,CONS,IDC-032,built,no,,4
+CONS §2.2,CONS,IDC-033;IDC-034;IDC-035,partial,no,patient.family;patient.home;patient.privacy;reception.patients,5
+CONS §2.3,CONS,IDC-037;IDC-038,partial,no,doctor.schedule;owner.staff,6
+CONS §2.4,CONS,IDC-039,missing,no,doctor.myday,0
+CONS §3,CONS,IDC-040,built,no,owner.privacy,4
+CONS §3.1,CONS,IDC-002,built,no,owner.privacy,1
+CONS §3.2,CONS,IDC-043;PLT-047,partial,no,doctor.records;owner.privacy;patient.privacy;whatsapp.chat,8
+CONS §3.3,CONS,IDC-042,missing,no,patient.home;patient.privacy;whatsapp.chat,0
+CONS §3.4,CONS,IDC-040,built,no,owner.privacy,4
+CONS §3.5,CONS,IDC-033;IDC-040,built,no,owner.privacy;patient.family;patient.home,6
+CONS §3.6,CONS,IDC-040;IDC-055;IDC-056,built,no,owner.privacy,10
+CONS §4(a),CONS,IDC-041;IDC-042,missing,no,doctor.consult;doctor.records;patient.home;patient.privacy;whatsapp.chat,0
+CONS §4(b),CONS,IDC-048,missing,no,patient.privacy;patient.records,0
+CONS §4(c),CONS,IDC-030;IDC-050;IDC-061,partial,no,doctor.consult;er.board;owner.compliance;owner.integrations;owner.privacy;patient.privacy,7
+CONS §4(d),CONS,IDC-046,missing,no,owner.privacy;patient.privacy,0
+CONS §4(e),CONS,IDC-049,missing,no,doctor.consult;doctor.records,0
+CONS §4(f),CONS,IDC-036,missing,no,patient.family;patient.privacy,0
+CONS §5.1,CONS,IDC-026;IDC-027;IDC-044,built,no,doctor.consult;owner.privacy,6
+CONS §5.2,CONS,IDC-044;IDC-045;IDC-051;IDC-055;IDC-058,partial,no,doctor.consult;doctor.records;owner.integrations,6
+CONS §5.3,CONS,IDC-045,missing,no,doctor.consult;doctor.records,0
+CONS §5.4,CONS,IDC-045,missing,no,doctor.consult;doctor.records,0
+CONS §5.5,CONS,IDC-047,missing,no,patient.privacy,0
+CONS §6,CONS,IDC-064,missing,no,owner.overview;owner.privacy,0
+CONS §6.1,CONS,IDC-028;IDC-029,built,no,doctor.consult;owner.privacy,15
+CONS §6.2,CONS,IDC-027;IDC-028,built,no,doctor.consult;owner.privacy,15
+CONS §6.3,CONS,IDC-029,built,no,owner.privacy,6
+CONS §7 M0/M1,CONS,PLT-018,built,no,,3
+CONS §7 M2,CONS,IDC-054;PLT-024,built,no,owner.privacy;reception.patients,5
+CONS §7 M3,CONS,PLT-025,built,no,owner.overview;owner.setup,3
+CONS §7 M4/M5,CONS,PLT-021,built,no,,3
+CONS §8,CONS,IDC-016;IDC-057;IDC-058;IDC-059;IDC-060;IDC-061;IDC-062;PLT-049,partial,no,doctor.records;owner.integrations;owner.privacy;patient.privacy;patient.records,13
+CONS §9 P7,CONS,IDC-052,missing,no,owner.compliance;owner.privacy,0
+Compliance Matrix informed consent,Compliance,CLN-014,built,no,doctor.consult;nurse.procedures,7
+D1 India first,D1,CLN-031,missing,no,doctor.consult;owner.integrations,0
+D6,D6,ACC-038;COM-007,built,no,whatsapp.chat,8
+DEC-03,DEC-03,OPS-048,built,no,owner.compliance,6
+DEC-04,DEC-04,OPS-052;OPS-056;OPS-062,partial,no,platform.regions,4
+DEC-05,DEC-05,OPS-061,built,no,owner.setup;platform.onboard;platform.regions,8
+DEC-06,DEC-06,OPS-015;OPS-016;OPS-018,partial,no,platform.health,10
+DEC-07,DEC-07,ACC-059,missing,no,patient.book;patient.family;patient.home,0
+DEC-09,DEC-09,CLN-040,missing,no,doctor.consult,0
+DEC-10,DEC-10,ADM-003;ADM-004,built,no,connect.forclinics;owner.plan;owner.setup;platform.onboard,8
+DEC-12,DEC-12,COM-012;COM-028;COM-045;COM-059,built,no,billing.packages;owner.growth;owner.integrations;reception.messages;solo.setup;whatsapp.chat,17
+DEC-14,DEC-14,OPS-044,built,no,doctor.consult;owner.staff;reception.arrivals,5
+DEC-15,DEC-15,FIN-058;HOS-001;HOS-002;HOS-003;HOS-031,partial,no,billing.invoices;owner.integrations;owner.plan;owner.setup;radiology.report;radiology.worklist;ward.beds;ward.discharge,6
+DEC-17,DEC-17,OPS-062;OPS-063,missing,no,platform.regions;platform.tenants,0
+DEC-19,DEC-19,OPS-020,built,no,reception.arrivals,10
+DEC-21,DEC-21,OPS-052;OPS-056,built,no,platform.regions,4
+DEC-22,DEC-22,OPS-067;OPS-068,built,no,doctor.consult;owner.compliance;owner.privacy,6
+DEC-23,DEC-23,OPS-055,built,no,platform.regions,2
+DEC-25,DEC-25,OPS-061,built,no,owner.setup;platform.onboard;platform.regions,8
+DEC-27,DEC-27,ACC-037;CLN-031;COM-024;COM-049;FIN-048;FIN-049;OPS-064;OPS-065,partial,no,billing.checkout;billing.invoices;doctor.consult;owner.compliance;owner.growth;owner.integrations;owner.setup;platform.regions;reception.calendar;reception.patients;solo.setup;whatsapp.chat,8
+DEC-28,DEC-28,ACC-057;FIN-058;HOS-002;IDC-054;IDC-063;PLT-022;PLT-025,partial,no,billing.invoices;hospops.mrd;owner.integrations;owner.overview;owner.plan;owner.privacy;owner.setup;reception.calendar;reception.patients;ward.beds;ward.discharge,14
+DEC-30,DEC-30,PHL-041;PHL-056,built,no,lab.catalog;platform.onboard,11
+DEC-31,DEC-31,FIN-035;FIN-036;FIN-037;FIN-038;FIN-053,partial,no,billing.checkout;billing.claims;billing.invoices;billing.preauth;owner.finance;reception.arrivals;reception.patients,11
+DEC-32,DEC-32,CLN-025;PHL-004;PHL-032,built,no,doctor.consult;owner.plan;owner.setup;pharmacist.dispense;pharmacist.pos;pharmacist.stock;platform.onboard;reception.billing,17
+DEC-33,DEC-33,CLN-028;IDC-016;IDC-057,partial,no,doctor.consult;owner.integrations;patient.records,5
+DEC-34,DEC-34,ADM-034;OPS-030,partial,no,owner.plan;platform.revenue,5
+DEC-35,DEC-35,ADM-037;COM-015;OPS-030,partial,no,owner.integrations;owner.plan;platform.revenue,13
+DEC-36,DEC-36,OPS-027;OPS-054;OPS-059,built,no,platform.health;platform.regions,3
+DEC-37,DEC-37,ACC-034;PHL-035,built,no,pharmacist.pos;reception.arrivals,8
+DEC-38,DEC-38,ACC-033;HOS-013;HOS-040,partial,no,hospops.cssd;reception.checkin;ward.mar;whatsapp.chat,9
+DEC-39,DEC-39,PLT-010;PLT-011,missing,no,owner.staff,0
+DEC-40,DEC-40,IDC-044;OPS-052,built,no,platform.regions,5
+DEC-41,DEC-41,ACC-059;ACC-060,missing,no,patient.book;patient.family;patient.home;patient.packages;patient.privacy;patient.records,0
+DEC-42,DEC-42,CLN-038;CLN-040;CLN-041,missing,no,doctor.consult;owner.compliance;owner.privacy,0
+DEC-43,DEC-43,COM-059;FIN-033;FIN-034,built,no,owner.growth;owner.payouts;reception.patients;whatsapp.chat,13
+DENT-01,DENT-01,FEF-043,missing,no,doctor.consult;nurse.triage;reception.arrivals,0
+DENT-02,DENT-02,CLN-050;PLT-029,built,no,doctor.consult;doctor.specialty,12
+DENT-03,DENT-03,CLN-050,built,no,doctor.consult;doctor.specialty,4
+DENT-06,DENT-06,CLN-042;CLN-051;COM-052;COM-053;PLT-059,built,no,billing.packages;doctor.consult;doctor.myday;doctor.recalls;doctor.specialty;owner.growth;owner.plan;owner.staff;platform.revenue;platform.tenants;solo.consult,33
+DENT-07,DENT-07,CLN-042,built,no,doctor.specialty;owner.plan;owner.staff,6
+DENT-07 (estimate via T-341),DENT-07,CLN-051,built,no,billing.packages;doctor.myday;doctor.specialty,5
+DENT-08,DENT-08,CLN-006;CLN-050,built,no,doctor.consult;doctor.specialty,11
+DEP-05,DEP-05,IDC-016;IDC-019,built,no,owner.integrations,6
+DERM-02,DERM-02,CLN-014,built,no,doctor.consult;nurse.procedures,7
+DERM-03,DERM-03,CLN-048,built,no,billing.packages;doctor.specialty;nurse.procedures,6
+DERM-04,DERM-04,FEF-043,missing,no,doctor.consult;nurse.triage;reception.arrivals,0
+DERM-05,DERM-05,CLN-004;CLN-021,built,no,doctor.consult;doctor.rx,15
+DERM-06,DERM-06,CLN-049,built,no,doctor.myday;doctor.specialty;whatsapp.chat,5
+DERM-07,DERM-07,CLN-049,built,no,doctor.myday;doctor.specialty;whatsapp.chat,5
+DESIGN.md §1.7,DESIGN.md,FEF-025,built,no,billing.checkout;doctor.consult;owner.overview;reception.arrivals,2
+DICOM PS3.4 MWL/MPPS,DICOM,HOS-031,missing,no,owner.integrations;radiology.report;radiology.worklist,0
+DICOMweb QIDO/WADO,DICOMweb,HOS-031,missing,no,owner.integrations;radiology.report;radiology.worklist,0
+DOC-01,DOC-01,CLN-043;FEF-016;FEF-030;FEF-054,built,no,doctor.consult;doctor.inpatients;doctor.myday;doctor.patients;doctor.recalls;doctor.records;doctor.results;doctor.rx;doctor.schedule;doctor.specialty;doctor.tele;solo.consult;solo.today,15
+DOC-03,DOC-03,ADM-032,built,no,owner.compliance;owner.hr;owner.setup;owner.staff,8
+DOC-05,DOC-05,CLN-011;CLN-042;CLN-044,built,no,doctor.consult;doctor.rx;doctor.specialty;owner.plan;owner.staff;owner.workflows;solo.setup,16
+DOC-06,DOC-06,CLN-019,built,no,doctor.rx;pharmacist.stock,4
+DOC-08,DOC-08,CLN-047;PLT-029;PLT-030,built,no,doctor.consult;doctor.specialty;nurse.triage;solo.specialty,13
+DOC-10,DOC-10,CLN-048,built,no,billing.packages;doctor.specialty;nurse.procedures,6
+DOC-11,DOC-11,CLN-023,built,no,doctor.consult;patient.records;pharmacist.dispense,11
+DP §2.4,DP,OPS-009,built,no,reception.arrivals;reception.patients,1
+DP §4,DP,OPS-013;OPS-068;OPS-069,partial,no,owner.compliance;owner.privacy;platform.health,9
+DP §5.2 class A,DP,ACC-021,built,no,doctor.myday;nurse.triage;reception.arrivals,3
+DP §5.3.1,DP,OPS-015;OPS-016;OPS-017,built,no,platform.health,11
+DP §5.3.2,DP,OPS-021,built,no,owner.prices;owner.workflows,2
+DP §5.3.3,DP,OPS-021,built,no,owner.prices;owner.workflows,2
+DP §5.3.4,DP,ACC-022;OPS-021,built,no,owner.prices;owner.workflows;reception.arrivals,5
+DP §5.3.4 rule 5,DP,OPS-011,built,no,owner.reports,4
+DP §5.3.5,DP,OPS-021,built,no,owner.prices;owner.workflows,2
+DP §5.4,DP,OPS-006,built,no,doctor.consult,5
+DP §5.5,DP,ACC-016;ACC-017;ACC-019;ACC-044,built,no,owner.ops;owner.overview;patient.home;reception.arrivals;whatsapp.chat,17
+DP §5.6,DP,OPS-007;OPS-010,built,no,owner.finance;owner.overview;owner.reports;reception.patients,8
+DP §5.7,DP,ACC-049,built,no,connect.search,3
+DP §6,DP,OPS-060,built,no,platform.health,1
+DP §6 connection pooling,DP,OPS-055,built,no,platform.regions,2
+DP-01,DP-01,OPS-001,built,no,doctor.patients;reception.patients,3
+DP-02,DP-02,OPS-033;PLT-018;PLT-021,built,no,,11
+DP-03,DP-03,OPS-007;OPS-008,built,no,doctor.patients;reception.patients,17
+DP-04,DP-04,ACC-021;ACC-022;FEF-004;FEF-020,built,no,doctor.myday;nurse.triage;reception.arrivals;solo.today,10
+DP-05,DP-05,OPS-001;OPS-067;PLT-038,built,no,doctor.consult;doctor.patients;owner.compliance;platform.health;reception.patients,11
+DP-06,DP-06,OPS-012,built,no,reception.arrivals,12
+DP-07,DP-07,OPS-014;OPS-016,built,no,platform.health,12
+DP-08,DP-08,ACC-015,built,no,doctor.myday;reception.arrivals;solo.today,7
+DP-09,DP-09,OPS-003,built,no,owner.privacy,11
+DP-10,DP-10,ADM-041;ADM-047;OPS-010;OPS-011,built,no,owner.finance;owner.overview;owner.reports,15
+DP-11,DP-11,OPS-013;OPS-068;OPS-069,partial,no,owner.compliance;owner.privacy;platform.health,9
+DP-12,DP-12,OPS-002,built,no,,1
+DP-13,DP-13,OPS-004,built,no,reception.patients,3
+DP-14,DP-14,OPS-020,built,no,reception.arrivals,10
+DP-15,DP-15,CLN-019;OPS-009,built,no,doctor.rx;pharmacist.stock;reception.arrivals;reception.patients,5
+DP-16,DP-16,CLN-019;CLN-020,built,no,doctor.consult;doctor.rx;pharmacist.stock,7
+DP-17,DP-17,OPS-020,built,no,reception.arrivals,10
+DP-18,DP-18,OPS-005;OPS-043,built,no,,5
+DP-19,DP-19,OPS-006,built,no,doctor.consult,5
+DP-20,DP-20,CLN-006;OPS-068,built,no,doctor.consult;doctor.specialty;owner.compliance;owner.privacy,10
+DP-21,DP-21,FEF-037;FIN-006,built,no,billing.checkout;billing.invoices;owner.finance;owner.setup,8
+DP-22,DP-22,FEF-037;FIN-006;OPS-061,built,no,billing.checkout;billing.invoices;owner.finance;owner.setup;platform.onboard;platform.regions,16
+DP-23,DP-23,OPS-006,built,no,doctor.consult,5
+DP-24,DP-24,OPS-001,built,no,doctor.patients;reception.patients,3
+DP-25,DP-25,OPS-001,built,no,doctor.patients;reception.patients,3
+DP-26,DP-26,FEF-007;FEF-015,built,no,billing.checkout;nurse.triage;reception.arrivals,10
+DP-27,DP-27,OPS-006,built,no,doctor.consult,5
+DP-28,DP-28,PHL-005,built,no,overlay:batch;pharmacist.stock,4
+DP-29,DP-29,OPS-006,built,no,doctor.consult,5
+DP-30,DP-30,OPS-006;PHL-003,built,no,doctor.consult,8
+DP-31,DP-31,OPS-002,built,no,,1
+DP-32,DP-32,ACC-005;FEF-011;OPS-061;PLT-028,built,no,doctor.myday;doctor.schedule;owner.setup;platform.onboard;platform.regions;reception.arrivals;reception.calendar,28
+DPDP 13 May 2027,DPDP,COM-051,built,no,owner.privacy;patient.privacy;whatsapp.chat,5
+DPO-01,DPO-01,ADM-002;IDC-002;PLT-056,built,no,owner.plan;owner.privacy;owner.setup;platform.onboard;platform.support,16
+DPO-02,DPO-02,IDC-022;PLT-047;PLT-048,built,no,owner.privacy;patient.privacy;whatsapp.chat,16
+DPO-03,DPO-03,PLT-051,missing,no,platform.health;platform.support,0
+DPO-04,DPO-04,ADM-016;ADM-020;PLT-052,built,no,owner.setup;platform.tenants,19
+DPO-05,DPO-05,PLT-049,built,no,owner.privacy,8
+DPO-05A,DPO-05A,PLT-049,built,no,owner.privacy,8
+DPO-07,DPO-07,ADM-033,missing,no,owner.compliance;owner.overview;owner.setup,0
+DPO-08,DPO-08,ADM-033,missing,no,owner.compliance;owner.overview;owner.setup,0
+DPO-09,DPO-09,IDC-008,built,no,patient.family,4
+ENT-02,ENT-02,CLN-054,built,no,doctor.consult;doctor.specialty,3
+ENT-03,ENT-03,CLN-014;CLN-054,built,no,doctor.consult;doctor.specialty;nurse.procedures,9
+EP01,EP01,PLT-001;PLT-002;PLT-005;PLT-012;PLT-014;PLT-015,built,no,doctor.consult;owner.compliance;owner.privacy;owner.staff;platform.tenants,31
+EP02,EP02,ACC-003;ACC-004;FIN-001;IDC-001;PLT-026,built,no,billing.checkout;doctor.consult;doctor.patients;doctor.schedule;reception.arrivals;reception.billing;reception.calendar;solo.money,38
+EP03,EP03,OPS-001;OPS-025;OPS-027;OPS-034;OPS-046;OPS-048;OPS-053,built,no,doctor.patients;owner.compliance;platform.health;platform.regions;reception.arrivals;reception.patients,22
+EP04,EP04,FEF-002;FEF-007;FEF-009,built,no,billing.checkout;doctor.consult;reception.arrivals,14
+EP05,EP05,CLN-001;CLN-002;CLN-004;CLN-005;CLN-007;OPS-044;PHL-001,partial,no,billing.checkout;doctor.consult;doctor.rx;nurse.triage;overlay:dispenserx;owner.compliance;owner.staff;pharmacist.pos;reception.arrivals,60
+EP06,EP06,ACC-021;ACC-022;FEF-020;FEF-055;OPS-015;OPS-016;OPS-017,built,no,doctor.myday;nurse.inbox;nurse.orders;nurse.procedures;nurse.triage;platform.health;reception.arrivals;solo.today,20
+EP07,EP07,COM-001;COM-002;COM-004;COM-006;COM-007;COM-011;COM-012;COM-017;COM-023;OPS-045,built,no,owner.integrations;owner.privacy;platform.onboard;reception.calendar;reception.messages;reception.patients;solo.setup;whatsapp.chat,40
+EP08,EP08,COM-014;IDC-002;IDC-004;IDC-005;IDC-006;IDC-007,built,no,owner.integrations;owner.privacy;patient.family;patient.privacy;reception.checkin;reception.patients;whatsapp.chat,20
+EP09,EP09,OPS-055;OPS-056;OPS-057;OPS-061;PLT-045;PLT-062;PLT-063,built,no,owner.setup;platform.health;platform.onboard;platform.regions;platform.tenants,34
+EP09 (start),EP09,OPS-052,built,no,platform.regions,3
+EP10,EP10,ACC-005;ACC-006;ACC-008;ACC-009;ACC-010;ACC-011;ACC-012;ACC-038,built,no,doctor.myday;doctor.schedule;owner.workflows;reception.arrivals;reception.calendar;reception.requests;solo.today;whatsapp.chat,42
+EP11,EP11,ACC-015;ACC-016;ACC-017;ACC-018;ACC-019,built,no,doctor.myday;doctor.schedule;owner.ops;owner.overview;owner.workflows;patient.home;reception.arrivals;solo.today;whatsapp.chat,25
+EP12,EP12,ACC-038;ACC-039;ACC-040;ACC-042;ACC-043;ACC-045;COM-016,built,no,owner.integrations;patient.book;patient.family;platform.health;reception.arrivals;whatsapp.chat,18
+EP13,EP13,ACC-041;ACC-044;COM-023;COM-043,built,no,patient.home;reception.arrivals;reception.calendar;whatsapp.chat,15
+EP14,EP14,ACC-024;ACC-025,built,no,doctor.myday;owner.workflows;reception.arrivals;solo.today;whatsapp.chat,12
+EP15,EP15,ACC-022;ACC-023;ACC-031;ACC-032;ACC-033;FEF-034;FEF-053;FEF-062,built,no,doctor.consult;doctor.myday;nurse.triage;owner.overview;reception.arrivals;reception.billing;reception.calendar;reception.checkin;reception.display;reception.messages;reception.patients;reception.requests;solo.today;whatsapp.chat,23
+EP16,EP16,ACC-013;ADM-043;CLN-008;CLN-009;CLN-010;FEF-054;FEF-056,built,no,doctor.consult;doctor.inpatients;doctor.myday;doctor.patients;doctor.recalls;doctor.records;doctor.results;doctor.rx;doctor.schedule;doctor.specialty;doctor.tele;owner.overview;owner.workflows;solo.consult;solo.money;solo.patients;solo.setup;solo.specialty;solo.today,20
+EP17,EP17,ACC-029;ACC-030;OPS-007;OPS-008;OPS-009;OPS-046,built,no,doctor.patients;reception.arrivals;reception.patients,21
+EP18,EP18,CLN-019;CLN-020;CLN-021;CLN-022;CLN-023;CLN-024,built,no,doctor.consult;doctor.rx;patient.records;pharmacist.dispense;pharmacist.stock,26
+EP19,EP19,CLN-014;COM-050;IDC-015;PHL-049;PLT-029;PLT-030;PLT-041,built,no,doctor.consult;doctor.results;nurse.procedures;nurse.triage;overlay:labreport;owner.compliance;patient.family;patient.privacy;patient.records;whatsapp.chat,30
+EP20,EP20,ADM-048;ADM-050;FEF-047;FIN-001;FIN-006;FIN-008;FIN-009;FIN-012;FIN-013;FIN-014;FIN-020;FIN-021;PHL-011;PHL-021,built,no,billing.checkout;billing.dayclose;billing.invoices;overlay:phreturn;owner.finance;owner.prices;owner.reports;owner.setup;pharmacist.pos;reception.billing;solo.money;whatsapp.chat,51
+EP21,EP21,FEF-057;PHL-005;PHL-007;PHL-008;PHL-011;PHL-012;PHL-013;PHL-014;PHL-015;PHL-016;PHL-022,built,no,billing.checkout;billing.claims;billing.dayclose;billing.invoices;billing.packages;billing.preauth;lab.catalog;lab.collect;lab.results;lab.validate;lab.worklist;overlay:batch;overlay:dispenserx;overlay:grn;overlay:phreturn;overlay:scanrx;pharmacist.dispense;pharmacist.insights;pharmacist.pos;pharmacist.purchase;pharmacist.registers;pharmacist.stock,41
+EP22,EP22,IDC-016;IDC-017;IDC-018;IDC-019,built,no,owner.integrations;reception.checkin;reception.display;reception.patients,13
+EP23,EP23,ADM-003;ADM-005;ADM-007;ADM-009;ADM-011;ADM-012;ADM-034;ADM-041;FEF-058;OPS-010;PLT-025;PLT-059,partial,no,connect.forclinics;owner.bookingpage;owner.compliance;owner.finance;owner.growth;owner.hr;owner.integrations;owner.ops;owner.overview;owner.payouts;owner.plan;owner.prices;owner.privacy;owner.reports;owner.setup;owner.staff;owner.workflows;platform.onboard;platform.revenue;platform.tenants;solo.setup,52
+EP24,EP24,FEF-003;FEF-036;FEF-038;FEF-039;FEF-040;FEF-041,built,no,billing.checkout;billing.dayclose;doctor.consult;owner.staff;patient.home;patient.records;reception.arrivals;whatsapp.chat,28
+EP25,EP25,ACC-034;FEF-021;PHL-035;PHL-036;PHL-037;PHL-038;PLT-031,built,no,pharmacist.pos;reception.arrivals,20
+EP26,EP26,CLN-026;COM-017;FEF-057;PHL-019;PHL-020;PHL-025;PHL-026;PHL-027;PHL-028;PHL-031;PHL-032;PHL-033,built,no,billing.checkout;billing.claims;billing.dayclose;billing.invoices;billing.packages;billing.preauth;doctor.consult;lab.catalog;lab.collect;lab.results;lab.validate;lab.worklist;overlay:attachrx;overlay:grn;overlay:rxqr;owner.integrations;owner.setup;pharmacist.dispense;pharmacist.insights;pharmacist.pos;pharmacist.purchase;pharmacist.registers;pharmacist.stock;platform.onboard;whatsapp.chat,43
+EP27,EP27,ACC-020;FEF-057;PHL-041;PHL-042;PHL-043;PHL-044;PHL-045;PHL-046;PHL-047;PHL-048;PHL-049;PHL-050;PHL-053;PHL-055;PHL-056;PHL-057,partial,no,billing.checkout;billing.claims;billing.dayclose;billing.invoices;billing.packages;billing.preauth;doctor.consult;doctor.results;lab.catalog;lab.collect;lab.results;lab.validate;lab.worklist;overlay:criticalcall;overlay:labreport;overlay:labresult;overlay:lbprint;patient.records;pharmacist.dispense;pharmacist.insights;pharmacist.pos;pharmacist.purchase;pharmacist.registers;pharmacist.stock;platform.onboard;reception.arrivals;whatsapp.chat,51
+EP27 adapter,EP27,PHL-052,missing,no,lab.catalog;lab.results,0
+EP28,EP28,CLN-011;CLN-012;CLN-013;CLN-032;CLN-033;CLN-034;CLN-052;CLN-053;IDC-049,partial,no,doctor.consult;doctor.myday;doctor.records;doctor.rx;doctor.specialty;nurse.procedures;nurse.triage;owner.reports;owner.workflows;platform.health;reception.display;solo.setup;whatsapp.chat,31
+EP29,EP29,ACC-014;ACC-027;ACC-046;COM-033;COM-047,built,no,doctor.consult;doctor.schedule;owner.workflows;reception.calendar;reception.messages;reception.requests;whatsapp.chat,18
+EP30,EP30,CLN-028;HOS-003;IDC-020;IDC-055;IDC-056;IDC-057;IDC-058;PHL-051,partial,no,doctor.consult;doctor.records;owner.integrations;patient.records,6
+EP31,EP31,IDC-022;IDC-052;OPS-054;OPS-068;PLT-039;PLT-040;PLT-043;PLT-044;PLT-045;PLT-047;PLT-048;PLT-049;PLT-051;PLT-053,partial,no,owner.compliance;owner.privacy;patient.privacy;platform.health;platform.onboard;platform.regions;platform.support;whatsapp.chat,44
+EP32,EP32,ACC-055;ACC-056;HOS-014;IDC-032;IDC-033;IDC-037;IDC-038;IDC-039,partial,no,doctor.myday;doctor.schedule;owner.staff;patient.family;patient.home;reception.arrivals;reception.calendar;ward.ot,11
+EP33,EP33,IDC-040;IDC-041;IDC-042;IDC-043;IDC-044;IDC-045;IDC-046;IDC-047;IDC-048;IDC-050;IDC-052;IDC-059,partial,no,doctor.consult;doctor.records;er.board;owner.compliance;owner.integrations;owner.privacy;patient.home;patient.privacy;patient.records;whatsapp.chat,5
+EP34,EP34,ACC-058;ACC-059;ACC-060;COM-048;FIN-023;IDC-014;IDC-036,partial,no,patient.book;patient.family;patient.home;patient.packages;patient.privacy;patient.records;whatsapp.chat,2
+EP35,EP35,ACC-049;ACC-050;ACC-051,built,no,connect.clinic;connect.forclinics;connect.search;owner.bookingpage,11
+EP36,EP36,CLN-035;CLN-036;CLN-037;CLN-038;CLN-039,partial,no,doctor.consult;doctor.results;owner.compliance;owner.privacy;platform.health,2
+EP37,EP37,ADM-029;COM-049;FEF-043;FEF-044;FEF-045;FEF-051;FIN-045;IDC-034,partial,no,billing.checkout;billing.invoices;doctor.consult;doctor.schedule;nurse.triage;owner.setup;patient.book;patient.home;patient.privacy;reception.arrivals;reception.calendar;reception.patients;whatsapp.chat,11
+EP38,EP38,OPS-057;OPS-062;OPS-063;PLT-055;PLT-062;PLT-063,partial,no,platform.health;platform.onboard;platform.regions;platform.tenants,23
+EP39,EP39,ACC-036;ADM-048;CLN-029;CLN-030;FIN-036;FIN-039;FIN-040;FIN-041;FIN-042;FIN-043;FIN-044;FIN-046;FIN-047;FIN-057;IDC-060;IDC-061,partial,no,billing.checkout;billing.claims;billing.invoices;billing.preauth;doctor.consult;owner.compliance;owner.finance;owner.integrations;owner.reports;patient.privacy;pharmacist.dispense;reception.arrivals;reception.patients;reception.requests;whatsapp.chat,14
+EP40,EP40,ACC-057;ADM-045;ADM-046;HOS-055;IDC-031;IDC-062;IDC-063;IDC-064;PLT-010;PLT-011;PLT-022;PLT-046,partial,no,hospops.mrd;owner.integrations;owner.ops;owner.overview;owner.privacy;owner.setup;owner.staff;reception.calendar;reception.patients,7
+EP41,EP41,FEF-060;FIN-058;FIN-059;FIN-060;HOS-001;HOS-002;HOS-003;HOS-004;HOS-005;HOS-007;HOS-009;HOS-010;HOS-011;HOS-012;HOS-013;HOS-055,partial,no,billing.invoices;billing.preauth;doctor.consult;doctor.inpatients;er.ambulance;er.board;er.mlc;er.pathways;er.triage;hospops.bloodbank;hospops.cssd;hospops.dietary;hospops.fleet;hospops.mrd;hospops.roster;hospops.stores;owner.integrations;owner.ops;owner.overview;owner.plan;owner.setup;radiology.critical;radiology.report;radiology.schedule;radiology.worklist;ward.admit;ward.beds;ward.discharge;ward.mar;ward.ot,6
+EP41 AC '0 double-booked theatres',EP41,HOS-014,missing,no,ward.ot,0
+EP41 AC 'bed status live < 2 s',EP41,HOS-006,missing,no,doctor.inpatients;ward.beds,0
+EP41 AC 'discharge bill < 15 min',EP41,HOS-008;HOS-018,missing,no,billing.checkout;ward.beds;ward.discharge,0
+EP42,EP42,ACC-037;FIN-024;FIN-036;FIN-048;FIN-049;FIN-050;FIN-051;FIN-052;FIN-053;FIN-054;FIN-055;FIN-056;IDC-034;OPS-064;OPS-065;PHL-039;PHL-040,partial,no,billing.checkout;billing.claims;billing.dayclose;billing.invoices;billing.preauth;doctor.consult;overlay:dispenserx;owner.compliance;owner.integrations;patient.privacy;pharmacist.dispense;pharmacist.pos;platform.health;platform.regions;reception.arrivals;reception.calendar;reception.patients,9
+EP42 scope note,EP42,FIN-057,missing,no,billing.claims;billing.preauth,0
+ESC STEMI targets,ESC,HOS-023,missing,no,er.pathways;er.triage,0
+ESI v4 handbook,ESI,HOS-021,missing,no,er.board;er.triage,0
+F-04,F-04,IDC-017,built,no,reception.patients,4
+F-08,F-08,PLT-005;PLT-016,built,yes,owner.staff;platform.tenants,21
+F-09,F-09,COM-009,built,no,,3
+F-10,F-10,COM-003;COM-009,built,no,reception.messages,7
+F-11,F-11,PLT-044,built,no,,5
+F-15,F-15,PLT-027,built,no,,9
+F-19,F-19,PLT-029,built,no,doctor.consult,9
+F-20,F-20,PLT-057,built,no,owner.compliance;platform.support,5
+F-32,F-32,COM-001;COM-003,built,no,reception.messages;whatsapp.chat,11
+F-33,F-33,COM-004,built,yes,,5
+F-37,F-37,PLT-057,built,no,owner.compliance;platform.support,5
+F-42,F-42,COM-005,built,yes,billing.packages,5
+FD-01,FD-01,ACC-031;FEF-033;FEF-034,built,no,billing.checkout;doctor.consult;reception.arrivals;reception.calendar,6
+FD-02,FD-02,ACC-029;ACC-030;OPS-008;OPS-009,built,no,doctor.patients;reception.arrivals;reception.patients,15
+FD-03,FD-03,ACC-043,built,no,reception.arrivals;whatsapp.chat,4
+FD-04,FD-04,ACC-036;ACC-037;HOS-020;IDC-017;IDC-034,partial,no,er.board;er.triage;patient.privacy;reception.calendar;reception.patients,7
+FD-05,FD-05,ACC-033,built,no,reception.checkin;whatsapp.chat,9
+FD-06,FD-06,ACC-032,built,no,reception.arrivals;solo.today,5
+FD-07,FD-07,ACC-022,built,no,reception.arrivals,3
+FD-08,FD-08,FIN-001;FIN-008,built,no,billing.checkout;billing.invoices;reception.billing;solo.money,14
+FD-09,FD-09,ACC-057,missing,no,reception.calendar,0
+FE §1.3,FE,FEF-032,built,no,billing.packages;owner.setup;owner.staff,3
+FE §11,FE,FEF-012,built,no,,9
+FE §5.5,FE,FEF-046,built,yes,doctor.consult;reception.arrivals,3
+FE §8,FE,FEF-016;FEF-017,built,no,billing.checkout;billing.packages;doctor.consult;doctor.myday;doctor.recalls;doctor.schedule;pharmacist.pos;reception.calendar;reception.patients,6
+FE §9,FE,FEF-013;FEF-049,built,no,billing.checkout;doctor.consult;reception.arrivals,30
+FE §9 item 4,FE,FEF-051,built,no,,8
+FE-01,FE-01,FEF-002,built,no,doctor.consult,4
+FE-02,FE-02,FEF-009,built,no,,5
+FE-03,FE-03,FEF-001,built,no,,2
+FE-04,FE-04,FEF-003,built,yes,owner.staff,4
+FE-05,FE-05,FEF-036;FEF-038;FEF-039;FEF-040,built,no,billing.checkout;billing.dayclose;doctor.consult;patient.home;reception.arrivals,17
+FE-06,FE-06,FEF-046;FEF-047;FIN-012;FIN-045,partial,no,billing.checkout;billing.invoices;doctor.consult;reception.arrivals;reception.billing;solo.money,7
+FE-07,FE-07,FEF-007;FEF-015;FEF-016;FEF-017;FEF-018,built,no,billing.checkout;billing.packages;doctor.consult;doctor.myday;doctor.recalls;doctor.schedule;nurse.triage;owner.reports;owner.setup;owner.staff;pharmacist.pos;platform.tenants;reception.arrivals;reception.calendar;reception.patients,19
+FE-08,FE-08,FEF-004;FEF-020,built,no,doctor.myday;nurse.triage;reception.arrivals;solo.today,6
+FE-09,FE-09,FEF-004;FEF-020,built,no,doctor.myday;nurse.triage;reception.arrivals;solo.today,6
+FE-10,FE-10,FEF-004;FEF-007;FEF-015;FEF-020,built,no,billing.checkout;doctor.myday;nurse.triage;reception.arrivals;solo.today,15
+FE-11,FE-11,FEF-008;PLT-026,built,no,billing.checkout;reception.arrivals;reception.billing,14
+FE-12,FE-12,FEF-005,built,no,doctor.consult,10
+FE-13,FE-13,FEF-028;FEF-030;FEF-031;FEF-032,built,no,billing.packages;doctor.consult;nurse.orders;nurse.triage;owner.setup;owner.staff;reception.arrivals;reception.patients;solo.consult,22
+FE-14,FE-14,FEF-013;FEF-014;FEF-017;OPS-034;OPS-035,built,no,billing.checkout;billing.packages;pharmacist.pos;reception.calendar;reception.patients,34
+FE-15,FE-15,FEF-013;FEF-049,built,no,billing.checkout;doctor.consult;reception.arrivals,30
+FE-16,FE-16,ACC-005;FEF-011;PLT-028,built,no,doctor.myday;doctor.schedule;reception.arrivals;reception.calendar,22
+FE-17,FE-17,FEF-005;FEF-035,built,no,doctor.consult,11
+FE-18,FE-18,FEF-037,built,no,billing.checkout;owner.finance,5
+FE-19,FE-19,FEF-028;FEF-029,built,no,doctor.consult;reception.arrivals,10
+FE-20,FE-20,FEF-027,built,no,owner.setup;reception.patients,3
+FE-21,FE-21,FEF-027,built,no,owner.setup;reception.patients,3
+FE-22,FE-22,FEF-006;FEF-025;FEF-027,built,no,billing.checkout;doctor.consult;owner.overview;owner.setup;reception.arrivals;reception.patients,5
+FE-23,FE-23,ACC-031;FEF-034,built,no,doctor.consult;reception.arrivals,4
+FE-24,FE-24,ACC-031;FEF-021,built,yes,pharmacist.pos;reception.arrivals,3
+FE-25,FE-25,ACC-031;FEF-033;FEF-035,built,no,billing.checkout;doctor.consult;reception.arrivals;reception.calendar,5
+FE-26,FE-26,FEF-022;FEF-023,built,no,billing.checkout;owner.overview;owner.staff;reception.arrivals;reception.display,6
+FE-27,FE-27,FEF-022,built,no,owner.overview;reception.arrivals,4
+FE-28,FE-28,FEF-019;FEF-059,built,no,owner.staff;platform.health;platform.onboard;platform.regions;platform.revenue;platform.support;platform.tenants,4
+FE-29,FE-29,OPS-031,missing,no,,2
+FE-30,FE-30,FEF-038,built,yes,reception.arrivals,4
+FE-31,FE-31,FEF-007;FEF-015;FEF-018,built,no,billing.checkout;nurse.triage;owner.reports;owner.setup;owner.staff;platform.tenants;reception.arrivals,13
+FE-32,FE-32,FEF-048,built,no,doctor.myday;solo.today,2
+FEF-049,FEF-049,OPS-036,built,no,,8
+FEF-050,FEF-050,OPS-044,built,no,doctor.consult;owner.staff;reception.arrivals,5
+FRD AGG-01,FRD,ACC-049,built,no,connect.search,3
+FRD ASM-04,FRD,ACC-035,built,no,owner.setup;reception.arrivals,5
+"FRD BIL-03 (conflict, DEC-31)",FRD,FIN-044,missing,no,billing.claims,0
+FRD BIL-05,FRD,FIN-008,built,no,billing.checkout;billing.invoices,3
+FRD BIL-06,FRD,FIN-014,built,no,billing.invoices;owner.finance;reception.billing,4
+FRD BIL-07,FRD,FIN-030,built,no,billing.checkout;whatsapp.chat,8
+FRD BIL-08,FRD,FIN-013,built,no,billing.dayclose;billing.invoices;owner.finance,7
+FRD BIL-09,FRD,FIN-020,built,no,billing.checkout;reception.billing;solo.money;whatsapp.chat,6
+FRD BIL-11,FRD,FIN-035,built,no,billing.claims;billing.invoices,2
+FRD C7,FRD,FEF-063,built,no,billing.packages;doctor.specialty;er.board;hospops.bloodbank;owner.compliance;owner.growth;radiology.worklist;reception.checkin;ward.beds,0
+FRD CAD-01,FRD,ADM-007;ADM-012;FIN-017,built,no,owner.prices;owner.setup;solo.setup,18
+FRD CAD-02,FRD,ADM-018,missing,no,owner.staff,7
+FRD CAD-04,FRD,FIN-015,built,yes,billing.checkout;owner.prices,4
+FRD CAD-05,FRD,ADM-028;ADM-056,missing,no,owner.hr;owner.setup,5
+FRD CAD-06,FRD,FIN-021,built,no,billing.dayclose;billing.invoices;whatsapp.chat,11
+FRD CAD-07,FRD,COM-021;COM-022;PLT-025,built,no,owner.growth;owner.integrations;owner.overview;owner.setup;platform.health,11
+FRD CAD-09,FRD,ADM-054;ADM-055,missing,no,owner.hr,0
+FRD CAD-10,FRD,ADM-057,missing,no,owner.hr,0
+FRD CAD-11,FRD,PHL-004,built,no,owner.plan;owner.setup;pharmacist.stock,6
+FRD CAD-13,FRD,ADM-037,built,no,owner.plan,3
+FRD CC-06,FRD,FIN-015,built,yes,billing.checkout;owner.prices,4
+FRD CC-08,FRD,FIN-009,built,no,billing.checkout;billing.invoices;owner.prices,2
+FRD CC-09,FRD,FIN-015,built,yes,billing.checkout;owner.prices,4
+FRD CC-10,FRD,FIN-016,built,yes,billing.checkout;owner.prices,5
+FRD CC-11,FRD,FIN-015,built,yes,billing.checkout;owner.prices,4
+FRD CC-12,FRD,FIN-016,built,yes,billing.checkout;owner.prices,5
+FRD CC-15,FRD,FIN-016,built,yes,billing.checkout;owner.prices,5
+FRD CC-16,FRD,PHL-005,built,no,overlay:batch;pharmacist.stock,4
+FRD CC-17,FRD,FIN-017,built,no,owner.prices;owner.setup,4
+FRD CC-18,FRD,FIN-017,built,no,owner.prices;owner.setup,4
+FRD CC-19,FRD,FIN-017,built,no,owner.prices;owner.setup,4
+FRD CC-20,FRD,FIN-017,built,no,owner.prices;owner.setup,4
+FRD CC-21,FRD,FIN-003,built,no,billing.checkout;reception.billing;solo.money,9
+FRD CC-22,FRD,FIN-015,built,yes,billing.checkout;owner.prices,4
+FRD CC-23,FRD,FIN-003;FIN-018,built,no,billing.checkout;owner.finance;reception.billing;solo.money,17
+FRD CC-24,FRD,COM-029;FIN-012,built,no,billing.checkout;billing.invoices;owner.reports;reception.billing;solo.money,8
+FRD CC-25,FRD,FIN-005,built,no,billing.dayclose;owner.finance,6
+FRD CC-26,FRD,FIN-016,built,yes,billing.checkout;owner.prices,5
+FRD CEO-02,FRD,FIN-019,built,no,owner.integrations,8
+FRD CEO-03,FRD,COM-015,built,no,owner.integrations;owner.plan,10
+FRD CEO-04,FRD,FIN-035,built,no,billing.claims;billing.invoices,2
+FRD CEO-05,FRD,FIN-049,missing,no,billing.checkout;billing.invoices,0
+FRD CEO-06,FRD,FIN-011,built,no,billing.invoices;owner.reports,9
+FRD CEO-07,FRD,FIN-025,built,no,billing.packages,8
+FRD CEO-08,FRD,FIN-025;FIN-026,built,no,billing.packages;patient.packages;whatsapp.chat,13
+FRD CEO-09,FRD,FIN-026;FIN-027;FIN-028,partial,no,billing.packages;owner.finance;patient.packages;whatsapp.chat,5
+FRD CEO-11,FRD,FIN-025;FIN-029,built,no,billing.packages;patient.family;patient.packages,13
+FRD CEO-12,FRD,FIN-021,built,no,billing.dayclose;billing.invoices;whatsapp.chat,11
+FRD CEO-14,FRD,COM-056,built,no,owner.growth;solo.setup,3
+FRD CEO-15,FRD,FIN-031;FIN-032,partial,no,billing.packages;patient.family;patient.home;whatsapp.chat,4
+FRD CEO-16,FRD,OPS-064,missing,no,platform.regions,0
+FRD CEO-17,FRD,ADM-002,built,yes,owner.plan;owner.setup;platform.onboard,6
+FRD CEO-19,FRD,COM-026;COM-028,built,no,owner.growth;owner.integrations;reception.messages;whatsapp.chat,9
+FRD CEO-20,FRD,OPS-054,built,no,platform.health;platform.regions,2
+FRD CEO-28,FRD,COM-044,built,no,billing.packages;patient.packages;whatsapp.chat,20
+FRD CGV-01,FRD,ACC-029;ACC-042,built,no,patient.family;reception.arrivals;reception.patients;whatsapp.chat,4
+FRD CGV-02,FRD,ACC-058,missing,no,patient.family;patient.privacy,0
+FRD CGV-04,FRD,ACC-042,built,no,patient.family;whatsapp.chat,2
+FRD CGV-05,FRD,ACC-058;COM-025,partial,no,patient.family;patient.privacy;reception.patients;whatsapp.chat,7
+FRD CGV-06,FRD,ACC-058;COM-041,partial,no,patient.family;patient.privacy;whatsapp.chat,6
+FRD CGV-07,FRD,ACC-046,built,no,reception.requests;whatsapp.chat,3
+FRD CGV-10,FRD,FIN-031,built,no,billing.packages;patient.family;patient.home,4
+FRD CMP-02,FRD,COM-002,built,no,owner.privacy;reception.messages;whatsapp.chat,3
+FRD CMP-03,FRD,COM-050;COM-051,built,no,owner.privacy;patient.family;patient.privacy;patient.records;whatsapp.chat,7
+FRD CMP-07,FRD,COM-026;COM-028,built,no,owner.growth;owner.integrations;reception.messages;whatsapp.chat,9
+FRD CMP-08,FRD,FIN-049;FIN-051,missing,no,billing.checkout;billing.invoices,0
+FRD CMP-09,FRD,FIN-009,built,no,billing.checkout;billing.invoices;owner.prices,2
+FRD CMP-10,FRD,FIN-048;PHL-021,partial,no,billing.checkout;billing.invoices;pharmacist.pos,3
+FRD CMP-11,FRD,ADM-032,built,no,owner.compliance;owner.hr;owner.setup;owner.staff,8
+FRD CMP-12,FRD,ADM-033;COM-058,missing,no,owner.compliance;owner.growth;owner.overview;owner.privacy;owner.setup,0
+FRD CMX-08,FRD,FIN-009;FIN-011,built,no,billing.checkout;billing.invoices;owner.prices;owner.reports,11
+FRD CMX-09,FRD,PHL-001;PHL-002;PHL-022,built,no,billing.checkout;overlay:dispenserx;pharmacist.pos;pharmacist.registers;pharmacist.stock,21
+FRD CMX-12,FRD,COM-026;COM-028,built,no,owner.growth;owner.integrations;reception.messages;whatsapp.chat,9
+FRD CMX-13,FRD,COM-002;COM-013;COM-014;COM-021,built,no,owner.growth;owner.integrations;owner.privacy;platform.health;reception.messages;whatsapp.chat,17
+FRD CMX-14,FRD,OPS-065,missing,no,owner.compliance,0
+FRD CMX-15,FRD,FIN-036;FIN-053,partial,no,billing.checkout;billing.claims;billing.preauth;reception.arrivals;reception.patients,9
+FRD CMX-16,FRD,FIN-049;FIN-050;FIN-051,missing,no,billing.checkout;billing.invoices;owner.compliance;owner.integrations,0
+FRD CMX-18,FRD,PHL-002;PHL-024,built,no,pharmacist.registers;pharmacist.stock,5
+FRD CMX-20,FRD,OPS-065,missing,no,owner.compliance,0
+FRD CMX-21,FRD,COM-024;COM-049,partial,no,owner.growth;owner.setup;solo.setup;whatsapp.chat,8
+FRD CMX-22,FRD,FIN-048,missing,no,billing.checkout;billing.invoices,0
+FRD CMX-23,FRD,OPS-064,missing,no,platform.regions,0
+FRD DENT-01,FRD,CLN-050,built,no,doctor.consult;doctor.specialty,4
+FRD DENT-05,FRD,CLN-051,built,no,billing.packages;doctor.myday;doctor.specialty,5
+FRD DENT-07,FRD,FIN-030,built,no,billing.checkout;whatsapp.chat,8
+FRD DEP-01,FRD,COM-017;COM-018,built,no,owner.integrations;platform.health;platform.onboard,11
+FRD DEP-02,FRD,FIN-050;FIN-052,missing,no,billing.invoices;owner.compliance;owner.integrations;platform.health,0
+FRD DEP-03,FRD,FIN-019;FIN-022;FIN-024,partial,no,billing.checkout;billing.dayclose;owner.finance;owner.integrations,8
+FRD DEP-04,FRD,COM-026,built,no,owner.integrations;whatsapp.chat,5
+FRD DEP-06,FRD,FIN-056,missing,no,billing.claims,0
+FRD DERM-01,FRD,CLN-047,built,no,doctor.specialty;solo.specialty,7
+FRD DERM-02,FRD,CLN-048,built,no,billing.packages;doctor.specialty;nurse.procedures,6
+FRD DERM-04,FRD,CLN-049,built,no,doctor.myday;doctor.specialty;whatsapp.chat,5
+FRD DOC-03,FRD,ACC-006,built,no,doctor.schedule;reception.calendar;whatsapp.chat,3
+FRD DOC-04,FRD,ACC-015,built,no,doctor.myday;reception.arrivals;solo.today,7
+FRD DOC-06,FRD,CLN-023,built,no,doctor.consult;patient.records;pharmacist.dispense,11
+FRD DOC-07,FRD,COM-052;COM-054,built,no,doctor.consult;doctor.recalls;solo.consult;whatsapp.chat,7
+FRD DOC-09,FRD,CLN-014;HOS-016,partial,no,doctor.consult;nurse.procedures;ward.ot,7
+FRD DOC-11,FRD,CLN-010,built,no,solo.consult;solo.money,2
+FRD Doctor Specialization Profiles,FRD,CLN-043,built,no,doctor.myday;doctor.specialty;solo.today,4
+FRD Doctor Specialization Profiles fields,FRD,CLN-044,built,no,doctor.consult;doctor.specialty,7
+FRD ENT-01,FRD,CLN-054,built,no,doctor.consult;doctor.specialty,3
+FRD GP-01,FRD,CLN-045,built,no,doctor.consult;solo.consult,4
+FRD GP-02,FRD,CLN-046,built,no,doctor.myday;doctor.recalls;doctor.specialty;nurse.triage,4
+FRD GYN-01,FRD,CLN-056,built,no,doctor.myday;doctor.specialty,6
+FRD HAD-09,FRD,COM-058,missing,no,owner.compliance;owner.growth;owner.privacy,0
+FRD HOM-01,FRD,CLN-057,built,no,doctor.consult;doctor.specialty,3
+FRD LS-02,FRD,COM-045,built,no,billing.packages;whatsapp.chat,3
+FRD LS-08,FRD,FIN-029,built,no,billing.packages;patient.family;patient.packages,5
+FRD LS-09,FRD,FIN-026,built,no,billing.packages;patient.packages;whatsapp.chat,5
+FRD LS-10,FRD,FIN-028,missing,no,billing.packages;owner.finance,0
+FRD LS-12,FRD,FIN-029,built,no,billing.packages;patient.family;patient.packages,5
+FRD MKT-04,FRD,ADM-053;FIN-034,built,no,owner.growth;owner.payouts;owner.reports;reception.patients,5
+FRD NFR-01,FRD,OPS-027;OPS-053,built,no,platform.health;platform.regions,2
+FRD NFR-02,FRD,OPS-039,built,no,doctor.consult;reception.arrivals;solo.today,2
+FRD NFR-03,FRD,OPS-046;OPS-047;OPS-060,built,no,platform.health;reception.arrivals;reception.patients,4
+FRD NFR-04,FRD,OPS-052;OPS-055;OPS-056;OPS-057;OPS-062;OPS-064,partial,no,platform.regions,8
+FRD NFR-07,FRD,OPS-068,built,no,owner.compliance;owner.privacy,3
+FRD NFR-08,FRD,OPS-028;OPS-057,built,no,platform.regions,12
+FRD NFR-12,FRD,COM-027;OPS-014;OPS-045,built,no,platform.health;reception.messages;whatsapp.chat,15
+FRD NFR-12 (>= 95% within 5 min),FRD,COM-023,built,no,reception.calendar;whatsapp.chat,3
+FRD NFR-13,FRD,OPS-054;OPS-059,built,no,platform.health;platform.regions,3
+FRD NFR-14,FRD,OPS-025;OPS-026;OPS-027,built,no,platform.health;platform.regions,6
+FRD NFR-16,FRD,OPS-002;OPS-025;OPS-038;OPS-053,partial,no,platform.health,6
+FRD NFR-17,FRD,COM-020;COM-021,partial,no,owner.growth;owner.integrations;platform.health,6
+FRD NFR-17 (bulk must not delay reminders),FRD,COM-054,built,no,doctor.recalls;whatsapp.chat,5
+FRD NFR-18,FRD,ADM-015;ADM-016,built,no,owner.compliance;owner.reports;owner.setup;platform.tenants,13
+FRD NUR-02 context,FRD,CLN-017,built,no,doctor.consult;doctor.myday;nurse.orders,5
+FRD NUR-05,FRD,CLN-016;COM-032,built,no,nurse.inbox;reception.messages,9
+FRD ORTH-01,FRD,CLN-055,built,no,billing.packages;doctor.myday;doctor.specialty,4
+FRD OWN-01,FRD,OPS-010,built,no,owner.finance;owner.overview;owner.reports,2
+FRD OWN-03,FRD,COM-055,built,no,doctor.recalls;owner.growth;reception.patients,3
+FRD OWN-07,FRD,FIN-005;FIN-013;FIN-022,partial,no,billing.dayclose;billing.invoices;owner.finance,13
+FRD OWN-08,FRD,FIN-028,missing,no,billing.packages;owner.finance,0
+FRD OWN-09,FRD,FIN-014;FIN-018,built,no,billing.checkout;billing.invoices;owner.finance;reception.billing,16
+FRD PAT-01,FRD,ACC-043;COM-041,built,no,patient.privacy;reception.arrivals;whatsapp.chat,9
+FRD PAT-03,FRD,ACC-009;ACC-010;ACC-040,built,no,owner.workflows;patient.book;reception.requests;solo.today;whatsapp.chat,16
+FRD PAT-04,FRD,ACC-032;ACC-041;COM-043,built,no,reception.arrivals;reception.calendar;solo.today;whatsapp.chat,16
+FRD PAT-05,FRD,ACC-044,built,no,patient.home;whatsapp.chat,3
+FRD PAT-06,FRD,ACC-007;ACC-041;COM-043,built,no,owner.reports;reception.arrivals;reception.calendar;whatsapp.chat,16
+FRD PAT-07,FRD,ACC-027,built,no,reception.calendar;whatsapp.chat,5
+FRD PAT-08,FRD,COM-043,built,no,reception.arrivals;reception.calendar;whatsapp.chat,7
+FRD PAT-09,FRD,ACC-033,built,no,reception.checkin;whatsapp.chat,9
+FRD PAT-10,FRD,FIN-020;FIN-021,built,no,billing.checkout;billing.dayclose;billing.invoices;reception.billing;solo.money;whatsapp.chat,14
+FRD PAT-11,FRD,COM-046,built,no,nurse.inbox;whatsapp.chat,4
+FRD PAT-13,FRD,PHL-049,built,no,doctor.results;overlay:labreport;patient.records;whatsapp.chat,7
+FRD PAT-14,FRD,COM-050;COM-051,built,no,owner.privacy;patient.family;patient.privacy;patient.records;whatsapp.chat,7
+FRD PAT-15,FRD,COM-033,built,no,doctor.consult;reception.messages,7
+FRD PAT-16,FRD,CLN-058;CLN-059;CLN-060,partial,no,doctor.consult;doctor.tele;owner.workflows;whatsapp.chat,4
+FRD PAT-17,FRD,COM-011,built,no,owner.integrations;whatsapp.chat,3
+FRD PAT-20,FRD,COM-052;COM-053;COM-054;COM-055,built,no,doctor.consult;doctor.recalls;doctor.specialty;owner.growth;reception.patients;solo.consult;whatsapp.chat,13
+FRD PAT-21,FRD,COM-045,built,no,billing.packages;whatsapp.chat,3
+FRD PAT-22,FRD,COM-044,built,no,billing.packages;patient.packages;whatsapp.chat,20
+FRD PAT-24,FRD,FIN-031;FIN-032,partial,no,billing.packages;patient.family;patient.home;whatsapp.chat,4
+FRD PAT-25,FRD,COM-059,built,no,owner.growth;whatsapp.chat,7
+FRD PAT-26,FRD,COM-056;COM-057,built,no,owner.growth;owner.overview;solo.setup;whatsapp.chat,6
+FRD PED-01,FRD,CLN-052,built,no,doctor.myday;doctor.specialty;nurse.procedures;whatsapp.chat,5
+FRD PED-02,FRD,COM-053,built,no,doctor.recalls;doctor.specialty;owner.growth,3
+FRD PED-03,FRD,CLN-053,built,no,doctor.specialty;nurse.triage;reception.display,5
+FRD PED-06,FRD,ACC-042,built,no,patient.family;whatsapp.chat,2
+FRD PERSONA solo,FRD,ACC-013;CLN-008,built,no,owner.workflows;solo.consult;solo.setup;solo.today,7
+FRD PERSONA-1,FRD,COM-052,built,no,doctor.consult;doctor.recalls;solo.consult,7
+FRD PERSONA-10,FRD,ADM-003,built,no,connect.forclinics;platform.onboard,5
+FRD PERSONA-12,FRD,ACC-057,missing,no,reception.calendar,0
+FRD PERSONA-14,FRD,COM-059;FIN-034,built,no,owner.growth;owner.payouts;reception.patients;whatsapp.chat,9
+FRD PERSONA-2,FRD,FIN-023,missing,no,patient.family;patient.home;whatsapp.chat,0
+FRD PERSONA-4,FRD,CLN-042,built,no,doctor.specialty;owner.plan;owner.staff,6
+FRD PHM-01,FRD,PHL-004,built,no,owner.plan;owner.setup;pharmacist.stock,6
+FRD PHM-03,FRD,PHL-012,built,no,pharmacist.dispense,8
+FRD PHM-04,FRD,CLN-025;PHL-012;PHL-014,built,no,doctor.consult;overlay:dispenserx;pharmacist.dispense;reception.billing,16
+FRD PHM-05,FRD,PHL-018;PHL-021,built,no,billing.checkout;overlay:dispenserx;pharmacist.pos,7
+FRD PHM-06,FRD,PHL-008,built,no,pharmacist.insights;pharmacist.stock,6
+FRD PHM-07,FRD,PHL-006,built,no,overlay:dispenserx;pharmacist.dispense;pharmacist.pos,3
+FRD PHM-08,FRD,FIN-009;PHL-001;PHL-002;PHL-020;PHL-021,built,no,billing.checkout;billing.invoices;overlay:attachrx;overlay:dispenserx;owner.prices;pharmacist.pos;pharmacist.registers;pharmacist.stock,21
+FRD PHM-09,FRD,PHL-002;PHL-021;PHL-024;PHL-039;PHL-040,partial,no,billing.checkout;overlay:dispenserx;pharmacist.dispense;pharmacist.pos;pharmacist.registers;pharmacist.stock,8
+FRD PHM-10,FRD,PHL-030,built,no,owner.reports;pharmacist.insights;pharmacist.stock,3
+FRD PHM-11,FRD,PHL-004,built,no,owner.plan;owner.setup;pharmacist.stock,6
+FRD PHM-12,FRD,PHL-004,built,no,owner.plan;owner.setup;pharmacist.stock,6
+FRD PHR-01,FRD,PHL-012;PHL-014,built,no,overlay:dispenserx;pharmacist.dispense,12
+FRD PHR-02 (removed for hybrid),FRD,PHL-016,built,no,overlay:dispenserx,3
+FRD PHR-03,FRD,PHL-005;PHL-006;PHL-007;PHL-027,built,no,overlay:batch;overlay:dispenserx;overlay:grn;pharmacist.dispense;pharmacist.pos;pharmacist.purchase;pharmacist.stock,13
+FRD PHR-04,FRD,PHL-002;PHL-010;PHL-022;PHL-023;PHL-024;PHL-038,built,no,overlay:phadjust;pharmacist.pos;pharmacist.registers;pharmacist.stock,21
+FRD PHR-05,FRD,PHL-031,built,no,overlay:rxqr;pharmacist.dispense;whatsapp.chat,7
+FRD PHR-06,FRD,PHL-018;PHL-019;PHL-021,built,no,billing.checkout;overlay:dispenserx;pharmacist.pos,12
+FRD PHR-08,FRD,CLN-026,built,no,doctor.consult,1
+FRD PHR-09,FRD,PHL-015;PHL-018,built,no,billing.checkout;overlay:dispenserx;pharmacist.dispense,14
+FRD PHR-10,FRD,PHL-008;PHL-009;PHL-025,built,no,overlay:phexpret;pharmacist.insights;pharmacist.purchase;pharmacist.stock,14
+FRD PHR-11,FRD,CLN-027,built,no,doctor.consult;reception.arrivals,4
+FRD PKG-04,FRD,COM-045,built,no,billing.packages;whatsapp.chat,3
+FRD PKG-06,FRD,FIN-026,built,no,billing.packages;patient.packages;whatsapp.chat,5
+FRD PKG-07,FRD,FIN-027,missing,no,billing.packages;whatsapp.chat,0
+FRD PKG-08,FRD,FEF-063;FIN-004;FIN-025,built,no,billing.packages;doctor.specialty;er.board;hospops.bloodbank;owner.compliance;owner.growth;radiology.worklist;reception.checkin;ward.beds,13
+FRD PKG-09,FRD,FIN-025,built,no,billing.packages,8
+FRD PKG-10,FRD,COM-044,built,no,billing.packages;patient.packages;whatsapp.chat,20
+FRD PKG-12,FRD,COM-044,built,no,billing.packages;patient.packages;whatsapp.chat,20
+FRD PKG-13,FRD,COM-005;COM-044,built,no,billing.packages;patient.packages;whatsapp.chat,22
+FRD PKG-15,FRD,FIN-029,built,no,billing.packages;patient.family;patient.packages,5
+FRD PKG-16,FRD,FIN-029,built,no,billing.packages;patient.family;patient.packages,5
+FRD PKG-17,FRD,FIN-028,missing,no,billing.packages;owner.finance,0
+FRD PKG-18,FRD,ADM-049,built,no,billing.packages;owner.reports,4
+FRD PR-01,FRD,COM-044,built,no,billing.packages;patient.packages;whatsapp.chat,20
+FRD PR-03,FRD,COM-045,built,no,billing.packages;whatsapp.chat,3
+FRD PR-04,FRD,FIN-026;FIN-027,partial,no,billing.packages;patient.packages;whatsapp.chat,5
+FRD PR-05,FRD,FIN-028,missing,no,billing.packages;owner.finance,0
+FRD PR-06,FRD,FEF-063;FIN-004,built,no,billing.packages;doctor.specialty;er.board;hospops.bloodbank;owner.compliance;owner.growth;radiology.worklist;reception.checkin;ward.beds,6
+FRD PR-07,FRD,FIN-029,built,no,billing.packages;patient.family;patient.packages,5
+FRD PR-08,FRD,FIN-029,built,no,billing.packages;patient.family;patient.packages,5
+FRD PT-02,FRD,FIN-025,built,no,billing.packages,8
+FRD PT-03,FRD,FIN-031;FIN-032,partial,no,billing.packages;patient.family;patient.home;whatsapp.chat,4
+FRD PT-04,FRD,FIN-031,built,no,billing.packages;patient.family;patient.home,4
+FRD RCP-01,FRD,ACC-021,built,no,doctor.myday;nurse.triage;reception.arrivals,3
+FRD RCP-02,FRD,ACC-031;ACC-043,built,no,reception.arrivals;whatsapp.chat,6
+FRD RCP-03,FRD,ACC-022,built,no,reception.arrivals,3
+FRD RCP-04,FRD,ACC-024,built,no,doctor.myday;reception.arrivals;solo.today;whatsapp.chat,9
+FRD RCP-06 (deferred to Phase 3 in FRD),FRD,COM-047,built,no,doctor.consult;whatsapp.chat,5
+FRD RCP-07,FRD,FIN-039;FIN-053,missing,no,billing.preauth;reception.arrivals;reception.requests;whatsapp.chat,0
+FRD RCP-08,FRD,FIN-020,built,no,billing.checkout;reception.billing;solo.money;whatsapp.chat,6
+FRD RCP-09,FRD,ACC-006,built,no,doctor.schedule;reception.calendar;whatsapp.chat,3
+FRD RCP-11,FRD,COM-030;COM-031;COM-032,built,no,nurse.inbox;reception.messages;solo.today,13
+FRD RCP-13,FRD,ACC-012,built,no,doctor.myday;owner.workflows;reception.arrivals,5
+FRD RCP-14,FRD,ACC-022;ACC-023,built,no,reception.arrivals;reception.display,5
+FRD REF-01,FRD,FIN-034,built,no,owner.payouts;reception.patients,2
+FRD REF-01..06,FRD,COM-059,built,no,owner.growth;whatsapp.chat,7
+FRD RP-01,FRD,ADM-049,built,no,billing.packages;owner.reports,4
+FRD RP-02,FRD,ADM-049,built,no,billing.packages;owner.reports,4
+FRD RP-05,FRD,ADM-049,built,no,billing.packages;owner.reports,4
+FRD RSK-03,FRD,FIN-025,built,no,billing.packages,8
+FRD RSK-05,FRD,COM-021,built,no,owner.growth;owner.integrations;platform.health,4
+FRD RSK-06,FRD,OPS-064,missing,no,platform.regions,0
+FRD SCS-01,FRD,ADM-002;ADM-003;ADM-004,built,no,connect.forclinics;owner.plan;owner.setup;platform.onboard,13
+FRD SCS-03,FRD,ADM-005,built,no,platform.onboard;platform.tenants,5
+FRD SCS-04,FRD,ADM-006,built,no,connect.forclinics;owner.setup;platform.onboard,3
+FRD SSA-01,FRD,ADM-020;OPS-061,built,no,owner.setup;platform.onboard;platform.regions;platform.tenants,17
+FRD SSA-03,FRD,COM-020;COM-021;COM-022,partial,no,owner.growth;owner.integrations;platform.health,10
+FRD SSA-03 central template approvals,FRD,COM-013,built,no,owner.growth;owner.integrations;platform.health,8
+FRD SYS-01,FRD,COM-009;COM-026;COM-027,built,no,owner.integrations;reception.messages;whatsapp.chat,11
+FRD SYS-03,FRD,ADM-030;COM-024;COM-025;COM-026;COM-027;OPS-014,partial,no,owner.growth;owner.integrations;owner.setup;patient.family;platform.health;reception.messages;reception.patients;solo.setup;whatsapp.chat,29
+FRD SYS-03 (voice dropped),FRD,COM-048,missing,no,whatsapp.chat,0
+FRD SYS-03 delivery status tracking,FRD,COM-006,built,no,reception.messages;reception.patients,8
+FRD SYS-03 per-tenant message cost view,FRD,COM-015,built,no,owner.integrations;owner.plan,10
+FRD SYS-04,FRD,ACC-006;ACC-011;ADM-028;ADM-029;ADM-030,partial,no,doctor.schedule;owner.setup;reception.calendar;whatsapp.chat,17
+FRD SYS-05,FRD,ACC-021,built,no,doctor.myday;nurse.triage;reception.arrivals,3
+FRD SYS-06,FRD,ACC-027,built,no,reception.calendar;whatsapp.chat,5
+FRD SYS-07,FRD,ACC-007,built,no,owner.reports;reception.calendar,7
+FRD SYS-08,FRD,FIN-019;FIN-021;FIN-022;FIN-024,partial,no,billing.checkout;billing.dayclose;billing.invoices;owner.finance;owner.integrations;whatsapp.chat,17
+FRD SYS-09,FRD,COM-045;FIN-008;FIN-011,built,no,billing.checkout;billing.invoices;billing.packages;owner.reports;whatsapp.chat,15
+FRD SYS-11,FRD,COM-012;COM-049,partial,no,owner.integrations;reception.messages;solo.setup;whatsapp.chat,3
+FRD SYS-12,FRD,COM-012,built,no,owner.integrations;reception.messages;solo.setup,3
+FRD SYS-14,FRD,OPS-003;OPS-052;OPS-058;OPS-061,built,no,owner.integrations;owner.privacy;owner.setup;platform.onboard;platform.regions,23
+FRD SYS-15,FRD,ADM-041;ADM-047;OPS-010,built,no,owner.finance;owner.overview;owner.reports,11
+FRD SYS-18,FRD,FIN-012,built,no,billing.checkout;billing.invoices;reception.billing;solo.money,4
+FRD SYS-19,FRD,ACC-030;OPS-007;OPS-008,built,no,doctor.patients;reception.patients,19
+FRD SYS-20,FRD,ADM-034;PHL-032;PLT-059,built,no,owner.plan;owner.setup;pharmacist.pos;platform.onboard;platform.revenue;platform.tenants,24
+FRD SYS-21,FRD,ADM-002;ADM-006;ADM-007;ADM-011;FIN-017,built,no,connect.forclinics;owner.plan;owner.prices;owner.setup;platform.onboard;solo.setup,21
+FRD SYS-22,FRD,ACC-034;PHL-035,built,no,pharmacist.pos;reception.arrivals,8
+FRD SYS-23,FRD,ADM-012;ADM-013;ADM-014;ADM-015;ADM-016;ADM-051,built,no,owner.compliance;owner.reports;owner.setup;platform.tenants;reception.patients,32
+FRD SYS-24,FRD,ACC-040;ADM-021;ADM-046;FIN-006,partial,no,billing.invoices;owner.overview;owner.setup;owner.staff;patient.book;whatsapp.chat,7
+FRD SYS-25,FRD,COM-017;COM-018;COM-019,built,no,owner.integrations;platform.health;platform.onboard;reception.messages,13
+FRD WE-01,FRD,FIN-010;FIN-025,built,no,billing.invoices;billing.packages,12
+FRD WE-02,FRD,FIN-025;FIN-048,partial,no,billing.checkout;billing.invoices;billing.packages,8
+FRD WE-03,FRD,FIN-028,missing,no,billing.packages;owner.finance,0
+FRD solo,FRD,FEF-056,built,no,solo.consult;solo.money;solo.patients;solo.setup;solo.specialty;solo.today,2
+Founder brief B-25,Founder,OPS-003,built,no,owner.privacy,11
+Founder brief B-42,Founder,OPS-062,missing,no,platform.regions,0
+Founder brief B-43,Founder,OPS-052;OPS-056;OPS-057;OPS-062;OPS-066,partial,no,platform.regions,6
+Founder brief B-78,Founder,OPS-010,built,no,owner.finance;owner.overview;owner.reports,2
+Founder brief B-80,Founder,OPS-048;OPS-051,partial,no,owner.compliance,6
+Founder brief B-81,Founder,OPS-024,missing,no,patient.home,0
+Founder brief B-82,Founder,OPS-046;OPS-047;OPS-053,built,no,reception.arrivals;reception.patients,5
+Founder brief B-83,Founder,OPS-033,built,no,,7
+Founder brief B-84,Founder,OPS-020;OPS-021,built,no,owner.prices;owner.workflows;reception.arrivals,11
+GP-03,GP-03,CLN-046;FEF-026,built,no,doctor.myday;doctor.recalls;doctor.specialty;nurse.triage;owner.ops;owner.overview;owner.reports,7
+GP-04,GP-04,CLN-013;IDC-049,partial,no,doctor.consult;doctor.records,4
+GP-05,GP-05,CLN-019;CLN-021;CLN-023;PHL-016,built,no,doctor.consult;doctor.rx;overlay:dispenserx;patient.records;pharmacist.dispense;pharmacist.stock,18
+GP-06,GP-06,CLN-009;CLN-022,built,no,doctor.consult;doctor.rx;solo.consult,8
+GST rule 46,GST,FIN-006,built,no,billing.invoices;owner.setup,3
+GYN-02,GYN-02,CLN-056;PLT-029,built,no,doctor.consult;doctor.myday;doctor.specialty,12
+GYN-03,GYN-03,CLN-004;CLN-056,built,no,doctor.consult;doctor.myday;doctor.rx;doctor.specialty,19
+H-01,H-01,CLN-004;PHL-017,built,no,doctor.consult;doctor.rx;overlay:dispenserx;pharmacist.dispense,18
+H-02,H-02,CLN-001;CLN-004,built,no,doctor.consult;doctor.rx;nurse.triage,16
+H-04,H-04,PHL-001;PHL-037,built,no,billing.checkout;overlay:dispenserx;pharmacist.pos,18
+H-05,H-05,CLN-005,built,no,doctor.consult;owner.staff,31
+H-07,H-07,CLN-003,built,no,doctor.consult;doctor.rx,6
+H-08 (result unseen),H-08,CLN-015,missing,no,doctor.myday;doctor.results,0
+H2,H2,ACC-019,built,no,owner.ops;owner.overview,6
+H9,H9,IDC-007,built,no,patient.family;reception.patients,2
+HAD-11,HAD-11,ADM-015;ADM-016,built,no,owner.compliance;owner.reports;owner.setup;platform.tenants,13
+HAD-12,HAD-12,PLT-022;PLT-024,built,no,owner.privacy;owner.setup;reception.patients,10
+HOM-02,HOM-02,CLN-057,built,no,doctor.consult;doctor.specialty,3
+HvPI,HvPI,HOS-039,missing,no,hospops.bloodbank,0
+I12,I12,PLT-023,built,no,doctor.myday;owner.setup,5
+I14,I14,IDC-007;IDC-043,partial,no,doctor.records;owner.privacy;patient.family;reception.patients,2
+I7 trust without fatigue,I7,CLN-033,built,no,doctor.consult,9
+I8,I8,PHL-013;PHL-034,built,no,overlay:scanrx;pharmacist.dispense,10
+I9,I9,IDC-009,built,no,patient.family;whatsapp.chat,5
+IDDSI,IDDSI,HOS-042,missing,no,hospops.dietary;ward.beds,0
+IV-01,IV-01,PHL-005;PHL-007;PHL-008;PHL-009;PHL-010,built,no,overlay:batch;overlay:grn;overlay:phadjust;overlay:phexpret;pharmacist.insights;pharmacist.purchase;pharmacist.stock,19
+IV-02,IV-02,PHL-025;PHL-026;PHL-027;PHL-028;PHL-029,partial,no,overlay:grn;pharmacist.purchase,16
+IV-03,IV-03,HOS-044,missing,no,hospops.stores,0
+J-A step 10,J-A,PHL-043,built,no,doctor.consult;lab.worklist,9
+J-A step 8,J-A,PHL-014,built,no,overlay:dispenserx;pharmacist.dispense,6
+J-C emergency journey,J-C,HOS-021,missing,no,er.board;er.triage,0
+J-G,J-G,CLN-013,built,no,doctor.consult,4
+J-H,J-H,IDC-041;IDC-042;IDC-043;IDC-045,missing,no,doctor.consult;doctor.records;owner.privacy;patient.home;patient.privacy;whatsapp.chat,0
+J-H step 5,J-H,IDC-051,missing,no,doctor.consult,0
+J1 solo variant,J1,CLN-010,built,no,solo.consult;solo.money,2
+J10,J10,PHL-001;PHL-019,built,no,billing.checkout;overlay:dispenserx;pharmacist.pos,14
+J11,J11,FIN-001,built,no,billing.checkout;reception.billing;solo.money,11
+J12,J12,FIN-004,built,yes,billing.packages,6
+J13,J13,FIN-005;PHL-050,built,no,billing.dayclose;doctor.results;lab.validate;overlay:criticalcall;owner.finance,12
+J14,J14,PLT-012,built,no,doctor.consult;owner.compliance;owner.privacy,9
+J2,J2,ACC-003;OPS-041,built,no,reception.arrivals;reception.calendar,8
+J3,J3,ACC-004;OPS-041,built,no,doctor.schedule;reception.arrivals;reception.calendar,12
+J4,J4,ACC-026,built,yes,reception.calendar,3
+J5,J5,CLN-006,built,no,doctor.consult;doctor.specialty,7
+J7,J7,CLN-001;CLN-022;PHL-013,built,no,doctor.consult;doctor.rx;nurse.triage;overlay:scanrx;pharmacist.dispense,11
+J8,J8,IDC-009,built,no,patient.family;whatsapp.chat,5
+J9,J9,FEF-008;FIN-003;IDC-041;PHL-018,partial,no,billing.checkout;doctor.consult;doctor.records;overlay:dispenserx;reception.billing;solo.money,17
+LB-01,LB-01,PHL-041;PHL-043;PHL-044;PHL-057,built,no,doctor.consult;lab.catalog;lab.collect;lab.worklist,23
+LB-01 (partner lab),LB-01,PHL-055,built,no,lab.catalog;lab.worklist,4
+LB-02,LB-02,PHL-044;PHL-045;PHL-046;PHL-057,built,no,lab.collect;lab.worklist;overlay:lbprint,16
+LB-03,LB-03,PHL-042;PHL-047;PHL-049;PHL-058,built,no,doctor.results;lab.catalog;lab.results;lab.worklist;overlay:labreport;overlay:labresult;owner.reports;patient.records;whatsapp.chat,16
+LB-04,LB-04,PHL-050,built,no,doctor.results;lab.validate;overlay:criticalcall,6
+LB-05,LB-05,CLN-015;PHL-042;PHL-047;PHL-048;PHL-052;PHL-053;PHL-054,partial,no,doctor.myday;doctor.results;lab.catalog;lab.results;lab.validate;overlay:labresult,19
+LC-01,LC-01,FEF-043;FEF-044,missing,no,doctor.consult;nurse.triage;patient.book;patient.home;patient.privacy;reception.arrivals;whatsapp.chat,0
+LC-02,LC-02,COM-012;COM-025;COM-049;FEF-041;FEF-044,partial,no,owner.integrations;patient.book;patient.family;patient.home;patient.privacy;patient.records;reception.messages;reception.patients;solo.setup;whatsapp.chat,16
+LC-03,LC-03,ACC-037;ADM-028;ADM-029;ADM-030;ADM-031;COM-024;FEF-037;FEF-045,partial,no,billing.checkout;doctor.schedule;owner.finance;owner.growth;owner.hr;owner.setup;reception.calendar;reception.patients;solo.setup,18
+LC-04,LC-04,FEF-041;FEF-042,built,no,patient.home;patient.records;whatsapp.chat,10
+LC-05,LC-05,COM-048,missing,no,whatsapp.chat,0
+LS-05,LS-05,COM-044,built,no,billing.packages;patient.packages;whatsapp.chat,20
+MF-01,MF-01,IDC-039;OPS-040;PLT-001,partial,no,doctor.myday,9
+MF-01 (prototype global doctor profile),MF-01,PLT-023,built,no,doctor.myday;owner.setup,5
+MF-01 (roadmap),MF-01,ADM-021,missing,no,owner.setup;owner.staff,0
+MF-02,MF-02,OPS-042;PLT-012;PLT-014,built,no,doctor.consult;owner.compliance;owner.privacy;owner.staff,17
+MF-03,MF-03,OPS-003,built,no,owner.privacy,11
+MF-04,MF-04,PLT-018;PLT-021,built,no,,4
+MF-04 (source scan),MF-04,OPS-033,built,no,,7
+MF-05,MF-05,FEF-001,built,no,,2
+MF-06,MF-06,OPS-001,built,no,doctor.patients;reception.patients,3
+MF-07,MF-07,OPS-007;OPS-008,built,no,doctor.patients;reception.patients,17
+MF-08,MF-08,PLT-004,built,yes,owner.staff,4
+MF-09,MF-09,PLT-003,built,no,,9
+MF-10,MF-10,PLT-003,built,no,,9
+MF-11,MF-11,OPS-042;PLT-015,built,no,owner.staff,7
+MF-12,MF-12,PLT-005,built,yes,owner.staff;platform.tenants,10
+MF-13,MF-13,OPS-053;PLT-002,built,no,,3
+MF-14,MF-14,OPS-028;PLT-037,built,no,,12
+MF-15,MF-15,FEF-009;FEF-010;PLT-027,built,no,,16
+MF-16,MF-16,FEF-002,built,no,doctor.consult,4
+MF-17,MF-17,IDC-001;IDC-027,built,no,doctor.consult;doctor.patients;owner.privacy,12
+MF-18,MF-18,PLT-039,built,no,owner.compliance;patient.privacy,7
+MF-19,MF-19,PLT-056;PLT-057,built,no,owner.compliance;platform.support,12
+MF-20,MF-20,OPS-058;PLT-044;PLT-045,built,no,owner.integrations;platform.onboard;platform.regions,10
+MF-21,MF-21,OPS-061,built,no,owner.setup;platform.onboard;platform.regions,8
+MF-21 (AE),MF-21,OPS-062,missing,no,platform.regions,0
+MF-21 (SA),MF-21,OPS-064,missing,no,platform.regions,0
+MF-22,MF-22,IDC-002;IDC-004;IDC-006;PLT-047;PLT-048;PLT-049,built,no,owner.privacy;patient.privacy;reception.checkin;reception.patients;whatsapp.chat,28
+MF-22 (PITR part),MF-22,OPS-054,built,no,platform.health;platform.regions,2
+MF-23,MF-23,COM-033;PLT-029;PLT-030,built,no,doctor.consult;nurse.triage;reception.messages,14
+MF-24,MF-24,PLT-006;PLT-008,built,no,,17
+MF-25,MF-25,FIN-001;OPS-041,built,no,billing.checkout;reception.arrivals;reception.billing;solo.money,13
+MF-26,MF-26,FEF-008;PLT-026,built,no,billing.checkout;reception.arrivals;reception.billing,14
+MF-27,MF-27,ADM-050;FIN-003;FIN-008,built,no,billing.checkout;billing.invoices;owner.finance;owner.reports;reception.billing;solo.money,14
+MF-28,MF-28,ACC-002;OPS-041;PLT-035,built,no,doctor.myday;nurse.triage;reception.arrivals,21
+MF-29,MF-29,ACC-001;ACC-003;OPS-041,built,no,doctor.schedule;reception.arrivals;reception.calendar,11
+MF-30,MF-30,ACC-004;ACC-009;OPS-041,built,no,doctor.schedule;owner.workflows;reception.arrivals;reception.calendar;reception.requests;whatsapp.chat,18
+MF-31,MF-31,OPS-067;PLT-038,built,no,doctor.consult;owner.compliance;platform.health,8
+MF-31 (index part),MF-31,OPS-001,built,no,doctor.patients;reception.patients,3
+MF-32,MF-32,OPS-012,built,no,reception.arrivals,12
+MF-32 (timeouts),MF-32,OPS-003,built,no,owner.privacy,11
+MF-33,MF-33,HOS-003;OPS-016,partial,no,owner.integrations;platform.health,5
+MF-33 (S2 part),MF-33,OPS-014,built,no,platform.health,7
+MF-33 (S3 part),MF-33,OPS-015,built,no,,5
+MF-34,MF-34,OPS-025;OPS-053,built,no,platform.health,5
+MF-35,MF-35,OPS-031,missing,no,,2
+MF-36,MF-36,OPS-031;OPS-032;OPS-037;OPS-040;OPS-041;OPS-042;OPS-043;OPS-044;OPS-047,partial,no,doctor.consult;owner.staff;reception.arrivals,27
+MF-37,MF-37,OPS-037,built,no,,3
+MF-37 (S3 part),MF-37,OPS-035,built,no,,10
+MF-37 (start),MF-37,OPS-034,built,no,,7
+MF-38,MF-38,PLT-027,built,no,,9
+MF-39,MF-39,OPS-033;PHL-003;PLT-033;PLT-035;PLT-036,built,no,,23
+MF-40,MF-40,OPS-020,built,no,reception.arrivals,10
+MF-41,MF-41,ACC-021;ACC-022;FEF-004;FEF-020,built,no,doctor.myday;nurse.triage;reception.arrivals;solo.today,10
+MF-42,MF-42,ACC-001;ACC-015;ACC-016;ACC-017;ACC-024,built,no,doctor.myday;doctor.schedule;owner.ops;patient.home;reception.arrivals;solo.today;whatsapp.chat,26
+MF-43,MF-43,CLN-019;CLN-020,built,no,doctor.consult;doctor.rx;pharmacist.stock,7
+MF-43 (search part),MF-43,OPS-009,built,no,reception.arrivals;reception.patients,1
+MF-44,MF-44,PHL-030,built,no,owner.reports;pharmacist.insights;pharmacist.stock,3
+MF-44 (S5 part),MF-44,OPS-010,built,no,owner.finance;owner.overview;owner.reports,2
+MF-44 (replica part),MF-44,OPS-011,built,no,owner.reports,4
+MF-45,MF-45,OPS-002,built,no,,1
+MF-46,MF-46,OPS-004,built,no,reception.patients,3
+MF-47,MF-47,FEF-037;FIN-006;PLT-025,built,no,billing.checkout;billing.invoices;owner.finance;owner.overview;owner.setup,11
+MF-48,MF-48,COM-001;COM-002;COM-003;COM-007;COM-017;IDC-006;OPS-045,built,no,owner.integrations;owner.privacy;patient.privacy;platform.onboard;reception.messages;whatsapp.chat,30
+MF-49,MF-49,CLN-001,built,no,doctor.consult;nurse.triage,3
+MF-50,MF-50,PHL-001,built,no,billing.checkout;overlay:dispenserx;pharmacist.pos,10
+MF-51,MF-51,CLN-003;CLN-004,built,no,doctor.consult;doctor.rx,19
+MF-52,MF-52,CLN-005;CLN-006;OPS-042;PLT-016,built,no,doctor.consult;doctor.specialty;owner.staff,45
+MF-53,MF-53,FIN-004,built,yes,billing.packages,6
+MF-54,MF-54,ACC-005;FEF-011;PLT-028,built,no,doctor.myday;doctor.schedule;reception.arrivals;reception.calendar,22
+MF-55,MF-55,FEF-007;FEF-014;FEF-015;FEF-016;FEF-017;FEF-018,built,no,billing.checkout;billing.packages;doctor.consult;doctor.myday;doctor.recalls;doctor.schedule;nurse.triage;owner.reports;owner.setup;owner.staff;pharmacist.pos;platform.tenants;reception.arrivals;reception.calendar;reception.patients,27
+MF-56,MF-56,FEF-028;FEF-029;FEF-030;FEF-031;FEF-032,built,no,billing.packages;doctor.consult;nurse.orders;nurse.triage;owner.setup;owner.staff;reception.arrivals;reception.patients;solo.consult,24
+MF-57,MF-57,FEF-003;FEF-036;FEF-038;FEF-043,partial,no,doctor.consult;nurse.triage;owner.staff;patient.home;reception.arrivals,12
+MF-58,MF-58,FEF-046;FEF-047;FIN-012;FIN-045;FIN-049,partial,no,billing.checkout;billing.invoices;doctor.consult;reception.arrivals;reception.billing;solo.money,7
+MF-59,MF-59,FEF-005;FEF-035,built,no,doctor.consult,11
+MF-60,MF-60,PLT-007,built,no,owner.staff;platform.tenants,7
+MF-61,MF-61,PLT-009;PLT-061,built,no,platform.tenants,10
+MF-62,MF-62,PLT-019,built,no,,10
+MF-63,MF-63,OPS-003,built,no,owner.privacy,11
+MF-64,MF-64,OPS-005;OPS-043,built,no,,5
+MF-65,MF-65,OPS-068;OPS-069,partial,no,owner.compliance;owner.privacy;platform.health,3
+MF-65 (S3 part),MF-65,OPS-013,built,no,platform.health,6
+MF-66,MF-66,IDC-032;IDC-033;IDC-037,built,no,doctor.schedule;owner.staff;patient.family;patient.home,11
+MF-67,MF-67,PHL-005;PHL-006;PHL-011,built,no,overlay:batch;overlay:dispenserx;overlay:phreturn;pharmacist.dispense;pharmacist.pos;pharmacist.stock,10
+MF-68,MF-68,FIN-005,built,no,billing.dayclose;owner.finance,6
+MF-69,MF-69,ACC-028,built,no,reception.patients,9
+MF-70,MF-70,ACC-025;ACC-026;ACC-027,built,no,owner.workflows;reception.arrivals;reception.calendar;whatsapp.chat,11
+MF-71,MF-71,ADM-018;ADM-034;PLT-059,partial,no,owner.plan;owner.staff;platform.revenue;platform.tenants,24
+MF-72,MF-72,PLT-058,built,no,platform.onboard,2
+MF-73,MF-73,PLT-033;PLT-034,built,no,,16
+MF-74,MF-74,OPS-006,built,no,doctor.consult,5
+MF-75,MF-75,FEF-022;FEF-023,built,no,billing.checkout;owner.overview;owner.staff;reception.arrivals;reception.display,6
+MF-76,MF-76,FEF-006;FEF-027,built,no,owner.setup;reception.arrivals;reception.patients,3
+MF-77,MF-77,FEF-019,built,no,owner.staff,4
+MF-78,MF-78,ACC-031;FEF-021;FEF-033;FEF-034,built,no,billing.checkout;doctor.consult;pharmacist.pos;reception.arrivals;reception.calendar,7
+MF-79,MF-79,FEF-048,built,no,doctor.myday;solo.today,2
+MF-80,MF-80,ACC-003;PLT-013;PLT-034,built,no,owner.compliance;owner.privacy;reception.arrivals;reception.calendar,20
+MF-80 (DP-31),MF-80,OPS-002,built,no,,1
+MFAC-01,MFAC-01,ACC-055;IDC-038,missing,no,doctor.schedule;owner.staff;reception.calendar,0
+MFAC-02,MFAC-02,ACC-056,missing,no,doctor.myday;reception.arrivals,0
+MFAC-03,MFAC-03,IDC-063;IDC-064,missing,no,hospops.mrd;owner.overview;owner.privacy;reception.patients,0
+MM6 context < 5 s,MM6,CLN-008,built,no,solo.consult;solo.today,3
+MM7,MM7,CLN-020;CLN-022;CLN-033,built,no,doctor.consult;doctor.rx,16
+MM7 Rx < 90 s,MM7,CLN-009,built,no,doctor.rx;solo.consult,4
+MM8,MM8,PHL-006;PHL-013;PHL-014;PHL-035,built,no,overlay:dispenserx;overlay:scanrx;pharmacist.dispense;pharmacist.pos,17
+NB-002,NB-002,OPS-003;OPS-005,built,no,owner.privacy,13
+NB-003,NB-003,PLT-033,built,no,,7
+NB-005,NB-005,PLT-026;PLT-027,built,no,billing.checkout;reception.arrivals;reception.billing,18
+NB-006,NB-006,FEF-009,built,no,,5
+NB-008,NB-008,ADM-034;PLT-059,built,no,owner.plan;platform.revenue;platform.tenants,19
+NB-009,NB-009,PLT-002,built,no,,1
+NB-010,NB-010,CLN-012;CLN-019,built,no,doctor.consult;doctor.rx;pharmacist.stock,7
+NB-011,NB-011,ACC-007,built,no,owner.reports;reception.calendar,7
+NB-012,NB-012,FEF-022,built,no,owner.overview;reception.arrivals,4
+NB-013,NB-013,FEF-023,built,no,billing.checkout;owner.staff;reception.arrivals;reception.display,3
+NB-014,NB-014,FEF-023,built,no,billing.checkout;owner.staff;reception.arrivals;reception.display,3
+NB-015,NB-015,FEF-023,built,no,billing.checkout;owner.staff;reception.arrivals;reception.display,3
+NB-016,NB-016,FEF-023,built,no,billing.checkout;owner.staff;reception.arrivals;reception.display,3
+NB-017,NB-017,FEF-024;FEF-029;FEF-052;FEF-053;FEF-054;FEF-055;FEF-056;FEF-057;FEF-058;FEF-059;FEF-060,partial,no,billing.checkout;billing.claims;billing.dayclose;billing.invoices;billing.packages;billing.preauth;doctor.consult;doctor.inpatients;doctor.myday;doctor.patients;doctor.recalls;doctor.records;doctor.results;doctor.rx;doctor.schedule;doctor.specialty;doctor.tele;er.ambulance;er.board;er.mlc;er.pathways;er.triage;hospops.bloodbank;hospops.cssd;hospops.dietary;hospops.fleet;hospops.mrd;hospops.roster;hospops.stores;lab.catalog;lab.collect;lab.results;lab.validate;lab.worklist;nurse.inbox;nurse.orders;nurse.procedures;nurse.triage;owner.bookingpage;owner.compliance;owner.finance;owner.growth;owner.hr;owner.integrations;owner.ops;owner.overview;owner.payouts;owner.plan;owner.prices;owner.privacy;owner.reports;owner.setup;owner.staff;owner.workflows;pharmacist.dispense;pharmacist.insights;pharmacist.pos;pharmacist.purchase;pharmacist.registers;pharmacist.stock;platform.health;platform.onboard;platform.regions;platform.revenue;platform.support;platform.tenants;radiology.critical;radiology.report;radiology.schedule;radiology.worklist;reception.arrivals;reception.billing;reception.calendar;reception.checkin;reception.display;reception.messages;reception.patients;reception.requests;solo.consult;solo.money;solo.patients;solo.setup;solo.specialty;solo.today;ward.admit;ward.beds;ward.discharge;ward.mar;ward.ot,13
+NB-018,NB-018,COM-030,built,no,reception.messages,8
+NB-019,NB-019,FEF-034,built,no,doctor.consult;reception.arrivals,3
+NB-021,NB-021,FEF-025,built,no,billing.checkout;doctor.consult;owner.overview;reception.arrivals,2
+NB-022,NB-022,FEF-026,built,no,owner.ops;owner.overview;owner.reports,3
+NB-023,NB-023,FEF-026,built,no,owner.ops;owner.overview;owner.reports,3
+NB-024,NB-024,FEF-026,built,no,owner.ops;owner.overview;owner.reports,3
+NB-025,NB-025,FEF-026,built,no,owner.ops;owner.overview;owner.reports,3
+NB-026,NB-026,FEF-026,built,no,owner.ops;owner.overview;owner.reports,3
+NB-027,NB-027,FEF-026,built,no,owner.ops;owner.overview;owner.reports,3
+NB-028,NB-028,FEF-026,built,no,owner.ops;owner.overview;owner.reports,3
+NB-029,NB-029,FEF-026,built,no,owner.ops;owner.overview;owner.reports,3
+NB-030,NB-030,FEF-036;FEF-038,built,no,patient.home;reception.arrivals,8
+NB-031,NB-031,FEF-038;FEF-043,partial,no,doctor.consult;nurse.triage;reception.arrivals,4
+NB-032,NB-032,FEF-043,missing,no,doctor.consult;nurse.triage;reception.arrivals,0
+NB-033,NB-033,FEF-036;FEF-043,partial,no,doctor.consult;nurse.triage;patient.home;reception.arrivals,5
+NB-034,NB-034,ADM-029;FEF-045,partial,no,doctor.schedule;owner.setup;reception.calendar,3
+NB-035,NB-035,FEF-037,built,no,billing.checkout;owner.finance,5
+NB-036,NB-036,ADM-030;ADM-031;COM-024;FEF-045,partial,no,doctor.schedule;owner.growth;owner.hr;owner.setup;reception.calendar;solo.setup,8
+NB-037,NB-037,FEF-036,built,no,patient.home;reception.arrivals,5
+NB-038,NB-038,FEF-039;FEF-041,built,no,doctor.consult;patient.home;patient.records;whatsapp.chat,13
+NB-039,NB-039,COM-033,built,no,doctor.consult;reception.messages,7
+NB-040,NB-040,PLT-003,built,no,,9
+NB-042,NB-042,PLT-004;PLT-005,built,yes,owner.staff;platform.tenants,14
+NB-043,NB-043,PLT-001;PLT-007;PLT-009,built,no,owner.staff;platform.tenants,19
+NB-044,NB-044,FEF-005;FEF-035,built,no,doctor.consult,11
+NB-046,NB-046,PLT-003,built,no,,9
+NB-047,NB-047,PLT-007,built,no,owner.staff;platform.tenants,7
+NB-048,NB-048,IDC-030;PLT-012;PLT-013,built,no,doctor.consult;owner.compliance;owner.privacy,15
+NB-049,NB-049,PLT-015,built,yes,owner.staff,2
+NB-051,NB-051,IDC-001,built,no,doctor.consult;doctor.patients,9
+NB-052,NB-052,IDC-001,built,no,doctor.consult;doctor.patients,9
+NB-053,NB-053,IDC-001,built,no,doctor.consult;doctor.patients,9
+NB-054,NB-054,FEF-019,built,no,owner.staff,4
+NB-056,NB-056,FIN-013,built,no,billing.dayclose;billing.invoices;owner.finance,7
+NB-057,NB-057,ADM-019;PLT-014,built,no,owner.staff,7
+NB-058,NB-058,ADM-034;PLT-059,built,no,owner.plan;platform.revenue;platform.tenants,19
+NB-061,NB-061,FIN-015,built,yes,billing.checkout;owner.prices,4
+NB-063,NB-063,IDC-003,built,no,owner.privacy;owner.setup,6
+NB-067,NB-067,ADM-037,built,no,owner.plan,3
+NB-068,NB-068,ADM-012;ADM-014;ADM-015,built,no,owner.compliance;owner.reports;owner.setup;reception.patients,19
+NB-071,NB-071,IDC-017,built,no,reception.patients,4
+NB-072,NB-072,IDC-035,missing,no,patient.home,0
+NB-075,NB-075,PLT-029;PLT-030,built,no,doctor.consult;nurse.triage,9
+NB-076,NB-076,IDC-015;PLT-030;PLT-041,built,no,doctor.consult;nurse.triage;owner.compliance;patient.privacy;patient.records;whatsapp.chat,12
+NB-078,NB-078,PLT-047;PLT-048,built,no,owner.privacy;patient.privacy;whatsapp.chat,13
+NB-080,NB-080,ACC-042,built,no,patient.family;whatsapp.chat,2
+NB-081,NB-081,IDC-009;IDC-010,built,no,patient.family;whatsapp.chat,11
+NB-082,NB-082,IDC-012;IDC-036,partial,no,patient.family;patient.privacy;reception.patients,6
+NB-083,NB-083,ACC-042;IDC-011,built,no,patient.family;reception.calendar;whatsapp.chat,6
+NB-084,NB-084,IDC-014,built,no,patient.family;whatsapp.chat,2
+NB-085,NB-085,IDC-013,built,no,patient.family;patient.privacy,5
+NB-087,NB-087,IDC-014,built,no,patient.family;whatsapp.chat,2
+NB-088,NB-088,FIN-031,built,no,billing.packages;patient.family;patient.home,4
+NB-089,NB-089,IDC-008,built,no,patient.family,4
+NB-092,NB-092,HOS-053,missing,no,hospops.roster;owner.hr,0
+NB-095,NB-095,FEF-015;FEF-028,built,no,nurse.triage;reception.arrivals,11
+NB-096,NB-096,ACC-021;FEF-020,built,no,doctor.myday;nurse.triage;reception.arrivals;solo.today,4
+NB-102,NB-102,FEF-030,built,no,doctor.consult;solo.consult,7
+NB-103,NB-103,CLN-011,built,no,doctor.consult;doctor.rx;owner.workflows;solo.setup,7
+NB-104,NB-104,CLN-006,built,no,doctor.consult;doctor.specialty,7
+NB-108,NB-108,CLN-004,built,no,doctor.consult;doctor.rx,13
+NB-110,NB-110,CLN-021;CLN-023,built,no,doctor.consult;doctor.rx;patient.records;pharmacist.dispense,13
+NB-111,NB-111,PHL-002,built,yes,pharmacist.registers;pharmacist.stock,5
+NB-113,NB-113,CLN-004,built,no,doctor.consult;doctor.rx,13
+NB-114,NB-114,CLN-022,built,no,doctor.consult;doctor.rx,4
+NB-115,NB-115,CLN-012,built,no,doctor.consult,3
+NB-116,NB-116,COM-052;COM-053;COM-055,built,no,doctor.consult;doctor.recalls;doctor.specialty;owner.growth;reception.patients;solo.consult,13
+NB-120,NB-120,CLN-011,built,no,doctor.consult;doctor.rx;owner.workflows;solo.setup,7
+NB-121,NB-121,CLN-042;CLN-043;CLN-044;PLT-059,built,no,doctor.consult;doctor.myday;doctor.specialty;owner.plan;owner.staff;platform.revenue;platform.tenants;solo.today,31
+NB-123,NB-123,CLN-050,built,no,doctor.consult;doctor.specialty,4
+NB-124,NB-124,CLN-051,built,no,billing.packages;doctor.myday;doctor.specialty,5
+NB-125,NB-125,CLN-051,built,no,billing.packages;doctor.myday;doctor.specialty,5
+NB-126,NB-126,CLN-051,built,no,billing.packages;doctor.myday;doctor.specialty,5
+NB-128,NB-128,CLN-047,built,no,doctor.specialty;solo.specialty,7
+NB-129,NB-129,CLN-048;CLN-049,built,no,billing.packages;doctor.myday;doctor.specialty;nurse.procedures;whatsapp.chat,9
+NB-130,NB-130,CLN-049,built,no,doctor.myday;doctor.specialty;whatsapp.chat,5
+NB-131,NB-131,CLN-052,built,no,doctor.myday;doctor.specialty;nurse.procedures;whatsapp.chat,5
+NB-132,NB-132,CLN-053,built,no,doctor.specialty;nurse.triage;reception.display,5
+NB-133,NB-133,CLN-052,built,no,doctor.myday;doctor.specialty;nurse.procedures;whatsapp.chat,5
+NB-133 (one reconciled parent reminder),NB-133,COM-025,built,no,patient.family;reception.patients;whatsapp.chat,7
+NB-135,NB-135,CLN-054;CLN-055,built,no,billing.packages;doctor.consult;doctor.myday;doctor.specialty,7
+NB-137,NB-137,CLN-056,built,no,doctor.myday;doctor.specialty,6
+NB-138,NB-138,CLN-056,built,no,doctor.myday;doctor.specialty,6
+NB-144,NB-144,CLN-016,built,no,nurse.inbox;reception.messages,5
+NB-149,NB-149,CLN-017,built,no,doctor.consult;doctor.myday;nurse.orders,5
+NB-156,NB-156,FIN-026;FIN-027,partial,no,billing.packages;patient.packages;whatsapp.chat,5
+NB-158,NB-158,COM-044,built,no,billing.packages;patient.packages;whatsapp.chat,20
+NB-160,NB-160,FIN-004,built,yes,billing.packages,6
+NB-162,NB-162,FIN-003,built,no,billing.checkout;reception.billing;solo.money,9
+NB-163,NB-163,FEF-047;FIN-008;FIN-009,built,no,billing.checkout;billing.invoices;owner.prices;reception.billing,5
+NB-165,NB-165,FIN-018,built,no,billing.checkout;owner.finance,12
+NB-166,NB-166,FIN-013,built,no,billing.dayclose;billing.invoices;owner.finance,7
+NB-168,NB-168,FIN-019;FIN-020;FIN-023,partial,no,billing.checkout;owner.integrations;patient.family;patient.home;reception.billing;solo.money;whatsapp.chat,11
+NB-169,NB-169,FIN-020,built,no,billing.checkout;reception.billing;solo.money;whatsapp.chat,6
+NB-170,NB-170,FIN-030,built,no,billing.checkout;whatsapp.chat,8
+NB-171,NB-171,FIN-014,built,no,billing.invoices;owner.finance;reception.billing,4
+NB-172,NB-172,FIN-005,built,no,billing.dayclose;owner.finance,6
+NB-173,NB-173,ADM-044,built,yes,billing.dayclose;reception.arrivals,3
+NB-174,NB-174,FEF-046;FEF-047;FIN-012,built,no,billing.checkout;billing.invoices;doctor.consult;reception.arrivals;reception.billing;solo.money,7
+NB-175,NB-175,FIN-035;FIN-037;FIN-038,partial,no,billing.claims;billing.invoices;billing.preauth;owner.finance,2
+NB-176,NB-176,FIN-053,missing,no,billing.preauth;reception.arrivals,0
+NB-177,NB-177,PHL-004,built,no,owner.plan;owner.setup;pharmacist.stock,6
+NB-179,NB-179,PHL-012,built,no,pharmacist.dispense,8
+NB-180,NB-180,PHL-018,built,no,billing.checkout;overlay:dispenserx,4
+NB-182,NB-182,PHL-022,built,no,pharmacist.registers,7
+NB-183,NB-183,PHL-008,built,no,pharmacist.insights;pharmacist.stock,6
+NB-184,NB-184,PHL-031,built,no,overlay:rxqr;pharmacist.dispense;whatsapp.chat,7
+NB-185,NB-185,CLN-027,built,no,doctor.consult;reception.arrivals,4
+NB-186,NB-186,PHL-019,built,no,pharmacist.pos,5
+NB-187,NB-187,PHL-030,built,no,owner.reports;pharmacist.insights;pharmacist.stock,3
+NB-188,NB-188,COM-017;COM-018,built,no,owner.integrations;platform.health;platform.onboard,11
+NB-189,NB-189,COM-019,built,yes,owner.integrations;reception.messages,2
+NB-190,NB-190,COM-012;COM-013,built,no,owner.growth;owner.integrations;platform.health;reception.messages;solo.setup,11
+NB-192,NB-192,COM-030;COM-032,built,no,nurse.inbox;reception.messages,13
+NB-193,NB-193,COM-026;COM-027,built,no,owner.integrations;reception.messages;whatsapp.chat,9
+NB-193 delivery-state tracking,NB-193,COM-006,built,no,reception.messages;reception.patients,8
+NB-194,NB-194,COM-026,built,no,owner.integrations;whatsapp.chat,5
+NB-195,NB-195,ADM-030;COM-024;FEF-045,partial,no,doctor.schedule;owner.growth;owner.setup;reception.calendar;solo.setup,8
+NB-196,NB-196,IDC-005;IDC-006,built,no,owner.privacy;patient.privacy;whatsapp.chat,11
+NB-197,NB-197,COM-030;COM-031,built,no,reception.messages;solo.today,10
+NB-198,NB-198,COM-011,built,no,owner.integrations;whatsapp.chat,3
+NB-200,NB-200,COM-020,missing,no,owner.growth;platform.health,2
+"NB-200, NB-331","NB-200,",COM-010,built,no,,7
+NB-201,NB-201,ACC-043,built,no,reception.arrivals;whatsapp.chat,4
+NB-202,NB-202,ACC-040,built,no,patient.book;whatsapp.chat,4
+NB-203,NB-203,COM-043,built,no,reception.arrivals;reception.calendar;whatsapp.chat,7
+NB-205,NB-205,COM-043,built,no,reception.arrivals;reception.calendar;whatsapp.chat,7
+NB-206,NB-206,COM-043,built,no,reception.arrivals;reception.calendar;whatsapp.chat,7
+NB-209,NB-209,FIN-021;FIN-022,partial,no,billing.dayclose;billing.invoices;owner.finance;whatsapp.chat,11
+NB-210,NB-210,COM-045,built,no,billing.packages;whatsapp.chat,3
+NB-211,NB-211,COM-045,built,no,billing.packages;whatsapp.chat,3
+NB-212,NB-212,COM-046,built,no,nurse.inbox;whatsapp.chat,4
+NB-213,NB-213,IDC-015,built,no,patient.records;whatsapp.chat,10
+NB-214,NB-214,COM-050;COM-051;PLT-047,built,no,owner.privacy;patient.family;patient.privacy;patient.records;whatsapp.chat,13
+NB-215,NB-215,FEF-041;FEF-042,built,no,patient.home;patient.records;whatsapp.chat,10
+NB-216,NB-216,COM-052;COM-054,built,no,doctor.consult;doctor.recalls;solo.consult;whatsapp.chat,7
+NB-217,NB-217,COM-056,built,no,owner.growth;solo.setup,3
+NB-218,NB-218,COM-059,built,no,owner.growth;whatsapp.chat,7
+NB-220,NB-220,CLN-058,built,no,doctor.tele;owner.workflows;whatsapp.chat,4
+NB-221,NB-221,ACC-052,missing,no,connect.search;whatsapp.chat,0
+NB-223,NB-223,ACC-052,missing,no,connect.search;whatsapp.chat,0
+NB-225,NB-225,ACC-053,missing,no,connect.clinic,0
+NB-226,NB-226,ACC-053,missing,no,connect.clinic,0
+NB-227,NB-227,ACC-054,built,no,platform.revenue,2
+NB-234,NB-234,COM-055,built,no,doctor.recalls;owner.growth;reception.patients,3
+NB-237,NB-237,ADM-051,built,no,owner.reports,8
+NB-238,NB-238,PLT-038,built,no,owner.compliance;platform.health,5
+NB-239,NB-239,PLT-039;PLT-040,built,no,owner.compliance;patient.privacy,10
+NB-240,NB-240,IDC-002;IDC-003,built,no,owner.privacy;owner.setup,7
+NB-241,NB-241,IDC-004,built,no,reception.checkin;reception.patients,5
+NB-242,NB-242,IDC-002,built,no,owner.privacy,1
+NB-243,NB-243,IDC-022;PLT-047,built,no,owner.privacy;patient.privacy;whatsapp.chat,11
+NB-244,NB-244,PLT-047;PLT-048,built,no,owner.privacy;patient.privacy;whatsapp.chat,13
+NB-245,NB-245,PLT-049,built,no,owner.privacy,8
+NB-246,NB-246,PLT-049,built,no,owner.privacy,8
+NB-247,NB-247,PLT-049;PLT-055,built,no,owner.privacy;platform.regions,9
+NB-248,NB-248,PLT-051,missing,no,platform.health;platform.support,0
+NB-249,NB-249,PLT-051,missing,no,platform.health;platform.support,0
+NB-250,NB-250,ADM-032;CLN-005,built,no,doctor.consult;owner.compliance;owner.hr;owner.setup;owner.staff,39
+NB-251,NB-251,ADM-033;IDC-025,partial,no,owner.compliance;owner.overview;owner.privacy;owner.setup,4
+NB-252,NB-252,IDC-008,built,no,patient.family,4
+NB-255,NB-255,PLT-052,built,no,,6
+NB-256,NB-256,PLT-054,built,no,,4
+NB-258,NB-258,PLT-058;PLT-062,built,no,platform.onboard;platform.tenants,13
+NB-259,NB-259,PLT-058;PLT-062,built,no,platform.onboard;platform.tenants,13
+NB-261,NB-261,ADM-004;ADM-016;ADM-020,built,no,connect.forclinics;owner.plan;owner.setup;platform.tenants,16
+NB-264,NB-264,COM-021;COM-022,built,no,owner.growth;owner.integrations;platform.health,8
+NB-266,NB-266,PLT-057,built,no,owner.compliance;platform.support,5
+NB-268,NB-268,FIN-018,built,no,billing.checkout;owner.finance,12
+NB-272,NB-272,PLT-056,built,yes,platform.support,9
+NB-273,NB-273,PLT-059,built,no,owner.plan;platform.revenue;platform.tenants,18
+NB-274,NB-274,IDC-054;IDC-063;PLT-022,partial,no,hospops.mrd;owner.overview;owner.privacy;owner.setup;reception.patients,8
+NB-275,NB-275,ADM-003,built,no,connect.forclinics;platform.onboard,5
+NB-276,NB-276,ADM-002,built,yes,owner.plan;owner.setup;platform.onboard,6
+NB-278,NB-278,ADM-005,built,no,platform.onboard;platform.tenants,5
+NB-280,NB-280,ADM-004;ADM-037,built,no,connect.forclinics;owner.plan;owner.setup,6
+NB-282,NB-282,PLT-052,built,no,,6
+NB-283,NB-283,PLT-045;PLT-046,partial,no,owner.privacy;platform.onboard;platform.regions,3
+NB-285,NB-285,PLT-044,built,no,,5
+NB-286,NB-286,PLT-034,built,no,,9
+NB-288,NB-288,PLT-006;PLT-008,built,no,,17
+NB-289,NB-289,COM-041,built,no,patient.privacy;whatsapp.chat,6
+NB-290,NB-290,FEF-001,built,no,,2
+NB-291,NB-291,FEF-010;PLT-027,built,no,,13
+NB-292,NB-292,PLT-029,built,no,doctor.consult,9
+NB-293,NB-293,PLT-043,missing,no,owner.compliance,0
+NB-294,NB-294,PLT-053,built,no,,1
+NB-304,NB-304,PLT-037,built,no,,2
+NB-308,NB-308,COM-023,built,no,reception.calendar;whatsapp.chat,3
+NB-310,NB-310,FEF-050,built,no,billing.checkout;billing.dayclose;billing.packages;doctor.consult;nurse.triage;owner.staff;pharmacist.pos;platform.onboard;reception.arrivals;reception.calendar,13
+NB-311,NB-311,PLT-058,built,no,platform.onboard,2
+NB-316 conversation test harness,NB-316,COM-010,built,no,,7
+NB-318,NB-318,FEF-050,built,no,billing.checkout;billing.dayclose;billing.packages;doctor.consult;nurse.triage;owner.staff;pharmacist.pos;platform.onboard;reception.arrivals;reception.calendar,13
+NB-319,NB-319,FEF-043;FEF-051,partial,no,doctor.consult;nurse.triage;reception.arrivals,8
+NB-320,NB-320,FEF-027,built,no,owner.setup;reception.patients,3
+NB-321,NB-321,CLN-002;CLN-007,partial,no,owner.compliance,3
+NB-322,NB-322,FIN-010,built,no,billing.invoices,5
+NB-328,NB-328,FEF-021;PLT-031,built,no,pharmacist.pos;reception.arrivals,3
+NB-330,NB-330,CLN-035,built,no,doctor.consult,2
+NB-331,NB-331,COM-020,missing,no,owner.growth;platform.health,2
+NB-333,NB-333,FEF-024,built,no,doctor.myday;reception.arrivals;solo.today,1
+NB-334,NB-334,FEF-024,built,no,doctor.myday;reception.arrivals;solo.today,1
+NB-335,NB-335,FEF-024,built,no,doctor.myday;reception.arrivals;solo.today,1
+NB-336,NB-336,FEF-024,built,no,doctor.myday;reception.arrivals;solo.today,1
+NB-338,NB-338,ACC-023,built,yes,reception.display,3
+NB-339,NB-339,ACC-023,built,yes,reception.display,3
+NB-340,NB-340,FEF-027,built,no,owner.setup;reception.patients,3
+NB-341,NB-341,FEF-048,built,no,doctor.myday;solo.today,2
+NB-342,NB-342,ADM-013,built,no,owner.setup,6
+NB-345,NB-345,ACC-035;FEF-062,built,no,doctor.myday;nurse.triage;owner.overview;owner.setup;reception.arrivals,6
+NB-346,NB-346,ACC-035;FEF-062,built,no,doctor.myday;nurse.triage;owner.overview;owner.setup;reception.arrivals,6
+NB-348,NB-348,PLT-054,built,no,,4
+NB-351,NB-351,PLT-009,built,no,,6
+NB-359,NB-359,PLT-018;PLT-021;PLT-024,built,no,owner.privacy;reception.patients,9
+NBTC guidelines,NBTC,HOS-035,missing,no,hospops.bloodbank,0
+NFR-01,NFR-01,ACC-034,built,no,reception.arrivals,3
+NFR-02,NFR-02,CLN-008;FEF-026,built,no,owner.ops;owner.overview;owner.reports;solo.consult;solo.today,6
+NFR-04,NFR-04,PLT-045,built,no,platform.onboard;platform.regions,3
+NFR-05,NFR-05,FEF-009;PLT-044;PLT-045,built,no,platform.onboard;platform.regions,13
+NFR-06,NFR-06,PLT-005;PLT-010;PLT-016,partial,no,owner.staff;platform.tenants,21
+NFR-07,NFR-07,PLT-038;PLT-040,built,no,owner.compliance;platform.health,8
+NFR-08,NFR-08,IDC-006;PLT-049,built,no,owner.privacy;patient.privacy,12
+NFR-09,NFR-09,PLT-053;PLT-054,built,no,,5
+NFR-10,NFR-10,FEF-036;FEF-042;FEF-044,partial,no,patient.book;patient.home;patient.privacy;reception.arrivals;whatsapp.chat,10
+NFR-11,NFR-11,FEF-006;FEF-027,built,no,owner.setup;reception.arrivals;reception.patients,3
+NFR-12,NFR-12,FEF-048;PLT-031,built,no,doctor.myday;pharmacist.pos;reception.arrivals;solo.today,4
+NFR-12 old plan: quality under 60%,NFR-12,COM-021,built,no,owner.growth;owner.integrations;platform.health,4
+NFR-14,NFR-14,ACC-019,built,no,owner.ops;owner.overview,6
+NFR-15,NFR-15,FIN-056;IDC-055,partial,no,billing.claims,4
+NFR-16,NFR-16,PLT-060,built,no,platform.health,5
+NFR-18,NFR-18,ACC-035;FEF-062,built,no,doctor.myday;nurse.triage;owner.overview;owner.setup;reception.arrivals,6
+NPHIES ICD-10-AM/ACHI,NPHIES,HOS-049,missing,no,hospops.mrd,0
+NUR-01,NUR-01,CLN-046,built,no,doctor.myday;doctor.recalls;doctor.specialty;nurse.triage,4
+NUR-03,NUR-03,CLN-052,built,no,doctor.myday;doctor.specialty;nurse.procedures;whatsapp.chat,5
+ORTH-02,ORTH-02,CLN-055,built,no,billing.packages;doctor.myday;doctor.specialty,4
+ORTH-03,ORTH-03,CLN-055,built,no,billing.packages;doctor.myday;doctor.specialty,4
+OWN-01,OWN-01,ADM-043;ADM-047;FEF-026;FEF-058,built,no,owner.bookingpage;owner.compliance;owner.finance;owner.growth;owner.hr;owner.integrations;owner.ops;owner.overview;owner.payouts;owner.plan;owner.prices;owner.privacy;owner.reports;owner.setup;owner.staff;owner.workflows;solo.money,16
+OWN-02,OWN-02,ADM-047;ADM-053,built,no,owner.growth;owner.reports,9
+OWN-03,OWN-03,ADM-047,built,no,owner.reports,6
+OWN-04,OWN-04,ADM-047;ADM-052,built,no,owner.reports,8
+OWN-05,OWN-05,ADM-047,built,no,owner.reports,6
+OWN-07,OWN-07,ADM-044,built,yes,billing.dayclose;reception.arrivals,3
+OWN-08,OWN-08,ADM-049,built,no,billing.packages;owner.reports,4
+OWN-09,OWN-09,ADM-043;ADM-047,built,no,owner.overview;owner.reports;solo.money,10
+Old plan NB-002,Old,OPS-061,built,no,owner.setup;platform.onboard;platform.regions,8
+Old plan NB-003,Old,OPS-002,built,no,,1
+Old plan NB-005,Old,OPS-034,built,no,,7
+Old plan NB-007,Old,OPS-014;OPS-015;OPS-016,built,no,platform.health,17
+Old plan NB-009,Old,OPS-058,built,no,owner.integrations,2
+Old plan NB-035,Old,OPS-061,built,no,owner.setup;platform.onboard;platform.regions,8
+Old plan NB-049,Old,OPS-042,built,no,owner.staff,5
+Old plan NB-050,Old,OPS-040;OPS-042,built,no,owner.staff,9
+Old plan NB-073,Old,OPS-009,built,no,reception.arrivals;reception.patients,1
+Old plan NB-200,Old,OPS-045,built,no,reception.messages;whatsapp.chat,4
+Old plan NB-228,Old,OPS-007;OPS-010,built,no,owner.finance;owner.overview;owner.reports;reception.patients,8
+Old plan NB-254,Old,OPS-065,missing,no,owner.compliance,0
+Old plan NB-263,Old,OPS-025,built,no,platform.health,5
+Old plan NB-264,Old,OPS-027,built,no,platform.health;platform.regions,0
+Old plan NB-271,Old,OPS-052;OPS-057;OPS-062;OPS-064,partial,no,platform.regions,5
+Old plan NB-284,Old,OPS-056,built,no,platform.regions,1
+Old plan NB-287,Old,OPS-037;OPS-043,built,no,,6
+Old plan NB-293,Old,OPS-026,built,no,platform.health,1
+Old plan NB-295,Old,OPS-065,missing,no,owner.compliance,0
+Old plan NB-296,Old,OPS-054;OPS-059,built,no,platform.health;platform.regions,3
+Old plan NB-297,Old,OPS-031,missing,no,,2
+Old plan NB-298,Old,OPS-031,missing,no,,2
+Old plan NB-299,Old,OPS-052,built,no,platform.regions,3
+Old plan NB-300,Old,OPS-056,built,no,platform.regions,1
+Old plan NB-301,Old,OPS-036;OPS-053,built,no,,10
+Old plan NB-302,Old,OPS-038,missing,no,,0
+Old plan NB-303,Old,OPS-002,built,no,,1
+Old plan NB-304,Old,OPS-025;OPS-026;OPS-028,built,no,platform.health,15
+Old plan NB-305,Old,OPS-027,built,no,platform.health;platform.regions,0
+Old plan NB-306,Old,OPS-054,built,no,platform.health;platform.regions,2
+Old plan NB-307,Old,OPS-054;OPS-059,built,no,platform.health;platform.regions,3
+Old plan NB-308,Old,OPS-013;OPS-016,built,no,platform.health,11
+Old plan NB-309,Old,OPS-030,missing,no,platform.revenue,0
+Old plan NB-310,Old,OPS-044,built,no,doctor.consult;owner.staff;reception.arrivals,5
+Old plan NB-332,Old,OPS-027,built,no,platform.health;platform.regions,0
+Old plan NB-343,Old,OPS-051,missing,no,owner.compliance,0
+Old plan RBAC-Owner-ComplianceAu,Old,PLT-040,built,no,owner.compliance,3
+Old plan SC-17,Old,OPS-058,built,no,owner.integrations,2
+Old plan SC-19,Old,OPS-056,built,no,platform.regions,1
+Old plan SC-42,Old,OPS-065,missing,no,owner.compliance,0
+Old plan SC-66,Old,OPS-051,missing,no,owner.compliance,0
+P12,P12,PHL-049,built,no,doctor.results;overlay:labreport;patient.records;whatsapp.chat,7
+P15,P15,PHL-043;PHL-052,partial,no,doctor.consult;lab.catalog;lab.results;lab.worklist,9
+P6,P6,HOS-055,missing,no,owner.ops;owner.overview,0
+P6 consultant on-time start > 90%,P6,HOS-017,missing,no,owner.ops;ward.ot,0
+P6 door-to-doctor,P6,HOS-022,missing,no,er.board,0
+P7,P7,PHL-008;PHL-014,built,no,overlay:dispenserx;pharmacist.dispense;pharmacist.insights;pharmacist.stock,10
+P8A,P8A,PHL-019;PHL-020;PHL-022;PHL-033,built,no,overlay:attachrx;pharmacist.pos;pharmacist.registers,16
+P9,P9,PHL-043;PHL-044;PHL-045;PHL-046;PHL-049;PHL-050;PHL-052;PHL-056;PHL-057;PHL-058,partial,no,doctor.consult;doctor.results;lab.catalog;lab.collect;lab.results;lab.validate;lab.worklist;overlay:criticalcall;overlay:labreport;overlay:lbprint;owner.reports;patient.records;platform.onboard;whatsapp.chat,34
+P9 (NABL-track),P9,PHL-054,built,no,lab.catalog,8
+PAT-01,PAT-01,IDC-005,built,no,whatsapp.chat,7
+PAT-03,PAT-03,ADM-032,built,no,owner.compliance;owner.hr;owner.setup;owner.staff,8
+PAT-13,PAT-13,IDC-015;PLT-030;PLT-041,built,no,doctor.consult;nurse.triage;owner.compliance;patient.privacy;patient.records;whatsapp.chat,12
+PAT-14,PAT-14,IDC-022;PLT-047,built,no,owner.privacy;patient.privacy;whatsapp.chat,11
+PAT-15,PAT-15,FEF-041;FEF-042,built,no,patient.home;patient.records;whatsapp.chat,10
+PAT-19,PAT-19,ACC-009;ACC-011,built,no,doctor.schedule;owner.workflows;reception.calendar;reception.requests;whatsapp.chat,12
+PAT-26,PAT-26,ACC-053,missing,no,connect.clinic,0
+PCPNDT Act 1994 + Rules,PCPNDT,HOS-034,missing,no,radiology.report;radiology.worklist,0
+PED-02,PED-02,CLN-052,built,no,doctor.myday;doctor.specialty;nurse.procedures;whatsapp.chat,5
+PED-03,PED-03,FEF-026,built,no,owner.ops;owner.overview;owner.reports,3
+PED-04,PED-04,CLN-053,built,no,doctor.specialty;nurse.triage;reception.display,5
+PED-05,PED-05,CLN-003,built,no,doctor.consult;doctor.rx,6
+PED-06,PED-06,COM-025;IDC-010;IDC-012;IDC-036,partial,no,patient.family;patient.privacy;reception.patients;whatsapp.chat,16
+PED-07,PED-07,CLN-053,built,no,doctor.specialty;nurse.triage;reception.display,5
+PED-08,PED-08,CLN-053,built,no,doctor.specialty;nurse.triage;reception.display,5
+PERSONA-10,PERSONA-10,ADM-006,built,no,connect.forclinics;owner.setup;platform.onboard,3
+PERSONA-11,PERSONA-11,ADM-033;IDC-025,partial,no,owner.compliance;owner.overview;owner.privacy;owner.setup,4
+PERSONA-2,PERSONA-2,IDC-009,built,no,patient.family;whatsapp.chat,5
+PERSONA-9,PERSONA-9,PLT-061,built,no,platform.tenants,4
+PH-01,PH-01,PHL-012;PHL-013;PHL-014;PHL-015;PHL-016;PHL-017;PHL-034,built,no,overlay:dispenserx;overlay:scanrx;pharmacist.dispense,31
+PH-02,PH-02,PHL-005;PHL-006;PHL-019;PHL-021,built,no,billing.checkout;overlay:batch;overlay:dispenserx;pharmacist.dispense;pharmacist.pos;pharmacist.stock,12
+PH-03,PH-03,PHL-035;PHL-036;PHL-037;PHL-038,built,no,pharmacist.pos,14
+PH-04,PH-04,CLN-024;PHL-001;PHL-022;PHL-024,built,no,billing.checkout;doctor.consult;overlay:dispenserx;pharmacist.dispense;pharmacist.pos;pharmacist.registers,25
+PH-05,PH-05,PHL-020;PHL-032;PHL-033,built,no,overlay:attachrx;owner.setup;pharmacist.pos;platform.onboard,13
+PH-06,PH-06,CLN-029;CLN-030,missing,no,doctor.consult;owner.integrations;pharmacist.dispense,0
+PH-07,PH-07,PHL-031,built,no,overlay:rxqr;pharmacist.dispense;whatsapp.chat,7
+PHM-08,PHM-08,PHL-023,built,yes,pharmacist.pos;pharmacist.registers,4
+PHM-10,PHM-10,ADM-048,built,no,owner.finance;owner.reports,2
+PHR-03,PHR-03,PHL-030,built,no,owner.reports;pharmacist.insights;pharmacist.stock,3
+PHR-10,PHR-10,PHL-030,built,no,owner.reports;pharmacist.insights;pharmacist.stock,3
+PS-01,PS-01,PLT-044;PLT-045;PLT-046,partial,no,owner.privacy;platform.onboard;platform.regions,8
+PS-02,PS-02,OPS-062;OPS-064,missing,no,platform.regions,0
+PS-03,PS-03,OPS-068;PLT-038;PLT-039;PLT-040;PLT-041,built,no,owner.compliance;owner.privacy;patient.privacy;platform.health,18
+PS-04,PS-04,PLT-005;PLT-010;PLT-011,partial,no,owner.staff;platform.tenants,10
+PS-05,PS-05,ACC-034;FEF-021;PHL-035;PHL-036,built,no,pharmacist.pos;reception.arrivals,13
+PS-06,PS-06,COM-014;COM-023,built,no,owner.integrations;reception.calendar;whatsapp.chat,7
+PS-07,PS-07,OPS-027,built,no,platform.health;platform.regions,0
+PS-08,PS-08,PLT-012;PLT-013,built,no,doctor.consult;owner.compliance;owner.privacy,13
+PS-09,PS-09,PLT-043;PLT-047;PLT-053,partial,no,owner.compliance;owner.privacy;patient.privacy;whatsapp.chat,9
+PW-01,PW-01,ACC-039;ACC-040;COM-001,built,no,patient.book;reception.messages;whatsapp.chat,12
+PW-02,PW-02,COM-011;COM-017,built,no,owner.integrations;platform.onboard;whatsapp.chat,12
+PW-03,PW-03,ACC-017;ACC-044,built,no,patient.home;reception.arrivals;whatsapp.chat,10
+PW-04,PW-04,ACC-044,built,no,patient.home;whatsapp.chat,3
+PW-05,PW-05,ACC-006;ACC-041;COM-043,built,no,doctor.schedule;reception.arrivals;reception.calendar;whatsapp.chat,14
+PW-06,PW-06,ACC-042,built,no,patient.family;whatsapp.chat,2
+PW-07,PW-07,COM-047,built,no,doctor.consult;whatsapp.chat,5
+PW-08,PW-08,COM-033;PLT-029,built,no,doctor.consult;reception.messages,14
+PW-09,PW-09,COM-050;IDC-015,built,no,patient.family;patient.records;whatsapp.chat,12
+PW-10,PW-10,FIN-019;FIN-020;FIN-023,partial,no,billing.checkout;owner.integrations;patient.family;patient.home;reception.billing;solo.money;whatsapp.chat,11
+PW-11,PW-11,ACC-049;ACC-050,built,no,connect.clinic;connect.search,7
+PW-12,PW-12,ACC-047;ACC-051;COM-016,built,no,connect.branded;connect.forclinics;connect.search;owner.bookingpage;owner.integrations;whatsapp.chat,18
+Phase 3 exit,Phase,IDC-046;IDC-059,missing,no,doctor.records;owner.integrations;owner.privacy;patient.privacy,0
+QA J1/J5/J6/J9,QA,FEF-049,built,no,billing.checkout;doctor.consult;reception.arrivals,15
+QA §2.1 Security Controls,QA,OPS-048,built,no,owner.compliance,6
+QA §3.12 guardian scope,QA,ACC-042,built,no,patient.family;whatsapp.chat,2
+QA §3.7,QA,PHL-003,built,yes,,3
+QA §4.10,QA,OPS-049;OPS-050,built,no,billing.checkout;doctor.consult;owner.ops;owner.reports;reception.arrivals;solo.today,3
+QA §4.2,QA,OPS-037,built,no,,3
+QA §4.3,QA,OPS-036;OPS-044,built,no,doctor.consult;owner.staff;reception.arrivals,13
+QA §4.4,QA,OPS-046;OPS-047,built,no,reception.arrivals;reception.patients,3
+QA §4.5,QA,OPS-037;OPS-040;OPS-042;OPS-043,built,no,owner.staff,15
+QA §4.6,QA,CLN-002;CLN-007;OPS-032;OPS-044,partial,no,doctor.consult;owner.compliance;owner.staff;reception.arrivals,10
+QA §4.7,QA,OPS-002,built,no,,1
+QA §4.9,QA,OPS-012;OPS-045,built,no,reception.arrivals;reception.messages;whatsapp.chat,16
+QA §5.1,QA,OPS-031,missing,no,,2
+QA §5.1 step 9,QA,CLN-007,built,no,owner.compliance,3
+QA §5.2,QA,OPS-032,built,no,,2
+QA §5.3,QA,OPS-036,built,no,,8
+QA §J1-J15,QA,FEF-050,built,no,billing.checkout;billing.dayclose;billing.packages;doctor.consult;nurse.triage;owner.staff;pharmacist.pos;platform.onboard;reception.arrivals;reception.calendar,13
+QA-01,QA-01,OPS-040;PLT-001,built,no,,9
+QA-02,QA-02,OPS-042;PLT-012,built,no,doctor.consult;owner.compliance;owner.privacy;owner.staff,14
+QA-03,QA-03,OPS-042;PLT-012;PLT-014,built,no,doctor.consult;owner.compliance;owner.privacy;owner.staff,17
+QA-04,QA-04,PLT-004,built,yes,owner.staff,4
+QA-05,QA-05,CLN-001,built,no,doctor.consult;nurse.triage,3
+QA-06,QA-06,ACC-003;OPS-041,built,no,reception.arrivals;reception.calendar,8
+QA-07,QA-07,ACC-001;ACC-003,built,no,doctor.schedule;reception.arrivals;reception.calendar,8
+QA-08,QA-08,ACC-003,built,no,reception.arrivals;reception.calendar,5
+QA-09,QA-09,ACC-004;OPS-041,built,no,doctor.schedule;reception.arrivals;reception.calendar,12
+QA-10,QA-10,FIN-001;OPS-041,built,no,billing.checkout;reception.arrivals;reception.billing;solo.money,13
+QA-11,QA-11,FIN-001;OPS-041,built,no,billing.checkout;reception.arrivals;reception.billing;solo.money,13
+QA-12,QA-12,FIN-003,built,no,billing.checkout;reception.billing;solo.money,9
+QA-13,QA-13,FIN-003;FIN-008;FIN-010,built,no,billing.checkout;billing.invoices;reception.billing;solo.money,17
+QA-14,QA-14,PHL-001,built,no,billing.checkout;overlay:dispenserx;pharmacist.pos,10
+QA-15,QA-15,FIN-004,built,yes,billing.packages,6
+QA-16,QA-16,CLN-003;CLN-004,built,no,doctor.consult;doctor.rx,19
+QA-17,QA-17,CLN-005;OPS-042;PLT-016,built,no,doctor.consult;owner.staff,44
+QA-18,QA-18,CLN-006,built,no,doctor.consult;doctor.specialty,7
+QA-19,QA-19,OPS-037;PLT-027,built,no,,12
+QA-20,QA-20,ACC-028,built,no,reception.patients,9
+QA-21,QA-21,OPS-061,built,no,owner.setup;platform.onboard;platform.regions,8
+QA-22,QA-22,ACC-005;FEF-011;PLT-028,built,no,doctor.myday;doctor.schedule;reception.arrivals;reception.calendar,22
+QA-23,QA-23,ACC-001;ACC-015;ACC-024,built,no,doctor.myday;doctor.schedule;reception.arrivals;solo.today;whatsapp.chat,17
+QA-24,QA-24,ACC-025;ACC-026,built,yes,owner.workflows;reception.arrivals;reception.calendar,8
+QA-25,QA-25,FIN-005,built,no,billing.dayclose;owner.finance,6
+QA-26,QA-26,PLT-012;PLT-014,built,no,doctor.consult;owner.compliance;owner.privacy;owner.staff,12
+QA-27,QA-27,PLT-003,built,no,,9
+QA-28,QA-28,OPS-005;OPS-043,built,no,,5
+QA-29,QA-29,COM-003;COM-010;OPS-014;OPS-045,built,no,platform.health;reception.messages;whatsapp.chat,20
+QA-30,QA-30,COM-001;COM-002;COM-030;OPS-045,built,no,owner.privacy;reception.messages;whatsapp.chat,19
+QA-31,QA-31,ACC-025;ACC-026,built,yes,owner.workflows;reception.arrivals;reception.calendar,8
+QA-32,QA-32,ACC-002,built,no,doctor.myday;nurse.triage;reception.arrivals,12
+QA-33,QA-33,ADM-018;PLT-059,partial,no,owner.plan;owner.staff;platform.revenue;platform.tenants,23
+QA-34,QA-34,OPS-031,missing,no,,2
+QA-35,QA-35,OPS-034;OPS-035,built,no,,15
+QA-36,QA-36,OPS-031,missing,no,,2
+QA-37,QA-37,OPS-053;PLT-002,built,no,,3
+QA-38,QA-38,ACC-005;PLT-028,built,no,doctor.schedule;reception.arrivals;reception.calendar,12
+QA-39,QA-39,PHL-005;PHL-006;PHL-009;PHL-011,built,no,overlay:batch;overlay:dispenserx;overlay:phexpret;overlay:phreturn;pharmacist.dispense;pharmacist.pos;pharmacist.stock,14
+QA-40,QA-40,OPS-003,built,no,owner.privacy,11
+QA-41,QA-41,PLT-013,built,no,owner.compliance;owner.privacy,6
+QA-42,QA-42,OPS-037;PLT-027,built,no,,12
+Quick win #1,Quick,PLT-037,built,no,,2
+Quick win #10,Quick,FEF-005,built,no,doctor.consult,10
+Quick win #11,Quick,PLT-012,built,no,doctor.consult;owner.compliance;owner.privacy,9
+Quick win #13,Quick,CLN-003,built,no,doctor.consult;doctor.rx,6
+Quick win #14,Quick,OPS-025,built,no,platform.health,5
+Quick win #15,Quick,PLT-027,built,no,,9
+Quick win #16,Quick,COM-005,built,yes,billing.packages,5
+Quick win #17,Quick,FEF-006,built,yes,reception.arrivals,1
+Quick win #2,Quick,PLT-003,built,no,,9
+Quick win #4,Quick,FEF-001,built,no,,2
+Quick win #5,Quick,OPS-031,missing,no,,2
+Quick win #6,Quick,OPS-001,built,no,doctor.patients;reception.patients,3
+Quick win #7,Quick,OPS-003,built,no,owner.privacy,11
+Quick win #8,Quick,FEF-003,built,yes,owner.staff,4
+Quick win #9,Quick,FEF-004,built,yes,doctor.myday;nurse.triage;reception.arrivals,3
+R-05,R-05,COM-013,built,no,owner.growth;owner.integrations;platform.health,8
+RBAC Matrix,RBAC,PLT-016,built,yes,owner.staff,11
+RBAC-Custom-*,RBAC-Custom-*,PLT-016,built,yes,owner.staff,11
+RBAC-Doctor-*,RBAC-Doctor-*,PLT-016,built,yes,owner.staff,11
+RBAC-Nurse-*,RBAC-Nurse-*,PLT-016,built,yes,owner.staff,11
+RBAC-Owner-ClinicalReco,RBAC-Owner-ClinicalReco,CLN-005,built,no,doctor.consult;owner.staff,31
+RBAC-Receptioni-*,RBAC-Receptioni-*,PLT-016,built,yes,owner.staff,11
+RBD Act 1969,RBD,HOS-051,missing,no,hospops.mrd,0
+RBD Act 1969 MCCD Form 4,RBD,HOS-052,missing,no,er.board;hospops.mrd;ward.discharge,0
+RCP NEWS2 (2017),RCP,HOS-009,missing,no,doctor.inpatients;ward.beds,0
+RCP-01,RCP-01,FEF-028;FEF-053,built,no,reception.arrivals;reception.billing;reception.calendar;reception.checkin;reception.display;reception.messages;reception.patients;reception.requests,8
+RCP-02,RCP-02,IDC-004,built,no,reception.checkin;reception.patients,5
+RCP-08,RCP-08,FEF-047,built,no,billing.checkout;billing.invoices;reception.billing,2
+RCP-09,RCP-09,ACC-004,built,no,doctor.schedule;reception.calendar,9
+RCP-11,RCP-11,CLN-016,built,no,nurse.inbox;reception.messages,5
+RCP-12,RCP-12,ADM-044,built,yes,billing.dayclose;reception.arrivals,3
+RM D10,RM,CLN-002;OPS-044,partial,no,doctor.consult;owner.compliance;owner.staff;reception.arrivals,5
+RM D2,RM,OPS-018;OPS-019,missing,no,,0
+RM D3,RM,ACC-059,missing,no,patient.book;patient.family;patient.home,0
+RM D4,RM,CLN-025,built,no,doctor.consult;pharmacist.dispense;reception.billing,6
+RM D5,RM,CLN-038,missing,no,owner.compliance;owner.privacy,0
+RM D7,RM,CLN-004;CLN-018;CLN-032,built,no,doctor.consult;doctor.rx,19
+RM D8,RM,COM-011;COM-012;COM-017,built,no,owner.integrations;platform.onboard;reception.messages;solo.setup;whatsapp.chat,15
+RM §1,RM,OPS-051;PLT-051,missing,no,owner.compliance;platform.health;platform.support,0
+RM §4,RM,COM-005,built,yes,billing.packages,5
+RM §5,RM,IDC-019;PLT-031,built,no,owner.integrations;pharmacist.pos;reception.arrivals,3
+RM §5 Phase 0 exit,RM,OPS-008;OPS-046;OPS-048,built,no,doctor.patients;owner.compliance;reception.arrivals;reception.patients,19
+RM §5 Phase 1 exit,RM,OPS-050,built,no,owner.ops;owner.reports,2
+RM §5 Phase 2 exit,RM,OPS-051,missing,no,owner.compliance,0
+RM §7,RM,PLT-052,built,no,,6
+RM §8,RM,OPS-050,built,no,owner.ops;owner.reports,2
+RM §8 pilot design,RM,OPS-049,built,no,billing.checkout;doctor.consult;reception.arrivals;solo.today,1
+RP-01,RP-01,ACC-019;ADM-041;ADM-042;ADM-045;ADM-046;ADM-052;HOS-017;HOS-055;OPS-010,partial,no,owner.finance;owner.ops;owner.overview;owner.reports;ward.ot,20
+RP-02,RP-02,ADM-048;ADM-050;FIN-043,partial,no,billing.claims;owner.finance;owner.reports,4
+RP-03,RP-03,ADM-043,built,yes,owner.overview;solo.money,4
+RSK-04,RSK-04,PHL-022,built,no,pharmacist.registers,7
+RSK-05,RSK-05,COM-015,built,no,owner.integrations;owner.plan,10
+RX-01,RX-01,CLN-009;CLN-022,built,no,doctor.consult;doctor.rx;solo.consult,8
+RX-02,RX-02,CLN-018;CLN-019;CLN-020;CLN-021,built,no,doctor.consult;doctor.rx;pharmacist.stock,10
+RX-03,RX-03,CLN-023;FIN-045,partial,no,billing.checkout;billing.invoices;doctor.consult;patient.records;pharmacist.dispense,11
+RX-04,RX-04,CLN-023;CLN-024;PHL-024,built,no,doctor.consult;patient.records;pharmacist.dispense;pharmacist.registers,19
+RX-05,RX-05,CLN-025;PHL-034,built,no,doctor.consult;overlay:scanrx;pharmacist.dispense;reception.billing,11
+RX-06,RX-06,CLN-026,built,no,doctor.consult,1
+RX-07,RX-07,CLN-029;CLN-031;PHL-039;PHL-040,missing,no,doctor.consult;overlay:dispenserx;owner.integrations;pharmacist.dispense;pharmacist.pos,0
+SC-03,SC-03,FIN-018,built,no,billing.checkout;owner.finance,12
+SC-05,SC-05,FEF-005;FEF-035,built,no,doctor.consult,11
+SC-06,SC-06,IDC-030,built,no,doctor.consult;owner.compliance;owner.privacy,7
+SC-08,SC-08,IDC-001,built,no,doctor.consult;doctor.patients,9
+SC-09,SC-09,IDC-001,built,no,doctor.consult;doctor.patients,9
+SC-10,SC-10,IDC-001,built,no,doctor.consult;doctor.patients,9
+SC-11,SC-11,FIN-013,built,no,billing.dayclose;billing.invoices;owner.finance,7
+SC-12,SC-12,FEF-019,built,no,owner.staff,4
+SC-15,SC-15,PLT-021,built,no,,3
+SC-19,SC-19,FEF-010,built,no,,4
+SC-23,SC-23,FEF-010,built,no,,4
+SC-26,SC-26,IDC-015,built,no,patient.records;whatsapp.chat,10
+SC-27,SC-27,COM-041,built,no,patient.privacy;whatsapp.chat,6
+SC-28 (NB-191),SC-28,COM-014,built,yes,owner.integrations,4
+SC-29,SC-29,COM-028;IDC-006,built,no,owner.growth;owner.privacy;patient.privacy;reception.messages,9
+SC-29 (NB-196),SC-29,COM-002,built,no,owner.privacy;reception.messages;whatsapp.chat,3
+SC-30,SC-30,IDC-008,built,no,patient.family,4
+SC-31,SC-31,COM-026,built,no,owner.integrations;whatsapp.chat,5
+SC-32,SC-32,FEF-001,built,no,,2
+SC-39,SC-39,CLN-035,built,no,doctor.consult,2
+SC-40,SC-40,FEF-021,built,yes,pharmacist.pos;reception.arrivals,1
+SC-48,SC-48,IDC-004,built,no,reception.checkin;reception.patients,5
+SC-50,SC-50,PLT-048,built,no,owner.privacy;patient.privacy,7
+SC-51,SC-51,PLT-047,built,no,owner.privacy;patient.privacy;whatsapp.chat,8
+SC-52,SC-52,PLT-049,built,no,owner.privacy,8
+SC-53,SC-53,PLT-048,built,no,owner.privacy;patient.privacy,7
+SC-54,SC-54,PLT-052,built,no,,6
+SC-55,SC-55,ADM-002,built,yes,owner.plan;owner.setup;platform.onboard,6
+SC-56,SC-56,FIN-019;FIN-020,built,no,billing.checkout;owner.integrations;reception.billing;solo.money;whatsapp.chat,11
+SC-57,SC-57,FIN-050;FIN-051;FIN-052,missing,no,billing.checkout;billing.invoices;owner.compliance;owner.integrations;platform.health,0
+SC-58,SC-58,FIN-010,built,no,billing.invoices,5
+SC-59,SC-59,CLN-004,built,no,doctor.consult;doctor.rx,13
+SC-60,SC-60,CLN-003,built,no,doctor.consult;doctor.rx,6
+SC-61,SC-61,CLN-004;CLN-056,built,no,doctor.consult;doctor.myday;doctor.rx;doctor.specialty,19
+SC-65,SC-65,CLN-002;CLN-007,partial,no,owner.compliance,3
+SC-67,SC-67,PLT-054,built,no,,4
+SEC-01,SEC-01,PLT-001,built,no,,6
+SEC-02,SEC-02,PLT-012;PLT-014,built,no,doctor.consult;owner.compliance;owner.privacy;owner.staff,12
+SEC-03,SEC-03,OPS-003,built,no,owner.privacy,11
+SEC-04,SEC-04,OPS-033;PLT-018;PLT-021,built,no,,11
+SEC-05,SEC-05,PLT-003,built,no,,9
+SEC-06,SEC-06,IDC-001;IDC-027,built,no,doctor.consult;doctor.patients;owner.privacy,12
+SEC-07,SEC-07,PLT-003,built,no,,9
+SEC-08,SEC-08,PLT-015,built,yes,owner.staff,2
+SEC-09,SEC-09,PLT-039,built,no,owner.compliance;patient.privacy,7
+SEC-10,SEC-10,PLT-005,built,yes,owner.staff;platform.tenants,10
+SEC-11,SEC-11,PLT-044,built,no,,5
+SEC-12,SEC-12,OPS-028;PLT-037,built,no,,12
+SEC-14,SEC-14,PLT-056;PLT-057,built,no,owner.compliance;platform.support,12
+SEC-15,SEC-15,FEF-009,built,no,,5
+SEC-16,SEC-16,PLT-007,built,no,owner.staff;platform.tenants,7
+SEC-17,SEC-17,FEF-009;FEF-010,built,no,,7
+SEC-18,SEC-18,PLT-006;PLT-008,built,no,,17
+SEC-19,SEC-19,PLT-029,built,no,doctor.consult,9
+SEC-20,SEC-20,PLT-056;PLT-057,built,no,owner.compliance;platform.support,12
+SEC-21,SEC-21,PLT-003,built,no,,9
+SEC-22,SEC-22,PLT-004,built,yes,owner.staff,4
+SEC-23,SEC-23,OPS-032,built,no,,2
+SEC-24,SEC-24,OPS-034;OPS-035,built,no,,15
+SEC-25,SEC-25,IDC-001;IDC-027,built,no,doctor.consult;doctor.patients;owner.privacy,12
+SEC-26,SEC-26,PLT-002,built,no,,1
+SEC-27,SEC-27,OPS-067;PLT-038,built,no,doctor.consult;owner.compliance;platform.health,8
+SEC-28,SEC-28,OPS-013;OPS-068;OPS-069,partial,no,owner.compliance;owner.privacy;platform.health,9
+SEC-29,SEC-29,IDC-002;OPS-054;PLT-047;PLT-048;PLT-049,built,no,owner.privacy;patient.privacy;platform.health;platform.regions;whatsapp.chat,22
+SEC-30,SEC-30,OPS-031,missing,no,,2
+SEC-31,SEC-31,FEF-001,built,no,,2
+SEC-32,SEC-32,PLT-019,built,no,,10
+SEC-33,SEC-33,OPS-003,built,no,owner.privacy,11
+SEC-34,SEC-34,PLT-007,built,no,owner.staff;platform.tenants,7
+SEC-35,SEC-35,PLT-007,built,no,owner.staff;platform.tenants,7
+SEC-36,SEC-36,PLT-012,built,no,doctor.consult;owner.compliance;owner.privacy,9
+SEC-37,SEC-37,PLT-056;PLT-057,built,no,owner.compliance;platform.support,12
+SPEC-Ayurveda,SPEC-Ayurveda,CLN-057,built,no,doctor.consult;doctor.specialty,3
+SPEC-Dentist,SPEC-Dentist,CLN-050,built,no,doctor.consult;doctor.specialty,4
+SPEC-Dermatologist,SPEC-Dermatologist,CLN-047,built,no,doctor.specialty;solo.specialty,7
+SPEC-ENT,SPEC-ENT,CLN-054,built,no,doctor.consult;doctor.specialty,3
+SPEC-General Physician,SPEC-General,CLN-045;CLN-046,built,no,doctor.consult;doctor.myday;doctor.recalls;doctor.specialty;nurse.triage;solo.consult,8
+SPEC-Gynaecology,SPEC-Gynaecology,CLN-056,built,no,doctor.myday;doctor.specialty,6
+SPEC-Homeopathy,SPEC-Homeopathy,CLN-057,built,no,doctor.consult;doctor.specialty,3
+SPEC-Orthopaedic,SPEC-Orthopaedic,CLN-055,built,no,billing.packages;doctor.myday;doctor.specialty,4
+SSA-01,SSA-01,PLT-058;PLT-059;PLT-062,built,no,owner.plan;platform.onboard;platform.revenue;platform.tenants,28
+SSA-02,SSA-02,FEF-019;FEF-029;FEF-052;FEF-059,built,no,doctor.consult;doctor.myday;owner.overview;owner.staff;platform.health;platform.onboard;platform.regions;platform.revenue;platform.support;platform.tenants;reception.arrivals,8
+SSA-04,SSA-04,PLT-057,built,no,owner.compliance;platform.support,5
+SSA-05,SSA-05,PLT-043;PLT-051,missing,no,owner.compliance;platform.health;platform.support,0
+SSA-06,SSA-06,COM-022,built,no,owner.growth;owner.integrations;platform.health,4
+SSA-11,SSA-11,PLT-054;PLT-056,built,no,platform.support,13
+SSA-11 regulatory watch,SSA-11,FIN-046,missing,no,billing.invoices;owner.integrations,0
+SYS-01,SYS-01,PLT-003;PLT-006;PLT-008,built,no,,26
+SYS-02,SYS-02,IDC-002;IDC-004;IDC-006,built,no,owner.privacy;patient.privacy;reception.checkin;reception.patients,9
+SYS-04,SYS-04,ACC-005;FEF-045,partial,no,doctor.schedule;reception.arrivals;reception.calendar,8
+SYS-06,SYS-06,FIN-018;PLT-026,built,no,billing.checkout;owner.finance;reception.arrivals;reception.billing,21
+SYS-07 reason list,SYS-07,COM-043,built,no,reception.arrivals;reception.calendar;whatsapp.chat,7
+SYS-09,SYS-09,FEF-047;FIN-010,built,no,billing.checkout;billing.invoices;reception.billing,7
+SYS-10,SYS-10,FIN-037,missing,no,billing.preauth,0
+SYS-11,SYS-11,CLN-042;CLN-049;FEF-036;FEF-044,partial,no,doctor.myday;doctor.specialty;owner.plan;owner.staff;patient.book;patient.home;patient.privacy;reception.arrivals;whatsapp.chat,14
+SYS-13,SYS-13,IDC-052;PLT-013;PLT-038;PLT-039;PLT-040,partial,no,owner.compliance;owner.privacy;patient.privacy;platform.health,18
+SYS-14,SYS-14,PLT-062;PLT-063,built,no,platform.health;platform.onboard;platform.regions;platform.tenants,20
+SYS-18,SYS-18,FEF-047;FEF-061;IDC-015;PLT-029;PLT-030;PLT-041,built,no,billing.checkout;billing.invoices;doctor.consult;nurse.triage;owner.compliance;patient.book;patient.home;patient.privacy;patient.records;reception.billing;whatsapp.chat,22
+SYS-19,SYS-19,IDC-035,missing,no,patient.home,0
+SYS-20,SYS-20,PHL-004;PLT-059,built,no,owner.plan;owner.setup;pharmacist.stock;platform.revenue;platform.tenants,24
+SYS-21,SYS-21,ACC-013,built,no,owner.workflows;solo.setup;solo.today,4
+SYS-22,SYS-22,FEF-021;PLT-031,built,no,pharmacist.pos;reception.arrivals,3
+SYS-23,SYS-23,FEF-026,built,no,owner.ops;owner.overview;owner.reports,3
+SYS-24,SYS-24,IDC-039;IDC-054;PLT-022;PLT-023;PLT-024;PLT-025,partial,no,doctor.myday;owner.overview;owner.privacy;owner.setup;reception.patients,15
+SYS-25,SYS-25,PLT-025,built,no,owner.overview;owner.setup,3
+Surviving Sepsis Campaign hour-1 bundle,Surviving,HOS-023,missing,no,er.pathways;er.triage,0
+T-014,T-014,OPS-031,missing,no,,2
+T-021 hazard log,T-021,PHL-050,built,no,doctor.results;lab.validate;overlay:criticalcall,6
+T-034 (queue CAS pattern),T-034,HOS-005,missing,no,ward.admit;ward.beds,0
+T-077,T-077,ACC-039,built,no,whatsapp.chat,1
+T-110,T-110,OPS-030,missing,no,platform.revenue,0
+T-130,T-130,OPS-058,built,no,owner.integrations,2
+T-151 refill rules,T-151,PHL-015,built,no,overlay:dispenserx;pharmacist.dispense,10
+T-165,T-165,IDC-011,built,no,patient.family;reception.calendar,4
+T-197,T-197,PHL-036,built,no,pharmacist.pos,4
+T-214,T-214,HOS-046,missing,no,hospops.stores,0
+T-237,T-237,COM-051,built,no,owner.privacy;patient.privacy;whatsapp.chat,5
+T-244 (email reports),T-244,COM-029,built,no,billing.invoices;owner.reports,4
+T-273,T-273,OPS-063,missing,no,platform.regions;platform.tenants,0
+T-287 AC 'nursing charting on the same record',T-287,HOS-010,missing,no,ward.beds,0
+T-301 chronic registers,T-301,COM-053,built,no,doctor.recalls;doctor.specialty;owner.growth,3
+T-303,T-303,HOS-016,missing,no,ward.ot,0
+T-308 child protections,T-308,COM-053,built,no,doctor.recalls;doctor.specialty;owner.growth,3
+T-317,T-317,IDC-013,built,no,patient.family;patient.privacy,5
+T-334,T-334,COM-058,missing,no,owner.compliance;owner.growth;owner.privacy,0
+T-344,T-344,COM-032,built,no,nurse.inbox;reception.messages,5
+T-365,T-365,COM-015,built,no,owner.integrations;owner.plan,10
+T-369 (later),T-369,COM-016,built,no,owner.integrations;whatsapp.chat,6
+T-374 AC,T-374,HOS-018;HOS-019,missing,no,doctor.inpatients;patient.records;ward.beds;ward.discharge,0
+T-375,T-375,FEF-060,missing,no,er.ambulance;er.board;er.mlc;er.pathways;er.triage;hospops.bloodbank;hospops.cssd;hospops.dietary;hospops.fleet;hospops.mrd;hospops.roster;hospops.stores;radiology.critical;radiology.report;radiology.schedule;radiology.worklist;ward.admit;ward.beds;ward.discharge;ward.mar;ward.ot,0
+T-375 AC 'ER board with door-to-doctor time',T-375,HOS-022,missing,no,er.board,0
+T-375 AC 'disposition to admit/transfer/discharge',T-375,HOS-024,missing,no,er.board,0
+T-375 AC 'medico-legal case register (India)',T-375,HOS-025,missing,no,er.mlc,0
+T-375 AC 'quick registration of unknown patients',T-375,HOS-020,missing,no,er.board;er.triage,0
+T-375 AC 'triage with a standard scale (ESI/MTS)',T-375,HOS-021,missing,no,er.board;er.triage,0
+T-376 AC 'critical-finding escalation',T-376,HOS-033,missing,no,radiology.critical;radiology.report,0
+T-376 AC 'imaging orders from the consult',T-376,HOS-029,missing,no,doctor.consult;radiology.worklist,0
+"T-376 AC 'modality worklist (DICOM MWL)', 'PACS viewer link'",T-376,HOS-031,missing,no,owner.integrations;radiology.report;radiology.worklist,0
+T-376 AC 'modality worklist',T-376,HOS-030,missing,no,radiology.schedule;radiology.worklist,0
+"T-376 AC 'report templates with sign-off', 'report sent by secure link'",T-376,HOS-032,missing,no,doctor.consult;radiology.report,0
+T-377 AC 'component stock with expiry',T-377,HOS-036,missing,no,hospops.bloodbank,0
+T-377 AC 'cross-match and issue against an IPD/OT order',T-377,HOS-037,missing,no,er.pathways;hospops.bloodbank,0
+T-377 AC 'donor registration and screening',T-377,HOS-035,missing,no,hospops.bloodbank,0
+T-377 AC 'transfusion reaction log; statutory registers',T-377,HOS-039,missing,no,hospops.bloodbank,0
+T-378 AC 'department indents with approval; inter-store transfers',T-378,HOS-045,missing,no,hospops.stores,0
+T-378 AC 'issue to patient (billable) or cost centre',T-378,HOS-047,missing,no,hospops.stores;ward.beds,0
+T-378 AC 'item master for consumables; reorder levels; stock valuation',T-378,HOS-044,missing,no,hospops.stores,0
+T-379 AC 'instrument sets with barcodes; issue/return to OT and wards',T-379,HOS-040,missing,no,hospops.cssd,0
+T-379 AC 'sterilisation cycles and indicator results; recall of a failed load',T-379,HOS-041,missing,no,hospops.cssd,0
+T-380 AC 'allergy-aware kitchen lists per meal',T-380,HOS-043,missing,no,hospops.dietary,0
+"T-380 AC 'diet orders from the ward (type, restrictions, NPO); change history'",T-380,HOS-042,missing,no,hospops.dietary;ward.beds,0
+T-381 AC 'leave requests and approvals; shift swaps; attendance feeding the existing payroll CSV',T-381,HOS-054,missing,no,hospops.roster;owner.hr,0
+T-381 AC 'weekly roster per ward/department with skill mix',T-381,HOS-053,missing,no,hospops.roster;owner.hr,0
+T-382 AC 'ICD coding of discharges',T-382,HOS-049,missing,no,hospops.mrd,0
+T-382 AC 'incomplete-chart worklist per doctor; physical file tracking',T-382,HOS-048,missing,no,doctor.records;hospops.mrd,0
+T-382 AC 'release-of-information requests with consent check and audit',T-382,HOS-050,missing,no,doctor.records;hospops.mrd;patient.privacy,0
+T-383 AC,T-383,HOS-052,missing,no,er.board;hospops.mrd;ward.discharge,0
+T-383 AC 'birth registration forms per market; certificate print; register export',T-383,HOS-051,missing,no,hospops.mrd,0
+T-384 AC,T-384,HOS-026,missing,no,er.ambulance;hospops.fleet,0
+T-384 AC 'hand-over to ER',T-384,HOS-027,missing,no,er.ambulance;er.board,0
+V2-004,V2-004,PHL-010,built,yes,overlay:phadjust;pharmacist.stock,6
+V33 note: delay broadcast bypasses prayer hold,V33,COM-024,built,no,owner.growth;owner.setup;solo.setup,8
+V46 header (inbound deferred),V46,COM-030,built,no,reception.messages,8
+V47 header notes,V47,COM-013,built,no,owner.growth;owner.integrations;platform.health,8
+WHO MCCD format,WHO,HOS-052,missing,no,er.board;hospops.mrd;ward.discharge,0
+WHO Surgical Safety Checklist (2009),WHO,HOS-015,missing,no,ward.ot,0
+doc01 Dubai Drug Codes mandatory,doc01,FIN-041,missing,no,billing.claims,0
+doc01 HIE table (HL7 v2.5.1 / FHIR R4),doc01,HOS-003,missing,no,owner.integrations,0
+doc01 India payer landscape (NHCX),doc01,FIN-037,missing,no,billing.preauth,0
+doc01 India regulation,doc01,HOS-034,missing,no,radiology.report;radiology.worklist,0
+"doc01 NPHIES FHIR, ICD-10-AM/ACHI/SBS",doc01,FIN-054,missing,no,billing.preauth;doctor.consult,0
+doc01 Shafafiya PBM fields,doc01,FIN-057,missing,no,billing.claims;billing.preauth,0
+doc01 UAE DHPO,doc01,FIN-042,missing,no,billing.claims;owner.finance,0
+doc01 UAE DHPO/eClaimLink,doc01,FIN-040,missing,no,billing.preauth;doctor.consult,0
+doc01 UAE e-invoicing (Peppol),doc01,FIN-046,missing,no,billing.invoices;owner.integrations,0
+doc01 UAE payer landscape,doc01,FIN-039,missing,no,billing.preauth;reception.arrivals;reception.requests;whatsapp.chat,0
+doc01 VAT 15% / 0% Saudi nationals,doc01,FIN-048,missing,no,billing.checkout;billing.invoices,0
+doc01 ZATCA Phase 2,doc01,FIN-051,missing,no,billing.checkout;billing.invoices,0
+doc01 ZATCA Wave 25,doc01,FIN-050,missing,no,owner.compliance;owner.integrations,0
+doc01 retention table,doc01,HOS-025,missing,no,er.mlc,0
+doc01 §1.4 Qatar,doc01,FIN-045,missing,no,billing.checkout;billing.invoices,0
+doc01 §10.3 (1),doc01,COM-007,built,no,,3
+doc01 §10.3 (2),doc01,ACC-039,built,no,whatsapp.chat,1
+doc01 §10.3 Comms interfaces,doc01,COM-004,built,yes,,5
+doc01 §10.3 Notifications merge into Comms,doc01,COM-029,built,no,billing.invoices;owner.reports,4
+doc01 §10.3 data ownership,doc01,COM-008,built,no,,3
+doc01 §4 e-invoicing,doc01,FIN-011,built,no,billing.invoices;owner.reports,9
+doc01 §4 indirect tax,doc01,FIN-009;FIN-045,partial,no,billing.checkout;billing.invoices;owner.prices,2
+doc01 §5 idempotency,doc01,ACC-038,built,no,whatsapp.chat,5
+doc01 §6 OTP pumping,doc01,COM-009,built,no,,3
+doc01 §7.1,doc01,COM-003,built,no,reception.messages,4
+doc01 §7.1 one global WABA,doc01,COM-011,built,no,owner.integrations;whatsapp.chat,3
+doc02 §3.2-3.3,doc02,OPS-003,built,no,owner.privacy,11
+doc02 §3.4,doc02,PLT-018;PLT-056,built,no,platform.support,12
+doc02 §3.4-3.5,doc02,PLT-019,built,no,,10
+doc02 §4.1,doc02,PLT-001,built,no,,6
+doc02 §4.2,doc02,PLT-007,built,no,owner.staff;platform.tenants,7
+doc02 §4.3,doc02,PLT-003,built,no,,9
+doc02 §4.5,doc02,PLT-012,built,no,doctor.consult;owner.compliance;owner.privacy,9
+doc02 §5.4,doc02,PLT-015,built,yes,owner.staff,2
+doc02 §7,doc02,PLT-038;PLT-039,built,no,owner.compliance;patient.privacy;platform.health,11
+doc02 §8,doc02,PLT-037;PLT-044,built,no,,7
+doc02 §9,doc02,PLT-027,built,no,,9
+doc03 CL-01,doc03,CLN-015,missing,no,doctor.myday;doctor.results,0
+doc03 §2,doc03,PHL-005,built,no,overlay:batch;pharmacist.stock,4
+doc05 EP19 secure links,doc05,HOS-019,missing,no,doctor.inpatients;patient.records;ward.discharge,0
+doc05 EP40,doc05,PLT-010;PLT-011,missing,no,owner.staff,0
+doc05 EP41,doc05,HOS-004,missing,no,doctor.consult;ward.admit,0
+doc05 Phase 5 exit criteria,doc05,HOS-055,missing,no,owner.ops;owner.overview,0
+"doc05 §3.11, §4.9",doc05,COM-003,built,no,reception.messages,4
+doc05 §4 WhatsApp row: 100% of STOPs honoured < 1 min,doc05,COM-002,built,no,owner.privacy;reception.messages;whatsapp.chat,3
+doc05 §4.11,doc05,COM-001,built,no,reception.messages;whatsapp.chat,7
+doc05 §4.5 booking/reminder burst,doc05,COM-020,missing,no,owner.growth;platform.health,2
+doc05 §4.9,doc05,COM-010;COM-023,built,no,reception.calendar;whatsapp.chat,10
+doc06 7.5 event-to-screen < 2 s,doc06,HOS-006,missing,no,doctor.inpatients;ward.beds,0
+doc06 ADR-05,doc06,HOS-005,missing,no,ward.admit;ward.beds,0
+doc06 ADR-07,doc06,HOS-001,missing,no,owner.setup;ward.beds,0
+doc06 D10,doc06,CLN-002;CLN-018,partial,no,doctor.rx;owner.compliance,3
+doc06 D11,doc06,CLN-038,missing,no,owner.compliance;owner.privacy,0
+doc06 D12,doc06,IDC-026,built,no,,0
+doc06 D13,doc06,OPS-061,built,no,owner.setup;platform.onboard;platform.regions,8
+doc06 D2,doc06,OPS-052,built,no,platform.regions,3
+doc06 D3,doc06,PLT-061;PLT-063,built,no,platform.health;platform.regions;platform.tenants,13
+doc06 D4,doc06,PLT-032,built,no,,6
+doc06 D5,doc06,OPS-020,built,no,reception.arrivals,10
+doc06 D6,doc06,OPS-055,built,no,platform.regions,2
+doc06 D8,doc06,PLT-039,built,no,owner.compliance;patient.privacy,7
+doc06 D9,doc06,OPS-055,built,no,platform.regions,2
+doc06 quick win #12,doc06,ACC-001,built,no,doctor.schedule;reception.arrivals,3
+doc06 §1 lab as module,doc06,PHL-041,built,no,lab.catalog,9
+doc06 §4.3,doc06,ACC-038;ACC-039;COM-004;PHL-012,built,no,pharmacist.dispense;whatsapp.chat,17
+doc06 §4.4,doc06,CLN-036;COM-008;PLT-033;PLT-061;PLT-062,partial,no,doctor.consult;platform.onboard;platform.tenants,25
+doc06 §5 module layout,doc06,PHL-003,built,yes,,3
+doc06 §5.2,doc06,FEF-012;FEF-061,built,no,patient.book;patient.home;patient.privacy;patient.records,11
+doc06 §5.3,doc06,CLN-036,missing,no,doctor.consult,0
+doc06 §6.2,doc06,OPS-001;PLT-001;PLT-002;PLT-014,built,no,doctor.patients;owner.staff;reception.patients,14
+doc06 §6.3,doc06,ACC-002;FIN-001;FIN-003;OPS-004;PLT-004;PLT-015;PLT-026,built,no,billing.checkout;doctor.myday;nurse.triage;owner.staff;reception.arrivals;reception.billing;reception.patients;solo.money,43
+doc06 §6.4,doc06,CLN-007;FIN-004;IDC-001;PLT-005;PLT-006;PLT-028,built,no,billing.packages;doctor.consult;doctor.patients;owner.compliance;owner.staff;platform.tenants,44
+doc06 §6.4 DoD,doc06,OPS-048,built,no,owner.compliance,6
+doc06 §6.5,doc06,COM-007;FIN-005;FIN-006;FIN-008;FIN-012;OPS-033;OPS-049;PLT-007;PLT-008;PLT-009;PLT-019;PLT-036;PLT-053,built,no,billing.checkout;billing.dayclose;billing.invoices;doctor.consult;owner.finance;owner.setup;owner.staff;platform.tenants;reception.arrivals;reception.billing;solo.money;solo.today,61
+doc06 §6.5 QA S7,doc06,FEF-050,built,no,billing.checkout;billing.dayclose;billing.packages;doctor.consult;nurse.triage;owner.staff;pharmacist.pos;platform.onboard;reception.arrivals;reception.calendar,13
+doc06 §6.5 S7,doc06,OPS-059,built,no,platform.regions,1
+doc06 §6.5 S8,doc06,ACC-045;OPS-050;OPS-060,built,no,owner.ops;owner.reports;platform.health,5
+doc06 §6.6,doc06,COM-005,built,yes,billing.packages,5
+doc06 §6.6 quick win 3,doc06,CLN-001,built,no,doctor.consult;nurse.triage,3
+doc06 §7.1,doc06,OPS-031,missing,no,,2
+doc06 §7.1 stage 5,doc06,FEF-014,built,no,,8
+doc06 §7.1 stage 7,doc06,FEF-049;OPS-036,built,no,billing.checkout;doctor.consult;reception.arrivals,19
+doc06 §7.1 stages 8-9,doc06,OPS-044,built,no,doctor.consult;owner.staff;reception.arrivals,5
+doc06 §7.2,doc06,OPS-032;OPS-037,built,no,,5
+doc06 §7.2 PIT gate,doc06,FIN-010,built,no,billing.invoices,5
+doc06 §7.3,doc06,FEF-013;FEF-050,built,no,billing.checkout;billing.dayclose;billing.packages;doctor.consult;nurse.triage;owner.staff;pharmacist.pos;platform.onboard;reception.arrivals;reception.calendar,28
+doc06 §7.4 #1,doc06,OPS-040,built,no,,5
+doc06 §7.4 #11,doc06,OPS-045,built,no,reception.messages;whatsapp.chat,4
+doc06 §7.4 #3,doc06,OPS-041,built,yes,reception.arrivals,3
+doc06 §7.4 #4,doc06,OPS-042,built,no,owner.staff,5
+doc06 §7.4 #5,doc06,OPS-043,built,no,,3
+doc06 §7.4 item 8,doc06,FEF-049,built,no,billing.checkout;doctor.consult;reception.arrivals,15
+doc06 §7.5,doc06,OPS-046;OPS-047,built,no,reception.arrivals;reception.patients,3
+doc06 §7.5 webhook ack < 100 ms,doc06,COM-001,built,no,reception.messages;whatsapp.chat,7
+doc06 §7.6,doc06,ACC-019;ACC-045;COM-023;OPS-026;OPS-027;OPS-054,built,no,owner.ops;owner.overview;platform.health;platform.regions;reception.calendar;whatsapp.chat,14
+doc06 §7.6 (audit verify 100%),doc06,OPS-067,built,no,doctor.consult,3
+doc06 §8.2,doc06,PLT-051,missing,no,platform.health;platform.support,0
+doc06 §8.3,doc06,CLN-002;PLT-052,partial,no,owner.compliance,6
+doc07,doc07,PHL-034,built,no,overlay:scanrx;pharmacist.dispense,8
+doc07 5.5 patient-visible access log,doc07,HOS-050,missing,no,doctor.records;hospops.mrd;patient.privacy,0
+doc07 NABIDH,doc07,PHL-051,missing,no,patient.records,0
+doc07 flow (a),doc07,HOS-024,missing,no,er.board,0
+doc07 §9 patient endpoints,doc07,COM-050,built,yes,patient.family;patient.records;whatsapp.chat,2
+doc07 §9 table mapping,doc07,COM-008,built,no,,3
+doc07 §ABDM M2,doc07,PHL-051,missing,no,patient.records,0
+doc07 §Patient API,doc07,FEF-061,built,no,patient.book;patient.home;patient.privacy;patient.records,2
+e-RaktKosh,e-RaktKosh,HOS-036,missing,no,hospops.bloodbank,0
+prototype doctor.results,prototype,CLN-015,missing,no,doctor.myday;doctor.results,0
+prototype doctor.results K+ case,prototype,CLN-037,missing,no,doctor.consult;doctor.results,0
+prototype eRxName India,prototype,CLN-028,missing,no,doctor.consult;patient.records,0
+prototype eRxName KSA,prototype,CLN-031,missing,no,doctor.consult;owner.integrations,0
+prototype lab.catalog QC,prototype,PHL-054,built,no,lab.catalog,8
+prototype overlay:grievance,prototype,COM-058,missing,no,owner.compliance;owner.growth;owner.privacy,0
+prototype overlay:grn,prototype,PHL-029,missing,no,overlay:grn,0
+prototype owner.growth feedback tab,prototype,COM-057,built,no,owner.growth;owner.overview;whatsapp.chat,3
+prototype platform.regions (Doha),prototype,OPS-066,missing,no,platform.regions,0
+prototype reception.messages,prototype,COM-031,built,no,reception.messages;solo.today,2
+prototype reception.messages 'Send as SMS',prototype,COM-027,built,no,reception.messages;whatsapp.chat,4
+prototype reception.patients callback list,prototype,COM-055,built,no,doctor.recalls;owner.growth;reception.patients,3
+prototype/css/nb.css,prototype/css/nb.css,FEF-022,built,no,owner.overview;reception.arrivals,4
+prototype/js/core.js,prototype/js/core.js,FEF-052,built,yes,doctor.myday;owner.overview;reception.arrivals,2
+prototype/js/core.js NB.ROLES,prototype/js/core.js,FEF-053;FEF-054;FEF-055;FEF-056;FEF-057;FEF-058;FEF-059;FEF-060,partial,no,billing.checkout;billing.claims;billing.dayclose;billing.invoices;billing.packages;billing.preauth;doctor.consult;doctor.inpatients;doctor.myday;doctor.patients;doctor.recalls;doctor.records;doctor.results;doctor.rx;doctor.schedule;doctor.specialty;doctor.tele;er.ambulance;er.board;er.mlc;er.pathways;er.triage;hospops.bloodbank;hospops.cssd;hospops.dietary;hospops.fleet;hospops.mrd;hospops.roster;hospops.stores;lab.catalog;lab.collect;lab.results;lab.validate;lab.worklist;nurse.inbox;nurse.orders;nurse.procedures;nurse.triage;owner.bookingpage;owner.compliance;owner.finance;owner.growth;owner.hr;owner.integrations;owner.ops;owner.overview;owner.payouts;owner.plan;owner.prices;owner.privacy;owner.reports;owner.setup;owner.staff;owner.workflows;pharmacist.dispense;pharmacist.insights;pharmacist.pos;pharmacist.purchase;pharmacist.registers;pharmacist.stock;platform.health;platform.onboard;platform.regions;platform.revenue;platform.support;platform.tenants;radiology.critical;radiology.report;radiology.schedule;radiology.worklist;reception.arrivals;reception.billing;reception.calendar;reception.checkin;reception.display;reception.messages;reception.patients;reception.requests;solo.consult;solo.money;solo.patients;solo.setup;solo.specialty;solo.today;ward.admit;ward.beds;ward.discharge;ward.mar;ward.ot,9
+roadmap D11,roadmap,HOS-002,built,no,owner.integrations;owner.plan,6
