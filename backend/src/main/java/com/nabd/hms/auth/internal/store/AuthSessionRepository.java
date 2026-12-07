@@ -45,6 +45,12 @@ public class AuthSessionRepository {
         );
     }
 
+    /** PLT-012: true when this session is the emergency session of a break-glass grant (its token carries the bg claim). */
+    public boolean isBreakGlassSession(UUID tenantId, UUID sessionId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM break_glass_grants WHERE tenant_id = ? AND session_id = ?)", Boolean.class, tenantId, sessionId));
+    }
+
     /** PLT-007: when the refresh family of this session was first signed in. */
     public Instant familyStartedAt(UUID tenantId, UUID sessionId) {
         return jdbc.queryForObject("SELECT family_started_at FROM sessions WHERE tenant_id = ? AND id = ?",
