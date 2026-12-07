@@ -39,10 +39,14 @@ class WhatsAppSendHandler implements OutboxEventHandler {
     private final OptOutRegistry optOut;
     private final WhatsAppMessageService messages;
     private final java.time.Clock clock;
+    private final com.nabd.hms.common.SandboxMessagingLock sandbox;
+    private final com.nabd.hms.common.AuditService audit;
 
     WhatsAppSendHandler(WhatsAppMessageRepository repo, WhatsAppClient client, ObjectMapper objectMapper,
                         TenantScope tenantScope, OutboxProperties outbox, OptOutRegistry optOut, WhatsAppMessageService messages,
-                        java.time.Clock clock) {
+                        java.time.Clock clock, com.nabd.hms.common.SandboxMessagingLock sandbox, com.nabd.hms.common.AuditService audit) {
+        this.sandbox = sandbox;
+        this.audit = audit;
         this.messages = messages;
         this.clock = clock;
         this.optOut = optOut;
@@ -131,6 +135,12 @@ class WhatsAppSendHandler implements OutboxEventHandler {
         }
         if (msg.patientId() != null && "MARKETING".equals(msg.templateCategory()) && !repo.hasConsent(msg.patientId(), "marketing")) {
             repo.markBlocked(id, "marketing template needs marketing consent"); // COM-013: also after Meta re-categorised it
+            return null;
+        }
+        if (!sandbox.allowsRecipient(tenantId, msg.toPhone())) { // PLG-OTP anti-spam: a trialing, unconverted clinic reaches only its owner
+            repo.markBlocked(id, "trial sandbox: recipient is not the owner");
+            audit.record(tenantId, "system", null, "Messaging", "System", null, "messaging.sandbox_blocked", "whatsapp_message", id, null,
+                    java.util.Map.of("reason", "trial_unconverted")); // ids only: no number, no template params
             return null;
         }
         if (!isOptOutConfirmation(msg) && optedOut(tenantId, msg)) {

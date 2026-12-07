@@ -134,6 +134,19 @@ class S7QaBOtpTest {
     }
 
     @Test
+    void plg_trialSignupPurposeIsAcceptedWithNoTenantAndRefusedWithOne() throws Exception {
+        String p = phone();
+        mvc.perform(post("/internal/v1/otp/send").header("X-Internal-Token", TOKEN).contentType(MediaType.APPLICATION_JSON).content(body(p, "314159", "trial_signup")))
+                .andExpect(status().isAccepted());
+        assertThat(queued(p)).isEqualTo(1);
+        assertThat(su.queryForObject("SELECT count(*) FROM otp_send_log WHERE purpose = 'trial_signup' AND tenant_id IS NULL", Long.class)).isEqualTo(1);
+        String withTenant = "{\"tenantId\":\"" + UUID.randomUUID() + "\",\"phoneE164\":\"" + p + "\",\"code\":\"314159\",\"purpose\":\"trial_signup\",\"language\":\"en\"}";
+        mvc.perform(post("/internal/v1/otp/send").header("X-Internal-Token", TOKEN).contentType(MediaType.APPLICATION_JSON).content(withTenant))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_OTP_REQUEST"));
+        assertThat(queued(p)).isEqualTo(1);
+    }
+
+    @Test
     void ot01_fiveAccepted_sixthIs429AndNothingIsQueued() throws Exception {
         String p = phone();
         for (int i = 0; i < 5; i++) send(p, "20000" + i).andExpect(status().isAccepted()).andExpect(jsonPath("$.channel").value("whatsapp"));
