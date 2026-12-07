@@ -6,7 +6,6 @@ import tools.jackson.databind.json.JsonMapper;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -87,7 +86,7 @@ final class HiuBundleParser {
             return OffsetDateTime.parse(s.strip()).toInstant();
         } catch (DateTimeParseException e) {
             try {
-                return LocalDate.parse(s.strip().length() > 10 ? s.strip().substring(0, 10) : s.strip()).atStartOfDay().toInstant(ZoneOffset.UTC);
+                return LocalDate.parse(s.strip().length() > 10 ? s.strip().substring(0, 10) : s.strip()).atStartOfDay(java.time.ZoneId.of("UTC")).toInstant();
             } catch (DateTimeParseException e2) {
                 return null;
             }

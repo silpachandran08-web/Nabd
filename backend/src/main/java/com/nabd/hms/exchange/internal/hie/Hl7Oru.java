@@ -4,7 +4,6 @@ import com.nabd.hms.exchange.api.ClinicalFhir.LabResult;
 import com.nabd.hms.exchange.api.ConsultFhir.Patient;
 
 import java.time.Instant;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Set;
@@ -18,7 +17,7 @@ import java.util.UUID;
  */
 public final class Hl7Oru {
 
-    private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyyMMddHHmmss").withZone(ZoneOffset.UTC);
+    private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyyMMddHHmmss").withZone(java.time.ZoneId.of("UTC"));
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final Set<String> FLAGS = Set.of("N", "H", "L", "HH", "LL", "A");
 

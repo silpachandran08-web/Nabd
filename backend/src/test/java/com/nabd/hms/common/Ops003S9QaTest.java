@@ -31,7 +31,8 @@ class Ops003S9QaTest extends ApiTestBase {
 
     private static final Set<String> STORY_EXEMPT = Set.of("public.tenant_lifecycle_events", "master.support_tickets",
             "master.support_access_grants", "master.subscriptions", "master.discount_requests",
-            "master.tenant_feature_overrides", "master.provisioning_command_log"); // PLT-062: seventh reviewed operator-plane table; PLT-059: sixth reviewed operator-plane table, see rls-exemptions.txt
+            "master.tenant_feature_overrides", "master.provisioning_command_log",
+            "master.platform_checkouts", "master.platform_payment_events", "master.tenant_verifications", "master.tenant_verification_submissions"); // IN-4: four reviewed operator-plane tables in rls-exemptions.txt; PLT-062: seventh reviewed operator-plane table; PLT-059: sixth reviewed operator-plane table, see rls-exemptions.txt
 
     private JdbcTemplate su() {
         return new JdbcTemplate(superuserDataSource());

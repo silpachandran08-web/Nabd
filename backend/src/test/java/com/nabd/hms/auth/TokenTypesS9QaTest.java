@@ -94,6 +94,7 @@ class TokenTypesS9QaTest extends ApiTestBase {
             String m = methods.isEmpty() ? "GET" : methods.iterator().next().name();
             for (var p : pp.getPatterns()) {
                 if (p.getPatternString().startsWith("/v1/public/report-links/")) continue; // ADM-051: the link needs no session, a bearer is ignored by design
+                if (p.getPatternString().equals("/abdm/v3/hiu/health-information/transfer")) continue; // IDC-059: the HIP pushes here with no clinic session; authenticated by the known transaction id + one-time key, a bearer is ignored by design
                 String path = p.getPatternString().replaceAll("\\{[^}/]+\\}", UUID.randomUUID().toString());
                 out.add(new String[]{m, path});
             }

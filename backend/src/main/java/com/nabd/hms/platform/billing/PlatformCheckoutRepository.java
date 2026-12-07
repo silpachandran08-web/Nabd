@@ -34,7 +34,7 @@ class PlatformCheckoutRepository {
 
     java.time.ZoneId tenantZone(UUID tenantId) {
         String z = jdbc.queryForObject("SELECT timezone FROM tenants WHERE id = ?", String.class, tenantId);
-        return z == null || z.isBlank() ? java.time.ZoneOffset.UTC : java.time.ZoneId.of(z);
+        return z == null || z.isBlank() ? java.time.ZoneId.of("UTC") : java.time.ZoneId.of(z);
     }
 
     /** false when this step-up confirmation already opened a checkout. */
