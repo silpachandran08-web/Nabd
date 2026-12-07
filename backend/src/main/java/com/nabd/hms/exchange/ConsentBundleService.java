@@ -147,7 +147,7 @@ class ConsentBundleService implements ConsentBundles {
         s.labReports().stream().filter(r -> inContext(s, r, contexts)).forEach(r -> {
             Set<String> labels = orderLabels.getOrDefault(r.value().orderId(), Set.of());
             if (r.value().sensitive() && labels.isEmpty()) return;
-            reports.add(new ClinicalFhir.LabReport(r.value().id(), "Laboratory report v" + r.value().version(), "released", r.value().releasedAt(),
+            reports.add(new ClinicalFhir.LabReport(r.value().id(), "Laboratory report v" + r.value().version(), r.value().version() > 1 ? "amended" : "released", r.value().releasedAt(),
                     orderResults.getOrDefault(r.value().orderId(), List.of()), List.copyOf(labels)));
         });
         List<ClinicalFhir.Vitals> vitals = s.vitals().stream().filter(x -> inContext(s, x, contexts)).map(Tied::value).toList();

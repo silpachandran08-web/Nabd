@@ -18,4 +18,7 @@ public interface HealthIds {
 
     /** The clinic's Health Facility Registry id, once verified. */
     Optional<String> facilityHfrId();
+
+    /** PHL-051: the clinic's ABDM switch (tenant_integrations_abdm.enabled): false when the clinic never set it up or switched it off. */
+    boolean abdmEnabled();
 }

@@ -158,7 +158,7 @@ public class ClinicalRecordReader {
 
     private List<Tied<LabRow>> labResults(JdbcTemplate j, UUID tenant, UUID patient, Window w) {
         return j.query("SELECT r.id, t.name, r.value_numeric, r.value_text, r.unit, r.flag, r.comment, r.status, COALESCE(r.released_at, r.entered_at) AS at, r.sensitivity, "
-                        + "i.order_id, o.queue_entry_id, o.encounter_id FROM lab_results r "
+                        + "i.order_id, o.queue_entry_id, COALESCE(o.encounter_id, o.id) AS encounter_id, t.loinc FROM lab_results r "
                         + "JOIN lab_tests t ON t.tenant_id = r.tenant_id AND t.id = r.test_id "
                         + "JOIN lab_order_items i ON i.tenant_id = r.tenant_id AND i.id = r.order_item_id "
                         + "JOIN lab_orders o ON o.tenant_id = r.tenant_id AND o.id = i.order_id "
@@ -166,12 +166,12 @@ public class ClinicalRecordReader {
                         + " ORDER BY at, r.id",
                 (rs, n) -> new Tied<>(rs.getObject("queue_entry_id", UUID.class), rs.getObject("encounter_id", UUID.class), new LabRow(
                         new LabResult(rs.getObject("id", UUID.class), rs.getString("name"), rs.getBigDecimal("value_numeric"), rs.getString("value_text"),
-                                rs.getString("unit"), rs.getString("flag"), rs.getString("comment"), rs.getString("status"), at(rs, "at"), labels(rs)),
+                                rs.getString("unit"), rs.getString("flag"), rs.getString("comment"), rs.getString("status"), at(rs, "at"), labels(rs), rs.getString("loinc")),
                         rs.getObject("order_id", UUID.class))), w.args(tenant, patient));
     }
 
     private List<Tied<ReportRow>> labReports(JdbcTemplate j, UUID tenant, UUID patient, Window w) {
-        return j.query("SELECT r.id, r.order_id, r.version, r.released_at, r.sensitive, o.queue_entry_id, o.encounter_id FROM lab_reports r "
+        return j.query("SELECT r.id, r.order_id, r.version, r.released_at, r.sensitive, o.queue_entry_id, COALESCE(o.encounter_id, o.id) AS encounter_id FROM lab_reports r "
                         + "JOIN lab_orders o ON o.tenant_id = r.tenant_id AND o.id = r.order_id "
                         + "WHERE r.tenant_id = ? AND r.patient_id = ? AND r.status = 'released'" + w.sql("r.released_at") + " ORDER BY r.released_at, r.id",
                 (rs, i) -> new Tied<>(rs.getObject("queue_entry_id", UUID.class), rs.getObject("encounter_id", UUID.class), new ReportRow(rs.getObject("id", UUID.class),
