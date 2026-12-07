@@ -1822,6 +1822,44 @@ paths:
       tags:
       - platform
       x-required-permission: authenticated
+  /internal/v1/tenants/{tid}/complaints:
+    post:
+      operationId: InternalComplaintController_create
+      parameters:
+      - in: path
+        name: tid
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Com058InternalComplaintCreate"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Com058InternalComplaintCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: authenticated
   /internal/v1/tenants/{tid}/derm-photo-links/{token}/uploads:
     post:
       operationId: InternalDermPhotoController_accept
@@ -11099,6 +11137,143 @@ paths:
       tags:
       - clinical
       x-required-permission: queue:create
+  /v1/clinical/results-inbox:
+    get:
+      operationId: ResultsInboxController_list
+      parameters:
+      - in: query
+        name: filter
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 25
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Cln015ResultsPage"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:view
+  /v1/clinical/results-inbox/{id}/acknowledge:
+    post:
+      operationId: ResultsInboxController_acknowledge
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cln015AcknowledgeRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Cln015AcknowledgeResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:edit
+  /v1/clinical/results-inbox/{id}/message:
+    post:
+      operationId: ResultsInboxController_message
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cln015MessageRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Cln015MessageResponse"
+          description: Accepted
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:edit
   /v1/clinical/rx-sets:
     get:
       operationId: PrescriptionController_listSets
@@ -11512,6 +11687,202 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/Phrase"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:edit
+  /v1/clinical/teleconsults/{queueEntryId}:
+    get:
+      operationId: TeleController_get
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Cln059SessionView"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:view
+  /v1/clinical/teleconsults/{queueEntryId}/checks:
+    put:
+      operationId: TeleController_checks
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cln059ChecksRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Cln059ChecksResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:edit
+  /v1/clinical/teleconsults/{queueEntryId}/end:
+    post:
+      operationId: TeleController_end
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Cln059SessionView"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:edit
+  /v1/clinical/teleconsults/{queueEntryId}/link:
+    post:
+      operationId: TeleController_link
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Cln059LinkResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: clinical:edit
+  /v1/clinical/teleconsults/{queueEntryId}/room:
+    post:
+      operationId: TeleController_room
+      parameters:
+      - in: path
+        name: queueEntryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Cln059RoomResponse"
           description: OK
         "401":
           content:
@@ -12147,6 +12518,254 @@ paths:
       tags:
       - clinical
       x-required-permission: clinical:edit
+  /v1/complaints:
+    get:
+      operationId: ComplaintController_list
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: level
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Com058ComplaintPage"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: inbox:view
+    post:
+      operationId: ComplaintController_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Com058ComplaintCreate"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Com058ComplaintCreated"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: inbox:edit
+  /v1/complaints/{id}:
+    get:
+      operationId: ComplaintController_detail
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Com058ComplaintDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: inbox:view
+  /v1/complaints/{id}/acknowledge:
+    post:
+      operationId: ComplaintController_acknowledge
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Com058ComplaintItem"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: inbox:edit
+  /v1/complaints/{id}/escalate:
+    post:
+      operationId: ComplaintController_escalate
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Com058ComplaintEscalate"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Com058ComplaintItem"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: inbox:edit
+  /v1/complaints/{id}/resolve:
+    post:
+      operationId: ComplaintController_resolve
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Com058ComplaintResolve"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Com058ComplaintItem"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - engagement
+      x-required-permission: inbox:edit
   /v1/compliance/health:
     get:
       operationId: ComplianceController_health
@@ -31201,6 +31820,360 @@ paths:
       tags:
       - platform
       x-required-permission: practitioner_registry:edit
+  /v1/platform/incidents:
+    get:
+      operationId: IncidentController_list
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plt051IncidentSummary"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: incidents:view
+    post:
+      operationId: IncidentController_open
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Plt051OpenIncidentRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Plt051IncidentOpened"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: incidents:manage
+  /v1/platform/incidents/drill-status:
+    get:
+      operationId: IncidentController_drillStatus
+      parameters:
+      - description: "PLT-027: rows to return, 1..100. Omitted: at most 500 rows (X-Result-Truncated\
+          \ says when cut)."
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+      - description: "PLT-027: rows to skip, >= 0"
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          example: 0
+          minimum: 0
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plt051DrillStatus"
+          description: OK
+          headers:
+            X-Result-Truncated:
+              description: true when the list was cut by limit/offset/the 500-row
+                default
+              schema:
+                type: string
+            X-Total-Count:
+              description: Rows before limit/offset; sent only when the list was cut
+              schema:
+                type: integer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: incidents:view
+  /v1/platform/incidents/{id}:
+    get:
+      operationId: IncidentController_detail
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Plt051IncidentDetail"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: incidents:view
+  /v1/platform/incidents/{id}/close:
+    post:
+      operationId: IncidentController_close
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Plt051CloseRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: incidents:manage
+  /v1/platform/incidents/{id}/contain:
+    post:
+      operationId: IncidentController_contain
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: incidents:manage
+  /v1/platform/incidents/{id}/notes:
+    post:
+      operationId: IncidentController_note
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Plt051NoteRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: incidents:manage
+  /v1/platform/incidents/{id}/notifications:
+    post:
+      operationId: IncidentController_notify
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Plt051NotifyRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Plt051IncidentNotified"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: incidents:manage
   /v1/platform/kill-switches/{code}:
     put:
       operationId: FeatureSwitchController_global
@@ -33933,6 +34906,52 @@ paths:
           description: Error (RFC 7807)
       tags:
       - pharmacy
+      x-required-permission: public
+  /v1/public/tele/{token}:
+    get:
+      operationId: PublicTeleController_open
+      parameters:
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Cln059PublicSession"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
+      x-required-permission: public
+  /v1/public/tele/{token}/device-check:
+    post:
+      operationId: PublicTeleController_deviceCheck
+      parameters:
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - clinical
       x-required-permission: public
   /v1/public/trials:
     post:
@@ -38387,6 +39406,37 @@ paths:
       tags:
       - organization
       x-required-permission: setup:edit
+  /v1/setup/compliance-health:
+    get:
+      operationId: ComplianceHealthController_card
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Adm033ComplianceHealth"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - organization
+      x-required-permission: compliance:view
   /v1/setup/consent-contact:
     get:
       operationId: SetupController_consentContact
@@ -46138,6 +47188,24 @@ components:
         staffId:
           type: string
           format: uuid
+    Adm033ComplianceHealth:
+      type: object
+      properties:
+        lights:
+          type: array
+          items:
+            $ref: "#/components/schemas/Adm033ComplianceLight"
+    Adm033ComplianceLight:
+      type: object
+      properties:
+        code:
+          type: string
+        fixUrl:
+          type: string
+        status:
+          type: string
+        summary:
+          type: string
     AdministerRequest:
       type: object
       properties:
@@ -49181,6 +50249,226 @@ components:
         staffId:
           type: string
           format: uuid
+    Cln015AcknowledgeRequest:
+      type: object
+      properties:
+        addToNextVisit:
+          type: boolean
+        outcome:
+          type: string
+          pattern: reviewed|critical_acknowledged
+        readBack:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - outcome
+    Cln015AcknowledgeResponse:
+      type: object
+      properties:
+        acknowledgedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+    Cln015MessageRequest:
+      type: object
+      properties:
+        lang:
+          type: string
+          maxLength: 10
+          minLength: 0
+          pattern: "[a-z]{2,3}(-[A-Za-z]{2,4})?"
+        text:
+          type: string
+          maxLength: 1000
+          minLength: 0
+      required:
+      - text
+    Cln015MessageResponse:
+      type: object
+      properties:
+        notificationId:
+          type: string
+          format: uuid
+    Cln015ResultAgendaItem:
+      type: object
+      properties:
+        flag:
+          type: string
+        releasedAt:
+          type: string
+          format: date-time
+        reviewId:
+          type: string
+          format: uuid
+        test:
+          type: string
+    Cln015ResultItem:
+      type: object
+      properties:
+        ackDueAt:
+          type: string
+          format: date-time
+        addToNextVisit:
+          type: boolean
+        flag:
+          type: string
+        id:
+          type: string
+          format: uuid
+        messagedAt:
+          type: string
+          format: date-time
+        patient:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        releasedAt:
+          type: string
+          format: date-time
+        sourceKind:
+          type: string
+        status:
+          type: string
+        test:
+          type: string
+        value:
+          type: string
+    Cln015ResultsPage:
+      type: object
+      properties:
+        criticalCount:
+          type: integer
+          format: int32
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Cln015ResultItem"
+        newCount:
+          type: integer
+          format: int32
+        nextCursor:
+          type: string
+    Cln059ChecksRequest:
+      type: object
+      properties:
+        consent:
+          type: string
+          pattern: implied_patient_initiated|explicit
+        identityVerified:
+          $ref: "#/components/schemas/Cln059Identity"
+        modality:
+          type: string
+          pattern: video|audio|text
+        recordingConsent:
+          type: boolean
+      required:
+      - consent
+      - identityVerified
+      - modality
+    Cln059ChecksResponse:
+      type: object
+      properties:
+        checksComplete:
+          type: boolean
+        consent:
+          type: string
+        firstConsult:
+          type: boolean
+    Cln059Identity:
+      type: object
+      properties:
+        idType:
+          type: string
+          maxLength: 40
+          minLength: 0
+        method:
+          type: string
+          pattern: known_patient|photo_id|verbal_demographics
+      required:
+      - method
+    Cln059LinkResponse:
+      type: object
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        path:
+          type: string
+    Cln059PublicDoctor:
+      type: object
+      properties:
+        name:
+          type: string
+        registrationNo:
+          type: string
+    Cln059PublicSession:
+      type: object
+      properties:
+        doctor:
+          $ref: "#/components/schemas/Cln059PublicDoctor"
+        joinUrl:
+          type: string
+        modality:
+          type: string
+        opensAt:
+          type: string
+          format: date-time
+        startsAt:
+          type: string
+          format: date-time
+        state:
+          type: string
+    Cln059RoomResponse:
+      type: object
+      properties:
+        doctorJoinUrl:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        roomRef:
+          type: string
+    Cln059SessionView:
+      type: object
+      properties:
+        checksComplete:
+          type: boolean
+        consent:
+          type: string
+        deviceCheckAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          type: integer
+          format: int32
+        endedAt:
+          type: string
+          format: date-time
+        exists:
+          type: boolean
+        firstConsult:
+          type: boolean
+        idType:
+          type: string
+        identityMethod:
+          type: string
+        modality:
+          type: string
+        recordingConsent:
+          type: boolean
+        startedAt:
+          type: string
+          format: date-time
+    Cln060TeleRxContext:
+      type: object
+      properties:
+        consultType:
+          type: string
+        modality:
+          type: string
     Close:
       type: object
       properties:
@@ -49244,6 +50532,171 @@ components:
         label:
           type: string
         type:
+          type: string
+    Com058ComplaintCreate:
+      type: object
+      properties:
+        category:
+          type: string
+          minLength: 1
+        channel:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        patientId:
+          type: string
+          format: uuid
+      required:
+      - category
+      - channel
+    Com058ComplaintCreated:
+      type: object
+      properties:
+        complaintRef:
+          type: string
+        id:
+          type: string
+          format: uuid
+        level:
+          type: integer
+          format: int32
+        slaDueAt:
+          type: string
+          format: date-time
+    Com058ComplaintDetail:
+      type: object
+      properties:
+        description:
+          type: string
+        item:
+          $ref: "#/components/schemas/Com058ComplaintItem"
+        timeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/Com058ComplaintStep"
+    Com058ComplaintEscalate:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+        toLevel:
+          type: integer
+          format: int32
+          maximum: 3
+          minimum: 2
+      required:
+      - reason
+      - toLevel
+    Com058ComplaintItem:
+      type: object
+      properties:
+        acknowledgedAt:
+          type: string
+          format: date-time
+        assignedStaffId:
+          type: string
+          format: uuid
+        assignedStaffName:
+          type: string
+        category:
+          type: string
+        channel:
+          type: string
+        complaintRef:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        level:
+          type: integer
+          format: int32
+        pastSla:
+          type: boolean
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        privacy:
+          type: boolean
+        resolvedAt:
+          type: string
+          format: date-time
+        slaDueAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+        statutoryDueAt:
+          type: string
+          format: date-time
+    Com058ComplaintPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Com058ComplaintItem"
+        nextCursor:
+          type: string
+    Com058ComplaintResolve:
+      type: object
+      properties:
+        notifyPatient:
+          type: boolean
+        resolutionNote:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - resolutionNote
+    Com058ComplaintStep:
+      type: object
+      properties:
+        actorName:
+          type: string
+        actorType:
+          type: string
+        at:
+          type: string
+          format: date-time
+        kind:
+          type: string
+        note:
+          type: string
+    Com058InternalComplaintCreate:
+      type: object
+      properties:
+        category:
+          type: string
+          maxLength: 40
+          minLength: 0
+        description:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        encounterId:
+          type: string
+          format: uuid
+        patientRef:
+          type: string
+          maxLength: 80
+          minLength: 0
+      required:
+      - category
+      - patientRef
+    Com058InternalComplaintCreated:
+      type: object
+      properties:
+        complaintRef:
           type: string
     CompleteRequest:
       type: object
@@ -64060,6 +65513,226 @@ components:
       - currency
       - monthlyPriceCents
       - name
+    Plt051CloseRequest:
+      type: object
+      properties:
+        actions:
+          type: array
+          items:
+            type: string
+            maxLength: 300
+            minLength: 0
+          maxItems: 20
+          minItems: 0
+        rootCause:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - rootCause
+    Plt051DrillStatus:
+      type: object
+      properties:
+        lastDrillAt:
+          type: string
+          format: date-time
+        tenantId:
+          type: string
+          format: uuid
+    Plt051IncidentClock:
+      type: object
+      properties:
+        dueAt:
+          type: string
+          format: date-time
+        key:
+          type: string
+        metAt:
+          type: string
+          format: date-time
+        state:
+          type: string
+    Plt051IncidentDetail:
+      type: object
+      properties:
+        affectedRecordsEstimate:
+          type: integer
+          format: int32
+        affectedTenantIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        category:
+          type: string
+        clocks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Plt051IncidentClock"
+        closedAt:
+          type: string
+          format: date-time
+        detectedAt:
+          type: string
+          format: date-time
+        drill:
+          type: boolean
+        id:
+          type: string
+          format: uuid
+        region:
+          type: string
+        rootCause:
+          type: string
+        severity:
+          type: string
+        source:
+          type: string
+        status:
+          type: string
+        summary:
+          type: string
+        timeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/Plt051IncidentEvent"
+    Plt051IncidentEvent:
+      type: object
+      properties:
+        actor:
+          type: string
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        detail:
+          type: object
+          additionalProperties:
+            type: object
+        id:
+          type: integer
+          format: int64
+        kind:
+          type: string
+    Plt051IncidentNotified:
+      type: object
+      properties:
+        mode:
+          type: string
+        notificationId:
+          type: integer
+          format: int64
+        sent:
+          type: integer
+          format: int32
+    Plt051IncidentOpened:
+      type: object
+      properties:
+        caseId:
+          type: string
+          format: uuid
+        certInDueAt:
+          type: string
+          format: date-time
+        dpdpDueAt:
+          type: string
+          format: date-time
+    Plt051IncidentSummary:
+      type: object
+      properties:
+        affectedTenantCount:
+          type: integer
+          format: int32
+        category:
+          type: string
+        clocks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Plt051IncidentClock"
+        detectedAt:
+          type: string
+          format: date-time
+        drill:
+          type: boolean
+        id:
+          type: string
+          format: uuid
+        region:
+          type: string
+        severity:
+          type: string
+        status:
+          type: string
+    Plt051NoteRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 1000
+          minLength: 0
+      required:
+      - text
+    Plt051NotifyRequest:
+      type: object
+      properties:
+        channel:
+          type: string
+          pattern: "[a-z_]{3,30}"
+        recipientType:
+          type: string
+          pattern: regulator|tenant|patient
+        templateId:
+          type: string
+          pattern: "[a-z_0-9]{3,60}"
+        tenantIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+          minItems: 0
+      required:
+      - channel
+      - recipientType
+      - templateId
+    Plt051OpenIncidentRequest:
+      type: object
+      properties:
+        affectedRecordsEstimate:
+          type: integer
+          format: int32
+          maximum: 2000000000
+          minimum: 0
+        affectedTenantIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+          minItems: 0
+        category:
+          type: string
+          pattern: "[a-z][a-z0-9_]{2,39}"
+        detectedAt:
+          type: string
+          format: date-time
+        drill:
+          type: boolean
+        region:
+          type: string
+          pattern: IN|SA|AE|QA
+        severity:
+          type: string
+          pattern: low|medium|high|critical
+        summary:
+          type: string
+          maxLength: 1000
+          minLength: 0
+      required:
+      - category
+      - detectedAt
+      - severity
+      - summary
     Point:
       type: object
       properties:
@@ -64722,6 +66395,8 @@ components:
           type: string
         status:
           type: string
+        teleRx:
+          $ref: "#/components/schemas/Cln060TeleRxContext"
         unresolvedWarnings:
           type: integer
           format: int32
@@ -64736,6 +66411,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PrescriptionItemRequest"
+        teleModality:
+          type: string
+          pattern: video|audio|text
       required:
       - items
     PrescriptionWarningResponse:
@@ -67858,6 +69536,10 @@ components:
           items:
             $ref: "#/components/schemas/Item"
         stems:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        teleRx:
           type: array
           items:
             $ref: "#/components/schemas/Item"
@@ -72072,6 +73754,10 @@ components:
             $ref: "#/components/schemas/EncounterResponse"
         patient:
           $ref: "#/components/schemas/VisitSummaryPatient"
+        resultsAgenda:
+          type: array
+          items:
+            $ref: "#/components/schemas/Cln015ResultAgendaItem"
         safety:
           $ref: "#/components/schemas/VisitSummarySafety"
         vitals:
