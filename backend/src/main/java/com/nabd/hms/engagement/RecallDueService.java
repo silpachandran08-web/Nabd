@@ -31,8 +31,8 @@ import java.util.UUID;
  * No consent, a "recalls" opt-out or a recall whose window has gone by without a message go straight to callback (callback_after =
  * today). Before every step the patient's bookings are checked: any booking with the recall's doctor within +-7 days of the due
  * date (desk, WhatsApp or web) makes it 'booked' and stops the messages. Idempotent: the dedupe key is recall + message number.
- * shortcut: the template has no booking button yet (Meta-approved quick replies are not sent by the Comms Gateway, and the Edge
- * only trusts signed buttons), so the message invites the patient to reply and the Edge booking pre-filter is not wired.
+ * shortcut: the template has no booking button yet: the Edge half is built (RecallBookIntent, signed action rb:<doctor>:<due date>) but the
+ * Comms Gateway does not send a Meta quick-reply button and Core passes no action, so the message still invites the patient to reply (COM-054 report).
  */
 @Service
 @Transactional
