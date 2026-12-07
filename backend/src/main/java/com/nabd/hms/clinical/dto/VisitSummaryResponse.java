@@ -11,12 +11,13 @@ import java.util.UUID;
  * safety.allergyState is "recorded", "none_documented" or "not_assessed" (never read "not_assessed" as "no allergies");
  * safety.pregnancy.status is "not_documented" when nobody recorded it. lastVisits holds at most 3 completed visits,
  * activeMeds the medicines on the patient's last 3 signed prescriptions (de-duplicated, at most 20 lines).
+ * CLN-015: resultsAgenda is the results the doctor put on this patient's next visit (shown on the first visit created after the review).
  * CLN-027: lastPurchase is whether the patient bought the previous visit's prescription (null without adherence consent or an answer).
  */
 public record VisitSummaryResponse(VisitPatient patient, VisitSafety safety, List<VisitCondition> conditions,
                                     List<EncounterResponse> lastVisits, List<VisitMedicine> activeMeds,
                                     VitalsResponse vitals, VisitIntake intake, int attachmentsCount,
-                                    RxPurchaseDtos.Report lastPurchase) {
+                                    RxPurchaseDtos.Report lastPurchase, List<ResultsInboxDtos.AgendaItem> resultsAgenda) {
 
     @Schema(name = "VisitSummaryPatient")
     public record VisitPatient(UUID id, UUID queueEntryId, String name, String ageText, String sex, String mrn, String queueStatus) {

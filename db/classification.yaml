@@ -505,6 +505,26 @@ schemas:
       attached_by: operational
       created_at: operational
       received_at: operational
+    result_reviews:  # CLN-015
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      source_kind: operational
+      source_id: operational
+      doctor_id: operational
+      flag: phi
+      test_name: phi
+      value_text: phi
+      released_at: operational
+      ack_due_at: operational
+      status: operational
+      reviewed_by: operational
+      reviewed_at: operational
+      licence_no: pii
+      read_back: phi
+      add_to_next_visit: operational
+      messaged_at: operational
+      created_at: operational
     break_glass_alerts:
       id: operational
       tenant_id: operational

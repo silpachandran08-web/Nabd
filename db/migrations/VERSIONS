@@ -419,3 +419,4 @@ V5390 FEF-042 hi-Latn/ta/ml/bn rows for the six templates added after V4961 (R4j
 V5430 FIN-022 gateway_settlements, gateway_settlement_lines (in-1-s3)
 V5440 PHL-024 controlled_register_entries qty_delta/movement_reason/hash chain, witness+balance CHECK (NOT VALID), controlled_register_flags (in-1-s4)
 V5450 OPS-069 partition outbox_events (weekly), sessions, login_attempts, whatsapp_messages (monthly) and age-drop partitions (in-1-s5)
+V5480 CLN-015 result_reviews (doctor's results inbox) (in-2-s2)

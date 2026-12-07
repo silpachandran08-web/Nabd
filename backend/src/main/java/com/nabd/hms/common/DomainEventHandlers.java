@@ -32,6 +32,9 @@ class DomainEventHandlers {
                     if (t == DomainEventType.NOTIFICATION_REQUESTED) {
                         continue; // COM-004: messaging.NotificationRequestedHandler consumes it
                     }
+                    if (t == DomainEventType.LAB_RESULT_VALIDATED) {
+                        continue; // CLN-015: clinical.ResultsInboxConsumer files released results in the ordering doctor's inbox
+                    }
                     if (t == DomainEventType.RX_SIGNED) {
                         continue; // PHL-012: pharmacy.RxSignedWorklistConsumer creates the worklist entry
                     }
