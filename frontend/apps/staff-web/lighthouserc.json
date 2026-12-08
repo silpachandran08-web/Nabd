@@ -1,7 +1,8 @@
 {
   "nabdBudgets": {
     "lcpMs": 3000,
-    "bundleKB": 1536,
+    "bundleKB": 300,
+    "routeBundleKB": { "/arrivals": 456, "/consult": 398, "/patients": 471, "/schedule": 438, "/checkout/[queueEntryId]": 442 },
     "routes": ["/login", "/arrivals", "/consult", "/checkout/otc", "/my-day", "/solo"]
   },
   "ci": {
