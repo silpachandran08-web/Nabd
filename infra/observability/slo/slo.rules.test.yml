@@ -94,3 +94,38 @@ tests:
             exp_annotations:
               summary: "WhatsApp sender sender-1 quality dropped (rating 2; 2 = yellow, 1 = red)"
               runbook: docs/runbooks/NabdWabaQualityDropped.md
+  - name: P-09 slow reads (10% of GETs over 500 ms) raise NabdApiReadP95High; SSE and fast reads do not
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_bucket{method="GET",uri="/v1/patients",le="0.1"}'
+        values: '0+50x30'
+      - series: 'http_server_requests_seconds_bucket{method="GET",uri="/v1/patients",le="0.5"}'
+        values: '0+90x30'
+      - series: 'http_server_requests_seconds_bucket{method="GET",uri="/v1/patients",le="2.0"}'
+        values: '0+100x30'
+      - series: 'http_server_requests_seconds_bucket{method="GET",uri="/v1/patients",le="+Inf"}'
+        values: '0+100x30'
+      - series: 'http_server_requests_seconds_bucket{method="GET",uri="/v1/events",le="0.5"}'
+        values: '0+0x30'
+      - series: 'http_server_requests_seconds_bucket{method="GET",uri="/v1/events",le="+Inf"}'
+        values: '0+100x30'
+    alert_rule_test:
+      - { eval_time: 8m, alertname: NabdApiReadP95High, exp_alerts: [] }
+      - eval_time: 20m
+        alertname: NabdApiReadP95High
+        exp_alerts:
+          - exp_labels: { severity: warning, service: core }
+            exp_annotations:
+              summary: "Staff API read p95 is 1.25s (budget 500 ms) for 10 min"
+              runbook: docs/runbooks/NabdApiReadP95High.md
+  - name: P-09 fast reads (99% under 500 ms) stay quiet even with SSE connections open
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_bucket{method="GET",uri="/v1/patients",le="0.5"}'
+        values: '0+99x30'
+      - series: 'http_server_requests_seconds_bucket{method="GET",uri="/v1/patients",le="+Inf"}'
+        values: '0+100x30'
+      - series: 'http_server_requests_seconds_bucket{method="GET",uri="/v1/events",le="+Inf"}'
+        values: '0+100x30'
+    alert_rule_test:
+      - { eval_time: 20m, alertname: NabdApiReadP95High, exp_alerts: [] }
