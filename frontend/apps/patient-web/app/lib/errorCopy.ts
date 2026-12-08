@@ -1,5 +1,5 @@
 // P-08: copy for the error boundaries. Each language is its own chunk, fetched only when a page has actually failed.
-import { DEFAULT_PATIENT_LOCALE, isPatientLocale, matchPatientLanguage, type PatientLocale } from "./patientLocales";
+import { DEFAULT_PATIENT_LOCALE, isPatientLocale, matchPatientLanguage, type PatientLocale } from "./patientLocales.ts";
 
 export type ErrorCopy = { errorTitle: string; errorHint: string; retry: string };
 type Catalogue = { default: ErrorCopy };
