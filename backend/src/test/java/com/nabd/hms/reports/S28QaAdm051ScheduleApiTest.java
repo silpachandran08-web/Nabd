@@ -401,6 +401,8 @@ class S28QaAdm051ScheduleApiTest extends ApiTestBase {
         Instant t0 = Instant.now();
         clock.set(t0);
         job.runOnce(down);
+        // only the retry ladder is under test: keep the 21:30 schedule from firing again as the fake clock moves (time-of-day flake)
+        su().update("UPDATE report_schedules SET next_run_at = now() + interval '30 days' WHERE id = ?::uuid", id);
         int[] ladder = {5, 10, 15};
         Instant at = t0;
         for (int retry = 1; retry <= 3; retry++) {

@@ -72,6 +72,10 @@ class NotificationRequestRepository {
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, messageId).stream().findFirst();
     }
 
+    boolean existsByDedupePrefix(UUID tenantId, String prefix) {
+        return !jdbc.queryForList("SELECT 1 FROM notification_requests WHERE tenant_id = ? AND dedupe_key LIKE ? LIMIT 1", tenantId, prefix + "%").isEmpty();
+    }
+
     /** ADM-051-D1: the outcome of the request about a subject, from its own status and its WhatsApp message's (COM-044 message_id). */
     Optional<String> sendState(UUID tenantId, String subjectType, UUID subjectId) {
         return jdbc.query("""

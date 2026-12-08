@@ -28,6 +28,28 @@ public interface ConsentArtefacts {
                     List<String> categories, Instant validUntil, Integer maxAccessCount, int accessCount) {
     }
 
+    /**
+     * IDC-058: an ABDM consent the patient granted in her PHR app, mirrored for the HIP clinic (the caller's facility). {@code scopeJson} is what ABDM
+     * granted (hiTypes, dateRange, expiry, hiu, careContexts) and becomes part of the signed body. The mirror starts PATIENT_APPROVED (her ABDM approval
+     * is the patient step); the doctor approval and activation are the ordinary ones. Idempotent per externalRef: a repeat returns the stored artefact and
+     * changes nothing (a mirror is never widened); the same externalRef for another person is 404.
+     */
+    record MirrorCmd(UUID personId, String externalRef, String purposeCode, List<String> categories, Instant validUntil, String scopeJson) {
+    }
+
+    record Mirrored(UUID id, String publicRef, String bodyHash, boolean created) {
+    }
+
+    record External(UUID id, String publicRef, UUID personId, String status, List<String> categories, Instant validUntil, String bodyHash, String scopeJson) {
+    }
+
+    Mirrored mirrorExternal(MirrorCmd cmd);
+
+    java.util.Optional<External> externalOf(String externalRef);
+
+    /** ABDM revoked (REVOKED) or let the consent lapse (EXPIRED): closes the mirror whatever open status it is in; a closed one is returned unchanged. */
+    String closeExternal(UUID id, String status);
+
     Created request(UUID staffId, RequestCmd cmd);
 
     /** capacity PATIENT or DOCTOR; the doctor's approval is the providing facility's. Returns the new status. */

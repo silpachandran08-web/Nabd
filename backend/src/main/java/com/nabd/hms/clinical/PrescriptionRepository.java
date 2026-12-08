@@ -31,6 +31,35 @@ class PrescriptionRepository {
                 tenantId, queueEntryId).stream().findFirst();
     }
 
+    /** CLN-060: what the tele-Rx rules need about the visit: queue_entries.class (teleconsult = booked as a video visit, CLN-058),
+     * the modality the doctor declared and the consult type stamped at signing (null until then). */
+    record TeleFacts(boolean teleconsult, String modality, String consultType) {
+    }
+
+    Optional<TeleFacts> teleFacts(UUID tenantId, UUID prescriptionId) {
+        // Opus #1: the declared modality, else the one CLN-059 recorded for the session; neither = null (unknown, treated as audio)
+        return jdbc.query("SELECT q.class, COALESCE(p.tele_modality, (SELECT s.modality FROM teleconsult_sessions s WHERE s.tenant_id = q.tenant_id "
+                        + "AND s.queue_entry_id = q.id)) AS modality, p.tele_consult_type FROM prescriptions p JOIN queue_entries q "
+                        + "ON q.tenant_id = p.tenant_id AND q.id = p.queue_entry_id WHERE p.tenant_id = ? AND p.id = ?",
+                (rs, i) -> new TeleFacts("teleconsult".equals(rs.getString("class")), rs.getString("modality"), rs.getString("tele_consult_type")),
+                tenantId, prescriptionId).stream().findFirst();
+    }
+
+    /** CLN-060 (TPG 2020, Opus #2): a follow-up = this doctor already signed a prescription for this patient since {@code since} at a prior
+     * IN-PERSON consult (queue class other than teleconsult), so a chain of teleconsults cannot unlock List B. */
+    boolean hasSignedBySameDoctorSince(UUID tenantId, UUID patientId, UUID doctorId, UUID exceptPrescriptionId, java.time.Instant since) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM prescriptions p JOIN queue_entries q ON q.tenant_id = p.tenant_id AND q.id = p.queue_entry_id "
+                        + "WHERE p.tenant_id = ? AND p.patient_id = ? AND p.doctor_id = ? AND p.status = 'signed' AND p.signed_at >= ? AND p.id <> ? "
+                        + "AND q.class <> 'teleconsult')", Boolean.class,
+                tenantId, patientId, doctorId, java.sql.Timestamp.from(since), exceptPrescriptionId));
+    }
+
+    /** Draft only (the V51 trigger freezes a signed row): the declared modality, and at signing the consult type it was written under. */
+    void setTeleContext(UUID tenantId, UUID prescriptionId, String modality, String consultType) {
+        jdbc.update("UPDATE prescriptions SET tele_modality = COALESCE(?, tele_modality), tele_consult_type = COALESCE(?, tele_consult_type) "
+                + "WHERE tenant_id = ? AND id = ? AND status = 'draft'", modality, consultType, tenantId, prescriptionId);
+    }
+
     /** pregnancyStatus: the recorded DOC-021 status (pregnant | lactating | not_pregnant | unknown) or null when nobody has documented it. */
     record PatientProfile(String gender, java.time.LocalDate dob, String pregnancyStatus) {
     }

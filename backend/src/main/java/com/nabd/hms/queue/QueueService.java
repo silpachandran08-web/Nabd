@@ -122,6 +122,10 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
         tenantContext.set(tenantId);
         LocalDate today = clock.clinicDate(tenantId);
 
+        // ACC-003: resolved before the doctor-day lock, not under it. ACC-033: callerStaffId == null is the patient's own check-in through the Edge (same rules, other actor)
+        var actor = callerStaffId == null ? new ActorDirectory.Actor(null, InternalSchedulingService.ACTOR, "patient-access-edge", false)
+                : actors.findActor(tenantId, callerStaffId).orElseThrow();
+
         var lookup = repo.checkInLookup(tenantId, req.patientId(), req.doctorId()); // OPS-020: one statement for patient, doctor, department
         if (!lookup.patientExists()) {
             throw new ApiException(HttpStatus.NOT_FOUND, "patient-not-found", "Patient not found",
@@ -212,16 +216,14 @@ public class QueueService implements com.nabd.hms.queue.api.VisitReferrals {
                     "appointmentId", req.appointmentId(), "doctorId", req.doctorId(), "queueEntryId", id, "status", "arrived"));
             desk.resolveRef(tenantId, req.appointmentId(), DeskExceptions.CHECKIN_FAILED, DeskExceptions.UNCONFIRMED); // ACC-032: the desk (or the patient) got them in
         }
-        // ACC-033: callerStaffId == null is the patient's own check-in through the Edge (same rules, other actor)
-        var actor = callerStaffId == null ? new ActorDirectory.Actor(null, InternalSchedulingService.ACTOR, "patient-access-edge", false)
-                : actors.findActor(tenantId, callerStaffId).orElseThrow();
+        var response = toResponse(repo.findById(tenantId, id).orElseThrow()); // before the audit row: that insert takes the tenant's audit-chain lock until commit
         auditService.record(tenantId, callerStaffId == null ? "system" : "staff", callerStaffId, actor.name(), actor.role(), null,
                 "queue.check_in", "queue_entry", id, null,
                 java.util.Map.of("doctorId", req.doctorId(), "tokenNumber", token, "source", source,
                         "appointmentId", req.appointmentId() == null ? "" : req.appointmentId().toString()));
         log.info("queue check-in by {}: token {} for doctor {} ({}), entry {}",  // log-phi-ok: queue token number, not a credential
                 callerStaffId, token, req.doctorId(), req.appointmentId() == null ? "walk-in" : "scheduled", id);
-        return toResponse(repo.findById(tenantId, id).orElseThrow());
+        return response;
     }
 
     @Transactional

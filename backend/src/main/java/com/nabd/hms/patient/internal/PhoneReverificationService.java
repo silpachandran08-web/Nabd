@@ -54,6 +54,17 @@ public class PhoneReverificationService {
                 .stream().findFirst().orElse("verified");
     }
 
+    /** COM-041: Meta's changed-number notice, relayed by the Comms Gateway. Flags a verified number only: a number already waiting or locked
+     * keeps its state (a repeated notice must not clear a lock). @return true when the number was flagged now */
+    @Transactional
+    public boolean flagChangedNumber(UUID tenantId, String serviceId, String phoneHash) {
+        if (!"verified".equals(state(tenantId, phoneHash))) {
+            return false;
+        }
+        report(tenantId, serviceId, phoneHash, "flagged", "changed_number", null, null, null);
+        return true;
+    }
+
     /** An Edge step. flagged: reason; failed: attempt; locked: attempt and lockedUntil (opens a desk task); verified: method. */
     @Transactional
     public void report(UUID tenantId, String serviceId, String phoneHash, String step, String reason, String method, Integer attempt, Instant lockedUntil) {

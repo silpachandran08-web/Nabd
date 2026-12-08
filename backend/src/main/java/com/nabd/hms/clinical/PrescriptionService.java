@@ -13,6 +13,7 @@ import com.nabd.hms.clinical.dto.PrescriptionItemRequest;
 import com.nabd.hms.clinical.dto.PrescriptionItemResponse;
 import com.nabd.hms.clinical.dto.RxHerbalLineResponse;
 import com.nabd.hms.clinical.dto.PrescriptionResponse;
+import com.nabd.hms.clinical.dto.TeleRxContextResponse;
 import com.nabd.hms.clinical.dto.RxDecisionView;
 import com.nabd.hms.clinical.dto.RxLineValidityResponse;
 import com.nabd.hms.clinical.dto.RxValidityRulesResponse;
@@ -104,13 +105,15 @@ public class PrescriptionService {
     private final SensitivityLabeler labeler;
     private final PrescriptionRoutingService routing;
     private final AyushLines ayush;
+    private final TeleRxHardStopRecorder hardStopRecorder;
 
     PrescriptionService(PrescriptionRepository repo, AllergyRepository allergyRepo, VitalsRepository vitalsRepo,
                          AuditService auditService, TenantContext tenantContext, ClinicClock clock, ObjectMapper objectMapper,
                          SafetyDictionaryService dictionaries, ClinicalAuthority clinicalAuthority, EventPublisher eventPublisher, ActorDirectory actors,
                          DrugCoding coding, RxSafetyService safety, RxDocumentService rxDocuments, PrescriptionPrintRepository printRepo,
                          RxValidityRules validity, RxInteractionChecker interactions, AlertTierService alertTiers, SensitivityLabeler labeler,
-                         PrescriptionRoutingService routing, AyushLines ayush) {
+                         PrescriptionRoutingService routing, AyushLines ayush, TeleRxHardStopRecorder hardStopRecorder) {
+        this.hardStopRecorder = hardStopRecorder;
         this.routing = routing;
         this.ayush = ayush;
         this.labeler = labeler;
@@ -184,9 +187,14 @@ public class PrescriptionService {
         return repo.findSignedByPatient(tenantId, patientId).stream().map(p -> toResponse(tenantId, p)).toList();
     }
 
-    @Transactional
     public PrescriptionResponse upsert(UUID tenantId, UUID queueEntryId, UUID callerStaffId, boolean callerCanApprove,
                                         String ipAddress, List<PrescriptionItemRequest> items) {
+        return upsert(tenantId, queueEntryId, callerStaffId, callerCanApprove, ipAddress, items, null);
+    }
+
+    @Transactional
+    public PrescriptionResponse upsert(UUID tenantId, UUID queueEntryId, UUID callerStaffId, boolean callerCanApprove,
+                                        String ipAddress, List<PrescriptionItemRequest> items, String teleModality) {
         tenantContext.set(tenantId);
         QueueEntryOwner owner = repo.findQueueEntryOwner(tenantId, queueEntryId).orElseThrow(ApiException::notFound);
         boolean mayDecide = mayDecide(owner, callerStaffId, callerCanApprove);
@@ -202,6 +210,9 @@ public class PrescriptionService {
                     "This prescription is signed and can no longer be edited.");
         }
         labeler.label(tenantId, SensitivityLabeler.Resource.PRESCRIPTIONS, prescriptionId); // IDC-028: the visit department's floor
+        if (teleModality != null && repo.teleFacts(tenantId, prescriptionId).map(PrescriptionRepository.TeleFacts::teleconsult).orElse(false)) {
+            repo.setTeleContext(tenantId, prescriptionId, teleModality.toLowerCase(java.util.Locale.ROOT), null); // CLN-060: the doctor's declaration, draft only
+        }
 
         List<AllergyRow> allergies = allergyRepo.findActiveByPatient(tenantId, owner.patientId());
         PrescriptionRepository.PatientProfile profile = repo.findPatientProfile(tenantId, owner.patientId()).orElse(null);
@@ -392,8 +403,9 @@ public class PrescriptionService {
     /** Opens a row for every warning of the saved prescription and closes the rows of warnings that are gone. */
     @Transactional(propagation = Propagation.MANDATORY)
     private void syncAlerts(UUID tenantId, PrescriptionResponse saved, String dictionaryVersion, UUID by) {
+        // CLN-060: a tele-Rx hard stop is not a decidable CDS alert (no rx_alert_events row); the sign gate refuses it
         List<PrescriptionRepository.AlertShown> shown = saved.items().stream().flatMap(i -> i.warnings().stream()
-                .map(w -> alertOf(i.drugName(), w.kind(), w.severity(), w.matched(), w.tier()))).toList();
+                .filter(w -> !TeleRxRules.isHardStop(w.tier())).map(w -> alertOf(i.drugName(), w.kind(), w.severity(), w.matched(), w.tier()))).toList();
         repo.openAlerts(tenantId, saved.id(), shown, saved.interactionKb(), dictionaryVersion);
         String[] live = shown.stream().map(a -> a.lineKey() + (char) 31 + a.warningKey()).toArray(String[]::new);
         String[] lines = saved.items().stream().map(i -> i.drugName().trim().toLowerCase(java.util.Locale.ROOT)).toArray(String[]::new);
@@ -664,6 +676,19 @@ public class PrescriptionService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "empty-prescription", "Nothing to sign",
                     "Add at least one medicine before signing.");
         }
+        // CLN-060: a tele-Rx hard stop is not a warning to decide on; it cannot be overridden, so nothing is signed until the line is removed.
+        String stopped = current.items().stream().filter(i -> i.warnings().stream().anyMatch(w -> TeleRxRules.isHardStop(w.tier())))
+                .map(PrescriptionItemResponse::drugName).collect(java.util.stream.Collectors.joining(", "));
+        if (!stopped.isEmpty()) {
+            // Opus #13: the refusal rolls this transaction back, so the audit row goes in its own (rx id, reasons, modality; no drug text)
+            ActorDirectory.Actor who = actors.findActor(tenantId, callerStaffId).orElse(null);
+            hardStopRecorder.record(tenantId, callerStaffId, who == null ? "Unknown" : who.name(), who == null ? "Unknown" : who.role(), ipAddress,
+                    row.id(), current.teleRx() == null ? null : current.teleRx().modality(), current.items().stream()
+                            .flatMap(i -> i.warnings().stream()).filter(w -> TeleRxRules.isHardStop(w.tier())).map(w -> TeleRxRules.reason(w.message()))
+                            .distinct().sorted().toList());
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "TELE_RX_HARD_STOP", "Not permitted on this teleconsult",
+                    "These medicines may not be prescribed on this teleconsult (TPG 2020 drug lists) and cannot be overridden: " + stopped + ". Remove them to sign.");
+        }
         if (current.unresolvedWarnings() > 0) {
             String lines = current.items().stream()
                     .filter(i -> i.warnings().stream().anyMatch(w -> w.requiresDecision() && !w.resolved()))
@@ -687,6 +712,9 @@ public class PrescriptionService {
             repo.applyValidity(tenantId, i.id(), applied.days(), applied.refills());
         }
         routing.stampDispenseHere(tenantId, row.id()); // CLN-025: while the Rx is still a draft
+        if (current.teleRx() != null) { // CLN-060: the signed record keeps the modality and consult type the lists were applied under
+            repo.setTeleContext(tenantId, row.id(), current.teleRx().modality(), current.teleRx().consultType());
+        }
         if (repo.sign(tenantId, row.id(), toJson(snapshot), dict.label(), callerStaffId, licence.registrationNo(),
                 cds.source(), toJson(cds.ruleVersions())) == 0) {
             // Cannot happen while we hold the row lock on a draft; never write a "signed" audit row for a no-op.
@@ -773,6 +801,7 @@ public class PrescriptionService {
         boolean signed = "signed".equals(p.status());
         RxValidityRules.RuleSet rules = signed ? null : validity.effective(dict.region(), dict.version());
         List<PrescriptionWarningResponse> flat = new ArrayList<>();
+        TeleRxContextResponse tele = teleContext(tenantId, p, signed);
         // CLN-033: a signed prescription keeps the built-in rules (its stored decisions say which tier they were made under)
         AlertTierService.Tiers tiers = signed ? AlertTierService.Tiers.BASELINE : alertTiers.forRegion(dict.region());
         List<PrescriptionItemRow> rows = repo.findItems(tenantId, p.id());
@@ -797,13 +826,23 @@ public class PrescriptionService {
                     if (ayushLine) {
                         findings.removeIf(f -> !RxSafetyChecks.KIND_ALLERGY.equals(f.kind())); // CLN-057
                     }
-                    for (RxSafetyService.Finding d : findings.stream().map(tiers::apply).toList()) {
+                    if (tele != null && !signed) { // CLN-060: lists apply to new teleconsult prescriptions; a signed one keeps its record
+                        TeleRxRules.Context teleCtx = new TeleRxRules.Context(tele.modality(), tele.consultType(), coding.teleRxListsApply(dict.region()));
+                        // an AYUSH line skips lists O/A/B but never the Prohibited list (its free-text name is checked as typed)
+                        RxSafetyService.Finding stop = ayushLine ? TeleRxRules.evaluateProhibitedOnly(dict, i.drugName(), i.brandName(), teleCtx)
+                                : TeleRxRules.evaluate(dict, i.drugName(), i.brandName(), i.genericName(), teleCtx);
+                        if (stop != null) {
+                            findings.add(stop);
+                        }
+                    }
+                    for (RxSafetyService.Finding d : findings.stream().map(f -> TeleRxRules.isHardStop(f.tier()) ? f : tiers.apply(f)).toList()) {
+                        boolean hardStop = TeleRxRules.isHardStop(d.tier());
                         StoredDecision held = !d.requiresDecision() ? null : stored.stream()
                                 .filter(s -> s.kind().equals(d.kind()) && RxSafetyService.sameMatch(s.matched(), d.matched())
                                         && RxSafetyChecks.reasonLabel(d.kind(), s.reasonCode()) != null)
                                 .findFirst().orElse(null);
-                        boolean resolved = !d.requiresDecision() || held != null;
-                        if (!resolved) {
+                        boolean resolved = !hardStop && (!d.requiresDecision() || held != null);
+                        if (!resolved && !hardStop) {
                             unresolved[0]++;
                         }
                         RxInteractionRules.Detail x = d.interaction();
@@ -847,7 +886,26 @@ public class PrescriptionService {
         return new PrescriptionResponse(p.id(), p.queueEntryId(), p.patientId(), p.doctorId(), p.status(),
                 p.createdAt(), p.signedAt(), items, unresolved[0], readAllergySnapshot(p.allergySnapshotJson()), flat,
                 p.safetyDictionaryVersion(), p.signedBy(), p.signedByRegistrationNo(), signedByName, p.revokedAt(), cross.kb(),
-                p.cdsSource(), readRuleVersions(p.cdsRuleVersionsJson()));
+                p.cdsSource(), readRuleVersions(p.cdsRuleVersionsJson()), tele);
+    }
+
+    /** CLN-060: null on an ordinary visit. Draft: the declared modality (a visit booked as video counts as video, CLN-058) and the consult type
+     * derived now (follow-up only when this doctor signed a prescription for the patient within the follow-up window; else first, the strict
+     * answer). Signed: what was stamped at signing. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    private TeleRxContextResponse teleContext(UUID tenantId, PrescriptionRow p, boolean signed) {
+        PrescriptionRepository.TeleFacts f = repo.teleFacts(tenantId, p.id()).orElse(null);
+        if (f == null || !f.teleconsult()) {
+            return null;
+        }
+        String modality = f.modality(); // null = unknown, which TeleRxRules treats as audio (fail closed)
+        if (signed) {
+            return new TeleRxContextResponse(modality, f.consultType() == null ? TeleRxRules.FIRST : f.consultType());
+        }
+        java.time.ZoneId zone = clock.zone(tenantId);
+        java.time.Instant since = clock.today(zone).minusMonths(TeleRxRules.FOLLOW_UP_MONTHS).atStartOfDay(zone).toInstant();
+        boolean followUp = p.doctorId() != null && repo.hasSignedBySameDoctorSince(tenantId, p.patientId(), p.doctorId(), p.id(), since);
+        return new TeleRxContextResponse(modality, followUp ? TeleRxRules.FOLLOW_UP : TeleRxRules.FIRST);
     }
 
     /** CLN-057: the request line with the remedy / formulation name as its drugName. */

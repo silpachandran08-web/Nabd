@@ -40,6 +40,9 @@ not_sinks:
   - { host: "*.ndhm.gov.in", reason: "ABDM (NDHM) identifier-system URIs in FHIR resources, an Indian government domain; never contacted by this code" }
   - { host: wa.me, reason: "click-to-chat link built for the patient's own device to open; the server never calls it and the link carries no PHI" }
   - { host: clinic.example, reason: "RFC 2606 reserved placeholder host for a sample branded-site URL; cannot resolve" }
+  # IN-3b: same class as the entries above (identifier strings / reserved hosts, never contacted); pending the owner's confirmation like R6a.
+  - { host: video.mock.invalid, reason: "RFC 2606 reserved .invalid host in the mock tele-video join link (TeleVideoProviders.Mock); cannot resolve, no network call" }
+  - { host: hl7.org, reason: "FHIR ICD-10 system URI (http://hl7.org/fhir/sid/icd-10) in the pre-auth Claim resource; an identifier string, never contacted" }
 
 sinks:
   - id: postgres

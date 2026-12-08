@@ -59,15 +59,44 @@ final class SafetyDictionaryBundles {
                 errors.add("classes: " + id + " has no terms or stems");
             }
         }
+        validityRules(errors, b.validityRules());
+        total += teleRx(errors, b.teleRx());
         if (total > MAX_ENTRIES) {
             errors.add("bundle: more than " + MAX_ENTRIES + " entries");
         }
-        validityRules(errors, b.validityRules());
         String en = labels(b).get("en");
         if (en == null || en.isBlank() || en.length() > 120) {
             errors.add("labels.controlled.en: required, at most 120 characters");
         }
         return errors;
+    }
+
+    /** CLN-060: every tele-Rx item names one of the four lists and says whether its value is a whole word or a stem. */
+    private static int teleRx(List<String> errors, List<Item> list) {
+        if (list == null) {
+            return 0;
+        }
+        for (int i = 0; i < list.size(); i++) {
+            Item it = list.get(i);
+            String at = "teleRx[" + i + "]";
+            if (it == null || it.value() == null || it.value().isBlank()) {
+                errors.add(at + ": value is required");
+                continue;
+            }
+            if (it.value().trim().length() > 100 || it.value().trim().codePointCount(0, it.value().trim().length()) < 4) {
+                errors.add(at + ": value must be 4 to 100 characters");
+            }
+            if (it.classId() == null || !SafetyDictionary.TELE_LISTS.contains(it.classId())) {
+                errors.add(at + ": classId must be one of " + SafetyDictionary.TELE_LISTS);
+            }
+            if (!("term".equals(it.matchKind()) || "stem".equals(it.matchKind()))) {
+                errors.add(at + ": matchKind must be 'term' or 'stem'");
+            }
+            if (it.lang() != null && !LANG.matcher(it.lang()).matches()) {
+                errors.add(at + ": lang must be a language tag such as 'en', 'ar' or 'hi'");
+            }
+        }
+        return list.size();
     }
 
     private static final Pattern RULE_CLASS = Pattern.compile("\\*|controlled|schedule:[A-Za-z0-9-]{1,32}|[a-z0-9][a-z0-9-]{0,63}");
@@ -163,6 +192,9 @@ final class SafetyDictionaryBundles {
         }
         for (Item t : nz(b.controlled())) {
             out.add(new SafetyDictionary.Entry(SafetyDictionary.KIND_CONTROLLED, null, t.matchKind(), t.value().trim(), t.lang(), List.of()));
+        }
+        for (Item t : nz(b.teleRx())) {
+            out.add(new SafetyDictionary.Entry(SafetyDictionary.KIND_TELE_RX, t.classId(), t.matchKind(), t.value().trim(), t.lang(), List.of()));
         }
         return out;
     }

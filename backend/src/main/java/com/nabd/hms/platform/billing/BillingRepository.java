@@ -63,6 +63,9 @@ class BillingRepository {
 
     UUID upsert(UUID tenantId, UUID planId, int mrrCents, String currency, LocalDate renewalDate, Instant trialEndsAt) {
         // ADM-004: a trial_ends_at makes it a trial; without one the subscription is a real, active one (a trial that is converted)
+        if (trialEndsAt == null) { // ADM-004 AC4: a clinic that pays has no trial read-only window; a later lapse must not look like an expired trial
+            jdbc.update("UPDATE tenants SET export_until = NULL WHERE id = ?", tenantId);
+        }
         return jdbc.queryForObject(
                 "INSERT INTO master.subscriptions (tenant_id, plan_id, mrr_cents, currency, renewal_date, plan_version, trial_ends_at, status) " +
                         "VALUES (?,?,?,?,?,(SELECT version FROM master.plans WHERE id = ?),?,?) " + // ADM-034: sold/moved onto the current version

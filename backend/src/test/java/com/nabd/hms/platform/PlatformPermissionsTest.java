@@ -9,7 +9,7 @@ class PlatformPermissionsTest {
 
     @Test
     void superAdminSeesEverySurface() {
-        assertThat(PlatformPermissions.forRole("super_admin").stream().filter(p -> p.endsWith(":view"))).hasSize(15); // ADM-005: onboarding
+        assertThat(PlatformPermissions.forRole("super_admin").stream().filter(p -> p.endsWith(":view"))).hasSize(16); // ADM-005: onboarding, PLT-051: incidents
     }
 
     @Test
@@ -44,7 +44,7 @@ class PlatformPermissionsTest {
     @Test
     void complianceDpoReachesAuditButNotBillingOrProvisioning() {
         assertThat(PlatformPermissions.forRole("compliance_dpo"))
-                .contains("audit_compliance:view", "audit_compliance:values")
+                .contains("audit_compliance:view", "audit_compliance:values", "incidents:view", "incidents:manage") // PLT-051
                 .doesNotContain("billing_revenue:view", "pricing_packaging:view",
                         "onboarding_provisioning:view", "provisioning_jobs:view");
     }

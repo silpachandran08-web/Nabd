@@ -99,6 +99,7 @@ export function useVisitLoad(a: LoadArgs) {
         const rxSigned = rRes.status === 200 && rRes.body!.status === "signed";
         pad.load.setServer(serverRx);
         if (rRes.status === 200) pad.load.setRxStatus(rRes.body!.status as "draft" | "signed");
+        pad.load.setTeleRx(rRes.status === 200 ? rRes.body!.teleRx ?? null : null); // CLN-060
         // FEF-035: an Rx draft left by a crash/reload or an offline spell, same rules as the note above.
         const rxDraft = rRes.status === 200 || rRes.status === 404 ? await readDraft<RxDraftData>(row.id, "rx") : null;
         if (stale()) return;

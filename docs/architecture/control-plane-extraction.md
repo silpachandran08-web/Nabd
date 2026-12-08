@@ -61,6 +61,8 @@ today, which means clinic-facing code writes it inside a tenant transaction: tho
 | `trial_signups` | public trial requests (hashed mobile and IP) | no | platform |
 | `activation_steps` | onboarding funnel per clinic | **yes** | platform |
 | `white_glove_engagements` | paid onboarding help | **yes** | platform |
+| `tenant_verifications`, `tenant_verification_submissions` | self-asserted registrations awaiting operator verification (retained, not erasable) | **yes** | platform |
+| `platform_checkouts`, `platform_payment_events` | Nabd subscription checkout and webhook de-duplication | **yes** | platform |
 | `support_tickets` | tickets raised by clinic staff | no (exempt) | platform |
 | `support_access_grants` | time-boxed support access, approved by the clinic | no (exempt) | platform |
 | `deletion_certificates` | signed proof of erasure after offboarding | **yes** | organization |
@@ -100,6 +102,8 @@ outside `platform/` is a Core read or write that needs a replacement before the 
 | `tenant_feature_overrides` | platform/entitlements/FeatureSwitchController | platform/entitlements/PlanEntitlements |
 | `trial_signups` | platform/trial/TrialRepository | |
 | `white_glove_engagements` | platform/subscriptions/WhiteGloveRepository | |
+| `tenant_verifications`, `tenant_verification_submissions` | platform/verification/VerificationRepository | pharmacy, identity and the clinical register services through `OperatorVerification` (reads one boolean) |
+| `platform_checkouts`, `platform_payment_events` | platform/billing/PlatformCheckoutRepository | |
 
 ### 4.2 SQL functions and triggers in Core's database
 

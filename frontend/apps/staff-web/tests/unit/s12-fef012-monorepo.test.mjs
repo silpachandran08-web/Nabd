@@ -76,7 +76,7 @@ test("AC1/AC4: workspace + turbo pipeline declared with inputs/outputs; packages
 
 test("AC4: CI keeps the Turborepo cache on the runner (no remote SaaS cache)", () => {
   const ci = readFileSync(repo + ".github/workflows/ci.yml", "utf8");
-  assert.match(ci, /actions\/cache@v4[\s\S]*path: frontend\/\.turbo\/cache/);
+  assert.match(ci, /actions\/cache@(v4|[0-9a-f]{40}\s+# v4)[\s\S]*path: frontend\/\.turbo\/cache/); // SHA-pinned (supply-chain gate) or tag
   assert.match(ci, /pnpm turbo run typecheck lint check:permissions/);
   assert.match(ci, /pnpm turbo run test/);
   assert.doesNotMatch(ci, /TURBO_TOKEN|TURBO_TEAM|package-lock/);

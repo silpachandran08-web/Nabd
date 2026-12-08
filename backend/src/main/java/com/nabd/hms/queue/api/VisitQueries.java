@@ -27,13 +27,22 @@ public interface VisitQueries {
     record NoShow(UUID appointmentId, String patientName, UUID doctorId, Instant startTime) {
     }
 
+    /** CLN-059: a booked, paid video consultation (its booking and start); empty for a visit that was not booked as one or not yet paid. */
+    record Teleconsult(UUID appointmentId, Instant startsAt) {
+    }
+
     Optional<Visit> visit(UUID tenantId, UUID visitId);
+
+    Optional<Teleconsult> teleconsult(UUID tenantId, UUID visitId);
 
     /** FIN-036: the clinic date of a visit (a policy is checked against the day of the visit, not today); empty when unknown. */
     Optional<LocalDate> visitDate(UUID tenantId, UUID visitId);
 
     /** FIN-015: the patient's completed visits with this doctor, newest clinic date first. */
     List<VisitDay> completedVisits(UUID tenantId, UUID patientId, UUID doctorId);
+
+    /** CLN-059 / CLN-060 (Opus #2): like {@link #completedVisits} but only in-person visits (queue class other than teleconsult). */
+    List<VisitDay> completedInPersonVisits(UUID tenantId, UUID patientId, UUID doctorId);
 
     /** Visits of the clinic day waiting at a billing stop (checkout_pending or billing_pending). */
     int atBillingStop(UUID tenantId, LocalDate day);

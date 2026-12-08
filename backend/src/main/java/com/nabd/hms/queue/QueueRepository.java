@@ -323,6 +323,13 @@ class QueueRepository {
                 tenantId, id).stream().findFirst();
     }
 
+    Optional<VisitQueries.Teleconsult> teleconsult(UUID tenantId, UUID id) {
+        return jdbc.query("SELECT v.appointment_id, v.starts_at FROM queue_entries q JOIN teleconsult_visits v ON v.tenant_id = q.tenant_id AND v.appointment_id = q.appointment_id " +
+                        "WHERE q.tenant_id = ? AND q.id = ? AND v.state = 'paid'",
+                (rs, i) -> new VisitQueries.Teleconsult(rs.getObject("appointment_id", UUID.class), rs.getTimestamp("starts_at").toInstant()),
+                tenantId, id).stream().findFirst();
+    }
+
     Optional<java.time.LocalDate> visitDate(UUID tenantId, UUID id) {
         return jdbc.query("SELECT queue_date FROM queue_entries WHERE tenant_id = ? AND id = ?",
                 (rs, i) -> rs.getDate(1).toLocalDate(), tenantId, id).stream().findFirst();
@@ -331,6 +338,13 @@ class QueueRepository {
     List<VisitQueries.VisitDay> completedVisits(UUID tenantId, UUID patientId, UUID doctorId) {
         return jdbc.query("SELECT id, queue_date FROM queue_entries WHERE tenant_id = ? AND patient_id = ? AND doctor_id = ? " +
                         "AND status = 'completed' ORDER BY queue_date DESC",
+                (rs, i) -> new VisitQueries.VisitDay(rs.getObject("id", UUID.class), rs.getDate("queue_date").toLocalDate()),
+                tenantId, patientId, doctorId);
+    }
+
+    List<VisitQueries.VisitDay> completedInPersonVisits(UUID tenantId, UUID patientId, UUID doctorId) {
+        return jdbc.query("SELECT id, queue_date FROM queue_entries WHERE tenant_id = ? AND patient_id = ? AND doctor_id = ? " +
+                        "AND status = 'completed' AND class <> 'teleconsult' ORDER BY queue_date DESC",
                 (rs, i) -> new VisitQueries.VisitDay(rs.getObject("id", UUID.class), rs.getDate("queue_date").toLocalDate()),
                 tenantId, patientId, doctorId);
     }

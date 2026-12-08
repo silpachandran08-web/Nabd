@@ -289,6 +289,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.LAB_QC_RUN_REJECTED.type()); // PHL-054: produced by LabQcService, asserted in Phl054LabQcApiTest
         expected.remove(DomainEventType.QUEUE_PAUSED.type()); // ACC-024: Acc024DelayBroadcastApiTest (announced and cleared are emitted by this test's delay flow)
         expected.remove(DomainEventType.DRUG_MASTER_VERSION_ACTIVATED.type()); // CLN-019: published on drug master activation (DrugMasterApiTest)
+        expected.remove(DomainEventType.PLATFORM_INCIDENT_OPENED.type()); // PLT-051: operator-plane producer, Plt051IncidentApiTest
         expected.remove(DomainEventType.PLATFORM_MAINTENANCE_SCHEDULED.type()); // PLT-060: operator-plane producer, Plt060MaintenanceApiTest
         expected.remove(DomainEventType.PLATFORM_ENTITLEMENTS_CHANGED.type()); // PLT-059: operator-plane producer, Plt059EntitlementsApiTest
         expected.remove(DomainEventType.PRIVACY_NOTICE_PUBLISHED.type()); // IDC-003: Idc003PrivacyNoticeApiTest
@@ -332,6 +333,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.RECALL_CREATED.type()); // COM-052: Com052RecallOrderApiTest
         expected.remove(DomainEventType.ENGAGEMENT_CHECKIN_NOT_WELL.type()); // COM-046: Com046CheckinApiTest
         expected.remove(DomainEventType.ENGAGEMENT_INTAKE_SUBMITTED.type()); // COM-047: Com047IntakeApiTest
+        expected.remove(DomainEventType.ENGAGEMENT_COMPLAINT_OPENED.type()); // COM-058: Com058ComplaintsApiTest
         expected.remove(DomainEventType.SPECIALTY_PROFILE_ASSIGNED.type()); // CLN-042: Cln042SpecialtyProfilesApiTest
         expected.remove(DomainEventType.PATIENT_NOTIFICATION_PREFERENCES_CHANGED.type()); // COM-025: Com025NotificationPreferencesApiTest
         expected.remove(DomainEventType.RX_REVOKED.type()); // CLN-023: Cln023RxPdfApiTest
@@ -360,11 +362,20 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove(DomainEventType.LAB_CRITICAL_VALUE_RAISED.type()); // PHL-050: Phl050CriticalAlertApiTest
         expected.remove(DomainEventType.LAB_CRITICAL_VALUE_ESCALATED.type()); // PHL-050: Phl050CriticalAlertApiTest
         expected.remove(DomainEventType.LAB_CRITICAL_VALUE_ACKNOWLEDGED.type()); // PHL-050: Phl050CriticalAlertApiTest
+        expected.remove(DomainEventType.CLINICAL_RESULT_ACKNOWLEDGED.type()); // CLN-015: Cln015ResultsInboxApiTest
         expected.remove(DomainEventType.CLINICAL_RECORD_SENSITIVITY_CHANGED.type()); // IDC-028: Idc028SensitivityApiTest
         expected.remove(DomainEventType.CLINICAL_SETTINGS_CHANGED.type()); // CLN-011: Cln011SharedTemplatesApiTest
         expected.remove(DomainEventType.ACCESS_POLICY_CHANGED.type()); // IDC-029: Idc029AccessPolicyApiTest
         expected.remove(DomainEventType.LISTING_CHANGED.type()); // ACC-051: Acc051AggregatorListingApiTest
+        expected.remove(DomainEventType.INSURANCE_PREAUTH_DECIDED.type()); // FIN-037: Fin037PreauthApiTest
         expected.remove(DomainEventType.PHARMACY_REGISTER_ENTRY_RECORDED.type()); // PHL-022: Phl022ControlledRegisterApiTest
+        expected.remove(DomainEventType.TELECONSULT_ENDED.type()); // CLN-059: Cln059TeleconsultApiTest
+        expected.remove(DomainEventType.INSURANCE_CLAIM_SUBMITTED.type()); // FIN-038: Fin038ClaimsApiTest
+        expected.remove(DomainEventType.INSURANCE_CLAIM_SETTLED.type()); // FIN-038: Fin038ClaimsApiTest
+        expected.remove("insurance.preauth.decided.v1"); // FIN-037: Fin037PreauthApiTest
+        expected.remove("identity.abdm.care_context_linked.v1"); // IDC-057: Idc057CareContextApiTest
+        expected.remove("exchange.care_context.bundle_ready.v1"); // CLN-028: Cln028RxExchangeApiTest
+        expected.remove(DomainEventType.PHARMACY_REGISTER_BALANCE_MISMATCH.type()); // PHL-024: Phl024RegisterBalanceApiTest
         expected.remove(DomainEventType.PHARMACY_RX_READY_FOR_PICKUP.type()); // PHL-015: Phl015PartialBalanceApiTest
         expected.remove(DomainEventType.EINVOICE_ACCEPTED.type()); // FIN-011: Fin011EinvoiceApiTest
         expected.remove(DomainEventType.INSURANCE_COVERAGE_SET.type()); // FIN-036: Fin036InsuranceApiTest
@@ -416,6 +427,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("pharmacy.sync.conflict_raised.v1"); // PHL-037: Phl037SyncConflictApiTest
         expected.remove("organization.hospital_module.mode_changed.v1"); // HOS-002: Hos002HospitalModuleApiTest
         expected.remove("lab.qc.run_rejected.v1"); // PHL-054: Phl054LabQcApiTest
+        expected.remove("platform.incident.opened.v1"); // PLT-051: Plt051IncidentApiTest
         expected.remove("platform.maintenance.scheduled.v1"); // PLT-060: Plt060MaintenanceApiTest
         expected.remove("clinical.rx_purchase.reported.v1"); // CLN-027: Cln027RxPurchaseReportApiTest
         expected.remove("visit.checkin_attempt.failed.v1"); // ACC-033: Acc033SelfCheckInApiTest
@@ -429,6 +441,7 @@ class DomainEventContractApiTest extends S10QaBillingSupport {
         expected.remove("consent.artefact.requested.v1"); // IDC-040: Idc040ConsentApiTest
         expected.remove("consent.artefact.activated.v1"); // IDC-040: Idc040ConsentApiTest
         expected.remove("consent.artefact.narrowed.v1"); // IDC-040: Idc040ConsentApiTest
+        expected.remove("consent.artefact.mirrored.v1"); // IDC-058: Idc058AbdmHipApiTest
         expected.remove("exchange.chain_directory.looked_up.v1"); // IDC-054: Idc054ChainDirectoryApiTest
         expected.remove("identity.registration.verified.v1"); // IDC-037: Idc037PractitionerRegistrationApiTest
         assertThat(seen).isEqualTo(expected);

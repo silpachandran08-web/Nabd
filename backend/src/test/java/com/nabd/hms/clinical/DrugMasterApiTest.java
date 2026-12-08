@@ -309,7 +309,9 @@ class DrugMasterApiTest extends ApiTestBase {
         String id = imported(write("a2.jsonl", "IN", "full", List.of(augmentin(), synthetic(1, false), synthetic(2, false))), "full", false);
         // corrupt one staged record (blank brand) after validation so the switch fails after it has already written ingredients
         su().update("UPDATE drug_master_stage SET product = jsonb_set(product, '{brand}', '\"\"') WHERE import_id = ?::uuid AND kb_id = 'SYN002'", id);
-        assertThat(activate(id, null).getStatusCode().is2xxSuccessful()).isFalse();
+        ResponseEntity<Map> bad = activate(id, null);
+        assertThat(bad.getStatusCode()).isEqualTo(HttpStatus.CONFLICT); // CLN-019: mapped, not a 500
+        assertThat(bad.getBody()).containsEntry("title", "Import cannot be activated");
         assertThat(su().queryForObject("SELECT count(*) FROM drug_master", Integer.class)).isEqualTo(1);
         assertThat(su().queryForObject("SELECT count(*) FROM ingredients", Integer.class)).isEqualTo(2);
         assertThat(su().queryForObject("SELECT status FROM drug_master_imports WHERE id = ?::uuid", String.class, id)).isEqualTo("validated");

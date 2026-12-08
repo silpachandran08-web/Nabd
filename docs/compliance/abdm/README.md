@@ -36,3 +36,11 @@ the NHA submission and the audit booking are external steps.
 ## Status (Sprint 21)
 Built and tested here: the checklist, the runner, redaction, the PHI scan of the pack and the exit gate. Not done (external):
 the sandbox run (needs sandbox credentials and the NHA sheet), the submission and acknowledgement, and the auditor booking.
+
+## Certification checklist and conformance harness (IDC-020)
+`m1-certification.json` holds the audit scope (A-01..A-07) and the certification `record` (audit, NHA demo, production credentials), all `null`
+until a person fills them from a real artefact. `python3 scripts/abdm/m1_certification.py check | probe | gate --evidence <m1 run dir>`:
+- `probe` is static repo evidence (callback fails closed, endpoints permission-gated, credentials from the secret store, no ABHA/OTP/token in logs). It supports the audit; it never satisfies a criterion.
+- `gate` is MET only when: the CERT-In empanelled audit report is recorded, every scope item has a result, no Critical/High finding is open (retest letter recorded), the NHA demo is recorded as passed with the certificate reference and the IDC-019 gate is met, production credentials were loaded (name of the secret-store entry only, never a value) and a passing smoke test with an evidence file in the pack follows. Placeholders, future dates, wrong date order and credential-looking values fail.
+- Tests: `python3 scripts/abdm/test_m1_certification.py`.
+Status: harness built; the audit, demo, certificate and production switch-over are external and NOT done, so the gate correctly reports NOT MET.

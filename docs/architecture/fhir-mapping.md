@@ -124,3 +124,23 @@ system read: the caller owns consent, purpose and the disclosure record. Patient
   vitals and immunisations have no sensitivity column; no imaging source; no discharge_summary doc type; codes are text-only where master data has none.
 - Goldens: `backend/src/test/resources/exchange/fhir/golden-clinical/` (plain and HIV variant per hiType); `Idc056ClinicalFhirTest`
   checks mandatory elements against the cached IG. The real HL7 validator has not run, so profile validation stays open.
+
+## PrescriptionRecord for the ABHA locker (CLN-028)
+
+`FhirMapper.prescriptionRecord(consult, pdf)` builds one signed prescription as an ABDM PrescriptionRecord **document** Bundle
+(`DocumentBundle` profile): Composition first (`PrescriptionRecord`, type SNOMED CT 440545006, one section listing the
+MedicationRequests and the DocumentReference), then Patient, Encounter, Organization, the Practitioner, one MedicationRequest per line
+and the signed A4 PDF as a DocumentReference (`application/pdf`, base64). A prescription signed with no signed note still maps.
+Medicines stay text (the drug master has no SNOMED code; a line with no code is never given one). The PDF is left out when a line's
+free text holds an Aadhaar-shaped number (a PDF cannot be masked). `checkPrescriptionRecord` is the in-process check (document shape,
+Composition first, ABHA on the Patient, an identifier on every Practitioner, a medicine on every MedicationRequest, references resolve);
+it is **not** the HL7 validator: the golden files in `backend/src/test/resources/exchange/fhir/golden-prescription` are validated by
+`scripts/ci/fhir_validate.sh` when `FHIR_VALIDATOR_JAR` is set (otherwise SKIPPED).
+
+Flow (`exchange.RxExchangeService`): `clinical.prescription.signed.v1` (consumed in `clinical.PrescriptionSignedHandler`, which calls
+`exchange.api.RxRecordExchange.onSigned`) queues a row in `rx_exchange_submissions` only when the prescription is signed, the clinic has ABDM on with
+a verified HFR id, the patient has an ABHA, data-processing consent is granted and there is no HIE opt-out. The worker (`RxExchangeJob`, every 15 s)
+re-checks every gate, skips a revoked or sensitivity-labelled prescription, builds and checks the bundle, publishes
+`exchange.care_context.bundle_ready.v1` once, and sends the care-context link (hiType `Prescription`, the bundle hash) through `HieTransport`
+outside any transaction, with retries. The bundle itself is not stored; it is rebuilt from the signed record. A prescriber without an HPR id is
+identified by the council registration number and an audit row `exchange.rx_prescriber_hpr_missing` (ids only) warns the owner.

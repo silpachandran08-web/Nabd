@@ -85,6 +85,52 @@ CREATE TABLE master.discount_requests (
 );
 CREATE INDEX idx_discount_requests_tenant ON master.discount_requests USING btree (tenant_id, created_at DESC);
 
+CREATE TABLE master.incident_cases (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  region text NOT NULL,
+  severity text NOT NULL,
+  category text NOT NULL,
+  summary text NOT NULL,
+  detected_at timestamp with time zone NOT NULL,
+  declared_by uuid,
+  source text DEFAULT 'operator'::text NOT NULL,
+  affected_tenant_ids uuid[] DEFAULT '{}'::uuid[] NOT NULL,
+  affected_records_estimate integer,
+  status text DEFAULT 'open'::text NOT NULL,
+  cert_in_due_at timestamp with time zone,
+  dpdp_due_at timestamp with time zone,
+  market_clocks jsonb DEFAULT '{}'::jsonb NOT NULL,
+  drill boolean DEFAULT false NOT NULL,
+  root_cause text,
+  closed_at timestamp with time zone,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  CONSTRAINT incident_cases_pkey PRIMARY KEY (id),
+  CONSTRAINT incident_cases_affected_records_estimate_check CHECK (((affected_records_estimate IS NULL) OR (affected_records_estimate >= 0))),
+  CONSTRAINT incident_cases_category_check CHECK ((category ~ '^[a-z][a-z0-9_]{2,39}$'::text)),
+  CONSTRAINT incident_cases_closed_has_cause CHECK (((status = 'closed'::text) = ((closed_at IS NOT NULL) AND (root_cause IS NOT NULL)))),
+  CONSTRAINT incident_cases_region_check CHECK ((region = ANY (ARRAY['IN'::text, 'SA'::text, 'AE'::text, 'QA'::text]))),
+  CONSTRAINT incident_cases_root_cause_check CHECK (((root_cause IS NULL) OR (char_length(root_cause) <= 2000))),
+  CONSTRAINT incident_cases_severity_check CHECK ((severity = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'critical'::text]))),
+  CONSTRAINT incident_cases_source_check CHECK ((source = ANY (ARRAY['operator'::text, 'alert'::text]))),
+  CONSTRAINT incident_cases_status_check CHECK ((status = ANY (ARRAY['open'::text, 'contained'::text, 'notified'::text, 'closed'::text]))),
+  CONSTRAINT incident_cases_summary_check CHECK (((char_length(summary) >= 1) AND (char_length(summary) <= 1000)))
+);
+CREATE INDEX idx_incident_cases_detected ON master.incident_cases USING btree (detected_at DESC);
+CREATE INDEX idx_incident_cases_open ON master.incident_cases USING btree (category) WHERE (status <> 'closed'::text);
+CREATE UNIQUE INDEX uq_incident_cases_open_alert ON master.incident_cases USING btree (category, (affected_tenant_ids[1])) WHERE ((source = 'alert'::text) AND (status <> 'closed'::text));
+
+CREATE TABLE master.incident_events (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  case_id uuid NOT NULL,
+  at timestamp with time zone DEFAULT now() NOT NULL,
+  actor uuid,
+  kind text NOT NULL,
+  detail jsonb DEFAULT '{}'::jsonb NOT NULL,
+  CONSTRAINT incident_events_pkey PRIMARY KEY (id),
+  CONSTRAINT incident_events_kind_check CHECK ((kind = ANY (ARRAY['note'::text, 'status'::text, 'page'::text, 'notification'::text])))
+);
+CREATE INDEX idx_incident_events_case ON master.incident_events USING btree (case_id, id);
+
 CREATE TABLE master.kill_switches (
   feature_code text NOT NULL,
   active boolean NOT NULL,
@@ -249,6 +295,25 @@ CREATE TABLE master.plans (
 );
 CREATE TRIGGER trg_plans_updated_at BEFORE UPDATE ON master.plans FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+CREATE TABLE master.platform_checkouts (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  tenant_id uuid NOT NULL,
+  plan_id uuid NOT NULL,
+  provider text NOT NULL,
+  provider_ref text NOT NULL,
+  status text DEFAULT 'created'::text NOT NULL,
+  requested_by uuid NOT NULL,
+  step_up_id uuid NOT NULL,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  updated_at timestamp with time zone DEFAULT now() NOT NULL,
+  CONSTRAINT platform_checkouts_pkey PRIMARY KEY (id),
+  CONSTRAINT platform_checkouts_provider_ref_key UNIQUE (provider_ref),
+  CONSTRAINT platform_checkouts_step_up_id_key UNIQUE (step_up_id),
+  CONSTRAINT platform_checkouts_provider_check CHECK ((provider = 'razorpay'::text)),
+  CONSTRAINT platform_checkouts_status_check CHECK ((status = ANY (ARRAY['created'::text, 'activated'::text, 'failed'::text])))
+);
+CREATE INDEX idx_platform_checkouts_tenant ON master.platform_checkouts USING btree (tenant_id, created_at);
+
 CREATE TABLE master.platform_invoices (
   id uuid DEFAULT gen_random_uuid() NOT NULL,
   tenant_id uuid NOT NULL,
@@ -269,6 +334,15 @@ CREATE TABLE master.platform_invoices (
   CONSTRAINT platform_invoices_status_check CHECK ((status = ANY (ARRAY['due'::text, 'paid'::text, 'void'::text])))
 );
 CREATE INDEX idx_platform_invoices_tenant ON master.platform_invoices USING btree (tenant_id, issued_at DESC, id DESC);
+
+CREATE TABLE master.platform_payment_events (
+  event_id text NOT NULL,
+  provider text NOT NULL,
+  tenant_id uuid,
+  event_type text NOT NULL,
+  received_at timestamp with time zone DEFAULT now() NOT NULL,
+  CONSTRAINT platform_payment_events_pkey PRIMARY KEY (event_id)
+);
 
 CREATE TABLE master.provisioning_command_log (
   idempotency_key uuid NOT NULL,
@@ -517,6 +591,42 @@ CREATE TABLE master.tenant_module_readonly (
   CONSTRAINT tenant_module_readonly_pkey PRIMARY KEY (tenant_id, module_code)
 );
 
+CREATE TABLE master.tenant_verification_submissions (
+  step_up_id uuid NOT NULL,
+  verification_id uuid NOT NULL,
+  tenant_id uuid NOT NULL,
+  submitted_by uuid NOT NULL,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  CONSTRAINT tenant_verification_submissions_pkey PRIMARY KEY (step_up_id)
+);
+CREATE INDEX idx_tenant_verification_submissions_v ON master.tenant_verification_submissions USING btree (verification_id);
+
+CREATE TABLE master.tenant_verifications (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  tenant_id uuid NOT NULL,
+  kind text NOT NULL,
+  subject_staff_id uuid DEFAULT '00000000-0000-0000-0000-000000000000'::uuid NOT NULL,
+  number text NOT NULL,
+  state text,
+  status text DEFAULT 'format_valid'::text NOT NULL,
+  reject_reason text,
+  submitted_by uuid NOT NULL,
+  verified_by uuid,
+  verified_at timestamp with time zone,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  updated_at timestamp with time zone DEFAULT now() NOT NULL,
+  CONSTRAINT tenant_verifications_pkey PRIMARY KEY (id),
+  CONSTRAINT tenant_verifications_tenant_id_kind_subject_staff_id_key UNIQUE (tenant_id, kind, subject_staff_id),
+  CONSTRAINT tenant_verifications_check CHECK (((status = 'verified'::text) = (verified_by IS NOT NULL))),
+  CONSTRAINT tenant_verifications_check1 CHECK (((status = 'rejected'::text) = (reject_reason IS NOT NULL))),
+  CONSTRAINT tenant_verifications_kind_check CHECK ((kind = ANY (ARRAY['nmc_reg'::text, 'state_council_reg'::text, 'drug_licence'::text, 'lab_reg'::text, 'gstin'::text, 'pan'::text, 'cea_reg'::text]))),
+  CONSTRAINT tenant_verifications_number_check CHECK (((length(number) >= 3) AND (length(number) <= 40))),
+  CONSTRAINT tenant_verifications_reject_reason_check CHECK ((length(reject_reason) <= 300)),
+  CONSTRAINT tenant_verifications_state_check CHECK ((length(state) <= 40)),
+  CONSTRAINT tenant_verifications_status_check CHECK ((status = ANY (ARRAY['format_valid'::text, 'verified'::text, 'rejected'::text])))
+);
+CREATE INDEX idx_tenant_verifications_queue ON master.tenant_verifications USING btree (status, created_at);
+
 CREATE TABLE master.trial_signups (
   id uuid DEFAULT gen_random_uuid() NOT NULL,
   mobile_hash text NOT NULL,
@@ -530,7 +640,15 @@ CREATE TABLE master.trial_signups (
   status text DEFAULT 'otp_sent'::text NOT NULL,
   job_id uuid,
   created_at timestamp with time zone DEFAULT now() NOT NULL,
+  edition text DEFAULT 'clinic'::text NOT NULL,
+  claim_hash text,
+  login_code_hash text,
+  login_code_expires_at timestamp with time zone,
+  login_code_used_at timestamp with time zone,
+  login_attempts integer DEFAULT 0 NOT NULL,
+  login_code_issues integer DEFAULT 0 NOT NULL,
   CONSTRAINT trial_signups_pkey PRIMARY KEY (id),
+  CONSTRAINT trial_signups_edition_check CHECK ((edition = ANY (ARRAY['clinic'::text, 'polyclinic'::text, 'pharmacy'::text, 'lab'::text]))),
   CONSTRAINT trial_signups_status_check CHECK ((status = ANY (ARRAY['otp_sent'::text, 'verified'::text, 'provisioning'::text, 'ready'::text, 'expired'::text])))
 );
 CREATE INDEX idx_trial_signups_ip ON master.trial_signups USING btree (ip_hash, created_at);
@@ -573,6 +691,9 @@ CREATE UNIQUE INDEX uq_white_glove_open ON master.white_glove_engagements USING 
 -- foreign keys between master tables
 ALTER TABLE master.discount_requests ADD CONSTRAINT discount_requests_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.discount_requests ADD CONSTRAINT discount_requests_reviewed_by_fkey FOREIGN KEY (reviewed_by) REFERENCES master.operators(id) DEFERRABLE;
+ALTER TABLE master.incident_cases ADD CONSTRAINT incident_cases_declared_by_fkey FOREIGN KEY (declared_by) REFERENCES master.operators(id) DEFERRABLE;
+ALTER TABLE master.incident_events ADD CONSTRAINT incident_events_actor_fkey FOREIGN KEY (actor) REFERENCES master.operators(id) DEFERRABLE;
+ALTER TABLE master.incident_events ADD CONSTRAINT incident_events_case_id_fkey FOREIGN KEY (case_id) REFERENCES master.incident_cases(id) DEFERRABLE;
 ALTER TABLE master.login_attempts ADD CONSTRAINT login_attempts_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.maintenance_windows ADD CONSTRAINT maintenance_windows_created_by_fkey FOREIGN KEY (created_by) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.operator_audit_log ADD CONSTRAINT operator_audit_log_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES master.operators(id) DEFERRABLE;
@@ -580,6 +701,7 @@ ALTER TABLE master.operator_training_completions ADD CONSTRAINT operator_trainin
 ALTER TABLE master.plan_entitlements ADD CONSTRAINT plan_entitlements_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES master.plans(id) DEFERRABLE;
 ALTER TABLE master.plan_entitlements ADD CONSTRAINT plan_entitlements_plan_id_plan_version_fkey FOREIGN KEY (plan_id, plan_version) REFERENCES master.plan_versions(plan_id, version) DEFERRABLE;
 ALTER TABLE master.plan_versions ADD CONSTRAINT plan_versions_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES master.plans(id) DEFERRABLE;
+ALTER TABLE master.platform_checkouts ADD CONSTRAINT platform_checkouts_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES master.plans(id) DEFERRABLE;
 ALTER TABLE master.platform_invoices ADD CONSTRAINT platform_invoices_change_id_fkey FOREIGN KEY (change_id) REFERENCES master.subscription_changes(id) DEFERRABLE;
 ALTER TABLE master.provisioning_job_steps ADD CONSTRAINT provisioning_job_steps_job_id_fkey FOREIGN KEY (job_id) REFERENCES master.provisioning_jobs(id) DEFERRABLE;
 ALTER TABLE master.provisioning_jobs ADD CONSTRAINT provisioning_jobs_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES master.operators(id) DEFERRABLE;
@@ -592,6 +714,8 @@ ALTER TABLE master.subscription_changes ADD CONSTRAINT subscription_changes_to_p
 ALTER TABLE master.subscriptions ADD CONSTRAINT subscriptions_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES master.plans(id) DEFERRABLE;
 ALTER TABLE master.support_access_grants ADD CONSTRAINT support_access_grants_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.support_access_grants ADD CONSTRAINT support_access_grants_ticket_id_fkey FOREIGN KEY (ticket_id) REFERENCES master.support_tickets(id) DEFERRABLE;
+ALTER TABLE master.tenant_verification_submissions ADD CONSTRAINT tenant_verification_submissions_verification_id_fkey FOREIGN KEY (verification_id) REFERENCES master.tenant_verifications(id) DEFERRABLE;
+ALTER TABLE master.tenant_verifications ADD CONSTRAINT tenant_verifications_verified_by_fkey FOREIGN KEY (verified_by) REFERENCES master.operators(id) DEFERRABLE;
 ALTER TABLE master.white_glove_engagements ADD CONSTRAINT white_glove_engagements_invoice_id_fkey FOREIGN KEY (invoice_id) REFERENCES master.platform_invoices(id) DEFERRABLE;
 
 -- Not carried from Core:
@@ -600,8 +724,10 @@ ALTER TABLE master.white_glove_engagements ADD CONSTRAINT white_glove_engagement
 --   master.deletion_certificates deletion_certificates_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 --   master.deletion_certificates: tenant row level security
 --   master.discount_requests discount_requests_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+--   master.platform_checkouts platform_checkouts_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 --   master.platform_invoices platform_invoices_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 --   master.platform_invoices: tenant row level security
+--   master.platform_payment_events platform_payment_events_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 --   master.provisioning_jobs provisioning_jobs_created_brand_id_fkey: FOREIGN KEY (created_brand_id) REFERENCES brands(id)
 --   master.provisioning_jobs provisioning_jobs_created_owner_id_fkey: FOREIGN KEY (created_owner_id) REFERENCES owners(id)
 --   master.provisioning_jobs provisioning_jobs_created_tenant_id_fkey: FOREIGN KEY (created_tenant_id) REFERENCES tenants(id)
@@ -615,5 +741,7 @@ ALTER TABLE master.white_glove_engagements ADD CONSTRAINT white_glove_engagement
 --   master.tenant_feature_overrides tenant_feature_overrides_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 --   master.tenant_module_readonly tenant_module_readonly_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 --   master.tenant_module_readonly: tenant row level security
+--   master.tenant_verification_submissions tenant_verification_submissions_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+--   master.tenant_verifications tenant_verifications_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 --   master.white_glove_engagements white_glove_engagements_tenant_id_fkey: FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 --   master.white_glove_engagements: tenant row level security

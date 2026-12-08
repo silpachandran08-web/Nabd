@@ -1,0 +1,13 @@
+# OPS-031: the root build context holds the whole repo; keep VCS data, CI config, secrets and other modules out of the image build.
+.git
+.github
+.claude
+**/.env*
+**/node_modules
+**/target
+frontend
+services
+docs
+perf
+spikes
+tools

@@ -26,8 +26,8 @@ public interface SignedConsults {
                   String instructions, BigDecimal quantity, String quantityUnit) {
     }
 
-    /** @param prescriberId who signed (the visit's doctor when the signer was not recorded); @param lines in prescription order */
-    record Prescription(UUID prescriberId, Instant signedAt, List<RxLine> lines, List<String> sensitivity) {
+    /** @param prescriptionId the signed prescription's row (a re-prescribed visit has a newer one); @param prescriberId who signed (the visit's doctor when the signer was not recorded); @param lines in prescription order */
+    record Prescription(UUID prescriptionId, UUID prescriberId, Instant signedAt, List<RxLine> lines, List<String> sensitivity) {
     }
 
     /** @param prescription null when the visit has no signed prescription */
@@ -36,4 +36,7 @@ public interface SignedConsults {
 
     /** Empty when the visit has no signed note in the bound tenant. */
     Optional<Consult> forVisit(UUID queueEntryId);
+
+    /** CLN-028: the visit's signed prescription alone (a prescription may be signed with no signed note); empty for a draft or a revoked one (CLN-023). */
+    Optional<Prescription> prescriptionForVisit(UUID queueEntryId);
 }

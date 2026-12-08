@@ -37,6 +37,13 @@ public class ConsentStore {
     public record Created(UUID id, String publicRef) {
     }
 
+    /** IDC-058: one ABDM mirror as stored; scopeJson is what ABDM granted (hiTypes, date range, expiry, care contexts). */
+    public record External(UUID id, String publicRef, UUID personId, String status, List<String> categories, Instant validUntil, String bodyHash, String scopeJson) {
+    }
+
+    public record Mirrored(UUID id, String publicRef, boolean created) {
+    }
+
     /** Arguments of consent.request(); the body and its hash are the service's (RFC 8785 is not available in SQL). */
     public record NewArtefact(String region, UUID personId, UUID requestingTenantId, UUID providingTenantId, String purposeCode, List<String> categories,
                               Instant validUntil, boolean breakGlass, Instant reviewDueAt, String storageMode, Instant dataEraseAt, Integer maxAccessCount,
@@ -96,6 +103,25 @@ public class ConsentStore {
         sql.append(" ORDER BY created_at DESC, id DESC LIMIT ?");
         args.add(limit + 1);
         return d.inTx(tenant, () -> d.jdbc().query(sql.toString(), (rs, i) -> row(rs), args.toArray()));
+    }
+
+    /** IDC-058: the ABDM mirror of one consentId, only when the bound facility is its party (row policy). */
+    public Optional<External> findExternal(UUID tenant, String externalRef) {
+        ConsentDb d = plane();
+        return d.inTx(tenant, () -> d.jdbc().query("SELECT id, public_ref, person_id, status, categories, valid_until, body_hash, external_scope::text FROM consent.consent_artefacts "
+                + "WHERE source = 'ABDM' AND external_ref = ?", (rs, i) -> new External(rs.getObject(1, UUID.class), rs.getString(2), rs.getObject(3, UUID.class), rs.getString(4),
+                Arrays.asList((String[]) rs.getArray(5).getArray()), rs.getTimestamp(6).toInstant(), rs.getString(7), rs.getString(8)), externalRef).stream().findFirst());
+    }
+
+    public Mirrored mirrorExternal(UUID tenant, String region, UUID person, String externalRef, String purpose, List<String> categories, Instant validUntil, String scopeJson,
+                                   String bodyJson, String bodyHash, Instant at) {
+        return call(tenant, d -> d.jdbc().queryForObject("SELECT id, public_ref, created FROM consent.mirror_external(?::text, ?::uuid, ?::uuid, ?::text, ?::text, ?::text[], ?::timestamptz, "
+                        + "?::jsonb, ?::jsonb, ?::text, ?::timestamptz)", (rs, i) -> new Mirrored(rs.getObject(1, UUID.class), rs.getString(2), rs.getBoolean(3)),
+                region, person, tenant, externalRef, purpose, textArray(categories), ts(validUntil), scopeJson, bodyJson, bodyHash, ts(at)));
+    }
+
+    public String closeExternal(UUID tenant, UUID id, String status, Instant at) {
+        return text(tenant, "SELECT consent.close_external(?::uuid, ?::text, ?::timestamptz)", id, status, ts(at));
     }
 
     public Created request(UUID tenant, NewArtefact n) {

@@ -32,6 +32,8 @@ public class TrialClockJob {
 
     private static final Logger log = LoggerFactory.getLogger(TrialClockJob.class);
     static final int[] REMINDER_DAYS = {7, 3, 1};
+    /** ADM-004 AC4: an unconverted trial stays readable and exportable this long after it ends; a converted clinic never gets a window (read access has no end). */
+    static final int EXPORT_WINDOW_DAYS = 30;
 
     private record Trial(UUID tenantId, Instant endsAt, Integer reminded, String onExpiry) {
     }
@@ -134,6 +136,7 @@ public class TrialClockJob {
             }
         });
         jdbc.update("UPDATE master.subscriptions SET status = 'cancelled' WHERE tenant_id = ?", t.tenantId());
+        jdbc.update("UPDATE tenants SET export_until = ? WHERE id = ? AND export_until IS NULL", java.sql.Timestamp.from(t.endsAt().plus(EXPORT_WINDOW_DAYS, ChronoUnit.DAYS)), t.tenantId());
         entitlementEvents.changed(t.tenantId(), List.of("plan"));
         log.info("trial of tenant {} expired: suspended", t.tenantId());
     }

@@ -35,6 +35,17 @@ class PharmacyTaxInputsRepository {
         return out;
     }
 
+    /** PHL-001: what decides whether an item is prescription-only: the catalogue flag, its schedule class and its linked drug. */
+    record RxFacts(UUID id, boolean isRx, String drugId, String scheduleClass) {
+    }
+
+    java.util.List<RxFacts> rxFacts(UUID tenantId, Collection<UUID> ids) {
+        return jdbc.query("SELECT c.id, COALESCE(c.is_rx, false) AS is_rx, c.drug_id, p.schedule_class FROM charge_catalogue c " +
+                        "LEFT JOIN pharmacy_item_profiles p ON p.tenant_id = c.tenant_id AND p.item_id = c.id WHERE c.tenant_id = ? AND c.id = ANY (?)",
+                (rs, i) -> new RxFacts(rs.getObject("id", UUID.class), rs.getBoolean("is_rx"), rs.getString("drug_id"), rs.getString("schedule_class")),
+                tenantId, ids.toArray(UUID[]::new));
+    }
+
     Optional<BigDecimal> mrp(UUID tenantId, UUID itemId) {
         return jdbc.query("SELECT mrp FROM pharmacy_item_profiles WHERE tenant_id = ? AND item_id = ? AND mrp IS NOT NULL",
                 (rs, i) -> rs.getBigDecimal(1), tenantId, itemId).stream().findFirst();

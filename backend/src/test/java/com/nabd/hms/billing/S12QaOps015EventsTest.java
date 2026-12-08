@@ -431,8 +431,11 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("pharmacy.worklist.status_changed.v1"); // PHL-012: Phl012WorklistApiTest
         expected.remove("pharmacy.dispensed.v1"); // PHL-014: Phl014DispenseApiTest
         expected.remove("pharmacy.register.entry_recorded.v1"); // PHL-022: Phl022ControlledRegisterApiTest
+        expected.remove("clinical.teleconsult.ended.v1"); // CLN-059: Cln059TeleconsultApiTest
+        expected.remove("pharmacy.register.balance_mismatch.v1"); // PHL-024: Phl024RegisterBalanceApiTest
         expected.remove("engagement.checkin.not_well.v1"); // COM-046: Com046CheckinApiTest
         expected.remove("engagement.intake.submitted.v1"); // COM-047: Com047IntakeApiTest
+        expected.remove("engagement.complaint.opened.v1"); // COM-058: Com058ComplaintsApiTest
         expected.remove("pharmacy.rx.ready_for_pickup.v1"); // PHL-015: Phl015PartialBalanceApiTest
         expected.remove("pharmacy.return.accepted.v1"); // PHL-011: Phl011PharmacyReturnApiTest
         expected.remove("patient.proxy.changed.v1"); // IDC-013: Idc013ProxyChangeApiTest
@@ -442,6 +445,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("consent.artefact.requested.v1"); // IDC-040: Idc040ConsentApiTest
         expected.remove("consent.artefact.activated.v1"); // IDC-040: Idc040ConsentApiTest
         expected.remove("consent.artefact.narrowed.v1"); // IDC-040: Idc040ConsentApiTest
+        expected.remove("consent.artefact.mirrored.v1"); // IDC-058: Idc058AbdmHipApiTest
         expected.remove("organization.export.ready.v1"); // ADM-015: Adm015DataExportApiTest
         expected.remove("patient.dsr.received.v1"); // PLT-047: Plt047DsrApiTest
         expected.remove("patient.dsr.export_ready.v1"); // PLT-047: produced by the export worker, Plt047DsrExportApiTest
@@ -482,13 +486,19 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("lab.critical_value.raised.v1"); // PHL-050: Phl050CriticalAlertApiTest
         expected.remove("lab.critical_value.escalated.v1"); // PHL-050: Phl050CriticalAlertApiTest
         expected.remove("lab.critical_value.acknowledged.v1"); // PHL-050: Phl050CriticalAlertApiTest
+        expected.remove("clinical.result.acknowledged.v1"); // CLN-015: Cln015ResultsInboxApiTest
         expected.remove("clinical.record.sensitivity_changed.v1"); // IDC-028: Idc028SensitivityApiTest
         expected.remove("clinical.settings.changed.v1"); // CLN-011: Cln011SharedTemplatesApiTest
         expected.remove("clinical.referral.created.v1"); // CLN-013: ReferralApiTest
         expected.remove("organization.access_policy.changed.v1"); // IDC-029: Idc029AccessPolicyApiTest
         expected.remove("organization.listing.changed.v1"); // ACC-051: Acc051AggregatorListingApiTest
+        expected.remove("insurance.preauth.decided.v1"); // FIN-037: Fin037PreauthApiTest
         expected.remove("billing.einvoice.accepted.v1"); // FIN-011: Fin011EinvoiceApiTest
         expected.remove("billing.insurance.coverage_set.v1"); // FIN-036: Fin036InsuranceApiTest
+        expected.remove("insurance.claim.submitted.v1"); // FIN-038: Fin038ClaimsApiTest
+        expected.remove("insurance.claim.settled.v1"); // FIN-038: Fin038ClaimsApiTest
+        expected.remove("identity.abdm.care_context_linked.v1"); // IDC-057: Idc057CareContextApiTest
+        expected.remove("exchange.care_context.bundle_ready.v1"); // CLN-028: Cln028RxExchangeApiTest
         expected.remove("patient.branch_link.created.v1"); // PLT-024: Plt024BrandDirectoryApiTest
         expected.remove("reporting.ops_alert.raised.v1"); // ADM-042: Adm042LiveOpsSseApiTest
         expected.remove("iam.break_glass.activated.v1"); // PLT-012: Plt012BreakGlassStepUpApiTest
@@ -519,6 +529,7 @@ class S12QaOps015EventsTest extends S10QaBillingSupport {
         expected.remove("pharmacy.sync.conflict_raised.v1"); // PHL-037: Phl037SyncConflictApiTest
         expected.remove("organization.hospital_module.mode_changed.v1"); // HOS-002: Hos002HospitalModuleApiTest
         expected.remove("lab.qc.run_rejected.v1"); // PHL-054: Phl054LabQcApiTest
+        expected.remove("platform.incident.opened.v1"); // PLT-051: Plt051IncidentApiTest
         expected.remove("platform.maintenance.scheduled.v1"); // PLT-060: Plt060MaintenanceApiTest
         expected.remove("clinical.rx_purchase.reported.v1"); // CLN-027: Cln027RxPurchaseReportApiTest
         expected.remove("visit.checkin_attempt.failed.v1"); // ACC-033: Acc033SelfCheckInApiTest

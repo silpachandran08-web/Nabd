@@ -36,6 +36,8 @@ class Phl031RefillApiTest extends ApiTestBase {
     private com.nabd.hms.common.ClinicClock clinicClock;
     @Autowired
     private RefillReminderJob job;
+    @Autowired
+    private RefillTapListener tap;
 
     record Clinic(SeededTenant tenant, SeededStaff staff, String token) {
         UUID t() {
@@ -245,5 +247,49 @@ class Phl031RefillApiTest extends ApiTestBase {
         assertThat(post(c, "/v1/pharmacy/refill-requests/" + id + "/packed").getBody()).containsEntry("status", "packed");
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action IN ('pharmacy.refill.approved', 'pharmacy.refill.packed')", Integer.class, c.t()))
                 .isEqualTo(2);
+    }
+
+    // ---------------- PHL-015: the WhatsApp "Refill please" tap ----------------
+
+    private void tap(Clinic c, String patient, String payload) {
+        inTenantTx(c.t(), () -> tap.onButton(UUID.fromString(patient), payload));
+    }
+
+    private int requests(Clinic c) {
+        return su().queryForObject("SELECT count(*) FROM refill_requests WHERE tenant_id = ?", Integer.class, c.t());
+    }
+
+    @Test
+    void theRefillPleaseTapOnARemindedSelfServeScheduleOpensOneRequestWithThePatientName() {
+        Clinic c = clinic();
+        String schedule = dispensed30(c, "Refill golf");
+        String patient = patientOf(schedule);
+        tap(c, patient, "REFILL_PLEASE");
+        assertThat(requests(c)).as("no reminder sent yet: nothing to refill").isZero();
+
+        su().update("UPDATE refill_schedules SET status = 'sent', sent_at = now() WHERE id = ?::uuid", schedule);
+        tap(c, patient, "OTHER_BUTTON");
+        assertThat(requests(c)).as("another button is not ours").isZero();
+        tap(c, patient, " refill-please ");
+        tap(c, patient, "REFILL_PLEASE");
+        assertThat(requests(c)).as("tapped twice, one request").isEqualTo(1);
+        List<Map<String, Object>> lane = exchange("/v1/pharmacy/refill-requests?status=requested", HttpMethod.GET, authed(c.token()), List.class).getBody();
+        assertThat(lane).hasSize(1);
+        assertThat(lane.get(0)).containsEntry("patientName", "Balance Patient").containsEntry("scheduleId", schedule);
+    }
+
+    @Test
+    void aRestrictedClassHasNoTapAndAnotherClinicsTapChangesNothing() {
+        Clinic c = clinic();
+        String restricted = dispensed30(c, "Refill hotel");
+        su().update("UPDATE refill_schedules SET status = 'sent', sent_at = now(), self_serve = false WHERE id = ?::uuid", restricted);
+        tap(c, patientOf(restricted), "REFILL_PLEASE");
+        assertThat(requests(c)).isZero();
+
+        String selfServe = dispensed30(c, "Refill india");
+        su().update("UPDATE refill_schedules SET status = 'sent', sent_at = now() WHERE id = ?::uuid", selfServe);
+        Clinic other = clinic();
+        tap(other, patientOf(selfServe), "REFILL_PLEASE"); // a patient id from clinic c, bound to clinic other
+        assertThat(requests(c) + requests(other)).isZero();
     }
 }

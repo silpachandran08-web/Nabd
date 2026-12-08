@@ -47,10 +47,12 @@ public class RxGate {
     private final PaperRxService paper;
     private final ScheduleCounterService counter;
     private final com.nabd.hms.common.ClinicClock clock;
+    private final com.nabd.hms.pharmacy.api.PharmacyTaxInputs inputs;
 
-    RxGate(RxGateRepository repo, RxGateBlockRecorder recorder, com.nabd.hms.common.TenantContext tenantContext, PharmacyWorklistRepository worklist,
+    RxGate(com.nabd.hms.pharmacy.api.PharmacyTaxInputs inputs, RxGateRepository repo, RxGateBlockRecorder recorder, com.nabd.hms.common.TenantContext tenantContext, PharmacyWorklistRepository worklist,
            PaperRxService paper, ScheduleCounterService counter, com.nabd.hms.common.ClinicClock clock) {
         this.clock = clock;
+        this.inputs = inputs;
         this.counter = counter;
         this.paper = paper;
         this.worklist = worklist;
@@ -171,6 +173,23 @@ public class RxGate {
             }
         });
         return owner;
+    }
+
+    /**
+     * PHL-001: a package bundles items sold without a prescription link, so a package that contains a prescription-only price-list
+     * item (flag, schedule class or linked drug) is refused: 422 rx-required, audited. Bill that item on its own against a signed prescription.
+     * Call in the sale's transaction with the tenant already set.
+     */
+    @Transactional
+    public void refuseRxOnly(UUID tenantId, UUID staffId, String ip, Map<UUID, String> namesByCatalogueId) {
+        java.util.Set<UUID> rx = inputs.rxOnly(namesByCatalogueId.keySet());
+        for (Map.Entry<UUID, String> e : namesByCatalogueId.entrySet()) {
+            if (!rx.contains(e.getKey())) continue;
+            recorder.record(tenantId, staffId, ip, e.getValue(), e.getKey(), "rx-required");
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "rx-required", "Prescription required",
+                    e.getValue() + " is prescription-only and cannot be sold inside a package. Bill it separately against a signed prescription.",
+                    Map.of("chargeCode", e.getValue()));
+        }
     }
 
     /**

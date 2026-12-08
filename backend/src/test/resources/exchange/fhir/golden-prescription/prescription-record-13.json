@@ -1,0 +1,258 @@
+{
+  "resourceType" : "Bundle",
+  "id" : "70ad6ee8-9552-3046-a583-0f2194d63f1f",
+  "meta" : {
+    "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle" ]
+  },
+  "identifier" : {
+    "system" : "urn:nabd:prescription-record",
+    "value" : "70ad6ee8-9552-3046-a583-0f2194d63f1f"
+  },
+  "type" : "document",
+  "timestamp" : "2026-01-18T05:08:13Z",
+  "entry" : [ {
+    "fullUrl" : "urn:uuid:70ad6ee8-9552-3046-a583-0f2194d63f1f",
+    "resource" : {
+      "resourceType" : "Composition",
+      "id" : "70ad6ee8-9552-3046-a583-0f2194d63f1f",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/PrescriptionRecord" ]
+      },
+      "status" : "final",
+      "type" : {
+        "coding" : [ {
+          "system" : "http://snomed.info/sct",
+          "code" : "440545006",
+          "display" : "Prescription record"
+        } ]
+      },
+      "subject" : {
+        "reference" : "Patient/825c16fc-d29e-326a-9b97-ebbe5a721e66"
+      },
+      "encounter" : {
+        "reference" : "Encounter/e43a6f3d-2cd4-3aff-83bc-2d8f44f65180"
+      },
+      "date" : "2026-01-18T05:08:13Z",
+      "author" : [ {
+        "reference" : "Practitioner/77fbaa8a-8a18-355b-8587-75eb01157710"
+      } ],
+      "title" : "Prescription record",
+      "custodian" : {
+        "reference" : "Organization/f4f6fc9c-062a-32f6-ba48-86d5e476da23"
+      },
+      "section" : [ {
+        "title" : "Prescription record",
+        "code" : {
+          "coding" : [ {
+            "system" : "http://snomed.info/sct",
+            "code" : "440545006",
+            "display" : "Prescription record"
+          } ]
+        },
+        "entry" : [ {
+          "reference" : "MedicationRequest/a291d1c1-6a84-3652-a9b1-3a567adf545d"
+        }, {
+          "reference" : "MedicationRequest/6bc529ad-0abb-3c9e-9fbc-e835b1aa57fe"
+        }, {
+          "reference" : "DocumentReference/264d0bf6-67e9-31ed-a92e-382c1760615e"
+        } ]
+      } ]
+    }
+  }, {
+    "fullUrl" : "urn:uuid:825c16fc-d29e-326a-9b97-ebbe5a721e66",
+    "resource" : {
+      "resourceType" : "Patient",
+      "id" : "825c16fc-d29e-326a-9b97-ebbe5a721e66",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient" ]
+      },
+      "identifier" : [ {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "urn:nabd:tenant:f4f6fc9c-062a-32f6-ba48-86d5e476da23:mrn",
+        "value" : "MRN-TEST-13"
+      }, {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MR",
+            "display" : "Medical record number"
+          } ]
+        },
+        "system" : "https://healthid.ndhm.gov.in",
+        "value" : "91-0000-0000-0013"
+      } ],
+      "name" : [ {
+        "text" : "Test Patient 13"
+      } ],
+      "gender" : "female",
+      "birthDate" : "1963-02-14"
+    }
+  }, {
+    "fullUrl" : "urn:uuid:e43a6f3d-2cd4-3aff-83bc-2d8f44f65180",
+    "resource" : {
+      "resourceType" : "Encounter",
+      "id" : "e43a6f3d-2cd4-3aff-83bc-2d8f44f65180",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter" ]
+      },
+      "status" : "in-progress",
+      "class" : {
+        "system" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code" : "AMB",
+        "display" : "ambulatory"
+      },
+      "subject" : {
+        "reference" : "Patient/825c16fc-d29e-326a-9b97-ebbe5a721e66"
+      },
+      "period" : {
+        "start" : "2026-01-18T04:43:13Z"
+      },
+      "serviceProvider" : {
+        "reference" : "Organization/f4f6fc9c-062a-32f6-ba48-86d5e476da23"
+      }
+    }
+  }, {
+    "fullUrl" : "urn:uuid:f4f6fc9c-062a-32f6-ba48-86d5e476da23",
+    "resource" : {
+      "resourceType" : "Organization",
+      "id" : "f4f6fc9c-062a-32f6-ba48-86d5e476da23",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization" ]
+      },
+      "identifier" : [ {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "PRN",
+            "display" : "Provider number"
+          } ]
+        },
+        "system" : "https://facility.ndhm.gov.in",
+        "value" : "IN-TEST-HFR-13"
+      } ],
+      "name" : "Test Clinic 13"
+    }
+  }, {
+    "fullUrl" : "urn:uuid:77fbaa8a-8a18-355b-8587-75eb01157710",
+    "resource" : {
+      "resourceType" : "Practitioner",
+      "id" : "77fbaa8a-8a18-355b-8587-75eb01157710",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner" ]
+      },
+      "identifier" : [ {
+        "type" : {
+          "coding" : [ {
+            "system" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code" : "MD",
+            "display" : "Medical License number"
+          } ]
+        },
+        "value" : "TEST/REG/13"
+      } ],
+      "name" : [ {
+        "text" : "Dr Test Doctor 13"
+      } ]
+    }
+  }, {
+    "fullUrl" : "urn:uuid:a291d1c1-6a84-3652-a9b1-3a567adf545d",
+    "resource" : {
+      "resourceType" : "MedicationRequest",
+      "id" : "a291d1c1-6a84-3652-a9b1-3a567adf545d",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest" ]
+      },
+      "status" : "active",
+      "intent" : "order",
+      "medicationCodeableConcept" : {
+        "text" : "Test drug 13-0"
+      },
+      "subject" : {
+        "reference" : "Patient/825c16fc-d29e-326a-9b97-ebbe5a721e66"
+      },
+      "encounter" : {
+        "reference" : "Encounter/e43a6f3d-2cd4-3aff-83bc-2d8f44f65180"
+      },
+      "authoredOn" : "2026-01-18T05:08:13Z",
+      "requester" : {
+        "reference" : "Practitioner/77fbaa8a-8a18-355b-8587-75eb01157710"
+      },
+      "dosageInstruction" : [ {
+        "text" : "1 unit, 1-0-1",
+        "patientInstruction" : "Test instruction 13",
+        "route" : {
+          "text" : "oral"
+        }
+      } ],
+      "dispenseRequest" : {
+        "quantity" : {
+          "value" : 10.00,
+          "unit" : "tablet"
+        }
+      }
+    }
+  }, {
+    "fullUrl" : "urn:uuid:6bc529ad-0abb-3c9e-9fbc-e835b1aa57fe",
+    "resource" : {
+      "resourceType" : "MedicationRequest",
+      "id" : "6bc529ad-0abb-3c9e-9fbc-e835b1aa57fe",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest" ]
+      },
+      "status" : "active",
+      "intent" : "order",
+      "medicationCodeableConcept" : {
+        "text" : "Test drug 13-1 (Test brand 13)"
+      },
+      "subject" : {
+        "reference" : "Patient/825c16fc-d29e-326a-9b97-ebbe5a721e66"
+      },
+      "encounter" : {
+        "reference" : "Encounter/e43a6f3d-2cd4-3aff-83bc-2d8f44f65180"
+      },
+      "authoredOn" : "2026-01-18T05:08:13Z",
+      "requester" : {
+        "reference" : "Practitioner/77fbaa8a-8a18-355b-8587-75eb01157710"
+      },
+      "dosageInstruction" : [ {
+        "text" : "1 unit, twice daily",
+        "patientInstruction" : "Test instruction 13"
+      } ],
+      "dispenseRequest" : {
+        "quantity" : {
+          "value" : 2.50
+        }
+      }
+    }
+  }, {
+    "fullUrl" : "urn:uuid:264d0bf6-67e9-31ed-a92e-382c1760615e",
+    "resource" : {
+      "resourceType" : "DocumentReference",
+      "id" : "264d0bf6-67e9-31ed-a92e-382c1760615e",
+      "meta" : {
+        "profile" : [ "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentReference" ]
+      },
+      "status" : "current",
+      "type" : {
+        "text" : "Prescription"
+      },
+      "subject" : {
+        "reference" : "Patient/825c16fc-d29e-326a-9b97-ebbe5a721e66"
+      },
+      "date" : "2026-01-18T05:08:13Z",
+      "content" : [ {
+        "attachment" : {
+          "contentType" : "application/pdf",
+          "data" : "JVBERi0xLjQgdGVzdCBwcmVzY3JpcHRpb24=",
+          "title" : "Prescription"
+        }
+      } ]
+    }
+  } ]
+}

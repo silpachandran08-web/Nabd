@@ -2,9 +2,9 @@
 # The jar is built inside the image so hosts that build straight from git (Render) work without a CI step.
 #   docker build .                  -> the API image (last stage, the default target)
 #   docker build --target migrate . -> the Flyway migrate job image
-ARG JAVA_RUNTIME=gcr.io/distroless/java21-debian12:nonroot
+ARG JAVA_RUNTIME=gcr.io/distroless/java21-debian12:nonroot@sha256:7e37784d94dccbf5ccb195c73b295f5ad00cd266512dfbac12eb9c3c28f8077d
 
-FROM maven:3.9-eclipse-temurin-21-alpine AS build
+FROM maven:3.9-eclipse-temurin-21-alpine@sha256:308cba8b638ed7e4658cea3f8399066219466211c805f6d5728c3c9c7614661b AS build
 WORKDIR /src
 COPY backend/pom.xml backend/pom.xml
 COPY backend/src backend/src
@@ -14,7 +14,7 @@ COPY db/classification.yaml db/classification.yaml
 COPY policies/bundle policies/bundle
 RUN mvn -B -q -f backend/pom.xml package -Dmaven.test.skip=true
 
-FROM eclipse-temurin:21-jre-alpine AS layers
+FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 AS layers
 WORKDIR /build
 COPY --from=build /src/backend/target/hms-backend-0.1.0.jar app.jar
 RUN java -Djarmode=tools -jar app.jar extract --layers --destination extracted

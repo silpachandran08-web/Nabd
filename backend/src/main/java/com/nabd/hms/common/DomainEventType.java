@@ -36,6 +36,8 @@ public enum DomainEventType {
     ALLERGY_CHANGED("clinical.allergy.changed.v1", "core/clinical"),
     /** CLN-013: a doctor referred a patient to another department (ids only; the letter is a clinical document). */
     REFERRAL_CREATED("clinical.referral.created.v1", "core/clinical"),
+    /** CLN-059: a teleconsult ended (queue entry id, duration in seconds and modality only). Consumers: core.visit (the visit record), core.reporting. */
+    TELECONSULT_ENDED("clinical.teleconsult.ended.v1", "core/clinical"),
     INVOICE_PAID("billing.invoice.paid.v1", "core/billing"),
     /** PLT-035: the visit's bill was settled at its terminal billing stop (checkout). Consumer: queue.InvoiceSettledConsumer (visit status). */
     INVOICE_SETTLED("billing.invoice.settled.v1", "core/billing"),
@@ -90,12 +92,14 @@ public enum DomainEventType {
     PLATFORM_ENTITLEMENTS_CHANGED("platform.entitlements.changed.v1", "core/platform"),
     /** PLT-060: a planned maintenance window was scheduled for this clinic. Consumer: platform.maintenance.MaintenanceScheduledNotifier (WhatsApp to the owners). */
     PLATFORM_MAINTENANCE_SCHEDULED("platform.maintenance.scheduled.v1", "core/platform"),
+    /** PLT-051: a privacy / security incident case was opened. Consumer: platform.incident.DpoPager (pages the compliance_dpo operators; once per case). */
+    PLATFORM_INCIDENT_OPENED("platform.incident.opened.v1", "core/platform"),
     PLANS_PLAN_PUBLISHED("plans.plan.published.v1", "core/platform"),
     PRIVACY_NOTICE_PUBLISHED("organization.privacy_notice.published.v1", "core/organization"),
     BOOKING_ROUTED("scheduling.booking.routed.v1", "core/scheduling"),
     SENDER_THROTTLED("comms.sender.throttled.v1", "core/messaging"),
     SENDER_ACTIVATED("comms.sender.activated.v1", "core/messaging"),
-    /** PLT-038: the nightly audit-chain verify found a broken chain (AuditChainSealer). Consumer: log-only; the page is the metric alert. */
+    /** PLT-038: the nightly audit-chain verify found a broken chain (AuditChainSealer). Consumer: platform.incident.AuditChainFailureIntake opens an incident case (PLT-051); the page is also the metric alert. */
     AUDIT_CHAIN_VERIFY_FAILED("shared.audit_chain.verify_failed.v1", "core/shared"),
     ATTACHMENT_SCANNED("shared.attachment.scanned.v1", "core/shared"),
     CALENDAR_CHANGED("organization.calendar.changed.v1", "core/organization"),
@@ -113,6 +117,8 @@ public enum DomainEventType {
     PHARMACY_DISPENSED("pharmacy.dispensed.v1", "core/pharmacy"),
     PHARMACY_VERIFICATION_LINE_REFUSED("pharmacy.verification.line_refused.v1", "core/pharmacy"), // PHL-017
     PHARMACY_REGISTER_ENTRY_RECORDED("pharmacy.register.entry_recorded.v1", "core/pharmacy"),
+    /** PHL-024: the nightly reconciliation found a controlled-drug register balance that differs from the batch on hand (ids and register type only). */
+    PHARMACY_REGISTER_BALANCE_MISMATCH("pharmacy.register.balance_mismatch.v1", "core/pharmacy"),
     PHARMACY_REFILL_DUE("pharmacy.refill.due.v1", "core/pharmacy"),
     PHARMACY_RX_READY_FOR_PICKUP("pharmacy.rx.ready_for_pickup.v1", "core/pharmacy"),
     PATIENT_PROXY_CHANGED("patient.proxy.changed.v1", "core/patient"),
@@ -126,12 +132,16 @@ public enum DomainEventType {
     IDENTITY_PERSON_LINKED("identity.person.linked.v1", "core/identity"),
     /** IDC-037: a doctor's council registration was verified (by the registry API or an operator's document review). Ids, registry code and end date only. Consumers: core.organization, patient-edge. */
     IDENTITY_REGISTRATION_VERIFIED("identity.registration.verified.v1", "core/identity"),
+    /** IDC-057: a closed visit was linked as an ABDM care context (at the gateway, or by the patient from her ABHA app). Ids only: tenant and encounter. Consumer: core.reporting (log-only until it exists). */
+    IDENTITY_ABDM_CARE_CONTEXT_LINKED("identity.abdm.care_context_linked.v1", "core/identity"),
     /** IDC-040: a facility asked for a patient's consent to read her records (ids and the public reference only). Consumers: comms-gateway (asks the patient), core.realtime. */
     CONSENT_ARTEFACT_REQUESTED("consent.artefact.requested.v1", "core/consent"),
     /** IDC-040: both approvals are in and the artefact was signed; it now permits access until validUntil. Consumers: comms-gateway, core.realtime. */
     CONSENT_ARTEFACT_ACTIVATED("consent.artefact.activated.v1", "core/consent"),
     /** IDC-040: the providing facility narrowed the categories (never widened); the patient is told. Consumer: comms-gateway. */
     CONSENT_ARTEFACT_NARROWED("consent.artefact.narrowed.v1", "core/consent"),
+    /** IDC-058: an ABDM consent notified by the HIE-CM was mirrored into the consent plane (ids and the external reference only). Consumer: core.exchange. */
+    CONSENT_ARTEFACT_MIRRORED("consent.artefact.mirrored.v1", "core/consent"),
     ORGANIZATION_EXPORT_READY("organization.export.ready.v1", "core/organization"),
     TEMPLATE_STATUS_CHANGED("comms.template.status_changed.v1", "core/messaging"),
     MEDIA_ATTACHED("comms.media.attached.v1", "core/messaging"), // COM-033: published by the Comms Gateway, ids only
@@ -143,6 +153,8 @@ public enum DomainEventType {
     ENGAGEMENT_CHECKIN_NOT_WELL("engagement.checkin.not_well.v1", "core/engagement"),
     /** COM-047: a patient submitted the optional pre-visit form (patient-reported, unreviewed). Ids only. */
     ENGAGEMENT_INTAKE_SUBMITTED("engagement.intake.submitted.v1", "core/clinical"),
+    /** COM-058: a complaint was opened (desk or chat). Ids, level and the privacy flag only. */
+    ENGAGEMENT_COMPLAINT_OPENED("engagement.complaint.opened.v1", "core/engagement"),
     ENGAGEMENT_FEEDBACK_RECEIVED("engagement.feedback.received.v1", "core/engagement"),
     /** COM-059: a referred patient's first visit was paid and the referrer's reward was decided (ids, reward type and credit only). Billing issues the credit. */
     ENGAGEMENT_REFERRAL_QUALIFIED("engagement.referral.qualified.v1", "core/engagement"),
@@ -162,6 +174,8 @@ public enum DomainEventType {
     BREAK_GLASS_ACTIVATED("iam.break_glass.activated.v1", "core/iam"),
     /** PLT-012: a grant was ended early by its holder or by someone with staff:edit (a grant that simply expires is not an event). */
     BREAK_GLASS_ENDED("iam.break_glass.ended.v1", "core/iam"),
+    /** CLN-028: the PrescriptionRecord bundle of a signed prescription was built and checked, and its ABDM care-context link is queued. Care context (encounter) id and bundle type only, no medicines. */
+    EXCHANGE_CARE_CONTEXT_BUNDLE_READY("exchange.care_context.bundle_ready.v1", "core/exchange"),
     /** IDC-030: a break-glass grant was opened for ONE patient. Opaque refs and the expiry only; no reason, no clinical detail. */
     EXCHANGE_BREAK_GLASS_OPENED("exchange.break_glass.opened.v1", "core/exchange"),
     /** IDC-030: the reviewer recorded the outcome of a break-glass grant. Ids and the outcome only; never the note. */
@@ -247,6 +261,8 @@ public enum DomainEventType {
     LAB_CRITICAL_VALUE_ESCALATED("lab.critical_value.escalated.v1", "core/lab"),
     /** PHL-050: a doctor acknowledged a critical value with an action; escalation stopped. Ids and the minutes to acknowledge only. */
     LAB_CRITICAL_VALUE_ACKNOWLEDGED("lab.critical_value.acknowledged.v1", "core/lab"),
+    /** CLN-015: a doctor reviewed a result in the results inbox (plain review, or a critical value acknowledged with read-back; the lab's escalation stops). Ids and the outcome only, no value, no read-back text. */
+    CLINICAL_RESULT_ACKNOWLEDGED("clinical.result.acknowledged.v1", "core/clinical"),
     /** PHL-054: a daily QC run broke a Westgard reject rule; validation of those analytes is blocked until a corrective action and a passing run. Ids and the rule names only. */
     LAB_QC_RUN_REJECTED("lab.qc.run_rejected.v1", "core/lab"),
     /** PHL-044: an order's status changed in the worklist (ordered -> collected -> ...). Ids only, no PHI. */
@@ -261,6 +277,10 @@ public enum DomainEventType {
     PATIENT_BRANCH_LINK_CREATED("patient.branch_link.created.v1", "core/patient"),
     /** FIN-036: a clinic's insurance coverage set for one patient (payer + plan + policy). Ids and coverage dates only. */
     INSURANCE_COVERAGE_SET("billing.insurance.coverage_set.v1", "core/billing"),
+    /** FIN-038: a cashless claim was accepted by the claims partner (claim id and payer id only). Consumer: core.reporting (not built: log-only). */
+    INSURANCE_CLAIM_SUBMITTED("insurance.claim.submitted.v1", "core/insurance"),
+    /** FIN-038: a claim reached full settlement (claim id, total paid and total deducted in minor units). Consumers: core.billing, core.reporting (not built: log-only). */
+    INSURANCE_CLAIM_SETTLED("insurance.claim.settled.v1", "core/insurance"),
     /** FIN-011: an invoice was accepted by the GSTR-1 export system (or rejected with reason). Invoice id and status only. */
     EINVOICE_ACCEPTED("billing.einvoice.accepted.v1", "core/billing"),
     /** PLT-047: a data subject request (DSR) was received for export. Subject id, clinics, submission date, deadline, status only. */
@@ -283,7 +303,9 @@ public enum DomainEventType {
     /** IDC-029: the facility access policy (visibility mode, department cells, sensitive-category rules) changed. Version and actor id only. */
     ACCESS_POLICY_CHANGED("organization.access_policy.changed.v1", "core/organization"),
     /** ACC-051: the owner switched the clinic's aggregator listing on or off. Tenant id and the new state only; the Edge indexes or delists. */
-    LISTING_CHANGED("organization.listing.changed.v1", "core/queue");
+    LISTING_CHANGED("organization.listing.changed.v1", "core/queue"),
+    /** FIN-037: the insurer decided a cashless pre-authorisation or enhancement (approved, partially approved or rejected). Ids, status and the approved amount in minor units only. */
+    INSURANCE_PREAUTH_DECIDED("insurance.preauth.decided.v1", "core/billing");
 
     private final String type;
     private final String source;

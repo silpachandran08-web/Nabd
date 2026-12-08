@@ -30,7 +30,12 @@ class SignedConsultsJdbc implements SignedConsults {
                         rs.getString("objective"), rs.getString("assessment"), rs.getString("plan"), rs.getString("diagnosis"), List.of(),
                         List.copyOf(SensitivityLabeler.labels(rs))),
                 t, queueEntryId).stream().findFirst().map(n -> new Consult(new Note(n.id(), n.patientId(), n.authorId(), n.signedAt(), n.subjective(),
-                n.objective(), n.assessment(), n.plan(), n.diagnosis(), amendments(t, n.id()), n.sensitivity()), prescription(t, queueEntryId)));
+                n.objective(), n.assessment(), n.plan(), n.diagnosis(), amendments(t, n.id()), n.sensitivity()), prescription(t, queueEntryId, false)));
+    }
+
+    @Override
+    public Optional<Prescription> prescriptionForVisit(UUID queueEntryId) {
+        return Optional.ofNullable(prescription(tenant.current(), queueEntryId, true));
     }
 
     private List<Amendment> amendments(UUID t, UUID noteId) {
@@ -41,17 +46,18 @@ class SignedConsultsJdbc implements SignedConsults {
                 t, noteId);
     }
 
-    private Prescription prescription(UUID t, UUID queueEntryId) {
+    private Prescription prescription(UUID t, UUID queueEntryId, boolean unrevokedOnly) {
+        String live = unrevokedOnly ? " AND NOT EXISTS (SELECT 1 FROM prescription_rx_tokens k WHERE k.tenant_id = p.tenant_id AND k.prescription_id = p.id AND k.revoked_at IS NOT NULL)" : "";
         List<RxLine> lines = jdbc.query("SELECT pi.id, pi.drug_name, pi.brand_name, pi.dosage, pi.sig_pattern, pi.frequency, pi.duration, pi.route, "
                         + "pi.instructions, pi.quantity, pi.quantity_unit FROM prescription_items pi "
                         + "JOIN prescriptions p ON p.tenant_id = pi.tenant_id AND p.id = pi.prescription_id "
-                        + "WHERE p.tenant_id = ? AND p.queue_entry_id = ? AND p.status = 'signed' ORDER BY pi.display_order, pi.id",
+                        + "WHERE p.tenant_id = ? AND p.queue_entry_id = ? AND p.status = 'signed'" + live + " ORDER BY pi.display_order, pi.id",
                 (rs, i) -> new RxLine(rs.getObject("id", UUID.class), rs.getString("drug_name"), rs.getString("brand_name"), rs.getString("dosage"),
                         rs.getString("sig_pattern"), rs.getString("frequency"), rs.getString("duration"), rs.getString("route"),
                         rs.getString("instructions"), rs.getBigDecimal("quantity"), rs.getString("quantity_unit")),
                 t, queueEntryId);
-        return jdbc.query("SELECT COALESCE(signed_by, doctor_id) AS prescriber_id, signed_at, sensitivity FROM prescriptions WHERE tenant_id = ? AND queue_entry_id = ? AND status = 'signed'",
-                (rs, i) -> new Prescription(rs.getObject("prescriber_id", UUID.class),
+        return jdbc.query("SELECT id, COALESCE(signed_by, doctor_id) AS prescriber_id, signed_at, sensitivity FROM prescriptions p WHERE p.tenant_id = ? AND p.queue_entry_id = ? AND p.status = 'signed'" + live,
+                (rs, i) -> new Prescription(rs.getObject("id", UUID.class), rs.getObject("prescriber_id", UUID.class),
                         rs.getTimestamp("signed_at") == null ? null : rs.getTimestamp("signed_at").toInstant(), lines,
                         List.copyOf(SensitivityLabeler.labels(rs))),
                 t, queueEntryId).stream().findFirst().orElse(null);

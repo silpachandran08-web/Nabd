@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { ErrorState, Skeleton } from "../ui/StateViews";
 import { ApiError, api } from "../../lib/api";
 import { useEntitlementsStatus } from "../../lib/entitlements";
@@ -113,6 +114,7 @@ export default function CoverageBar({ visitId }: { visitId: string }) {
       {warn && <div className={styles.warn} role="alert" data-testid="policy-warning">{t(`warnings.${warn}`)}</div>}
       {canSave && <div><button type="button" className={styles.btn} disabled={busy} onClick={() => void save()}>{busy ? t("cover.saving") : t("cover.save")}</button></div>}
       <div role="status" className={styles.muted}>{saved && !dirty ? `${t("cover.saved")} ${summary}` : ""}</div>
+      {c.mode === "insured" && !dirty && c.policyId && <div><Link className={styles.btn} href={`/billing/preauth?visitId=${visitId}`}>{t("cover.requestPreauth")}</Link></div>}
       {error && <div className={styles.err} role="alert">{error}</div>}
     </section>
   );

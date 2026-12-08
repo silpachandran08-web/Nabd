@@ -54,7 +54,9 @@ public final class DispenseDtos {
     /** Give the worklist entry or the prescription (one of them). */
     @Schema(name = "PharmacyDispenseRequest")
     public record Request(UUID worklistEntryId, UUID prescriptionId, @NotEmpty @Valid List<LineRequest> lines,
-                          @Valid @Size(max = 4) List<PaymentRequest> payments) {
+                          @Valid @Size(max = 4) List<PaymentRequest> payments,
+                          /** PHL-024: the second signer for an NDPS / SFDA / MOHAP / MOPH controlled item (another staff member with pharmacy:adjust_approve) and their PIN. */
+                          UUID witnessStaffId, @Size(max = 32) String witnessPin) {
     }
 
     @Schema(name = "PharmacyDispenseCreated")

@@ -606,6 +606,9 @@
     "sendToPatient": "Send to patient",
     "sentToPatient": "Sent. The patient gets a secure link on WhatsApp and opens it with a code.",
     "sendFailed": "Couldn't send the prescription.",
+    "abhaShareQueued": "Shared to ABHA: on its way to the patient's health locker.",
+    "abhaShareShared": "Shared to ABHA: in the patient's health locker.",
+    "abhaShareNotShared": "Not shared to ABHA.",
     "revoke": "Revoke",
     "revokeTitle": "Revoke this prescription",
     "revokeHint": "A revoked prescription can no longer be dispensed. Anyone who scans its QR sees that it was revoked. This cannot be undone.",
@@ -642,7 +645,8 @@
     "overrideWarning": "Override a clinical warning",
     "chooseReason": "Choose a reason",
     "recordAndSave": "Record and save",
-    "overrideAndSave": "Override and save"
+    "overrideAndSave": "Override and save",
+    "teleRxHardStop": "Not permitted on this teleconsult"
   },
   "safetyStrip": {
     "clinicalSafety": "Clinical safety",
@@ -915,7 +919,18 @@
       "licenceExpired": "Your registration has expired. Renew it, or ask the clinic owner for a time-limited override, to sign.",
       "breakGlass": "Emergency access is read-only and cannot sign.",
       "sendToDoctor": "Send to doctor to sign."
-    }
+    },
+    "teleModalityLabel": "Consult held by",
+    "teleModality": {
+      "video": "Teleconsultation (video)",
+      "audio": "Teleconsultation (audio)",
+      "text": "Teleconsultation (text)"
+    },
+    "teleConsultType": {
+      "first": "First consult",
+      "follow_up": "Follow-up"
+    },
+    "teleHardStops": "{count, plural, one {# medicine cannot be prescribed on this teleconsult (TPG 2020 drug lists). It cannot be overridden: remove it to sign.} other {# medicines cannot be prescribed on this teleconsult (TPG 2020 drug lists). They cannot be overridden: remove them to sign.}}"
   },
   "rxSummary": {
     "prescriptionSummary": "Prescription summary",
@@ -1343,5 +1358,43 @@
     "retry": "Retry",
     "notCreated": "The task was not created.",
     "noServer": "Couldn't reach the server."
+  },
+  "teleconsult": {
+    "title": "Video consultation",
+    "open": "Prepare video consultation",
+    "loadFailed": "Couldn't load this consultation.",
+    "retry": "Retry",
+    "failed": "Couldn't complete that. Try again.",
+    "identity": "Patient identity verified by",
+    "choose": "Choose",
+    "identity_known_patient": "Known patient (recognised)",
+    "identity_photo_id": "Photo ID shown",
+    "identity_verbal_demographics": "Name, age and address confirmed",
+    "idType": "ID type shown (if any)",
+    "idTypeFirst": "ID type shown (needed for a first consult)",
+    "consent": "Consent to teleconsult",
+    "consent_implied": "Implied: the patient booked this visit",
+    "consent_explicit": "Explicit consent given",
+    "modality": "Mode",
+    "modality_video": "Video",
+    "modality_audio": "Audio",
+    "modality_text": "Text",
+    "recordingConsent": "The patient consents to recording (kept in this clinic's region only)",
+    "devices": "My camera, microphone and network are working",
+    "registrationShown": "Your name and registration number are shown to the patient before the call.",
+    "missing_identity": "Record how the patient's identity was verified.",
+    "missing_idType": "Record the type of ID shown.",
+    "missing_consent": "Record the patient's consent.",
+    "missing_modality": "Choose the mode of the call.",
+    "missing_devices": "Confirm your devices.",
+    "start": "Start",
+    "patientLink": "Make patient link",
+    "running": "The call is in progress.",
+    "rejoin": "Open call again",
+    "end": "End call",
+    "duration": "Call length",
+    "minutes": "{n} min",
+    "endedAt": "Ended",
+    "none": "No video consultation recorded for this visit."
   }
 }

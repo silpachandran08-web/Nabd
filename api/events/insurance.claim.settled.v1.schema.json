@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nabd:event-schema:insurance.claim.settled.v1",
+  "title": "insurance.claim.settled.v1",
+  "description": "A cashless claim reached full settlement: everything claimed is paid or deducted (FIN-038). Subject = the claim. Amounts are minor units of the claim's currency.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenantId",
+    "claimId",
+    "paidMinor",
+    "deductionMinor",
+    "version"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "claimId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "The claim."
+    },
+    "paidMinor": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total the insurer paid."
+    },
+    "deductionMinor": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total the insurer deducted; it waits for a decision."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Outbox id of this event: monotonic per aggregate."
+    }
+  },
+  "examples": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "claimId": "22222222-2222-4222-8222-222222222222",
+      "paidMinor": 6150000,
+      "deductionMinor": 250000,
+      "version": 1
+    }
+  ]
+}

@@ -25,7 +25,7 @@ import java.util.HexFormat;
 /**
  * COM-015: Meta's status webhook on the gateway. Public, so the HMAC-SHA256 of the body with the Meta app secret
  * ({@code X-Hub-Signature-256: sha256=<hex>}) is the only proof; no secret configured means this endpoint does not exist.
- * Persist-then-ack: answer 200 once the status items are stored. Only 'statuses' are taken; messages and template updates still
+ * Persist-then-ack: answer 200 once the status items are stored. Only 'statuses' and (COM-041) system changed-number notices are taken; other messages and template updates still
  * arrive at Core's receiver (the inbound pipeline is a later COM story), so which callback Meta points at is a deployment decision.
  * The body is never logged.
  */

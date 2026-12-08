@@ -42,8 +42,10 @@ class ClinicalPatientData implements PatientDataExporter {
                 Table.of("dental_images").retain("clinical"),
                 Table.of("dental_plans").retain("clinical"),
                 Table.of("visit_attachments").retain("clinical"),
+                Table.of("result_reviews").retain("clinical"), // CLN-015: who reviewed which result, with the critical read-back; a clinical record, kept on erasure
                 Table.of("referrals").retain("clinical"), // W17 CI: declared by no module
                 Table.of("visit_diagnoses").retain("clinical"), // CLN-012: coded diagnoses of a visit; a clinical record, kept on erasure
-                Table.of("register_enrolments").retain("clinical"));
+                Table.of("register_enrolments").retain("clinical"),
+                Table.of("teleconsult_sessions").retain("clinical")); // CLN-059: consent and identity checks and call times of a teleconsult; part of the visit record
     }
 }

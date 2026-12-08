@@ -51,7 +51,11 @@
         "teleconsult_join",
         "teleconsult_hold_expired",
         "checkin_feedback",
-        "visit_intake_offer"
+        "visit_intake_offer",
+        "complaint_ack",
+        "complaint_status",
+        "complaint_escalated",
+        "queue_reassigned"
       ]
     },
     "priority": {

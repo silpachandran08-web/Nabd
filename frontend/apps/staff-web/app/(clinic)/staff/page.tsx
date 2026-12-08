@@ -14,7 +14,7 @@ import { useStaffData } from "./useStaffData";
 import { useStepUp } from "./useStepUp";
 import { useRoleBuilder, useRowActions } from "./useStaffActions";
 import { useInviteForm } from "./useInviteForm";
-import { InvitesTab, PeopleCard, PeopleExtras, RolesTab, TeamSummary, type StaffTab } from "./StaffTables";
+import { DoctorsTab, InvitesTab, PeopleCard, PeopleExtras, RolesTab, TeamSummary, type StaffTab } from "./StaffTables";
 import DelegationsPanel from "../../components/staff/DelegationsPanel";
 import TrainingRoster from "./TrainingRoster";
 import { CloneRoleDialog, InviteDialog, RoleBuilderModal, StepUpDialog } from "./StaffDialogs";
@@ -90,6 +90,8 @@ export default function StaffAccessPage() {
       <PeopleCard d={d} hidden={tab !== "people"} g={g} rows={rows} su={su} onRegEdit={setRegEdit} onSpecEdit={setSpecEdit} />
 
       {!loading && !forbidden && tab === "roles" && <RolesTab d={d} selectedRole={selectedRole} setSelectedRoleId={setSelectedRoleId} g={g} rows={rows} rb={rb} />}
+
+      {!loading && !forbidden && tab === "doctors" && <DoctorsTab staff={staff} registrations={d.registrations} />}
 
       {!loading && !forbidden && tab === "people" && <PeopleExtras d={d} canEditRoles={g.canEditRoles} rows={rows} />}
 

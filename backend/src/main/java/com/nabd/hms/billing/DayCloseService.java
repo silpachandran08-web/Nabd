@@ -47,11 +47,13 @@ public class DayCloseService {
     private final EventPublisher eventPublisher;
 
     private final ActorDirectory actors;
+    private final SettlementService settlements;
     private final com.nabd.hms.organization.api.RegionRules regions;
 
     DayCloseService(DayCloseRepository repo, TenantContext tenantContext, ClinicClock clock, AuditService auditService,
                     ClinicPolicies setupService, EventPublisher eventPublisher, ActorDirectory actors,
-                    com.nabd.hms.organization.api.RegionRules regions) {
+                    com.nabd.hms.organization.api.RegionRules regions, SettlementService settlements) {
+        this.settlements = settlements;
         this.regions = regions;
         this.actors = actors;
         this.repo = repo;
@@ -92,7 +94,8 @@ public class DayCloseService {
                 toleranceOf(tenantId, currency), repo.totals(tenantId, start, end), repo.methods(tenantId, start, end),
                 repo.outstanding(tenantId, start, end), repo.pendingCheckouts(tenantId, day), repo.unbilled(tenantId, day),
                 repo.taxBands(tenantId, start, end), repo.splitPaymentBills(tenantId, start, end), close,
-                voided.count(), voided.total(), repo.refunds(tenantId, start, end), repo.creditNotes(tenantId, start, end));
+                voided.count(), voided.total(), repo.refunds(tenantId, start, end), repo.creditNotes(tenantId, start, end),
+                settlements.dayClose(tenantId, day));
     }
 
     /** ADM-044: the reception desk's end-of-day summary. Scoped to the caller's clinic by tenant id and RLS; collections

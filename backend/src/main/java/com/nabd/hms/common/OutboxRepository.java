@@ -1,5 +1,6 @@
 package com.nabd.hms.common;
 
+import com.nabd.hms.shared.PartitionMaintenance;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -65,6 +66,11 @@ class OutboxRepository {
 
     int markDead(OutboxEvent e, String error) {
         return jdbc.update("UPDATE outbox_events SET status = 'dead', last_error = ?" + FENCE, error, e.id(), e.attempts());
+    }
+
+    /** OPS-069: creates the weeks ahead and drops weeks older than keepDays that hold no pending/processing row (V5450). */
+    int maintainPartitions(int keepDays) {
+        return PartitionMaintenance.run(jdbc, "outbox_events", keepDays + " days");
     }
 
     /** Cross-tenant, via purge_outbox_events (V1320). */

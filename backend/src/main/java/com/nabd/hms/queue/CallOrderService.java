@@ -120,10 +120,10 @@ public class CallOrderService {
         }).toList();
     }
 
-    /** Check-in and its placement annotation in ONE transaction (one tenant bind, OPS-020 statement budget). */
+    /** Check-in without the placement read: callers annotate AFTER commit so the doctor-day lock is not held for the ETA/placement reads (ACC-003; two tenant binds, OPS-020 budget re-measured). */
     @Transactional
-    public QueueEntryResponse checkInAnnotated(UUID tenantId, UUID callerStaffId, com.nabd.hms.queue.dto.CheckInRequest req) {
-        return annotate(tenantId, List.of(queueService.checkIn(tenantId, callerStaffId, req))).get(0);
+    public QueueEntryResponse checkIn(UUID tenantId, UUID callerStaffId, com.nabd.hms.queue.dto.CheckInRequest req) {
+        return queueService.checkIn(tenantId, callerStaffId, req);
     }
 
     private static QueueEntryResponse withPlacement(QueueEntryResponse e, Integer position, String reason, String range) {

@@ -37,3 +37,7 @@ A missing entry makes its criterion FAIL ("no evidence supplied").
 Cohort B entry needs Security Controls >= 90% verified with every gap owned and dated; Phase 1 exit needs the measured pilot
 metrics. Queries, runner and formats: `docs/gates/phase1/README.md`. Tool: `python3 scripts/ci/phase1_gate.py controls | uat | sus | dayclose | report`.
 Decision record: `docs/gates/phase1.md`.
+
+## India GA launch-ready gate (OPS-051)
+RM section 1 criteria plus the traceability rule, one evidence row each. Tool: `python3 scripts/ci/india_ga_gate.py pack | record`; evidence format in its docstring;
+decision record `docs/gates/india-ga.md`; matrix `docs/traceability/README.md`. Missing evidence is FAIL, never assumed.

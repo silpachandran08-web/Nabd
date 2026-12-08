@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,22 +28,27 @@ import java.util.UUID;
 @RequestMapping("/v1/public/trials")
 class TrialController {
 
-    record StartRequest(String clinicName, String specialty, String mobile, String market, boolean consentToContact) {
+    record StartRequest(String clinicName, String specialty, String edition, String mobile, String market, boolean consentToContact, String captchaToken) {
     }
 
     record VerifyRequest(String otp) {
     }
 
-    private final TrialService service;
+    record TrialLoginRequest(String code) {
+    }
 
-    TrialController(TrialService service) {
+    private final TrialService service;
+    private final TrialLoginService login;
+
+    TrialController(TrialService service, TrialLoginService login) {
         this.service = service;
+        this.login = login;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
     Map<String, Object> start(@Valid @RequestBody StartRequest req, HttpServletRequest http) {
-        var s = service.start(req.clinicName(), req.specialty(), req.mobile(), req.market(), req.consentToContact(), RequestMeta.clientIp(http));
+        var s = service.start(req.clinicName(), req.specialty(), req.edition(), req.mobile(), req.market(), req.consentToContact(), req.captchaToken(), RequestMeta.clientIp(http));
         return Map.of("signupId", s.signupId(), "otpChannel", s.otpChannel());
     }
 
@@ -55,16 +61,31 @@ class TrialController {
         out.put("status", v.status());
         out.put("jobId", v.jobId());
         out.put("pollUrl", "/v1/public/trials/" + v.signupId() + "/status");
+        if (v.claimToken() != null) {
+            out.put("claimToken", v.claimToken()); // shown once; sent back as X-Signup-Claim to receive the owner's login code
+        }
         return out;
     }
 
     @GetMapping("/{signupId}/status")
-    Map<String, Object> status(@PathVariable UUID signupId) {
+    Map<String, Object> status(@PathVariable UUID signupId, @RequestHeader(value = "X-Signup-Claim", required = false) String claim) {
         var s = service.status(signupId);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("status", s.status());
         out.put("step", s.step());
+        if ("ready".equals(s.status())) {
+            login.issue(signupId, claim).ifPresent(i -> {
+                out.put("loginCode", i.loginCode());
+                out.put("loginCodeExpiresInSeconds", i.expiresInSeconds());
+            });
+        }
         return out;
+    }
+
+    /** Exchanges the one-time code for the owner's session (a staff-shaped token pair). */
+    @PostMapping("/{signupId}/login")
+    Object login(@PathVariable UUID signupId, @Valid @RequestBody TrialLoginRequest req, HttpServletRequest http) {
+        return login.exchange(signupId, req.code(), RequestMeta.clientIp(http), RequestMeta.deviceLabel(http), RequestMeta.userAgent(http));
     }
 
     @ExceptionHandler(TrialRateLimitException.class)

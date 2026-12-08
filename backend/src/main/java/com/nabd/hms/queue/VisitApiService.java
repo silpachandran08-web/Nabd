@@ -80,6 +80,12 @@ class VisitApiService implements VisitCommands, VisitQueries {
 
     @Override
     @Transactional
+    public Optional<Teleconsult> teleconsult(UUID tenantId, UUID visitId) {
+        return repo.teleconsult(tenantId, visitId);
+    }
+
+    @Override
+    @Transactional
     public Optional<java.time.LocalDate> visitDate(UUID tenantId, UUID visitId) {
         return repo.visitDate(tenantId, visitId);
     }
@@ -88,6 +94,12 @@ class VisitApiService implements VisitCommands, VisitQueries {
     @Transactional
     public List<VisitDay> completedVisits(UUID tenantId, UUID patientId, UUID doctorId) {
         return repo.completedVisits(tenantId, patientId, doctorId);
+    }
+
+    @Override
+    @Transactional
+    public List<VisitDay> completedInPersonVisits(UUID tenantId, UUID patientId, UUID doctorId) {
+        return repo.completedInPersonVisits(tenantId, patientId, doctorId);
     }
 
     @Override

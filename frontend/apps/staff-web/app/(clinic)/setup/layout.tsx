@@ -60,12 +60,13 @@ function SetupTabs() {
   const tab = pathname === "/setup" ? (isSetupTab(tabParam) ? tabParam : "checklist") : segment;
   const [canPharmacy, setCanPharmacy] = useState(false);
   const [owner, setOwner] = useState(false); // PLT-022: the Branches tab is absent for everyone but the owner
+  const [canCompliance, setCanCompliance] = useState(false); // ADM-033: the Compliance health tab is absent without compliance:view
   useEffect(() => {
-    void Promise.resolve().then(() => { setCanPharmacy(can("pharmacy:view")); setOwner(isOwner()); });
+    void Promise.resolve().then(() => { setCanPharmacy(can("pharmacy:view")); setOwner(isOwner()); setCanCompliance(can("compliance:view")); });
   }, []);
   return (
     <div className={styles.tabs}>
-      {TABS.filter((t) => (t.key !== "pharmacy" || canPharmacy) && (t.key !== "branches" || owner)).map((t) => (
+      {TABS.filter((t) => (t.key !== "pharmacy" || canPharmacy) && (t.key !== "branches" || owner) && (t.key !== "compliance" || canCompliance)).map((t) => (
         <button key={t.key} className={tab === t.key ? styles.tabActive : styles.tab} onClick={() => router.replace(tabHref(t.key), { scroll: false })}>
           {t.label}
         </button>

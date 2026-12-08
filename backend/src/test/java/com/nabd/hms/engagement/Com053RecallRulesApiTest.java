@@ -30,6 +30,8 @@ class Com053RecallRulesApiTest extends ApiTestBase {
     RecallRuleJob job;
     @Autowired
     ClinicClock clock;
+    @Autowired
+    RecallDueService due;
 
     private record Clinic(SeededTenant t, SeededStaff admin, String owner, String desk) {
     }
@@ -242,5 +244,34 @@ class Com053RecallRulesApiTest extends ApiTestBase {
         assertThat(su().queryForList("SELECT DISTINCT purpose FROM recall_rules WHERE tenant_id = ?", String.class, c.t().id())).containsExactly("recall_due");
         org.junit.jupiter.api.Assertions.assertThrows(org.springframework.dao.DataIntegrityViolationException.class,
                 () -> su().update("UPDATE recall_rules SET purpose = 'review_request' WHERE tenant_id = ?", c.t().id()));
+    }
+
+    /** AC4: a minor's vaccine recall reaches the guardian (an own, consented request about the child), not only the child's record. */
+    @Test
+    void aMinorsVaccineRecallIsDeliveredToTheGuardianChosenForRecalls() {
+        Clinic c = clinic("Paediatrics");
+        rules(c.owner());
+        UUID tid = c.t().id();
+        su().update("INSERT INTO whatsapp_templates (tenant_id, name, meta_name, language, category, header_text, body, param_count, status) VALUES (?, 'recall_due', ?, 'en', 'UTILITY', 'Clinic', 'Hello {{1}}, you are due for a follow-up visit. Reply to book.', 1, 'approved')",
+                tid, "m_" + UUID.randomUUID().toString().replace("-", ""));
+        UUID guardian = su().queryForObject("INSERT INTO patients (tenant_id, name, phone, dob, gender) VALUES (?,?,?,'1985-01-01','female') RETURNING id", UUID.class,
+                tid, "Rr Guardian", "+9196" + String.format("%08d", SEQ.incrementAndGet()));
+        UUID child = su().queryForObject("INSERT INTO patients (tenant_id, name, phone, dob, gender, guardian_id) VALUES (?,?,?,?,'male',?) RETURNING id", UUID.class,
+                tid, "Rr Child", "+9197" + String.format("%08d", SEQ.incrementAndGet()), java.sql.Date.valueOf(clock.clinicDate(tid).minusYears(3)), guardian);
+        su().update("INSERT INTO consents (tenant_id, patient_id, consent_type) VALUES (?,?,'data_processing'),(?,?,'messaging'),(?,?,'data_processing'),(?,?,'messaging')",
+                tid, guardian, tid, guardian, tid, child, tid, child);
+        su().update("INSERT INTO patient_notification_preferences (tenant_id, patient_id, caregiver_recipients) VALUES (?,?,?::jsonb)", tid, child,
+                "[{\"personRef\":\"" + guardian + "\",\"categories\":[\"recalls\"]}]");
+        su().update("INSERT INTO child_vaccine_doses (tenant_id, patient_id, dose_code, schedule_version, due_on, status) VALUES (?,?,'MMR-2',1,?,'due')",
+                tid, child, clock.clinicDate(tid).plusDays(2));
+
+        job.runOnce();
+        assertThat(orders(c, child)).hasSize(1);
+        inTenantTx(tid, () -> due.run(tid));
+
+        List<Map<String, Object>> reqs = su().queryForList("SELECT recipient_patient_id, about_patient_id, status FROM notification_requests WHERE tenant_id = ? AND purpose = 'recall_due'", tid);
+        assertThat(reqs).anySatisfy(r -> {
+            assertThat(r).containsEntry("recipient_patient_id", guardian).containsEntry("about_patient_id", child).containsEntry("status", "requested");
+        });
     }
 }

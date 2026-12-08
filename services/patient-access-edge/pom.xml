@@ -18,6 +18,9 @@
   <name>Nabd Patient Access Edge</name>
 
   <properties>
+    <!-- Trivy HIGH/CRITICAL (M1, owner-approved 2026-12-08): patched Tomcat and Jackson over the Boot 4.1.1 BOM; drop when Boot ships them -->
+    <tomcat.version>11.0.25</tomcat.version>
+    <jackson-bom.version>3.1.7</jackson-bom.version>
     <java.version>21</java.version>
   </properties>
 

@@ -388,18 +388,20 @@ class Plt012BreakGlassS9QaTest extends ApiTestBase {
     @Test
     void ac5_refreshOfTheEmergencySessionDoesNotKeepOrEscalateElevation() {
         SeededTenant t = seedTenant();
-        String tok = loginAndGetAccessToken(doctor(t, "ac5r@a.com", "+919400100054"));
+        SeededStaff doc = doctor(t, "ac5r@a.com", "+919400100054");
+        ResponseEntity<Map> login = http.postForEntity(url("/v1/auth/login"), jsonBody(Map.of("tenantSlug", doc.slug(), "email", doc.email(), "pin", STAFF_PIN)), Map.class);
+        String tok = (String) login.getBody().get("accessToken");
         ResponseEntity<Map> r = activate(tok, good(tok), body());
-        // refresh mid-window: whatever comes back must neither keep the elevation nor outlive the grant
+        // PLT-012: refresh would drop the bg claim (write-block, 1-patient scope), so it is refused outright
         ResponseEntity<Map> ref = exchange("/v1/auth/refresh", HttpMethod.POST, jsonBody(Map.of("refreshToken", r.getBody().get("refreshToken"))), Map.class);
-        if (ref.getStatusCode() == HttpStatus.OK) {
-            Map<String, Object> rc = claims((String) ref.getBody().get("accessToken"));
-            @SuppressWarnings("unchecked")
-            List<String> rp = (List<String>) rc.get("permissions");
-            assertThat(rp).as("refreshed token must not carry the emergency read scope").doesNotContain("clinical:view", "patients:view");
-        } else {
-            assertThat(ref.getStatusCode().value()).isIn(401, 403);
-        }
+        assertThat(ref.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(ref.getBody()).doesNotContainKey("accessToken");
+        // the emergency token itself still works until the grant ends
+        assertThat(get("/v1/patients", (String) r.getBody().get("accessToken")).getStatusCode()).isEqualTo(HttpStatus.OK);
+        // a normal (non-break-glass) session still refreshes
+        ResponseEntity<Map> normal = exchange("/v1/auth/refresh", HttpMethod.POST, jsonBody(Map.of("refreshToken", login.getBody().get("refreshToken"))), Map.class);
+        assertThat(normal.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(normal.getBody()).containsKey("accessToken");
     }
 
     @Test

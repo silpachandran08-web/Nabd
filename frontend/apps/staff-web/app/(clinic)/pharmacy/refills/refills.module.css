@@ -1,0 +1,11 @@
+/* PHL-015: refill lane. */
+.lanes { display: grid; gap: var(--nb-space-16); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-block-start: var(--nb-space-12); }
+.lane { display: grid; gap: var(--nb-space-8); align-content: start; }
+.laneTitle { margin: 0; font-size: 15px; font-weight: 600; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--nb-space-8); }
+.card { display: grid; gap: var(--nb-space-4); padding: var(--nb-space-12); border: 1px solid var(--nb-border-subtle); border-radius: var(--nb-radius-md); background: var(--nb-surface-1); }
+.meta { font-size: 13px; color: var(--nb-text-secondary); }
+.btn { min-block-size: 44px; min-inline-size: 44px; padding-inline: var(--nb-space-16); border-radius: 999px; border: 1px solid var(--nb-accent-fill); background: var(--nb-accent-fill); color: var(--nb-on-accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--nb-accent-500); outline-offset: 2px; }
+.err { color: var(--nb-danger-500); font-size: 13px; margin: 0; }

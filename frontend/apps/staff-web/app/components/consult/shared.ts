@@ -15,14 +15,14 @@ export type Row = QueueEntry & { patientName: string; patient: PatientDetail | n
 export type RxReasonOption = { code: string; label: string };
 export type RxDecision = { kind: string; reasonCode: string; reasonLabel: string | null; note: string | null; by: string | null; byName: string | null; at: string | null };
 export type RxWarning = {
-  kind: "allergy" | "pregnancy" | "controlled" | "ddi" | "duplicate"; severity: string; message: string; matched: string;
+  kind: "allergy" | "pregnancy" | "controlled" | "ddi" | "duplicate" | "tele_rx"; severity: string; message: string; matched: string;
   requiresDecision: boolean; resolved: boolean; reasonOptions: RxReasonOption[]; decision: RxDecision | null;
   // CLN-032, ddi and duplicate only (the knowledge base's own data; any may be null): the other medicine and where it is
   // (otherLineRef = 0-based line of this prescription, null for an active medicine), why, what to do, "<KB> <month>".
   otherLineRef?: number | null; otherDrug?: string | null; otherFrom?: "draft" | "rx" | "reported" | null;
   mechanism?: string | null; management?: string | null; source?: string | null; sourceRef?: string | null; totalDailyDose?: string | null;
   // CLN-033: how it is presented (the region's alert tier) and the key the decision endpoint takes; absent on an older server
-  tier?: "interruptive" | "required_decision" | "advisory" | null; warningKey?: string | null;
+  tier?: "interruptive" | "required_decision" | "advisory" | "hard_stop" | null; warningKey?: string | null;
 };
 export type RxDecisionInput = { kind: string; reasonCode: string; note?: string; matched?: string };
 export type PrescriptionItem = {
@@ -64,7 +64,11 @@ export type Prescription = {
   queueEntryId?: string; signedByName?: string | null;
   /** T1-BUG-1 (CLN-023): set when the prescriber revoked it; never offered as "Repeat last". */
   revokedAt?: string | null;
+  /** CLN-060: teleconsult context the tele-Rx drug-list rules apply under (null/absent on an ordinary visit). consultType is the server's, never sent. */
+  teleRx?: TeleRx | null;
 };
+export type TeleModality = "video" | "audio" | "text";
+export type TeleRx = { modality: TeleModality; consultType: "first" | "follow_up" };
 
 export type Allergy = {
   id: string; substance: string; severity: string; reaction: string | null; active: boolean;

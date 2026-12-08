@@ -174,6 +174,17 @@
    "status_confirmed": "নিশ্চিত",
    "status_held": "ক্লিনিকের নিশ্চিত করার অপেক্ষায়",
    "title": "Nabd",
+   "tjDeviceBtn": "আমার ডিভাইস পরীক্ষা করুন",
+   "tjDeviceFail": "আপনার ক্যামেরা বা মাইক্রোফোন পাওয়া যায়নি। ব্রাউজারে অনুমতি দিয়ে আবার চেষ্টা করুন।",
+   "tjDeviceIntro": "যোগ দেওয়ার আগে দেখে নিন আপনার ক্যামেরা ও মাইক্রোফোন কাজ করছে কি না।",
+   "tjEnded": "এই পরামর্শ শেষ হয়েছে।",
+   "tjExpiredHint": "ক্লিনিকের কাছে নতুন লিঙ্ক চান।",
+   "tjExpiredTitle": "এই লিঙ্কের মেয়াদ শেষ",
+   "tjJoin": "কলে যোগ দিন",
+   "tjStarts": "শুরু",
+   "tjTitle": "ভিডিও পরামর্শ",
+   "tjTooEarly": "কল শুরুর ১০ মিনিট আগে খুলবে। অনুগ্রহ করে তখন ফিরে আসুন।",
+   "tjWaiting": "ডাক্তারের শুরু করার অপেক্ষায় আছে। এই পেজ নিজে থেকেই আপডেট হয়।",
    "to": "থেকে"
   },
   "en": {
@@ -315,6 +326,17 @@
    "status_confirmed": "Confirmed",
    "status_held": "Waiting for the clinic to confirm",
    "title": "Nabd",
+   "tjDeviceBtn": "Check my devices",
+   "tjDeviceFail": "We could not reach your camera or microphone. Allow access in your browser, then try again.",
+   "tjDeviceIntro": "Before you join, check that your camera and microphone work.",
+   "tjEnded": "This consultation has ended.",
+   "tjExpiredHint": "Ask the clinic for a new link.",
+   "tjExpiredTitle": "This link has expired",
+   "tjJoin": "Join the call",
+   "tjStarts": "Starts",
+   "tjTitle": "Video consultation",
+   "tjTooEarly": "The call opens 10 minutes before the start. Please come back then.",
+   "tjWaiting": "Waiting for the doctor to start. This page updates by itself.",
    "to": "to"
   },
   "hi": {
@@ -456,6 +478,17 @@
    "status_confirmed": "पक्की",
    "status_held": "क्लिनिक की पुष्टि का इंतज़ार",
    "title": "Nabd",
+   "tjDeviceBtn": "मेरे डिवाइस जाँचें",
+   "tjDeviceFail": "हम आपके कैमरे या माइक्रोफ़ोन तक नहीं पहुँच सके। ब्राउज़र में अनुमति दें और फिर कोशिश करें।",
+   "tjDeviceIntro": "जुड़ने से पहले जाँच लें कि आपका कैमरा और माइक्रोफ़ोन काम कर रहे हैं।",
+   "tjEnded": "यह परामर्श समाप्त हो चुका है।",
+   "tjExpiredHint": "क्लिनिक से नया लिंक माँगें।",
+   "tjExpiredTitle": "यह लिंक समाप्त हो गया है",
+   "tjJoin": "कॉल में जुड़ें",
+   "tjStarts": "शुरू होगा",
+   "tjTitle": "वीडियो परामर्श",
+   "tjTooEarly": "कॉल शुरू होने से 10 मिनट पहले खुलेगी। कृपया तब वापस आएँ।",
+   "tjWaiting": "डॉक्टर के शुरू करने का इंतज़ार है। यह पेज अपने आप अपडेट होता है।",
    "to": "से"
   },
   "hi-Latn": {
@@ -597,6 +630,17 @@
    "status_confirmed": "Confirm ho gaya",
    "status_held": "Clinic ke confirm karne ka intezaar",
    "title": "Nabd",
+   "tjDeviceBtn": "Mere devices check karein",
+   "tjDeviceFail": "Hum aapke camera ya microphone tak nahin pahunch sake. Browser mein permission dein aur phir koshish karein.",
+   "tjDeviceIntro": "Judne se pehle check karein ki aapka camera aur microphone kaam kar rahe hain.",
+   "tjEnded": "Yeh consultation khatam ho chuki hai.",
+   "tjExpiredHint": "Clinic se naya link maangein.",
+   "tjExpiredTitle": "Yeh link expire ho gaya hai",
+   "tjJoin": "Call mein judein",
+   "tjStarts": "Shuru hoga",
+   "tjTitle": "Video consultation",
+   "tjTooEarly": "Call shuru hone se 10 minute pehle khulegi. Kripya tab wapas aayein.",
+   "tjWaiting": "Doctor ke shuru karne ka intezaar hai. Yeh page apne aap update hota hai.",
    "to": "se"
   },
   "kn": {
@@ -738,6 +782,17 @@
    "status_confirmed": "ದೃಢಪಟ್ಟಿದೆ",
    "status_held": "ಕ್ಲಿನಿಕ್ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ",
    "title": "Nabd",
+   "tjDeviceBtn": "ನನ್ನ ಸಾಧನಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+   "tjDeviceFail": "ನಿಮ್ಮ ಕ್ಯಾಮೆರಾ ಅಥವಾ ಮೈಕ್ರೊಫೋನ್ ತಲುಪಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+   "tjDeviceIntro": "ಸೇರುವ ಮೊದಲು ನಿಮ್ಮ ಕ್ಯಾಮೆರಾ ಮತ್ತು ಮೈಕ್ರೊಫೋನ್ ಕೆಲಸ ಮಾಡುತ್ತಿವೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.",
+   "tjEnded": "ಈ ಸಮಾಲೋಚನೆ ಮುಗಿದಿದೆ.",
+   "tjExpiredHint": "ಕ್ಲಿನಿಕ್‌ನಿಂದ ಹೊಸ ಲಿಂಕ್ ಕೇಳಿ.",
+   "tjExpiredTitle": "ಈ ಲಿಂಕ್ ಅವಧಿ ಮುಗಿದಿದೆ",
+   "tjJoin": "ಕರೆಗೆ ಸೇರಿ",
+   "tjStarts": "ಪ್ರಾರಂಭ",
+   "tjTitle": "ವೀಡಿಯೊ ಸಮಾಲೋಚನೆ",
+   "tjTooEarly": "ಕರೆ ಪ್ರಾರಂಭವಾಗುವ 10 ನಿಮಿಷ ಮೊದಲು ತೆರೆಯುತ್ತದೆ. ದಯವಿಟ್ಟು ಆಗ ಮರಳಿ ಬನ್ನಿ.",
+   "tjWaiting": "ವೈದ್ಯರು ಪ್ರಾರಂಭಿಸುವುದಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ. ಈ ಪುಟ ತಾನಾಗಿಯೇ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ.",
    "to": "ರಿಂದ"
   },
   "ml": {
@@ -879,6 +934,17 @@
    "status_confirmed": "സ്ഥിരീകരിച്ചു",
    "status_held": "ക്ലിനിക്ക് സ്ഥിരീകരിക്കാൻ കാത്തിരിക്കുന്നു",
    "title": "Nabd",
+   "tjDeviceBtn": "എന്റെ ഉപകരണങ്ങൾ പരിശോധിക്കുക",
+   "tjDeviceFail": "നിങ്ങളുടെ ക്യാമറയോ മൈക്രോഫോണോ ലഭ്യമായില്ല. ബ്രൗസറിൽ അനുമതി നൽകി വീണ്ടും ശ്രമിക്കുക.",
+   "tjDeviceIntro": "ചേരുന്നതിന് മുമ്പ് നിങ്ങളുടെ ക്യാമറയും മൈക്രോഫോണും പ്രവർത്തിക്കുന്നുണ്ടോ എന്ന് പരിശോധിക്കുക.",
+   "tjEnded": "ഈ കൺസൾട്ടേഷൻ അവസാനിച്ചു.",
+   "tjExpiredHint": "ക്ലിനിക്കിനോട് പുതിയ ലിങ്ക് ചോദിക്കുക.",
+   "tjExpiredTitle": "ഈ ലിങ്കിന്റെ കാലാവധി കഴിഞ്ഞു",
+   "tjJoin": "കോളിൽ ചേരുക",
+   "tjStarts": "ആരംഭം",
+   "tjTitle": "വീഡിയോ കൺസൾട്ടേഷൻ",
+   "tjTooEarly": "കോൾ തുടങ്ങുന്നതിന് 10 മിനിറ്റ് മുമ്പ് തുറക്കും. ദയവായി അപ്പോൾ തിരികെ വരൂ.",
+   "tjWaiting": "ഡോക്ടർ തുടങ്ങാൻ കാത്തിരിക്കുന്നു. ഈ പേജ് സ്വയം പുതുക്കപ്പെടും.",
    "to": "വരെ"
   },
   "ta": {
@@ -1020,6 +1086,17 @@
    "status_confirmed": "உறுதிசெய்யப்பட்டது",
    "status_held": "கிளினிக்கின் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது",
    "title": "Nabd",
+   "tjDeviceBtn": "என் சாதனங்களைச் சரிபார்",
+   "tjDeviceFail": "உங்கள் கேமரா அல்லது மைக்ரோஃபோனை அணுக முடியவில்லை. உலாவியில் அனுமதி அளித்து மீண்டும் முயலவும்.",
+   "tjDeviceIntro": "சேருவதற்கு முன் உங்கள் கேமராவும் மைக்ரோஃபோனும் வேலை செய்கின்றனவா என்று சரிபார்க்கவும்.",
+   "tjEnded": "இந்த ஆலோசனை முடிந்துவிட்டது.",
+   "tjExpiredHint": "கிளினிக்கிடம் புதிய இணைப்பைக் கேளுங்கள்.",
+   "tjExpiredTitle": "இந்த இணைப்பு காலாவதியாகிவிட்டது",
+   "tjJoin": "அழைப்பில் சேரவும்",
+   "tjStarts": "தொடக்கம்",
+   "tjTitle": "வீடியோ ஆலோசனை",
+   "tjTooEarly": "அழைப்பு தொடங்குவதற்கு 10 நிமிடங்களுக்கு முன் திறக்கும். தயவுசெய்து அப்போது வாருங்கள்.",
+   "tjWaiting": "மருத்துவர் தொடங்குவதற்காகக் காத்திருக்கிறது. இந்தப் பக்கம் தானாகப் புதுப்பிக்கப்படும்.",
    "to": "முதல்"
   },
   "te": {
@@ -1161,6 +1238,17 @@
    "status_confirmed": "ధృవీకరించబడింది",
    "status_held": "క్లినిక్ ధృవీకరణ కోసం వేచి ఉంది",
    "title": "Nabd",
+   "tjDeviceBtn": "నా పరికరాలను తనిఖీ చేయండి",
+   "tjDeviceFail": "మీ కెమెరా లేదా మైక్రోఫోన్‌ను చేరుకోలేకపోయాము. బ్రౌజర్‌లో అనుమతి ఇచ్చి మళ్లీ ప్రయత్నించండి.",
+   "tjDeviceIntro": "చేరే ముందు మీ కెమెరా, మైక్రోఫోన్ పని చేస్తున్నాయో చూడండి.",
+   "tjEnded": "ఈ సంప్రదింపు ముగిసింది.",
+   "tjExpiredHint": "క్లినిక్‌ను కొత్త లింక్ అడగండి.",
+   "tjExpiredTitle": "ఈ లింక్ గడువు ముగిసింది",
+   "tjJoin": "కాల్‌లో చేరండి",
+   "tjStarts": "ప్రారంభం",
+   "tjTitle": "వీడియో సంప్రదింపు",
+   "tjTooEarly": "కాల్ ప్రారంభానికి 10 నిమిషాల ముందు తెరుచుకుంటుంది. దయచేసి అప్పుడు తిరిగి రండి.",
+   "tjWaiting": "డాక్టర్ ప్రారంభించే వరకు వేచి ఉంది. ఈ పేజీ దానంతట అదే అప్‌డేట్ అవుతుంది.",
    "to": "నుండి"
   }
  },
@@ -1581,6 +1669,39 @@
     "title": {
      "status": "unreviewed"
     },
+    "tjDeviceBtn": {
+     "status": "unreviewed"
+    },
+    "tjDeviceFail": {
+     "status": "unreviewed"
+    },
+    "tjDeviceIntro": {
+     "status": "unreviewed"
+    },
+    "tjEnded": {
+     "status": "unreviewed"
+    },
+    "tjExpiredHint": {
+     "status": "unreviewed"
+    },
+    "tjExpiredTitle": {
+     "status": "unreviewed"
+    },
+    "tjJoin": {
+     "status": "unreviewed"
+    },
+    "tjStarts": {
+     "status": "unreviewed"
+    },
+    "tjTitle": {
+     "status": "unreviewed"
+    },
+    "tjTooEarly": {
+     "status": "unreviewed"
+    },
+    "tjWaiting": {
+     "status": "unreviewed"
+    },
     "to": {
      "status": "unreviewed"
     }
@@ -1605,6 +1726,12 @@
      "status": "unreviewed"
     },
     "checkin_feedback": {
+     "status": "unreviewed"
+    },
+    "complaint_ack": {
+     "status": "unreviewed"
+    },
+    "complaint_status": {
      "status": "unreviewed"
     },
     "deposit_refunded": {
@@ -1650,6 +1777,9 @@
      "status": "unreviewed"
     },
     "queue_paused": {
+     "status": "unreviewed"
+    },
+    "queue_reassigned": {
      "status": "unreviewed"
     },
     "queue_your_turn": {
@@ -2110,6 +2240,39 @@
      "status": "unreviewed"
     },
     "title": {
+     "status": "unreviewed"
+    },
+    "tjDeviceBtn": {
+     "status": "unreviewed"
+    },
+    "tjDeviceFail": {
+     "status": "unreviewed"
+    },
+    "tjDeviceIntro": {
+     "status": "unreviewed"
+    },
+    "tjEnded": {
+     "status": "unreviewed"
+    },
+    "tjExpiredHint": {
+     "status": "unreviewed"
+    },
+    "tjExpiredTitle": {
+     "status": "unreviewed"
+    },
+    "tjJoin": {
+     "status": "unreviewed"
+    },
+    "tjStarts": {
+     "status": "unreviewed"
+    },
+    "tjTitle": {
+     "status": "unreviewed"
+    },
+    "tjTooEarly": {
+     "status": "unreviewed"
+    },
+    "tjWaiting": {
      "status": "unreviewed"
     },
     "to": {
@@ -2619,6 +2782,39 @@
     "title": {
      "status": "unreviewed"
     },
+    "tjDeviceBtn": {
+     "status": "unreviewed"
+    },
+    "tjDeviceFail": {
+     "status": "unreviewed"
+    },
+    "tjDeviceIntro": {
+     "status": "unreviewed"
+    },
+    "tjEnded": {
+     "status": "unreviewed"
+    },
+    "tjExpiredHint": {
+     "status": "unreviewed"
+    },
+    "tjExpiredTitle": {
+     "status": "unreviewed"
+    },
+    "tjJoin": {
+     "status": "unreviewed"
+    },
+    "tjStarts": {
+     "status": "unreviewed"
+    },
+    "tjTitle": {
+     "status": "unreviewed"
+    },
+    "tjTooEarly": {
+     "status": "unreviewed"
+    },
+    "tjWaiting": {
+     "status": "unreviewed"
+    },
     "to": {
      "status": "unreviewed"
     }
@@ -2643,6 +2839,12 @@
      "status": "unreviewed"
     },
     "checkin_feedback": {
+     "status": "unreviewed"
+    },
+    "complaint_ack": {
+     "status": "unreviewed"
+    },
+    "complaint_status": {
      "status": "unreviewed"
     },
     "deposit_refunded": {
@@ -2688,6 +2890,9 @@
      "status": "unreviewed"
     },
     "queue_paused": {
+     "status": "unreviewed"
+    },
+    "queue_reassigned": {
      "status": "unreviewed"
     },
     "queue_your_turn": {
@@ -3148,6 +3353,39 @@
      "status": "unreviewed"
     },
     "title": {
+     "status": "unreviewed"
+    },
+    "tjDeviceBtn": {
+     "status": "unreviewed"
+    },
+    "tjDeviceFail": {
+     "status": "unreviewed"
+    },
+    "tjDeviceIntro": {
+     "status": "unreviewed"
+    },
+    "tjEnded": {
+     "status": "unreviewed"
+    },
+    "tjExpiredHint": {
+     "status": "unreviewed"
+    },
+    "tjExpiredTitle": {
+     "status": "unreviewed"
+    },
+    "tjJoin": {
+     "status": "unreviewed"
+    },
+    "tjStarts": {
+     "status": "unreviewed"
+    },
+    "tjTitle": {
+     "status": "unreviewed"
+    },
+    "tjTooEarly": {
+     "status": "unreviewed"
+    },
+    "tjWaiting": {
      "status": "unreviewed"
     },
     "to": {
@@ -3645,6 +3883,39 @@
     "title": {
      "status": "unreviewed"
     },
+    "tjDeviceBtn": {
+     "status": "unreviewed"
+    },
+    "tjDeviceFail": {
+     "status": "unreviewed"
+    },
+    "tjDeviceIntro": {
+     "status": "unreviewed"
+    },
+    "tjEnded": {
+     "status": "unreviewed"
+    },
+    "tjExpiredHint": {
+     "status": "unreviewed"
+    },
+    "tjExpiredTitle": {
+     "status": "unreviewed"
+    },
+    "tjJoin": {
+     "status": "unreviewed"
+    },
+    "tjStarts": {
+     "status": "unreviewed"
+    },
+    "tjTitle": {
+     "status": "unreviewed"
+    },
+    "tjTooEarly": {
+     "status": "unreviewed"
+    },
+    "tjWaiting": {
+     "status": "unreviewed"
+    },
     "to": {
      "status": "unreviewed"
     }
@@ -3669,6 +3940,12 @@
      "status": "unreviewed"
     },
     "checkin_feedback": {
+     "status": "unreviewed"
+    },
+    "complaint_ack": {
+     "status": "unreviewed"
+    },
+    "complaint_status": {
      "status": "unreviewed"
     },
     "deposit_refunded": {
@@ -3714,6 +3991,9 @@
      "status": "unreviewed"
     },
     "queue_paused": {
+     "status": "unreviewed"
+    },
+    "queue_reassigned": {
      "status": "unreviewed"
     },
     "queue_your_turn": {
@@ -4176,6 +4456,39 @@
     "title": {
      "status": "unreviewed"
     },
+    "tjDeviceBtn": {
+     "status": "unreviewed"
+    },
+    "tjDeviceFail": {
+     "status": "unreviewed"
+    },
+    "tjDeviceIntro": {
+     "status": "unreviewed"
+    },
+    "tjEnded": {
+     "status": "unreviewed"
+    },
+    "tjExpiredHint": {
+     "status": "unreviewed"
+    },
+    "tjExpiredTitle": {
+     "status": "unreviewed"
+    },
+    "tjJoin": {
+     "status": "unreviewed"
+    },
+    "tjStarts": {
+     "status": "unreviewed"
+    },
+    "tjTitle": {
+     "status": "unreviewed"
+    },
+    "tjTooEarly": {
+     "status": "unreviewed"
+    },
+    "tjWaiting": {
+     "status": "unreviewed"
+    },
     "to": {
      "status": "unreviewed"
     }
@@ -4200,6 +4513,12 @@
      "status": "unreviewed"
     },
     "checkin_feedback": {
+     "status": "unreviewed"
+    },
+    "complaint_ack": {
+     "status": "unreviewed"
+    },
+    "complaint_status": {
      "status": "unreviewed"
     },
     "deposit_refunded": {
@@ -4245,6 +4564,9 @@
      "status": "unreviewed"
     },
     "queue_paused": {
+     "status": "unreviewed"
+    },
+    "queue_reassigned": {
      "status": "unreviewed"
     },
     "queue_your_turn": {
@@ -4707,6 +5029,39 @@
     "title": {
      "status": "unreviewed"
     },
+    "tjDeviceBtn": {
+     "status": "unreviewed"
+    },
+    "tjDeviceFail": {
+     "status": "unreviewed"
+    },
+    "tjDeviceIntro": {
+     "status": "unreviewed"
+    },
+    "tjEnded": {
+     "status": "unreviewed"
+    },
+    "tjExpiredHint": {
+     "status": "unreviewed"
+    },
+    "tjExpiredTitle": {
+     "status": "unreviewed"
+    },
+    "tjJoin": {
+     "status": "unreviewed"
+    },
+    "tjStarts": {
+     "status": "unreviewed"
+    },
+    "tjTitle": {
+     "status": "unreviewed"
+    },
+    "tjTooEarly": {
+     "status": "unreviewed"
+    },
+    "tjWaiting": {
+     "status": "unreviewed"
+    },
     "to": {
      "status": "unreviewed"
     }
@@ -5016,6 +5371,50 @@
    },
    "ta": {
     "body": "வணக்கம், நீங்கள் நலமாக இருக்கிறீர்கள் என்று நம்புகிறோம். {{1}} உடனான உங்கள் வருகைக்குப் பிறகு எப்படி உணர்கிறீர்கள்? கிளினிக்கிற்குத் தெரிவிக்க கீழே உள்ள பொத்தானைத் தட்டவும்.",
+    "category": "UTILITY"
+   }
+  },
+  "complaint_ack": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার অভিযোগ আমরা পেয়েছি। আপনার রেফারেন্স {{2}}। ক্লিনিকের একজন বিষয়টি দেখবেন এবং আমরা এখানেই আপনাকে জানাব। পরবর্তী যোগাযোগের জন্য রেফারেন্সটি রেখে দিন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, we have received your complaint. Your reference is {{2}}. A member of the clinic will look into it and we will update you here. Please keep the reference for any follow-up.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, humein aapki shikayat mil gayi hai. Aapka reference {{2}} hai. Clinic ka ek sadasya ise dekhega aur hum aapko yahin update denge. Aage ki baat ke liye kripya reference sambhal kar rakhein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ പരാതി ഞങ്ങൾക്ക് ലഭിച്ചു. നിങ്ങളുടെ റഫറൻസ് {{2}} ആണ്. ക്ലിനിക്കിലെ ഒരാൾ ഇത് പരിശോധിക്കും, ഞങ്ങൾ ഇവിടെ തന്നെ അറിയിക്കും. തുടർനടപടികൾക്കായി ഈ റഫറൻസ് സൂക്ഷിക്കുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் புகார் எங்களுக்குக் கிடைத்தது. உங்கள் குறிப்பு எண் {{2}}. கிளினிக் ஊழியர் ஒருவர் இதைப் பார்ப்பார்; நாங்கள் இங்கேயே தகவல் தருவோம். பின்தொடர்வுக்கு இந்தக் குறிப்பு எண்ணை வைத்திருக்கவும்.",
+    "category": "UTILITY"
+   }
+  },
+  "complaint_status": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার অভিযোগ {{2}} ক্লিনিক দেখেছে এবং বন্ধ করেছে। সন্তুষ্ট না হলে অনুগ্রহ করে ক্লিনিকের সঙ্গে যোগাযোগ করুন।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, your complaint {{2}} has been looked into and closed by the clinic. If you are not satisfied, please contact the clinic.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapki shikayat {{2}} par clinic ne dhyan diya aur ise band kar diya hai. Agar aap santusht nahi hain to kripya clinic se sampark karein.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ പരാതി {{2}} ക്ലിനിക്ക് പരിശോധിച്ച് അവസാനിപ്പിച്ചു. തൃപ്തിയില്ലെങ്കിൽ ദയവായി ക്ലിനിക്കുമായി ബന്ധപ്പെടുക.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் புகார் {{2}} கிளினிக்கால் பரிசீலிக்கப்பட்டு முடிக்கப்பட்டது. திருப்தி இல்லையெனில் கிளினிக்கைத் தொடர்புகொள்ளவும்.",
     "category": "UTILITY"
    }
   },
@@ -5505,6 +5904,28 @@
     "category": "UTILITY"
    }
   },
+  "queue_reassigned": {
+   "bn": {
+    "body": "নমস্কার {{1}}, আপনার ভিজিট {{2}}-এর কাছে সরানো হয়েছে। আপনার নতুন টোকেন {{3}}।",
+    "category": "UTILITY"
+   },
+   "en": {
+    "body": "Hello {{1}}, your visit has been moved to {{2}}. Your new token is {{3}}.",
+    "category": "UTILITY"
+   },
+   "hi-Latn": {
+    "body": "Namaste {{1}}, aapki visit {{2}} ko di gayi hai. Aapka naya token {{3}} hai.",
+    "category": "UTILITY"
+   },
+   "ml": {
+    "body": "നമസ്കാരം {{1}}, നിങ്ങളുടെ സന്ദർശനം {{2}} എന്നയാളിലേക്ക് മാറ്റി. നിങ്ങളുടെ പുതിയ ടോക്കൺ {{3}} ആണ്.",
+    "category": "UTILITY"
+   },
+   "ta": {
+    "body": "வணக்கம் {{1}}, உங்கள் வருகை {{2}} அவர்களிடம் மாற்றப்பட்டுள்ளது. உங்கள் புதிய டோக்கன் {{3}}.",
+    "category": "UTILITY"
+   }
+  },
   "queue_your_turn": {
    "bn": {
     "body": "নমস্কার {{1}}, এবার আপনার পালা, আপনার টোকেন নম্বর {{2}}। দয়া করে রিসেপশনে আসুন।",
@@ -5886,5 +6307,5 @@
    }
   }
  },
- "version": "18713b23b4b8"
+ "version": "88d58a48f030"
 }

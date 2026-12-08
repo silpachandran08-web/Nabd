@@ -114,6 +114,19 @@ public class PayerSplitService implements PayerLedger {
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
+    public java.util.Optional<PayerInvoice> payerInvoice(UUID tenantId, UUID invoiceId) {
+        return repo.find(tenantId, invoiceId, false)
+                .map(i -> new PayerInvoice(i.id(), i.patientId(), i.payerId(), i.currency(), i.status(), i.payerShare(), i.payerPaid()));
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<PayerLine> payerLines(UUID tenantId, UUID invoiceId) {
+        return repo.payerLines(tenantId, invoiceId);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public boolean visitBilled(UUID tenantId, UUID visitId) {
         return repo.visitBilled(tenantId, visitId);
     }

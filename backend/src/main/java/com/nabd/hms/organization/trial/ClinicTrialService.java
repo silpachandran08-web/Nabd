@@ -67,7 +67,9 @@ public class ClinicTrialService {
             blockers.add("plan");
         }
         var job = repo.latestJob().map(j -> new TrialStatusResponse.TrialConversion(j.id(), j.status(), j.rowsDeleted())).orElse(null);
-        return new TrialStatusResponse(status, "trialing".equals(status) ? ends : null, daysLeft, blockers, job);
+        var exportUntil = repo.exportUntil();
+        boolean expired = exportUntil != null && "suspended".equals(repo.tenantStatus());
+        return new TrialStatusResponse(status, "trialing".equals(status) ? ends : null, daysLeft, blockers, job, expired ? "trial_expired" : null, expired ? exportUntil : null);
     }
 
     @Transactional(noRollbackFor = ApiException.class)

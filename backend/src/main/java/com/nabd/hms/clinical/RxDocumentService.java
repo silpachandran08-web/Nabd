@@ -42,7 +42,7 @@ import java.util.UUID;
  */
 @Service
 @Transactional
-public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
+public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare, com.nabd.hms.clinical.api.SignedRxPdf {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
     private static final DateTimeFormatter DAY_TIME = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH);
@@ -126,6 +126,14 @@ public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
     }
 
     @Override
+    public java.util.Optional<com.nabd.hms.clinical.api.SignedRxPdf.Pdf> signedPdf(UUID tenantId, UUID queueEntryId) {
+        PrescriptionPrintRepository.Header h = repo.findHeader(tenantId, queueEntryId).filter(x -> "signed".equals(x.status())).orElse(null);
+        if (h == null || issue(tenantId, h, queueEntryId).revokedAt() != null) return java.util.Optional.empty();
+        Pdf p = pdf(tenantId, h.signerId() != null ? h.signerId() : h.doctorId(), queueEntryId, false, null);
+        return java.util.Optional.of(new com.nabd.hms.clinical.api.SignedRxPdf.Pdf(p.bytes(), p.sha256()));
+    }
+
+    @Override
     public SecureDocumentLinks.Issued sendSignedRx(UUID tenantId, UUID staffId, UUID queueEntryId, String language, String ip) {
         return send(tenantId, staffId, queueEntryId, language, ip);
     }
@@ -196,7 +204,8 @@ public class RxDocumentService implements com.nabd.hms.clinical.api.RxShare {
         return new RxPdf.Sheet(h.clinicName(), h.clinicPhone(), who == null ? "Prescriber" : who.name(), reg, who == null ? null : who.council(), signature,
                 p.name(), age + " / " + (p.gender() == null ? "-" : p.gender()), DAY.format(issued),
                 t.validUntil() == null ? "no expiry set" : DAY.format(t.validUntil().atZone(zone)), allergies(repo.allergySnapshot(tenantId, h.prescriptionId())),
-                meds, DAY_TIME.format(h.signedAt().atZone(zone)), verifyUrl(t.rxToken()), t.payloadSha256().substring(0, 12));
+                meds, DAY_TIME.format(h.signedAt().atZone(zone)), verifyUrl(t.rxToken()), t.payloadSha256().substring(0, 12),
+                repo.teleModality(tenantId, h.prescriptionId()).map(m -> "Teleconsultation (" + m + ")").orElse(null));
     }
 
     /** DOC-R3: the allergy statement captured at signing, never the register at print time. */

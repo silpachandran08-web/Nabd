@@ -505,6 +505,26 @@ schemas:
       attached_by: operational
       created_at: operational
       received_at: operational
+    result_reviews:  # CLN-015
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      source_kind: operational
+      source_id: operational
+      doctor_id: operational
+      flag: phi
+      test_name: phi
+      value_text: phi
+      released_at: operational
+      ack_due_at: operational
+      status: operational
+      reviewed_by: operational
+      reviewed_at: operational
+      licence_no: pii
+      read_back: phi
+      add_to_next_visit: operational
+      messaged_at: operational
+      created_at: operational
     break_glass_alerts:
       id: operational
       tenant_id: operational
@@ -694,6 +714,32 @@ schemas:
       confirm_notified_at: operational
       join_requested_at: operational
       expired_notified_at: operational
+      created_at: operational
+    teleconsult_sessions:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      queue_entry_id: operational
+      doctor_id: operational
+      booking_ref: operational
+      starts_at: operational
+      partner: operational
+      room_ref: operational
+      first_consult: operational
+      identity_method: operational
+      id_type: operational
+      consent_kind: operational
+      recording_consent: operational
+      modality: operational
+      checks_at: operational
+      checks_by: operational
+      link_hash: operational
+      link_expires_at: operational
+      device_check_at: operational
+      started_at: operational
+      ended_at: operational
+      duration_seconds: operational
+      recording_object_key: operational
       created_at: operational
     holiday_templates:
       code: operational
@@ -1523,6 +1569,97 @@ schemas:
       actor_id: operational
       effective_from: operational
       created_at: operational
+    gateway_settlements:  # FIN-022: the gateway's daily payout to the clinic's bank (money only, no payer data)
+      id: operational
+      tenant_id: operational
+      provider: operational
+      provider_settlement_id: operational
+      settled_on: operational
+      gross_minor: financial
+      fees_minor: financial
+      tax_on_fees_minor: financial
+      net_minor: financial
+      currency: operational
+      fetched_at: operational
+    hie_connections:  # PHL-051: which HL7 health exchange a clinic is connected to (no secrets; the facility code is the HIE-assigned sender id)
+      tenant_id: operational
+      target: operational
+      enabled: operational
+      facility_code: operational
+      created_at: operational
+    hie_opt_outs:  # PHL-051: the patient's choice not to be shared with any health exchange
+      tenant_id: operational
+      patient_id: pii
+      opted_out_at: operational
+    abdm_care_contexts:  # IDC-057: one ABDM care context per closed visit of a patient with a verified ABHA (ids, a hash and a visit label only; no clinical content)
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      encounter_id: operational
+      abha_address_hash: pii
+      reference: operational
+      display: operational
+      link_status: operational
+      attempts: operational
+      last_error: operational
+      next_attempt_at: operational
+      linked_at: operational
+      created_at: operational
+      updated_at: operational
+    abdm_link_requests:  # IDC-057: a patient-initiated link at the ABDM gateway, single use and short lived (a random reference and the care-context references offered)
+      id: operational
+      tenant_id: operational
+      request_id: operational
+      link_ref: operational
+      patient_id: pii
+      refs: operational
+      expires_at: operational
+      used_at: operational
+      created_at: operational
+    lab_exchange_submissions:  # PHL-051: one outbound exchange submission per released lab report version and target (ids and status only, no values)
+      id: operational
+      tenant_id: operational
+      report_id: operational
+      patient_id: pii
+      report_version: operational
+      target: operational
+      status: operational
+      external_ref: operational
+      attempts: operational
+      last_error: operational
+      next_attempt_at: operational
+      sent_at: operational
+      created_at: operational
+      updated_at: operational
+    rx_exchange_submissions:  # CLN-028: one outbound ABDM PrescriptionRecord submission per signed prescription (ids, status and the bundle hash only, no medicines)
+      id: operational
+      tenant_id: operational
+      prescription_id: operational
+      queue_entry_id: operational
+      patient_id: pii
+      care_context: operational
+      status: operational
+      bundle_sha256: operational
+      external_ref: operational
+      attempts: operational
+      last_error: operational
+      next_attempt_at: operational
+      sent_at: operational
+      created_at: operational
+      updated_at: operational
+    gateway_settlement_lines:  # FIN-022: one gateway entry per payment, refund or adjustment, with its match to a Nabd payment
+      id: operational
+      tenant_id: operational
+      settlement_id: operational
+      gateway_ref: operational
+      amount_minor: financial
+      fee_minor: financial
+      tax_minor: financial
+      kind: operational
+      match_status: operational
+      payment_id: operational
+      nabd_amount_minor: financial
+      matched_at: operational
     payment_gateway_accounts:
       id: operational
       tenant_id: operational
@@ -1720,6 +1857,118 @@ schemas:
       updated_by: operational
       created_at: operational
       updated_at: operational
+    preauth_requests:
+      id: operational
+      tenant_id: operational
+      patient_id: pii
+      visit_id: operational
+      policy_id: operational
+      payer_id: operational
+      parent_id: operational
+      partner: operational
+      external_ref: operational
+      status: operational
+      diagnosis_codes: phi
+      procedures: phi
+      reason: phi
+      requested_minor: financial
+      approved_minor: financial
+      currency: operational
+      document_ids: phi
+      query_text: phi
+      sla_due_at: operational
+      attempts: operational
+      next_attempt_at: operational
+      next_poll_at: operational
+      last_error: operational
+      decided_at: operational
+      created_by: operational
+      created_at: operational
+      updated_at: operational
+    preauth_events:
+      id: operational
+      tenant_id: operational
+      preauth_id: operational
+      kind: operational
+      event_key: operational
+      message: phi
+      document_ids: phi
+      approved_minor: financial
+      payload_object_key: operational
+      actor_id: operational
+      created_at: operational
+    payer_packages:
+      id: operational
+      tenant_id: operational
+      payer_id: operational
+      code: operational
+      name: operational
+      rate_minor: financial
+      created_by: operational
+      created_at: operational
+    claims:  # FIN-038: money and status only; the insurer's reference is a business id
+      id: operational
+      tenant_id: operational
+      invoice_id: operational
+      patient_id: pii
+      preauth_id: operational
+      payer_id: operational
+      market: operational
+      external_ref: operational
+      status: operational
+      claimed_minor: financial
+      approved_minor: financial
+      paid_minor: financial
+      deducted_minor: financial
+      currency: operational
+      document_ids: pii
+      failure_reason: operational
+      submitted_at: operational
+      settled_at: operational
+      created_by: operational
+      created_at: operational
+      updated_at: operational
+    claim_lines:
+      id: operational
+      tenant_id: operational
+      claim_id: operational
+      invoice_line_id: operational
+      code_system: operational
+      code: operational
+      claimed_minor: financial
+      approved_minor: financial
+      denial_code: operational
+    claim_settlements:
+      id: operational
+      tenant_id: operational
+      claim_id: operational
+      settlement_ref: financial
+      kind: operational
+      paid_minor: financial
+      deduction_minor: financial
+      recorded_by: operational
+      recorded_at: operational
+    claim_deductions:
+      id: operational
+      tenant_id: operational
+      claim_id: operational
+      settlement_id: operational
+      amount_minor: financial
+      reason_code: operational
+      reason: pii  # the insurer's free-text reason may name the patient or the condition
+      decision: operational
+      created_at: operational
+    claim_events:
+      id: operational
+      tenant_id: operational
+      claim_id: operational
+      kind: operational
+      from_status: operational
+      to_status: operational
+      message: pii  # an insurer query or the desk's reply: free text, may carry clinical detail
+      event_ref: operational
+      actor_id: operational
+      created_at: operational
     brand_logins:
       id: operational
       brand_id: operational
@@ -2689,6 +2938,22 @@ schemas:
       retain_until: operational
       recorded_late: operational  # PHL-038
       occurred_at: operational  # PHL-038: the sale time of a bill made offline
+      qty_delta: operational  # PHL-024
+      movement_reason: operational  # PHL-024: write-off method, loss report reference, stock-take reason; no patient data
+      prev_hash: operational  # PHL-024
+      row_hash: operational  # PHL-024
+    controlled_register_flags:
+      id: operational
+      tenant_id: operational
+      register_type: operational
+      item_id: operational
+      batch_id: operational
+      register_balance: operational
+      on_hand: operational
+      raised_at: operational
+      resolved_at: operational
+      resolved_by: operational
+      resolution_note: operational
     controlled_register_counters:
       tenant_id: operational
       register_type: operational
@@ -3140,6 +3405,8 @@ schemas:
       routing_recorded_at: operational
       cds_source: operational
       cds_rule_versions: operational
+      tele_modality: operational
+      tele_consult_type: operational
     notice_templates:
       key: operational
       market: operational
@@ -3407,6 +3674,75 @@ schemas:
       queue_entry_id: operational
       token_number: operational
       created_at: operational
+    abdm_hi_requests:  # IDC-058: ids, the request window and the HIU's public key material; the bundle is never stored
+      tenant_id: operational
+      id: operational
+      transaction_id: operational
+      consent_ref: pii
+      artefact_id: operational
+      patient_id: pii
+      hi_types: phi
+      date_from: phi
+      date_to: phi
+      data_push_url: operational
+      hiu_public_key: operational
+      hiu_nonce: operational
+      hiu_key_expiry: operational
+      status: operational
+      review_due_at: operational
+      escalate_at: operational
+      escalated_at: operational
+      decided_by: pii
+      decided_at: operational
+      attempts: operational
+      next_attempt_at: operational
+      access_logged: operational
+      pushed_at: operational
+      notified_at: operational
+      failure_code: operational
+      created_at: operational
+      updated_at: operational
+    abdm_hiu_requests:  # IDC-059: a doctor's ABDM consent request for outside records (ids, the requested window, the one-time key of the data request)
+      tenant_id: operational
+      id: operational
+      patient_id: pii
+      requested_by: pii
+      purpose_code: operational
+      hi_types: phi
+      date_from: phi
+      date_to: phi
+      expiry: operational
+      status: operational
+      pending_request_id: operational
+      consent_request_id: operational
+      consent_id: pii
+      granted_from: phi
+      granted_to: phi
+      erase_at: operational
+      transaction_id: operational
+      hiu_private_key: pii  # sealed one-time key material (FieldCipher), same tier as auth_secret_enc
+      hiu_public_key: operational
+      hiu_nonce: operational
+      hiu_key_expiry: operational
+      attempts: operational
+      next_attempt_at: operational
+      failure_code: operational
+      received_at: operational
+      records_erased_at: operational
+      created_at: operational
+      updated_at: operational
+    abdm_hiu_records:  # IDC-059: items parsed from the decrypted FHIR bundle of another facility; deleted at erase_at or on revocation
+      tenant_id: operational
+      id: operational
+      request_id: operational
+      patient_id: pii
+      care_context: pii
+      resource_type: operational
+      title: phi
+      effective_at: phi
+      body: phi
+      erase_at: operational
+      created_at: operational
     privacy_notices:
       id: operational
       tenant_id: operational
@@ -3551,6 +3887,32 @@ schemas:
       resolved_at: operational
       resolution: operational
       resolution_note: operational  # the resolver's free text; the screen asks for no patient details
+    complaints:  # COM-058
+      id: operational
+      tenant_id: operational
+      public_ref: operational
+      patient_id: pii
+      encounter_id: operational
+      category: operational
+      channel: operational
+      description_enc: phi
+      level: operational
+      status: operational
+      assigned_staff_id: operational
+      sla_due_at: operational
+      statutory_due_at: operational
+      acknowledged_at: operational
+      resolved_at: operational
+      privacy: operational
+      created_at: operational
+    complaint_events:  # COM-058
+      id: operational
+      tenant_id: operational
+      complaint_id: operational
+      kind: operational
+      actor_ref: operational
+      note_enc: phi
+      at: operational
     feedback_responses:
       id: operational
       tenant_id: operational
@@ -3795,12 +4157,20 @@ schemas:
       active: operational
       display_languages: operational
       einvoice_scheme: operational
+      grievance_resolve_days: operational  # COM-058
+      tele_rx_lists_apply: operational
+      incident_cert_hours: operational
+      incident_board_hours: operational
+      preauth_scheme: operational  # FIN-037
+      preauth_sla_minutes: operational  # FIN-037
+      einvoice_onboarding_due: operational  # ADM-033
       prayer_method: operational
       prayer_windows_default: operational
       weekend_days: operational
       show_hijri_default: operational
       friday_break_default: operational
       advertising_permit_required: operational
+      operator_verification_required: operational
     price_templates:
       id: operational
       specialty: operational
@@ -4527,6 +4897,7 @@ schemas:
       branch_label: operational
       branch_address: operational
       branch_state_code: operational
+      export_until: operational
     vaccine_records:
       id: operational
       tenant_id: operational
@@ -5023,6 +5394,9 @@ schemas:
       updated_at: operational
       activated_at: operational
       closed_at: operational
+      source: operational
+      external_ref: pii
+      external_scope: phi
     consent_approvals:
       id: operational
       artefact_id: operational

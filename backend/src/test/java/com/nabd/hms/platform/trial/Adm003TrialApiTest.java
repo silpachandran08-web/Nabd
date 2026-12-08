@@ -1,5 +1,6 @@
 package com.nabd.hms.platform.trial;
 
+import com.nabd.hms.common.TrialOtpSender;
 import com.nabd.hms.support.ApiTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,7 @@ class Adm003TrialApiTest extends ApiTestBase {
     @TestConfiguration
     static class Cfg {
         @Bean
+        @org.springframework.context.annotation.Primary
         TrialOtpSender recordingSender() {
             return (mobile, code, channel) -> SENT.add(new Sent(mobile, code));
         }

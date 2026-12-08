@@ -71,6 +71,18 @@
       "format": "uuid",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
       "description": "Inbox thread the message was filed in (COM-030)."
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "whatsapp"
+      ],
+      "description": "Edge conversation channel."
+    },
+    "contactHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lower-case hex of the thread's phone hash (HMAC-SHA256). The Edge conversation key; never the phone number."
     }
   },
   "examples": [

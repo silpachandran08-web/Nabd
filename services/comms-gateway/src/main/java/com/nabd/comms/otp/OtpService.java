@@ -32,7 +32,7 @@ public class OtpService {
     public record Status(String status, Instant at) {}
 
     static final int MAX_PER_HOUR = 5;
-    static final Set<String> PURPOSES = Set.of("staff_login", "patient_link", "patient_reverify");
+    static final Set<String> PURPOSES = Set.of("staff_login", "patient_link", "patient_reverify", "trial_signup");
     static final UUID NO_TENANT = new UUID(0, 0);
     private static final Pattern E164 = Pattern.compile("\\+[1-9][0-9]{7,14}");
     private static final Pattern CODE = Pattern.compile("[0-9A-Za-z]{4,12}");
@@ -59,6 +59,12 @@ public class OtpService {
 
     public Sent send(UUID tenant, String phone, String code, String purpose, String language) {
         if (phone == null || !E164.matcher(phone).matches() || code == null || !CODE.matcher(code).matches() || purpose == null || !PURPOSES.contains(purpose)) {
+            throw new InboxException(HttpStatus.BAD_REQUEST, "INVALID_OTP_REQUEST");
+        }
+        if ("trial_signup".equals(purpose) && tenant != null) { // PLG-OTP: trial_signup is pre-tenant only
+            throw new InboxException(HttpStatus.BAD_REQUEST, "INVALID_OTP_REQUEST");
+        }
+        if (tenant == null && !"staff_login".equals(purpose) && !"trial_signup".equals(purpose)) { // m6: patient purposes always belong to a clinic
             throw new InboxException(HttpStatus.BAD_REQUEST, "INVALID_OTP_REQUEST");
         }
         String lang = language != null && LANG.matcher(language).matches() ? language : "en";

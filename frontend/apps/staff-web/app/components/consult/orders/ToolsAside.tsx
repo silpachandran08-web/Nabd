@@ -11,6 +11,7 @@ import NurseTasks from "./NurseTasks";
 import FollowUpPanel from "../FollowUpPanel";
 import type { Recall } from "../recall";
 import PackageSessionCard from "../PackageSessionCard";
+import TeleconsultPanel from "../TeleconsultPanel";
 import LabTestsCard from "../LabTestsCard";
 import RxSummary from "../rx/RxSummary";
 import PanelBoundary from "../visit/PanelBoundary";
@@ -44,6 +45,7 @@ export default function ToolsAside({ entry, patient, authedFetch, rxItems, rxSta
       <PanelBoundary panel="orders"><DoctorOrders authedFetch={authedFetch} queueEntryId={entry.id} /></PanelBoundary>
       <PanelBoundary panel="nurseTasks"><NurseTasks key={entry.id} queueEntryId={entry.id} patientId={entry.patientId} /></PanelBoundary>
       {can("clinical:view") && <PanelBoundary panel="attachments"><AttachmentsPanel key={entry.id} visitId={entry.id} canView canAttach={can("clinical:edit")} /></PanelBoundary>}
+      {can("clinical:view") && <PanelBoundary panel="teleconsult"><TeleconsultPanel key={entry.id} entryId={entry.id} canEdit={can("clinical:edit")} /></PanelBoundary>}
       <PanelBoundary panel="labTests"><LabTestsCard key={entry.id} entry={entry} /></PanelBoundary>
       {!quick && <FollowUp {...{ entry, authedFetch, onFollowUp, canSetRecall, onRecall }} />}
       <section className={p.card} aria-label={t("package")}>

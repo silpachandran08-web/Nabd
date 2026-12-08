@@ -165,6 +165,7 @@ public class SecurityConfig {
                         .requestMatchers("/internal/v1/consents:export").permitAll() // COM-008: same service token, checked in ConsentExportController
                         .requestMatchers("/internal/v1/consents:sms-keyword").permitAll() // COM-028: same service token, checked in SmsKeywordController
                         .requestMatchers("/internal/v1/patients/*/recipients").permitAll() // IDC-014: same service token, checked in InternalRecipientsController
+                        .requestMatchers("/internal/v1/phone-reverifications:changed-number").permitAll() // COM-041: same service token, checked in InternalPhoneChangedNumberController
                         .requestMatchers("/internal/v1/feedback").permitAll() // COM-057: same service token, checked in InternalFeedbackController
                         .anyRequest().access((authn, ctx) -> authenticated(authn)));
         harden(http);
@@ -256,8 +257,10 @@ public class SecurityConfig {
                                 "/.well-known/jwks.json",
                                 "/.well-known/jwks/*.json", // PLT-009: one JWKS per population
                                 "/v1/plans/catalogue", // ADM-034: public plan comparison
+                                "/v1/billing/subscription-webhooks/razorpay", // PLG-LIVE: HMAC-signed by the provider, verified in PlatformCheckoutService.receive
                                 "/v1/billing/gateway-webhooks/*/*", // FIN-020: HMAC-signed by the payment gateway, verified in PaymentGatewayWebhookController
                                 "/v1/webhooks/whatsapp", // HMAC-signed by Meta, verified in WhatsAppWebhookController
+                                "/v1/insurance/webhooks/*", // FIN-037: HMAC-signed by the claims partner, verified in PreauthService.receive
                                 "/internal/v1/notification-requests/*", // COM-004: internal service token, checked in NotificationClaimController
                                 "/internal/v1/patients/*/recipients", // IDC-014: same token, checked in InternalRecipientsController
                                 "/internal/v1/feedback" // COM-057: same token, checked in InternalFeedbackController

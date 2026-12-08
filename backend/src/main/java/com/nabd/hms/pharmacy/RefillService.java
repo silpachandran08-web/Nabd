@@ -38,7 +38,7 @@ public class RefillService {
     private static final Logger log = LoggerFactory.getLogger(RefillService.class);
 
     @io.swagger.v3.oas.annotations.media.Schema(name = "RefillRequest")
-    public record Request(UUID id, UUID patientId, UUID scheduleId, String status, boolean selfServe, UUID approvedBy, LocalDate dueOn, java.time.Instant createdAt) {
+    public record Request(UUID id, UUID patientId, String patientName, UUID scheduleId, String status, boolean selfServe, UUID approvedBy, LocalDate dueOn, java.time.Instant createdAt) {
     }
 
     private final JdbcTemplate jdbc;
@@ -124,6 +124,19 @@ public class RefillService {
         return byClause("r.source_schedule_id = ?", scheduleId).orElseThrow();
     }
 
+    /**
+     * PHL-015 AC (refill): the patient's "Refill please" tap on a reminder. Only a self-serve schedule that was reminded (status sent) is
+     * asked for; a restricted class has no tap by design, and a tap with nothing to refill is ignored (no error to the patient).
+     * Returns true when a request now exists. The caller has bound the clinic.
+     */
+    @Transactional
+    public boolean requestFromTap(UUID patientId) {
+        UUID t = tenant.current();
+        return jdbc.queryForList("SELECT id FROM refill_schedules WHERE tenant_id = ? AND patient_id = ? AND status = 'sent' AND self_serve " +
+                        "ORDER BY sent_at DESC, id DESC LIMIT 1 FOR UPDATE", UUID.class, t, patientId).stream().findFirst()
+                .map(id -> { request(id); return true; }).orElse(false);
+    }
+
     @Transactional(readOnly = true)
     public List<Request> list(String status) {
         return jdbc.query(SELECT + "WHERE r.tenant_id = ? AND (?::text IS NULL OR r.status = ?) ORDER BY r.created_at DESC, r.id DESC LIMIT 100",
@@ -167,8 +180,9 @@ public class RefillService {
         return byClause("r.id = ?", id).orElseThrow();
     }
 
-    private static final String SELECT = "SELECT r.id, r.patient_id, r.source_schedule_id, r.status, s.self_serve, r.approved_by, s.due_on, r.created_at " +
-            "FROM refill_requests r JOIN refill_schedules s ON s.tenant_id = r.tenant_id AND s.id = r.source_schedule_id ";
+    private static final String SELECT = "SELECT r.id, r.patient_id, p.name AS patient_name, r.source_schedule_id, r.status, s.self_serve, r.approved_by, s.due_on, r.created_at " +
+            "FROM refill_requests r JOIN refill_schedules s ON s.tenant_id = r.tenant_id AND s.id = r.source_schedule_id " +
+            "LEFT JOIN patients p ON p.tenant_id = r.tenant_id AND p.id = r.patient_id ";
 
     private Request lock(UUID t, UUID id) {
         jdbc.queryForList("SELECT 1 FROM refill_requests WHERE tenant_id = ? AND id = ? FOR UPDATE", t, id).stream().findFirst()
@@ -181,7 +195,7 @@ public class RefillService {
     }
 
     private static Request map(java.sql.ResultSet rs) throws java.sql.SQLException {
-        return new Request(rs.getObject("id", UUID.class), rs.getObject("patient_id", UUID.class), rs.getObject("source_schedule_id", UUID.class), rs.getString("status"),
+        return new Request(rs.getObject("id", UUID.class), rs.getObject("patient_id", UUID.class), rs.getString("patient_name"), rs.getObject("source_schedule_id", UUID.class), rs.getString("status"),
                 rs.getBoolean("self_serve"), rs.getObject("approved_by", UUID.class), rs.getObject("due_on", LocalDate.class), rs.getTimestamp("created_at").toInstant());
     }
 

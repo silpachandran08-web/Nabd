@@ -114,5 +114,58 @@
     "chooseTitle": "Choose your country",
     "chooseSubtitle": "Pick the country your clinic is in.",
     "back": "Back"
+  },
+  "signup": {
+    "title": "Try Nabd free",
+    "subtitle": "A demo clinic with sample data, ready in about two minutes.",
+    "editionLabel": "What are you setting up?",
+    "edition": {
+      "clinic": "Clinic",
+      "polyclinic": "Polyclinic",
+      "pharmacy": "Pharmacy",
+      "lab": "Lab"
+    },
+    "clinicName": "Clinic name",
+    "specialtyLabel": "Specialty",
+    "specialtyPick": "Choose a specialty",
+    "specialty": {
+      "dermatology": "Dermatology",
+      "dental": "Dental",
+      "general_practice": "General practice",
+      "paediatrics": "Paediatrics"
+    },
+    "mobile": "Mobile number",
+    "mobileHint": "We send a code to this number. Ten digits are read as an Indian mobile.",
+    "consent": "I agree to be contacted by Nabd about this demo and to Nabd processing these details under the DPDP Act 2023.",
+    "captchaLabel": "Security check",
+    "submit": "Send code",
+    "submitting": "Sending…",
+    "fieldRequired": "Check this field.",
+    "captchaRequired": "Complete the security check.",
+    "otp": {
+      "title": "Enter your code",
+      "subtitle": "We sent a 6-digit code by {channel}.",
+      "code": "6-digit code",
+      "verify": "Verify and start",
+      "verifying": "Verifying…",
+      "other": "Use a different number"
+    },
+    "launch": {
+      "title": "Setting up your demo clinic",
+      "queued": "Waiting to start…",
+      "provisioning": "Creating your clinic and sample data…",
+      "ready": "Ready. Opening your clinic…",
+      "readyManual": "Your demo clinic is ready. Sign in to open it.",
+      "signIn": "Go to sign in",
+      "slow": "This is taking longer than usual.",
+      "failedTitle": "We could not finish setting up",
+      "retry": "Start again"
+    },
+    "errors": {
+      "network": "Couldn't reach the server. Check your connection and try again.",
+      "rateLimited": "Too many tries. Wait {seconds} seconds and try again.",
+      "otpWrong": "That code is incorrect or has expired.",
+      "failed": "Setting up the demo failed. Start again."
+    }
   }
 }

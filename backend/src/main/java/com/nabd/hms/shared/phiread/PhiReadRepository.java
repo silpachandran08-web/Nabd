@@ -27,22 +27,23 @@ class PhiReadRepository {
         jdbc.batchUpdate("""
                 INSERT INTO phi_read_log (tenant_id, read_at, actor_type, actor_id, session_id, patient_id, resource_type, resource_id,
                                           endpoint, purpose_code, break_glass_grant_id, ip, request_id, policy_version, decision, policy_ids)
-                VALUES (?,?,'staff',?,?,?,?,?,?,?,?,?::inet,?,?,?,?)""", patients, 100, (ps, p) -> {
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?::inet,?,?,?,?)""", patients, 100, (ps, p) -> {
             ps.setObject(1, r.tenantId());
             ps.setTimestamp(2, at);
-            ps.setObject(3, r.actorId());
-            ps.setObject(4, r.sessionId());
-            ps.setObject(5, p);
-            ps.setString(6, r.resourceType());
-            ps.setObject(7, r.resourceId());
-            ps.setString(8, r.endpoint());
-            ps.setString(9, r.purpose());
-            ps.setObject(10, r.breakGlassGrantId());
-            ps.setString(11, r.ip());
-            ps.setString(12, r.requestId());
-            ps.setString(13, r.policyVersion());
-            ps.setString(14, r.decision());
-            ps.setArray(15, r.policyIds() == null ? null : ps.getConnection().createArrayOf("text", r.policyIds().toArray()));
+            ps.setString(3, r.actorId() == null ? "system" : "staff"); // PLT-039: no actor id = a signed-URL read
+            ps.setObject(4, r.actorId());
+            ps.setObject(5, r.sessionId());
+            ps.setObject(6, p);
+            ps.setString(7, r.resourceType());
+            ps.setObject(8, r.resourceId());
+            ps.setString(9, r.endpoint());
+            ps.setString(10, r.purpose());
+            ps.setObject(11, r.breakGlassGrantId());
+            ps.setString(12, r.ip());
+            ps.setString(13, r.requestId());
+            ps.setString(14, r.policyVersion());
+            ps.setString(15, r.decision());
+            ps.setArray(16, r.policyIds() == null ? null : ps.getConnection().createArrayOf("text", r.policyIds().toArray()));
         });
     }
 

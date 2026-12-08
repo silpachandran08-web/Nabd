@@ -3,6 +3,7 @@ package com.nabd.hms.clinical;
 import com.nabd.hms.clinical.dto.PrescriptionPrintHeaderResponse;
 import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.TenantContext;
+import com.nabd.hms.exchange.api.RxRecordExchange;
 import com.nabd.hms.queue.Qr;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,8 +19,10 @@ public class PrescriptionPrintService {
     private final TenantContext tenantContext;
     private final DrugCoding coding;
     private final RxDocumentService rxDocuments;
+    private final RxRecordExchange abhaShare;
 
-    PrescriptionPrintService(PrescriptionPrintRepository repo, TenantContext tenantContext, DrugCoding coding, RxDocumentService rxDocuments) {
+    PrescriptionPrintService(PrescriptionPrintRepository repo, TenantContext tenantContext, DrugCoding coding, RxDocumentService rxDocuments, RxRecordExchange abhaShare) {
+        this.abhaShare = abhaShare;
         this.coding = coding;
         this.repo = repo;
         this.tenantContext = tenantContext;
@@ -51,6 +54,6 @@ public class PrescriptionPrintService {
         }
         return new PrescriptionPrintHeaderResponse(h.prescriptionId(), h.signedAt(), h.clinicName(), h.clinicRegion(),
                 h.clinicPhone(), prescriberId, who == null ? null : who.name(), reg, coding.genericFirst(), qr, svg,
-                who == null ? null : who.council(), token.validUntil(), token.revokedAt(), token.revokeReason());
+                who == null ? null : who.council(), token.validUntil(), token.revokedAt(), token.revokeReason(), abhaShare.shareState(h.prescriptionId()));
     }
 }

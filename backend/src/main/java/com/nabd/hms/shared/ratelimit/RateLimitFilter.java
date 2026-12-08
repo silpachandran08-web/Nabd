@@ -35,14 +35,17 @@ import java.util.UUID;
  * (SecurityConfig), before the idempotency store. Over the limit: 429 Problem type rate_limited with Retry-After.
  * Valkey not configured or failing: the request goes through (fail open), counted in nabd_rate_limit_fail_open_total
  * (alert rule infra/observability/rate-limit.rules.yml). OTP endpoints are left to PLT-006's Postgres OtpSendLimiter,
- * which stays silent (202) and fails closed. Keys hold ids or hashes only, never phone numbers, names or raw IPs.
+ * which stays silent (202) and fails closed. /otp/request is the exception: it also gets its own per-IP bucket (429), so one
+ * anonymous caller cannot burn the clinic-wide hourly OTP cap; the 429 depends on the caller's IP only, never on the
+ * clinic or number, so it reveals nothing about who exists. Keys hold ids or hashes only, never phone numbers, names or raw IPs.
  */
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
 
     static final String EXCEEDED_EVENT = "shared.rate_limit.exceeded.v1";
     private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
-    private static final Set<String> EXEMPT = Set.of("/v1/auth/otp/request", "/v1/auth/otp/verify", "/v1/webhooks/whatsapp");
+    private static final Set<String> EXEMPT = Set.of("/v1/auth/otp/verify", "/v1/webhooks/whatsapp");
+    private static final String OTP_REQUEST = "/v1/auth/otp/request"; // own bucket: shares nothing with login's IP bucket
     private static final long FAIL_OPEN_LOG_EVERY_NANOS = 60_000_000_000L;
 
     private final TokenBuckets buckets;
@@ -89,7 +92,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
             }
         } else {
             dims = List.of("ip");
-            list = List.of(new TokenBuckets.Bucket("rl:ip:" + hash(RequestMeta.clientIp(request)), props.ipPerMinute(), props.ipBurst()));
+            boolean otp = OTP_REQUEST.equals(request.getRequestURI());
+            list = List.of(new TokenBuckets.Bucket((otp ? "rl:otpip:" : "rl:ip:") + hash(RequestMeta.clientIp(request)),
+                    otp ? props.otpIpPerMinute() : props.ipPerMinute(), otp ? props.otpIpPerMinute() : props.ipBurst()));
         }
         TokenBuckets.Decision d = buckets.take(list);
         if (d == null) {

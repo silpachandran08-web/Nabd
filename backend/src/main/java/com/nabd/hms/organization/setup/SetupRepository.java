@@ -402,6 +402,16 @@ class SetupRepository {
                 Date.valueOf(today), Date.valueOf(today.plusDays(30)), Date.valueOf(today), tenantId);
     }
 
+    /** ADM-033: {total, expired, expiring within 7 days (inclusive), expiring within 30 days (inclusive, includes the 7)}, judged from expiry_date today. */
+    int[] licenceExpiry(UUID tenantId) {
+        LocalDate today = clock.today(tenantId);
+        return jdbc.queryForObject(
+                "SELECT count(*), count(*) FILTER (WHERE expiry_date < ?), count(*) FILTER (WHERE expiry_date >= ? AND expiry_date <= ?), "
+                        + "count(*) FILTER (WHERE expiry_date >= ? AND expiry_date <= ?) FROM licence_registry WHERE tenant_id = ?",
+                (rs, i) -> new int[]{rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4)},
+                Date.valueOf(today), Date.valueOf(today), Date.valueOf(today.plusDays(7)), Date.valueOf(today), Date.valueOf(today.plusDays(30)), tenantId);
+    }
+
     // ── Staff lookup helper ──
 
     List<StaffSummaryRow> listStaff(UUID tenantId) {

@@ -10,7 +10,7 @@ import Icon from "../../ui/Icon";
 import StatusPill from "../../ui/StatusPill";
 import { can } from "../../../lib/permissions";
 import { getIdentity } from "../../../lib/session";
-import { age, type AuthedFetch, type PatientDetail, type Row, type RxWarning as Warning } from "../shared";
+import { age, type AuthedFetch, type PatientDetail, type Row, type RxWarning as Warning, type TeleModality } from "../shared";
 import type { ClinicalContext } from "../clinical";
 import DoseCalculator from "../DoseCalculator";
 import FavouriteRxSetsPanel from "../FavouriteRxSetsPanel";
@@ -23,7 +23,7 @@ import RxInteractionWarnings from "../RxInteractionWarnings";
 import InterruptiveAlert from "./InterruptiveAlert";
 import { nextInterruptive } from "./alertTier";
 import { rxItemLine } from "../shared";
-import { openWarningCount } from "./rxLogic";
+import { hardStopCount, openWarningCount } from "./rxLogic";
 import type { RxPad as Pad } from "./useRxPad";
 import type { RxSigning } from "./useRxSigning";
 import styles from "../consult.module.css";
@@ -40,9 +40,10 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
   const { rxItems, rxStatus, rxSaving, rxError, rxDirty } = pad;
   const signed = rxStatus === "signed";
   const openWarnings = openWarningCount(rxItems);
+  const hardStops = hardStopCount(rxItems); // CLN-060
   const rxSets = useRxSets(authedFetch);
   // Advisory warnings (moderate/mild allergy) don't block but are acknowledged at signing; decisions already recorded are shown, not re-asked.
-  const advisoryItems = rxItems.filter((i) => (i.warnings ?? []).some((w) => !w.requiresDecision));
+  const advisoryItems = rxItems.filter((i) => (i.warnings ?? []).some((w) => !w.requiresDecision && w.tier !== "hard_stop"));
   const focusDrug = (index: number) => {
     const el = document.getElementById(`rx-drug-${index}`) as HTMLInputElement | null;
     el?.focus();
@@ -82,6 +83,27 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
           <div className={`${p.notice} ${p.noticeDanger} ${p.mbM}`} role="alert">
             <Icon name="alert" size={16} />
             <span>{tx("safetyWarning", { openWarnings })}{openWarnings === 1 ? "" : "s"} {" "}{tx("need")}{openWarnings === 1 ? "s" : ""} {" "}{tx("aDecisionBeforeThisPrescription")}</span>
+          </div>
+        )}
+        {pad.teleRx && ( // CLN-060: how this teleconsult is held, and the consult type the server derived (never chosen here)
+          <div className={p.row} data-testid="rx-tele-context">
+            <StatusPill tone="info" label={tx(`teleConsultType.${pad.teleRx.consultType}`)} />
+            {signed ? (
+              <StatusPill tone="info" label={tx(`teleModality.${pad.teleRx.modality}`)} />
+            ) : can("clinical:edit") ? (
+              <label className={p.check}>
+                <span className={p.muted}>{tx("teleModalityLabel")}</span>
+                <select className={styles.select} value={pad.teleRx.modality} onChange={(e) => pad.chooseTeleModality(e.target.value as TeleModality)}>
+                  {(["video", "audio", "text"] as const).map((m) => <option key={m} value={m}>{tx(`teleModality.${m}`)}</option>)}
+                </select>
+              </label>
+            ) : <StatusPill tone="info" label={tx(`teleModality.${pad.teleRx.modality}`)} />}
+          </div>
+        )}
+        {hardStops > 0 && !signed && (
+          <div className={`${p.notice} ${p.noticeDanger} ${p.mbM}`} role="alert" data-testid="rx-tele-hard-stop-banner">
+            <Icon name="alert" size={16} />
+            <span>{tx("teleHardStops", { count: hardStops })}</span>
           </div>
         )}
         {rxItems.map((item, i) => (
@@ -145,9 +167,9 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
               <span>
                 {tx("decisionsRecordedOnThisPrescription")}
                 <ul className={p.noticeList}>
-                  {rxItems.flatMap((i) => (i.warnings ?? []).filter((w) => w.decision).map((w) => (
+                  {rxItems.flatMap((i) => (i.warnings ?? []).flatMap((w) => (w.decision && w.kind !== "tele_rx" ? [(
                     <li key={`${i.drugName}-${w.kind}-${w.matched}`}>{i.drugName}: {g(WARNING_TITLE_ID[w.kind])} — {w.decision?.reasonLabel ?? w.decision?.reasonCode}{w.decision?.byName ? ` (${w.decision.byName})` : ""}</li>
-                  )))}
+                  )] : [])))}
                 </ul>
               </span>
             </div>
@@ -159,7 +181,7 @@ export default function RxPanel({ entry, patient, authedFetch, ctx, reloadCtx, p
                 {tx("advisoryWarningsOnThisPrescription")}
                 <ul className={p.noticeList}>
                   {advisoryItems.map((i, n) => (
-                    <li key={n}>{i.drugName}: {(i.warnings ?? []).filter((w) => !w.requiresDecision).map((w) => `${g(WARNING_TITLE_ID[w.kind]).toLowerCase()} — ${w.message}`).join("; ")}</li>
+                    <li key={n}>{i.drugName}: {(i.warnings ?? []).flatMap((w) => (w.requiresDecision || w.tier === "hard_stop" || w.kind === "tele_rx" ? [] : [`${g(WARNING_TITLE_ID[w.kind]).toLowerCase()} — ${w.message}`])).join("; ")}</li>
                   ))}
                 </ul>
                 <label className={`${p.check} ${p.mtS}`}>

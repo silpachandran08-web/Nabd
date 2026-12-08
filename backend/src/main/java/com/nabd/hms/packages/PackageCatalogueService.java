@@ -40,10 +40,13 @@ public class PackageCatalogueService {
     private final com.nabd.hms.common.ClinicClock clock;
     private final com.nabd.hms.common.AuditService auditService;
     private final com.nabd.hms.iam.api.ActorDirectory actors;
+    private final com.nabd.hms.pharmacy.RxGate rxGate;
 
     PackageCatalogueService(PackageRepository repo, TenantContext tenantContext, com.nabd.hms.billing.api.PackageInvoicing billing,
                             com.nabd.hms.organization.api.RegionRules regions, com.nabd.hms.common.ClinicClock clock,
-                            com.nabd.hms.common.AuditService auditService, com.nabd.hms.iam.api.ActorDirectory actors) {
+                            com.nabd.hms.common.AuditService auditService, com.nabd.hms.iam.api.ActorDirectory actors,
+                            com.nabd.hms.pharmacy.RxGate rxGate) {
+        this.rxGate = rxGate;
         this.repo = repo;
         this.tenantContext = tenantContext;
         this.billing = billing;
@@ -61,7 +64,7 @@ public class PackageCatalogueService {
     }
 
     /** A component may only be linked to an active head of this clinic's own price list. */
-    private void requireOwnHeads(UUID tenantId, PackageWriteRequest req) {
+    private void requireOwnHeads(UUID tenantId, UUID staffId, String ip, PackageWriteRequest req) {
         List<UUID> linked = req.items().stream().map(com.nabd.hms.packages.dto.PackageItemInput::chargeCatalogueId)
                 .filter(java.util.Objects::nonNull).toList();
         if (linked.isEmpty()) {
@@ -73,6 +76,9 @@ public class PackageCatalogueService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "unknown-charge-head", "Unknown price-list item",
                     "An included item is linked to a price-list item that is not active in this clinic.");
         }
+        java.util.Map<UUID, String> named = new java.util.LinkedHashMap<>(); // PHL-001: a prescription-only item cannot be authored into a package either
+        req.items().stream().filter(i -> i.chargeCatalogueId() != null).forEach(i -> named.putIfAbsent(i.chargeCatalogueId(), i.name()));
+        rxGate.refuseRxOnly(tenantId, staffId, ip, named);
     }
 
     @Transactional
@@ -90,9 +96,9 @@ public class PackageCatalogueService {
     }
 
     @Transactional
-    public PackageResponse create(UUID tenantId, UUID staffId, PackageWriteRequest req) {
+    public PackageResponse create(UUID tenantId, UUID staffId, PackageWriteRequest req, String ip) {
         tenantContext.set(tenantId);
-        requireOwnHeads(tenantId, req);
+        requireOwnHeads(tenantId, staffId, ip, req);
         UUID id = repo.insertPackage(tenantId, staffId, req.name(), req.packageType(), req.speciality(),
                 req.description(), req.price(), req.taxInclusive(), req.validityDays(), req.validityStarts(),
                 req.graceDaysOrDefault(), req.refundNote());
@@ -102,10 +108,10 @@ public class PackageCatalogueService {
     }
 
     @Transactional
-    public PackageResponse update(UUID tenantId, UUID id, PackageWriteRequest req) {
+    public PackageResponse update(UUID tenantId, UUID staffId, UUID id, PackageWriteRequest req, String ip) {
         tenantContext.set(tenantId);
         repo.findPackage(tenantId, id).orElseThrow(() -> ApiException.notFound(NOT_FOUND));
-        requireOwnHeads(tenantId, req);
+        requireOwnHeads(tenantId, staffId, ip, req);
         repo.updatePackage(tenantId, id, req.name(), req.packageType(), req.speciality(), req.description(),
                 req.price(), req.taxInclusive(), req.validityDays(), req.validityStarts(), req.graceDaysOrDefault(),
                 req.refundNote());

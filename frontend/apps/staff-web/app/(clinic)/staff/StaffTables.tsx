@@ -8,13 +8,14 @@ import PermissionMatrix from "../../components/staff/PermissionMatrix";
 import styles from "./staff.module.css";
 import { mfaBadge } from "./mfaStatus";
 import { registrationBadge } from "./registrationBadge";
+import { doctorRows } from "./multiFacility";
 import { needsMfaReminder, type staffKpis } from "./staffKpis";
 import { LOGIN_METHOD_LABELS, MODULES, REVIEW_REASON, STATUS_PILL, relativeTime, restrictionOf, roleNameOf, type Role, type Staff } from "./staffModel";
 import type { useStaffData } from "./useStaffData";
 import type { useRoleBuilder, useRowActions } from "./useStaffActions";
 import type { useStepUp } from "./useStepUp";
 
-export type StaffTab = "people" | "roles" | "invites";
+export type StaffTab = "people" | "roles" | "doctors" | "invites";
 type Data = ReturnType<typeof useStaffData>;
 type Rows = ReturnType<typeof useRowActions>;
 type Grants = { canInvite: boolean; canSuspend: boolean; canResetMfa: boolean; canEditRoles: boolean };
@@ -32,11 +33,37 @@ export function TeamSummary({ kpis, tab, setTab }: { kpis: ReturnType<typeof sta
         {kpis.seatsText && <li className={styles.kpi} data-testid="kpi-seats"><span className={styles.kpiValue}>{kpis.seatsText}</span><span className={styles.kpiLabel}>Seats{kpis.seatsLeft != null ? ` · ${kpis.seatsLeft} left` : ""}</span></li>}
       </ul>
       <div className={styles.tabs} role="tablist" aria-label="Staff sections">
-        {([["people", "People"], ["roles", "Roles & permissions"], ["invites", `Invites & delegations${kpis.pendingInvites ? ` (${kpis.pendingInvites})` : ""}`]] as const).map(([k, label]) => (
+        {([["people", "People"], ["roles", "Roles & permissions"], ["doctors", "Multi-facility doctors"], ["invites", `Invites & delegations${kpis.pendingInvites ? ` (${kpis.pendingInvites})` : ""}`]] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`${styles.tab} ${tab === k ? styles.tabActive : ""}`} onClick={() => setTab(k)}>{label}</button>
         ))}
       </div>
     </>
+  );
+}
+
+/** ADM-018: doctors with a shared Practitioner identity and the verification state of each council registration. */
+export function DoctorsTab({ staff, registrations }: { staff: Staff[]; registrations: Data["registrations"] }) {
+  const rows = doctorRows(staff, registrations);
+  return (
+    <div className={styles.card}>
+      {rows.length === 0 ? <EmptyState icon="users" title="No doctors with a registered identity yet." /> : (
+        <div className={styles.tableWrap}>
+          <table className={styles.table} aria-label="Multi-facility doctors">
+            <thead><tr><th scope="col">Doctor</th><th scope="col">Status</th><th scope="col">Registrations</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.staffId}>
+                  <td><span className={styles.staffName}>{r.name}</span></td>
+                  <td>{r.status}</td>
+                  <td>{r.badge ? <StatusPill tone={r.badge.tone} label={r.badge.label} /> : "—"}{r.registrations.length > 1 ? ` (${r.registrations.length})` : ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className={styles.note}>A registration is verified once and shows at every facility the doctor works at. Doctors who already use Nabd elsewhere are not yet linked across clinics.</p>
+    </div>
   );
 }
 

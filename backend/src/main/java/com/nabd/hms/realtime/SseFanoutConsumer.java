@@ -63,6 +63,9 @@ class SseFanoutConsumer implements EventConsumer {
         all.put("lab.critical_value.raised.v1", critical);
         all.put("lab.critical_value.escalated.v1", critical);
         all.put("lab.critical_value.acknowledged.v1", critical);
+        Route results = new Route(List.of(RealtimeTopic.RESULTS), "sampleId"); // CLN-015: the open results inbox re-reads (ids only; the doctor filter is the server's)
+        all.put("lab.result.validated.v1", results);
+        all.put("clinical.result.acknowledged.v1", new Route(List.of(RealtimeTopic.RESULTS), "reviewId"));
         all.put("lab.qc.run_rejected.v1", new Route(List.of(RealtimeTopic.LAB_WORKLIST), "runId")); // PHL-054: ids and rule names only
         all.put("reporting.ops_alert.raised.v1", new Route(List.of(RealtimeTopic.OPS), "code")); // ADM-042: code and severity only
         ROUTES = java.util.Map.copyOf(all);

@@ -18,8 +18,10 @@ class HealthIdsJdbc implements HealthIds {
     private final JdbcTemplate jdbc;
     private final TenantContext tenantContext;
     private final FieldCipher cipher;
+    private final AbhaIdentifiers identifiers;
 
-    HealthIdsJdbc(JdbcTemplate jdbc, TenantContext tenantContext, FieldCipher cipher) {
+    HealthIdsJdbc(JdbcTemplate jdbc, TenantContext tenantContext, FieldCipher cipher, AbhaIdentifiers identifiers) {
+        this.identifiers = identifiers;
         this.jdbc = jdbc;
         this.tenantContext = tenantContext;
         this.cipher = cipher;
@@ -39,8 +41,37 @@ class HealthIdsJdbc implements HealthIds {
     }
 
     @Override
+    public Optional<UUID> patientByAbhaAddress(String abhaAddress) {
+        if (abhaAddress == null || abhaAddress.isBlank()) return Optional.empty();
+        return identifiers.findPatient(AbhaIdentifiers.ADDRESS, AbhaIdentifiers.normalise(AbhaIdentifiers.ADDRESS, abhaAddress));
+    }
+
+    @Override
     public Optional<String> facilityHfrId() {
         return jdbc.queryForList("SELECT hfr_id FROM tenant_integrations_abdm WHERE tenant_id = ? AND hfr_id IS NOT NULL AND verified_at IS NOT NULL",
                 String.class, tenantContext.current()).stream().findFirst();
+    }
+
+    @Override
+    public boolean abdmEnabled() {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT COALESCE((SELECT enabled FROM tenant_integrations_abdm WHERE tenant_id = ?), false)", Boolean.class,
+                tenantContext.current()));
+    }
+
+    @Override
+    public Optional<UUID> patientByAbha(String abhaNumber, String abhaAddress) {
+        java.util.Set<UUID> found = new java.util.HashSet<>();
+        int presented = 0;
+        int known = 0;
+        for (String[] id : new String[][]{{AbhaIdentifiers.NUMBER, abhaNumber}, {AbhaIdentifiers.ADDRESS, abhaAddress}}) {
+            if (id[1] == null || id[1].isBlank()) {
+                continue;
+            }
+            presented++;
+            Optional<UUID> p = identifiers.findPatient(id[0], id[1]);
+            p.ifPresent(found::add);
+            known += p.isPresent() ? 1 : 0;
+        }
+        return presented > 0 && known == presented && found.size() == 1 ? Optional.of(found.iterator().next()) : Optional.empty();
     }
 }

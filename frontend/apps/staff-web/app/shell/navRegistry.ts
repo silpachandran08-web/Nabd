@@ -4,7 +4,7 @@ import type { IconName } from "../components/ui/Icon";
 import { NAV_MODULES, readOnlyEntry, editionAllows, editionHref, navAllowed, standaloneEdition, type Entitlements, type StandaloneEdition } from "../lib/entitlementRules.ts";
 
 export type RoleContext = "owner" | "doctor" | "nurse" | "reception" | "pharmacist" | "lab" | "billing" | "solo";
-export type BadgeSource = "waiting" | "checkout" | "myday" | "nurse-priority" | "nurse-admin" | "triage-urgent" | "stock-alerts";
+export type BadgeSource = "waiting" | "checkout" | "myday" | "nurse-priority" | "nurse-admin" | "triage-urgent" | "stock-alerts" | "results" | "recalls";
 export type NavItem = {
   id: string; href: string; label: string; short: string; icon: IconName;
   perms: string[]; // every grant is required
@@ -81,7 +81,7 @@ const DOCTOR: NavItem[] = [
   { id: "myday", href: MY_DAY_HREF, label: "My Day", short: "My Day", icon: "sun", perms: ["clinical:edit", "queue:view"], owner: CLN, badge: "myday" },
   { id: "consult", href: "/consult", label: "Consultation Workspace", short: "Consult", icon: "stethoscope", perms: ["clinical:edit", "queue:view"], owner: CLN },
   { id: "patients", href: "/patients", label: "Patients", short: "Patients", icon: "users", perms: ["patients:view"], owner: CLN },
-  { id: "results", href: "/results", label: "Results", short: "Results", icon: "pulse", perms: ["clinical:view"], owner: "Diagnostics & Interop", planned: { module: ["lab"] } },
+  { id: "results", href: "/results", label: "Results", short: "Results", icon: "pulse", perms: ["clinical:view"], owner: "Diagnostics & Interop", badge: "results", planned: { module: ["lab"] } },
   { id: "inpatients", href: "/inpatients", label: "Ward rounds", short: "Rounds", icon: "building", perms: ["clinical:view"], owner: "Hospital (Phase 5)", planned: { module: ["ipd"] } },
   { id: "rx", href: "/prescriptions", label: "Prescriptions & Templates", short: "Rx sets", icon: "syringe", perms: ["clinical:view", "clinical:edit"], owner: CLN, keywords: ["favourites", "rx"] },
   { id: "schedule", href: "/schedule", label: "Schedule", short: "Schedule", icon: "calendar", perms: ["queue:view"], owner: ACC },
@@ -89,7 +89,7 @@ const DOCTOR: NavItem[] = [
   { id: "encounters", href: "/encounters", label: "Encounters", short: "Encounters", icon: "list", perms: ["clinical:view"], owner: CLN },
   { id: "records", href: "/records", label: "Record requests", short: "Records", icon: "scroll", perms: ["clinical:view"], owner: "Platform & Trust", planned: { module: ["patient_app"] } },
   { id: "specialty", href: "/specialty", label: "Specialty workspace", short: "Specialty", icon: "stethoscope", perms: ["clinical:edit"], owner: CLN, planned: { module: ["emr_erx"] } },
-  { id: "recalls", href: "/recalls", label: "Recalls", short: "Recalls", icon: "refresh", perms: ["queue:view"], owner: ACC, planned: { module: ["queue_eta"] } },
+  { id: "recalls", href: "/recalls", label: "Recalls", short: "Recalls", icon: "refresh", perms: ["queue:view"], owner: ACC, badge: "recalls", planned: { module: ["queue_eta"] } },
   { id: "follow-ups", href: "/follow-ups", label: "Follow-ups", short: "Follow-ups", icon: "refresh", perms: ["queue:view"], owner: ACC },
   { id: "tele", href: "/tele", label: "Teleconsult", short: "Tele", icon: "globe", perms: ["clinical:edit"], owner: CLN, planned: { module: ["teleconsult"] } },
   { id: "packages", href: "/packages", label: "Treatment Packages", short: "Packages", icon: "package", perms: ["packages:view"], owner: MON },
@@ -142,6 +142,8 @@ const PHARMACIST: NavItem[] = [
   { id: "ph-insights", href: "/pharmacy/insights", label: "Pharmacy insights", short: "Insights", icon: "chart", perms: ["pharmacy:view"], modules: PHARMACY_MODULES, owner: MON, badge: "stock-alerts", keywords: ["expiry", "near expiry", "low stock", "dead stock", "reorder"] },
   // PHL-037: offline-sync conflicts (oversold, price changed, expired batch, Rx unlinked or already dispensed) for review.
   { id: "ph-conflicts", href: "/pharmacy/conflicts", label: "Sync conflicts", short: "Conflicts", icon: "scroll", perms: ["pharmacy:edit"], modules: PHARMACY_MODULES, owner: MON, keywords: ["offline", "sync", "oversold", "conflict", "attestation"] },
+  // PHL-015 / PHL-031: patients' "Refill please" requests (pharmacy:dispense, the API's own permission).
+  { id: "ph-refills", href: "/pharmacy/refills", label: "Refill requests", short: "Refills", icon: "refresh", perms: ["pharmacy:dispense"], modules: PHARMACY_MODULES, owner: MON, keywords: ["refill", "repeat", "reminder", "request", "pickup"] },
   // PHL-028: what is owed to each supplier (pharmacy:payables, derived from pharmacy approve, i.e. the owner).
   { id: "ph-payables", href: "/pharmacy/payables", label: "Supplier payables", short: "Payables", icon: "card", perms: ["pharmacy:payables"], modules: PHARMACY_MODULES, owner: MON, keywords: ["supplier", "owed", "ageing", "payment", "bill", "debit note"] },
   { id: "ph-reports", href: "/pharmacy/reports", label: "Pharmacy reports", short: "Reports", icon: "chart", perms: ["pharmacy:report"], modules: PHARMACY_MODULES, owner: MON, keywords: ["valuation", "margin", "attach rate", "stock movement"] },

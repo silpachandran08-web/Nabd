@@ -39,3 +39,26 @@ export function draftProblem(d: Draft): string | null {
 /** "Corrects #12" for a correction row, else null: the inline link back to the original. */
 export const linkText = (e: { entryKind?: string; correctsSeq?: number }): string | null =>
   e.entryKind === "correction" && e.correctsSeq != null ? `Corrects #${e.correctsSeq}` : null;
+
+// PHL-024: the registers that need a witness on every row and keep a running balance (NDPS, SFDA, MOHAP/DHA, MOPH).
+export const WITNESS_TYPES: readonly string[] = ["IN_NDPS", "SA_CONTROLLED", "AE_CD", "QA_CD"];
+export const isWitnessType = (type: string): boolean => WITNESS_TYPES.includes(type);
+
+/** One batch of a witness register (GET /pharmacy/registers/{type}/balances). */
+export type RegisterBalance = { itemId: string; itemName?: string; batchId: string; batchNo?: string; registerBalance: number; onHand: number; matches: boolean; flagId?: string | null };
+
+/** Batches whose register balance differs from the stock on hand: the banner counts them and each is flagged until resolved. */
+export const mismatches = (rows: readonly RegisterBalance[]): RegisterBalance[] => rows.filter((r) => !r.matches || r.flagId);
+
+/** The quantity of a witness register is never edited on a row; it moves with a witnessed stock adjustment. */
+export const correctableFor = (type: string) => CORRECTABLE.filter((c) => !(isWitnessType(type) && c.field === "qty"));
+
+/** What stops a witness-register correction going out: both halves of the second sign-off. */
+export function witnessProblem(type: string, w: { approverStaffId: string; approverPin: string }): string | null {
+  return isWitnessType(type) && (!w.approverStaffId || !w.approverPin) ? "The second staff member must choose their name and enter their PIN." : null;
+}
+
+/** A controlled drug lost: the regulator is told, and the loss report's reference is part of the record. */
+export function lossReportProblem(method: string, controlled: boolean, ref: string): string | null {
+  return method === "lost" && controlled && ref.trim() === "" ? "Enter the reference of the loss report made to the regulator." : null;
+}

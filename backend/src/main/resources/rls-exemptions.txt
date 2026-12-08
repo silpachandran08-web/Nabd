@@ -7,3 +7,7 @@ master.subscriptions            # operator plane: billing
 master.discount_requests        # operator plane: commercial approvals
 master.tenant_feature_overrides # operator plane: per-clinic feature switches, read by tenant_id only (PLT-059)
 master.provisioning_command_log # operator plane (PLT-062): the cell's idempotency record for Control Plane commands, claimed before the tenant row exists
+master.tenant_verifications            # operator plane (PLG-LIVE): the registrations a clinic asserts and the operator verifies; read across clinics by the operator queue, every clinic-side query names its tenant
+master.tenant_verification_submissions # operator plane (PLG-LIVE): single-use step-up record of each submission
+master.platform_checkouts              # operator plane (PLG-LIVE): Nabd's own subscription checkout; the signed webhook (no tenant context) finds the clinic by provider reference
+master.platform_payment_events         # operator plane (PLG-LIVE): webhook de-duplication by provider event id, no tenant context

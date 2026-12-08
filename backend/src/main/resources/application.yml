@@ -210,6 +210,7 @@ app:
     user-burst: 120
     ip-per-minute: 20
     ip-burst: 20
+    otp-ip-per-minute: 10 # /otp/request per IP (own bucket; burst = the same number), tuned apart from login
     plan-refresh-seconds: 30
   # OPS-012: every outbound HTTP call goes through shared.integration.ResilientHttpClient. Defaults: connect 2 s,
   # read 5 s. Per-provider overrides: app.integration.providers.<name>.connect-timeout-ms / read-timeout-ms
@@ -226,10 +227,20 @@ app:
       clinical-intelligence: { connect-timeout-ms: 300, read-timeout-ms: 700 } # CLN-035: Rx safety budget 800 ms (hard cap in ClinicalIntelligenceClient), then the local rules
       edge: { connect-timeout-ms: 500, read-timeout-ms: 4000 } # ACC-054: one aggregate query
       abdm: { connect-timeout-ms: 2000, read-timeout-ms: 8000 } # IDC-017: ABHA at the desk, 8 s then a graceful skip (503 abdm-unavailable)
+      abdm-push: { connect-timeout-ms: 2000, read-timeout-ms: 15000 } # IDC-058: the encrypted package to the HIU's data-push URL
+      preauth-partner: { connect-timeout-ms: 2000, read-timeout-ms: 8000 } # FIN-037: claims middleware; a slow partner queues the request, the desk is not blocked
   # CLN-035: Clinical Intelligence service for Rx safety checks. Blank base-url = off (local rules only, the default).
   clinical-intelligence:
     base-url: ${CLINICAL_INTELLIGENCE_BASE_URL:}
     budget-ms: 800
+  # FIN-037 (DEC-31) cashless pre-auth through a certified claims middleware partner. Credentials live in the platform secret store
+  # (insurance-preauth-key: API key, insurance-preauth-webhook-secret: HMAC key). Blank base-url = not configured: requests queue as draft.
+  insurance:
+    preauth:
+      base-url: ${INSURANCE_PREAUTH_BASE_URL:}
+      submit-path: ${INSURANCE_PREAUTH_SUBMIT_PATH:/preauth}
+      poll-minutes: ${INSURANCE_PREAUTH_POLL_MINUTES:5}
+      worker-ms: ${INSURANCE_PREAUTH_WORKER_MS:10000}
   # IDC-016 ABDM bridge (DEC-33: off per clinic by default). Endpoints only; the bridge credentials live in the regional secret
   # store (platform secrets abdm-client-id / abdm-client-secret). Blank base-url or lookup template = "not configured" (503).
   abdm:
@@ -244,6 +255,16 @@ app:
       login-verify-path: ${ABDM_ABHA_LOGIN_VERIFY_PATH:}
       enrol-otp-path: ${ABDM_ABHA_ENROL_OTP_PATH:}
       enrol-path: ${ABDM_ABHA_ENROL_PATH:}
+    hip: # IDC-058 M2 HIP answers below base-url; blank = not configured (503). Sandbox contract: Needs external action (DEP-05).
+      on-notify-path: ${ABDM_HIP_ON_NOTIFY_PATH:}
+      on-request-path: ${ABDM_HIP_ON_REQUEST_PATH:}
+      transfer-notify-path: ${ABDM_HIP_TRANSFER_NOTIFY_PATH:}
+    hiu: # IDC-059 M3 HIU calls below base-url + the public URL the HIPs push the encrypted data to; blank = not configured (503). Sandbox contract: Needs external action (DEP-05).
+      consent-init-path: ${ABDM_HIU_CONSENT_INIT_PATH:}
+      consent-fetch-path: ${ABDM_HIU_CONSENT_FETCH_PATH:}
+      health-information-request-path: ${ABDM_HIU_HI_REQUEST_PATH:}
+      on-notify-path: ${ABDM_HIU_ON_NOTIFY_PATH:}
+      data-push-url: ${ABDM_HIU_DATA_PUSH_URL:}
   whatsapp:
     # Meta WhatsApp Cloud API. Blank access token = LoggingWhatsAppClient (logs, never sends) —
     # every local/test run, same as spring.mail.host above.

@@ -14,7 +14,8 @@ import BranchSwitcher from "./shell/BranchSwitcher";
 import TrialChip from "./components/setup/TrialChip";
 import { keyHint } from "./shell/shortcuts";
 import { formatClinicTime } from "./lib/clinicTime";
-import { API_BASE, FAIL_LIMIT, PROBE_MS, nextConn, watchApiFetch } from "./lib/connection";
+import { publicApi } from "./lib/api";
+import { FAIL_LIMIT, PROBE_MS, nextConn, watchApiFetch } from "./lib/connection";
 
 const SEARCH_INPUT_ID = "nb-global-search";
 
@@ -58,7 +59,7 @@ export default function TopBar({ collapsed, onToggleCollapse }: { collapsed: boo
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOnline(navigator.onLine);
-    const goOnline = () => { setOnline(true); fetch(`${API_BASE}/health`).catch(() => {}); };
+    const goOnline = () => { setOnline(true); publicApi.get("/health").catch(() => {}); };
     const goOffline = () => setOnline(false);
     window.addEventListener("online", goOnline);
     window.addEventListener("offline", goOffline);
@@ -76,7 +77,7 @@ export default function TopBar({ collapsed, onToggleCollapse }: { collapsed: boo
     // While degraded nothing else may call the API, so probe; any non-5xx answer (even 404) proves it is reachable.
     // shortcut: no health endpoint exists today, so the probe GETs /health; switch to the real one when added.
     if (!degraded || !online) return;
-    const probe = () => { fetch(`${API_BASE}/health`).catch(() => {}); };
+    const probe = () => { publicApi.get("/health").catch(() => {}); };
     const t = setInterval(probe, PROBE_MS);
     return () => clearInterval(t);
   }, [degraded, online]);

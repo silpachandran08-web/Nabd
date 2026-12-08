@@ -55,13 +55,27 @@ public class ReplyService {
         this.events = events;
     }
 
-    /** COM-032: ids and the new value only, never text. Published inside the transaction, so a failed XADD rolls the change back. */
+    /** COM-002/COM-030 contract with the Edge: the contact key is the lower-case hex of the thread's phone hash (HMAC, never the number). */
+    static String contactHash(byte[] phoneHash) {
+        return java.util.HexFormat.of().formatHex(phoneHash);
+    }
+
+    private void publishMode(UUID tenant, ThreadRow t, String mode) {
+        publish("comms.thread.mode_changed.v1", tenant, t.id(), "mode", mode, Map.of("channel", "whatsapp", "contactHash", contactHash(t.phoneHash())));
+    }
+
     private void publish(String type, UUID tenant, UUID threadId, String field, Object value) {
+        publish(type, tenant, threadId, field, value, Map.of());
+    }
+
+    /** COM-032: ids and the new value only, never text. Published inside the transaction, so a failed XADD rolls the change back. */
+    private void publish(String type, UUID tenant, UUID threadId, String field, Object value, Map<String, Object> extra) {
         long v = clock.millis();
         Map<String, Object> d = new java.util.LinkedHashMap<>();
         d.put("tenantId", tenant.toString());
         d.put("threadId", threadId.toString());
         d.put(field, value);
+        d.putAll(extra);
         d.put("changedAt", clock.instant().toString());
         d.put("version", v);
         events.publish(type.replace("comms.", "").replace(".v1", "") + "-" + threadId + "-" + v, type, tenant, d);
@@ -151,7 +165,7 @@ public class ReplyService {
             if (!mode.equals(t.mode())) {
                 jdbc.update("UPDATE inbox_threads SET mode = ? WHERE id = ?", mode, threadId);
                 audit(tenant, threadId, staff, "mode", null, "mode=" + mode);
-                publish("comms.thread.mode_changed.v1", tenant, threadId, "mode", mode);
+                publishMode(tenant, t, mode);
             }
             return state(threadId);
         });
@@ -250,6 +264,9 @@ public class ReplyService {
                 id, tenant, sender, t.patientRef(), t.phoneEnc(), t.phoneHash(), templateId, templateName, language, params, t.id(), freeText, staff, idemKey, now, now);
         // staff answered: the patient is no longer waiting, and typing takes the thread from the bot
         jdbc.update("UPDATE inbox_threads SET last_outbound_at = GREATEST(coalesce(last_outbound_at, '-infinity'), ?), waiting_since = NULL, mode = 'human' WHERE id = ?", now, t.id());
+        if (!"human".equals(t.mode())) {
+            publishMode(tenant, t, "human"); // the Edge bot must go silent the moment staff answers
+        }
         return id;
     }
 

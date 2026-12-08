@@ -173,13 +173,33 @@
     "subject": "Subject",
     "description": "What happened",
     "priority": "Priority",
-    "priorities": { "low": "Low", "normal": "Normal", "high": "High", "urgent": "Urgent" },
+    "priorities": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
     "warning": "{count, plural, one {1 item looks like personal or patient information} other {# items look like personal or patient information}}. It will be replaced with [redacted] before the ticket is saved. Please remove it yourself.",
     "previewFailed": "Could not check the text for personal information. It is still cleaned when you send.",
     "send": "Send to support",
     "sending": "Sending...",
     "sent": "Sent. Support will reply to your clinic.",
-    "failed": "Could not send your request. Try again."
+    "failed": "Could not send your request. Try again.",
+    "access": {
+      "title": "Who can see your clinic",
+      "lead": "Nabd support cannot look into your clinic until your owner approves a request, for at most 60 minutes. The session ends by itself and every action is written to your audit log. Support tickets never need patient details.",
+      "scope": {
+        "config_only": "Clinic settings only. No patient records.",
+        "redacted_patient_view": "Limited patient view: initials, masked phone and birth year. No clinical information."
+      },
+      "none": "No support access request is open right now.",
+      "open": "{status}: {scope} ({minutes} min)",
+      "status": {
+        "requested": "Waiting for the owner",
+        "active": "Session open"
+      },
+      "loadFailed": "Couldn't check open support access requests."
+    }
   },
   "deviceLabel": {
     "title": "This device's name",
@@ -274,7 +294,8 @@
       "summary": "{mode}: {payer}, patient pays {percent}%",
       "summarySelf": "Self-pay",
       "option": "{payer} · {plan} · {member} · valid to {to}",
-      "optionNoPlan": "{payer} · {member} · valid to {to}"
+      "optionNoPlan": "{payer} · {member} · valid to {to}",
+      "requestPreauth": "Request pre-authorisation"
     },
     "warnings": {
       "expired": "This policy has expired before the date of this visit. Add the renewed policy, or bill the visit as self-pay.",

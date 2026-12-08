@@ -1,0 +1,6 @@
+# OPS-031: build context for infra/preview/web.Dockerfile (frontend/). No local build output, caches or env files.
+**/node_modules
+**/.next
+**/.turbo
+**/.env*
+**/*.tsbuildinfo

@@ -11,6 +11,7 @@ import StatusPill from "../../components/ui/StatusPill";
 import { EmptyState, ErrorState, Skeleton } from "../../components/ui/StateViews";
 import { api, ApiError, reasonText } from "../../lib/api";
 import { DpaReacceptBanner } from "../../components/setup/DpaPanel";
+import ComplianceHealthTile from "../../components/setup/ComplianceHealthTile";
 import { initials } from "@nabd/domain";
 import EtaAccuracyTile from "./EtaAccuracyTile";
 import FlowOverviewSection from "./FlowOverview";
@@ -262,7 +263,8 @@ function OverviewInner() {
             )}
           </section>
 
-          {health !== null && (
+          {can("compliance:view") && <ComplianceHealthTile />}
+          {health !== null && !can("compliance:view") && (
             <section className={styles.card} aria-label="Compliance and licences" aria-busy={health === "loading"}>
               <div className={styles.cardLabel}>Compliance &amp; licences</div>
               {health === "loading" ? (

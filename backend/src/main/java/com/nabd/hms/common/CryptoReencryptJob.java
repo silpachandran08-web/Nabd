@@ -32,11 +32,16 @@ public class CryptoReencryptJob {
     record Target(String table, String column, String aadColumn, boolean tenantScoped, List<String> keyCols) {
     }
 
+    private static final String OWNERS = "owners";
+
     static final List<Target> TARGETS = List.of(
             new Target("staff", "mfa_secret_enc", "mfa_secret", true, List.of("id")),
             new Target("staff", "mfa_pending_secret_enc", "mfa_secret", true, List.of("id")),
             new Target("master.operators", "mfa_secret_enc", "mfa_secret", false, List.of("id")),
             new Target("master.operators", "mfa_pending_secret_enc", "mfa_secret", false, List.of("id")),
+            // owners is cross-tenant, no RLS, AAD tenant "platform" (OwnerService.mfaAad); pending and active share the aad column
+            new Target("owners", "mfa_secret_enc", "mfa_secret", false, List.of("id")),
+            new Target("owners", "mfa_pending_secret_enc", "mfa_secret", false, List.of("id")),
             new Target("patients", "national_id_enc", "national_id_enc", true, List.of("id")),
             new Target("patient_policies", "member_id_enc", "member_id_enc", true, List.of("id")), // FIN-036
             new Target("patient_policies", "policy_number_enc", "policy_number_enc", true, List.of("id")),
@@ -141,6 +146,11 @@ public class CryptoReencryptJob {
             if (t.tenantScoped()) args.add(UUID.fromString(tenant));
             r.keys().forEach(k -> args.add(UUID.fromString(k)));
             args.add(r.blob()); // compare-and-set: a value changed meanwhile is already written by the app in v1
+            if (OWNERS.equals(t.table())) { // nabd_app cannot read or compare the secret columns: definer function does the CAS
+                rewritten += jdbc.queryForObject("SELECT owner_mfa_secret_cas(?, ?, ?, ?)", Integer.class, t.column(),
+                        UUID.fromString(r.keys().get(0)), r.blob(), args.get(0));
+                continue;
+            }
             rewritten += jdbc.update("UPDATE " + t.table() + " SET " + t.column() + " = ? WHERE " + where(t) + " AND " + t.column() + " = ?",
                     args.toArray());
         }
@@ -203,7 +213,7 @@ public class CryptoReencryptJob {
         List<Object> args = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT ");
         t.keyCols().forEach(k -> sql.append(k).append("::text, "));
-        sql.append(t.column()).append(" FROM ").append(t.table()).append(" WHERE ").append(t.column()).append(" IS NOT NULL");
+        sql.append(t.column()).append(" FROM ").append(OWNERS.equals(t.table()) ? "owner_mfa_secrets()" : t.table()).append(" WHERE ").append(t.column()).append(" IS NOT NULL");
         if (t.tenantScoped()) {
             sql.append(" AND tenant_id = ?");
             args.add(UUID.fromString(tenant));
@@ -212,7 +222,7 @@ public class CryptoReencryptJob {
             sql.append(" AND (").append(keys).append(") > (").append(String.join(", ", t.keyCols().stream().map(k -> "?").toList())).append(")");
             after.forEach(k -> args.add(UUID.fromString(k)));
         }
-        sql.append(" ORDER BY ").append(keys).append(" LIMIT ").append(batchSize).append(lock ? " FOR UPDATE" : "");
+        sql.append(" ORDER BY ").append(keys).append(" LIMIT ").append(batchSize).append(lock && !OWNERS.equals(t.table()) ? " FOR UPDATE" : "");
         int n = t.keyCols().size();
         return jdbc.query(sql.toString(), (rs, i) -> {
             List<String> k = new ArrayList<>(n);

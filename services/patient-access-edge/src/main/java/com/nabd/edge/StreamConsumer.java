@@ -42,12 +42,14 @@ public class StreamConsumer {
     private final EtaNotifications notifications;
     private final WaitlistIntent waitlist;
     private final AggregatorIndex aggregator;
+    private final HandoffService handoff;
     private final ConcurrentHashMap<String, Integer> attempts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Long> lastPending = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> groups = new ConcurrentHashMap<>();
 
     StreamConsumer(StringRedisTemplate valkey, ObjectMapper json, EdgeProperties props, MeterRegistry meters, ConversationEngine engine,
-                   AvailabilityProjection projection, EtaNotifications notifications, WaitlistIntent waitlist, AggregatorIndex aggregator) {
+                   AvailabilityProjection projection, EtaNotifications notifications, WaitlistIntent waitlist, AggregatorIndex aggregator, HandoffService handoff) {
+        this.handoff = handoff;
         this.aggregator = aggregator;
         this.valkey = valkey;
         this.json = json;
@@ -133,17 +135,60 @@ public class StreamConsumer {
         }
     }
 
+    /** COM-032: staff took the thread (mode human) or handed it back (bot). Keyed by threadId, which the inbound event also carries, so no contact hash is needed. */
+    private static final java.time.Duration PAUSE_TTL = java.time.Duration.ofDays(90); // shortcut: a paused thread untouched for 90 days answers again, upgrade to a table if that matters
+
+    private String pauseKey(UUID tenant, String threadId) {
+        return "edge:paused:" + tenant + ":" + threadId;
+    }
+
     private void onComms(JsonNode ce) {
-        if (!"comms.inbound.received.v1".equals(ce.path("type").asString(""))) {
+        String type = ce.path("type").asString("");
+        if ("comms.thread.mode_changed.v1".equals(type)) {
+            JsonNode m = ce.path("data");
+            String threadId = m.path("threadId").asString("");
+            if (!threadId.isBlank()) { // never write the bare "edge:paused:<tenant>:" key
+                String key = pauseKey(tenant(ce), threadId);
+                if ("human".equals(m.path("mode").asString(""))) {
+                    valkey.opsForValue().set(key, "1", PAUSE_TTL);
+                } else {
+                    valkey.delete(key);
+                }
+            }
+            onModeChanged(ce); // COM-002/030 contact-hash handoff runs alongside the COM-032 thread pause
+            return;
+        }
+        if (!"comms.inbound.received.v1".equals(type)) {
             return;
         }
         JsonNode d = ce.path("data");
+        if (d.hasNonNull("threadId") && Boolean.TRUE.equals(valkey.hasKey(pauseKey(tenant(ce), d.path("threadId").asString(""))))) {
+            meters.counter("edge_bot_paused_total").increment(); // a person has the thread: the bot sends nothing until it is handed back
+            return;
+        }
         // `messageId` per the ACC-039 spec; COM-011's published schema names the same id `inboundId`.
         String messageId = d.hasNonNull("messageId") ? d.path("messageId").asString("") : d.path("inboundId").asString("");
         if (messageId.isBlank()) {
             throw new IllegalArgumentException("inbound event without message id");
         }
         engine.process(tenant(ce), messageId, d.path("channel").asString("whatsapp"), d.path("contactHash").asString(""));
+    }
+
+    /** COM-002/COM-030: staff took the thread (human) or gave it back (bot). contactHash is Comms' hex of the thread's phone hash, never the number;
+     * an event without it (older publisher) cannot be matched to a conversation and is skipped. */
+    void onModeChanged(JsonNode ce) {
+        JsonNode d = ce.path("data");
+        String hash = d.path("contactHash").asString("");
+        if (hash.isBlank()) {
+            return;
+        }
+        String channel = d.path("channel").asString("whatsapp");
+        long version = d.path("version").asLong(0); // stale redeliveries (older version) are ignored by HandoffService
+        switch (d.path("mode").asString("")) {
+            case "human" -> handoff.takeOver(tenant(ce), channel, hash, version);
+            case "bot" -> handoff.handBack(tenant(ce), channel, hash, version);
+            default -> { }
+        }
     }
 
     /** ACC-044: visit.eta.updated.v1 { tenantId, appointmentId, p50, mode, arrived } drives the leave-now / ETA-shift rules. */

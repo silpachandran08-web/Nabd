@@ -1,0 +1,34 @@
+{
+  "_about": "IDC-020: ABDM M1 certification record and audit scope. Every value under 'record' is null until the named owner fills it from a real artefact (audit report, NHA demo outcome, secret-store change, smoke-test log). scripts/abdm/m1_certification.py gate never passes on an empty or placeholder record. No case text here is NHA wording; no credential value belongs in this file (only the name of the secret-store entry).",
+  "audit_scope": [
+    {"id": "A-01", "title": "Inbound ABDM callbacks reject unsigned or invalid bearer tokens and fail closed when the JWKS endpoint is not configured"},
+    {"id": "A-02", "title": "ABHA and share endpoints are staff-authenticated and permission-gated"},
+    {"id": "A-03", "title": "ABDM client credentials come from the regional secret store, never from repo config"},
+    {"id": "A-04", "title": "No ABHA number, address, OTP or token in logs, URLs or evidence packs"},
+    {"id": "A-05", "title": "Consent is checked before any share or fetch of health records"},
+    {"id": "A-06", "title": "Tenant and region isolation of ABHA links and consent artefacts"},
+    {"id": "A-07", "title": "Transport security, outbound timeouts and retry behaviour towards the gateway"}
+  ],
+  "record": {
+    "security_audit": {
+      "auditor": null,
+      "cert_in_empanelled": null,
+      "report_ref": null,
+      "report_date": null,
+      "retest_letter_ref": null,
+      "scope_results": {},
+      "findings": []
+    },
+    "nha_demo": {
+      "demo_date": null,
+      "outcome": null,
+      "m1_certificate_ref": null
+    },
+    "production": {
+      "secret_store_entry": null,
+      "credentials_loaded_on": null,
+      "loaded_by": null,
+      "smoke_test": {"run_on": null, "result": null, "evidence_ref": null}
+    }
+  }
+}

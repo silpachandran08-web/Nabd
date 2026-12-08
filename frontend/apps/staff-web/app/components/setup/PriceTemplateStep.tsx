@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/StateViews";
 import { api, intentKeys, reasonText } from "../../lib/api";
 import { can } from "../../lib/permissions";
 import { isOwner } from "../../lib/session";
+import { takeStarterSpecialty } from "../../lib/signupSession";
 import { SPECIALTIES, amountError, bulkBody, existingCodes, gridError, move, nameError, preview, rowsOf, taxBadge,
   type ExistingCharge, type PriceTemplate, type Row } from "../../lib/priceTemplate";
 
@@ -43,6 +44,10 @@ export default function PriceTemplateStep() {
       setTemplate(t); setRows(rowsOf(t));
     } catch (e) { if (latestPick.current === sp) setLoadError(reasonText(e, "Could not load the starter list.")); }
   };
+
+  // ADM-007: a clinic that signed up as dermatology (etc.) opens with that starter list already picked, once.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- runs once; pick sets state after the awaited fetch
+  useEffect(() => { const sp = takeStarterSpecialty(); if (sp) void pick(sp); }, []);
 
   const have = useMemo(() => existingCodes(existing ?? []), [existing]);
   const shown = useMemo(() => (template ? preview(rows, existing ?? [], template.jurisdiction) : null), [rows, existing, template]);

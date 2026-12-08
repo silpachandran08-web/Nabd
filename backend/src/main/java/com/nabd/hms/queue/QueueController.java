@@ -52,7 +52,7 @@ public class QueueController {
     @PostMapping("/check-in")
     @PreAuthorize("hasAuthority('queue:create')")
     public ResponseEntity<QueueEntryResponse> checkIn(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody CheckInRequest req) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(callOrder.checkInAnnotated(tenantId, staffId, req));
+        return ResponseEntity.status(HttpStatus.CREATED).body(callOrder.annotate(List.of(service.checkIn(tenantId, staffId, req))).get(0)); // ACC-003: check-in commits (releasing the doctor-day lock) before the ETA/placement read
     }
 
     @GetMapping
@@ -71,6 +71,10 @@ public class QueueController {
     @PreAuthorize("hasAuthority('queue:edit')")
     public QueueEntryResponse updateStatus(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @PathVariable UUID id,
                                             @Valid @RequestBody QueueStatusUpdateRequest req) {
+        // optional (null = not checked), but a blank value is a malformed compare-and-set, not a stale one (400, not 409); in code, not the schema, so the contract does not change
+        if (req.expectedStatus() != null && req.expectedStatus().isBlank()) {
+            throw new com.nabd.hms.common.ApiException(org.springframework.http.HttpStatus.BAD_REQUEST, "validation", "Validation failed", "expectedStatus must not be blank");
+        }
         return service.updateStatus(tenantId, staffId, id, req);
     }
 

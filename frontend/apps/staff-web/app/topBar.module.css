@@ -8,7 +8,7 @@
   border-bottom: 1px solid var(--nb-border-subtle);
   background: var(--nb-bg-canvas);
   position: sticky;
-  top: 0;
+  top: var(--nb-demo-bar, 0px); /* PLG-UI: sits below the demo watermark bar when it shows */
   z-index: 5;
 }
 

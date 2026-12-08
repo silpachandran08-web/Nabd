@@ -1,6 +1,7 @@
 package com.nabd.hms.identity.abdm;
 
 import com.nabd.hms.common.ApiException;
+import com.nabd.hms.common.OperatorVerification;
 import com.nabd.hms.identity.integration.AbdmGateway;
 import com.nabd.hms.identity.api.AbdmVerification;
 import org.springframework.http.HttpStatus;
@@ -23,8 +24,10 @@ class AbdmService implements AbdmVerification {
     private final AbdmGateway gateway;
     private final AbdmSettingsService store;
     private final Clock clock;
+    private final OperatorVerification verification;
 
-    AbdmService(AbdmGateway gateway, AbdmSettingsService store, Clock clock) {
+    AbdmService(AbdmGateway gateway, AbdmSettingsService store, Clock clock, OperatorVerification verification) {
+        this.verification = verification;
         this.gateway = gateway;
         this.store = store;
         this.clock = clock;
@@ -39,6 +42,7 @@ class AbdmService implements AbdmVerification {
             store.save(false, null, null, staffId, ip);
             return get();
         }
+        verification.require(OperatorVerification.Need.HEALTH_EXCHANGE); // before the ABDM call, not after it
         String hfr = hfrId == null ? "" : hfrId.strip();
         if (!HFR.matcher(hfr).matches()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "invalid-hfr-id", "Invalid HFR id", "The facility id has 3 to 40 letters, digits, '-' or '_'.");

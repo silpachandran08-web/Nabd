@@ -16,7 +16,7 @@ class PayerSplitRepository {
     record Line(UUID id, long grossMinor, Long patientShareMinor, long payerShareMinor) {
     }
 
-    record Invoice(UUID id, UUID payerId, String currency, String status, BigDecimal total, BigDecimal paid, BigDecimal payerShare, BigDecimal payerPaid,
+    record Invoice(UUID id, UUID patientId, UUID payerId, String currency, String status, BigDecimal total, BigDecimal paid, BigDecimal payerShare, BigDecimal payerPaid,
                    String shortfallStatus) {
         BigDecimal pendingDecision() {
             return shortfallStatus == null ? BigDecimal.ZERO.setScale(payerShare.scale()) : payerShare.subtract(payerPaid);
@@ -30,9 +30,9 @@ class PayerSplitRepository {
     }
 
     Optional<Invoice> find(UUID tenantId, UUID invoiceId, boolean lock) {
-        return jdbc.query("SELECT id, payer_id, currency, status, total, paid, payer_share, payer_paid, payer_shortfall_status FROM invoices " +
+        return jdbc.query("SELECT id, patient_id, payer_id, currency, status, total, paid, payer_share, payer_paid, payer_shortfall_status FROM invoices " +
                         "WHERE tenant_id = ? AND id = ?" + (lock ? " FOR UPDATE" : ""),
-                (rs, i) -> new Invoice(rs.getObject("id", UUID.class), rs.getObject("payer_id", UUID.class), rs.getString("currency"), rs.getString("status"),
+                (rs, i) -> new Invoice(rs.getObject("id", UUID.class), rs.getObject("patient_id", UUID.class), rs.getObject("payer_id", UUID.class), rs.getString("currency"), rs.getString("status"),
                         rs.getBigDecimal("total"), rs.getBigDecimal("paid"), rs.getBigDecimal("payer_share"), rs.getBigDecimal("payer_paid"),
                         rs.getString("payer_shortfall_status")), tenantId, invoiceId).stream().findFirst();
     }
@@ -47,6 +47,13 @@ class PayerSplitRepository {
                         "FROM invoice_line_taxes t WHERE t.tenant_id = li.tenant_id AND t.line_id = li.id), 0) AS gross_minor " +
                         "FROM invoice_line_items li WHERE li.tenant_id = ? AND li.invoice_id = ? ORDER BY li.display_order",
                 (rs, i) -> new Line(rs.getObject("id", UUID.class), rs.getLong("gross_minor"), (Long) rs.getObject("patient_share_minor"),
+                        rs.getLong("payer_share_minor")), tenantId, invoiceId);
+    }
+
+    List<com.nabd.hms.billing.api.PayerLedger.PayerLine> payerLines(UUID tenantId, UUID invoiceId) {
+        return jdbc.query("SELECT id, charge_code, payer_share_minor FROM invoice_line_items WHERE tenant_id = ? AND invoice_id = ? AND payer_share_minor > 0 " +
+                        "ORDER BY display_order, id",
+                (rs, i) -> new com.nabd.hms.billing.api.PayerLedger.PayerLine(rs.getObject("id", UUID.class), rs.getString("charge_code"),
                         rs.getLong("payer_share_minor")), tenantId, invoiceId);
     }
 

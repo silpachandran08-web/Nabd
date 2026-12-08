@@ -1,0 +1,3 @@
+# OPS-031: only the packaged jar enters the image build context (mvn package first).
+*
+!target/*.jar

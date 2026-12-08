@@ -1,7 +1,7 @@
 // WB-FEF-021: connection status for the top bar, derived from the app's real API calls.
 // There is no offline write queue and no health endpoint today, so this only reports what was
 // observed: browser offline, repeated API failures, slow answers and the last good answer time.
-export const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/v1";
+export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/v1";
 export const FAIL_LIMIT = 3; // consecutive 5xx / network failures before "Reconnecting"
 export const SLOW_MS = 5000;
 export const PROBE_MS = 10_000;
@@ -13,7 +13,7 @@ export function watchApiFetch(report: (e: ApiEvent) => void): () => void {
   const orig = window.fetch;
   window.fetch = async (input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-    if (!url.startsWith(API_BASE)) return orig(input, init);
+    if (!url.startsWith(BASE_URL)) return orig(input, init);
     const slowTimer = setTimeout(() => report({ ok: true, slow: true }), SLOW_MS);
     const started = Date.now();
     try {

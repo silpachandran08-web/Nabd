@@ -25,7 +25,7 @@ class RateLimitConfigTest {
         StandardEnvironment env = new StandardEnvironment();
         new YamlPropertySourceLoader().load("app", new ClassPathResource("application.yml")).forEach(env.getPropertySources()::addLast);
         RateLimitProperties p = new Binder(ConfigurationPropertySources.get(env)).bind("app.rate-limit", RateLimitProperties.class).get();
-        assertThat(p).isEqualTo(new RateLimitProperties(600, 1200, 120, 120, 20, 20, 30));
+        assertThat(p).isEqualTo(new RateLimitProperties(600, 1200, 120, 120, 20, 20, 10, 30));
         assertThat(p.planRefreshSeconds()).as("plan change applies within 60 s").isLessThanOrEqualTo(60);
         assertThat(env.getProperty("app.valkey.url")).as("VALKEY_URL unset = no Valkey").isEmpty();
         assertThat(env.getProperty("app.valkey.command-timeout-ms", Integer.class)).isLessThanOrEqualTo(250);

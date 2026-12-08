@@ -16,7 +16,7 @@ class ConsentRepository {
     record Template(UUID id, UUID tenantId, String chargeCode, String lang, int version, String title, String bodyHtml, boolean placeholder) {
     }
 
-    record Consent(UUID id, UUID procedureOrderId, String status, UUID pdfFileId, String pdfSha256) {
+    record Consent(UUID id, UUID patientId, UUID procedureOrderId, String status, UUID pdfFileId, String pdfSha256) {
     }
 
     record PatientFacts(String name, LocalDate dob, UUID guardianId) {
@@ -76,12 +76,12 @@ class ConsentRepository {
     }
 
     Optional<Consent> findConsent(UUID tenantId, UUID id) {
-        return jdbc.query("SELECT id, procedure_order_id, status, pdf_file_id, pdf_sha256 FROM procedure_consents WHERE tenant_id = ? AND id = ?",
+        return jdbc.query("SELECT id, patient_id, procedure_order_id, status, pdf_file_id, pdf_sha256 FROM procedure_consents WHERE tenant_id = ? AND id = ?",
                 this::consent, tenantId, id).stream().findFirst();
     }
 
     Optional<Consent> findForOrder(UUID tenantId, UUID orderId) {
-        return jdbc.query("SELECT id, procedure_order_id, status, pdf_file_id, pdf_sha256 FROM procedure_consents WHERE tenant_id = ? AND procedure_order_id = ?",
+        return jdbc.query("SELECT id, patient_id, procedure_order_id, status, pdf_file_id, pdf_sha256 FROM procedure_consents WHERE tenant_id = ? AND procedure_order_id = ?",
                 this::consent, tenantId, orderId).stream().findFirst();
     }
 
@@ -96,7 +96,7 @@ class ConsentRepository {
     }
 
     private Consent consent(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
-        return new Consent(rs.getObject("id", UUID.class), rs.getObject("procedure_order_id", UUID.class), rs.getString("status"),
+        return new Consent(rs.getObject("id", UUID.class), rs.getObject("patient_id", UUID.class), rs.getObject("procedure_order_id", UUID.class), rs.getString("status"),
                 rs.getObject("pdf_file_id", UUID.class), rs.getString("pdf_sha256"));
     }
 }

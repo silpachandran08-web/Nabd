@@ -43,9 +43,11 @@ class StockCommandsImpl implements StockCommands {
     private final EventPublisher events;
     private final AuditService audit;
     private final ActorDirectory actors;
+    private final ControlledRegisterService registers;
 
     StockCommandsImpl(PharmacyRepository repo, BatchRepository batches, TenantContext tenant, ClinicClock clock, EventPublisher events,
-                      AuditService audit, ActorDirectory actors) {
+                      AuditService audit, ActorDirectory actors, ControlledRegisterService registers) {
+        this.registers = registers;
         this.repo = repo;
         this.batches = batches;
         this.tenant = tenant;
@@ -307,6 +309,7 @@ class StockCommandsImpl implements StockCommands {
         }
         batches.insertMovements(t, kind, items, batchIds, deltas, before, reasons, codes, actorId, approverId, sourceType, sourceId);
         events.publishAll(t, DomainEventType.PHARMACY_STOCK_BATCH_CHANGED, evs);
+        registers.recordMovements(kind, adjustments, out, approverId, actorId); // PHL-024: a witness register row per controlled batch, in this transaction
         return out;
     }
 

@@ -126,6 +126,9 @@ class Com009OtpTest {
     void invalidRequestsAre400AndStatusOfAnotherTenantsMessageIs404() {
         assertThatThrownBy(() -> otp().send(null, "9876543210", "123456", "staff_login", "en")).isInstanceOf(InboxException.class);
         assertThatThrownBy(() -> otp().send(null, PHONE, "123456", "marketing", "en")).isInstanceOf(InboxException.class);
+        // m6: a patient purpose without a tenant is refused; staff_login and trial_signup may be pre-tenant
+        assertThatThrownBy(() -> otp().send(null, PHONE, "123456", "patient_link", "en")).isInstanceOf(InboxException.class);
+        assertThatThrownBy(() -> otp().send(null, PHONE, "123456", "patient_reverify", "en")).isInstanceOf(InboxException.class);
         assertThatThrownBy(() -> otp().send(null, PHONE, "12 3", "staff_login", "en")).isInstanceOf(InboxException.class);
         var sent = otp().send(UUID.randomUUID(), PHONE, "123456", "patient_link", "en");
         assertThatThrownBy(() -> otp().status(UUID.randomUUID(), sent.messageId()))

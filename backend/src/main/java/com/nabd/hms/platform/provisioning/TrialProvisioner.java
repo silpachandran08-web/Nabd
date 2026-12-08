@@ -20,6 +20,9 @@ public class TrialProvisioner {
     static final List<String> STEPS = List.of("create_tenant", "migrate_schema", "seed_masters", "provision_whatsapp",
             "seed_demo", "go_live");
 
+    /** PLG-OTP: the sign-up's specialty names differ from PricingService/V2910's; without this the derma starter list never applies. */
+    public static final java.util.Map<String, String> SPECIALTY_CODES = java.util.Map.of("dermatology", "derma", "general_practice", "gp", "paediatrics", "paediatric");
+
     /** status is the job's own (queued, running, done, failed, rolled_back); step is the next unfinished one, null when none. */
     public record Progress(String status, String step) {
     }
@@ -33,10 +36,13 @@ public class TrialProvisioner {
     }
 
     @Transactional
-    public UUID start(UUID signupId, String clinicName, String region, String specialty) {
+    public UUID start(UUID signupId, String clinicName, String region, String specialty, String edition) {
         UUID jobId = UUID.randomUUID();
         String slug = "trial-" + signupId.toString().replace("-", "").substring(0, 12);
-        repo.insertTrialJob(jobId, signupId, slug, clinicName, region, "trial-" + signupId + "@trial.nabd.invalid", "Clinic owner", clinicName, specialty);
+        repo.insertTrialJob(jobId, signupId, slug, clinicName, region, "trial-" + signupId + "@trial.nabd.invalid", "Clinic owner", clinicName, SPECIALTY_CODES.getOrDefault(specialty, specialty));
+        if ("pharmacy".equals(edition) || "lab".equals(edition)) {
+            repo.setJobEdition(jobId, edition); // a polyclinic is a clinic tenant; the job edition only knows clinic, pharmacy and lab
+        }
         for (int i = 0; i < STEPS.size(); i++) {
             repo.insertStep(UUID.randomUUID(), jobId, STEPS.get(i), i + 1);
         }

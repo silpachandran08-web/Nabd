@@ -207,7 +207,34 @@ class S11QaPlt044CipherTest extends ApiTestBase {
     }
 
     @Test
-    @org.junit.jupiter.api.Tag("known-defect-PLT-044") // CryptoReencryptJob.TARGETS lacks owners.mfa_secret_enc / mfa_pending_secret_enc (PLT-005 merge)
+    void legacyOwnerMfaSecretIsRewrittenByTheJobAndStillVerifiesTotp() throws Exception {
+        SeededOwner o = seedOwner("qa44r-" + uniq() + "@qa.test");
+        su.update("UPDATE owners SET mfa_enabled = true, mfa_secret_enc = ?, mfa_pending_secret_enc = ?, mfa_last_used_step = NULL WHERE id = ?",
+                old.encrypt(TOTP_SECRET), old.encrypt(TOTP_SECRET), o.id());
+        FieldCipher.Aad aad = FieldCipher.Aad.of("platform", "owners", "mfa_secret", o.id());
+        try {
+            assertThat(cipher.status(su.queryForObject("SELECT mfa_secret_enc FROM owners WHERE id = ?", byte[].class, o.id()), aad))
+                    .isEqualTo(FieldCipher.Status.LEGACY);
+            su.update("UPDATE crypto_reencrypt_progress SET finished_at = NULL, last_id = NULL, rows_done = 0");
+            CryptoReencryptJob job = new CryptoReencryptJob(jdbc, txManager, tenantContext, cipher, 500, false);
+            assertThat(job.run(Integer.MAX_VALUE).finished()).isTrue();
+            for (String col : new String[] {"mfa_secret_enc", "mfa_pending_secret_enc"}) {
+                byte[] after = su.queryForObject("SELECT " + col + " FROM owners WHERE id = ?", byte[].class, o.id());
+                assertThat(after[0]).as(col).isEqualTo((byte) 1);
+                assertThat(cipher.status(after, aad)).as(col).isEqualTo(FieldCipher.Status.CURRENT);
+                assertThat(cipher.decrypt(after, aad)).as(col).isEqualTo(TOTP_SECRET);
+            }
+            ResponseEntity<Map> c = http.postForEntity(url("/v1/owners/auth/login"), jsonBody(Map.of("email", o.email(), "pin", STAFF_PIN)), Map.class);
+            ResponseEntity<Map> v = http.postForEntity(url("/v1/owners/auth/mfa/verify"),
+                    jsonBody(Map.of("challengeToken", c.getBody().get("challengeId"), "code", currentTotpCode())), Map.class);
+            assertThat(v.getStatusCode()).as("rotated owner secret still verifies TOTP").isEqualTo(HttpStatus.OK);
+        } finally {
+            su.update("UPDATE owners SET mfa_enabled = false, mfa_secret_enc = NULL, mfa_pending_secret_enc = NULL WHERE id = ?", o.id());
+        }
+    }
+
+    @Test
+    @org.junit.jupiter.api.Tag("known-defect-PLT-044") // owners is now covered; other *_enc columns (controlled_register_entries, data_import_*, ...) still are not
     void reencryptJobCoversEveryEncryptedColumnInTheMergedSchema() {
         // every bytea *_enc column the merged schema holds must be in the job (or rotation leaves it on the old kid forever)
         java.util.List<String> cols = su.queryForList("SELECT table_schema || '.' || table_name || '.' || column_name FROM information_schema.columns "
