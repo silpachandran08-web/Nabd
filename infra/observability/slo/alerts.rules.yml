@@ -11,3 +11,14 @@ groups:
         annotations:
           summary: "WhatsApp sender {{ $labels.phone_number_id }} quality dropped (rating {{ $value }}; 2 = yellow, 1 = red)"
           runbook: docs/runbooks/NabdWabaQualityDropped.md
+
+  - name: nabd-api-latency
+    rules:
+      # P-09: p95 of staff API reads over 500 ms for 10 min, from the 100ms/500ms/2s SLO buckets. /v1/events is SSE (long-lived), so excluded.
+      - alert: NabdApiReadP95High
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{method="GET",uri!~"/actuator.*|/v1/events.*"}[5m]))) > 0.5
+        for: 10m
+        labels: { severity: warning, service: core }
+        annotations:
+          summary: "Staff API read p95 is {{ $value | humanizeDuration }} (budget 500 ms) for 10 min"
+          runbook: docs/runbooks/NabdApiReadP95High.md
