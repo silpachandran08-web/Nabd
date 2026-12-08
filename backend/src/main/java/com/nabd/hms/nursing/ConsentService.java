@@ -50,11 +50,13 @@ public class ConsentService {
     private final GuardianLookup guardians;
     private final ActorDirectory actors;
     private final FileStore files;
+    private final com.nabd.hms.shared.phiread.PhiReadRecorder phiReads;
     private final AuditService audit;
     private final ClinicClock clock;
 
     ConsentService(ConsentRepository repo, NursingRepository orders, ProcedureService procedures, GuardianLookup guardians, ActorDirectory actors,
-                   FileStore files, AuditService audit, ClinicClock clock) {
+                   FileStore files, AuditService audit, ClinicClock clock, com.nabd.hms.shared.phiread.PhiReadRecorder phiReads) {
+        this.phiReads = phiReads;
         this.repo = repo;
         this.orders = orders;
         this.procedures = procedures;
@@ -195,6 +197,7 @@ public class ConsentService {
         ConsentRepository.Consent c = repo.findConsent(tenantId, consentId).orElseThrow(ApiException::notFound);
         byte[] bytes = files.content(c.pdfFileId()).orElseThrow(() -> integrity("The signed PDF is missing from storage."));
         if (!sha256(bytes).equals(c.pdfSha256())) throw integrity("The stored PDF no longer matches the hash recorded at signing.");
+        phiReads.recordRead(c.patientId(), "procedure_consent_pdf", consentId);
         return new Pdf(bytes, c.pdfSha256());
     }
 

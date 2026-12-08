@@ -307,6 +307,7 @@ owner,GET /v1/pharmacy/worklist,pharmacy:dispense,allow
 owner,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 owner,GET /v1/platform/activation/stuck,onboarding:view,deny-401
 owner,GET /v1/platform/aggregator/demand,aggregator_demand:view,deny-401
+owner,GET /v1/platform/audit-chain/status,audit_compliance:view,deny-401
 owner,GET /v1/platform/audit-log,audit_compliance:view,deny-401
 owner,GET /v1/platform/audit-log/export,audit_compliance:view,deny-401
 owner,GET /v1/platform/billing/discounts,billing_revenue:view,deny-401
@@ -1275,6 +1276,7 @@ owner_doctor,GET /v1/pharmacy/worklist,pharmacy:dispense,allow
 owner_doctor,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 owner_doctor,GET /v1/platform/activation/stuck,onboarding:view,deny-401
 owner_doctor,GET /v1/platform/aggregator/demand,aggregator_demand:view,deny-401
+owner_doctor,GET /v1/platform/audit-chain/status,audit_compliance:view,deny-401
 owner_doctor,GET /v1/platform/audit-log,audit_compliance:view,deny-401
 owner_doctor,GET /v1/platform/audit-log/export,audit_compliance:view,deny-401
 owner_doctor,GET /v1/platform/billing/discounts,billing_revenue:view,deny-401
@@ -2243,6 +2245,7 @@ doctor,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-403
 doctor,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 doctor,GET /v1/platform/activation/stuck,onboarding:view,deny-401
 doctor,GET /v1/platform/aggregator/demand,aggregator_demand:view,deny-401
+doctor,GET /v1/platform/audit-chain/status,audit_compliance:view,deny-401
 doctor,GET /v1/platform/audit-log,audit_compliance:view,deny-401
 doctor,GET /v1/platform/audit-log/export,audit_compliance:view,deny-401
 doctor,GET /v1/platform/billing/discounts,billing_revenue:view,deny-401
@@ -3211,6 +3214,7 @@ nurse,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-403
 nurse,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 nurse,GET /v1/platform/activation/stuck,onboarding:view,deny-401
 nurse,GET /v1/platform/aggregator/demand,aggregator_demand:view,deny-401
+nurse,GET /v1/platform/audit-chain/status,audit_compliance:view,deny-401
 nurse,GET /v1/platform/audit-log,audit_compliance:view,deny-401
 nurse,GET /v1/platform/audit-log/export,audit_compliance:view,deny-401
 nurse,GET /v1/platform/billing/discounts,billing_revenue:view,deny-401
@@ -4179,6 +4183,7 @@ receptionist,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-403
 receptionist,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 receptionist,GET /v1/platform/activation/stuck,onboarding:view,deny-401
 receptionist,GET /v1/platform/aggregator/demand,aggregator_demand:view,deny-401
+receptionist,GET /v1/platform/audit-chain/status,audit_compliance:view,deny-401
 receptionist,GET /v1/platform/audit-log,audit_compliance:view,deny-401
 receptionist,GET /v1/platform/audit-log/export,audit_compliance:view,deny-401
 receptionist,GET /v1/platform/billing/discounts,billing_revenue:view,deny-401
@@ -5147,6 +5152,7 @@ frontdesk_vitals,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-403
 frontdesk_vitals,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 frontdesk_vitals,GET /v1/platform/activation/stuck,onboarding:view,deny-401
 frontdesk_vitals,GET /v1/platform/aggregator/demand,aggregator_demand:view,deny-401
+frontdesk_vitals,GET /v1/platform/audit-chain/status,audit_compliance:view,deny-401
 frontdesk_vitals,GET /v1/platform/audit-log,audit_compliance:view,deny-401
 frontdesk_vitals,GET /v1/platform/audit-log/export,audit_compliance:view,deny-401
 frontdesk_vitals,GET /v1/platform/billing/discounts,billing_revenue:view,deny-401
@@ -6115,6 +6121,7 @@ lab_technician,GET /v1/pharmacy/worklist,pharmacy:dispense,deny-403
 lab_technician,GET /v1/platform/activation/funnel,onboarding:view,deny-401
 lab_technician,GET /v1/platform/activation/stuck,onboarding:view,deny-401
 lab_technician,GET /v1/platform/aggregator/demand,aggregator_demand:view,deny-401
+lab_technician,GET /v1/platform/audit-chain/status,audit_compliance:view,deny-401
 lab_technician,GET /v1/platform/audit-log,audit_compliance:view,deny-401
 lab_technician,GET /v1/platform/audit-log/export,audit_compliance:view,deny-401
 lab_technician,GET /v1/platform/billing/discounts,billing_revenue:view,deny-401

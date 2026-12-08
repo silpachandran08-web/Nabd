@@ -31,6 +31,7 @@ class BookingFlowTest extends BookingTestBase {
     @Autowired ConversationStore store;
     @Autowired ContactLanguage languages;
     @Autowired HandoffService handoff;
+    @Autowired StreamConsumer consumer;
     @Autowired SlotHolds holds;
     @Autowired ObjectMapper json;
 
@@ -310,6 +311,37 @@ class BookingFlowTest extends BookingTestBase {
         assertTrue(handoff.handBack(c.tenant(), "whatsapp", c.hash()));
         say(c, "Hi");
         assertEquals(List.of("Book", "My appointment", "My records", "Family", "Packages", "Talk to clinic"), titles());
+    }
+
+    /** COM-002/COM-030: comms.thread.mode_changed.v1 (human) silences the bot even before any conversation row exists; (bot) gives it back. */
+    @Test
+    void staffTakeoverEventSilencesTheBotAndHandBackResumesIt() {
+        Clinic c = clinic("Oscar", "Asia/Kolkata");
+        say(c, "Hi");
+        assertEquals("MENU", state(c));
+        consumer.onModeChanged(json.readTree("{\"data\":{\"tenantId\":\"" + c.tenant() + "\",\"mode\":\"human\",\"channel\":\"whatsapp\",\"contactHash\":\"" + c.hash() + "\"}}"));
+        assertEquals("HANDOFF", state(c));
+        int n = UP.sent.size();
+        say(c, "Hi");
+        assertEquals(n, UP.sent.size(), "silent after takeover");
+        consumer.onModeChanged(json.readTree("{\"data\":{\"mode\":\"bot\",\"channel\":\"whatsapp\",\"contactHash\":\"" + c.hash() + "\"},\"tenantid\":\"" + c.tenant() + "\"}"));
+        say(c, "Hi");
+        assertEquals(List.of("Book", "My appointment", "My records", "Family", "Packages", "Talk to clinic"), titles());
+        // no conversation yet: a takeover still creates the HANDOFF row, so the first patient message gets no bot answer
+        Clinic d = clinic("Papa", "Asia/Kolkata");
+        handoff.takeOver(d.tenant(), "whatsapp", d.hash());
+        int m = UP.sent.size();
+        say(d, "Hi");
+        assertEquals(m, UP.sent.size());
+        consumer.onModeChanged(json.readTree("{\"data\":{\"tenantId\":\"" + d.tenant() + "\",\"mode\":\"human\"}}")); // no contactHash: ignored
+        // a stale human (v100) redelivered after bot (v200) must not silence the bot again
+        Clinic e = clinic("Quebec", "Asia/Kolkata");
+        String ev = "{\"data\":{\"tenantId\":\"" + e.tenant() + "\",\"channel\":\"whatsapp\",\"contactHash\":\"" + e.hash() + "\",\"mode\":\"%s\",\"version\":%d}}";
+        consumer.onModeChanged(json.readTree(ev.formatted("human", 100)));
+        consumer.onModeChanged(json.readTree(ev.formatted("bot", 200)));
+        consumer.onModeChanged(json.readTree(ev.formatted("human", 100)));
+        say(e, "Hi");
+        assertEquals("MENU", state(e));
     }
 
     @Test

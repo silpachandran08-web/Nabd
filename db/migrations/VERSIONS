@@ -440,3 +440,5 @@ V5622 PLG-LIVE regions.operator_verification_required + master.tenant_verificati
 V5623 PLG-LIVE master.platform_checkouts + master.platform_payment_events (Razorpay Subscriptions checkout, webhook idempotency) (in-4-s3)
 V5630 IDC-059 abdm_hiu_requests, abdm_hiu_records (ABDM HIU: consent request, callbacks, decrypted FHIR items until dataEraseAt), abdm_hiu_tenant_for definer (in-4-s4)
 V5660 ADM-016 complaint_events delete guard stands aside for tenant erasure (in-4e)
+V5670 PLT-038 verify_platform_audit_chain / platform_audit_chain_tip (definer, platform chain verify + tip) (rev-code-3-s1)
+V5671 PLT-044 owner MFA secret re-encrypt definer functions (rev-code-3-s3)

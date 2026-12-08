@@ -31,6 +31,11 @@ final class AuditCsv {
         return sb.toString();
     }
 
+    /** PLT-039: the distinct patient_id values of the exported rows (ids only). */
+    static List<java.util.UUID> patientIds(List<AuditTrailRepository.Row> rows) {
+        return rows.stream().map(AuditTrailRepository.Row::patientId).filter(java.util.Objects::nonNull).distinct().toList();
+    }
+
     private static String str(Object o) {
         return o == null ? null : o.toString();
     }

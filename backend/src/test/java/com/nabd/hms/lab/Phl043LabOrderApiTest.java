@@ -37,6 +37,18 @@ class Phl043LabOrderApiTest extends ApiTestBase {
     private record Clinic(SeededTenant t, SeededStaff owner, String token) {
     }
 
+    /** The read row is written off the request thread: poll for it. */
+    private static int phiReadRows(String resourceType, String resourceId, String patientId) {
+        org.springframework.jdbc.core.JdbcTemplate su = new org.springframework.jdbc.core.JdbcTemplate(superuserDataSource());
+        int n = 0;
+        for (int i = 0; i < 100 && n == 0; i++) {
+            n = su.queryForObject("SELECT count(*) FROM phi_read_log WHERE resource_type = ? AND resource_id = ?::uuid AND patient_id = ?::uuid", Integer.class,
+                    resourceType, resourceId, patientId);
+            if (n == 0) try { Thread.sleep(100); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
+        }
+        return n;
+    }
+
     private record Visit(String patientId, String patientName, String entry) {
     }
 
@@ -299,6 +311,7 @@ class Phl043LabOrderApiTest extends ApiTestBase {
         assertThat(lines).anyMatch(l -> l.startsWith("Test Clinic"));
         assertThat(LabPdfTest.barsOf(pdf.getBody(), LabPdf.A4.module())).as("the barcode is the order reference in Code 128").isEqualTo(Code128.modules(ref));
         assertThat(one(c, "SELECT count(*) FROM audit_log WHERE action = 'lab.order_sheet_printed' AND entity_id = ?::uuid", Integer.class, id)).isEqualTo(1);
+        assertThat(phiReadRows("lab_order_sheet", id, v.patientId())).as("PLT-039: the sheet is a read of the patient").isEqualTo(1);
 
         assertThat(cancel(c.token(), id).getStatusCode()).isEqualTo(HttpStatus.OK);
         ResponseEntity<Map> gone = exchange("/v1/lab/orders/" + id + "/sheet", HttpMethod.GET, authed(c.token()), Map.class);

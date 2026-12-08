@@ -39,8 +39,10 @@ public class AuditTrailService {
     private final AuditService audit;
     private final ClinicClock clock;
     private final ObjectMapper json;
+    private final com.nabd.hms.shared.phiread.PhiReadRecorder phiReads;
 
-    AuditTrailService(AuditTrailRepository repo, AuditService audit, ClinicClock clock, ObjectMapper json) {
+    AuditTrailService(AuditTrailRepository repo, AuditService audit, ClinicClock clock, ObjectMapper json, com.nabd.hms.shared.phiread.PhiReadRecorder phiReads) {
+        this.phiReads = phiReads;
         this.repo = repo;
         this.audit = audit;
         this.clock = clock;
@@ -90,6 +92,7 @@ public class AuditTrailService {
                     Map.of("code", "TOO_MANY_ROWS"));
         }
         UUID id = repo.insertExport(tenant, actor(caller), toJson(filterMap(r)), rows.size(), AuditCsv.render(rows));
+        phiReads.recordRead(AuditCsv.patientIds(rows), "audit_export", id); // PLT-039: one Read row set for every patient in the file
         Map<String, Object> after = new LinkedHashMap<>(filterMap(r));
         after.put("rows", rows.size());
         audit.record(tenant, "staff", actor(caller), caller.getClaimAsString("staffName"), caller.getClaimAsString("roleName"), ip,

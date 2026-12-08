@@ -40,6 +40,18 @@
       "type": "integer",
       "minimum": 1,
       "description": "Epoch milliseconds of the change: monotonic per thread."
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "whatsapp"
+      ],
+      "description": "Edge conversation channel."
+    },
+    "contactHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lower-case hex of the thread's phone hash (HMAC-SHA256). The Edge conversation key; never the phone number."
     }
   },
   "examples": [

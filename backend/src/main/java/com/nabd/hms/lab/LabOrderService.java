@@ -83,10 +83,13 @@ public class LabOrderService {
     private final AuditService audit;
     private final EventPublisher events;
     private final ClinicClock clock;
+    private final com.nabd.hms.shared.phiread.PhiReadRecorder phiReads;
 
     LabOrderService(LabOrderRepository orders, LabRepository catalogue, ChargeCatalogue charges, VisitCharges visitCharges, VisitQueries visits,
                     VisitReadGate visitGate, PatientSummaries patients, PatientRefs patientRefs, NotificationPort notifications, TenantContext tenantContext,
-                    ActorDirectory actors, AuditService audit, EventPublisher events, ClinicClock clock) {
+                    ActorDirectory actors, AuditService audit, EventPublisher events, ClinicClock clock,
+                    com.nabd.hms.shared.phiread.PhiReadRecorder phiReads) {
+        this.phiReads = phiReads;
         this.orders = orders;
         this.catalogue = catalogue;
         this.charges = charges;
@@ -222,6 +225,7 @@ public class LabOrderService {
         Order view = views(tenantId, List.of(o)).get(0);
         PatientSummaries.Summary patient = patients.find(o.patientId()).orElseThrow(() -> ApiException.notFound("Patient not found."));
         List<String> tests = view.items().stream().map(i -> i.code() + "  " + i.name() + (i.panelName() == null ? "" : "  [" + i.panelName() + "]")).toList();
+        phiReads.recordRead(o.patientId(), "lab_order_sheet", orderId);
         record(tenantId, staffId, ip, "lab.order_sheet_printed", "lab_order", orderId, null, Map.of("destination", o.destinationKind(), "tests", tests.size()));
         return sheetPdf(tenantId, reference(orderId), null, patient, o.orderingDoctorId(), o.priority(), o.fastingHours(), o.clinicalNote(), tests, o.orderedAt());
     }
