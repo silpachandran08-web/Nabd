@@ -100,7 +100,8 @@ public class ControlledRegisterService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void recordIssues(UUID invoiceId, UUID actorId) {
         UUID t = tenant.current();
-        List<ControlledRegisterRepository.Pending> pending = repo.pendingH1(t, invoiceId);
+        List<ControlledRegisterRepository.Pending> pending = new ArrayList<>(repo.pendingH1(t, invoiceId));
+        pending.addAll(repo.pendingShortfallH1(t, invoiceId)); // PHL-022: dispense-anyway units have no stock movement but are still dispensed
         Instant soldAt = OfflineGateRelax.soldAt(); // PHL-038: a bill made offline is entered at sync time with its own sale time, flagged late
         UUID witnessId = null;
         for (ControlledRegisterRepository.Pending p : pending) {

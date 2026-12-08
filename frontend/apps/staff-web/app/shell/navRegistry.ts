@@ -142,6 +142,8 @@ const PHARMACIST: NavItem[] = [
   { id: "ph-insights", href: "/pharmacy/insights", label: "Pharmacy insights", short: "Insights", icon: "chart", perms: ["pharmacy:view"], modules: PHARMACY_MODULES, owner: MON, badge: "stock-alerts", keywords: ["expiry", "near expiry", "low stock", "dead stock", "reorder"] },
   // PHL-037: offline-sync conflicts (oversold, price changed, expired batch, Rx unlinked or already dispensed) for review.
   { id: "ph-conflicts", href: "/pharmacy/conflicts", label: "Sync conflicts", short: "Conflicts", icon: "scroll", perms: ["pharmacy:edit"], modules: PHARMACY_MODULES, owner: MON, keywords: ["offline", "sync", "oversold", "conflict", "attestation"] },
+  // PHL-015 / PHL-031: patients' "Refill please" requests (pharmacy:dispense, the API's own permission).
+  { id: "ph-refills", href: "/pharmacy/refills", label: "Refill requests", short: "Refills", icon: "refresh", perms: ["pharmacy:dispense"], modules: PHARMACY_MODULES, owner: MON, keywords: ["refill", "repeat", "reminder", "request", "pickup"] },
   // PHL-028: what is owed to each supplier (pharmacy:payables, derived from pharmacy approve, i.e. the owner).
   { id: "ph-payables", href: "/pharmacy/payables", label: "Supplier payables", short: "Payables", icon: "card", perms: ["pharmacy:payables"], modules: PHARMACY_MODULES, owner: MON, keywords: ["supplier", "owed", "ageing", "payment", "bill", "debit note"] },
   { id: "ph-reports", href: "/pharmacy/reports", label: "Pharmacy reports", short: "Reports", icon: "chart", perms: ["pharmacy:report"], modules: PHARMACY_MODULES, owner: MON, keywords: ["valuation", "margin", "attach rate", "stock movement"] },

@@ -26,7 +26,7 @@ class RxDispensingRepository {
     }
 
     void insertDiscrepancy(UUID tenantId, UUID itemId, int qty, String reason, UUID dispenseId, UUID actorId) {
-        jdbc.update("INSERT INTO stock_discrepancies (tenant_id, item_id, qty, reason, dispense_id, created_by) VALUES (?,?,?,?,?,?)",
+        jdbc.update("INSERT INTO stock_discrepancies (tenant_id, item_id, qty, reason, dispense_id, created_by, created_at) VALUES (?,?,?,?,?,?,clock_timestamp())",
                 tenantId, itemId, qty, reason, dispenseId, actorId);
     }
 }
