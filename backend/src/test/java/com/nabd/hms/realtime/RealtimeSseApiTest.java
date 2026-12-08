@@ -124,6 +124,18 @@ class RealtimeSseApiTest extends ApiTestBase {
         assertThat(s.pollDelta(600)).as("redelivery produced no second delta").isNull();
     }
 
+    @Test
+    void theStreamIsNeverGzippedEvenWhenTheClientAcceptsIt() throws Exception { // P-02: a gzip buffer would hold frames back
+        HttpResponse<InputStream> r = client.send(HttpRequest.newBuilder(URI.create(url("/v1/events?topics=queue")))
+                .header("Authorization", "Bearer " + token(fullStaff)).header("Accept", "text/event-stream")
+                .header("Accept-Encoding", "gzip").build(), HttpResponse.BodyHandlers.ofInputStream());
+        assertThat(r.statusCode()).isEqualTo(200);
+        assertThat(r.headers().firstValue("Content-Encoding")).isEmpty();
+        Stream s = new Stream(r.body());
+        open.add(s);
+        assertThat(s.next(3000).event).as("first frame arrives as plain text").isEqualTo("snapshot");
+    }
+
     // ---- COM-006: a message status change reaches an open patient file ----
 
     @Test
