@@ -27,13 +27,12 @@ export default function ExportDrawer({ onClose, onStarted }: { onClose: () => vo
   const [pickedBranches, setPickedBranches] = useState<string[]>([]);
 
   const loadBranches = useCallback(async () => {
-    setBranchState("loading");
     try {
       const list = await api.get<BranchOption[]>("/setup/export-branches");
       setBranches(list); setPickedBranches(list.filter((b) => b.current).map((b) => b.id)); setBranchState("ready");
     } catch { setBranchState("error"); }
   }, []);
-  useEffect(() => { void loadBranches(); }, [loadBranches]);
+  useEffect(() => { void Promise.resolve().then(loadBranches); }, [loadBranches]);
 
   const poll = useCallback(async (id: string) => {
     try { setJob(await api.get<ExportJob>(`/setup/export-jobs/${id}`)); setPollFailed(false); } catch { setPollFailed(true); }
@@ -89,7 +88,7 @@ export default function ExportDrawer({ onClose, onStarted }: { onClose: () => vo
           {branchState === "error" && (
             <div className={styles.errorState} role="alert">
               Couldn&apos;t load your branches. The export would cover this clinic only.{" "}
-              <button type="button" className={styles.btn} style={{ minBlockSize: 44 }} onClick={() => void loadBranches()}>Retry</button>
+              <button type="button" className={styles.btn} style={{ minBlockSize: 44 }} onClick={() => { setBranchState("loading"); void loadBranches(); }}>Retry</button>
             </div>
           )}
           {multi && branches && (

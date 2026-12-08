@@ -16,7 +16,7 @@ export default function SoloTodayPage() {
   const phone = useMediaQuery("(max-width: 640px)");
   return (
     <AccessGate permission="queue:view" surface="Today">
-      {mounted && phone ? <SoloToday /> : <MyDay requestsSlot={<><RequestsCard /><ExceptionsRail compact /></>} />}
+      {mounted && phone ? <><RequestsCard /><SoloToday /></> : <MyDay requestsSlot={<><RequestsCard /><ExceptionsRail compact /></>} />}
     </AccessGate>
   );
 }

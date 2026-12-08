@@ -59,7 +59,7 @@ export default function ResultsInbox() {
     }
   }, [filter, t]);
 
-  useEffect(() => { setPages(null); void Promise.resolve().then(load); }, [load]);
+  useEffect(() => { void Promise.resolve().then(() => { setPages(null); return load(); }); }, [load]);
   useLiveRefresh(["results-inbox"], load);
   usePolling(load, 15_000);
   useEffect(() => { const tick = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(tick); }, []);

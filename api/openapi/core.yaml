@@ -70265,7 +70265,6 @@ components:
       properties:
         expectedStatus:
           type: string
-          pattern: .*\S.*
         status:
           type: string
           minLength: 1
