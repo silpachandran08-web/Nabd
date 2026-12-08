@@ -62,7 +62,7 @@ class AppointmentChangeNotifier {
                     List.of(first, doctor, String.valueOf(newToken)), null, null, null, "reassigned-" + queueEntryId + "-" + newToken));
             });
         } catch (RuntimeException e) { // no approved template, a missing name, anything: the move must still go through (savepoint rolled back)
-            log.warn("reassign notice for queue entry {} not sent ({})", queueEntryId, e.getClass().getSimpleName());
+            log.warn("reassign notice for queue entry {} not sent ({})", queueEntryId, e.getClass().getSimpleName()); // log-phi-ok: exception class only
         }
     }
 
