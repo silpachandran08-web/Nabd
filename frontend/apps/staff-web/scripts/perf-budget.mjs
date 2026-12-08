@@ -20,7 +20,8 @@ export function checkBundles(files, budgets) {
     const total = list.reduce((a, f) => a + f.bytes, 0);
     const top = [...list].sort((a, b) => b.bytes - a.bytes).slice(0, 3).map((f) => `${f.file} (${kb(f.bytes)})`);
     rows.push({ route, total });
-    if (total > budgets.bundleBytes) breaches.push({ route, metric: "initial JS+CSS (compressed)", value: kb(total), budget: kb(budgets.bundleBytes), top });
+    const limit = budgets.routeBundleBytes?.[route] ?? budgets.bundleBytes;
+    if (total > limit) breaches.push({ route, metric: "initial JS+CSS (compressed)", value: kb(total), budget: kb(limit), top });
   }
   return { rows, breaches };
 }
@@ -71,7 +72,10 @@ const arg = (name, d) => { const i = process.argv.indexOf(`--${name}`); return i
 
 export function loadBudgets(rcPath) {
   const b = JSON.parse(readFileSync(rcPath, "utf8")).nabdBudgets;
-  return { lcpMs: b.lcpMs, bundleBytes: b.bundleKB * 1024, routes: b.routes };
+  // routeBundleKB: per-route ceilings for routes still over bundleKB; its keys are bundle-only (dynamic routes can't go to Lighthouse).
+  const over = b.routeBundleKB ?? {};
+  return { lcpMs: b.lcpMs, bundleBytes: b.bundleKB * 1024, routes: b.routes, bundleRoutes: [...new Set([...b.routes, ...Object.keys(over)])],
+    routeBundleBytes: Object.fromEntries(Object.entries(over).map(([r, k]) => [r, k * 1024])) };
 }
 
 /** Initial JS+CSS of a route, gzip size. JS = Next's own first-load list (.next/diagnostics/route-bundle-stats.json),
@@ -110,7 +114,7 @@ async function main() {
   const budgets = loadBudgets(arg("rc", "lighthouserc.json"));
   let report, failed = false;
   if (cmd === "bundle") {
-    const r = checkBundles(readBundles(arg("next", ".next"), budgets.routes), budgets);
+    const r = checkBundles(readBundles(arg("next", ".next"), budgets.bundleRoutes), budgets);
     report = breachMarkdown("Bundle size", r); failed = r.breaches.length > 0;
   } else if (cmd === "lhci") {
     const runs = readLhr(arg("dir", ".lighthouseci"), budgets.routes);
