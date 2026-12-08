@@ -154,6 +154,29 @@ class Plt054ComplianceApiTest extends ApiTestBase {
         assertThat(exchange(url, HttpMethod.GET, authed(engineer), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
+    /** AC4 edges: a quarter with nothing logged still produces a summary ("no change" is told from "no review"), and the log filters by quarter. */
+    @Test
+    void aQuarterWithNoChangesStillGetsASummary_andTheLogFiltersByQuarter() {
+        SeededOperator dpoRow = operator("compliance_dpo");
+        String dpo = platformLoginAndGetAccessToken(dpoRow);
+        String title = "Quarter filter " + UUID.randomUUID();
+        // 2021-Q1 is far from any other test's data: this test's own rows are the only ones there
+        assertThat(record(dpo, entry(title, LocalDate.of(2021, 3, 31))).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+        List<Map<String, Object>> q1 = (List<Map<String, Object>>) exchange("/v1/platform/regulatory-watch?year=2021&quarter=1", HttpMethod.GET, authed(dpo), Map.class).getBody().get("entries");
+        assertThat(q1).extracting(e -> (String) e.get("title")).contains(title);
+        List<Map<String, Object>> q2 = (List<Map<String, Object>>) exchange("/v1/platform/regulatory-watch?year=2021&quarter=2", HttpMethod.GET, authed(dpo), Map.class).getBody().get("entries");
+        assertThat(q2).extracting(e -> (String) e.get("title")).doesNotContain(title);
+
+        String empty = exchange("/v1/platform/regulatory-watch/summary?year=2021&quarter=2", HttpMethod.GET, authed(dpo), String.class).getBody();
+        assertThat(empty).contains("summary for 2021-Q2").contains("## Changes logged: 0").contains("2021-04, 2021-05, 2021-06")
+                .contains("Confirm the monthly review ran").doesNotContain(title);
+        String full = exchange("/v1/platform/regulatory-watch/summary?year=2021&quarter=1", HttpMethod.GET, authed(dpo), String.class).getBody();
+        assertThat(full).contains(title).contains("2021-01, 2021-02").doesNotContain("2021-03,");
+        // a partial filter is refused, not silently treated as "everything"
+        assertThat(exchange("/v1/platform/regulatory-watch?year=2021", HttpMethod.GET, authed(dpo), Map.class).getStatusCode().value()).isEqualTo(422);
+    }
+
     @Test
     void workingDaysSkipWeekends() {
         LocalDate friday = LocalDate.of(2026, 11, 20);

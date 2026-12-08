@@ -165,6 +165,7 @@ public class SecurityConfig {
                         .requestMatchers("/internal/v1/consents:export").permitAll() // COM-008: same service token, checked in ConsentExportController
                         .requestMatchers("/internal/v1/consents:sms-keyword").permitAll() // COM-028: same service token, checked in SmsKeywordController
                         .requestMatchers("/internal/v1/patients/*/recipients").permitAll() // IDC-014: same service token, checked in InternalRecipientsController
+                        .requestMatchers("/internal/v1/phone-reverifications:changed-number").permitAll() // COM-041: same service token, checked in InternalPhoneChangedNumberController
                         .requestMatchers("/internal/v1/feedback").permitAll() // COM-057: same service token, checked in InternalFeedbackController
                         .anyRequest().access((authn, ctx) -> authenticated(authn)));
         harden(http);

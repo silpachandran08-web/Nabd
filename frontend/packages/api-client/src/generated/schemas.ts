@@ -1177,6 +1177,8 @@ export const PharmacyVerificationCheckRequestSchema = z.object({ lines: z.array(
 export const PharmacyVerificationRequestSchema = z.object({ lineDecisions: z.array(PharmacyLineDecisionSchema) });
 export const PharmacyVerificationResultSchema = z.object({ alerts: z.array(PharmacyVerificationAlertSchema).optional(), verificationId: z.string().optional(), verifiedAt: z.string().optional(), verifiedBy: z.string().optional() });
 export const PharmacyWorklistPageSchema = z.object({ items: z.array(PharmacyWorklistEntrySchema).optional(), nextCursor: z.string().optional() });
+export const PhoneChangedNumberRequestSchema = z.object({ phoneHash: z.string(), tenantId: z.string() });
+export const PhoneChangedNumberResponseSchema = z.object({ flagged: z.boolean().optional() });
 export const PhoneReverificationStateSchema = z.object({ state: z.string().optional() });
 export const PhoneReverificationStepSchema = z.object({ attempt: z.number().int().gte(1).optional(), lockedUntil: z.string().optional(), method: z.string().optional(), reason: z.string().optional(), step: z.string() });
 export const PhoneSecondFactorRequestSchema = z.object({ dob: z.string() });
@@ -1698,6 +1700,7 @@ export const operationSchemas = {
   InternalPackageOrderController_create: { body: PackageOrderCreateRequestSchema, response: PackageOrderCreatedSchema },
   InternalReferralController_code: { response: ReferralCodeResponseSchema },
   InternalRecipientsController_recipients: { response: z.array(CareRecipientSchema) },
+  InternalPhoneChangedNumberController_changed: { body: PhoneChangedNumberRequestSchema, response: PhoneChangedNumberResponseSchema },
   InternalReferralController_attribute: { body: ReferralAttributionRequestSchema, response: ReferralAttributionResponseSchema },
   SafetyDictionaryController_listSafetyDictionaryVersions: { response: z.array(z.record(z.string(), z.record(z.string(), z.unknown()))) },
   SafetyDictionaryController_uploadSafetyDictionaryVersion: { body: SafetyDictionaryBundleSchema, response: z.record(z.string(), z.record(z.string(), z.unknown())) },

@@ -1291,6 +1291,37 @@ paths:
       tags:
       - patient
       x-required-permission: public
+  /internal/v1/phone-reverifications:changed-number:
+    post:
+      operationId: InternalPhoneChangedNumberController_changed
+      parameters:
+      - in: header
+        name: X-Internal-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhoneChangedNumberRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PhoneChangedNumberResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - patient
+      x-required-permission: public
   /internal/v1/referrals/attributions:
     post:
       operationId: InternalReferralController_attribute
@@ -67939,6 +67970,23 @@ components:
             $ref: "#/components/schemas/PharmacyWorklistEntry"
         nextCursor:
           type: string
+    PhoneChangedNumberRequest:
+      type: object
+      properties:
+        phoneHash:
+          type: string
+          pattern: "[0-9a-f]{64}"
+        tenantId:
+          type: string
+          format: uuid
+      required:
+      - phoneHash
+      - tenantId
+    PhoneChangedNumberResponse:
+      type: object
+      properties:
+        flagged:
+          type: boolean
     PhoneReverificationState:
       type: object
       properties:

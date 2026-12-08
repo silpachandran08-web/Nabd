@@ -202,6 +202,9 @@ paths:
         "400":
           description: VALIDATION - malformed phone only
           content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+        "429":
+          description: "PLT-008: too many OTP requests from this IP (Retry-After set). Depends on the caller's IP only, never on the clinic or number."
+          content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
 
   /auth/otp/verify:
     post:

@@ -54,7 +54,8 @@
         "visit_intake_offer",
         "complaint_ack",
         "complaint_status",
-        "complaint_escalated"
+        "complaint_escalated",
+        "queue_reassigned"
       ]
     },
     "priority": {

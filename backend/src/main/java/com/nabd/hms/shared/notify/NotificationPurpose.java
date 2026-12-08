@@ -134,7 +134,9 @@ public enum NotificationPurpose {
     /** COM-058: the complaint was closed (the person who complained); 2 params: first name, the public reference. Never the resolution note. */
     COMPLAINT_STATUS("complaint_status", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** COM-058: a complaint was escalated to the next level (staff recipient: the owners); 2 params: the public reference, the new level (L2 or L3). No patient data. The clinic's template is a Meta approval (external). */
-    COMPLAINT_ESCALATED("complaint_escalated", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY);
+    COMPLAINT_ESCALATED("complaint_escalated", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** ACC-022: the desk moved the waiting patient to another doctor of the same department; 3 params: first name, doctor's display name, new token number. No clinical content. */
+    QUEUE_REASSIGNED("queue_reassigned", ConsentClass.MESSAGING, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS);
 
     private final String code;
     private final ConsentClass consentClass;
