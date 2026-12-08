@@ -70,9 +70,12 @@ class BillingPricing {
         java.util.Map<String, PharmacyChargeRow> catalogue = trusted ? java.util.Map.of()
                 : configCache.enabled() ? cachedCatalogue(tenantId, codes, c -> repo.findCatalogueCharges(tenantId, c))
                 : repo.findCatalogueCharges(tenantId, codes);
+        // PHL-001: prescription-only also by schedule class or linked drug, not only the is_rx flag (one gate for the counter and the visit bill)
+        java.util.Set<UUID> rxOnly = trusted ? java.util.Set.of() : pharmacy.rxOnly(catalogue.values().stream()
+                .filter(x -> !x.isRx()).map(PharmacyChargeRow::id).toList());
         for (LineItemRequest li : lines) {
             PharmacyChargeRow c = catalogue.get(li.chargeCode());
-            if (c != null && (c.stocked() || c.isRx()) && !c.active()) { // H-04: an inactive Rx code must not fall through to free text
+            if (c != null && (c.stocked() || c.isRx() || rxOnly.contains(c.id())) && !c.active()) { // H-04: an inactive Rx code must not fall through to free text
                 throw new ApiException(HttpStatus.CONFLICT, "item-inactive", "Item no longer sold",
                         c.name() + " has been deactivated and can't be billed. Remove it from the bill.");
             }
@@ -95,7 +98,7 @@ class BillingPricing {
             if (o == null) {
                 if (c.stocked()) pharmacy.requireWithinMrp(c.id(), list); // PHL-021
                 out.add(new LineItemInput(li.chargeCode(), c.name(), c.category(), li.quantity(), list, c.taxRatePercent(),
-                        c.id(), list, tier, null, null, null, c.isRx(), li.prescriptionItemId(), li.shortfallReason(), li.paperRxLineId()));
+                        c.id(), list, tier, null, null, null, c.isRx() || rxOnly.contains(c.id()), li.prescriptionItemId(), li.shortfallReason(), li.paperRxLineId()));
                 continue;
             }
             requireDiscountRight(canDiscount);
@@ -105,7 +108,7 @@ class BillingPricing {
             }
             if (c.stocked()) pharmacy.requireWithinMrp(c.id(), o.unitPrice()); // PHL-021
             out.add(new LineItemInput(li.chargeCode(), c.name(), c.category(), li.quantity(), o.unitPrice(), c.taxRatePercent(),
-                    c.id(), list, tier, reason, o.note(), staffId, c.isRx(), li.prescriptionItemId(), li.shortfallReason(), li.paperRxLineId()));
+                    c.id(), list, tier, reason, o.note(), staffId, c.isRx() || rxOnly.contains(c.id()), li.prescriptionItemId(), li.shortfallReason(), li.paperRxLineId()));
         }
         return out;
     }

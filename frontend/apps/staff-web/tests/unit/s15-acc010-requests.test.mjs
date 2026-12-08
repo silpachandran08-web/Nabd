@@ -63,3 +63,17 @@ test("ACC-046: a sibling group shows one note with its size, a single booking no
   assert.equal(groupNote(1), null);
   assert.equal(groupNote(undefined), null);
 });
+
+test("ACC-010 phone: SoloToday renders RequestsCard above the queue; the card stays permission-gated and hides when empty", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (p) => readFileSync(new URL(`../../app/${p}`, import.meta.url), "utf8");
+  const today = read("components/solo/SoloToday.tsx");
+  assert.match(today, /import RequestsCard from "\.\.\/requests\/RequestsCard"/);
+  const i = today.indexOf("<RequestsCard />");
+  assert.ok(i > 0 && i < today.indexOf("<Skeleton rows={5}"), "card sits above the queue states");
+  assert.equal(today.match(/<RequestsCard \/>/g).length, 1);
+  const card = read("components/requests/RequestsCard.tsx");
+  assert.match(card, /<Can permission="queue:create">/, "absent without queue:create");
+  assert.match(card, /items\.length === 0\) return null/, "absent when nothing waits");
+  assert.match(card, />Accept</, "single-tap accept");
+});

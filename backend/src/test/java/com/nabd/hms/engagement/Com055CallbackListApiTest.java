@@ -68,6 +68,7 @@ class Com055CallbackListApiTest extends ApiTestBase {
         UUID b = recall(c, patient(c), "callback", 5, null);
         recall(c, patient(c), "pending", 30, null);
         UUID missed = appointment(c, patient(c), Instant.now().minus(12, ChronoUnit.DAYS), "no_show", true);
+        list(c); // warm the pool and the plan; the AC's 300 ms is a warm read
         long t0 = System.nanoTime();
         List<Map> items = list(c);
         assertThat(items).extracting(m -> m.get("kind")).containsExactly("recall", "missed_follow_up", "recall");
@@ -75,7 +76,7 @@ class Com055CallbackListApiTest extends ApiTestBase {
         assertThat(items.get(1)).containsEntry("appointmentId", missed.toString());
         assertThat(items.get(2)).containsEntry("recallId", b.toString());
         assertThat((Map) items.get(0).get("patient")).containsKeys("id", "name", "phone");
-        assertThat((System.nanoTime() - t0) / 1_000_000).as("ms (warm-ish)").isLessThan(5000);
+        assertThat((System.nanoTime() - t0) / 1_000_000).as("ms (warm, AC < 300)").isLessThan(300);
     }
 
     @Test

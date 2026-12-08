@@ -29,7 +29,7 @@ class SpecialtyPackagesImpl implements SpecialtyPackages {
                                BigDecimal packagePrice, int validityDays, UUID chargeHeadId) {
         var created = catalogue.create(tenantId, staffId, new PackageWriteRequest(name, "session", speciality, null, packagePrice, false,
                 validityDays, "purchase_date", null, null, null,
-                List.of(new PackageItemInput("procedure", name, sessions, unitListPrice, null, chargeHeadId))));
+                List.of(new PackageItemInput("procedure", name, sessions, unitListPrice, null, chargeHeadId))), null);
         return UUID.fromString(created.id());
     }
 

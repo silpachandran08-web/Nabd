@@ -5,6 +5,7 @@ import com.nabd.hms.organization.dpa.SimplePdf;
 import com.nabd.hms.patient.api.CareRecipients;
 import com.nabd.hms.patient.securelink.SecureLinkService;
 import com.nabd.hms.shared.FileStore;
+import com.nabd.hms.specialty.api.ProcedurePostCare;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.nabd.hms.shared.notify.NotificationPort;
@@ -42,9 +43,11 @@ class CareFanoutService {
     private final SecureLinkService links;
     private final TenantContext tenantContext;
     private final ObjectMapper json;
+    private final ProcedurePostCare postCare;
 
     CareFanoutService(JdbcTemplate jdbc, CareRecipients care, NotificationPort notifications, FileStore files, SecureLinkService links,
-                      TenantContext tenantContext, ObjectMapper json) {
+                      TenantContext tenantContext, ObjectMapper json, ProcedurePostCare postCare) {
+        this.postCare = postCare;
         this.files = files;
         this.links = links;
         this.tenantContext = tenantContext;
@@ -98,6 +101,33 @@ class CareFanoutService {
             }
         }
         return any ? out : List.of();
+    }
+
+    /** specialty.session.completed.v1 (sessionId, CLN-048): the clinic's own post-care text for the procedure, as a PDF behind an OTP secure link, to the patient and record-scope caregivers. Nothing is written by us: no text, no message. */
+    void procedurePostCare(UUID sessionId) {
+        var text = postCare.forSession(tenantContext.current(), sessionId);
+        if (text.isEmpty() || notifications.requested("procedure-post-care:" + sessionId + ":")) {
+            return; // nothing to send, or redelivered: no second file or link
+        }
+        UUID patient = text.get().patientId();
+        List<CareRecipients.Recipient> to = care.recipients(patient, CareRecipients.MessageClass.CLINICAL);
+        if (to.isEmpty() || !notifications.sendable(NotificationPurpose.SECURE_LINK, "en")) {
+            log.info("procedure post-care skipped: no recipient or no approved secure_link template"); // log-phi-ok: fixed text
+            return;
+        }
+        List<String> pages = new ArrayList<>();
+        pages.add(jdbc.queryForObject("SELECT name FROM tenants WHERE id = ?", String.class, tenantContext.current()));
+        pages.add("Post-care instructions: " + text.get().procedureName());
+        pages.add("");
+        pages.addAll(List.of(text.get().postCare().strip().split("\\R"))); // the clinic's wording as written; SimplePdf wraps long lines
+        UUID file = files.storeGenerated(null, "claim_pack", "application/pdf", SimplePdf.render(pages), patient, text.get().queueEntryId());
+        Integer days = jdbc.queryForObject("SELECT secure_link_ttl_days FROM tenants WHERE id = ?", Integer.class, tenantContext.current());
+        for (CareRecipients.Recipient r : to) {
+            links.issueFromChat("document", file, patient, r.patientId(), Duration.ofDays(days)).ifPresent(l -> notifications.request(new NotificationRequest(
+                    NotificationPurpose.SECURE_LINK, "care_clinical", patient, r.patientId(), null, null,
+                    List.of(jdbc.queryForObject("SELECT split_part(name, ' ', 1) FROM patients WHERE id = ?", String.class, r.patientId()), l.url()),
+                    null, null, null, "procedure-post-care:" + sessionId + ":" + r.patientId())));
+        }
     }
 
     /** scheduling.appointment.no_show.v1 (appointmentId): caregivers of an elderly member only. */

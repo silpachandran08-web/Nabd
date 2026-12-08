@@ -81,3 +81,46 @@ test("wiring: the four forms use the shared validation, E.164 and the unsaved-fo
   const co = src("(clinic)/checkout/[queueEntryId]/page.tsx");
   assert.match(co, /discountSchema/); assert.match(co, /useUnsavedGuard/);
 });
+
+// Rev-code-2 (FEF-033 criteria 4 and 5): the guard really asks the browser, and server field errors reach the same fields.
+test("unsaved guard: only while dirty, and it asks the browser to confirm", async () => {
+  const React = (await import("react")).default;
+  const { useUnsavedGuard, warnBeforeUnload } = await import("../../app/lib/formValidation.ts");
+  const ev = { prevented: false, returnValue: undefined, preventDefault() { this.prevented = true; } };
+  warnBeforeUnload(ev);
+  assert.equal(ev.prevented, true); assert.equal(ev.returnValue, "");
+  // run the hook against a stub window with a minimal dispatcher: dirty registers, clean does not, cleanup removes it
+  const listeners = new Set();
+  globalThis.window = { addEventListener: (_t, f) => listeners.add(f), removeEventListener: (_t, f) => listeners.delete(f) };
+  const internals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+  const prev = internals.H;
+  let cleanup;
+  internals.H = { useEffect: (fn) => { cleanup = fn(); } };
+  try {
+    useUnsavedGuard(false); assert.equal(listeners.size, 0, "a clean form never warns");
+    useUnsavedGuard(true); assert.equal(listeners.size, 1);
+    const [guard] = [...listeners]; guard(ev);
+    assert.equal(ev.prevented, true);
+    cleanup(); assert.equal(listeners.size, 0, "leaving the dirty state removes the warning");
+    // two dirty forms: closing the first keeps the guard for the second
+    useUnsavedGuard(true); const closeA = cleanup;
+    useUnsavedGuard(true); const closeB = cleanup;
+    assert.equal(listeners.size, 2);
+    closeA(); assert.equal(listeners.size, 1, "the other dirty form is still guarded");
+    closeB(); assert.equal(listeners.size, 0);
+  } finally { internals.H = prev; delete globalThis.window; }
+});
+
+test("server field errors: a 400 maps field -> first message (the keys the form inputs use)", async () => {
+  const { ApiError } = await import("@nabd/api-client");
+  const e = new ApiError(400, { title: "Bad", errors: [{ field: "phone", message: "Already registered" }, { field: "phone", message: "second" }, { field: "name", message: "Too long" }] });
+  assert.deepEqual(e.fieldErrors(), { phone: "Already registered", name: "Too long" });
+  assert.deepEqual(new ApiError(500, { title: "x" }).fieldErrors(), {});
+});
+
+test("server field errors are wired in check-in and checkout (walk-in and booking use fe.fail too)", () => {
+  const src = (p) => readFileSync(new URL(`../../app/${p}`, import.meta.url), "utf8");
+  for (const f of ["components/arrivals/CheckInDialog.tsx", "(clinic)/checkout/[queueEntryId]/page.tsx", "components/arrivals/walk-in/WalkInDialog.tsx", "(clinic)/schedule/NewAppointmentDialog.tsx"])
+    assert.match(src(f), /fe\.fail\(/, f);
+});
+

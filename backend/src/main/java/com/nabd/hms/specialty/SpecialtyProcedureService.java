@@ -220,7 +220,7 @@ public class SpecialtyProcedureService {
         }
         record(tenantId, scope.staffId(), ip, "specialty_session.recorded", "procedure_sessions", id, null, after);
         events.publish(tenantId, DomainEventType.SPECIALTY_SESSION_COMPLETED, id,
-                Map.of("patientRef", refs.refFor(patientId), "procedureId", procedureId.toString(), "hasPostCare", item.postCare() != null));
+                Map.of("patientRef", refs.refFor(patientId), "procedureId", procedureId.toString(), "sessionId", id.toString(), "hasPostCare", item.postCare() != null));
         return id;
     }
 

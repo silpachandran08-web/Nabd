@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 @Component
 public class ButtonTokens {
 
-    private static final Pattern ACTION = Pattern.compile("[A-Za-z0-9_:.-]{1,40}");
+    private static final Pattern ACTION = Pattern.compile("[A-Za-z0-9_:.-]{1,64}");
     private final byte[] key;
     private final Clock clock;
 
