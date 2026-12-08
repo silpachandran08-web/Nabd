@@ -6,7 +6,7 @@ import Link from "next/link";
 import { can } from "../../../lib/permissions";
 import type { AuthedFetch, PatientDetail, PrescriptionItem, Row } from "../shared";
 import AttachmentsPanel from "../AttachmentsPanel";
-import DoctorOrders from "../DoctorOrders";
+import DoctorOrders from "../DoctorOrders.tsx";
 import NurseTasks from "./NurseTasks";
 import FollowUpPanel from "../FollowUpPanel";
 import type { Recall } from "../recall";

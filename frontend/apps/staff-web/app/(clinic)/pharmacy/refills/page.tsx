@@ -2,7 +2,7 @@
 
 import AccessGate from "../../../components/ui/AccessGate";
 import setupStyles from "../../setup/setup.module.css";
-import RefillLane from "./RefillLane";
+import RefillLane from "./RefillLane.tsx";
 
 // PHL-015 / PHL-031: the refill lane. Needs pharmacy:dispense (the API's own permission); without it the page never mounts or fetches.
 export default function RefillsPage() {
