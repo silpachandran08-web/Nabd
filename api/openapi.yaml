@@ -2557,6 +2557,14 @@ paths:
       responses:
         "202": { description: "Export started { id, status: running, estimateMinutes }" }
 
+  /setup/export-branches:
+    get:
+      tags: [Setup]
+      summary: Branches the owner may pick for a full export (ADM-015); their own clinic plus, for the brand owner account, the brand's other branches. setup:export; a non-owner sees only its own clinic. Ids and names, no PHI. Pass the chosen ids as branchIds on POST /setup/export-jobs (omit for this clinic only). 403 BRANCH_NOT_ALLOWED when a branchId is not owned.
+      x-required-permission: setup:export
+      responses:
+        "200": { description: "Branch options", content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/DataExportBranchOption" } } } } }
+
   /setup/licences:
     get:
       tags: [Setup]
@@ -4005,7 +4013,7 @@ paths:
               required: [status]
               properties:
                 status: { type: string, enum: [waiting, vitals_pending, vitals_done, in_consult, checkout_pending, no_show], description: "completed is not accepted here: only billing checkout completes a visit" }
-                expectedStatus: { type: string, description: "The status the caller's screen shows (compare-and-set). Optional: when given and stale the move is refused with 409; when absent the move is not checked." }
+                expectedStatus: { type: string, minLength: 1, description: "The status the caller's screen shows (compare-and-set). Optional: when given and stale the move is refused with 409; when absent the move is not checked." }
       responses:
         "200": { description: "Updated", content: { application/json: { schema: { $ref: "#/components/schemas/QueueEntry" } } } }
         "400": { description: "Illegal transition (type illegal-transition), e.g. no_show from in_consult", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
@@ -11559,6 +11567,14 @@ components:
         items: { type: array, items: { $ref: "#/components/schemas/ImportDuplicateRow" } }
         nextAfterRow: { type: [integer, "null"] }
 
+    DataExportBranchOption:
+      type: object
+      required: [id, name, current]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        branchCode: { type: string, nullable: true }
+        current: { type: boolean, description: "True for the clinic the owner is signed in to" }
     ExportJob:
       type: object
       properties:

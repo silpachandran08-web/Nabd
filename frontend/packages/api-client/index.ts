@@ -64,6 +64,8 @@ export type RequestOptions = {
   body?: unknown; /** Sent as-is (a File, a Blob): set Content-Type in `headers`. */ rawBody?: BodyInit; signal?: AbortSignal; idempotencyKey?: string; as?: "blob" | "text"; headers?: Record<string, string>;
   /** A 401 is the answer (e.g. a wrong MFA code), not an expired session: no refresh, no sign-out. */
   keepSession?: boolean;
+  /** Never re-send automatically (502/503/504 or network error): for calls the server counts per attempt, e.g. a PIN. */
+  noRetry?: boolean;
 };
 
 const MUTATING = new Set(["POST", "PUT", "PATCH"]);
@@ -116,11 +118,11 @@ export function createClient(o: ClientOptions) {
         if (res.status === 401 && o.refresh && token && !opts.keepSession) {
           if (await refreshOnce(token)) { token = o.getToken(); res = await attempt(method, url, token, opts, key); }
         }
-        if (!(mutating && RETRY_STATUS.has(res.status) && n < MAX_RETRIES)) break;
+        if (!(mutating && !opts.noRetry && RETRY_STATUS.has(res.status) && n < MAX_RETRIES)) break;
       } catch (e) {
         // Network errors only; a timeout, a caller abort or a refresh failure is not retried.
         const net = e instanceof TypeError;
-        if (!(mutating && net && n < MAX_RETRIES) || opts.signal?.aborted) throw e;
+        if (!(mutating && !opts.noRetry && net && n < MAX_RETRIES) || opts.signal?.aborted) throw e;
       }
       const base = o.retryDelayMs ?? 300;
       await new Promise((r) => setTimeout(r, base * 2 ** n * (0.5 + Math.random())));

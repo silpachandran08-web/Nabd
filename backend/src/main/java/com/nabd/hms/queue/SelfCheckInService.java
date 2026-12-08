@@ -54,7 +54,8 @@ class SelfCheckInService {
     }
 
     /** What the transaction decided: a result, or an error to throw once the attempt and the exception item have committed. */
-    private record Outcome(Result result, ApiException failure) {
+    private record Outcome(Result result, ApiException failure, QueueEntryResponse entry) {
+        Outcome(Result result, ApiException failure) { this(result, failure, null); }
     }
 
     private final TenantScope tenantScope;
@@ -109,7 +110,8 @@ class SelfCheckInService {
         }
         Outcome o = tenantScope.run(tid, () -> attempt(tid, appointmentId, walkInDoctorId, patientRef, channel, lat, lng, accuracyM, actedByRef));
         if (o.failure() != null) throw o.failure();
-        return o.result();
+        var e = tenantScope.run(tid, () -> callOrder.annotate(List.of(o.entry())).get(0)); // ACC-003: annotate after the check-in tx commits, as QueueController does
+        return new Result(e.id(), e.tokenNumber(), e.position(), e.expectedRange());
     }
 
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the caller's tenant tx
@@ -166,9 +168,9 @@ class SelfCheckInService {
         String relation = by == null ? null : by.relation();
         CheckInRequest req = appt != null ? new CheckInRequest(appt.id(), appt.patientId(), appt.doctorId(), "online", null, null, actor, relation)
                 : new CheckInRequest(null, patientId, walkInDoctorId, "online", null, null, actor, relation);
-        QueueEntryResponse e = callOrder.checkInAnnotated(tid, null, req); // null staff = the patient via the Edge (QueueService audits it)
+        QueueEntryResponse e = callOrder.checkIn(tid, null, req); // null staff = the patient via the Edge (QueueService audits it)
         repo.recordAttempt(tid, attemptId, appt == null ? null : appt.id(), channel, distance, "checked_in");
-        return new Outcome(new Result(e.id(), e.tokenNumber(), e.position(), e.expectedRange()), null);
+        return new Outcome(null, null, e);
     }
 
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY) // marker: always called inside the caller's tenant tx

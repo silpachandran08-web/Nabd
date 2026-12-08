@@ -52,7 +52,7 @@ public class QueueController {
     @PostMapping("/check-in")
     @PreAuthorize("hasAuthority('queue:create')")
     public ResponseEntity<QueueEntryResponse> checkIn(@CurrentTenant UUID tenantId, @CurrentStaff UUID staffId, @Valid @RequestBody CheckInRequest req) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(callOrder.checkInAnnotated(tenantId, staffId, req));
+        return ResponseEntity.status(HttpStatus.CREATED).body(callOrder.annotate(List.of(service.checkIn(tenantId, staffId, req))).get(0)); // ACC-003: check-in commits (releasing the doctor-day lock) before the ETA/placement read
     }
 
     @GetMapping

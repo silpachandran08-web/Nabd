@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { lockedMessage } from "./lib/pinPolicy";
-import { apiFetch, refreshSession, unlockMessage } from "./lib/apiClient";
+import { refreshSession, unlockMessage } from "./lib/apiClient";
+import { api, ApiError } from "./lib/api";
 import { signOut as endSession } from "./lib/session";
 import { clampIdleMinutes, idlePhase, IDLE_POLICY_KEY, onLockMessage, persistLock, persistUnlock, readLockedAt } from "./lib/idleLock";
 
@@ -13,8 +14,6 @@ import { clampIdleMinutes, idlePhase, IDLE_POLICY_KEY, onLockMessage, persistLoc
 // broadcast to other tabs. The page tree is never unmounted by a lock, so an in-progress note survives,
 // but it is `inert` while locked; a tab that OPENS locked does not render the page at all.
 // Unlocking re-checks the PIN only; the existing session/access token is untouched.
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/v1";
-
 export default function IdleLockGuard({ children }: { children: React.ReactNode }) {
   const t = useTranslations("shell.idleLock");
   const router = useRouter();
@@ -51,9 +50,8 @@ export default function IdleLockGuard({ children }: { children: React.ReactNode 
   // Clinic idle timeout (setup:view only; anyone who cannot read it keeps the 5 min default).
   useEffect(() => {
     if (!hasToken()) return;
-    apiFetch("/setup/policies") // PLT-001: refresh-on-401
-      .then((r) => (r.ok ? r.json() : []))
-      .then((rows: { policyKey: string; value: string }[]) => {
+    api.get<{ policyKey: string; value: string }[]>("/setup/policies") // PLT-001: refresh-on-401
+      .then((rows) => {
         const row = Array.isArray(rows) ? rows.find((x) => x.policyKey === IDLE_POLICY_KEY) : undefined;
         setTimeoutMs(clampIdleMinutes(row?.value) * 60_000);
       })
@@ -100,19 +98,13 @@ export default function IdleLockGuard({ children }: { children: React.ReactNode 
         setError(unlockMessage(401, null, true));
         return;
       }
-      const token = localStorage.getItem("nabd_access_token");
-      const res = await fetch(`${API_BASE}/auth/unlock`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ pin }),
-      });
-      if (res.status === 423) { // locked out: say so, distinct from a wrong PIN
-        const problem = await res.json().catch(() => ({}));
-        setError(lockedMessage(problem?.retryAfterSeconds));
-        return;
-      }
-      if (!res.ok) {
-        setError(unlockMessage(res.status, res.headers.get("Retry-After"), false));
+      // keepSession: a 401 here is a wrong PIN (the token was just refreshed), not an expired session.
+      try {
+        await api.post("/auth/unlock", { pin }, { keepSession: true, noRetry: true });
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        if (e.status === 423) setError(lockedMessage(e.problem.retryAfterSeconds as number | undefined)); // locked out: distinct from a wrong PIN
+        else setError(unlockMessage(e.status, e.problem.retryAfterSeconds == null ? null : String(e.problem.retryAfterSeconds), false));
         return;
       }
       persistUnlock();

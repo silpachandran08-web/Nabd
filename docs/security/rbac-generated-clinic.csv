@@ -404,6 +404,7 @@ owner,GET /v1/setup/compliance-health,compliance:view,allow
 owner,GET /v1/setup/consent-contact,setup:view,allow
 owner,GET /v1/setup/dpa,setup:view,allow
 owner,GET /v1/setup/dpa/acceptances/{id}/pdf,setup:view,allow
+owner,GET /v1/setup/export-branches,setup:export,allow
 owner,GET /v1/setup/export-jobs,setup:view,allow
 owner,GET /v1/setup/export-jobs/{id},setup:export,allow
 owner,GET /v1/setup/go-live/checks,setup:view,allow
@@ -1371,6 +1372,7 @@ owner_doctor,GET /v1/setup/compliance-health,compliance:view,allow
 owner_doctor,GET /v1/setup/consent-contact,setup:view,allow
 owner_doctor,GET /v1/setup/dpa,setup:view,allow
 owner_doctor,GET /v1/setup/dpa/acceptances/{id}/pdf,setup:view,allow
+owner_doctor,GET /v1/setup/export-branches,setup:export,allow
 owner_doctor,GET /v1/setup/export-jobs,setup:view,allow
 owner_doctor,GET /v1/setup/export-jobs/{id},setup:export,allow
 owner_doctor,GET /v1/setup/go-live/checks,setup:view,allow
@@ -2338,6 +2340,7 @@ doctor,GET /v1/setup/compliance-health,compliance:view,deny-403
 doctor,GET /v1/setup/consent-contact,setup:view,deny-403
 doctor,GET /v1/setup/dpa,setup:view,deny-403
 doctor,GET /v1/setup/dpa/acceptances/{id}/pdf,setup:view,deny-403
+doctor,GET /v1/setup/export-branches,setup:export,deny-403
 doctor,GET /v1/setup/export-jobs,setup:view,deny-403
 doctor,GET /v1/setup/export-jobs/{id},setup:export,deny-403
 doctor,GET /v1/setup/go-live/checks,setup:view,deny-403
@@ -3305,6 +3308,7 @@ nurse,GET /v1/setup/compliance-health,compliance:view,deny-403
 nurse,GET /v1/setup/consent-contact,setup:view,deny-403
 nurse,GET /v1/setup/dpa,setup:view,deny-403
 nurse,GET /v1/setup/dpa/acceptances/{id}/pdf,setup:view,deny-403
+nurse,GET /v1/setup/export-branches,setup:export,deny-403
 nurse,GET /v1/setup/export-jobs,setup:view,deny-403
 nurse,GET /v1/setup/export-jobs/{id},setup:export,deny-403
 nurse,GET /v1/setup/go-live/checks,setup:view,deny-403
@@ -4272,6 +4276,7 @@ receptionist,GET /v1/setup/compliance-health,compliance:view,deny-403
 receptionist,GET /v1/setup/consent-contact,setup:view,deny-403
 receptionist,GET /v1/setup/dpa,setup:view,deny-403
 receptionist,GET /v1/setup/dpa/acceptances/{id}/pdf,setup:view,deny-403
+receptionist,GET /v1/setup/export-branches,setup:export,deny-403
 receptionist,GET /v1/setup/export-jobs,setup:view,deny-403
 receptionist,GET /v1/setup/export-jobs/{id},setup:export,deny-403
 receptionist,GET /v1/setup/go-live/checks,setup:view,deny-403
@@ -5239,6 +5244,7 @@ frontdesk_vitals,GET /v1/setup/compliance-health,compliance:view,deny-403
 frontdesk_vitals,GET /v1/setup/consent-contact,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/dpa,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/dpa/acceptances/{id}/pdf,setup:view,deny-403
+frontdesk_vitals,GET /v1/setup/export-branches,setup:export,deny-403
 frontdesk_vitals,GET /v1/setup/export-jobs,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/export-jobs/{id},setup:export,deny-403
 frontdesk_vitals,GET /v1/setup/go-live/checks,setup:view,deny-403
@@ -6206,6 +6212,7 @@ lab_technician,GET /v1/setup/compliance-health,compliance:view,deny-403
 lab_technician,GET /v1/setup/consent-contact,setup:view,deny-403
 lab_technician,GET /v1/setup/dpa,setup:view,deny-403
 lab_technician,GET /v1/setup/dpa/acceptances/{id}/pdf,setup:view,deny-403
+lab_technician,GET /v1/setup/export-branches,setup:export,deny-403
 lab_technician,GET /v1/setup/export-jobs,setup:view,deny-403
 lab_technician,GET /v1/setup/export-jobs/{id},setup:export,deny-403
 lab_technician,GET /v1/setup/go-live/checks,setup:view,deny-403

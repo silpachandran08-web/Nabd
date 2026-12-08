@@ -1,7 +1,7 @@
 // ADM-015: the export drawer's request body, progress end states and error messages.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const { DATASETS, FORMATS, STEP_UP_TARGET, startBody, finished, size, startError } = await import("../../app/lib/dataExport.ts");
+const { showBranchPicker, DATASETS, FORMATS, STEP_UP_TARGET, startBody, finished, size, startError } = await import("../../app/lib/dataExport.ts");
 
 test("the body names the scope, the picked datasets and the format; the step-up target is fixed", () => {
   assert.deepEqual(startBody(["patients", "files"], "fhir_ndjson"), { scope: "full_tenant", datasets: ["patients", "files"], format: "fhir_ndjson" });
@@ -53,4 +53,19 @@ test("T1-BUG-3 UI: Export data is absent unless the session is the clinic Owner 
   store.set("nabd_access_token", token({ permissions: ["setup:view", "setup:export"], owner: true }));
   assert.equal(isOwner() && can("setup:export"), true, "the Owner sees it");
   delete globalThis.window; delete globalThis.localStorage;
+});
+
+test("ADM-015 branch picker: hidden for one branch, body carries branchIds only when picked, drawer loads options with error and retry", async () => {
+  const one = [{ id: "a", name: "A", branchCode: null, current: true }];
+  assert.equal(showBranchPicker(null), false);
+  assert.equal(showBranchPicker(one), false);
+  assert.equal(showBranchPicker([...one, { id: "b", name: "B", branchCode: "B1", current: false }]), true);
+  assert.deepEqual(startBody(["patients"], "csv", ["a", "b"]), { scope: "full_tenant", datasets: ["patients"], format: "csv", branchIds: ["a", "b"] });
+  assert.ok(!("branchIds" in startBody(["patients"], "csv", [])));
+  assert.match(startError({ status: 403, code: "BRANCH_NOT_ALLOWED" }), /branches you own/);
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../app/components/setup/ExportDrawer.tsx", import.meta.url), "utf8");
+  assert.match(src, /\/setup\/export-branches/);
+  assert.match(src, /\{multi && branches && \(/);
+  assert.match(src, /branchState === "error"/);
 });

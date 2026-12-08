@@ -331,6 +331,7 @@ export const DailySummaryPreviewResponseSchema = z.object({ date: z.string().opt
 export const DailySummaryRecipientSchema = z.object({ staffId: z.string().optional() });
 export const DailySummarySettingsRequestSchema = z.object({ combined: z.boolean().optional(), enabled: z.boolean().optional(), recipients: z.array(DailySummaryRecipientSchema), sendAt: z.string().optional() });
 export const DailySummarySettingsResponseSchema = z.object({ branches: z.number().int().optional(), candidates: z.array(DailySummaryCandidateSchema).optional(), combined: z.boolean().optional(), enabled: z.boolean().optional(), recipients: z.array(DailySummaryRecipientSchema).optional(), sendAt: z.string().optional() });
+export const DataExportBranchOptionSchema = z.object({ branchCode: z.string().optional(), current: z.boolean().optional(), id: z.string().optional(), name: z.string().optional() });
 export const DataExportDownloadRequestSchema = z.object({ otp: z.string().min(1) });
 export const DataExportRequestSchema = z.object({ branchIds: z.array(z.string()).optional(), datasets: z.array(z.string()).optional(), format: z.string().min(1), scope: z.string().optional() });
 export const DataQualityItemSchema = z.object({ displayName: z.string().optional(), patientId: z.string().optional(), rawPhone: z.string().optional() });
@@ -2647,6 +2648,7 @@ export const operationSchemas = {
   DpaController_accept: { body: DpaAcceptRequestSchema, response: DpaAcceptResponseSchema },
   DpaController_pdf: { response: z.string() },
   DpaController_requestOtp: { response: DpaOtpChallengeResponseSchema },
+  DataExportController_branches: { response: z.array(DataExportBranchOptionSchema) },
   SetupController_exportJobs: { response: z.array(ExportJobResponseSchema) },
   DataExportController_start: { body: DataExportRequestSchema, response: StartedSchema },
   DataExportController_get: { response: JobSchema },

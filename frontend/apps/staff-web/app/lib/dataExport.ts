@@ -28,7 +28,14 @@ export type DatasetProgress = { name: string; rows: number | null; status: strin
 export type ExportJob = { id: string; status: string; format: string; datasets: DatasetProgress[]; linkSent: boolean; linkExpiresAt: string | null;
   bytes: number | null; archiveSha256: string | null };
 
-export const startBody = (datasets: string[], format: ExportFormat) => ({ scope: "full_tenant", datasets, format });
+/** GET /v1/setup/export-branches: the branches this owner owns (ids and names only). */
+export type BranchOption = { id: string; name: string; branchCode: string | null; current: boolean };
+
+/** The picker is for owners of more than one branch; a single-branch tenant never sees it. */
+export const showBranchPicker = (options: BranchOption[] | null) => !!options && options.length > 1;
+
+export const startBody = (datasets: string[], format: ExportFormat, branchIds?: string[]) =>
+  ({ scope: "full_tenant", datasets, format, ...(branchIds && branchIds.length > 0 ? { branchIds } : {}) });
 
 export const finished = (status: string | undefined) => status === "done" || status === "failed";
 
@@ -48,6 +55,7 @@ export function startError(e: unknown): string {
   if (!p) return "Couldn't reach the server. No export was started.";
   if (p.code === "EXPORT_RUNNING") return "An export is already running for this clinic. Wait for it to finish.";
   if (p.code === "STEP_UP_REQUIRED" || p.status === 401) return "The authenticator code was not accepted. Enter a fresh code.";
+  if (p.code === "BRANCH_NOT_ALLOWED") return "You can only export branches you own. Refresh and pick again.";
   if (p.status === 403) return "Only the clinic owner can export all data.";
   return "Couldn't start the export. Try again.";
 }

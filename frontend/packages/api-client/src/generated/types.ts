@@ -300,6 +300,7 @@ export type DailySummaryPreviewResponse = { date?: string; params?: Array<string
 export type DailySummaryRecipient = { staffId?: string; };
 export type DailySummarySettingsRequest = { combined?: boolean; enabled?: boolean; recipients: Array<DailySummaryRecipient>; sendAt?: string; };
 export type DailySummarySettingsResponse = { branches?: number; candidates?: Array<DailySummaryCandidate>; combined?: boolean; enabled?: boolean; recipients?: Array<DailySummaryRecipient>; sendAt?: string; };
+export type DataExportBranchOption = { branchCode?: string; current?: boolean; id?: string; name?: string; };
 export type DataExportDownloadRequest = { otp: string; };
 export type DataExportRequest = { branchIds?: Array<string>; datasets?: Array<string>; format: string; scope?: string; };
 export type DataQualityItem = { displayName?: string; patientId?: string; rawPhone?: string; };
@@ -2645,6 +2646,7 @@ export type Operations = {
   DpaController_accept: { method: "post"; path: "/v1/setup/dpa/accept"; permission: "setup:edit"; pathParams: never; query: never; body: DpaAcceptRequest; response: DpaAcceptResponse };
   DpaController_pdf: { method: "get"; path: "/v1/setup/dpa/acceptances/{id}/pdf"; permission: "setup:view"; pathParams: { id: string; }; query: never; body: never; response: string };
   DpaController_requestOtp: { method: "post"; path: "/v1/setup/dpa/otp"; permission: "setup:edit"; pathParams: never; query: never; body: never; response: DpaOtpChallengeResponse };
+  DataExportController_branches: { method: "get"; path: "/v1/setup/export-branches"; permission: "setup:export"; pathParams: never; query: never; body: never; response: Array<DataExportBranchOption> };
   SetupController_exportJobs: { method: "get"; path: "/v1/setup/export-jobs"; permission: "setup:view"; pathParams: never; query: never; body: never; response: Array<ExportJobResponse> };
   DataExportController_start: { method: "post"; path: "/v1/setup/export-jobs"; permission: "setup:export"; pathParams: never; query: never; body: DataExportRequest; response: Started };
   DataExportController_get: { method: "get"; path: "/v1/setup/export-jobs/{id}"; permission: "setup:export"; pathParams: { id: string; }; query: never; body: never; response: Job };

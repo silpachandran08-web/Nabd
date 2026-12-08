@@ -5,7 +5,7 @@ import Dialog from "../ui/Dialog";
 import styles from "../../(clinic)/setup/setup.module.css";
 import { api } from "../../lib/api";
 import { requestStepUpToken } from "../../lib/stepUp";
-import { DATASETS, FORMATS, STEP_UP_TARGET, finished, size, startBody, startError, type ExportFormat, type ExportJob } from "../../lib/dataExport";
+import { DATASETS, FORMATS, STEP_UP_TARGET, finished, showBranchPicker, size, startBody, startError, type BranchOption, type ExportFormat, type ExportJob } from "../../lib/dataExport";
 
 /**
  * ADM-015 (owner.setup export drawer): choose datasets and a format, confirm with the authenticator, then follow per-dataset
@@ -22,6 +22,18 @@ export default function ExportDrawer({ onClose, onStarted }: { onClose: () => vo
   const [estimate, setEstimate] = useState<number | null>(null);
   const [job, setJob] = useState<ExportJob | null>(null);
   const [pollFailed, setPollFailed] = useState(false);
+  const [branches, setBranches] = useState<BranchOption[] | null>(null);
+  const [branchState, setBranchState] = useState<"loading" | "ready" | "error">("loading");
+  const [pickedBranches, setPickedBranches] = useState<string[]>([]);
+
+  const loadBranches = useCallback(async () => {
+    setBranchState("loading");
+    try {
+      const list = await api.get<BranchOption[]>("/setup/export-branches");
+      setBranches(list); setPickedBranches(list.filter((b) => b.current).map((b) => b.id)); setBranchState("ready");
+    } catch { setBranchState("error"); }
+  }, []);
+  useEffect(() => { void loadBranches(); }, [loadBranches]);
 
   const poll = useCallback(async (id: string) => {
     try { setJob(await api.get<ExportJob>(`/setup/export-jobs/${id}`)); setPollFailed(false); } catch { setPollFailed(true); }
@@ -40,12 +52,15 @@ export default function ExportDrawer({ onClose, onStarted }: { onClose: () => vo
     const su = await requestStepUpToken(code, STEP_UP_TARGET);
     if ("error" in su) { setErr(su.error); setBusy(false); return; }
     try {
-      const r = await api.post<{ id: string; status: string; estimateMinutes: number }>("/setup/export-jobs", startBody(picked, format), { headers: { "X-Step-Up-Token": su.token } });
+      const r = await api.post<{ id: string; status: string; estimateMinutes: number }>("/setup/export-jobs", startBody(picked, format, showBranchPicker(branches) ? pickedBranches : undefined), { headers: { "X-Step-Up-Token": su.token } });
       setJobId(r.id); setEstimate(r.estimateMinutes); setCode(""); onStarted();
       void poll(r.id);
     } catch (x) { setErr(startError(x)); } finally { setBusy(false); }
   }
 
+  const toggleBranch = (id: string) => setPickedBranches((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const allBranches = !!branches && branches.length > 0 && pickedBranches.length === branches.length;
+  const multi = showBranchPicker(branches);
   const toggle = (k: string) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
 
   return (
@@ -70,6 +85,26 @@ export default function ExportDrawer({ onClose, onStarted }: { onClose: () => vo
               ))}
             </div>
           </fieldset>
+          {branchState === "loading" && <p className={styles.hint} role="status">Loading branches…</p>}
+          {branchState === "error" && (
+            <div className={styles.errorState} role="alert">
+              Couldn&apos;t load your branches. The export would cover this clinic only.{" "}
+              <button type="button" className={styles.btn} style={{ minBlockSize: 44 }} onClick={() => void loadBranches()}>Retry</button>
+            </div>
+          )}
+          {multi && branches && (
+            <fieldset className={styles.plainFieldset}>
+              <legend className={styles.label}>Branches</legend>
+              <label className={styles.checkItem} style={{ minBlockSize: 44 }}>
+                <input type="checkbox" checked={allBranches} onChange={() => setPickedBranches(allBranches ? [] : branches.map((b) => b.id))} /> All my branches
+              </label>
+              {branches.map((b) => (
+                <label key={b.id} className={styles.checkItem} style={{ minBlockSize: 44 }}>
+                  <input type="checkbox" checked={pickedBranches.includes(b.id)} onChange={() => toggleBranch(b.id)} /> {b.name}{b.branchCode ? ` (${b.branchCode})` : ""}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <p className={styles.hint}>The download link is sent to your WhatsApp and email. It needs a code sent to your mobile and works for 72 hours and 3 downloads.</p>
           <label className={styles.label} htmlFor="export-otp">Authenticator code</label>
           <input id="export-otp" className={styles.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr" value={code}
@@ -77,7 +112,7 @@ export default function ExportDrawer({ onClose, onStarted }: { onClose: () => vo
           {err && <div className={styles.errorState} role="alert">{err}</div>}
           <div className={styles.actions}>
             <button type="button" className={styles.btn} style={{ minBlockSize: 44 }} disabled={busy} onClick={onClose}>Cancel</button>
-            <button type="submit" className={styles.btnPrimary} style={{ minBlockSize: 44 }} disabled={busy || code.length !== 6 || picked.length === 0}>
+            <button type="submit" className={styles.btnPrimary} style={{ minBlockSize: 44 }} disabled={busy || branchState === "loading" || code.length !== 6 || picked.length === 0 || (multi && pickedBranches.length === 0)}>
               {busy ? "Starting…" : "Start export"}
             </button>
           </div>

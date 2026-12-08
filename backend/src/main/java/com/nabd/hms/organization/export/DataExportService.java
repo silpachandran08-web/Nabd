@@ -198,9 +198,28 @@ public class DataExportService {
         }
         ActorDirectory.Actor actor = actors.findActor(tenant, staffId).orElseThrow(ApiException::notFound);
         audit.record(tenant, "staff", staffId, actor.name(), actor.role(), ip, "data_export.started", "data_export_job", id, null,
-                Map.of("format", r.format(), "datasets", String.join(",", datasets), "stepUpId", stepUpId.toString(), "branches", branches.size()));
+                Map.of("format", r.format(), "datasets", String.join(",", datasets), "stepUpId", stepUpId.toString(), "branches", branches.size(),
+                        "branchScope", branches.isEmpty() ? "own_clinic" : branches.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(","))));
         Integer patients = jdbc.queryForObject("SELECT count(*) FROM patients WHERE tenant_id = ?", Integer.class, tenant);
         return new Started(id, "running", 1 + patients * Math.max(1, branches.size()) / 2000);
+    }
+
+    /** One branch the owner may pick in the export drawer (ids and branch names only). */
+    @io.swagger.v3.oas.annotations.media.Schema(name = "DataExportBranchOption")
+    public record BranchOption(UUID id, String name, String branchCode, boolean current) {
+    }
+
+    /** ADM-015: the branches this owner owns (always their own clinic; the brand's others for the brand owner account), for the picker. */
+    @Transactional(readOnly = true)
+    public List<BranchOption> ownedBranches(UUID staffId) {
+        UUID tenant = tenantContext.current();
+        List<BranchOption> out = new ArrayList<>(jdbc.query("SELECT o_tenant_id, o_name, o_branch_code FROM brand_login_branches(?, ?) WHERE o_owner_id IS NOT NULL ORDER BY o_name, o_tenant_id",
+                (rs, i) -> new BranchOption(rs.getObject("o_tenant_id", UUID.class), rs.getString("o_name"), rs.getString("o_branch_code"), false), staffId, tenant));
+        if (out.stream().noneMatch(b -> b.id().equals(tenant))) {
+            out.addAll(jdbc.query("SELECT id, name, branch_code FROM tenants WHERE id = ?",
+                    (rs, i) -> new BranchOption(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("branch_code"), false), tenant));
+        }
+        return out.stream().map(b -> new BranchOption(b.id(), b.name(), b.branchCode(), b.id().equals(tenant))).toList();
     }
 
     @Transactional
