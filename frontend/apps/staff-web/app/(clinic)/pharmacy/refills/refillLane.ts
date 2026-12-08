@@ -1,6 +1,6 @@
 // PHL-015 / PHL-031: pure rules of the refill lane (no React, so node:test covers them).
 
-import type { RefillRequest as ApiRefillRequest } from "@nabd/api-client";
+import type { RefillRequest as ApiRefillRequest } from "@nabd/api-client/generated";
 
 export type RefillStatus = "requested" | "approved" | "packed" | "collected" | "declined";
 /** GET /pharmacy/refill-requests: the generated type, with the fields the lane reads made required and the status narrowed. */

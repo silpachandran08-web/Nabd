@@ -266,6 +266,7 @@ class AbdmHipService {
         if (sc.hiuId() == null || hiuHeader == null || !sc.hiuId().equals(hiuHeader.strip())) return refuse(tenant, "other-hiu"); // only the HIU the patient consented to may ask
         UUID patient = personPatients.patientAt(clock.region(tenant), ext.personId(), tenant).orElse(null);
         if (patient == null) return refuse(tenant, "patient-not-linked");
+        if (repo.optedOut(patient)) return refuse(tenant, "hie-opt-out"); // IN3-D1: fail closed
         Instant due = now.plus(reviewSla);
         if (keyExpiry.isBefore(due)) due = keyExpiry; // an answer after the HIU's key has expired is worthless
         Instant escalate = now.plus(escalateAfter.compareTo(Duration.between(now, due).dividedBy(2)) < 0 ? escalateAfter : Duration.between(now, due).dividedBy(2));
@@ -439,6 +440,7 @@ class AbdmHipService {
         Optional<String> reason = ext == null ? Optional.of("consent-ended")
                 : refusal(ext.status(), ext.validUntil(), AbdmScope.fromJson(ext.scopeJson()), r.from(), r.to(), now);
         if (reason.isEmpty() && !now.isBefore(r.hiuKeyExpiry())) reason = Optional.of("key-expired");
+        if (reason.isEmpty() && repo.optedOut(r.patientId())) reason = Optional.of("hie-opt-out"); // opted out after intake: nothing leaves
         if (reason.isPresent()) {
             repo.fail(r.id(), reason.get(), now);
             return null;

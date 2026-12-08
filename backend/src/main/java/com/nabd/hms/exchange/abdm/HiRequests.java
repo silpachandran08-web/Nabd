@@ -34,6 +34,11 @@ class HiRequests {
         return jdbc.query("SELECT " + COLS + " FROM abdm_hi_requests WHERE tenant_id = app_tenant_id() AND transaction_id = ?", (rs, i) -> row(rs), transactionId).stream().findFirst();
     }
 
+    /** IN3-D1: a patient who opted out of health-information exchange (hie_opt_outs, same module as the other HIE paths) is never served, even on a valid consent. */
+    boolean optedOut(UUID patientId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM hie_opt_outs WHERE tenant_id = app_tenant_id() AND patient_id = ?)", Boolean.class, patientId));
+    }
+
     Optional<Row> find(UUID id, boolean lock) {
         return jdbc.query("SELECT " + COLS + " FROM abdm_hi_requests WHERE tenant_id = app_tenant_id() AND id = ?" + (lock ? " FOR UPDATE" : ""), (rs, i) -> row(rs), id).stream().findFirst();
     }

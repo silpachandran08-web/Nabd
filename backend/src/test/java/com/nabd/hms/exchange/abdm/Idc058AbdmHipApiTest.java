@@ -454,6 +454,17 @@ class Idc058AbdmHipApiTest extends ApiTestBase {
     }
 
     @Test
+    void in3d1_aPatientWhoOptedOutOfExchangeIsRefusedEvenOnAValidConsent() throws Exception {
+        String id = granted("consent-" + UUID.randomUUID());
+        try (Connection c = su()) {
+            ins(c, "INSERT INTO hie_opt_outs (tenant_id, patient_id) VALUES (?, ?)", w.tenant(), w.patient());
+        }
+        service.healthInformationRequest("HIP-58", "HIU-1", "req-optout", hiRequest("tx-optout", id));
+        verify(gateway, timeout(5000)).acknowledgeHealthInformationRequest("req-optout", "tx-optout", false);
+        assertThat(row("tx-optout")).isNull();
+    }
+
+    @Test
     void ac2_anotherClinicCannotUseTheConsentOfThisOne() throws Exception {
         String id = granted("consent-" + UUID.randomUUID());
         World mine = w;

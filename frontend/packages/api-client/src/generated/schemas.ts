@@ -1197,6 +1197,7 @@ export const PlanRequestSchema = z.object({ copayPercent: z.number().gte(0).lte(
 export const PlanResponseSchema = z.object({ active: z.boolean().optional(), branchLimit: z.number().int().optional(), code: z.string().optional(), createdAt: z.string().optional(), currency: z.string().optional(), id: z.string().optional(), market: z.string().optional(), modules: z.array(z.string()).optional(), monthlyPriceCents: z.number().int().optional(), name: z.string().optional(), onTrialExpiry: z.string().optional(), pricingBasis: z.string().optional(), seatLimit: z.number().int().optional(), version: z.number().int().optional(), visitsPerMonth: z.number().int().optional() });
 export const PlanVersionResponseSchema = z.object({ branchLimit: z.number().int().optional(), modules: z.array(z.string()).optional(), monthlyPriceCents: z.number().int().optional(), publishedAt: z.string().optional(), seatLimit: z.number().int().optional(), subscriptions: z.number().int().optional(), version: z.number().int().optional(), visitsPerMonth: z.number().int().optional() });
 export const PlanWriteRequestSchema = z.object({ active: z.boolean().optional(), code: z.string().min(1), currency: z.string().min(1), limits: LimitsSchema.optional(), market: z.string().optional(), modules: z.array(z.string()).optional(), monthlyPriceCents: z.number().int().gte(0), name: z.string().min(1), onTrialExpiry: z.string().optional(), pricingBasis: z.string().optional(), seatLimit: z.number().int().gte(1).optional() });
+export const PlatformAuditChainStatusSchema = z.object({ checkpointId: z.number().int().optional(), firstBadId: z.number().int().optional(), intact: z.boolean().optional(), tipId: z.number().int().optional(), truncated: z.boolean().optional(), truncations: z.number().int().optional(), verifyFailures: z.number().int().optional(), verifyRuns: z.number().int().optional() });
 export const PlgCheckoutRequestSchema = z.object({ planId: z.string() });
 export const PlgCheckoutResponseSchema = z.object({ checkoutId: z.string().optional(), payUrl: z.string().optional(), whiteGloveOffer: OfferSchema.optional() });
 export const PlgCheckoutStatusSchema = z.object({ checkoutId: z.string().optional(), nextStep: z.string().optional(), status: z.string().optional() });
@@ -2431,6 +2432,7 @@ export const operationSchemas = {
   ActivationController_funnel: { response: FunnelSchema },
   ActivationController_stuck: { response: StuckPageSchema },
   AggregatorDemandController_demand: { response: AggregatorDemandReportSchema },
+  AuditChainStatusController_status: { response: PlatformAuditChainStatusSchema },
   AuditSearchController_search: { response: AuditLogPageSchema },
   AuditSearchController_export: { response: z.string() },
   PlatformAuthController_login: { body: OperatorLoginRequestSchema, response: z.record(z.string(), z.unknown()) },
