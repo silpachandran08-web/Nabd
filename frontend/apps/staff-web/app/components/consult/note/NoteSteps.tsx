@@ -11,7 +11,7 @@ import { can } from "../../../lib/permissions";
 import type { AuthedFetch, PatientDetail, Row } from "../shared";
 import type { ClinicalContext } from "../clinical";
 import DiagnosisCombobox, { type DiagnosisVisit } from "../diagnosis/DiagnosisCombobox";
-import NoteTemplates from "../NoteTemplates";
+import NoteTemplates from "../NoteTemplates.tsx";
 import SpecialtySlot from "../specialty/SpecialtySlot";
 import VitalsCard from "../VitalsCard";
 import type { NoteDraft } from "../visit/types";

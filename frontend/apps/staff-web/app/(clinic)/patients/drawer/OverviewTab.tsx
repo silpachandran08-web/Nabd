@@ -12,7 +12,7 @@ import AllergySection, { AllergyBanner } from "./AllergySection";
 import ConditionsSection from "./ConditionsSection";
 import GuardianSection from "./GuardianSection";
 import CompleteInChat from "../CompleteInChat";
-import NotificationPrefs from "../NotificationPrefs";
+import NotificationPrefs from "../NotificationPrefs.tsx";
 import PolicyCard from "../PolicyCard"; // FIN-036
 import { can } from "../../../lib/permissions";
 import MedicinesSection from "./MedicinesSection";

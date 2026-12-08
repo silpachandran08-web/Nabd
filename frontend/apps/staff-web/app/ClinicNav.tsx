@@ -16,7 +16,7 @@ import { useNavBadges } from "./shell/useNavBadges";
 import FacilitySwitcher from "./shell/FacilitySwitcher";
 import { BottomSheet } from "@nabd/ui";
 import UrgentBadge from "./shell/UrgentBadge";
-import BarcodeWedge from "./shell/BarcodeWedge";
+import BarcodeWedge from "./shell/BarcodeWedge.tsx";
 import { navText } from "./shell/navText";
 import { apiFetch } from "./lib/apiClient";
 

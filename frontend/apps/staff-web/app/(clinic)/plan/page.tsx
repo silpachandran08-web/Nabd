@@ -1,7 +1,7 @@
 import PlannedScreen from "../../shell/PlannedScreen";
 import PlanOptions from "../../components/plan/PlanOptions";
 import PlanAccountPanel from "../../components/plan/PlanAccountPanel";
-import PlanComparison from "../../components/plan/PlanComparison";
+import PlanComparison from "../../components/plan/PlanComparison.tsx";
 import MessageUsagePanel from "../../components/plan/MessageUsagePanel";
 
 // FEF-058: owner.plan. Shows what the plan includes and, for each owner area the plan lacks, the upgrade option.
