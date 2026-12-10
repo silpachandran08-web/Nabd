@@ -18,6 +18,7 @@ public final class OfflineGateRelax {
     /** gate refusal type -> conflict type; anything not listed keeps refusing */
     private static final Map<String, String> RELAXED = Map.of("rx-required", "rx_unlinked", "rx-quantity-exhausted", "rx_already_dispensed",
             "REFILLS_EXHAUSTED", "rx_already_dispensed", "rx-claimed-elsewhere", "rx_already_dispensed");
+    static final String UNVERIFIED_LICENCE = "unverified_licence";
     private static final ThreadLocal<List<Finding>> ACTIVE = new ThreadLocal<>();
     private static final ThreadLocal<java.time.Instant> SOLD_AT = new ThreadLocal<>();
 
@@ -47,6 +48,14 @@ public final class OfflineGateRelax {
         String type = RELAXED.get(gateType);
         if (f == null || type == null) return false;
         f.add(new Finding(type, chargeCode, gateType, rxItemId, paperRxLineId));
+        return true;
+    }
+
+    /** IN4-O10: true (once per bill) while an offline bill syncs: the unverified drug licence is a finding for the operator, the register row is still written. */
+    static boolean collectUnverifiedLicence() {
+        List<Finding> f = ACTIVE.get();
+        if (f == null) return false;
+        if (f.stream().noneMatch(x -> x.type().equals(UNVERIFIED_LICENCE))) f.add(new Finding(UNVERIFIED_LICENCE, "controlled-register", "VERIFICATION_REQUIRED", null, null));
         return true;
     }
 

@@ -202,7 +202,10 @@ public class ControlledRegisterService {
                         UUID corrects, String correctionField, String correctionReason, Instant occurredAt,
                         UUID witnessId, Integer qtyDelta, String movementReason) {
         if (!"void".equals(kind) && !"correction".equals(kind)) { // PLG-LIVE: no new controlled-drug movement on a self-asserted licence; undoing or fixing an existing entry is never blocked
-            verification.require(OperatorVerification.Need.CONTROLLED_DRUGS);
+            // IN4-O10: an offline H1 bill is already handed over when it syncs, so an unverified licence is recorded for operator review (sync conflict) instead of dropping the sale with 403.
+            if (!verification.isVerified(OperatorVerification.Need.CONTROLLED_DRUGS) && !("issue".equals(kind) && OfflineGateRelax.collectUnverifiedLicence())) {
+                verification.require(OperatorVerification.Need.CONTROLLED_DRUGS);
+            }
         }
         Instant now = clock.now().truncatedTo(ChronoUnit.MICROS);
         LocalDate day = clock.clinicDate(t, now);

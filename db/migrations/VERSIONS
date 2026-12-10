@@ -443,3 +443,4 @@ V5660 ADM-016 complaint_events delete guard stands aside for tenant erasure (in-
 V5670 PLT-038 verify_platform_audit_chain / platform_audit_chain_tip (definer, platform chain verify + tip) (rev-code-3-s1)
 V5671 PLT-044 owner MFA secret re-encrypt definer functions (rev-code-3-s3)
 V5690 ACC-022 queue_reassigned template, en+hi-Latn+ta+ml+bn (rev-code-5-s6)
+V5700 IN4-O10 sync_conflicts type unverified_licence (rev-code-6)
