@@ -69,4 +69,12 @@ class OwnerPlanController {
     OwnerPlanService.InvoiceItem invoice(@PathVariable UUID id) {
         return service.invoice(id);
     }
+
+    @GetMapping("/invoices/{id}/pdf")
+    @PreAuthorize("hasAuthority('setup:view')")
+    org.springframework.http.ResponseEntity<byte[]> invoicePdf(@PathVariable UUID id) {
+        return org.springframework.http.ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"tax-invoice-" + id + ".pdf\"")
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF).body(service.invoicePdf(id));
+    }
 }

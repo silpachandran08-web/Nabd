@@ -56,6 +56,10 @@ public class MetaCloudProvider implements Provider {
             components.add(Map.of("type", "button", "sub_type", "flow", "index", "0",
                     "parameters", List.of(Map.of("type", "action", "action", Map.of("flow_token", r.flowToken())))));
         }
+        for (int i = 0; i < r.buttonPayloads().size(); i++) { // COM-043: Confirm / Reschedule / Cancel quick replies; the tap comes back with this signed payload
+            components.add(Map.of("type", "button", "sub_type", "quick_reply", "index", String.valueOf(i),
+                    "parameters", List.of(Map.of("type", "payload", "payload", r.buttonPayloads().get(i)))));
+        }
         if (!components.isEmpty()) {
             template.put("components", components);
         }

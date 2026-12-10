@@ -13,7 +13,7 @@ import java.util.UUID;
  * (reached | done | skipped | failed) and an error code; never names, phones or counts.
  */
 @Component
-public class SetupStepEvents {
+public class SetupStepEvents implements com.nabd.hms.organization.api.SetupStepReporter {
 
     public static final String EVENT = "organization.setup_step.changed.v1";
 
@@ -21,6 +21,11 @@ public class SetupStepEvents {
 
     SetupStepEvents(EventPublisher events) {
         this.events = events;
+    }
+
+    @Override
+    public void failed(UUID tenantId, String step, String errorCode) {
+        changed(tenantId, step, "failed", errorCode);
     }
 
     public void changed(UUID tenantId, String step, String status, String errorCode) {

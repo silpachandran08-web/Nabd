@@ -4,6 +4,7 @@ import com.nabd.hms.common.ApiException;
 import com.nabd.hms.common.AuditService;
 import com.nabd.hms.iam.api.ActorDirectory;
 import com.nabd.hms.organization.api.Entitlements;
+import com.nabd.hms.organization.api.SetupStepReporter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -52,11 +53,13 @@ public class WhatsAppSignupService {
     private final String configId;
     private final com.nabd.hms.common.SandboxMessagingLock sandbox;
     private final com.nabd.hms.common.TenantContext tenant;
+    private final SetupStepReporter setupSteps;
 
     WhatsAppSignupService(CommsOnboardingClient gateway, WhatsAppTemplateService templates, Entitlements entitlements, AuditService audit,
-                          ActorDirectory actors, PlatformTransactionManager txManager, com.nabd.hms.common.SandboxMessagingLock sandbox, com.nabd.hms.common.TenantContext tenant,
+                          ActorDirectory actors, PlatformTransactionManager txManager, com.nabd.hms.common.SandboxMessagingLock sandbox, com.nabd.hms.common.TenantContext tenant, SetupStepReporter setupSteps,
                           @Value("${app.whatsapp.embedded-signup.app-id:}") String appId, @Value("${app.whatsapp.embedded-signup.config-id:}") String configId) {
         this.sandbox = sandbox;
+        this.setupSteps = setupSteps;
         this.tenant = tenant;
         this.gateway = gateway;
         this.templates = templates;
@@ -81,7 +84,13 @@ public class WhatsAppSignupService {
 
     public Started signup(UUID tenantId, UUID staffId, String ip, String code, String phoneNumberId, String wabaId) {
         requireEntitled();
-        var r = gateway.start(tenantId, new CommsOnboardingClient.Signup(code, phoneNumberId, wabaId, catalogue()));
+        CommsOnboardingClient.Started r;
+        try {
+            r = gateway.start(tenantId, new CommsOnboardingClient.Signup(code, phoneNumberId, wabaId, catalogue()));
+        } catch (RuntimeException e) {
+            recordFailure(tenantId, e);
+            throw e;
+        }
         Started started = new Started(r.senderAccountId(), r.status());
         Map<String, Object> after = new LinkedHashMap<>(); // ids only: never the code or a token
         after.put("senderAccountId", started.senderAccountId().toString());
@@ -92,6 +101,16 @@ public class WhatsAppSignupService {
             audit.record(tenantId, "staff", staffId, actor.name(), actor.role(), ip, "whatsapp.signup_started", "sender_account", started.senderAccountId(), null, after);
         });
         return started;
+    }
+
+    /** ADM-005: a failed verification attempt is kept in the activation funnel in its own transaction (the second one opens an operator
+     * ticket). Only the error code is stored, never Meta's code, the number or any patient data; a failure to record never hides the real error. */
+    private void recordFailure(UUID tenantId, RuntimeException e) {
+        String code = e instanceof ApiException a ? a.typeSlug().toUpperCase(Locale.ROOT).replace('-', '_') : "UNEXPECTED";
+        try {
+            tx.executeWithoutResult(s -> setupSteps.failed(tenantId, "whatsapp", code.length() > 40 ? code.substring(0, 40) : code));
+        } catch (RuntimeException ignored) { // best effort: the owner still gets the gateway's own answer
+        }
     }
 
     /** 403 NOT_ENTITLED; the controller asks before it spends the owner's step-up. */

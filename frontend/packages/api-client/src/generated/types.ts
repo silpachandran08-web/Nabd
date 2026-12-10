@@ -2707,6 +2707,7 @@ export type Operations = {
   PlatformCheckoutController_status: { method: "get"; path: "/v1/setup/subscription/checkout/{id}"; permission: "setup:view"; pathParams: { id: string; }; query: never; body: never; response: PlgCheckoutStatus };
   OwnerPlanController_invoices: { method: "get"; path: "/v1/setup/subscription/invoices"; permission: "setup:view"; pathParams: never; query: { cursor?: string; limit?: number; }; body: never; response: InvoicePage };
   OwnerPlanController_invoice: { method: "get"; path: "/v1/setup/subscription/invoices/{id}"; permission: "setup:view"; pathParams: { id: string; }; query: never; body: never; response: InvoiceItem };
+  OwnerPlanController_invoicePdf: { method: "get"; path: "/v1/setup/subscription/invoices/{id}/pdf"; permission: "setup:view"; pathParams: { id: string; }; query: never; body: never; response: string };
   ClinicTrialController_status: { method: "get"; path: "/v1/setup/trial"; permission: "setup:view"; pathParams: never; query: never; body: never; response: TrialStatusResponse };
   ClinicTrialController_convert: { method: "post"; path: "/v1/setup/trial/convert"; permission: "setup:edit"; pathParams: never; query: never; body: TrialConvertRequest; response: TrialConvertResponse };
   ClinicTrialController_requestOtp: { method: "post"; path: "/v1/setup/trial/convert/otp"; permission: "setup:edit"; pathParams: never; query: never; body: never; response: DpaOtpChallengeResponse };

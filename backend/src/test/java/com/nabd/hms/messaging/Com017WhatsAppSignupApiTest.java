@@ -45,6 +45,7 @@ class Com017WhatsAppSignupApiTest extends S16E16FakeServicesBase {
     private static final String META_CODE = "AQD-meta-code-" + UUID.randomUUID();
 
     @Autowired JwtEncoder encoder;
+    @Autowired com.nabd.hms.common.OutboxDispatcher dispatcher;
 
     private record Clinic(SeededTenant t, SeededStaff owner, String token) {
     }
@@ -260,5 +261,22 @@ class Com017WhatsAppSignupApiTest extends S16E16FakeServicesBase {
         signup(a);
         assertThat(su().queryForObject("SELECT count(*) FROM audit_log WHERE tenant_id = ? AND action = 'whatsapp.signup_started'", Integer.class, b.t().id())).isZero();
         assertThat(COMMS_SEEN).anyMatch(s -> s.contains("POST /internal/v1/senders/onboarding") && s.endsWith("tenant=" + a.t().id()));
+    }
+
+    @Test
+    void adm005_aFailedVerificationIsRecordedWithItsCode_andTheSecondOpensOneOperatorTicketWithoutPatientData() throws Exception {
+        Clinic c = clinic();
+        UUID t = c.t().id();
+        onboardingStatus = 422;
+        onboardingReply = "{\"error\":\"META_CODE_INVALID\"}";
+        assertThat(signup(c).getStatusCode().value()).isEqualTo(422);
+        for (int i = 0; i < 5; i++) dispatcher.poll();
+        assertThat(su().queryForMap("SELECT status, attempts, last_error_code, ticket_id FROM master.activation_steps WHERE tenant_id = ? AND step = 'whatsapp'", t))
+                .containsEntry("status", "failed").containsEntry("attempts", 1).containsEntry("last_error_code", "META_CODE_INVALID").containsEntry("ticket_id", null);
+        assertThat(signup(c).getStatusCode().value()).isEqualTo(422);
+        for (int i = 0; i < 5; i++) dispatcher.poll();
+        Map<String, Object> ticket = su().queryForMap("SELECT id, description FROM master.support_tickets WHERE tenant_id = ?", t);
+        assertThat((String) ticket.get("description")).contains(t.toString(), "step whatsapp", "META_CODE_INVALID").doesNotContain(META_CODE);
+        assertThat(su().queryForObject("SELECT ticket_id FROM master.activation_steps WHERE tenant_id = ? AND step = 'whatsapp'", UUID.class, t)).isEqualTo(ticket.get("id"));
     }
 }

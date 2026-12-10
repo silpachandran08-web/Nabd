@@ -434,6 +434,7 @@ super_admin,GET /v1/setup/subscription/change-preview,setup:view,deny-401
 super_admin,GET /v1/setup/subscription/checkout/{id},setup:view,deny-401
 super_admin,GET /v1/setup/subscription/invoices,setup:view,deny-401
 super_admin,GET /v1/setup/subscription/invoices/{id},setup:view,deny-401
+super_admin,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-401
 super_admin,GET /v1/setup/trial,setup:view,deny-401
 super_admin,GET /v1/setup/verification,setup:view,deny-401
 super_admin,GET /v1/setup/whatsapp-templates,setup:view,deny-401
@@ -1403,6 +1404,7 @@ implementation,GET /v1/setup/subscription/change-preview,setup:view,deny-401
 implementation,GET /v1/setup/subscription/checkout/{id},setup:view,deny-401
 implementation,GET /v1/setup/subscription/invoices,setup:view,deny-401
 implementation,GET /v1/setup/subscription/invoices/{id},setup:view,deny-401
+implementation,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-401
 implementation,GET /v1/setup/trial,setup:view,deny-401
 implementation,GET /v1/setup/verification,setup:view,deny-401
 implementation,GET /v1/setup/whatsapp-templates,setup:view,deny-401
@@ -2372,6 +2374,7 @@ support_engineer,GET /v1/setup/subscription/change-preview,setup:view,deny-401
 support_engineer,GET /v1/setup/subscription/checkout/{id},setup:view,deny-401
 support_engineer,GET /v1/setup/subscription/invoices,setup:view,deny-401
 support_engineer,GET /v1/setup/subscription/invoices/{id},setup:view,deny-401
+support_engineer,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-401
 support_engineer,GET /v1/setup/trial,setup:view,deny-401
 support_engineer,GET /v1/setup/verification,setup:view,deny-401
 support_engineer,GET /v1/setup/whatsapp-templates,setup:view,deny-401
@@ -3341,6 +3344,7 @@ billing,GET /v1/setup/subscription/change-preview,setup:view,deny-401
 billing,GET /v1/setup/subscription/checkout/{id},setup:view,deny-401
 billing,GET /v1/setup/subscription/invoices,setup:view,deny-401
 billing,GET /v1/setup/subscription/invoices/{id},setup:view,deny-401
+billing,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-401
 billing,GET /v1/setup/trial,setup:view,deny-401
 billing,GET /v1/setup/verification,setup:view,deny-401
 billing,GET /v1/setup/whatsapp-templates,setup:view,deny-401
@@ -4310,6 +4314,7 @@ sre,GET /v1/setup/subscription/change-preview,setup:view,deny-401
 sre,GET /v1/setup/subscription/checkout/{id},setup:view,deny-401
 sre,GET /v1/setup/subscription/invoices,setup:view,deny-401
 sre,GET /v1/setup/subscription/invoices/{id},setup:view,deny-401
+sre,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-401
 sre,GET /v1/setup/trial,setup:view,deny-401
 sre,GET /v1/setup/verification,setup:view,deny-401
 sre,GET /v1/setup/whatsapp-templates,setup:view,deny-401
@@ -5279,6 +5284,7 @@ commercial,GET /v1/setup/subscription/change-preview,setup:view,deny-401
 commercial,GET /v1/setup/subscription/checkout/{id},setup:view,deny-401
 commercial,GET /v1/setup/subscription/invoices,setup:view,deny-401
 commercial,GET /v1/setup/subscription/invoices/{id},setup:view,deny-401
+commercial,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-401
 commercial,GET /v1/setup/trial,setup:view,deny-401
 commercial,GET /v1/setup/verification,setup:view,deny-401
 commercial,GET /v1/setup/whatsapp-templates,setup:view,deny-401
@@ -6248,6 +6254,7 @@ compliance_dpo,GET /v1/setup/subscription/change-preview,setup:view,deny-401
 compliance_dpo,GET /v1/setup/subscription/checkout/{id},setup:view,deny-401
 compliance_dpo,GET /v1/setup/subscription/invoices,setup:view,deny-401
 compliance_dpo,GET /v1/setup/subscription/invoices/{id},setup:view,deny-401
+compliance_dpo,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-401
 compliance_dpo,GET /v1/setup/trial,setup:view,deny-401
 compliance_dpo,GET /v1/setup/verification,setup:view,deny-401
 compliance_dpo,GET /v1/setup/whatsapp-templates,setup:view,deny-401

@@ -88,7 +88,8 @@ public class GatewayAccountService {
             }
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "gateway-unavailable", "Gateway not reachable", "The gateway could not be reached. Try again in a minute; nothing was saved.");
         }
-        String name = "gateway-" + gw.provider();
+        // FIN-019 race fix: a name unique to this attempt, so a losing parallel connect can never overwrite (or delete) the winner's keys
+        String name = "gateway-" + gw.provider() + "-" + UUID.randomUUID();
         try {
             vault.put(tenantId, name, json.writeValueAsString(Map.of("keyId", req.keys().keyId(), "keySecret", req.keys().keySecret())));
         } catch (JacksonException e) {
@@ -98,7 +99,8 @@ public class GatewayAccountService {
             Account saved = store.insert(gw.provider(), name, staffId, ip);
             events.publish(tenantId, DomainEventType.GATEWAY_CONNECTED, saved.id(), Map.of("provider", gw.provider()));
             return view(saved);
-        } catch (DuplicateKeyException e) { // a parallel connect won the live-account unique index: keep the shared secret (it is the winner's)
+        } catch (DuplicateKeyException e) { // a parallel connect won the live-account unique index: drop only this attempt's own secret
+            vault.delete(tenantId, name);
             throw new ApiException(HttpStatus.CONFLICT, "ALREADY_CONNECTED", "Already connected", "This clinic already has a payment gateway. Disconnect it first.");
         } catch (RuntimeException e) {
             vault.delete(tenantId, name); // the pointer row was not saved: do not leave orphan keys behind
