@@ -56,7 +56,7 @@ final class PlatformTaxInvoice {
         l.add("GSTIN: " + s.gstin());
         l.add("");
         l.add("Invoice number: " + inv.number());
-        l.add("Invoice date: " + inv.issuedAt().atZone(java.time.ZoneOffset.UTC).toLocalDate());
+        l.add("Invoice date: " + inv.issuedAt().atZone(java.time.ZoneId.of("Asia/Kolkata")).toLocalDate());
         l.add("Status: " + inv.status());
         l.add("");
         l.add("## Billed to");

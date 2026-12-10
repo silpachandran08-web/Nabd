@@ -66,4 +66,12 @@ class Adm037TaxInvoicePdfApiTest extends ApiTestBase {
         inTenantTx(c.t().id(), () -> jdbc.update("UPDATE master.platform_invoices SET currency = 'SAR' WHERE tenant_id = ?", c.t().id()));
         assertThat(exchange("/v1/setup/subscription/invoices/" + id + "/pdf", HttpMethod.GET, authed(c.owner()), Map.class).getStatusCode().value()).isEqualTo(422);
     }
+
+    @Test
+    void aVoidInvoiceHasNoTaxInvoice() {
+        Clinic c = clinic();
+        String id = invoiceId(c);
+        inTenantTx(c.t().id(), () -> jdbc.update("UPDATE master.platform_invoices SET status = 'void' WHERE tenant_id = ?", c.t().id()));
+        assertThat(exchange("/v1/setup/subscription/invoices/" + id + "/pdf", HttpMethod.GET, authed(c.owner()), Map.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+    }
 }

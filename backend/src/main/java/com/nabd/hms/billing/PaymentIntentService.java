@@ -125,6 +125,7 @@ public class PaymentIntentService {
         return scope.run(tenantId, () -> persist(tenantId, plan, id, invoiceId, kind, order, expires, staffId));
     }
 
+    @Transactional(propagation = Propagation.MANDATORY) // marker: only called inside TenantScope.run (the caller's tx)
     private Plan plan(UUID tenantId, UUID invoiceId, BigDecimal amount, String recipient, UUID caregiverId) {
         PaymentGatewayPort gw = gateways.stream().filter(g -> g.connected(tenantId)).findFirst().orElseThrow(() ->
                 new ApiException(HttpStatus.CONFLICT, "gateway-not-connected", "No payment gateway connected",
@@ -153,6 +154,7 @@ public class PaymentIntentService {
         return new Plan(gw, pay, balance, caregiver, payer, currency, Money.of(pay, currency).amountMinor());
     }
 
+    @Transactional(propagation = Propagation.MANDATORY) // marker: only called inside TenantScope.run (the caller's tx)
     private Created persist(UUID tenantId, Plan plan, UUID id, UUID invoiceId, String kind, PaymentGatewayPort.Order order, Instant expires, UUID staffId) {
         InvoiceRow inv = checkoutRepo.lockInvoice(tenantId, invoiceId).orElseThrow(() ->
                 new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "The requested resource was not found."));

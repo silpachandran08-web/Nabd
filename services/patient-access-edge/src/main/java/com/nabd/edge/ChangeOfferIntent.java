@@ -22,8 +22,8 @@ import java.util.UUID;
 /**
  * ACC-006: staff moved or blocked a booking and sent the patient up to three other times (scheduling.booking.routed.v1 with offerKind
  * "change"). The offer goes to the chat that holds the appointment as buttons {@code co:<offer id, 32 hex>:<epoch>}; a tap books it at Core
- * (which cancels the old booking with reason clinic_initiated). Core decides every outcome; a taken time is answered with the next nearest
- * one in the same message. Texts hold dates and times only. English copy only (shortcut: WaitlistIntent precedent, COM-020 brings the catalogue).
+ * (which cancels the old booking with reason clinic_initiated). Core decides every outcome; a taken time is answered with the remaining offered
+ * times in the same message. Texts hold dates and times only. English copy only (shortcut: WaitlistIntent precedent, COM-020 brings the catalogue).
  * shortcut: the chat is found through visit_notification_state, so only bookings this Edge tracks (reminder taps) are reached; any other
  * patient stays on Core's callback list. Upgrade when the booking flow records appointment -> chat.
  */
@@ -85,13 +85,11 @@ public class ChangeOfferIntent implements Intent {
         });
     }
 
-    /** The picked time was lost: the same message names the next nearest time (or the ones still offered) as new buttons. */
+    /** The picked time was lost: the same message offers the times of the original offer that are still open as new buttons. */
     private Outcome retaken(Conversation c, String ref, List<Instant> open, Instant taken, Instant next) {
         List<Instant> left = new ArrayList<>(open);
         left.remove(taken);
-        if (next != null && !left.contains(next)) {
-            left.add(next);
-        }
+        // RC8-D3 (REV-CODE-8b M1): never offer Core's nextAlternative: Core's accept() only takes slots of the original offer (400 otherwise).
         if (left.isEmpty()) {
             forget(c.tenantId(), ref);
             return say(c, "Sorry, that time was just taken and no other time is free. Please call the clinic.");

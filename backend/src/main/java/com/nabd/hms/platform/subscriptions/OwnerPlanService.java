@@ -164,6 +164,9 @@ public class OwnerPlanService implements PlanAccount {
     public byte[] invoicePdf(UUID id) {
         UUID tenant = tenantContext.current();
         var inv = repo.invoice(tenant, id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "No such invoice for this clinic."));
+        if (!"due".equals(inv.status()) && !"paid".equals(inv.status())) { // RC8 m5: no tax invoice for a void invoice
+            throw new ApiException(HttpStatus.CONFLICT, "tax-invoice-not-issued", "TAX_INVOICE_NOT_ISSUED", "A tax invoice is only available for issued or paid invoices.");
+        }
         var sub = repo.subscription(tenant).orElseThrow(ApiException::notFound);
         if (!"IN".equalsIgnoreCase(sub.region()) || !"INR".equals(inv.currency())) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "tax-invoice-unsupported-market", "TAX_INVOICE_UNSUPPORTED_MARKET",
@@ -178,7 +181,7 @@ public class OwnerPlanService implements PlanAccount {
 
     /** pdfUrl is set only when the tax invoice can be rendered (India, INR, supplier identity configured). */
     private InvoiceItem item(OwnerPlanRepository.Invoice i) {
-        String pdf = supplier.configured() && "INR".equals(i.currency()) ? "/v1/setup/subscription/invoices/" + i.id() + "/pdf" : null;
+        String pdf = supplier.configured() && "INR".equals(i.currency()) && !"void".equals(i.status()) ? "/v1/setup/subscription/invoices/" + i.id() + "/pdf" : null;
         return new InvoiceItem(i.id(), i.number(), i.kind(), i.periodStart() + "/" + i.periodEnd(), i.periodStart(), i.periodEnd(), i.amountMinor(),
                 i.currency(), i.status(), i.issuedAt(), pdf);
     }

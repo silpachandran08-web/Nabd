@@ -100,7 +100,11 @@ public class GatewayAccountService {
             events.publish(tenantId, DomainEventType.GATEWAY_CONNECTED, saved.id(), Map.of("provider", gw.provider()));
             return view(saved);
         } catch (DuplicateKeyException e) { // a parallel connect won the live-account unique index: drop only this attempt's own secret
-            vault.delete(tenantId, name);
+            try {
+                vault.delete(tenantId, name);
+            } catch (RuntimeException de) {
+                log.error("gateway connect lost the race for tenant {}; its own secret could not be deleted", tenantId); // ids only; 409 still returned
+            }
             throw new ApiException(HttpStatus.CONFLICT, "ALREADY_CONNECTED", "Already connected", "This clinic already has a payment gateway. Disconnect it first.");
         } catch (RuntimeException e) {
             vault.delete(tenantId, name); // the pointer row was not saved: do not leave orphan keys behind
@@ -148,10 +152,12 @@ public class GatewayAccountService {
         String secretName = store.disable(id, staffId, ip);
         GatewaySecrets vault = secrets.getIfAvailable();
         if (secretName != null && vault != null) {
-            try {
-                vault.delete(tenantId, secretName);
-            } catch (RuntimeException e) {
-                log.error("gateway account {} disconnected but its secret could not be deleted", id); // the row is disabled; an operator removes the secret
+            for (String n : List.of(secretName, secretName + "-webhook")) { // the webhook secret is written by an external job next to the keys
+                try {
+                    vault.delete(tenantId, n);
+                } catch (RuntimeException e) {
+                    log.error("gateway account {} disconnected but a secret could not be deleted", id); // the row is disabled; an operator removes the secret
+                }
             }
         }
     }

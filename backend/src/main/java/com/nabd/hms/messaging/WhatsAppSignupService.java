@@ -88,7 +88,9 @@ public class WhatsAppSignupService {
         try {
             r = gateway.start(tenantId, new CommsOnboardingClient.Signup(code, phoneNumberId, wabaId, catalogue()));
         } catch (RuntimeException e) {
-            recordFailure(tenantId, e);
+            if (!(e instanceof ApiException a) || a.status().is5xxServerError()) { // RC8 m4: the owner's own bad input (4xx) is not a failed step
+                recordFailure(tenantId, e);
+            }
             throw e;
         }
         Started started = new Started(r.senderAccountId(), r.status());

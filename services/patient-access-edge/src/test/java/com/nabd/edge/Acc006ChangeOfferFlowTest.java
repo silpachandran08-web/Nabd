@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** ACC-006 in the chat: the offered times arrive as buttons; a tap books through Core; a taken time is answered with the next nearest one. */
+/** ACC-006 in the chat: the offered times arrive as buttons; a tap books through Core; a taken time is answered with the remaining offered times. */
 class Acc006ChangeOfferFlowTest extends EdgeTestBase {
 
     @Autowired ConversationEngine engine;
@@ -43,7 +43,7 @@ class Acc006ChangeOfferFlowTest extends EdgeTestBase {
         t2 = base.plus(30, ChronoUnit.MINUTES);
         t3 = base.plus(60, ChronoUnit.MINUTES);
         t4 = base.plus(90, ChronoUnit.MINUTES);
-        UP.profiles.put(tenant.toString(), "{\"clinicName\":\"Offers\",\"timeZone\":\"Asia/Kolkata\",\"doctors\":[]}");
+        UP.profiles.put(tenant.toString(), "{\"clinicName\":\"Zephyr Acc006 Clinic\",\"timeZone\":\"Asia/Kolkata\",\"doctors\":[]}");
         acceptAnswer = "200|{\"newAppointmentId\":\"" + UUID.randomUUID() + "\",\"status\":\"CONFIRMED\"}";
         UP.coreHook = (line, body) -> {
             if (line.startsWith("POST /change-offers/" + offer + "/accept")) {
@@ -55,6 +55,11 @@ class Acc006ChangeOfferFlowTest extends EdgeTestBase {
         FlowHandler.Conversation c = store.load(tenant, "whatsapp", contact);
         store.commit(c, new FlowHandler.Outcome(c.state(), Map.of("who", "ref-asha"), null), "seed-" + UUID.randomUUID());
         notifications.track(tenant, appointment.toString(), contact, "ref-asha");
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void resetCoreHook() {
+        UP.coreHook = null; // the shared fake Core must not keep this test's script (it broke ConsentFlowTest/RegistrationFlowTest by consuming request bodies)
     }
 
     JsonNode last() {
@@ -100,17 +105,19 @@ class Acc006ChangeOfferFlowTest extends EdgeTestBase {
     }
 
     @Test
-    void aTakenTimeIsAnsweredWithTheNextNearestOneInTheSameMessage() {
+    void aTakenTimeIsAnsweredWithTheRemainingOfferedTimesOnly() {
         send();
         acceptAnswer = "409|{\"code\":\"SLOT_TAKEN\",\"nextAlternative\":\"" + t4 + "\"}";
         tap(contact, btn(t1));
         JsonNode m = last();
         assertTrue(m.path("text").asString().contains("just taken"), m.toString());
-        assertEquals(3, m.path("buttons").size(), "t2, t3 and the new t4");
-        assertTrue(m.path("buttons").toString().length() > 0);
+        assertEquals(2, m.path("buttons").size(), "t2 and t3 only: Core's accept() refuses a time outside the original offer (RC8-D3)");
+        assertTrue(!m.path("buttons").toString().contains(String.valueOf(t4.getEpochSecond())), m.toString());
         acceptAnswer = "200|{\"newAppointmentId\":\"" + UUID.randomUUID() + "\",\"status\":\"CONFIRMED\"}";
-        tap(contact, btn(t4));
+        tap(contact, btn(t2));
         assertTrue(last().path("text").asString().contains("confirmed"), last().toString());
+        assertEquals(2, calls("POST /change-offers/" + offer + "/accept"));
+        tap(contact, btn(t4)); // the synthetic time was never offered
         assertEquals(2, calls("POST /change-offers/" + offer + "/accept"));
     }
 
