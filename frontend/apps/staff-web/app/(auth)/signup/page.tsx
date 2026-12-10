@@ -6,7 +6,7 @@
 import { useEffect, useReducer, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ApiError, errorText, publicApi } from "../../lib/api";
+import { ApiError, errorText, publicApi, reasonText } from "../../lib/api";
 import { decodeAccessToken, landingPathFor } from "../../lib/session";
 import { storeTokens } from "../../lib/apiClient";
 import { POLL_LIMIT, POLL_MS, initialSignup, normalizeMobile, signupReducer, stageOf, type SignupStatus } from "../../lib/signup";
@@ -25,6 +25,8 @@ export default function SignupPage() {
     if (e instanceof ApiError && e.status === 429) {
       const wait = Number(e.problem.retryAfterSeconds);
       dispatch({ type: "error", message: Number.isFinite(wait) && wait > 0 ? t("errors.rateLimited", { seconds: wait }) : e.detail || t("errors.rateLimited", { seconds: 60 }), retryAfter: wait });
+    } else if (e instanceof ApiError && e.status === 503) {
+      dispatch({ type: "error", message: reasonText(e, t("errors.network")) }); // sign-up switched off: the visitor gets the server's reason, not "tell your clinic admin"
     } else dispatch({ type: "error", message: errorText(e, t("errors.network")) });
   };
 
