@@ -3,7 +3,7 @@
 // ADM-003 / PLG-UI: public self-serve sign-up. details -> OTP -> status polling -> the owner's one-time code opens the demo clinic.
 // Endpoints (TrialController): POST /public/trials, POST /public/trials/{id}/verify, GET /public/trials/{id}/status; the one-time
 // code exchange is POST /public/trials/{id}/login (PLG-OTP, IN-4 s1). Until that exists the ready screen links to sign-in.
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ApiError, errorText, publicApi, reasonText } from "../../lib/api";
@@ -20,6 +20,7 @@ export default function SignupPage() {
   const [s, dispatch] = useReducer(signupReducer, initialSignup);
   const [status, setStatus] = useState<SignupStatus | null>(null);
   const [slow, setSlow] = useState(false);
+  const claim = useRef<string | null>(null); // verify's one-time claimToken: the status poll sends it back as X-Signup-Claim to get the login code
 
   const fail = (e: unknown) => {
     if (e instanceof ApiError && e.status === 429) {
@@ -46,7 +47,8 @@ export default function SignupPage() {
     if (!s.signupId) return;
     dispatch({ type: "busy" });
     try {
-      await publicApi.post(`/public/trials/${s.signupId}/verify`, { otp });
+      const v = await publicApi.post<{ claimToken?: string }>(`/public/trials/${s.signupId}/verify`, { otp });
+      claim.current = v.claimToken ?? null;
       dispatch({ type: "verified" });
     } catch (e) {
       if (e instanceof ApiError && (e.status === 400 || e.status === 422)) dispatch({ type: "error", message: t("errors.otpWrong") });
@@ -73,7 +75,7 @@ export default function SignupPage() {
       if (tries === POLL_LIMIT / 3) setSlow(true);
       if (tries > POLL_LIMIT) { clearInterval(timer); dispatch({ type: "failed", message: t("errors.failed") }); return; }
       try {
-        const st = await publicApi.get<SignupStatus>(`/public/trials/${id}/status`);
+        const st = await publicApi.get<SignupStatus>(`/public/trials/${id}/status`, claim.current ? { headers: { "X-Signup-Claim": claim.current } } : undefined);
         if (!live) return;
         setStatus(st);
         const stage = stageOf(st);
