@@ -263,6 +263,12 @@ public class PharmacyDispenseService {
     public DispenseDtos.FromRxResult fromRx(UUID staffId, String ip, DispenseDtos.FromRxRequest req) {
         UUID t = tenant.current();
         PharmacyWorklistRepository.EntryRow entry = entry(t, req.worklistEntryId(), req.prescriptionId());
+        if ("expired".equals(entry.status())) { // status gates first: never a 400 or a replay for an expired or cancelled entry
+            throw PharmacyWorklistService.expired();
+        }
+        if ("cancelled".equals(entry.status())) {
+            throw new ApiException(HttpStatus.CONFLICT, "not-dispensable", "Cannot be dispensed", "This prescription is cancelled.");
+        }
         Optional<DispenseDtos.Created> prior = repo.latestForEntry(t, entry.id());
         if ("dispensed".equals(entry.status()) && prior.isPresent()) {
             return replay(prior.get(), true);
@@ -270,7 +276,8 @@ public class PharmacyDispenseService {
         List<DispenseDtos.LineRequest> lines = new ArrayList<>();
         List<UUID> skipped = new ArrayList<>();
         for (DispenseDtos.ProposalLine p : proposal(entry.id(), null).lines()) {
-            boolean fillable = p.itemId() != null && p.inStock() && p.proposedQty() != null;
+            // one click bills at most the prescribed quantity of one fill: an unreadable sig (qty = whole refill allowance) or a sig above one fill is the pharmacist's choice
+            boolean fillable = p.itemId() != null && p.inStock() && p.proposedQty() != null && p.proposedQty() <= p.prescribedQty().intValue();
             if (!fillable) skipped.add(p.prescriptionItemId());
             lines.add(new DispenseDtos.LineRequest(p.prescriptionItemId(), fillable ? p.itemId() : null, fillable ? p.proposedQty() : null,
                     fillable ? null : "Needs pharmacist choice", fillable ? req.scheduleAckReason() : null, null, null, null));

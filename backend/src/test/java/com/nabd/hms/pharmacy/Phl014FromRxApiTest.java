@@ -120,6 +120,18 @@ class Phl014FromRxApiTest extends ApiTestBase {
         return exchange(URL, HttpMethod.POST, authedJsonBodyWithHeader(c.token(), "Idempotency-Key", key, body), Map.class);
     }
 
+    /** A signed line is immutable: change it past the guard on one connection (as Phl015PartialBalanceApiTest does). */
+    private void forceLine(String sql, Object... args) {
+        su().execute((java.sql.Connection con) -> {
+            try (java.sql.Statement st = con.createStatement()) {
+                st.execute("SET session_replication_role = replica");
+                st.executeUpdate(String.format(sql.replace("?", "'%s'"), args));
+                st.execute("SET session_replication_role = DEFAULT");
+            }
+            return null;
+        });
+    }
+
     private int count(String sql, Object... args) {
         return su().queryForObject(sql, Integer.class, args);
     }
@@ -162,6 +174,7 @@ class Phl014FromRxApiTest extends ApiTestBase {
         assertThat(sameKey.getBody().get("dispenseId")).isEqualTo(one.getBody().get("dispenseId"));
         assertThat(newKey.getStatusCode()).as("%s", newKey.getBody()).isEqualTo(HttpStatus.CREATED);
         assertThat(newKey.getBody()).containsEntry("dispenseId", one.getBody().get("dispenseId")).containsEntry("replayed", true);
+        assertThat(newKey.getBody().get("invoiceNumber")).isNotNull().isEqualTo(one.getBody().get("invoiceNumber"));
         assertThat(count("SELECT count(*) FROM invoices WHERE tenant_id = ?", c.t())).isEqualTo(1);
         assertThat(count("SELECT count(*) FROM dispenses WHERE tenant_id = ?", c.t())).isEqualTo(1);
         assertThat(count("SELECT count(*) FROM pharmacy_stock_movements WHERE tenant_id = ? AND kind = 'dispense'", c.t())).isEqualTo(1);
@@ -209,5 +222,48 @@ class Phl014FromRxApiTest extends ApiTestBase {
         String entry = rx(c, new Object[]{"Fr tenant", 10});
         assertThat(fromRx(ctx(), UUID.randomUUID().toString(), entry, Map.of()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(count("SELECT count(*) FROM invoices WHERE tenant_id = ?", c.t())).isZero();
+    }
+
+    /** B1: the sig is unreadable (no frequency) and the line has 2 refills: one click must not bill qty x 3. */
+    @Test
+    void anUnreadableSigWithRefillsIsNeverBilledAsTheWholeRefillAllowance() {
+        Ctx c = ctx();
+        UUID a = item(c, "Fr refill", "OTC");
+        UUID batch = receive(c, a, 100, 300);
+        String entry = rx(c, new Object[]{"Fr refill", 30});
+        forceLine("UPDATE prescription_items SET refills_allowed = 2, frequency = 'as directed', dosage = 'as needed', duration = NULL WHERE tenant_id = ?", c.t());
+        ResponseEntity<Map> r = fromRx(c, UUID.randomUUID().toString(), entry, Map.of());
+        assertThat(r.getStatusCode()).as("%s", r.getBody()).isEqualTo(HttpStatus.BAD_REQUEST); // nothing fillable: left for the pharmacist
+        assertThat(count("SELECT count(*) FROM invoices WHERE tenant_id = ?", c.t())).isZero();
+        assertThat(count("SELECT qty_on_hand FROM stock_batches WHERE id = ?", batch)).isEqualTo(100);
+    }
+
+    /** B1: a readable sig that needs more than the prescribed quantity of one fill (2 x 4 x 5 = 40 > 12) is capped at the prescribed 12, never 40. */
+    @Test
+    void aSigAboveThePrescribedQuantityIsCappedNotOverDispensed() {
+        Ctx c = ctx();
+        UUID a = item(c, "Fr big sig", "OTC"), b = item(c, "Fr ok sig", "OTC");
+        receive(c, a, 100, 300);
+        receive(c, b, 100, 300);
+        String entry = rx(c, new Object[]{"Fr big sig", 12}, new Object[]{"Fr ok sig", 10});
+        forceLine("UPDATE prescription_items SET frequency = 'QID', dosage = '2 tab' WHERE tenant_id = ? AND drug_name = 'Fr big sig'", c.t()); // 2 x 4 x 5 = 40 > 12
+        ResponseEntity<Map> r = fromRx(c, UUID.randomUUID().toString(), entry, Map.of());
+        assertThat(r.getStatusCode()).as("%s", r.getBody()).isEqualTo(HttpStatus.CREATED);
+        assertThat(count("SELECT sum(quantity)::int FROM invoice_line_items WHERE invoice_id = ?::uuid", (String) r.getBody().get("invoiceId"))).isEqualTo(22); // 12 + 10
+    }
+
+    /** M2: a cancelled or expired entry is 409 even with a prior partial bill (which used to replay as 201). */
+    @Test
+    void aCancelledOrExpiredEntryIsRefusedBeforeAnyReplay() {
+        Ctx c = ctx();
+        UUID a = item(c, "Fr cancel", "OTC");
+        receive(c, a, 100, 300);
+        String entry = rx(c, new Object[]{"Fr cancel", 10}, new Object[]{"Fr cancel unknown", 10});
+        assertThat(fromRx(c, UUID.randomUUID().toString(), entry, Map.of()).getStatusCode()).isEqualTo(HttpStatus.CREATED); // partial bill
+        su().update("UPDATE pharmacy_worklist_entries SET status = 'cancelled' WHERE id = ?::uuid", entry);
+        assertThat(fromRx(c, UUID.randomUUID().toString(), entry, Map.of()).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        su().update("UPDATE pharmacy_worklist_entries SET status = 'expired' WHERE id = ?::uuid", entry);
+        assertThat(fromRx(c, UUID.randomUUID().toString(), entry, Map.of()).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(count("SELECT count(*) FROM invoices WHERE tenant_id = ?", c.t())).isEqualTo(1);
     }
 }
