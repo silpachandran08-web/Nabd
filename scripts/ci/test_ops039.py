@@ -12,7 +12,7 @@ class PerfBudget(unittest.TestCase):
         b = RC["nabdBudgets"]
         self.assertEqual(b["lcpMs"], 3000)
         self.assertLessEqual(b["bundleKB"], 1536)
-        self.assertEqual(b["routes"], ["/login", "/arrivals", "/consult", "/checkout/otc", "/my-day"])
+        self.assertEqual(b["routes"], ["/login", "/arrivals", "/consult", "/checkout/otc", "/my-day", "/solo"])  # /solo = solo Today page (FEF-056)
 
     def test_throttling_is_3g_android_median_of_3(self):
         c = RC["ci"]["collect"]
@@ -40,7 +40,7 @@ class PerfBudget(unittest.TestCase):
 
     def test_unit_fixtures_pass(self):
         r = subprocess.run(["node", "--test", "tests/unit/perf-budget.test.mjs"], cwd="frontend/apps/staff-web", capture_output=True, text=True,
-                           env={"PATH": "/opt/node22/bin:/usr/bin:/bin"})
+                           env={"PATH": "/opt/node22/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"})
         self.assertEqual(r.returncode, 0, r.stdout[-800:])
 
 

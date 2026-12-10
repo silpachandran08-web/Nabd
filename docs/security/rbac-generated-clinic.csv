@@ -744,6 +744,7 @@ owner,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,allow
 owner,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,allow
 owner,POST /v1/pharmacy/customers,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/dispenses,pharmacy:dispense,allow
+owner,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/items,pharmacy:edit,allow
 owner,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,allow
 owner,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,allow
@@ -1713,6 +1714,7 @@ owner_doctor,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/customers,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/dispenses,pharmacy:dispense,allow
+owner_doctor,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/items,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,allow
@@ -2682,6 +2684,7 @@ doctor,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
+doctor,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-403
@@ -3651,6 +3654,7 @@ nurse,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
+nurse,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-403
@@ -4620,6 +4624,7 @@ receptionist,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
+receptionist,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-403
@@ -5589,6 +5594,7 @@ frontdesk_vitals,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-4
 frontdesk_vitals,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
+frontdesk_vitals,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-403
@@ -6558,6 +6564,7 @@ lab_technician,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
+lab_technician,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-403

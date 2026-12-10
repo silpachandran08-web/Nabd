@@ -1103,6 +1103,8 @@ export const PharmacyDispenseSchema = z.object({ dispensedAt: z.string().optiona
 export const PharmacyDispenseBatchSchema = z.object({ batchId: z.string().optional(), batchNo: z.string().optional(), expiryDate: z.string().optional(), qty: z.number().int().optional(), warning: z.string().optional() });
 export const PharmacyDispenseBatchPickSchema = z.object({ batchId: z.string(), qty: z.number().int().gte(1).optional() });
 export const PharmacyDispenseCreatedSchema = z.object({ dispenseId: z.string().optional(), invoiceId: z.string().optional(), invoiceNumber: z.string().optional(), status: z.string().optional() });
+export const PharmacyDispenseFromRxRequestSchema = z.object({ prescriptionId: z.string().optional(), scheduleAckReason: z.string().min(0).max(200).optional(), witnessPin: z.string().min(0).max(32).optional(), witnessStaffId: z.string().optional(), worklistEntryId: z.string().optional() });
+export const PharmacyDispenseFromRxResultSchema = z.object({ dispenseId: z.string().optional(), invoiceId: z.string().optional(), invoiceNumber: z.string().optional(), replayed: z.boolean().optional(), skippedPrescriptionItemIds: z.array(z.string()).optional(), status: z.string().optional() });
 export const PharmacyDispenseSubstitutionSchema = z.object({ consent: z.boolean(), reason: z.string().min(0).max(200) });
 export const PharmacyDispenseLineRequestSchema = z.object({ batchPicks: z.array(PharmacyDispenseBatchPickSchema).optional(), fefoOverrideReason: z.string().min(0).max(200).optional(), itemId: z.string().optional(), notDispensedReason: z.string().min(0).max(200).optional(), prescriptionItemId: z.string(), qty: z.number().int().gte(1).optional(), scheduleAckReason: z.string().min(0).max(200).optional(), substitution: PharmacyDispenseSubstitutionSchema.optional() });
 export const PharmacyDispensePageSchema = z.object({ items: z.array(PharmacyDispenseSchema).optional(), nextCursor: z.string().optional() });
@@ -2340,6 +2342,7 @@ export const operationSchemas = {
   PharmacyCustomerController_createCustomer: { body: PharmacyCustomerCreateRequestSchema, response: PharmacyCustomerCreatedSchema },
   PharmacyCustomerController_setAddress: { body: PharmacyCustomerAddressRequestSchema, response: PharmacyCustomerSchema },
   PharmacyDispenseController_dispense: { body: PharmacyDispenseRequestSchema, response: PharmacyDispenseCreatedSchema },
+  PharmacyDispenseController_fromRx: { body: PharmacyDispenseFromRxRequestSchema, response: PharmacyDispenseFromRxResultSchema },
   PharmacyDispenseController_proposal: { response: PharmacyDispenseProposalSchema },
   PharmacyDispenseController_get: { response: PharmacyDispenseSchema },
   PharmacyController_dispensingQueue: { response: z.array(DispensingQueueEntryResponseSchema) },

@@ -53,6 +53,17 @@ public class PharmacyDispenseController {
         return service.dispense(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), req);
     }
 
+    /** One action: the signed e-Rx becomes the bill as prescribed (see the service). Repeating it returns the first bill. */
+    @Idempotent
+    @PostMapping("/v1/pharmacy/dispenses/from-rx")
+    @com.nabd.hms.organization.api.RequiresEntitlement("pharmacy_inhouse")
+    @RequiresPharmacyMode(PharmacyMode.IN_HOUSE)
+    @PreAuthorize("hasAuthority('pharmacy:dispense')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public DispenseDtos.FromRxResult fromRx(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody DispenseDtos.FromRxRequest req, HttpServletRequest http) {
+        return service.fromRx(UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), req);
+    }
+
     /** PHL-016: stocked equivalents (same ingredients, strength, form; never a controlled class) of an item, or of the drug master product given. */
     @GetMapping("/v1/pharmacy/items/{id}/equivalents")
     @RequiresPharmacyMode(PharmacyMode.IN_HOUSE)

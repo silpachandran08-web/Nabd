@@ -744,6 +744,7 @@ super_admin,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-401
 super_admin,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-401
 super_admin,POST /v1/pharmacy/customers,pharmacy:dispense,deny-401
 super_admin,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-401
+super_admin,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-401
 super_admin,POST /v1/pharmacy/items,pharmacy:edit,deny-401
 super_admin,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-401
 super_admin,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-401
@@ -1713,6 +1714,7 @@ implementation,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-401
 implementation,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-401
 implementation,POST /v1/pharmacy/customers,pharmacy:dispense,deny-401
 implementation,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-401
+implementation,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-401
 implementation,POST /v1/pharmacy/items,pharmacy:edit,deny-401
 implementation,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-401
 implementation,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-401
@@ -2682,6 +2684,7 @@ support_engineer,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-4
 support_engineer,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-401
 support_engineer,POST /v1/pharmacy/customers,pharmacy:dispense,deny-401
 support_engineer,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-401
+support_engineer,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-401
 support_engineer,POST /v1/pharmacy/items,pharmacy:edit,deny-401
 support_engineer,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-401
 support_engineer,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-401
@@ -3651,6 +3654,7 @@ billing,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-401
 billing,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-401
 billing,POST /v1/pharmacy/customers,pharmacy:dispense,deny-401
 billing,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-401
+billing,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-401
 billing,POST /v1/pharmacy/items,pharmacy:edit,deny-401
 billing,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-401
 billing,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-401
@@ -4620,6 +4624,7 @@ sre,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-401
 sre,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-401
 sre,POST /v1/pharmacy/customers,pharmacy:dispense,deny-401
 sre,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-401
+sre,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-401
 sre,POST /v1/pharmacy/items,pharmacy:edit,deny-401
 sre,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-401
 sre,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-401
@@ -5589,6 +5594,7 @@ commercial,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-401
 commercial,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-401
 commercial,POST /v1/pharmacy/customers,pharmacy:dispense,deny-401
 commercial,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-401
+commercial,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-401
 commercial,POST /v1/pharmacy/items,pharmacy:edit,deny-401
 commercial,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-401
 commercial,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-401
@@ -6558,6 +6564,7 @@ compliance_dpo,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-401
 compliance_dpo,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-401
 compliance_dpo,POST /v1/pharmacy/customers,pharmacy:dispense,deny-401
 compliance_dpo,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-401
+compliance_dpo,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-401
 compliance_dpo,POST /v1/pharmacy/items,pharmacy:edit,deny-401
 compliance_dpo,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-401
 compliance_dpo,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-401

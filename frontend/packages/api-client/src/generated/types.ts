@@ -1056,6 +1056,8 @@ export type PharmacyDispense = { dispensedAt?: string; dispensedBy?: string; id?
 export type PharmacyDispenseBatch = { batchId?: string; batchNo?: string; expiryDate?: string; qty?: number; warning?: string; };
 export type PharmacyDispenseBatchPick = { batchId: string; qty?: number; };
 export type PharmacyDispenseCreated = { dispenseId?: string; invoiceId?: string; invoiceNumber?: string; status?: string; };
+export type PharmacyDispenseFromRxRequest = { prescriptionId?: string; scheduleAckReason?: string; witnessPin?: string; witnessStaffId?: string; worklistEntryId?: string; };
+export type PharmacyDispenseFromRxResult = { dispenseId?: string; invoiceId?: string; invoiceNumber?: string; replayed?: boolean; skippedPrescriptionItemIds?: Array<string>; status?: string; };
 export type PharmacyDispenseLineRequest = { batchPicks?: Array<PharmacyDispenseBatchPick>; fefoOverrideReason?: string; itemId?: string; notDispensedReason?: string; prescriptionItemId: string; qty?: number; scheduleAckReason?: string; substitution?: PharmacyDispenseSubstitution; };
 export type PharmacyDispensePage = { items?: Array<PharmacyDispense>; nextCursor?: string; };
 export type PharmacyDispensePaymentRequest = { amount: number; method: string; reference?: string; };
@@ -2338,6 +2340,7 @@ export type Operations = {
   PharmacyCustomerController_createCustomer: { method: "post"; path: "/v1/pharmacy/customers"; permission: "pharmacy:dispense"; pathParams: never; query: never; body: PharmacyCustomerCreateRequest; response: PharmacyCustomerCreated };
   PharmacyCustomerController_setAddress: { method: "patch"; path: "/v1/pharmacy/customers/{id}/address"; permission: "pharmacy:dispense"; pathParams: { id: string; }; query: never; body: PharmacyCustomerAddressRequest; response: PharmacyCustomer };
   PharmacyDispenseController_dispense: { method: "post"; path: "/v1/pharmacy/dispenses"; permission: "pharmacy:dispense"; pathParams: never; query: never; body: PharmacyDispenseRequest; response: PharmacyDispenseCreated };
+  PharmacyDispenseController_fromRx: { method: "post"; path: "/v1/pharmacy/dispenses/from-rx"; permission: "pharmacy:dispense"; pathParams: never; query: never; body: PharmacyDispenseFromRxRequest; response: PharmacyDispenseFromRxResult };
   PharmacyDispenseController_proposal: { method: "get"; path: "/v1/pharmacy/dispenses/proposal"; permission: "pharmacy:dispense"; pathParams: never; query: { worklistEntryId?: string; prescriptionId?: string; }; body: never; response: PharmacyDispenseProposal };
   PharmacyDispenseController_get: { method: "get"; path: "/v1/pharmacy/dispenses/{id}"; permission: "pharmacy:view"; pathParams: { id: string; }; query: never; body: never; response: PharmacyDispense };
   PharmacyController_dispensingQueue: { method: "get"; path: "/v1/pharmacy/dispensing-queue"; permission: "pharmacy:view"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<DispensingQueueEntryResponse> };

@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -252,6 +253,45 @@ public class PharmacyDispenseService {
         events.publish(t, DomainEventType.PHARMACY_DISPENSED, id, payload(t, view));
         refills.scheduleAfterDispense(t, id, signed.patientId(), rx.forVisit(entry.queueEntryId())); // PHL-031: when the supply runs out
         return new DispenseDtos.Created(id, issued.invoiceId(), issued.invoiceNumber(), status);
+    }
+
+    /**
+     * PHL-014 one click: bills every line the proposal can fill as prescribed (exact quantity, the matched item, FEFO batches, catalogue price); a line with no item,
+     * no usable (unexpired) stock or nothing left stays open for the pharmacist. No substitution, no round-up to packs (DECISIONS_PENDING). It goes through
+     * dispense(), so the claim, counselling, verification, Rx quantity gate and controlled-drug witness/ack gates all still apply. A repeat click replays the first result.
+     */
+    public DispenseDtos.FromRxResult fromRx(UUID staffId, String ip, DispenseDtos.FromRxRequest req) {
+        UUID t = tenant.current();
+        PharmacyWorklistRepository.EntryRow entry = entry(t, req.worklistEntryId(), req.prescriptionId());
+        if ("expired".equals(entry.status())) { // status gates first: never a 400 or a replay for an expired or cancelled entry
+            throw PharmacyWorklistService.expired();
+        }
+        if ("cancelled".equals(entry.status())) {
+            throw new ApiException(HttpStatus.CONFLICT, "not-dispensable", "Cannot be dispensed", "This prescription is cancelled.");
+        }
+        Optional<DispenseDtos.Created> prior = repo.latestForEntry(t, entry.id());
+        if ("dispensed".equals(entry.status()) && prior.isPresent()) {
+            return replay(prior.get(), true);
+        }
+        List<DispenseDtos.LineRequest> lines = new ArrayList<>();
+        List<UUID> skipped = new ArrayList<>();
+        for (DispenseDtos.ProposalLine p : proposal(entry.id(), null).lines()) {
+            // one click bills at most the prescribed quantity of one fill: an unreadable sig (qty = whole refill allowance) or a sig above one fill is the pharmacist's choice
+            boolean fillable = p.itemId() != null && p.inStock() && p.proposedQty() != null && p.proposedQty() <= p.prescribedQty().intValue();
+            if (!fillable) skipped.add(p.prescriptionItemId());
+            lines.add(new DispenseDtos.LineRequest(p.prescriptionItemId(), fillable ? p.itemId() : null, fillable ? p.proposedQty() : null,
+                    fillable ? null : "Needs pharmacist choice", fillable ? req.scheduleAckReason() : null, null, null, null));
+        }
+        if (skipped.size() == lines.size()) {
+            if (prior.isPresent()) return replay(prior.get(), true); // a partial entry whose remaining lines still cannot be filled: the earlier bill stands
+            throw invalid("Nothing can be billed in one action: choose items or stock for the lines.");
+        }
+        DispenseDtos.Created c = dispense(staffId, ip, new DispenseDtos.Request(entry.id(), null, lines, null, req.witnessStaffId(), req.witnessPin()));
+        return new DispenseDtos.FromRxResult(c.dispenseId(), c.invoiceId(), c.invoiceNumber(), c.status(), false, skipped);
+    }
+
+    private static DispenseDtos.FromRxResult replay(DispenseDtos.Created c, boolean replayed) {
+        return new DispenseDtos.FromRxResult(c.dispenseId(), c.invoiceId(), c.invoiceNumber(), c.status(), replayed, List.of());
     }
 
     private record Substituted(UUID prescriptionItemId, UUID itemId, UUID fromItemId, String reason) {
