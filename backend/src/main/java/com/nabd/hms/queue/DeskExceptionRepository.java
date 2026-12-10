@@ -38,6 +38,16 @@ class DeskExceptionRepository {
                 (rs, i) -> rs.getObject(1, UUID.class), tenantId, kind, severity, refType, refId, paramsJson).stream().findFirst();
     }
 
+    /** COM-023: the still-upcoming scheduled appointment a reminder request was for, with the reminder kind (t24h, t2h, nudge); empty when the request is not a reminder or the appointment moved on. */
+    Optional<ReminderRef> upcomingAppointmentOfReminder(UUID tenantId, UUID requestId) {
+        return jdbc.query("SELECT a.id, r.kind, a.start_time FROM appointment_reminders r JOIN appointments a ON a.tenant_id = r.tenant_id AND a.id = r.appointment_id "
+                        + "WHERE r.tenant_id = ? AND r.request_id = ? AND a.status = 'scheduled' AND a.start_time > now()",
+                (rs, i) -> new ReminderRef(rs.getObject(1, UUID.class), rs.getString(2), rs.getTimestamp(3).toInstant()), tenantId, requestId).stream().findFirst();
+    }
+
+    record ReminderRef(UUID appointmentId, String kind, Instant startTime) {
+    }
+
     /** Closes the open rows of these kinds for one ref (the underlying state changed). */
     List<Row> resolveByRef(UUID tenantId, List<String> kinds, UUID refId) {
         return jdbc.query("UPDATE desk_exceptions SET resolved_at = now(), resolution = 'auto' WHERE tenant_id = ? AND ref_id = ? "
@@ -105,7 +115,7 @@ class DeskExceptionRepository {
     /** Backstop for the event consumer: close open rows whose underlying state has moved on. Returns the closed rows. */
     List<Row> resolveSettled(UUID tenantId) {
         return jdbc.query("UPDATE desk_exceptions d SET resolved_at = now(), resolution = 'auto' WHERE d.tenant_id = ? AND d.resolved_at IS NULL AND ("
-                        + "(d.kind IN ('unconfirmed_booking','checkin_failed') AND d.ref_type = 'appointment' AND EXISTS (SELECT 1 FROM appointments a WHERE a.id = d.ref_id "
+                        + "(d.kind IN ('unconfirmed_booking','checkin_failed','reminder_not_sent') AND d.ref_type = 'appointment' AND EXISTS (SELECT 1 FROM appointments a WHERE a.id = d.ref_id "
                         + "AND (a.status NOT IN ('scheduled') OR (d.kind = 'unconfirmed_booking' AND a.confirmed_at IS NOT NULL)))) "
                         + "OR (d.kind = 'request_sla' AND EXISTS (SELECT 1 FROM appointments a WHERE a.id = d.ref_id AND a.status <> 'requested')) "
                         + "OR (d.kind = 'checkout_unpaid' AND EXISTS (SELECT 1 FROM queue_entries q WHERE q.id = d.ref_id AND q.status <> 'checkout_pending'))"

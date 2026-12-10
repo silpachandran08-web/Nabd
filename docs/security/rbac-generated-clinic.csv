@@ -803,6 +803,7 @@ owner,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:view,de
 owner,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 owner,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 owner,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+owner,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 owner,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 owner,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 owner,POST /v1/privacy/legal-holds,compliance:approve,allow
@@ -1772,6 +1773,7 @@ owner_doctor,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:
 owner_doctor,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 owner_doctor,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 owner_doctor,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+owner_doctor,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 owner_doctor,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 owner_doctor,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 owner_doctor,POST /v1/privacy/legal-holds,compliance:approve,allow
@@ -2741,6 +2743,7 @@ doctor,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:view,d
 doctor,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 doctor,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 doctor,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+doctor,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 doctor,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 doctor,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 doctor,POST /v1/privacy/legal-holds,compliance:approve,deny-403
@@ -3710,6 +3713,7 @@ nurse,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:view,de
 nurse,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 nurse,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 nurse,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+nurse,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 nurse,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 nurse,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 nurse,POST /v1/privacy/legal-holds,compliance:approve,deny-403
@@ -4679,6 +4683,7 @@ receptionist,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:
 receptionist,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 receptionist,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 receptionist,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+receptionist,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 receptionist,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 receptionist,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 receptionist,POST /v1/privacy/legal-holds,compliance:approve,deny-403
@@ -5648,6 +5653,7 @@ frontdesk_vitals,POST /v1/platform/support/tickets/{id}/transitions,support_tick
 frontdesk_vitals,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 frontdesk_vitals,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 frontdesk_vitals,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+frontdesk_vitals,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 frontdesk_vitals,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 frontdesk_vitals,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 frontdesk_vitals,POST /v1/privacy/legal-holds,compliance:approve,deny-403
@@ -6617,6 +6623,7 @@ lab_technician,POST /v1/platform/support/tickets/{id}/transitions,support_ticket
 lab_technician,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 lab_technician,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 lab_technician,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+lab_technician,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 lab_technician,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 lab_technician,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 lab_technician,POST /v1/privacy/legal-holds,compliance:approve,deny-403

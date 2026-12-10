@@ -13,6 +13,7 @@ export const KIND_TITLE: Record<string, string> = {
   checkout_unpaid: "Unpaid visit",
   handoff: "Patient needs a person",
   package_nudge_blocked: "Package message not sent",
+  reminder_not_sent: "Reminder not sent",
 };
 
 /** One plain sentence per item: what happened and what the desk can do. */
@@ -32,6 +33,7 @@ export function headline(item: Pick<DeskItem, "kind" | "params">): string {
     case "checkout_unpaid": return "This visit has been waiting at checkout for a while.";
     case "handoff": return "A patient asked for a person in WhatsApp.";
     case "package_nudge_blocked": return "A package message was not sent: the patient has not agreed to messages. Ask them at the next visit.";
+    case "reminder_not_sent": return "The reminder for this appointment could not be sent in time. Call or message the patient.";
     default: return "Needs a person.";
   }
 }

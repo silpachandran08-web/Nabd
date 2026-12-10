@@ -2503,6 +2503,7 @@ export const operationSchemas = {
   ComplianceController_mine: { response: OperatorTrainingStatusSchema },
   VerificationController_queue: { response: z.array(PlgVerificationQueueItemSchema) },
   VerificationController_reject: { body: PlgVerificationRejectRequestSchema, response: PlgVerificationViewSchema },
+  VerificationController_revoke: { body: PlgVerificationRejectRequestSchema, response: PlgVerificationViewSchema },
   VerificationController_verify: { response: PlgVerificationViewSchema },
   WhiteGloveAdminController_queue: { response: z.array(QueueItemSchema) },
   WhiteGloveAdminController_transition: { body: TransitionRequestSchema, response: TransitionedSchema },

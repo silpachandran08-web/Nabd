@@ -61,13 +61,15 @@ public class VerificationService implements OperatorVerification {
 
     @Override
     @Transactional(readOnly = true)
-    public void require(Need need) {
+    public boolean isVerified(Need need) {
         UUID tenant = tenantContext.current();
-        if (!repo.gateApplies(tenant)) {
-            return;
-        }
-        List<String> kinds = need == Need.CONTROLLED_DRUGS ? List.of("drug_licence") : List.of("nmc_reg", "state_council_reg", "cea_reg");
-        if (!repo.anyVerified(tenant, kinds)) {
+        return !repo.gateApplies(tenant) || repo.anyVerified(tenant, need == Need.CONTROLLED_DRUGS ? List.of("drug_licence") : List.of("nmc_reg", "state_council_reg", "cea_reg"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void require(Need need) {
+        if (!isVerified(need)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "VERIFICATION_REQUIRED", "VERIFICATION_REQUIRED", need == Need.CONTROLLED_DRUGS
                     ? "Controlled drugs stay off until a Nabd operator has verified your drug licence."
                     : "The national health-exchange link stays off until a Nabd operator has verified your registration.");
@@ -137,6 +139,17 @@ public class VerificationService implements OperatorVerification {
         }
         platformAudit.record(r.tenantId(), operatorId, ip, verified ? "platform_verification.verified" : "platform_verification.rejected", "tenant_verification", id,
                 Map.of("kind", r.kind(), "status", verified ? "verified" : "rejected"));
+        return repo.find(id).map(VerificationService::view).orElseThrow();
+    }
+
+    /** IN4-O11: an operator withdraws a verification (licence lapsed, wrong number verified). The gate closes at once; entries already in the registers stay. */
+    @Transactional
+    public View revoke(UUID id, String reason, UUID operatorId, String ip) {
+        VerificationRepository.Row r = repo.find(id).orElseThrow(() -> ApiException.notFound("No such registration."));
+        if (!repo.revoke(id, reason)) {
+            throw new ApiException(HttpStatus.CONFLICT, "NOT_VERIFIED", "NOT_VERIFIED", "Only a verified registration can be revoked.");
+        }
+        platformAudit.record(r.tenantId(), operatorId, ip, "platform_verification.revoked", "tenant_verification", id, Map.of("kind", r.kind(), "status", "rejected"));
         return repo.find(id).map(VerificationService::view).orElseThrow();
     }
 

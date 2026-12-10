@@ -16,6 +16,8 @@ RUN pnpm --filter staff-web exec next build && CI=true pnpm install --offline --
 FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
 WORKDIR /app
 COPY --from=build /app ./
+# Runtime only runs `node`; drop the bundled npm/corepack, whose vendored deps (tar, cross-spawn, ...) trip the Trivy HIGH/CRITICAL gate.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 USER node
 WORKDIR /app/apps/staff-web
 EXPOSE 3000
