@@ -3924,6 +3924,1192 @@
     "reviewer": null,
     "signedOn": null
    }
+  },
+  {
+   "id": "IN-048",
+   "title": "28% slab (aerated/luxury item), intra-state: CGST 14% + SGST 14%",
+   "kind": "invoice",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "item",
+      "quantity": 1,
+      "grossMinor": 100000,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     {
+      "key": "item",
+      "discountMinor": 0,
+      "taxableMinor": 100000,
+      "taxes": [
+       {
+        "type": "CGST",
+        "ratePercent": "14.00",
+        "taxableMinor": 100000,
+        "amountMinor": 14000
+       },
+       {
+        "type": "SGST",
+        "ratePercent": "14.00",
+        "taxableMinor": 100000,
+        "amountMinor": 14000
+       }
+      ]
+     }
+    ],
+    "subtotalMinor": 100000,
+    "discountMinor": 0,
+    "taxMinor": 28000,
+    "roundOffMinor": 0,
+    "totalMinor": 128000
+   },
+   "printed": {
+    "documentTitle": "Tax Invoice",
+    "taxSummary": [
+     {
+      "type": "CGST",
+      "ratePercent": "14.00",
+      "taxableMinor": 100000,
+      "taxMinor": 14000
+     },
+     {
+      "type": "SGST",
+      "ratePercent": "14.00",
+      "taxableMinor": 100000,
+      "taxMinor": 14000
+     }
+    ],
+    "roundOffLine": false
+   },
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-049",
+   "title": "28% slab inter-state: IGST 28%",
+   "kind": "invoice",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "item",
+      "quantity": 1,
+      "grossMinor": 25000,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": true,
+      "inclusive": false,
+      "interState": true
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     {
+      "key": "item",
+      "discountMinor": 0,
+      "taxableMinor": 25000,
+      "taxes": [
+       {
+        "type": "IGST",
+        "ratePercent": "28.00",
+        "taxableMinor": 25000,
+        "amountMinor": 7000
+       }
+      ]
+     }
+    ],
+    "subtotalMinor": 25000,
+    "discountMinor": 0,
+    "taxMinor": 7000,
+    "roundOffMinor": 0,
+    "totalMinor": 32000
+   },
+   "printed": {
+    "documentTitle": "Tax Invoice",
+    "taxSummary": [
+     {
+      "type": "IGST",
+      "ratePercent": "28.00",
+      "taxableMinor": 25000,
+      "taxMinor": 7000
+     }
+    ],
+    "roundOffLine": false
+   },
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-050",
+   "title": "28% slab with an awkward amount and round-off: 14% of 333.33 per component rounds half-up",
+   "kind": "invoice",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "item",
+      "quantity": 1,
+      "grossMinor": 33333,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     {
+      "key": "item",
+      "discountMinor": 0,
+      "taxableMinor": 33333,
+      "taxes": [
+       {
+        "type": "CGST",
+        "ratePercent": "14.00",
+        "taxableMinor": 33333,
+        "amountMinor": 4667
+       },
+       {
+        "type": "SGST",
+        "ratePercent": "14.00",
+        "taxableMinor": 33333,
+        "amountMinor": 4667
+       }
+      ]
+     }
+    ],
+    "subtotalMinor": 33333,
+    "discountMinor": 0,
+    "taxMinor": 9334,
+    "roundOffMinor": 33,
+    "totalMinor": 42700
+   },
+   "printed": {
+    "documentTitle": "Tax Invoice",
+    "taxSummary": [
+     {
+      "type": "CGST",
+      "ratePercent": "14.00",
+      "taxableMinor": 33333,
+      "taxMinor": 4667
+     },
+     {
+      "type": "SGST",
+      "ratePercent": "14.00",
+      "taxableMinor": 33333,
+      "taxMinor": 4667
+     }
+    ],
+    "roundOffLine": true
+   },
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-051",
+   "title": "Invoice discount of 100.00 shared pro rata over a 28% line and a 12% line (largest remainder)",
+   "kind": "invoice",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 10000,
+    "lines": [
+     {
+      "key": "luxury",
+      "quantity": 1,
+      "grossMinor": 100000,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     },
+     {
+      "key": "med",
+      "quantity": 1,
+      "grossMinor": 50000,
+      "category": "TAXABLE",
+      "ratePercent": "12",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     {
+      "key": "luxury",
+      "discountMinor": 6667,
+      "taxableMinor": 93333,
+      "taxes": [
+       {
+        "type": "CGST",
+        "ratePercent": "14.00",
+        "taxableMinor": 93333,
+        "amountMinor": 13067
+       },
+       {
+        "type": "SGST",
+        "ratePercent": "14.00",
+        "taxableMinor": 93333,
+        "amountMinor": 13067
+       }
+      ]
+     },
+     {
+      "key": "med",
+      "discountMinor": 3333,
+      "taxableMinor": 46667,
+      "taxes": [
+       {
+        "type": "CGST",
+        "ratePercent": "6.00",
+        "taxableMinor": 46667,
+        "amountMinor": 2800
+       },
+       {
+        "type": "SGST",
+        "ratePercent": "6.00",
+        "taxableMinor": 46667,
+        "amountMinor": 2800
+       }
+      ]
+     }
+    ],
+    "subtotalMinor": 150000,
+    "discountMinor": 10000,
+    "taxMinor": 31734,
+    "roundOffMinor": -34,
+    "totalMinor": 171700
+   },
+   "printed": {
+    "documentTitle": "Tax Invoice",
+    "taxSummary": [
+     {
+      "type": "CGST",
+      "ratePercent": "14.00",
+      "taxableMinor": 93333,
+      "taxMinor": 13067
+     },
+     {
+      "type": "CGST",
+      "ratePercent": "6.00",
+      "taxableMinor": 46667,
+      "taxMinor": 2800
+     },
+     {
+      "type": "SGST",
+      "ratePercent": "14.00",
+      "taxableMinor": 93333,
+      "taxMinor": 13067
+     },
+     {
+      "type": "SGST",
+      "ratePercent": "6.00",
+      "taxableMinor": 46667,
+      "taxMinor": 2800
+     }
+    ],
+    "roundOffLine": true
+   },
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-052",
+   "title": "Tax-inclusive price at 28%",
+   "kind": "invoice",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "item",
+      "quantity": 1,
+      "grossMinor": 128000,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": true,
+      "inclusive": true,
+      "interState": false
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     {
+      "key": "item",
+      "discountMinor": 0,
+      "taxableMinor": 100000,
+      "taxes": [
+       {
+        "type": "CGST",
+        "ratePercent": "14.00",
+        "taxableMinor": 100000,
+        "amountMinor": 14000
+       },
+       {
+        "type": "SGST",
+        "ratePercent": "14.00",
+        "taxableMinor": 100000,
+        "amountMinor": 14000
+       }
+      ]
+     }
+    ],
+    "subtotalMinor": 100000,
+    "discountMinor": 0,
+    "taxMinor": 28000,
+    "roundOffMinor": 0,
+    "totalMinor": 128000
+   },
+   "printed": {
+    "documentTitle": "Tax Invoice",
+    "taxSummary": [
+     {
+      "type": "CGST",
+      "ratePercent": "14.00",
+      "taxableMinor": 100000,
+      "taxMinor": 14000
+     },
+     {
+      "type": "SGST",
+      "ratePercent": "14.00",
+      "taxableMinor": 100000,
+      "taxMinor": 14000
+     }
+    ],
+    "roundOffLine": false
+   },
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-053",
+   "title": "12% slab inter-state with round-off down",
+   "kind": "invoice",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "med",
+      "quantity": 1,
+      "grossMinor": 83333,
+      "category": "TAXABLE",
+      "ratePercent": "12",
+      "discountable": true,
+      "inclusive": false,
+      "interState": true
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     {
+      "key": "med",
+      "discountMinor": 0,
+      "taxableMinor": 83333,
+      "taxes": [
+       {
+        "type": "IGST",
+        "ratePercent": "12.00",
+        "taxableMinor": 83333,
+        "amountMinor": 10000
+       }
+      ]
+     }
+    ],
+    "subtotalMinor": 83333,
+    "discountMinor": 0,
+    "taxMinor": 10000,
+    "roundOffMinor": -33,
+    "totalMinor": 93300
+   },
+   "printed": {
+    "documentTitle": "Tax Invoice",
+    "taxSummary": [
+     {
+      "type": "IGST",
+      "ratePercent": "12.00",
+      "taxableMinor": 83333,
+      "taxMinor": 10000
+     }
+    ],
+    "roundOffLine": true
+   },
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-054",
+   "title": "Mixed basket across every slab: exempt consult, 5%, 12%, 18% and 28% lines, intra-state",
+   "kind": "invoice",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "consult",
+      "quantity": 1,
+      "grossMinor": 50000,
+      "category": "EXEMPT",
+      "ratePercent": "0",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     },
+     {
+      "key": "med5",
+      "quantity": 1,
+      "grossMinor": 20000,
+      "category": "TAXABLE",
+      "ratePercent": "5",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     },
+     {
+      "key": "med12",
+      "quantity": 1,
+      "grossMinor": 30000,
+      "category": "TAXABLE",
+      "ratePercent": "12",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     },
+     {
+      "key": "cosmetic",
+      "quantity": 1,
+      "grossMinor": 40000,
+      "category": "TAXABLE",
+      "ratePercent": "18",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     },
+     {
+      "key": "device28",
+      "quantity": 1,
+      "grossMinor": 10000,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     {
+      "key": "consult",
+      "discountMinor": 0,
+      "taxableMinor": 50000,
+      "taxes": []
+     },
+     {
+      "key": "med5",
+      "discountMinor": 0,
+      "taxableMinor": 20000,
+      "taxes": [
+       {
+        "type": "CGST",
+        "ratePercent": "2.50",
+        "taxableMinor": 20000,
+        "amountMinor": 500
+       },
+       {
+        "type": "SGST",
+        "ratePercent": "2.50",
+        "taxableMinor": 20000,
+        "amountMinor": 500
+       }
+      ]
+     },
+     {
+      "key": "med12",
+      "discountMinor": 0,
+      "taxableMinor": 30000,
+      "taxes": [
+       {
+        "type": "CGST",
+        "ratePercent": "6.00",
+        "taxableMinor": 30000,
+        "amountMinor": 1800
+       },
+       {
+        "type": "SGST",
+        "ratePercent": "6.00",
+        "taxableMinor": 30000,
+        "amountMinor": 1800
+       }
+      ]
+     },
+     {
+      "key": "cosmetic",
+      "discountMinor": 0,
+      "taxableMinor": 40000,
+      "taxes": [
+       {
+        "type": "CGST",
+        "ratePercent": "9.00",
+        "taxableMinor": 40000,
+        "amountMinor": 3600
+       },
+       {
+        "type": "SGST",
+        "ratePercent": "9.00",
+        "taxableMinor": 40000,
+        "amountMinor": 3600
+       }
+      ]
+     },
+     {
+      "key": "device28",
+      "discountMinor": 0,
+      "taxableMinor": 10000,
+      "taxes": [
+       {
+        "type": "CGST",
+        "ratePercent": "14.00",
+        "taxableMinor": 10000,
+        "amountMinor": 1400
+       },
+       {
+        "type": "SGST",
+        "ratePercent": "14.00",
+        "taxableMinor": 10000,
+        "amountMinor": 1400
+       }
+      ]
+     }
+    ],
+    "subtotalMinor": 150000,
+    "discountMinor": 0,
+    "taxMinor": 14600,
+    "roundOffMinor": 0,
+    "totalMinor": 164600
+   },
+   "printed": {
+    "documentTitle": "Tax Invoice",
+    "taxSummary": [
+     {
+      "type": "CGST",
+      "ratePercent": "14.00",
+      "taxableMinor": 10000,
+      "taxMinor": 1400
+     },
+     {
+      "type": "CGST",
+      "ratePercent": "2.50",
+      "taxableMinor": 20000,
+      "taxMinor": 500
+     },
+     {
+      "type": "CGST",
+      "ratePercent": "6.00",
+      "taxableMinor": 30000,
+      "taxMinor": 1800
+     },
+     {
+      "type": "CGST",
+      "ratePercent": "9.00",
+      "taxableMinor": 40000,
+      "taxMinor": 3600
+     },
+     {
+      "type": "SGST",
+      "ratePercent": "14.00",
+      "taxableMinor": 10000,
+      "taxMinor": 1400
+     },
+     {
+      "type": "SGST",
+      "ratePercent": "2.50",
+      "taxableMinor": 20000,
+      "taxMinor": 500
+     },
+     {
+      "type": "SGST",
+      "ratePercent": "6.00",
+      "taxableMinor": 30000,
+      "taxMinor": 1800
+     },
+     {
+      "type": "SGST",
+      "ratePercent": "9.00",
+      "taxableMinor": 40000,
+      "taxMinor": 3600
+     }
+    ],
+    "roundOffLine": false
+   },
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-055",
+   "title": "Mixed basket inter-state: invoice discount over discountable 5% and 18% lines, non-discountable 28% line, round-off up",
+   "kind": "invoice",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 5000,
+    "lines": [
+     {
+      "key": "med5",
+      "quantity": 1,
+      "grossMinor": 20000,
+      "category": "TAXABLE",
+      "ratePercent": "5",
+      "discountable": true,
+      "inclusive": false,
+      "interState": true
+     },
+     {
+      "key": "proc18",
+      "quantity": 1,
+      "grossMinor": 30000,
+      "category": "TAXABLE",
+      "ratePercent": "18",
+      "discountable": true,
+      "inclusive": false,
+      "interState": true
+     },
+     {
+      "key": "device28",
+      "quantity": 1,
+      "grossMinor": 10000,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": false,
+      "inclusive": false,
+      "interState": true
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     {
+      "key": "med5",
+      "discountMinor": 2000,
+      "taxableMinor": 18000,
+      "taxes": [
+       {
+        "type": "IGST",
+        "ratePercent": "5.00",
+        "taxableMinor": 18000,
+        "amountMinor": 900
+       }
+      ]
+     },
+     {
+      "key": "proc18",
+      "discountMinor": 3000,
+      "taxableMinor": 27000,
+      "taxes": [
+       {
+        "type": "IGST",
+        "ratePercent": "18.00",
+        "taxableMinor": 27000,
+        "amountMinor": 4860
+       }
+      ]
+     },
+     {
+      "key": "device28",
+      "discountMinor": 0,
+      "taxableMinor": 10000,
+      "taxes": [
+       {
+        "type": "IGST",
+        "ratePercent": "28.00",
+        "taxableMinor": 10000,
+        "amountMinor": 2800
+       }
+      ]
+     }
+    ],
+    "subtotalMinor": 60000,
+    "discountMinor": 5000,
+    "taxMinor": 8560,
+    "roundOffMinor": 40,
+    "totalMinor": 63600
+   },
+   "printed": {
+    "documentTitle": "Tax Invoice",
+    "taxSummary": [
+     {
+      "type": "IGST",
+      "ratePercent": "18.00",
+      "taxableMinor": 27000,
+      "taxMinor": 4860
+     },
+     {
+      "type": "IGST",
+      "ratePercent": "28.00",
+      "taxableMinor": 10000,
+      "taxMinor": 2800
+     },
+     {
+      "type": "IGST",
+      "ratePercent": "5.00",
+      "taxableMinor": 18000,
+      "taxMinor": 900
+     }
+    ],
+    "roundOffLine": true
+   },
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-056",
+   "title": "Full refund of a 28% intra-state invoice: CGST 14% + SGST 14% reversed",
+   "kind": "credit_note",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "item",
+      "quantity": 1,
+      "grossMinor": 100000,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     }
+    ]
+   },
+   "invoiceTotalMinor": 128000,
+   "reversals": [
+    {
+     "lines": [
+      {
+       "key": "item",
+       "quantity": 1
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "lines": [
+      {
+       "key": "item",
+       "quantity": 1,
+       "taxableMinor": 100000,
+       "taxes": [
+        {
+         "type": "CGST",
+         "ratePercent": "14.00",
+         "taxableMinor": 100000,
+         "amountMinor": 14000
+        },
+        {
+         "type": "SGST",
+         "ratePercent": "14.00",
+         "taxableMinor": 100000,
+         "amountMinor": 14000
+        }
+       ]
+      }
+     ],
+     "taxableMinor": 100000,
+     "taxMinor": 28000,
+     "roundOffMinor": 0,
+     "totalMinor": 128000
+    }
+   ],
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-057",
+   "title": "Refund of 1 of 2 units of a 28% line",
+   "kind": "credit_note",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "item",
+      "quantity": 2,
+      "grossMinor": 200000,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     }
+    ]
+   },
+   "invoiceTotalMinor": 256000,
+   "reversals": [
+    {
+     "lines": [
+      {
+       "key": "item",
+       "quantity": 1
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "lines": [
+      {
+       "key": "item",
+       "quantity": 1,
+       "taxableMinor": 100000,
+       "taxes": [
+        {
+         "type": "CGST",
+         "ratePercent": "14.00",
+         "taxableMinor": 100000,
+         "amountMinor": 14000
+        },
+        {
+         "type": "SGST",
+         "ratePercent": "14.00",
+         "taxableMinor": 100000,
+         "amountMinor": 14000
+        }
+       ]
+      }
+     ],
+     "taxableMinor": 100000,
+     "taxMinor": 28000,
+     "roundOffMinor": 0,
+     "totalMinor": 128000
+    }
+   ],
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-058",
+   "title": "Goodwill refund of 560.00 on a 1,280.00 28% invoice: taxable 437.50, CGST 61.25 + SGST 61.25",
+   "kind": "credit_note",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "item",
+      "quantity": 1,
+      "grossMinor": 100000,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     }
+    ]
+   },
+   "invoiceTotalMinor": 128000,
+   "reversals": [
+    {
+     "amountMinor": 56000
+    }
+   ],
+   "expected": [
+    {
+     "lines": [
+      {
+       "key": "item",
+       "quantity": 0,
+       "taxableMinor": 43750,
+       "taxes": [
+        {
+         "type": "CGST",
+         "ratePercent": "14.00",
+         "taxableMinor": 43750,
+         "amountMinor": 6125
+        },
+        {
+         "type": "SGST",
+         "ratePercent": "14.00",
+         "taxableMinor": 43750,
+         "amountMinor": 6125
+        }
+       ]
+      }
+     ],
+     "taxableMinor": 43750,
+     "taxMinor": 12250,
+     "roundOffMinor": 0,
+     "totalMinor": 56000
+    }
+   ],
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-059",
+   "title": "Credit note on a 12% inter-state invoice reverses IGST 12%",
+   "kind": "credit_note",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "med",
+      "quantity": 1,
+      "grossMinor": 50000,
+      "category": "TAXABLE",
+      "ratePercent": "12",
+      "discountable": true,
+      "inclusive": false,
+      "interState": true
+     }
+    ]
+   },
+   "invoiceTotalMinor": 56000,
+   "reversals": [
+    {
+     "lines": [
+      {
+       "key": "med",
+       "quantity": 1
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "lines": [
+      {
+       "key": "med",
+       "quantity": 1,
+       "taxableMinor": 50000,
+       "taxes": [
+        {
+         "type": "IGST",
+         "ratePercent": "12.00",
+         "taxableMinor": 50000,
+         "amountMinor": 6000
+        }
+       ]
+      }
+     ],
+     "taxableMinor": 50000,
+     "taxMinor": 6000,
+     "roundOffMinor": 0,
+     "totalMinor": 56000
+    }
+   ],
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
+  },
+  {
+   "id": "IN-060",
+   "title": "Refund of the 12% and 28% lines of a mixed all-slab basket",
+   "kind": "credit_note",
+   "cart": {
+    "minorUnits": 2,
+    "wholeUnitRoundOff": true,
+    "billOfSupply": false,
+    "invoiceDiscountMinor": 0,
+    "lines": [
+     {
+      "key": "consult",
+      "quantity": 1,
+      "grossMinor": 50000,
+      "category": "EXEMPT",
+      "ratePercent": "0",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     },
+     {
+      "key": "med5",
+      "quantity": 1,
+      "grossMinor": 20000,
+      "category": "TAXABLE",
+      "ratePercent": "5",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     },
+     {
+      "key": "med12",
+      "quantity": 1,
+      "grossMinor": 30000,
+      "category": "TAXABLE",
+      "ratePercent": "12",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     },
+     {
+      "key": "cosmetic",
+      "quantity": 1,
+      "grossMinor": 40000,
+      "category": "TAXABLE",
+      "ratePercent": "18",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     },
+     {
+      "key": "device28",
+      "quantity": 1,
+      "grossMinor": 10000,
+      "category": "TAXABLE",
+      "ratePercent": "28",
+      "discountable": true,
+      "inclusive": false,
+      "interState": false
+     }
+    ]
+   },
+   "invoiceTotalMinor": 164600,
+   "reversals": [
+    {
+     "lines": [
+      {
+       "key": "med12",
+       "quantity": 1
+      },
+      {
+       "key": "device28",
+       "quantity": 1
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "lines": [
+      {
+       "key": "med12",
+       "quantity": 1,
+       "taxableMinor": 30000,
+       "taxes": [
+        {
+         "type": "CGST",
+         "ratePercent": "6.00",
+         "taxableMinor": 30000,
+         "amountMinor": 1800
+        },
+        {
+         "type": "SGST",
+         "ratePercent": "6.00",
+         "taxableMinor": 30000,
+         "amountMinor": 1800
+        }
+       ]
+      },
+      {
+       "key": "device28",
+       "quantity": 1,
+       "taxableMinor": 10000,
+       "taxes": [
+        {
+         "type": "CGST",
+         "ratePercent": "14.00",
+         "taxableMinor": 10000,
+         "amountMinor": 1400
+        },
+        {
+         "type": "SGST",
+         "ratePercent": "14.00",
+         "taxableMinor": 10000,
+         "amountMinor": 1400
+        }
+       ]
+      }
+     ],
+     "taxableMinor": 40000,
+     "taxMinor": 6400,
+     "roundOffMinor": 0,
+     "totalMinor": 46400
+    }
+   ],
+   "review": {
+    "ruleSetVersion": "IN-GST-1",
+    "reviewer": null,
+    "signedOn": null
+   }
   }
  ]
 }

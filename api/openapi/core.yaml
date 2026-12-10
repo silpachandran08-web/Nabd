@@ -28220,6 +28220,43 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:dispense
+  /v1/pharmacy/dispenses/from-rx:
+    post:
+      operationId: PharmacyDispenseController_fromRx
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyDispenseFromRxRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PharmacyDispenseFromRxResult"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:dispense
   /v1/pharmacy/dispenses/proposal:
     get:
       operationId: PharmacyDispenseController_proposal
@@ -66470,6 +66507,46 @@ components:
           format: uuid
         invoiceNumber:
           type: string
+        status:
+          type: string
+    PharmacyDispenseFromRxRequest:
+      type: object
+      properties:
+        prescriptionId:
+          type: string
+          format: uuid
+        scheduleAckReason:
+          type: string
+          maxLength: 200
+          minLength: 0
+        witnessPin:
+          type: string
+          maxLength: 32
+          minLength: 0
+        witnessStaffId:
+          type: string
+          format: uuid
+        worklistEntryId:
+          type: string
+          format: uuid
+    PharmacyDispenseFromRxResult:
+      type: object
+      properties:
+        dispenseId:
+          type: string
+          format: uuid
+        invoiceId:
+          type: string
+          format: uuid
+        invoiceNumber:
+          type: string
+        replayed:
+          type: boolean
+        skippedPrescriptionItemIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         status:
           type: string
     PharmacyDispenseLineRequest:

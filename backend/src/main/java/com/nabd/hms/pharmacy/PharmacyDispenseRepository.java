@@ -43,6 +43,13 @@ class PharmacyDispenseRepository {
                 .stream().findFirst();
     }
 
+    /** The newest dispense of a worklist entry (for the one-action replay): id, invoice id, status. */
+    Optional<DispenseDtos.Created> latestForEntry(UUID t, UUID entryId) {
+        return jdbc.query("SELECT id, invoice_id, status FROM dispenses WHERE tenant_id = ? AND worklist_entry_id = ? ORDER BY dispensed_at DESC LIMIT 1",
+                (rs, n) -> new DispenseDtos.Created(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), null, rs.getString(3)), t, entryId)
+                .stream().findFirst();
+    }
+
     void complete(UUID t, UUID id, UUID prescriptionId, UUID entryId, UUID patientId, String prescriberName, String prescriberRegNo, UUID verifiedBy, java.time.Instant verifiedAt, String status) {
         jdbc.update("UPDATE dispenses SET prescription_id = ?, worklist_entry_id = ?, patient_id = ?, prescriber_name = ?, prescriber_reg_no = ?, verified_by = ?, verified_at = ?, " +
                 "status = ? WHERE tenant_id = ? AND id = ?", prescriptionId, entryId, patientId, prescriberName, prescriberRegNo, verifiedBy,
