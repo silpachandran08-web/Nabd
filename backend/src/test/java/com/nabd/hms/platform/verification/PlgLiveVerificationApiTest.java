@@ -220,16 +220,16 @@ class PlgLiveVerificationApiTest extends ApiTestBase {
         Clinic c = clinic(true);
         assertThat(exchange("/v1/pharmacy/settings", HttpMethod.PATCH, authedJsonBody(c.token(), Map.of("mode", "hybrid", "reason", "IN4-O10 test")), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
         ResponseEntity<Map> item = exchange("/v1/pharmacy/items", HttpMethod.POST, authedJsonBody(c.token(), Map.of("name", "H1 offline " + UUID.randomUUID().toString().substring(0, 6),
-                "isRx", true, "price", 10.00, "taxRatePercent", 0, "scheduleClass", "IN_H1")), Map.class);
+                "isRx", false, "price", 10.00, "taxRatePercent", 0, "scheduleClass", "IN_H1")), Map.class);
         assertThat(item.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         UUID itemId = UUID.fromString((String) item.getBody().get("id"));
         inTenantTx(c.t().id(), () -> stock.receiveBatch(itemId, new BatchReceipt("B" + UUID.randomUUID().toString().substring(0, 6), LocalDate.now().plusDays(300),
                 new BigDecimal("5.00"), new BigDecimal("1.0000"), 10, "A1", null, null), c.owner().id(), "GRN"));
-        Map<String, Object> bill = Map.of("clientId", UUID.randomUUID().toString(), "provisionalNo", "PH-OFF-O10-0001", "createdAt", Instant.now().minusSeconds(3600).toString(),
+        Map<String, Object> bill = Map.of("clientId", UUID.randomUUID().toString(), "provisionalNo", "PH-OFF-DO10-0001", "createdAt", Instant.now().minusSeconds(3600).toString(),
                 "lines", List.of(Map.of("chargeCode", item.getBody().get("code"), "quantity", 1, "scheduleAckReason", "Counter sale confirmed by the pharmacist")),
                 "payments", List.of(Map.of("method", "cash", "amount", 10.00)));
 
-        ResponseEntity<Map> r = exchange("/v1/pharmacy/sync/bills", HttpMethod.POST, authedJsonBody(c.token(), Map.of("deviceId", "D-O10", "bills", List.of(bill))), Map.class);
+        ResponseEntity<Map> r = exchange("/v1/pharmacy/sync/bills", HttpMethod.POST, authedJsonBody(c.token(), Map.of("deviceId", "DO10", "bills", List.of(bill))), Map.class);
         assertThat(r.getStatusCode()).as("%s", r.getBody()).isEqualTo(HttpStatus.OK);
         assertThat(((List<Map>) r.getBody().get("results")).get(0)).containsEntry("status", "created");
         assertThat(inTenantTx(c.t().id(), () -> jdbc.queryForObject("SELECT count(*) FROM controlled_register_entries WHERE item_id = ? AND kind = 'issue'", Long.class, itemId))).as("the sale is in the register").isEqualTo(1L);
