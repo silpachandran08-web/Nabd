@@ -444,3 +444,4 @@ V5670 PLT-038 verify_platform_audit_chain / platform_audit_chain_tip (definer, p
 V5671 PLT-044 owner MFA secret re-encrypt definer functions (rev-code-3-s3)
 V5690 ACC-022 queue_reassigned template, en+hi-Latn+ta+ml+bn (rev-code-5-s6)
 V5700 IN4-O10 sync_conflicts type unverified_licence (rev-code-6)
+V5701 COM-023 desk_exceptions kind reminder_not_sent (rev-code-6a)

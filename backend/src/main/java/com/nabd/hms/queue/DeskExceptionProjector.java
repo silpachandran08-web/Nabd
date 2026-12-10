@@ -1,6 +1,7 @@
 package com.nabd.hms.queue;
 
 import com.nabd.hms.shared.events.consumer.EventConsumer;
+import com.nabd.hms.shared.notify.NotificationPort;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -18,11 +19,16 @@ import java.util.UUID;
 class DeskExceptionProjector implements EventConsumer {
 
     static final String HANDOFF_REQUESTED = "comms.handoff.requested.v1";
+    static final String MESSAGE_STATUS = "comms.message.status_changed.v1";
 
     private final DeskExceptions desk;
+    private final DeskExceptionRepository repo;
+    private final NotificationPort notifications;
 
-    DeskExceptionProjector(DeskExceptions desk) {
+    DeskExceptionProjector(DeskExceptions desk, DeskExceptionRepository repo, NotificationPort notifications) {
         this.desk = desk;
+        this.repo = repo;
+        this.notifications = notifications;
     }
 
     @Override
@@ -33,7 +39,7 @@ class DeskExceptionProjector implements EventConsumer {
     @Override
     public Set<String> types() {
         return Set.of("scheduling.appointment.arrived.v1", "scheduling.appointment.cancelled.v1", "scheduling.appointment.rescheduled.v1",
-                "scheduling.booking.routed.v1", "visit.completed.v1", HANDOFF_REQUESTED);
+                "scheduling.booking.routed.v1", "visit.completed.v1", HANDOFF_REQUESTED, MESSAGE_STATUS);
     }
 
     @Override
@@ -48,11 +54,12 @@ class DeskExceptionProjector implements EventConsumer {
                 String conv = e.data().path("conversationId").asString("");
                 desk.open(e.tenantId(), DeskExceptions.HANDOFF, "warn", "conversation", conv.isEmpty() ? e.subject() : UUID.fromString(conv), Map.of());
             }
+            case MESSAGE_STATUS -> reminderExpired(e);
             case "scheduling.appointment.arrived.v1", "scheduling.appointment.cancelled.v1" ->
-                    desk.resolveRef(e.tenantId(), id(e, "appointmentId"), DeskExceptions.CHECKIN_FAILED, DeskExceptions.UNCONFIRMED);
+                    desk.resolveRef(e.tenantId(), id(e, "appointmentId"), DeskExceptions.CHECKIN_FAILED, DeskExceptions.UNCONFIRMED, DeskExceptions.REMINDER_NOT_SENT);
             case "scheduling.appointment.rescheduled.v1" -> {
                 String old = e.data().path("previousAppointmentId").asString("");
-                if (!old.isEmpty()) desk.resolveRef(e.tenantId(), UUID.fromString(old), DeskExceptions.CHECKIN_FAILED, DeskExceptions.UNCONFIRMED);
+                if (!old.isEmpty()) desk.resolveRef(e.tenantId(), UUID.fromString(old), DeskExceptions.CHECKIN_FAILED, DeskExceptions.UNCONFIRMED, DeskExceptions.REMINDER_NOT_SENT);
             }
             case "scheduling.booking.routed.v1" -> {
                 String outcome = e.data().path("outcome").asString("");
@@ -60,6 +67,16 @@ class DeskExceptionProjector implements EventConsumer {
             }
             default -> desk.resolveRef(e.tenantId(), id(e, "entryId"), DeskExceptions.CHECKOUT_UNPAID); // visit.completed
         }
+    }
+
+    /** COM-023 AC4: only 'expired' (the window passed, nothing was sent) raises an item; cancelled is the intended outcome of a moved or cancelled appointment, failed is a delivery matter. */
+    private void reminderExpired(Event e) {
+        if (!"expired".equals(e.data().path("status").asString(""))) return;
+        UUID request = e.data().hasNonNull("requestId") ? UUID.fromString(e.data().path("requestId").asString())
+                : e.data().hasNonNull("messageId") ? notifications.requestOfMessage(UUID.fromString(e.data().path("messageId").asString())).orElse(null) : null;
+        if (request == null) return;
+        repo.upcomingAppointmentOfReminder(e.tenantId(), request).ifPresent(r -> desk.open(e.tenantId(), DeskExceptions.REMINDER_NOT_SENT, "warn", "appointment",
+                r.appointmentId(), Map.of("reminderKind", r.kind(), "startTime", r.startTime().toString())));
     }
 
     private static UUID id(Event e, String field) {

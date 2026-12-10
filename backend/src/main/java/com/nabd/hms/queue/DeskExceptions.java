@@ -41,6 +41,8 @@ public class DeskExceptions {
     public static final String HANDOFF = "handoff";
     /** COM-044: a package card / nudge / expiry warning was not sent because the patient has no messaging consent (ref: the package instance). */
     public static final String PACKAGE_NUDGE_BLOCKED = "package_nudge_blocked";
+    /** COM-023: an appointment reminder or nudge expired before it could be sent (ref: the appointment). */
+    public static final String REMINDER_NOT_SENT = "reminder_not_sent";
 
     private static final Logger log = LoggerFactory.getLogger(DeskExceptions.class);
     private static final Map<String, List<String>> ACTIONS = Map.of(
@@ -49,7 +51,8 @@ public class DeskExceptions {
             REQUEST_SLA, List.of("review_request", "resolve", "snooze"),
             CHECKOUT_UNPAID, List.of("open_checkout", "resolve", "snooze"),
             HANDOFF, List.of("open_inbox", "resolve", "snooze"),
-            PACKAGE_NUDGE_BLOCKED, List.of("open_package", "resolve", "snooze"));
+            PACKAGE_NUDGE_BLOCKED, List.of("open_package", "resolve", "snooze"),
+            REMINDER_NOT_SENT, List.of("call", "message", "resolve", "snooze"));
 
     @Schema(name = "DeskExceptionItem")
     public record Item(UUID id, String kind, String severity, String refType, UUID refId, String summary, Map<String, Object> params,
