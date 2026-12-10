@@ -33,7 +33,7 @@ export default function SpecialtyWorkspace() {
           </div>
         </section>
       )}
-      {me.primary === "DERM" && <DermProcedures writable={!v.readOnly} />}
+      {me.config.module === "specialty_derm" && <DermProcedures writable={!v.readOnly} />}
       {v.widgets.length > 0 && (
         <section aria-label={t("tools")} className={s.widgets}>
           {v.widgets.map((w) => (

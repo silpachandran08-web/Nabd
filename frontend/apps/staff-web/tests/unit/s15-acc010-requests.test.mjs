@@ -67,11 +67,10 @@ test("ACC-046: a sibling group shows one note with its size, a single booking no
 test("ACC-010 phone: SoloToday renders RequestsCard above the queue; the card stays permission-gated and hides when empty", async () => {
   const { readFileSync } = await import("node:fs");
   const read = (p) => readFileSync(new URL(`../../app/${p}`, import.meta.url), "utf8");
-  const today = read("components/solo/SoloToday.tsx");
-  assert.match(today, /import RequestsCard from "\.\.\/requests\/RequestsCard"/);
-  const i = today.indexOf("<RequestsCard />");
-  assert.ok(i > 0 && i < today.indexOf("<Skeleton rows={5}"), "card sits above the queue states");
-  assert.equal(today.match(/<RequestsCard \/>/g).length, 1);
+  // The page (not SoloToday) mounts the card: a cross-feature component import is barred inside components/solo (boundary lint).
+  const today = read("(clinic)/solo/page.tsx");
+  assert.match(today, /import RequestsCard from "\.\.\/\.\.\/components\/requests\/RequestsCard"/);
+  assert.match(today, /phone \? <><RequestsCard \/><SoloToday \/><\/>/, "phone: card sits above the queue");
   const card = read("components/requests/RequestsCard.tsx");
   assert.match(card, /<Can permission="queue:create">/, "absent without queue:create");
   assert.match(card, /items\.length === 0\) return null/, "absent when nothing waits");

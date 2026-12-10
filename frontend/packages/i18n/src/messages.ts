@@ -11,7 +11,10 @@ export type PseudoMode = "pseudo" | "pseudo-rtl";
 const load = async (locale: string, ns: Namespace): Promise<Record<string, unknown>> =>
   (await import(`../messages/${locale}/${ns}.json`, { with: { type: "json" } })).default;
 
-const merge = (base: Record<string, unknown>, over: Record<string, unknown>): Record<string, unknown> => ({ ...base, ...over });
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+// Deep, so a partial nested object in a locale file (e.g. consult.visitWorkspace) keeps the English keys it does not translate.
+const merge = (base: Record<string, unknown>, over: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(Object.entries({ ...base, ...over }).map(([k, v]) => [k, isObj(base[k]) && isObj(over[k]) ? merge(base[k], over[k]) : v]));
 
 export async function loadMessages(locale: Locale | PseudoMode, namespaces: readonly Namespace[] = NAMESPACES): Promise<Messages> {
   const out: Messages = {};
