@@ -3,3 +3,4 @@ SET lock_timeout = '5s';
 ALTER TABLE sync_conflicts DROP CONSTRAINT IF EXISTS sync_conflicts_type_chk;
 ALTER TABLE sync_conflicts ADD CONSTRAINT sync_conflicts_type_chk
   CHECK (type IN ('oversold','price_changed','expired_batch','rx_unlinked','rx_already_dispensed','unverified_licence')) NOT VALID;
+ALTER TABLE sync_conflicts VALIDATE CONSTRAINT sync_conflicts_type_chk;

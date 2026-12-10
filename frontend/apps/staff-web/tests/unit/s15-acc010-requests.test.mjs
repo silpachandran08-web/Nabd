@@ -71,6 +71,7 @@ test("ACC-010 phone: SoloToday renders RequestsCard above the queue; the card st
   const today = read("(clinic)/solo/page.tsx");
   assert.match(today, /import RequestsCard from "\.\.\/\.\.\/components\/requests\/RequestsCard"/);
   assert.match(today, /phone \? <><RequestsCard \/><SoloToday \/><\/>/, "phone: card sits above the queue");
+  assert.equal(today.match(/<RequestsCard \/>/g).length, 2, "one mount per layout (phone, desktop MyDay slot), none duplicated");
   const card = read("components/requests/RequestsCard.tsx");
   assert.match(card, /<Can permission="queue:create">/, "absent without queue:create");
   assert.match(card, /items\.length === 0\) return null/, "absent when nothing waits");
