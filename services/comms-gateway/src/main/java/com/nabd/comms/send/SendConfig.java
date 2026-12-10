@@ -53,7 +53,8 @@ class SendConfig {
                                           JdbcSenderDirectory directory, StringRedisTemplate valkey, ThrottleGate throttle, RouteStore routes, StreamEventPublisher events,
                                           MeterRegistry metrics, Clock clock, @Value("${comms.meta.base-url:https://graph.facebook.com}") String metaBase,
                                           @Value("${comms.meta.graph-version:v21.0}") String version, @Value("${comms.send.per-second:80}") double perSecond,
-                                          @Value("${comms.send.max-attempts:5}") int maxAttempts, @Value("${comms.send.batch:500}") int batch) {
+                                          @Value("${comms.send.max-attempts:5}") int maxAttempts, @Value("${comms.send.batch:500}") int batch,
+                                          @Value("${comms.button-key:}") String buttonKey) {
         SenderClientFactory.Directory admin = id -> tx.execute(st -> { // the pump has no tenant: read the sender under the admin switch
             jdbc.queryForObject("SELECT set_config('app.sender_admin', 'on', true)", String.class);
             jdbc.queryForObject("SELECT set_config('app.tenant_id', ?, true)", String.class, new UUID(0, 0).toString());
@@ -62,7 +63,8 @@ class SendConfig {
         // the same sealed store COM-017 writes (its own key, not the field key); a second instance of the stateless class, no second bean
         var vault = new SenderTokenVault(jdbc, tx, new FieldCrypto(java.util.Base64.getDecoder().decode(secretKey)));
         var factory = new SenderClientFactory<Provider>(admin, vault, c -> new MetaCloudProvider(metaBase, version, c.accessToken()));
-        var claim = new OutboundClaim(jdbc, tx, crypto, clock);
+        // COM-043: without a button key the reminders still go out, just without the three buttons
+        var claim = new OutboundClaim(jdbc, tx, crypto, clock, buttonKey.isBlank() ? null : new com.nabd.comms.sender.ButtonTokens(java.util.Base64.getDecoder().decode(buttonKey), clock));
         return new WhatsAppSendWorker(jdbc, tx, selector, claim, gate, factory, new TokenBucket(valkey), throttle, routes, events, metrics, clock, perSecond, maxAttempts, batch);
     }
 

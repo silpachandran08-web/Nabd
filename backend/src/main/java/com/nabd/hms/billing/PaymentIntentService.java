@@ -104,9 +104,29 @@ public class PaymentIntentService {
     public record Status(String status, Instant paidAt, String gatewayRef) {
     }
 
-    @Transactional
+    /** The checked request: what to charge, who pays, and through which gateway. */
+    private record Plan(PaymentGatewayPort gw, BigDecimal pay, BigDecimal balance, boolean caregiver, UUID payer, String currency, long minor) {
+    }
+
+    /**
+     * Three steps so the gateway call is made outside any DB transaction (ExternalCallGuard; a production adapter is an HTTP client):
+     * validate and price from the server's invoice, call the gateway, then re-check the balance and persist the intent.
+     */
     public Created create(UUID invoiceId, String kind, BigDecimal amount, String recipient, UUID caregiverId, UUID staffId) {
-        UUID tenantId = tenantContext.current();
+        // no transaction is open here (the gateway call below must not run in one), so the tenant comes from the signed-in token, as the binder does
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        String claim = auth != null && auth.getPrincipal() instanceof org.springframework.security.oauth2.jwt.Jwt jwt ? jwt.getClaimAsString("tenantId") : null;
+        if (claim == null) throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Forbidden", "This action needs a clinic sign-in.");
+        UUID tenantId = UUID.fromString(claim);
+        Plan plan = scope.run(tenantId, () -> plan(tenantId, invoiceId, amount, recipient, caregiverId));
+        UUID id = UUID.randomUUID();
+        Instant expires = clock.now().plus("qr".equals(kind) ? QR_TTL : LINK_TTL);
+        PaymentGatewayPort.Order order = plan.gw().createOrder(tenantId, id, plan.minor(), plan.currency(), kind, expires);
+        return scope.run(tenantId, () -> persist(tenantId, plan, id, invoiceId, kind, order, expires, staffId));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY) // marker: only called inside TenantScope.run (the caller's tx)
+    private Plan plan(UUID tenantId, UUID invoiceId, BigDecimal amount, String recipient, UUID caregiverId) {
         PaymentGatewayPort gw = gateways.stream().filter(g -> g.connected(tenantId)).findFirst().orElseThrow(() ->
                 new ApiException(HttpStatus.CONFLICT, "gateway-not-connected", "No payment gateway connected",
                         "Connect a payment gateway in settings, or record the payment by hand.", Map.of("code", "GATEWAY_NOT_CONNECTED")));
@@ -131,23 +151,29 @@ public class PaymentIntentService {
             payer = caregiverId;
         }
         String currency = regions.region(checkoutRepo.findTenantRegion(tenantId).orElse("IN")).currency();
-        long minor = Money.of(pay, currency).amountMinor();
-        UUID id = UUID.randomUUID();
-        Instant expires = clock.now().plus("qr".equals(kind) ? QR_TTL : LINK_TTL);
-        PaymentGatewayPort.Order order = gw.createOrder(tenantId, id, minor, currency, kind, expires);
-        repo.insert(tenantId, id, invoiceId, kind, gw.provider(), order.providerOrderId(), minor, currency,
-                caregiver ? "caregiver" : "patient", payer, order.url(), order.qrPayload(), expires, staffId);
-        if ("link".equals(kind) && payer != null) {
+        return new Plan(gw, pay, balance, caregiver, payer, currency, Money.of(pay, currency).amountMinor());
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY) // marker: only called inside TenantScope.run (the caller's tx)
+    private Created persist(UUID tenantId, Plan plan, UUID id, UUID invoiceId, String kind, PaymentGatewayPort.Order order, Instant expires, UUID staffId) {
+        InvoiceRow inv = checkoutRepo.lockInvoice(tenantId, invoiceId).orElseThrow(() ->
+                new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "The requested resource was not found."));
+        if (InvoiceStatus.CLOSED.contains(inv.status()) || "paid".equals(inv.status()) || inv.due().subtract(inv.paid()).compareTo(plan.pay()) < 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "invoice-changed", "Invoice changed", "The invoice changed while the payment request was made. Try again.");
+        }
+        repo.insert(tenantId, id, invoiceId, kind, plan.gw().provider(), order.providerOrderId(), plan.minor(), plan.currency(),
+                plan.caregiver() ? "caregiver" : "patient", plan.payer(), order.url(), order.qrPayload(), expires, staffId);
+        if ("link".equals(kind) && plan.payer() != null) {
             String clinic = repo.clinicName(tenantId);
-            NotificationOutcome out = notifications.request(new NotificationRequest(NotificationPurpose.PAYMENT_LINK, "payment_intent", id, payer,
-                    null, null, List.of(clinic, currency + " " + pay.toPlainString(), order.url()), null, null, expires, "payint-" + id));
+            NotificationOutcome out = notifications.request(new NotificationRequest(NotificationPurpose.PAYMENT_LINK, "payment_intent", id, plan.payer(),
+                    null, null, List.of(clinic, plan.currency() + " " + plan.pay().toPlainString(), order.url()), null, null, expires, "payint-" + id));
             if ("blocked".equalsIgnoreCase(out.status())) {
                 throw new ApiException(HttpStatus.CONFLICT, "no-consented-channel", "No consented channel", "That person has not agreed to messages.",
                         Map.of("code", "NO_CONSENTED_CHANNEL"));
             }
         }
         audit.record(tenantId, "staff", staffId, "Staff", "Staff", null, "billing.payment_intent_created", "invoice", invoiceId,
-                null, Map.of("intentId", id, "kind", kind, "amountMinor", minor, "payer", caregiver ? "caregiver" : "patient"));
+                null, Map.of("intentId", id, "kind", kind, "amountMinor", plan.minor(), "payer", plan.caregiver() ? "caregiver" : "patient"));
         return new Created(id, order.url(), order.qrPayload(), expires);
     }
 
@@ -277,7 +303,13 @@ public class PaymentIntentService {
         int settled = 0;
         for (UUID id : open) {
             try {
-                settled += scope.run(tenantId, () -> reconcileOne(tenantId, id)) ? 1 : 0;
+                // the gateway is asked outside any DB transaction (ExternalCallGuard); the result is applied in a second short one
+                Intent in = scope.run(tenantId, () -> repo.find(id).orElse(null));
+                PaymentGatewayPort gw = in == null || !"created".equals(in.status()) ? null
+                        : gateways.stream().filter(g -> g.provider().equals(in.provider())).findFirst().orElse(null);
+                if (gw == null) continue;
+                PaymentGatewayPort.OrderState st = gw.fetchOrder(tenantId, in.providerOrderId());
+                settled += scope.run(tenantId, () -> reconcileOne(tenantId, id, st)) ? 1 : 0;
             } catch (RuntimeException e) {
                 log.warn("payment intent {} reconcile failed: {}", id, e.getClass().getSimpleName()); // log-phi-ok: exception class name
             }
@@ -286,16 +318,11 @@ public class PaymentIntentService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    boolean reconcileOne(UUID tenantId, UUID id) {
+    boolean reconcileOne(UUID tenantId, UUID id, PaymentGatewayPort.OrderState st) {
         Intent in = repo.lock(id).orElseThrow();
         if (!"created".equals(in.status())) {
             return false;
         }
-        PaymentGatewayPort gw = gateways.stream().filter(g -> g.provider().equals(in.provider())).findFirst().orElse(null);
-        if (gw == null) {
-            return false;
-        }
-        PaymentGatewayPort.OrderState st = gw.fetchOrder(tenantId, in.providerOrderId());
         if (st.paid()) {
             return applyPaid(id, st.gatewayRef());
         }

@@ -100,6 +100,28 @@ class Com008CutoverApiTest extends ApiTestBase {
     }
 
     @Test
+    void com043aRemoteReminderClaimEndsWithTheAppointmentIdForTheGatewayButtonsAndALocalOneDoesNot() {
+        SeededTenant remote = seedTenant();
+        SeededTenant local = seedTenant();
+        UUID appt = UUID.randomUUID();
+        UUID[] ids = new UUID[2];
+        int i = 0;
+        for (SeededTenant t : List.of(remote, local)) {
+            template(t.id());
+            UUID p = patient(t.id(), "messaging");
+            ids[i++] = inTenantTx(t.id(), () -> port.request(new NotificationRequest(NotificationPurpose.APPT_REMINDER_24H, "appointment", appt,
+                    p, null, "en", List.of("Test Patient", "10:00"), null, null, null, "k:" + UUID.randomUUID()))).requestId();
+        }
+        flag(remote.id(), true, false);
+        HttpHeaders h = new HttpHeaders();
+        h.set("X-Internal-Token", INTERNAL_COMMS_TOKEN);
+        var r = exchange("/internal/v1/notification-requests/" + ids[0], HttpMethod.GET, new HttpEntity<>(h), Map.class).getBody();
+        assertThat((List<Object>) r.get("params")).containsExactly("Test Patient", "10:00", appt.toString().replace("-", ""));
+        var l = exchange("/internal/v1/notification-requests/" + ids[1], HttpMethod.GET, new HttpEntity<>(h), Map.class).getBody();
+        assertThat((List<Object>) l.get("params")).containsExactly("Test Patient", "10:00");
+    }
+
+    @Test
     void idc008TheClaimCarriesSubjectIsMinorFromTheDobAtClaimTime() {
         SeededTenant t = seedTenant();
         template(t.id());

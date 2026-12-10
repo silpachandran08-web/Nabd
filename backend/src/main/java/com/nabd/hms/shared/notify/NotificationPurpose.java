@@ -157,6 +157,9 @@ public enum NotificationPurpose {
     /** COM-047: values the caller passes beyond the template's {{n}} slots (a Flow button token the Comms Gateway puts in the button). */
     public int extraParams() { return this == VISIT_INTAKE_OFFER ? 1 : 0; }
 
+    /** COM-043: the reminder templates carry Confirm / Reschedule / Cancel quick-reply buttons for the appointment (the Comms Gateway signs them). */
+    public boolean carriesAppointmentButtons() { return this == APPT_REMINDER_24H || this == APPT_REMINDER_2H || this == APPT_NUDGE; }
+
     public ConsentClass consentClass() { return consentClass; }
 
     public Priority defaultPriority() { return defaultPriority; }

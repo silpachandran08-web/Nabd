@@ -1053,6 +1053,7 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
     http.get(`${baseUrl}/v1/setup/subscription/checkout/:id`, () => HttpResponse.json({"checkoutId":"00000000-0000-7000-8000-000000000000","nextStep":"string","status":"string"}, { status: 200 })), // PlatformCheckoutController_status
     http.get(`${baseUrl}/v1/setup/subscription/invoices`, () => HttpResponse.json({"items":[{"amountMinor":0,"currency":"string","id":"00000000-0000-7000-8000-000000000000","issuedAt":"2026-01-01T00:00:00Z","kind":"string","number":"string","pdfUrl":"string","period":"string","periodEnd":"2026-01-01","periodStart":"2026-01-01","status":"string"}],"nextCursor":"string"}, { status: 200 })), // OwnerPlanController_invoices
     http.get(`${baseUrl}/v1/setup/subscription/invoices/:id`, () => HttpResponse.json({"amountMinor":0,"currency":"string","id":"00000000-0000-7000-8000-000000000000","issuedAt":"2026-01-01T00:00:00Z","kind":"string","number":"string","pdfUrl":"string","period":"string","periodEnd":"2026-01-01","periodStart":"2026-01-01","status":"string"}, { status: 200 })), // OwnerPlanController_invoice
+    http.get(`${baseUrl}/v1/setup/subscription/invoices/:id/pdf`, () => HttpResponse.json("AA==", { status: 200 })), // OwnerPlanController_invoicePdf
     http.get(`${baseUrl}/v1/setup/trial`, () => HttpResponse.json({"blockers":["string"],"conversion":{"jobId":"00000000-0000-7000-8000-000000000000","status":"string","syntheticRowsDeleted":0},"daysLeft":0,"endsAt":"2026-01-01T00:00:00Z","exportUntil":"2026-01-01T00:00:00Z","readOnlyReason":"string","status":"string"}, { status: 200 })), // ClinicTrialController_status
     http.post(`${baseUrl}/v1/setup/trial/convert`, () => HttpResponse.json({"conversionJobId":"00000000-0000-7000-8000-000000000000"}, { status: 202 })), // ClinicTrialController_convert
     http.post(`${baseUrl}/v1/setup/trial/convert/otp`, () => HttpResponse.json({"expiresAt":"2026-01-01T00:00:00Z","otpChallengeId":"00000000-0000-7000-8000-000000000000"}, { status: 200 })), // ClinicTrialController_requestOtp
@@ -1178,4 +1179,4 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
   ];
 }
 
-export const operationCount = 1164;
+export const operationCount = 1165;

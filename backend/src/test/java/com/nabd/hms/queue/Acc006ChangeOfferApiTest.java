@@ -142,6 +142,8 @@ class Acc006ChangeOfferApiTest extends BookingRequestTestBase {
         assertThat(taken.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(taken.getBody()).containsEntry("code", "SLOT_TAKEN").containsKey("nextAlternative");
         assertThat(statusOf(a)).as("nothing changed").isEqualTo("scheduled");
+        // RC8-D3: Core only books a time of the original offer (nextAlternative may lie outside it), so Edge must never offer anything else
+        assertThat(post(accept, c.edgeToken(), Map.of("slotStart", c.slot(7).toString())).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(post(accept, c.edgeToken(), Map.of("slotStart", c.slot(5).toString())).getStatusCode()).isEqualTo(HttpStatus.OK);
 
         UUID b2 = book(c, c.patientA(), c.slot(8));

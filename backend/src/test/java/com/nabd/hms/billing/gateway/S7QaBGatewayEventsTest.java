@@ -88,11 +88,14 @@ class S7QaBGatewayEventsTest extends S16E16FakeServicesBase {
         List<Callable<ResponseEntity<Map>>> work = List.of(() -> connect(c, KEY_SECRET, true), () -> connect(c, KEY_SECRET, true));
         List<ResponseEntity<Map>> res = ConcurrencyHarness.race(work);
         System.out.println("QAB GW-04 statuses=" + res.stream().map(r -> r.getStatusCode().value()).toList() + " live=" + liveRows(c) + " events=" + events(c).size()
-                + " vault=" + VAULT.containsKey(c.tenant().id() + "/gateway-razorpay"));
+                + " vault=" + VAULT.keySet().stream().filter(k -> k.startsWith(c.tenant().id() + "/gateway-razorpay")).count());
         assertThat(res).extracting(r -> r.getStatusCode().value()).noneMatch(s -> s >= 500);
         assertThat(liveRows(c)).isEqualTo(1);
         assertThat(events(c)).hasSize(1);
-        assertThat(VAULT).containsKey(c.tenant().id() + "/gateway-razorpay");
+        // FIN-019 vault put race: the loser must not leave or overwrite anything; exactly the winner's secret is stored, and the live row points at it
+        String liveRef = new org.springframework.jdbc.core.JdbcTemplate(superuserDataSource()).queryForObject(
+                "SELECT secret_ref FROM payment_gateway_accounts WHERE tenant_id = ? AND status <> 'disabled'", String.class, c.tenant().id());
+        assertThat(VAULT.keySet().stream().filter(k -> k.startsWith(c.tenant().id() + "/")).toList()).containsExactly(c.tenant().id() + "/" + liveRef);
     }
 
     @Test

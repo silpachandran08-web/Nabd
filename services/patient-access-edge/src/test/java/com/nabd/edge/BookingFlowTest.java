@@ -416,6 +416,32 @@ class BookingFlowTest extends BookingTestBase {
         assertFalse(text().contains("is confirmed"));
     }
 
+    // ---- ACC-009 edge half: red flag goes to Core as a triage flag; the patient hears "request", never a confirmation ---------------------
+
+    @Test
+    void anUrgentThreadSendsTheRedFlagToCoreAndTheAnswerHeldForReviewIsToldAsARequest() {
+        Clinic c = clinic("Uniform", "Asia/Kolkata");
+        say(c, "Hi"); tap(c, "Book"); tap(c, "Me"); tapAt(c, 0);
+        say(c, "I have CHEST PAIN now");
+        assertEquals("1", ctx(c, "urgent"));
+        UP.bookMode = "requested"; // Core: triage flag (or over_cap) means REQUESTED, whatever the clinic's mode
+        UP.bookCalls.clear();
+        say(c, "ok"); tapAt(c, 0); tap(c, "Confirm");
+        assertEquals(1, UP.bookCalls.size());
+        assertTrue(UP.bookCalls.get(0).contains("\"triageFlags\":[\"red_flag\"]"), UP.bookCalls.get(0));
+        assertTrue(text().contains("received your request") && !text().contains("is confirmed"), text());
+    }
+
+    // ---- ACC-040: a token session answers a token number and an expected range --------------------------------------------------------
+
+    @Test
+    void aTokenBookingIsToldAsTokenNumberAndExpectedRangeNotAFixedTime() {
+        Clinic c = clinic("Victor", "Asia/Kolkata");
+        UP.bookMode = "token";
+        say(c, "Hi"); tap(c, "Book"); tap(c, "Me"); tapAt(c, 0); tapAt(c, 0); tap(c, "Confirm");
+        assertTrue(text().contains("token number is 12") && text().contains("17:40-18:00"), text());
+    }
+
     // ---- FIN-021: the booking deposit link ---------------------------------------------------------------------------------------------
 
     @Test
