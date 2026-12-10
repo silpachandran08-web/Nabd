@@ -22,12 +22,10 @@ class DeskExceptionProjector implements EventConsumer {
     static final String MESSAGE_STATUS = "comms.message.status_changed.v1";
 
     private final DeskExceptions desk;
-    private final DeskExceptionRepository repo;
     private final NotificationPort notifications;
 
-    DeskExceptionProjector(DeskExceptions desk, DeskExceptionRepository repo, NotificationPort notifications) {
+    DeskExceptionProjector(DeskExceptions desk, NotificationPort notifications) {
         this.desk = desk;
-        this.repo = repo;
         this.notifications = notifications;
     }
 
@@ -75,8 +73,7 @@ class DeskExceptionProjector implements EventConsumer {
         UUID request = e.data().hasNonNull("requestId") ? UUID.fromString(e.data().path("requestId").asString())
                 : e.data().hasNonNull("messageId") ? notifications.requestOfMessage(UUID.fromString(e.data().path("messageId").asString())).orElse(null) : null;
         if (request == null) return;
-        repo.upcomingAppointmentOfReminder(e.tenantId(), request).ifPresent(r -> desk.open(e.tenantId(), DeskExceptions.REMINDER_NOT_SENT, "warn", "appointment",
-                r.appointmentId(), Map.of("reminderKind", r.kind(), "startTime", r.startTime().toString())));
+        desk.openReminderNotSent(e.tenantId(), request);
     }
 
     private static UUID id(Event e, String field) {

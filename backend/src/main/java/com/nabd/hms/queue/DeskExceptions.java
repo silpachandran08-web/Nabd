@@ -94,6 +94,13 @@ public class DeskExceptions {
         repo.open(tenant, kind, severity, refType, refId, json.writeValueAsString(params)).ifPresent(id -> push(tenant, id, kind, "open"));
     }
 
+    /** COM-023 AC4: the reminder request expired unsent; opens the item on its still-upcoming scheduled appointment (nothing if the request is not a reminder or the visit has passed). */
+    @Transactional
+    public void openReminderNotSent(UUID tenant, UUID requestId) {
+        repo.upcomingAppointmentOfReminder(tenant, requestId).ifPresent(r -> open(tenant, REMINDER_NOT_SENT, "warn", "appointment", r.appointmentId(),
+                Map.of("reminderKind", r.kind(), "startTime", r.startTime().toString())));
+    }
+
     /** The underlying state changed: close the open items of these kinds for this ref. */
     @Transactional
     public void resolveRef(UUID tenant, UUID refId, String... kinds) {
