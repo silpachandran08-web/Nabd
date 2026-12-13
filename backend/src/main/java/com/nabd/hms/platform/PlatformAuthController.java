@@ -3,12 +3,16 @@ package com.nabd.hms.platform;
 import com.nabd.hms.auth.dto.MfaVerifyRequest;
 import com.nabd.hms.auth.dto.RefreshRequest;
 import com.nabd.hms.auth.dto.SessionResponse;
+import com.nabd.hms.auth.dto.StepUpTokenResponse;
 import com.nabd.hms.auth.dto.TokenPairResponse;
 import com.nabd.hms.common.RequestMeta;
 import com.nabd.hms.platform.dto.OperatorLoginRequest;
 import com.nabd.hms.platform.dto.OperatorProfileResponse;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -56,6 +60,15 @@ public class PlatformAuthController {
     public ResponseEntity<Void> confirmMfa(@Valid @RequestBody com.nabd.hms.auth.dto.MfaConfirmRequest req, HttpServletRequest http) {
         service.confirmMfa(req.setupToken(), req.code(), RequestMeta.clientIp(http));
         return ResponseEntity.noContent().build();
+    }
+
+    @Schema(name = "OperatorStepUpRequest")
+    public record StepUpRequest(@NotBlank @Size(max = 16) String code, @Size(max = 120) String target) {
+    }
+
+    @PostMapping("/step-up")
+    public StepUpTokenResponse stepUp(@Valid @RequestBody StepUpRequest req, @AuthenticationPrincipal Jwt jwt, HttpServletRequest http) {
+        return service.issueStepUpToken(jwt, req.code(), req.target(), RequestMeta.clientIp(http));
     }
 
     @PostMapping("/refresh")

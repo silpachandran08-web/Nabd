@@ -28220,6 +28220,43 @@ paths:
       tags:
       - pharmacy
       x-required-permission: pharmacy:dispense
+  /v1/pharmacy/dispenses/from-rx:
+    post:
+      operationId: PharmacyDispenseController_fromRx
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyDispenseFromRxRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PharmacyDispenseFromRxResult"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - pharmacy
+      x-required-permission: pharmacy:dispense
   /v1/pharmacy/dispenses/proposal:
     get:
       operationId: PharmacyDispenseController_proposal
@@ -32800,6 +32837,37 @@ paths:
       tags:
       - platform
       x-required-permission: authenticated
+  /v1/platform/auth/step-up:
+    post:
+      operationId: PlatformAuthController_stepUp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OperatorStepUpRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/StepUpTokenResponse"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: authenticated
   /v1/platform/billing/discounts:
     get:
       operationId: BillingController_listDiscounts
@@ -35387,6 +35455,60 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlgVerificationRejectRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PlgVerificationView"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not authenticated
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Permission missing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error (RFC 7807)
+      tags:
+      - platform
+      x-required-permission: onboarding:edit
+  /v1/platform/verifications/{id}/revoke:
+    post:
+      operationId: VerificationController_revoke
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
       requestBody:
         content:
           application/json:
@@ -35431,6 +35553,11 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: header
+        name: X-Step-Up-Token
+        required: false
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -64223,6 +64350,19 @@ components:
             type: string
         role:
           type: string
+    OperatorStepUpRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 16
+          minLength: 0
+        target:
+          type: string
+          maxLength: 120
+          minLength: 0
+      required:
+      - code
     OperatorTrainingCompletion:
       type: object
       properties:
@@ -66509,6 +66649,46 @@ components:
           format: uuid
         invoiceNumber:
           type: string
+        status:
+          type: string
+    PharmacyDispenseFromRxRequest:
+      type: object
+      properties:
+        prescriptionId:
+          type: string
+          format: uuid
+        scheduleAckReason:
+          type: string
+          maxLength: 200
+          minLength: 0
+        witnessPin:
+          type: string
+          maxLength: 32
+          minLength: 0
+        witnessStaffId:
+          type: string
+          format: uuid
+        worklistEntryId:
+          type: string
+          format: uuid
+    PharmacyDispenseFromRxResult:
+      type: object
+      properties:
+        dispenseId:
+          type: string
+          format: uuid
+        invoiceId:
+          type: string
+          format: uuid
+        invoiceNumber:
+          type: string
+        replayed:
+          type: boolean
+        skippedPrescriptionItemIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         status:
           type: string
     PharmacyDispenseLineRequest:

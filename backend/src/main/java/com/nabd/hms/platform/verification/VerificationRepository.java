@@ -85,6 +85,12 @@ class VerificationRepository {
         return jdbc.query(SELECT + "WHERE v.id = ?", VerificationRepository::row, id).stream().findFirst();
     }
 
+    /** IN4-O11: only a verified row moves; it becomes rejected with the operator's reason, so the clinic sees why and can resubmit. */
+    boolean revoke(UUID id, String reason) {
+        return jdbc.update("UPDATE master.tenant_verifications SET status = 'rejected', verified_by = NULL, verified_at = NULL, reject_reason = ?, updated_at = now() " +
+                "WHERE id = ? AND status = 'verified'", reason, id) == 1;
+    }
+
     /** Only a format_valid row moves; a row already decided (or changed by a resubmission meanwhile) is a 0. */
     boolean decide(UUID id, String to, UUID operatorId, String reason) {
         return jdbc.update("UPDATE master.tenant_verifications SET status = ?, verified_by = ?, verified_at = CASE WHEN ? = 'verified' THEN now() END, reject_reason = ?, updated_at = now() " +

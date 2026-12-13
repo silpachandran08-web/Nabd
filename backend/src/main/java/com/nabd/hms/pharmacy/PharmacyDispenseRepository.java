@@ -43,6 +43,14 @@ class PharmacyDispenseRepository {
                 .stream().findFirst();
     }
 
+    /** The newest dispense of a worklist entry (for the one-action replay): id, invoice id, status. */
+    Optional<DispenseDtos.Created> latestForEntry(UUID t, UUID entryId) {
+        return jdbc.query("SELECT d.id, d.invoice_id, i.invoice_number, d.status FROM dispenses d LEFT JOIN invoices i ON i.tenant_id = d.tenant_id AND i.id = d.invoice_id " +
+                "WHERE d.tenant_id = ? AND d.worklist_entry_id = ? ORDER BY d.dispensed_at DESC LIMIT 1",
+                (rs, n) -> new DispenseDtos.Created(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getString(3), rs.getString(4)), t, entryId)
+                .stream().findFirst();
+    }
+
     void complete(UUID t, UUID id, UUID prescriptionId, UUID entryId, UUID patientId, String prescriberName, String prescriberRegNo, UUID verifiedBy, java.time.Instant verifiedAt, String status) {
         jdbc.update("UPDATE dispenses SET prescription_id = ?, worklist_entry_id = ?, patient_id = ?, prescriber_name = ?, prescriber_reg_no = ?, verified_by = ?, verified_at = ?, " +
                 "status = ? WHERE tenant_id = ? AND id = ?", prescriptionId, entryId, patientId, prescriberName, prescriberRegNo, verifiedBy,
@@ -124,5 +132,9 @@ class PharmacyDispenseRepository {
                 rs.getObject(2, UUID.class), rs.getString(3), rs.getObject(4, UUID.class), rs.getString(5), rs.getInt(6), rs.getString(7), rs.getObject(8, UUID.class), rs.getString(9), rs.getObject(10, Boolean.class))));
         return heads.stream().map(h -> new DispenseDtos.View(h.id(), h.invoiceId(), h.status(), h.source(), h.prescriptionId(), h.worklistEntryId(),
                 h.patientId(), h.prescriberName(), h.prescriberId(), h.dispensedBy(), h.verifiedBy(), h.verifiedAt(), h.dispensedAt(), lines.getOrDefault(h.id(), List.of()))).toList();
+    }
+
+    boolean patientExists(UUID tenantId, UUID patientId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM patients WHERE tenant_id = ? AND id = ?)", Boolean.class, tenantId, patientId));
     }
 }

@@ -267,16 +267,24 @@ class Com017WhatsAppSignupApiTest extends S16E16FakeServicesBase {
     void adm005_aFailedVerificationIsRecordedWithItsCode_andTheSecondOpensOneOperatorTicketWithoutPatientData() throws Exception {
         Clinic c = clinic();
         UUID t = c.t().id();
+        // RC8 m4: the owner's own bad input (4xx) does not count as a failed step or open a ticket
         onboardingStatus = 422;
         onboardingReply = "{\"error\":\"META_CODE_INVALID\"}";
         assertThat(signup(c).getStatusCode().value()).isEqualTo(422);
         for (int i = 0; i < 5; i++) dispatcher.poll();
+        assertThat(su().queryForObject("SELECT count(*) FROM master.activation_steps WHERE tenant_id = ? AND step = 'whatsapp'", Integer.class, t)).isZero();
+
+        // Gateway/5xx failures count toward the activation funnel; the second opens one operator ticket without patient data or Meta code
+        onboardingStatus = 502;
+        onboardingReply = "{\"error\":\"META_UNAVAILABLE\"}";
+        assertThat(signup(c).getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        for (int i = 0; i < 5; i++) dispatcher.poll();
         assertThat(su().queryForMap("SELECT status, attempts, last_error_code, ticket_id FROM master.activation_steps WHERE tenant_id = ? AND step = 'whatsapp'", t))
-                .containsEntry("status", "failed").containsEntry("attempts", 1).containsEntry("last_error_code", "META_CODE_INVALID").containsEntry("ticket_id", null);
-        assertThat(signup(c).getStatusCode().value()).isEqualTo(422);
+                .containsEntry("status", "failed").containsEntry("attempts", 1).containsEntry("last_error_code", "MESSAGING_UNAVAILABLE").containsEntry("ticket_id", null);
+        assertThat(signup(c).getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
         for (int i = 0; i < 5; i++) dispatcher.poll();
         Map<String, Object> ticket = su().queryForMap("SELECT id, description FROM master.support_tickets WHERE tenant_id = ?", t);
-        assertThat((String) ticket.get("description")).contains(t.toString(), "step whatsapp", "META_CODE_INVALID").doesNotContain(META_CODE);
+        assertThat((String) ticket.get("description")).contains(t.toString(), "step whatsapp", "MESSAGING_UNAVAILABLE").doesNotContain(META_CODE);
         assertThat(su().queryForObject("SELECT ticket_id FROM master.activation_steps WHERE tenant_id = ? AND step = 'whatsapp'", UUID.class, t)).isEqualTo(ticket.get("id"));
     }
 }
