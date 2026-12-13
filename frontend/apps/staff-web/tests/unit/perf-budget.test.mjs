@@ -57,3 +57,34 @@ test("CLI fails (exit 1) on a lighthouse fixture over budget and passes under it
   assert.equal(bad.status, 1);
   assert.match(readFileSync(join(dir, "r.md"), "utf8"), /\/login.*LCP median of 3.*4000 ms.*big\.js/);
 });
+
+test("CLI bundle gate reads a .next fixture: over budget exits 1 naming the largest chunk, under budget exits 0; no chunks is an error", async () => {
+  const { randomBytes } = await import("node:crypto");
+  const { mkdirSync } = await import("node:fs");
+  const dir = mkdtempSync(join(tmpdir(), "bundle-"));
+  mkdirSync(join(dir, ".next/diagnostics"), { recursive: true });
+  mkdirSync(join(dir, ".next/static/chunks"), { recursive: true });
+  writeFileSync(join(dir, ".next/static/chunks/big.js"), randomBytes(8192)); // random bytes do not compress: gzip stays ~8 KB
+  const stats = (paths) => writeFileSync(join(dir, ".next/diagnostics/route-bundle-stats.json"), JSON.stringify([{ route: "/login", firstLoadChunkPaths: paths }]));
+  const run = (bundleKB) => {
+    const rc = join(dir, "rc.json");
+    writeFileSync(rc, JSON.stringify({ nabdBudgets: { lcpMs: 3000, bundleKB, routes: ["/login"] } }));
+    return spawnSync("node", [new URL("../../scripts/perf-budget.mjs", import.meta.url).pathname, "bundle", "--next", join(dir, ".next"), "--rc", rc, "--out", join(dir, "b.md")], { encoding: "utf8" });
+  };
+  stats([".next/static/chunks/big.js"]);
+  assert.equal(run(64).status, 0);
+  assert.equal(run(4).status, 1);
+  assert.match(readFileSync(join(dir, "b.md"), "utf8"), /\/login.*initial JS\+CSS.*big\.js/);
+  stats([]);
+  assert.notEqual(run(64).status, 0);
+});
+
+test("CLI rum prints every budget route (including /solo) next to the budget from log lines on stdin", () => {
+  const rc = join(mkdtempSync(join(tmpdir(), "rum-")), "rc.json");
+  writeFileSync(rc, JSON.stringify({ nabdBudgets: { lcpMs: 3000, bundleKB: 1536, routes: ["/login", "/solo"] } }));
+  const input = "client telemetry kind=vital metric=LCP route=/solo value=3500.0\n".repeat(5);
+  const r = spawnSync("node", [new URL("../../scripts/perf-budget.mjs", import.meta.url).pathname, "rum", "--rc", rc], { encoding: "utf8", input });
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /\| \/solo \| 5 \| 3500 ms \(over\) \| 3000 ms \|/);
+  assert.match(r.stdout, /\| \/login \| 0 \| no data/);
+});
