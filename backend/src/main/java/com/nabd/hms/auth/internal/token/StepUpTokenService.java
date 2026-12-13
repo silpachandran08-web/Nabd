@@ -71,7 +71,10 @@ public class StepUpTokenService {
         Staff staff = staffDir.findStaffById(staffId).orElseThrow(AuthErrors::mfaFailed);
 
         if (staff.mfaSecretEnc() == null) {
-            throw AuthErrors.mfaFailed();
+            // IN4-O9: a trial owner signs in without PIN or MFA, yet checkout and verification need a step-up. The caller is the signed-in owner, so naming the way out
+            // (enrol an authenticator: POST /auth/mfa/enroll, then /auth/mfa/confirm) leaks nothing and replaces a dead-end 401 the client reads as an expired session.
+            throw new ApiException(HttpStatus.FORBIDDEN, "mfa-enrolment-required", "Authenticator enrolment required",
+                    "Set up an authenticator app before this action: it needs a one-time code.", java.util.Map.of("code", "MFA_ENROLMENT_REQUIRED"));
         }
         guard.enforceLockout(staffId);
         byte[] secret = cipher.tryDecrypt(staff.mfaSecretEnc(), TokenService.mfaAad(staff)).orElseThrow(AuthErrors::mfaFailed);

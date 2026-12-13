@@ -26,12 +26,12 @@ class TokenServiceApiTest extends ApiTestBase {
     }
 
     @Test
-    void stepUpWithoutAnEnrolledAuthenticatorIsMfaFailed() {
+    void stepUpWithoutAnEnrolledAuthenticatorIsMfaEnrolmentRequired() {
         SeededTenant t = seedTenant();
         SeededStaff s = seedStaff(t, seedFullAccessRole(t.id()), "stepup@plt034.test", "+919000034042", false);
         ResponseEntity<Map> r = http.postForEntity(url("/v1/auth/mfa/verify"), authedJsonBody(loginAndGetAccessToken(s), Map.of("challengeId", "", "code", "123456")), Map.class);
-        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(r.getBody().get("type")).asString().endsWith("mfa-failed");
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(r.getBody().get("type")).asString().endsWith("mfa-enrolment-required");
     }
 
     @Test

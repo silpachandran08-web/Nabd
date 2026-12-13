@@ -3,6 +3,7 @@ package com.nabd.hms.common;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
 import com.nabd.hms.shared.security.ChallengeTokenDecoder;
+import com.nabd.hms.shared.security.TokenPopulation;
 import com.nabd.hms.shared.security.TokenType;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Component;
@@ -30,7 +31,16 @@ public class StepUpVerifier {
     /** IDC-013: like {@link #require} but the token must name {@code target} and carry a jti, which the caller stores once
      * (unique column) so a replay fails; the older gates (staff suspend, merge, ABDM) keep {@link #require}. */
     public StepUp requireFor(String stepUpToken, UUID expectedStaffId, String target) {
-        Jwt t = decode(stepUpToken, "step_up", expectedStaffId);
+        return requireFor(stepUpToken, expectedStaffId, target, null);
+    }
+
+    /** RC6-D1: platform operator step-up (PLATFORM issuer/key-set, bound to operator id, session id and target). */
+    public StepUp requireOperatorFor(String stepUpToken, UUID expectedOperatorId, String target) {
+        return requireFor(stepUpToken, expectedOperatorId, target, TokenPopulation.PLATFORM);
+    }
+
+    private StepUp requireFor(String stepUpToken, UUID expectedSubjectId, String target, TokenPopulation population) {
+        Jwt t = decode(stepUpToken, "step_up", expectedSubjectId, population);
         if (t.getId() == null || target == null || !target.equals(t.getClaimAsString("target"))) {
             throw stepUpError();
         }
@@ -61,12 +71,16 @@ public class StepUpVerifier {
     }
 
     private Jwt decode(String stepUpToken, String purpose, UUID expectedStaffId) {
+        return decode(stepUpToken, purpose, expectedStaffId, null);
+    }
+
+    private Jwt decode(String stepUpToken, String purpose, UUID expectedStaffId, TokenPopulation population) {
         if (stepUpToken == null || stepUpToken.isBlank()) {
             throw stepUpError();
         }
         Jwt token;
         try {
-            token = jwtDecoder.decode(stepUpToken, TokenType.STEP_UP);
+            token = jwtDecoder.decode(stepUpToken, TokenType.STEP_UP, population);
         } catch (JwtException e) {
             throw stepUpError();
         }

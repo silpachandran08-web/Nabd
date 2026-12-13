@@ -75,6 +75,8 @@ test("catalogues: hi has no key en lacks, and every {placeholder} of en survives
     const hi = flat(JSON.parse(readFileSync(new URL(`hi/${f}`, dir), "utf8")));
     for (const k of Object.keys(hi)) assert.ok(k in en, `hi/${f} has extra key ${k}`);
     for (const k of Object.keys(en)) {
+      // A partial hi file of a clinical-review namespace is allowed: the loader deep-merges it over en, so unreviewed keys fall back to English.
+      if (PENDING_CLINICAL_REVIEW.includes(f) && !(k in hi)) continue;
       assert.ok(k in hi, `hi/${f} misses ${k}`);
       const ph = (s) => (s.match(/\{(\w+)[,}]/g) ?? []).sort().join();
       assert.equal(ph(hi[k]), ph(en[k]), `${f}:${k} placeholders`);

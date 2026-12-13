@@ -30,7 +30,8 @@
         "price_changed",
         "expired_batch",
         "rx_unlinked",
-        "rx_already_dispensed"
+        "rx_already_dispensed",
+        "unverified_licence"
       ]
     },
     "severity": {

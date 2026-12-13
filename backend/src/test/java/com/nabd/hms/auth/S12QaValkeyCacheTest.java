@@ -68,9 +68,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SuppressWarnings({"rawtypes", "unchecked"})
 class S12QaValkeyCacheTest extends ApiTestBase {
 
+    static final class ThreadSafeListAppender extends ch.qos.logback.core.AppenderBase<ILoggingEvent> {
+        final List<ILoggingEvent> list = new CopyOnWriteArrayList<>();
+
+        @Override
+        protected void append(ILoggingEvent e) {
+            list.add(e);
+        }
+    }
+
     static final ValkeyTestSupport VALKEY = ValkeyTestSupport.start();
     static final List<LettuceConnectionFactory> FACTORIES = new ArrayList<>();
-    static final ListAppender<ILoggingEvent> LOGS = new ListAppender<>();
+    static final ThreadSafeListAppender LOGS = new ThreadSafeListAppender();
     static final List<String> SQL = new CopyOnWriteArrayList<>();
     static volatile boolean counting;
 

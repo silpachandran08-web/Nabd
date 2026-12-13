@@ -114,7 +114,7 @@ public class SyncConflictService {
         }
         if (!expired.isEmpty()) raise(t, staffId, ip, invoiceId, bill, "expired_batch", "high", Map.of("lines", expired), null, raised);
 
-        for (String type : List.of("rx_unlinked", "rx_already_dispensed")) {
+        for (String type : List.of("rx_unlinked", "rx_already_dispensed", OfflineGateRelax.UNVERIFIED_LICENCE)) {
             List<Map<String, Object>> lines = gate.stream().filter(f -> f.type().equals(type)).map(f -> Map.<String, Object>of("chargeCode", f.chargeCode(), "gate", f.reason())).distinct().toList();
             if (!lines.isEmpty()) raise(t, staffId, ip, invoiceId, bill, type, "high", Map.of("lines", lines), "rx_unlinked".equals(type) ? now.plus(ATTEST_WITHIN) : null, raised);
         }

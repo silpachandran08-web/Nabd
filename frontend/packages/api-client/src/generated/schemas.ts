@@ -964,6 +964,7 @@ export const ResultSchema = z.object({ error: z.string().optional(), opId: z.str
 export const OfflineSyncResponseSchema = z.object({ results: z.array(ResultSchema).optional() });
 export const OperatorLoginRequestSchema = z.object({ email: z.string().min(1), pin: z.string().min(1) });
 export const OperatorProfileResponseSchema = z.object({ email: z.string().optional(), id: z.string().optional(), name: z.string().optional(), permissions: z.array(z.string()).optional(), role: z.string().optional() });
+export const OperatorStepUpRequestSchema = z.object({ code: z.string().min(0).max(16), target: z.string().min(0).max(120).optional() });
 export const OperatorTrainingCompletionSchema = z.object({ completedAt: z.string().optional(), created: z.boolean().optional(), dueAt: z.string().optional(), id: z.string().optional(), moduleId: z.string().optional(), score: z.number().int().optional() });
 export const OperatorTrainingCompletionRequestSchema = z.object({ moduleId: z.string().min(1), score: z.number().int() });
 export const OperatorTrainingRosterEntrySchema = z.object({ completedAt: z.string().optional(), dueAt: z.string().optional(), joinedAt: z.string().optional(), name: z.string().optional(), operatorId: z.string().optional(), role: z.string().optional(), state: z.string().optional() });
@@ -2444,6 +2445,7 @@ export const operationSchemas = {
   PlatformAuthController_refresh: { body: RefreshRequestSchema, response: TokenPairResponseSchema },
   PlatformAuthController_listSessions: { response: z.array(SessionResponseSchema) },
   PlatformAuthController_revokeSession: {  },
+  PlatformAuthController_stepUp: { body: OperatorStepUpRequestSchema, response: StepUpTokenResponseSchema },
   BillingController_listDiscounts: { response: DiscountPageSchema },
   BillingController_requestDiscount: { body: DiscountRequestCreateSchema, response: DiscountResponseSchema },
   BillingController_approveDiscount: { response: DiscountResponseSchema },
@@ -2503,6 +2505,7 @@ export const operationSchemas = {
   ComplianceController_mine: { response: OperatorTrainingStatusSchema },
   VerificationController_queue: { response: z.array(PlgVerificationQueueItemSchema) },
   VerificationController_reject: { body: PlgVerificationRejectRequestSchema, response: PlgVerificationViewSchema },
+  VerificationController_revoke: { body: PlgVerificationRejectRequestSchema, response: PlgVerificationViewSchema },
   VerificationController_verify: { response: PlgVerificationViewSchema },
   WhiteGloveAdminController_queue: { response: z.array(QueueItemSchema) },
   WhiteGloveAdminController_transition: { body: TransitionRequestSchema, response: TransitionedSchema },

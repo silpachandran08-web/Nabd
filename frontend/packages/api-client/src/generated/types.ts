@@ -921,6 +921,7 @@ export type OfflineSyncResponse = { results?: Array<Result>; };
 export type Op = { clientTime?: string; opId: string; payload: Record<string, Record<string, unknown>>; type: string; };
 export type OperatorLoginRequest = { email: string; pin: string; };
 export type OperatorProfileResponse = { email?: string; id?: string; name?: string; permissions?: Array<string>; role?: string; };
+export type OperatorStepUpRequest = { code: string; target?: string; };
 export type OperatorTrainingCompletion = { completedAt?: string; created?: boolean; dueAt?: string; id?: string; moduleId?: string; score?: number; };
 export type OperatorTrainingCompletionRequest = { moduleId: string; score: number; };
 export type OperatorTrainingRoster = { current?: number; moduleId?: string; operators?: Array<OperatorTrainingRosterEntry>; total?: number; };
@@ -2442,6 +2443,7 @@ export type Operations = {
   PlatformAuthController_refresh: { method: "post"; path: "/v1/platform/auth/refresh"; permission: "public"; pathParams: never; query: never; body: RefreshRequest; response: TokenPairResponse };
   PlatformAuthController_listSessions: { method: "get"; path: "/v1/platform/auth/sessions"; permission: "authenticated"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<SessionResponse> };
   PlatformAuthController_revokeSession: { method: "delete"; path: "/v1/platform/auth/sessions/{id}"; permission: "authenticated"; pathParams: { id: string; }; query: never; body: never; response: void };
+  PlatformAuthController_stepUp: { method: "post"; path: "/v1/platform/auth/step-up"; permission: "authenticated"; pathParams: never; query: never; body: OperatorStepUpRequest; response: StepUpTokenResponse };
   BillingController_listDiscounts: { method: "get"; path: "/v1/platform/billing/discounts"; permission: "billing_revenue:view"; pathParams: never; query: { limit?: number; cursor?: string; }; body: never; response: DiscountPage };
   BillingController_requestDiscount: { method: "post"; path: "/v1/platform/billing/discounts"; permission: "billing_revenue:edit"; pathParams: never; query: never; body: DiscountRequestCreate; response: DiscountResponse };
   BillingController_approveDiscount: { method: "post"; path: "/v1/platform/billing/discounts/{id}/approve"; permission: "billing_revenue:approve"; pathParams: { id: string; }; query: never; body: never; response: DiscountResponse };
@@ -2501,6 +2503,7 @@ export type Operations = {
   ComplianceController_mine: { method: "get"; path: "/v1/platform/training/completions/me"; permission: "authenticated"; pathParams: never; query: never; body: never; response: OperatorTrainingStatus };
   VerificationController_queue: { method: "get"; path: "/v1/platform/verifications"; permission: "onboarding:view"; pathParams: never; query: { status?: string; limit?: number; offset?: number; }; body: never; response: Array<PlgVerificationQueueItem> };
   VerificationController_reject: { method: "post"; path: "/v1/platform/verifications/{id}/reject"; permission: "onboarding:edit"; pathParams: { id: string; }; query: never; body: PlgVerificationRejectRequest; response: PlgVerificationView };
+  VerificationController_revoke: { method: "post"; path: "/v1/platform/verifications/{id}/revoke"; permission: "onboarding:edit"; pathParams: { id: string; }; query: never; body: PlgVerificationRejectRequest; response: PlgVerificationView };
   VerificationController_verify: { method: "post"; path: "/v1/platform/verifications/{id}/verify"; permission: "onboarding:edit"; pathParams: { id: string; }; query: never; body: never; response: PlgVerificationView };
   WhiteGloveAdminController_queue: { method: "get"; path: "/v1/platform/white-glove"; permission: "onboarding:view"; pathParams: never; query: { includeClosed?: boolean; limit?: number; offset?: number; }; body: never; response: Array<QueueItem> };
   WhiteGloveAdminController_transition: { method: "post"; path: "/v1/platform/white-glove/{id}/transitions"; permission: "onboarding:edit"; pathParams: { id: string; }; query: never; body: TransitionRequest; response: Transitioned };

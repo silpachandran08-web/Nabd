@@ -1,1 +1,15 @@
 # One CVE id per line with "# owner, date, reason" above it. Mirror of .github/security-baseline.json.
+# @nabd/security-owners, 2026-12-13 (expires 2027-03-13), HUMAN_DIGEST time-boxed waiver for upstream Debian 12 Java distroless OS packages
+CVE-2024-28757 exp:2027-03-13
+CVE-2025-59375 exp:2027-03-13
+CVE-2026-111497 exp:2027-03-13
+CVE-2026-136270 exp:2027-03-13
+CVE-2026-25210 exp:2027-03-13
+CVE-2026-41254 exp:2027-03-13
+CVE-2026-45186 exp:2027-03-13
+CVE-2026-53613 exp:2027-03-13
+CVE-2026-66046 exp:2027-03-13
+CVE-2026-76957 exp:2027-03-13
+CVE-2026-77214 exp:2027-03-13
+CVE-2026-85091 exp:2027-03-13
+CVE-2026-93990 exp:2027-03-13
