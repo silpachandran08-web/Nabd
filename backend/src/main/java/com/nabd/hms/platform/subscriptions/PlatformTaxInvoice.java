@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * ADM-037 AC4: the GST tax invoice Nabd's entity issues to a clinic for a subscription invoice, rendered locally (no network call, no
  * gateway). The supplier identity, SAC and rate come from configuration; none is hard-coded (decision 123 / REV-CODE-8 list). The
  * invoice amount is taken as the GST-inclusive total (assumption, pending sign-off); CGST + SGST apply when the clinic's GSTIN state
- * equals the supplier's, otherwise IGST (also when the clinic has no GSTIN on file). shortcut: India GST only, KSA VAT is not built.
+ * equals the supplier's, otherwise IGST (also when the clinic has no GSTIN on file). shortcut: India GST only, Saudi VAT is not built.
  */
 final class PlatformTaxInvoice {
 
