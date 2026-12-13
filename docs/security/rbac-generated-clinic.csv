@@ -434,6 +434,7 @@ owner,GET /v1/setup/subscription/change-preview,setup:view,allow
 owner,GET /v1/setup/subscription/checkout/{id},setup:view,allow
 owner,GET /v1/setup/subscription/invoices,setup:view,allow
 owner,GET /v1/setup/subscription/invoices/{id},setup:view,allow
+owner,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,allow
 owner,GET /v1/setup/trial,setup:view,allow
 owner,GET /v1/setup/verification,setup:view,allow
 owner,GET /v1/setup/whatsapp-templates,setup:view,allow
@@ -1405,6 +1406,7 @@ owner_doctor,GET /v1/setup/subscription/change-preview,setup:view,allow
 owner_doctor,GET /v1/setup/subscription/checkout/{id},setup:view,allow
 owner_doctor,GET /v1/setup/subscription/invoices,setup:view,allow
 owner_doctor,GET /v1/setup/subscription/invoices/{id},setup:view,allow
+owner_doctor,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,allow
 owner_doctor,GET /v1/setup/trial,setup:view,allow
 owner_doctor,GET /v1/setup/verification,setup:view,allow
 owner_doctor,GET /v1/setup/whatsapp-templates,setup:view,allow
@@ -2376,6 +2378,7 @@ doctor,GET /v1/setup/subscription/change-preview,setup:view,deny-403
 doctor,GET /v1/setup/subscription/checkout/{id},setup:view,deny-403
 doctor,GET /v1/setup/subscription/invoices,setup:view,deny-403
 doctor,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
+doctor,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-403
 doctor,GET /v1/setup/trial,setup:view,deny-403
 doctor,GET /v1/setup/verification,setup:view,deny-403
 doctor,GET /v1/setup/whatsapp-templates,setup:view,deny-403
@@ -3347,6 +3350,7 @@ nurse,GET /v1/setup/subscription/change-preview,setup:view,deny-403
 nurse,GET /v1/setup/subscription/checkout/{id},setup:view,deny-403
 nurse,GET /v1/setup/subscription/invoices,setup:view,deny-403
 nurse,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
+nurse,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-403
 nurse,GET /v1/setup/trial,setup:view,deny-403
 nurse,GET /v1/setup/verification,setup:view,deny-403
 nurse,GET /v1/setup/whatsapp-templates,setup:view,deny-403
@@ -4318,6 +4322,7 @@ receptionist,GET /v1/setup/subscription/change-preview,setup:view,deny-403
 receptionist,GET /v1/setup/subscription/checkout/{id},setup:view,deny-403
 receptionist,GET /v1/setup/subscription/invoices,setup:view,deny-403
 receptionist,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
+receptionist,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-403
 receptionist,GET /v1/setup/trial,setup:view,deny-403
 receptionist,GET /v1/setup/verification,setup:view,deny-403
 receptionist,GET /v1/setup/whatsapp-templates,setup:view,deny-403
@@ -5289,6 +5294,7 @@ frontdesk_vitals,GET /v1/setup/subscription/change-preview,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/subscription/checkout/{id},setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/subscription/invoices,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
+frontdesk_vitals,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/trial,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/verification,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/whatsapp-templates,setup:view,deny-403
@@ -6260,6 +6266,7 @@ lab_technician,GET /v1/setup/subscription/change-preview,setup:view,deny-403
 lab_technician,GET /v1/setup/subscription/checkout/{id},setup:view,deny-403
 lab_technician,GET /v1/setup/subscription/invoices,setup:view,deny-403
 lab_technician,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
+lab_technician,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-403
 lab_technician,GET /v1/setup/trial,setup:view,deny-403
 lab_technician,GET /v1/setup/verification,setup:view,deny-403
 lab_technician,GET /v1/setup/whatsapp-templates,setup:view,deny-403

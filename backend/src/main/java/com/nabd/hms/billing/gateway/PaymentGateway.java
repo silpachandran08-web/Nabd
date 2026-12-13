@@ -24,6 +24,10 @@ public interface PaymentGateway {
     record Refund(String id, String status) {
     }
 
+    /** FIN-020: where a hosted link/QR stands at the gateway; paymentRef is the gateway's payment id once paid. */
+    record PayState(boolean paid, boolean failed, String paymentRef) {
+    }
+
     record Settlement(String id, long amountMinor, String currency, LocalDate settledOn) {
     }
 
@@ -54,6 +58,21 @@ public interface PaymentGateway {
     }
 
     default PaymentLink createQr(Credentials credentials, long amountMinor, String currency, String reference) {
+        throw GatewayException.unsupported(provider());
+    }
+
+    /** FIN-020: a link the gateway stops accepting at {@code expiresAt}. Adapters that cannot expire links keep the plain call. */
+    default PaymentLink createLink(Credentials credentials, long amountMinor, String currency, String reference, String description, java.time.Instant expiresAt) {
+        return createLink(credentials, amountMinor, currency, reference, description);
+    }
+
+    /** FIN-020: a dynamic QR for the exact amount that closes at {@code expiresAt}; the link field of the result is the QR image/payload. */
+    default PaymentLink createQr(Credentials credentials, long amountMinor, String currency, String reference, java.time.Instant expiresAt) {
+        return createQr(credentials, amountMinor, currency, reference);
+    }
+
+    /** FIN-020: reconciliation read of a link or QR created by this adapter (no side effects). */
+    default PayState fetchState(Credentials credentials, String orderId) {
         throw GatewayException.unsupported(provider());
     }
 

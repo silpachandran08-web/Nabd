@@ -48,6 +48,10 @@ public abstract class S16E16FakeServicesBase extends ApiTestBase {
         RAZORPAY_SEEN.add(ex.getRequestMethod() + " " + ex.getRequestURI().getPath() + " " + body);
         if (!good.equals(ex.getRequestHeaders().getFirst("Authorization"))) return new Reply(401, "{\"error\":{\"description\":\"Authentication failed\"}}");
         if (ex.getRequestURI().getPath().endsWith("/payment_links")) return new Reply(200, "{\"id\":\"plink_test1\",\"short_url\":\"https://rzp.io/i/test1\"}");
+        // FIN-020: dynamic UPI QR, and the reconciliation reads of a QR and of a link
+        if (ex.getRequestURI().getPath().endsWith("/payments/qr_codes")) return new Reply(200, "{\"id\":\"qr_test1\",\"image_url\":\"https://rzp.io/qr/test1\"}");
+        if (ex.getRequestURI().getPath().endsWith("/payments/qr_codes/qr_test1/payments")) return new Reply(200, "{\"items\":[{\"id\":\"pay_qr1\",\"status\":\"captured\"}]}");
+        if (ex.getRequestURI().getPath().endsWith("/payment_links/plink_test1")) return new Reply(200, "{\"id\":\"plink_test1\",\"status\":\"paid\",\"payments\":[{\"payment_id\":\"pay_link1\"}]}");
         return new Reply(200, "{\"entity\":\"collection\",\"count\":0,\"items\":[]}");
     });
 

@@ -27,8 +27,15 @@ public class OutboundClaim {
     private final TransactionTemplate tx;
     private final FieldCrypto crypto;
     private final Clock clock;
+    private final com.nabd.comms.sender.ButtonTokens buttons; // COM-043: null = reminders go out without buttons
 
     public OutboundClaim(JdbcTemplate jdbc, TransactionTemplate tx, FieldCrypto crypto, Clock clock) {
+        this(jdbc, tx, crypto, clock, null);
+    }
+
+    /** COM-043: with {@code buttons}, an appointment reminder carries Confirm / Reschedule / Cancel quick replies signed for the claimed message's clinic. */
+    public OutboundClaim(JdbcTemplate jdbc, TransactionTemplate tx, FieldCrypto crypto, Clock clock, com.nabd.comms.sender.ButtonTokens buttons) {
+        this.buttons = buttons;
         this.jdbc = jdbc;
         this.tx = tx;
         this.crypto = crypto;
@@ -48,8 +55,16 @@ public class OutboundClaim {
             String phoneNumberId = jdbc.queryForObject("SELECT phone_number_id FROM sender_accounts WHERE id = ?", String.class, senderId);
             byte[] paramsEnc = (byte[]) row.get(0)[3];
             List<String> params = paramsEnc == null ? List.of() : JSON.readValue(crypto.decrypt(paramsEnc), new TypeReference<List<String>>() { });
-            return Provider.OutboundRequest.of(it.messageId(), phoneNumberId, crypto.decrypt((byte[]) row.get(0)[0]), (String) row.get(0)[1], (String) row.get(0)[2], params,
+            String template = (String) row.get(0)[1];
+            Provider.OutboundRequest req = Provider.OutboundRequest.of(it.messageId(), phoneNumberId, crypto.decrypt((byte[]) row.get(0)[0]), template, (String) row.get(0)[2], params,
                     "OTP".equalsIgnoreCase((String) row.get(0)[4]) && params.size() == 1);
+            String appointment = Provider.OutboundRequest.appointmentRef(template, params);
+            if (buttons == null || appointment == null) {
+                return req;
+            }
+            // the tenant comes from the queued message, never from the text; the Edge (ACC-041) reads these action ids
+            return req.withButtons(java.util.List.of(buttons.issue(it.tenantId(), "confirm:" + appointment), buttons.issue(it.tenantId(), "resched:" + appointment),
+                    buttons.issue(it.tenantId(), "cancel:" + appointment)));
         });
     }
 }

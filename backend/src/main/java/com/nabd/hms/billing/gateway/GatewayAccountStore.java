@@ -88,6 +88,14 @@ class GatewayAccountStore {
         }
     }
 
+    /** FIN-020: the clinic's webhook signing secret, kept next to its keys as "<secret_ref>-webhook". Empty until the webhook is registered (external action), so webhooks are refused. */
+    @Transactional(readOnly = true)
+    java.util.Optional<String> webhookSecret(Account a) {
+        GatewaySecrets w = vault.getIfAvailable();
+        String name = a.secretRef() + "-webhook";
+        return w != null ? w.get(tenantContext.current(), name) : secrets.tenant(name);
+    }
+
     @Transactional
     void markTest(UUID id) {
         jdbc.update("UPDATE payment_gateway_accounts SET last_test_at = now() WHERE tenant_id = ? AND id = ?", tenantContext.current(), id);

@@ -2715,6 +2715,7 @@ export const operationSchemas = {
   PlatformCheckoutController_status: { response: PlgCheckoutStatusSchema },
   OwnerPlanController_invoices: { response: InvoicePageSchema },
   OwnerPlanController_invoice: { response: InvoiceItemSchema },
+  OwnerPlanController_invoicePdf: { response: z.string() },
   ClinicTrialController_status: { response: TrialStatusResponseSchema },
   ClinicTrialController_convert: { body: TrialConvertRequestSchema, response: TrialConvertResponseSchema },
   ClinicTrialController_requestOtp: { response: DpaOtpChallengeResponseSchema },

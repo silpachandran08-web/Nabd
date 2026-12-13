@@ -133,4 +133,30 @@ class MetaCloudProviderTest {
         assertThat(other.params()).hasSize(3);
         assertThat(other.flowToken()).isNull();
     }
+
+    @Test
+    void aReminderCarriesThreeSignedQuickReplyButtonsAndTheAppointmentRefNeverShowsInTheText() {
+        status = 200;
+        answer = "{\"messages\":[{\"id\":\"wamid.REM\"}]}";
+        String ref = "0123456789abcdef0123456789abcdef";
+        var tokens = new com.nabd.comms.sender.ButtonTokens(new byte[32], java.time.Clock.systemUTC());
+        UUID tenant = UUID.randomUUID();
+
+        var plain = Provider.OutboundRequest.of(UUID.randomUUID(), "12345", "+919876543210", "appt_reminder_24h", "en", List.of("Asha", "12 December", "10:00", ref), false);
+        assertThat(plain.params()).containsExactly("Asha", "12 December", "10:00");
+        assertThat(plain.buttonPayloads()).isEmpty();
+        var r = plain.withButtons(List.of(tokens.issue(tenant, "confirm:" + ref), tokens.issue(tenant, "resched:" + ref), tokens.issue(tenant, "cancel:" + ref)));
+        provider().send(r);
+
+        assertThat(body.get()).contains("\"sub_type\":\"quick_reply\"", "\"index\":\"0\"", "\"index\":\"1\"", "\"index\":\"2\"", "\"type\":\"payload\"");
+        assertThat(body.get()).doesNotContain(ref); // only inside the signed payloads (base64), never as text
+        assertThat(r.buttonPayloads()).allSatisfy(t -> assertThat(t.length()).isLessThanOrEqualTo(256)); // Meta's payload limit
+        assertThat(tokens.verify(r.buttonPayloads().get(1))).hasValueSatisfying(v -> {
+            assertThat(v.tenantId()).isEqualTo(tenant);
+            assertThat(v.action()).isEqualTo("resched:" + ref);
+        });
+        // without Core's reference (or for any other template) nothing changes
+        assertThat(Provider.OutboundRequest.of(UUID.randomUUID(), "12345", "+1", "appt_reminder_2h", "en", List.of("Asha", "10:00"), false).params()).hasSize(2);
+        assertThat(Provider.OutboundRequest.of(UUID.randomUUID(), "12345", "+1", "recall_due", "en", List.of("A", ref), false).params()).hasSize(2);
+    }
 }

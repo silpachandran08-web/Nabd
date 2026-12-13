@@ -231,4 +231,26 @@ class WhatsAppSendWorkerDbTest {
 
         assertThat(status(id)).isEqualTo("queued");
     }
+
+    @Test
+    void com043_aReminderClaimGetsThreeButtonsSignedForItsClinicAndAClaimWithoutAKeyOrReferenceGetsNone() {
+        String ref = "0123456789abcdef0123456789abcdef";
+        UUID id = UUID.randomUUID();
+        su.update("INSERT INTO outbound_messages (id, tenant_id, channel, sender_account_id, to_address_enc, to_hash, template_name, language, params_enc, priority, status, request_id) "
+                        + "VALUES (?,?,'whatsapp',?,?,?,'appt_reminder_24h','en',?,'REMINDER','queued',?)", id, tenant, shared, CRYPTO.encrypt("+966504444444"), CRYPTO.hash("+966504444444"),
+                CRYPTO.encrypt("[\"Asha\",\"12 December\",\"10:00\",\"" + ref + "\"]"), UUID.randomUUID());
+        var tokens = new com.nabd.comms.sender.ButtonTokens(new byte[32], clock);
+        var item = new LaneScheduler.Item(id, tenant, com.nabd.comms.send.Lane.REMINDER, clock.instant(), clock.instant(), 0);
+
+        var req = new OutboundClaim(app, tx, CRYPTO, clock, tokens).claim(shared, item);
+
+        assertThat(req.params()).containsExactly("Asha", "12 December", "10:00");
+        assertThat(req.buttonPayloads()).hasSize(3);
+        assertThat(req.buttonPayloads()).extracting(t -> tokens.verify(t).orElseThrow().action()).containsExactly("confirm:" + ref, "resched:" + ref, "cancel:" + ref);
+        assertThat(req.buttonPayloads()).allSatisfy(t -> assertThat(tokens.verify(t).orElseThrow().tenantId()).isEqualTo(tenant));
+        // no key configured: the reminder still goes, without buttons and without the reference in the text
+        var plain = new OutboundClaim(app, tx, CRYPTO, clock).claim(shared, item);
+        assertThat(plain.buttonPayloads()).isEmpty();
+        assertThat(plain.params()).containsExactly("Asha", "12 December", "10:00");
+    }
 }
