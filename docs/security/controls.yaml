@@ -215,7 +215,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/security-owners"
-    tests: []
+    tests: [Plt034RulesTest, FieldSchemaValidatorTest]
     evidence: []
   - id: SC-22
     domain: "Application"
@@ -246,7 +246,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/security-owners"
-    tests: []
+    tests: [Plt030AttachmentsApiTest, Cln047DermPhotosApiTest, Phl020PaperRxApiTest]
     evidence: []
   - id: SC-25
     domain: "Application"
@@ -266,7 +266,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/dpo"
-    tests: []
+    tests: [Idc015InvoiceSendApiTest, Idc015SecureLinkApiTest]
     evidence: []
   - id: SC-27
     domain: "Messaging"
@@ -276,7 +276,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/dpo"
-    tests: []
+    tests: [Com041PhoneReverificationApiTest, Com041DeskTaskApiTest]
     evidence: []
   - id: SC-28
     domain: "Messaging"
@@ -317,7 +317,8 @@ controls:
     gate: "Go-live blocker in India"
     owner: "@nabd/dpo"
     tests: []
-    evidence: []
+    evidence:
+      - { link: "docs/runbooks/comms-gateway.md", accepted_by: null, accepted_on: null }
   - id: SC-32
     domain: "Supply chain"
     control: "SCA in CI, SBOM per release, patch SLA by severity, build fails on critical CVE"
@@ -338,7 +339,8 @@ controls:
     gate: "Go-live blocker"
     owner: "@nabd/platform-owners"
     tests: []
-    evidence: []
+    evidence:
+      - { link: "docs/runbooks/NabdSloFastBurn.md", accepted_by: null, accepted_on: null }
   - id: SC-34
     domain: "Detection"
     control: "Immutable append-only audit trail with before/after values (SYS-13)"
@@ -380,7 +382,9 @@ controls:
     gate: "Go-live blocker"
     owner: "@nabd/platform-owners"
     tests: []
-    evidence: []
+    evidence:
+      - { link: "docs/runbooks/dr-failover.md", accepted_by: null, accepted_on: null }
+      - { link: "docs/runbooks/restore.md", accepted_by: null, accepted_on: null }
   - id: SC-38
     domain: "Resilience"
     control: "DR drill meeting RTO 4h / RPO 15 min in both regions"
@@ -411,7 +415,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/platform-owners"
-    tests: []
+    tests: [Acc034OfflineSyncApiTest, Phl036OfflineBillSyncApiTest, Phl037SyncConflictApiTest]
     evidence: []
   - id: SC-41
     domain: "Assurance"
@@ -422,7 +426,9 @@ controls:
     gate: "Go-live blocker in India"
     owner: "@nabd/security-owners"
     tests: []
-    evidence: []
+    evidence:
+      - { link: "docs/security/pentest-scope.md", accepted_by: null, accepted_on: null }
+      - { link: "docs/security/pentest-findings.csv", accepted_by: null, accepted_on: null }
   - id: SC-42
     domain: "Assurance"
     control: "Independent penetration test covering the KSA stack"
@@ -432,7 +438,8 @@ controls:
     gate: "Go-live blocker in KSA"
     owner: "@nabd/security-owners"
     tests: []
-    evidence: []
+    evidence:
+      - { link: "docs/security/pentest-scope.md", accepted_by: null, accepted_on: null }
   - id: SC-43
     domain: "Assurance"
     control: "Threat model reviewed with mitigations tracked"
@@ -453,7 +460,10 @@ controls:
     gate: "Go-live blocker"
     owner: "@nabd/security-owners"
     tests: []
-    evidence: []
+    evidence:
+      - { link: "docs/security/runbooks/breach-dpdp.md", accepted_by: null, accepted_on: null }
+      - { link: "docs/security/runbooks/cert-in-6h.md", accepted_by: null, accepted_on: null }
+      - { link: "docs/security/runbooks/game-day.md", accepted_by: null, accepted_on: null }
   - id: SC-45
     domain: "Assurance"
     control: "Platform-side breach and incident operations console (DPO-03 / SSA-05)"
@@ -462,7 +472,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/security-owners"
-    tests: []
+    tests: [Plt051IncidentApiTest, IncidentClocksTest]
     evidence: []
   - id: SC-46
     domain: "Privacy — India"
@@ -472,7 +482,7 @@ controls:
     priority: Must
     gate: "Go-live blocker in India"
     owner: "@nabd/dpo"
-    tests: []
+    tests: [Idc002ConsentModelApiTest, Idc003PrivacyNoticeApiTest, Idc025FacilityPrivacyApiTest, Com058ComplaintsApiTest, Plt051IncidentApiTest]
     evidence: []
   - id: SC-47
     domain: "Privacy — Saudi"
@@ -483,7 +493,8 @@ controls:
     gate: "Go-live blocker in KSA"
     owner: "@nabd/dpo"
     tests: []
-    evidence: []
+    evidence:
+      - { link: "docs/ops/residency.md", accepted_by: null, accepted_on: null }
   - id: SC-48
     domain: "Privacy"
     control: "Consent versioned, withdrawable, and a hard gate with owner evidence (CMP-01 / CMP-02)"
@@ -512,7 +523,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/dpo"
-    tests: []
+    tests: [Plt047DsrApiTest, Plt048ErasureApiTest, Plt048ErasureRegistryTest]
     evidence: []
   - id: SC-51
     domain: "Privacy"
@@ -522,7 +533,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/dpo"
-    tests: []
+    tests: [Plt047DsrExportApiTest, Plt047ExportRegistryTest, Adm015DataExportApiTest, Adm004ExportWindowApiTest]
     evidence: []
   - id: SC-52
     domain: "Privacy"
@@ -532,7 +543,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/dpo"
-    tests: []
+    tests: [Plt049RetentionApiTest, Adm033RetentionLightTest]
     evidence: []
   - id: SC-53
     domain: "Privacy"
@@ -542,7 +553,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/dpo"
-    tests: []
+    tests: [Plt049RetentionApiTest, Plt049OffboardHoldApiTest, Plt055RetentionAeTest]
     evidence: []
   - id: SC-54
     domain: "Privacy"
@@ -573,7 +584,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/engineering"
-    tests: []
+    tests: [Fin019GatewayApiTest, Fin020PaymentIntentApiTest, RazorpayGatewayTest]
     evidence: []
   - id: SC-57
     domain: "Payments"
@@ -584,7 +595,8 @@ controls:
     gate: "Go-live blocker in KSA"
     owner: "@nabd/engineering"
     tests: []
-    evidence: []
+    evidence:
+      - { link: "docs/compliance/regulatory-watch.md", accepted_by: null, accepted_on: null }
   - id: SC-58
     domain: "Payments"
     control: "GST and ZATCA output independently verified against worked examples"
@@ -593,7 +605,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/engineering"
-    tests: []
+    tests: [GoldenPackTest, Gstr1GoldenTest, CreditNoteMathTest]
     evidence: []
   - id: SC-59
     domain: "Clinical safety"
@@ -643,7 +655,7 @@ controls:
     priority: Must
     gate: "Go-live blocker"
     owner: "@nabd/clinical-safety"
-    tests: []
+    tests: [Cln014ProcedureConsentApiTest, Cln014ConsentPdfTest]
     evidence: []
   - id: SC-64
     domain: "Clinical safety"
@@ -654,7 +666,8 @@ controls:
     gate: "Go-live blocker for aggregator"
     owner: "@nabd/clinical-safety"
     tests: []
-    evidence: []
+    evidence:
+      - { link: "docs/backlog/ui-gap-backlog.csv", accepted_by: null, accepted_on: null }
   - id: SC-65
     domain: "Clinical safety"
     control: "Hazard log reviewed and signed by a clinical safety officer"
@@ -675,7 +688,9 @@ controls:
     gate: "Go-live blocker"
     owner: "@nabd/engineering"
     tests: []
-    evidence: []
+    evidence:
+      - { link: "docs/traceability/README.md", accepted_by: null, accepted_on: null }
+      - { link: "docs/traceability/matrix.csv", accepted_by: null, accepted_on: null }
   - id: SC-67
     domain: "People"
     control: "Security awareness and clinical data handling training completed by all staff"
@@ -684,5 +699,5 @@ controls:
     priority: Should
     gate: "Before pilot"
     owner: "@nabd/engineering"
-    tests: []
+    tests: [Plt054TrainingApiTest, Plt054ComplianceApiTest]
     evidence: []
