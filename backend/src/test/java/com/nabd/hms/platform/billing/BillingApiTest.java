@@ -15,6 +15,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class BillingApiTest extends ApiTestBase {
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private List<Map> allSubscriptions(String token) {
+        List<Map> out = new java.util.ArrayList<>();
+        String cursor = null;
+        for (int page = 0; page < 50; page++) {
+            String path = "/v1/platform/billing/subscriptions?limit=100" + (cursor == null ? "" : "&cursor=" + cursor);
+            ResponseEntity<Map> list = exchange(path, HttpMethod.GET, authed(token), Map.class);
+            out.addAll((List<Map>) list.getBody().get("data"));
+            cursor = (String) list.getBody().get("nextCursor");
+            if (cursor == null || cursor.isBlank()) {
+                break;
+            }
+        }
+        return out;
+    }
+
     @Test
     void upsertingASubscriptionDerivesCurrencyFromTenantRegionAndReportsSeatUsage() {
         SeededTenant tenant = seedTenant(); // region "IN"
@@ -36,9 +52,8 @@ class BillingApiTest extends ApiTestBase {
 
         // The suite shares one Postgres container across every test class, so this list legitimately
         // carries other tests' subscriptions too — assert this tenant's row is in there, not the count.
-        ResponseEntity<Map> list = exchange("/v1/platform/billing/subscriptions", HttpMethod.GET, authed(token), Map.class);
-        assertThat((List) list.getBody().get("data"))
-                .extracting(o -> ((Map) o).get("tenantId"))
+        assertThat(allSubscriptions(token))
+                .extracting(o -> o.get("tenantId"))
                 .contains(tenant.id().toString());
     }
 
@@ -51,17 +66,15 @@ class BillingApiTest extends ApiTestBase {
         UUID planId = seedPlan("base-" + tenant.slug(), 100000, "INR", 3);
         String token = platformLoginAndGetAccessToken(seedOperator("billing-live07@nabd.internal", "billing", false));
 
-        ResponseEntity<Map> before = exchange("/v1/platform/billing/subscriptions?limit=100", HttpMethod.GET, authed(token), Map.class);
-        assertThat((List) before.getBody().get("data")).extracting(o -> ((Map) o).get("tenantId"))
+        assertThat(allSubscriptions(token)).extracting(o -> o.get("tenantId"))
                 .doesNotContain(tenant.id().toString());
 
         exchange("/v1/platform/billing/subscriptions/" + tenant.id(), HttpMethod.POST,
                 authedJsonBody(token, Map.of("planId", planId.toString(), "mrrCents", 100000,
                         "renewalDate", LocalDate.now().plusDays(30).toString())), Map.class);
 
-        ResponseEntity<Map> after = exchange("/v1/platform/billing/subscriptions?limit=100", HttpMethod.GET, authed(token), Map.class);
-        Map row = (Map) ((List) after.getBody().get("data")).stream()
-                .filter(o -> tenant.id().toString().equals(((Map) o).get("tenantId"))).findFirst().orElseThrow();
+        Map row = allSubscriptions(token).stream()
+                .filter(o -> tenant.id().toString().equals(o.get("tenantId"))).findFirst().orElseThrow();
         assertThat(row.get("tenantStatus")).isEqualTo("trialing"); // trialing tenants are not filtered out
         assertThat(row.get("planName")).isEqualTo("base-" + tenant.slug());
     }
