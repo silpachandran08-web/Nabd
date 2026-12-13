@@ -964,6 +964,7 @@ export const ResultSchema = z.object({ error: z.string().optional(), opId: z.str
 export const OfflineSyncResponseSchema = z.object({ results: z.array(ResultSchema).optional() });
 export const OperatorLoginRequestSchema = z.object({ email: z.string().min(1), pin: z.string().min(1) });
 export const OperatorProfileResponseSchema = z.object({ email: z.string().optional(), id: z.string().optional(), name: z.string().optional(), permissions: z.array(z.string()).optional(), role: z.string().optional() });
+export const OperatorStepUpRequestSchema = z.object({ code: z.string().min(0).max(16), target: z.string().min(0).max(120).optional() });
 export const OperatorTrainingCompletionSchema = z.object({ completedAt: z.string().optional(), created: z.boolean().optional(), dueAt: z.string().optional(), id: z.string().optional(), moduleId: z.string().optional(), score: z.number().int().optional() });
 export const OperatorTrainingCompletionRequestSchema = z.object({ moduleId: z.string().min(1), score: z.number().int() });
 export const OperatorTrainingRosterEntrySchema = z.object({ completedAt: z.string().optional(), dueAt: z.string().optional(), joinedAt: z.string().optional(), name: z.string().optional(), operatorId: z.string().optional(), role: z.string().optional(), state: z.string().optional() });
@@ -1103,6 +1104,8 @@ export const PharmacyDispenseSchema = z.object({ dispensedAt: z.string().optiona
 export const PharmacyDispenseBatchSchema = z.object({ batchId: z.string().optional(), batchNo: z.string().optional(), expiryDate: z.string().optional(), qty: z.number().int().optional(), warning: z.string().optional() });
 export const PharmacyDispenseBatchPickSchema = z.object({ batchId: z.string(), qty: z.number().int().gte(1).optional() });
 export const PharmacyDispenseCreatedSchema = z.object({ dispenseId: z.string().optional(), invoiceId: z.string().optional(), invoiceNumber: z.string().optional(), status: z.string().optional() });
+export const PharmacyDispenseFromRxRequestSchema = z.object({ prescriptionId: z.string().optional(), scheduleAckReason: z.string().min(0).max(200).optional(), witnessPin: z.string().min(0).max(32).optional(), witnessStaffId: z.string().optional(), worklistEntryId: z.string().optional() });
+export const PharmacyDispenseFromRxResultSchema = z.object({ dispenseId: z.string().optional(), invoiceId: z.string().optional(), invoiceNumber: z.string().optional(), replayed: z.boolean().optional(), skippedPrescriptionItemIds: z.array(z.string()).optional(), status: z.string().optional() });
 export const PharmacyDispenseSubstitutionSchema = z.object({ consent: z.boolean(), reason: z.string().min(0).max(200) });
 export const PharmacyDispenseLineRequestSchema = z.object({ batchPicks: z.array(PharmacyDispenseBatchPickSchema).optional(), fefoOverrideReason: z.string().min(0).max(200).optional(), itemId: z.string().optional(), notDispensedReason: z.string().min(0).max(200).optional(), prescriptionItemId: z.string(), qty: z.number().int().gte(1).optional(), scheduleAckReason: z.string().min(0).max(200).optional(), substitution: PharmacyDispenseSubstitutionSchema.optional() });
 export const PharmacyDispensePageSchema = z.object({ items: z.array(PharmacyDispenseSchema).optional(), nextCursor: z.string().optional() });
@@ -2340,6 +2343,7 @@ export const operationSchemas = {
   PharmacyCustomerController_createCustomer: { body: PharmacyCustomerCreateRequestSchema, response: PharmacyCustomerCreatedSchema },
   PharmacyCustomerController_setAddress: { body: PharmacyCustomerAddressRequestSchema, response: PharmacyCustomerSchema },
   PharmacyDispenseController_dispense: { body: PharmacyDispenseRequestSchema, response: PharmacyDispenseCreatedSchema },
+  PharmacyDispenseController_fromRx: { body: PharmacyDispenseFromRxRequestSchema, response: PharmacyDispenseFromRxResultSchema },
   PharmacyDispenseController_proposal: { response: PharmacyDispenseProposalSchema },
   PharmacyDispenseController_get: { response: PharmacyDispenseSchema },
   PharmacyController_dispensingQueue: { response: z.array(DispensingQueueEntryResponseSchema) },
@@ -2444,6 +2448,7 @@ export const operationSchemas = {
   PlatformAuthController_refresh: { body: RefreshRequestSchema, response: TokenPairResponseSchema },
   PlatformAuthController_listSessions: { response: z.array(SessionResponseSchema) },
   PlatformAuthController_revokeSession: {  },
+  PlatformAuthController_stepUp: { body: OperatorStepUpRequestSchema, response: StepUpTokenResponseSchema },
   BillingController_listDiscounts: { response: DiscountPageSchema },
   BillingController_requestDiscount: { body: DiscountRequestCreateSchema, response: DiscountResponseSchema },
   BillingController_approveDiscount: { response: DiscountResponseSchema },
@@ -2503,6 +2508,7 @@ export const operationSchemas = {
   ComplianceController_mine: { response: OperatorTrainingStatusSchema },
   VerificationController_queue: { response: z.array(PlgVerificationQueueItemSchema) },
   VerificationController_reject: { body: PlgVerificationRejectRequestSchema, response: PlgVerificationViewSchema },
+  VerificationController_revoke: { body: PlgVerificationRejectRequestSchema, response: PlgVerificationViewSchema },
   VerificationController_verify: { response: PlgVerificationViewSchema },
   WhiteGloveAdminController_queue: { response: z.array(QueueItemSchema) },
   WhiteGloveAdminController_transition: { body: TransitionRequestSchema, response: TransitionedSchema },
@@ -2709,6 +2715,7 @@ export const operationSchemas = {
   PlatformCheckoutController_status: { response: PlgCheckoutStatusSchema },
   OwnerPlanController_invoices: { response: InvoicePageSchema },
   OwnerPlanController_invoice: { response: InvoiceItemSchema },
+  OwnerPlanController_invoicePdf: { response: z.string() },
   ClinicTrialController_status: { response: TrialStatusResponseSchema },
   ClinicTrialController_convert: { body: TrialConvertRequestSchema, response: TrialConvertResponseSchema },
   ClinicTrialController_requestOtp: { response: DpaOtpChallengeResponseSchema },

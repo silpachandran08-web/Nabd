@@ -95,8 +95,9 @@ class Fin019GatewayApiTest extends S16E16FakeServicesBase {
         assertThat(r.getBody().get("status")).isEqualTo("verified");
         assertThat(r.getBody().get("provider")).isEqualTo("razorpay");
         assertThat(SERVER_SEEN).anyMatch(s -> s.startsWith("GET /v1/payments"));
-        String vaultKey = c.tenant().id() + "/gateway-razorpay";
-        assertThat(VAULT.get(vaultKey)).contains(KEY_SECRET).contains(KEY_ID);
+        String ref = new JdbcTemplate(superuserDataSource()).queryForObject("SELECT secret_ref FROM payment_gateway_accounts WHERE tenant_id = ?", String.class, c.tenant().id());
+        assertThat(ref).startsWith("gateway-razorpay");
+        assertThat(VAULT.get(c.tenant().id() + "/" + ref)).contains(KEY_SECRET).contains(KEY_ID);
         // nowhere else: not in the response, not in any column of the gateway table, the audit log, or the logs
         assertThat(r.getBody().toString()).doesNotContain(KEY_SECRET).doesNotContain(KEY_ID);
         String dump = new JdbcTemplate(superuserDataSource()).queryForObject(
@@ -145,7 +146,7 @@ class Fin019GatewayApiTest extends S16E16FakeServicesBase {
         ResponseEntity<Void> del = exchange("/v1/billing/gateway-accounts/" + id, HttpMethod.DELETE,
                 authedJsonBodyWithHeader(c.token(), "X-Step-Up-Token", stepUp(c.token()), Map.of()), Void.class);
         assertThat(del.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        assertThat(VAULT).doesNotContainKey(c.tenant().id() + "/gateway-razorpay");
+        assertThat(VAULT.keySet()).noneMatch(k -> k.startsWith(c.tenant().id() + "/gateway-razorpay"));
         assertThat(exchange("/v1/billing/gateway-accounts/current", HttpMethod.GET, authed(c.token()), Map.class).getBody().get("connected")).isEqualTo(false);
         assertThat(rows(c, "status = 'disabled' AND disabled_at IS NOT NULL")).isEqualTo(1);
         assertThat(exchange("/v1/billing/gateway-accounts/" + id, HttpMethod.DELETE,

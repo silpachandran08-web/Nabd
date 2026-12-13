@@ -434,6 +434,7 @@ owner,GET /v1/setup/subscription/change-preview,setup:view,allow
 owner,GET /v1/setup/subscription/checkout/{id},setup:view,allow
 owner,GET /v1/setup/subscription/invoices,setup:view,allow
 owner,GET /v1/setup/subscription/invoices/{id},setup:view,allow
+owner,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,allow
 owner,GET /v1/setup/trial,setup:view,allow
 owner,GET /v1/setup/verification,setup:view,allow
 owner,GET /v1/setup/whatsapp-templates,setup:view,allow
@@ -744,6 +745,7 @@ owner,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,allow
 owner,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,allow
 owner,POST /v1/pharmacy/customers,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/dispenses,pharmacy:dispense,allow
+owner,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,allow
 owner,POST /v1/pharmacy/items,pharmacy:edit,allow
 owner,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,allow
 owner,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,allow
@@ -803,6 +805,7 @@ owner,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:view,de
 owner,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 owner,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 owner,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+owner,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 owner,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 owner,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 owner,POST /v1/privacy/legal-holds,compliance:approve,allow
@@ -1403,6 +1406,7 @@ owner_doctor,GET /v1/setup/subscription/change-preview,setup:view,allow
 owner_doctor,GET /v1/setup/subscription/checkout/{id},setup:view,allow
 owner_doctor,GET /v1/setup/subscription/invoices,setup:view,allow
 owner_doctor,GET /v1/setup/subscription/invoices/{id},setup:view,allow
+owner_doctor,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,allow
 owner_doctor,GET /v1/setup/trial,setup:view,allow
 owner_doctor,GET /v1/setup/verification,setup:view,allow
 owner_doctor,GET /v1/setup/whatsapp-templates,setup:view,allow
@@ -1713,6 +1717,7 @@ owner_doctor,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/customers,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/dispenses,pharmacy:dispense,allow
+owner_doctor,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,allow
 owner_doctor,POST /v1/pharmacy/items,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,allow
 owner_doctor,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,allow
@@ -1772,6 +1777,7 @@ owner_doctor,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:
 owner_doctor,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 owner_doctor,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 owner_doctor,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+owner_doctor,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 owner_doctor,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 owner_doctor,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 owner_doctor,POST /v1/privacy/legal-holds,compliance:approve,allow
@@ -2372,6 +2378,7 @@ doctor,GET /v1/setup/subscription/change-preview,setup:view,deny-403
 doctor,GET /v1/setup/subscription/checkout/{id},setup:view,deny-403
 doctor,GET /v1/setup/subscription/invoices,setup:view,deny-403
 doctor,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
+doctor,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-403
 doctor,GET /v1/setup/trial,setup:view,deny-403
 doctor,GET /v1/setup/verification,setup:view,deny-403
 doctor,GET /v1/setup/whatsapp-templates,setup:view,deny-403
@@ -2682,6 +2689,7 @@ doctor,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
+doctor,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-403
 doctor,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
 doctor,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-403
@@ -2741,6 +2749,7 @@ doctor,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:view,d
 doctor,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 doctor,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 doctor,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+doctor,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 doctor,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 doctor,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 doctor,POST /v1/privacy/legal-holds,compliance:approve,deny-403
@@ -3341,6 +3350,7 @@ nurse,GET /v1/setup/subscription/change-preview,setup:view,deny-403
 nurse,GET /v1/setup/subscription/checkout/{id},setup:view,deny-403
 nurse,GET /v1/setup/subscription/invoices,setup:view,deny-403
 nurse,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
+nurse,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-403
 nurse,GET /v1/setup/trial,setup:view,deny-403
 nurse,GET /v1/setup/verification,setup:view,deny-403
 nurse,GET /v1/setup/whatsapp-templates,setup:view,deny-403
@@ -3651,6 +3661,7 @@ nurse,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
+nurse,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-403
 nurse,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
 nurse,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-403
@@ -3710,6 +3721,7 @@ nurse,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:view,de
 nurse,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 nurse,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 nurse,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+nurse,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 nurse,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 nurse,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 nurse,POST /v1/privacy/legal-holds,compliance:approve,deny-403
@@ -4310,6 +4322,7 @@ receptionist,GET /v1/setup/subscription/change-preview,setup:view,deny-403
 receptionist,GET /v1/setup/subscription/checkout/{id},setup:view,deny-403
 receptionist,GET /v1/setup/subscription/invoices,setup:view,deny-403
 receptionist,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
+receptionist,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-403
 receptionist,GET /v1/setup/trial,setup:view,deny-403
 receptionist,GET /v1/setup/verification,setup:view,deny-403
 receptionist,GET /v1/setup/whatsapp-templates,setup:view,deny-403
@@ -4620,6 +4633,7 @@ receptionist,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
+receptionist,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-403
 receptionist,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
 receptionist,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-403
@@ -4679,6 +4693,7 @@ receptionist,POST /v1/platform/support/tickets/{id}/transitions,support_tickets:
 receptionist,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 receptionist,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 receptionist,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+receptionist,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 receptionist,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 receptionist,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 receptionist,POST /v1/privacy/legal-holds,compliance:approve,deny-403
@@ -5279,6 +5294,7 @@ frontdesk_vitals,GET /v1/setup/subscription/change-preview,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/subscription/checkout/{id},setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/subscription/invoices,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
+frontdesk_vitals,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/trial,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/verification,setup:view,deny-403
 frontdesk_vitals,GET /v1/setup/whatsapp-templates,setup:view,deny-403
@@ -5589,6 +5605,7 @@ frontdesk_vitals,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-4
 frontdesk_vitals,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
+frontdesk_vitals,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-403
 frontdesk_vitals,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
 frontdesk_vitals,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-403
@@ -5648,6 +5665,7 @@ frontdesk_vitals,POST /v1/platform/support/tickets/{id}/transitions,support_tick
 frontdesk_vitals,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 frontdesk_vitals,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 frontdesk_vitals,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+frontdesk_vitals,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 frontdesk_vitals,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 frontdesk_vitals,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 frontdesk_vitals,POST /v1/privacy/legal-holds,compliance:approve,deny-403
@@ -6248,6 +6266,7 @@ lab_technician,GET /v1/setup/subscription/change-preview,setup:view,deny-403
 lab_technician,GET /v1/setup/subscription/checkout/{id},setup:view,deny-403
 lab_technician,GET /v1/setup/subscription/invoices,setup:view,deny-403
 lab_technician,GET /v1/setup/subscription/invoices/{id},setup:view,deny-403
+lab_technician,GET /v1/setup/subscription/invoices/{id}/pdf,setup:view,deny-403
 lab_technician,GET /v1/setup/trial,setup:view,deny-403
 lab_technician,GET /v1/setup/verification,setup:view,deny-403
 lab_technician,GET /v1/setup/whatsapp-templates,setup:view,deny-403
@@ -6558,6 +6577,7 @@ lab_technician,POST /v1/pharmacy/batches/{id}/adjustments,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/batches/{id}/quarantine,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/customers,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/dispenses,pharmacy:dispense,deny-403
+lab_technician,POST /v1/pharmacy/dispenses/from-rx,pharmacy:dispense,deny-403
 lab_technician,POST /v1/pharmacy/items,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/items/{id}/stock-adjustments,pharmacy:edit,deny-403
 lab_technician,POST /v1/pharmacy/open-balances/notify,pharmacy:dispense,deny-403
@@ -6617,6 +6637,7 @@ lab_technician,POST /v1/platform/support/tickets/{id}/transitions,support_ticket
 lab_technician,POST /v1/platform/tenants/{tenantId}/lifecycle/transitions,tenant_detail:edit,deny-401
 lab_technician,POST /v1/platform/tenants/{tenantId}/whatsapp-templates,messaging_operations:override,deny-401
 lab_technician,POST /v1/platform/verifications/{id}/reject,onboarding:edit,deny-401
+lab_technician,POST /v1/platform/verifications/{id}/revoke,onboarding:edit,deny-401
 lab_technician,POST /v1/platform/verifications/{id}/verify,onboarding:edit,deny-401
 lab_technician,POST /v1/platform/white-glove/{id}/transitions,onboarding:edit,deny-401
 lab_technician,POST /v1/privacy/legal-holds,compliance:approve,deny-403

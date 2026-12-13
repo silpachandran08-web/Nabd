@@ -41,6 +41,7 @@ public class StreamConsumer {
     private final AvailabilityProjection projection;
     private final EtaNotifications notifications;
     private final WaitlistIntent waitlist;
+    private final ChangeOfferIntent changeOffers;
     private final AggregatorIndex aggregator;
     private final HandoffService handoff;
     private final ConcurrentHashMap<String, Integer> attempts = new ConcurrentHashMap<>();
@@ -48,7 +49,7 @@ public class StreamConsumer {
     private final ConcurrentHashMap<String, Boolean> groups = new ConcurrentHashMap<>();
 
     StreamConsumer(StringRedisTemplate valkey, ObjectMapper json, EdgeProperties props, MeterRegistry meters, ConversationEngine engine,
-                   AvailabilityProjection projection, EtaNotifications notifications, WaitlistIntent waitlist, AggregatorIndex aggregator, HandoffService handoff) {
+                   AvailabilityProjection projection, EtaNotifications notifications, WaitlistIntent waitlist, ChangeOfferIntent changeOffers, AggregatorIndex aggregator, HandoffService handoff) {
         this.handoff = handoff;
         this.aggregator = aggregator;
         this.valkey = valkey;
@@ -59,6 +60,7 @@ public class StreamConsumer {
         this.projection = projection;
         this.notifications = notifications;
         this.waitlist = waitlist;
+        this.changeOffers = changeOffers;
     }
 
     @Scheduled(fixedDelay = 100)
@@ -214,6 +216,14 @@ public class StreamConsumer {
             }
             case "scheduling.appointment.arrived.v1" -> notifications.markArrived(tenant(ce), ce.path("data").path("appointmentId").asString(""));
             case "scheduling.booking_policy.published.v1" -> projection.invalidateTenant(tenant(ce));
+            case "scheduling.booking.routed.v1" -> { // ACC-006: only the staff "other times" offer is ours; every other outcome is for the desk
+                JsonNode d = ce.path("data");
+                if ("change".equals(d.path("offerKind").asString(""))) {
+                    java.util.List<java.time.Instant> slots = new java.util.ArrayList<>();
+                    d.path("slots").forEach(x -> slots.add(java.time.Instant.parse(x.asString(""))));
+                    changeOffers.onOffer(tenant(ce), d.path("appointmentId").asString(""), d.path("offerId").asString(""), slots);
+                }
+            }
             case "scheduling.waitlist.offer_made.v1" -> {
                 JsonNode d = ce.path("data");
                 waitlist.onOfferMade(tenant(ce), d.path("waitlistEntryId").asString(""), java.time.Instant.parse(d.path("slotStart").asString("")),

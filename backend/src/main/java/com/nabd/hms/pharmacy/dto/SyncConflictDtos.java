@@ -16,7 +16,7 @@ public final class SyncConflictDtos {
     private SyncConflictDtos() {
     }
 
-    /** @param type oversold, price_changed, expired_batch, rx_unlinked or rx_already_dispensed; @param severity high, medium or low;
+    /** @param type oversold, price_changed, expired_batch, rx_unlinked, rx_already_dispensed or unverified_licence; @param severity high, medium or low;
      *  @param suggestedAction count_shelf, review_price_list, quarantine_batch, attest_prescription or review_prescription;
      *  @param details item codes, quantities and prices only; @param dueAt when the pharmacist must have attested (rx_unlinked: 24 hours), null otherwise;
      *  @param overdue open and past dueAt */

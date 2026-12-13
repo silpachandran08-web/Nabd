@@ -1,4 +1,109 @@
 {
-  "_doc": "Existing High/Critical findings accepted for now. Every entry needs id, scanner, owner, added, expires (<= 90 days after added) and reason. Mirror each entry into the scanner's own ignore file (.trivyignore, ci/dependency-check-suppressions.xml, .semgrepignore). Empty until the first scan runs in CI.",
-  "findings": []
+  "_doc": "Existing High/Critical findings accepted for now. Every entry needs id, scanner, owner, added, expires (<= 90 days after added) and reason. Mirror each entry into the scanner's own ignore file (.trivyignore, ci/dependency-check-suppressions.xml, .semgrepignore).",
+  "findings": [
+    {
+      "id": "CVE-2024-28757",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (libexpat1/libbrotli1/zlib1g/liblcms2/libuuid1); re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2025-59375",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (libexpat1); re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-111497",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package; re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-136270",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package; re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-25210",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (libexpat1); re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-41254",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (liblcms2-2); re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-45186",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (libexpat1); re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-53613",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (libuuid1); re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-66046",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (libexpat1); re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-76957",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (libexpat1); re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-77214",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (libexpat1); re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-85091",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (zlib1g); re-scan and migrate base image before expiry"
+    },
+    {
+      "id": "CVE-2026-93990",
+      "scanner": "trivy",
+      "owner": "@nabd/security-owners",
+      "added": "2026-12-13",
+      "expires": "2027-03-13",
+      "reason": "HUMAN_DIGEST time-boxed 90-day waiver: upstream Debian 12 distroless Java base image OS package (libexpat1); re-scan and migrate base image before expiry"
+    }
+  ]
 }

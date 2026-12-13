@@ -239,7 +239,10 @@ public class CoreClient {
     }
 
     /** One of: the booking, or a refusal Core explains with a code. FIN-021: {@code deposit} is null unless Core asks for one. */
-    public record Booking(String status, java.time.Instant slaDueAt, Deposit deposit) {
+    public record Booking(String status, java.time.Instant slaDueAt, Deposit deposit, Integer token, String expectedRange) {
+        public Booking(String status, java.time.Instant slaDueAt, Deposit deposit) {
+            this(status, slaDueAt, deposit, null, null);
+        }
     }
 
     /** FIN-021: the clinic's deposit payment link for a confirmed booking (the gateway's page, the amount; no patient data). */
@@ -417,7 +420,10 @@ public class CoreClient {
             JsonNode d = n.path("deposit");
             String url = d.path("url").asString("");
             Deposit deposit = url.startsWith("https://") ? new Deposit(url, d.path("amountMinor").asLong(0), d.path("currency").asString("")) : null;
-            return new Booking(n.path("status").asString(""), sla.isEmpty() ? null : java.time.Instant.parse(sla), deposit);
+            String range = n.path("expectedRange").asString("");
+            // ACC-040: a token session answers a token number and an expected range, never a fixed time (Core sends both or neither)
+            return new Booking(n.path("status").asString(""), sla.isEmpty() ? null : java.time.Instant.parse(sla), deposit,
+                    n.path("token").canConvertToInt() && !range.isEmpty() ? n.path("token").asInt() : null, range.isEmpty() ? null : range);
         } catch (Http.UpstreamStatusException e) {
             if (e.status == 409 && (e.body.contains("SLOT_TAKEN") || e.body.contains("SESSION_FULL"))) {
                 throw new SlotTaken();
@@ -697,6 +703,29 @@ public class CoreClient {
                 return new WaitlistResult(WaitlistStatus.REFUSED, null, 0, null);
             }
             throw e;
+        }
+    }
+
+    /** ACC-006: outcome OK, TAKEN (next = the nearest other free time Core names, may be null), GONE (expired or already closed) or REFUSED. */
+    public record ChangeAccept(String outcome, java.time.Instant next) {
+    }
+
+    /** ACC-006: the patient tapped one offered time. Same Idempotency-Key = same answer; 409 SLOT_TAKEN carries nextAlternative. */
+    public ChangeAccept acceptChangeOffer(UUID tenantId, String idempotencyKey, String offerRef, java.time.Instant slotStart) {
+        try {
+            http.post(base + "/internal/v1/tenants/" + tenantId + "/change-offers/" + offerRef + "/accept",
+                    json.writeValueAsString(java.util.Map.of("slotStart", slotStart.toString())), idempotencyKey);
+            return new ChangeAccept("OK", null);
+        } catch (Http.UpstreamStatusException e) {
+            if (e.status == 409 && e.body.contains("SLOT_TAKEN")) {
+                String n = json.readTree(e.body).path("nextAlternative").asString("");
+                return new ChangeAccept("TAKEN", n.isEmpty() ? null : java.time.Instant.parse(n));
+            }
+            return switch (e.status) {
+                case 410, 404 -> new ChangeAccept("GONE", null);
+                case 400, 403 -> new ChangeAccept("REFUSED", null);
+                default -> throw e;
+            };
         }
     }
 

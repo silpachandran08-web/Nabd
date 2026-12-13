@@ -59,6 +59,17 @@ public final class DispenseDtos {
                           UUID witnessStaffId, @Size(max = 32) String witnessPin) {
     }
 
+    /** PHL-014 one-action: bill the whole pre-filled proposal (exact prescribed quantity, FEFO batches, catalogue price). Give the entry or the prescription. */
+    @Schema(name = "PharmacyDispenseFromRxRequest")
+    public record FromRxRequest(UUID worklistEntryId, UUID prescriptionId, UUID witnessStaffId, @Size(max = 32) String witnessPin,
+                              @Size(max = 200) String scheduleAckReason) {
+    }
+
+    /** replayed = this entry was already billed (a repeat click); skippedPrescriptionItemIds = lines needing a pharmacist's choice (no item, no usable stock, nothing left), left open. */
+    @Schema(name = "PharmacyDispenseFromRxResult")
+    public record FromRxResult(UUID dispenseId, UUID invoiceId, String invoiceNumber, String status, boolean replayed, List<UUID> skippedPrescriptionItemIds) {
+    }
+
     @Schema(name = "PharmacyDispenseCreated")
     public record Created(UUID dispenseId, UUID invoiceId, String invoiceNumber, String status) {
     }

@@ -645,7 +645,9 @@ class BookingFlow {
         done.put("lang", l);
         String when = dateLabel(c, ctx, slot), at = timeLabel(c, ctx, slot);
         if ("CONFIRMED".equals(b.status())) {
-            String reply = BookingCopy.t(l, "done.confirmed", doctorName(c, ctx), when, at, content(c).profile().clinicName());
+            String reply = b.token() != null
+                    ? BookingCopy.t(l, "done.token", doctorName(c, ctx), when, b.token(), b.expectedRange(), content(c).profile().clinicName())
+                    : BookingCopy.t(l, "done.confirmed", doctorName(c, ctx), when, at, content(c).profile().clinicName());
             if (b.deposit() != null) { // FIN-021: Core only offers the link for a confirmed booking
                 reply += "\n" + BookingCopy.t(l, "done.deposit", b.deposit().amount(), b.deposit().url());
             }

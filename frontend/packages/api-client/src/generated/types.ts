@@ -921,6 +921,7 @@ export type OfflineSyncResponse = { results?: Array<Result>; };
 export type Op = { clientTime?: string; opId: string; payload: Record<string, Record<string, unknown>>; type: string; };
 export type OperatorLoginRequest = { email: string; pin: string; };
 export type OperatorProfileResponse = { email?: string; id?: string; name?: string; permissions?: Array<string>; role?: string; };
+export type OperatorStepUpRequest = { code: string; target?: string; };
 export type OperatorTrainingCompletion = { completedAt?: string; created?: boolean; dueAt?: string; id?: string; moduleId?: string; score?: number; };
 export type OperatorTrainingCompletionRequest = { moduleId: string; score: number; };
 export type OperatorTrainingRoster = { current?: number; moduleId?: string; operators?: Array<OperatorTrainingRosterEntry>; total?: number; };
@@ -1056,6 +1057,8 @@ export type PharmacyDispense = { dispensedAt?: string; dispensedBy?: string; id?
 export type PharmacyDispenseBatch = { batchId?: string; batchNo?: string; expiryDate?: string; qty?: number; warning?: string; };
 export type PharmacyDispenseBatchPick = { batchId: string; qty?: number; };
 export type PharmacyDispenseCreated = { dispenseId?: string; invoiceId?: string; invoiceNumber?: string; status?: string; };
+export type PharmacyDispenseFromRxRequest = { prescriptionId?: string; scheduleAckReason?: string; witnessPin?: string; witnessStaffId?: string; worklistEntryId?: string; };
+export type PharmacyDispenseFromRxResult = { dispenseId?: string; invoiceId?: string; invoiceNumber?: string; replayed?: boolean; skippedPrescriptionItemIds?: Array<string>; status?: string; };
 export type PharmacyDispenseLineRequest = { batchPicks?: Array<PharmacyDispenseBatchPick>; fefoOverrideReason?: string; itemId?: string; notDispensedReason?: string; prescriptionItemId: string; qty?: number; scheduleAckReason?: string; substitution?: PharmacyDispenseSubstitution; };
 export type PharmacyDispensePage = { items?: Array<PharmacyDispense>; nextCursor?: string; };
 export type PharmacyDispensePaymentRequest = { amount: number; method: string; reference?: string; };
@@ -2338,6 +2341,7 @@ export type Operations = {
   PharmacyCustomerController_createCustomer: { method: "post"; path: "/v1/pharmacy/customers"; permission: "pharmacy:dispense"; pathParams: never; query: never; body: PharmacyCustomerCreateRequest; response: PharmacyCustomerCreated };
   PharmacyCustomerController_setAddress: { method: "patch"; path: "/v1/pharmacy/customers/{id}/address"; permission: "pharmacy:dispense"; pathParams: { id: string; }; query: never; body: PharmacyCustomerAddressRequest; response: PharmacyCustomer };
   PharmacyDispenseController_dispense: { method: "post"; path: "/v1/pharmacy/dispenses"; permission: "pharmacy:dispense"; pathParams: never; query: never; body: PharmacyDispenseRequest; response: PharmacyDispenseCreated };
+  PharmacyDispenseController_fromRx: { method: "post"; path: "/v1/pharmacy/dispenses/from-rx"; permission: "pharmacy:dispense"; pathParams: never; query: never; body: PharmacyDispenseFromRxRequest; response: PharmacyDispenseFromRxResult };
   PharmacyDispenseController_proposal: { method: "get"; path: "/v1/pharmacy/dispenses/proposal"; permission: "pharmacy:dispense"; pathParams: never; query: { worklistEntryId?: string; prescriptionId?: string; }; body: never; response: PharmacyDispenseProposal };
   PharmacyDispenseController_get: { method: "get"; path: "/v1/pharmacy/dispenses/{id}"; permission: "pharmacy:view"; pathParams: { id: string; }; query: never; body: never; response: PharmacyDispense };
   PharmacyController_dispensingQueue: { method: "get"; path: "/v1/pharmacy/dispensing-queue"; permission: "pharmacy:view"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<DispensingQueueEntryResponse> };
@@ -2442,6 +2446,7 @@ export type Operations = {
   PlatformAuthController_refresh: { method: "post"; path: "/v1/platform/auth/refresh"; permission: "public"; pathParams: never; query: never; body: RefreshRequest; response: TokenPairResponse };
   PlatformAuthController_listSessions: { method: "get"; path: "/v1/platform/auth/sessions"; permission: "authenticated"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<SessionResponse> };
   PlatformAuthController_revokeSession: { method: "delete"; path: "/v1/platform/auth/sessions/{id}"; permission: "authenticated"; pathParams: { id: string; }; query: never; body: never; response: void };
+  PlatformAuthController_stepUp: { method: "post"; path: "/v1/platform/auth/step-up"; permission: "authenticated"; pathParams: never; query: never; body: OperatorStepUpRequest; response: StepUpTokenResponse };
   BillingController_listDiscounts: { method: "get"; path: "/v1/platform/billing/discounts"; permission: "billing_revenue:view"; pathParams: never; query: { limit?: number; cursor?: string; }; body: never; response: DiscountPage };
   BillingController_requestDiscount: { method: "post"; path: "/v1/platform/billing/discounts"; permission: "billing_revenue:edit"; pathParams: never; query: never; body: DiscountRequestCreate; response: DiscountResponse };
   BillingController_approveDiscount: { method: "post"; path: "/v1/platform/billing/discounts/{id}/approve"; permission: "billing_revenue:approve"; pathParams: { id: string; }; query: never; body: never; response: DiscountResponse };
@@ -2501,6 +2506,7 @@ export type Operations = {
   ComplianceController_mine: { method: "get"; path: "/v1/platform/training/completions/me"; permission: "authenticated"; pathParams: never; query: never; body: never; response: OperatorTrainingStatus };
   VerificationController_queue: { method: "get"; path: "/v1/platform/verifications"; permission: "onboarding:view"; pathParams: never; query: { status?: string; limit?: number; offset?: number; }; body: never; response: Array<PlgVerificationQueueItem> };
   VerificationController_reject: { method: "post"; path: "/v1/platform/verifications/{id}/reject"; permission: "onboarding:edit"; pathParams: { id: string; }; query: never; body: PlgVerificationRejectRequest; response: PlgVerificationView };
+  VerificationController_revoke: { method: "post"; path: "/v1/platform/verifications/{id}/revoke"; permission: "onboarding:edit"; pathParams: { id: string; }; query: never; body: PlgVerificationRejectRequest; response: PlgVerificationView };
   VerificationController_verify: { method: "post"; path: "/v1/platform/verifications/{id}/verify"; permission: "onboarding:edit"; pathParams: { id: string; }; query: never; body: never; response: PlgVerificationView };
   WhiteGloveAdminController_queue: { method: "get"; path: "/v1/platform/white-glove"; permission: "onboarding:view"; pathParams: never; query: { includeClosed?: boolean; limit?: number; offset?: number; }; body: never; response: Array<QueueItem> };
   WhiteGloveAdminController_transition: { method: "post"; path: "/v1/platform/white-glove/{id}/transitions"; permission: "onboarding:edit"; pathParams: { id: string; }; query: never; body: TransitionRequest; response: Transitioned };
@@ -2707,6 +2713,7 @@ export type Operations = {
   PlatformCheckoutController_status: { method: "get"; path: "/v1/setup/subscription/checkout/{id}"; permission: "setup:view"; pathParams: { id: string; }; query: never; body: never; response: PlgCheckoutStatus };
   OwnerPlanController_invoices: { method: "get"; path: "/v1/setup/subscription/invoices"; permission: "setup:view"; pathParams: never; query: { cursor?: string; limit?: number; }; body: never; response: InvoicePage };
   OwnerPlanController_invoice: { method: "get"; path: "/v1/setup/subscription/invoices/{id}"; permission: "setup:view"; pathParams: { id: string; }; query: never; body: never; response: InvoiceItem };
+  OwnerPlanController_invoicePdf: { method: "get"; path: "/v1/setup/subscription/invoices/{id}/pdf"; permission: "setup:view"; pathParams: { id: string; }; query: never; body: never; response: string };
   ClinicTrialController_status: { method: "get"; path: "/v1/setup/trial"; permission: "setup:view"; pathParams: never; query: never; body: never; response: TrialStatusResponse };
   ClinicTrialController_convert: { method: "post"; path: "/v1/setup/trial/convert"; permission: "setup:edit"; pathParams: never; query: never; body: TrialConvertRequest; response: TrialConvertResponse };
   ClinicTrialController_requestOtp: { method: "post"; path: "/v1/setup/trial/convert/otp"; permission: "setup:edit"; pathParams: never; query: never; body: never; response: DpaOtpChallengeResponse };

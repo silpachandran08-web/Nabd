@@ -74,3 +74,10 @@ The webhook signature verification itself is built by the webhook story; until i
 
 ## Clinic's own WhatsApp number (COM-017)
 Embedded signup, the per-clinic token vault, rotation and recovery: `comms-sender-token-rotation.md`. A new clinic sends from the shared sender until its own number is `active`. Core refuses to boot in the `prod` profile with the logging WABA stub (`WabaGatewayGuard`).
+
+## Rollout order: reminder quick-reply buttons (COM-043)
+Core appends the 32-hex appointment ref to a reminder only for remote-cutover tenants, and only the new `comms-gateway` strips it. So:
+1. Deploy `comms-gateway` **before** Core.
+2. Keep `comms.button-key` **unset** until Meta has re-approved the 3-button reminder templates; with a key set before approval Meta rejects every reminder.
+3. Edge (`patient-access-edge`) and `comms-gateway` must share the same button key.
+4. Gateway secrets (FIN-019/020): `<secret_ref>` is a per-attempt name (`gateway-<provider>-<uuid>`); the external webhook-secret writer must read `secret_ref` from the account row and store `<secret_ref>-webhook`. Disconnect deletes both.

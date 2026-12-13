@@ -18,4 +18,7 @@ public interface OperatorVerification {
 
     /** @throws ApiException 403 VERIFICATION_REQUIRED until an operator has verified the registration */
     void require(Need need);
+
+    /** IN4-O10: the same check without throwing, for a caller that records the finding instead of refusing (an offline sale already handed over). */
+    boolean isVerified(Need need);
 }

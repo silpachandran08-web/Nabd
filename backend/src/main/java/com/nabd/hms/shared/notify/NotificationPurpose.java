@@ -103,6 +103,8 @@ public enum NotificationPurpose {
     STOCK_ALERTS_DIGEST("stock_alerts_digest", ConsentClass.NONE, Priority.REMINDER, ChannelPolicy.WHATSAPP_ONLY),
     /** COM-015: the owner is told the clinic used 80% (or all) of the plan's WhatsApp allowance (staff recipient); 3 params: percent, used, allowance. */
     MESSAGE_USAGE_ALERT("message_usage_alert", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
+    /** COM-021: the clinic's WhatsApp number changed quality rating, block rate or ops override (staff recipient: the owners); 2 params: what changed ("rating GREEN to YELLOW"), what it means for sending. No patient data. */
+    SENDER_QUALITY_ALERT("sender_quality_alert", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_ONLY),
     /** ADM-020: the owner is told the clinic was suspended or is being offboarded (staff recipient); 1 param: the new status. */
     TENANT_STATUS_CHANGED("tenant_status_changed", ConsentClass.NONE, Priority.TRANSACTIONAL, ChannelPolicy.WHATSAPP_THEN_SMS),
     /** PLT-047: a patient's privacy request has used 75% of its legal period (staff recipient: the owners); 1 param: whole days left. No patient data. */
@@ -156,6 +158,9 @@ public enum NotificationPurpose {
 
     /** COM-047: values the caller passes beyond the template's {{n}} slots (a Flow button token the Comms Gateway puts in the button). */
     public int extraParams() { return this == VISIT_INTAKE_OFFER ? 1 : 0; }
+
+    /** COM-043: the reminder templates carry Confirm / Reschedule / Cancel quick-reply buttons for the appointment (the Comms Gateway signs them). */
+    public boolean carriesAppointmentButtons() { return this == APPT_REMINDER_24H || this == APPT_REMINDER_2H || this == APPT_NUDGE; }
 
     public ConsentClass consentClass() { return consentClass; }
 

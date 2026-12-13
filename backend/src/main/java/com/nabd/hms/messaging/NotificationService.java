@@ -267,9 +267,13 @@ public class NotificationService implements NotificationPort {
         String phone = body.hasNonNull("to") ? body.path("to").asString()
                 : patientPhone.get().orElseThrow(() -> ApiException.notFound(NOT_FOUND));
         var purpose = NotificationPurpose.ofCode(row.purpose());
+        boolean remote = "requested".equals(row.status()) && cutover.remote(row.tenantId());
+        if (remote && purpose.carriesAppointmentButtons() && "appointment".equals(row.subjectType()) && row.subjectId() != null) {
+            params.add(row.subjectId().toString().replace("-", "")); // COM-043: the Comms Gateway signs the Confirm/Reschedule/Cancel buttons for this appointment; it takes this last value out of the body
+        }
         return new NotificationClaim(row.id(), row.tenantId(), purpose.code(), purpose.templateKey(), row.language(), params,
                 new NotificationClaim.Recipient(phone, row.recipientPatientId()), purpose.consentClass().name().toLowerCase(),
-                row.notBefore(), row.notAfter(), "requested".equals(row.status()) && cutover.remote(row.tenantId()),
+                row.notBefore(), row.notAfter(), remote,
                 repo.subjectIsMinor(row.tenantId(), row.aboutPatientId() != null ? row.aboutPatientId() : row.recipientPatientId(), java.time.LocalDate.ofInstant(clock.now(), clock.zone(row.tenantId()))));
     }
 

@@ -75,9 +75,15 @@ public class OwnerPlanService implements PlanAccount {
     private final TenantScope tenantScope;
     private final Clock clock;
     private final ClinicClock clinicClock;
+    private final PlatformTaxInvoice.Supplier supplier;
 
     OwnerPlanService(OwnerPlanRepository repo, TenantContext tenantContext, ActorDirectory actors, StepUpVerifier stepUp, AuditService audit,
-                     EntitlementEvents entitlementEvents, TenantScope tenantScope, Clock clock, ClinicClock clinicClock) {
+                     EntitlementEvents entitlementEvents, TenantScope tenantScope, Clock clock, ClinicClock clinicClock,
+                     @org.springframework.beans.factory.annotation.Value("${app.platform-invoice.supplier-name:}") String supplierName,
+                     @org.springframework.beans.factory.annotation.Value("${app.platform-invoice.supplier-address:}") String supplierAddress,
+                     @org.springframework.beans.factory.annotation.Value("${app.platform-invoice.supplier-gstin:}") String supplierGstin,
+                     @org.springframework.beans.factory.annotation.Value("${app.platform-invoice.sac:}") String sac,
+                     @org.springframework.beans.factory.annotation.Value("${app.platform-invoice.gst-rate-percent:}") String gstRate) {
         this.repo = repo;
         this.tenantContext = tenantContext;
         this.actors = actors;
@@ -87,6 +93,8 @@ public class OwnerPlanService implements PlanAccount {
         this.tenantScope = tenantScope;
         this.clock = clock;
         this.clinicClock = clinicClock;
+        this.supplier = new PlatformTaxInvoice.Supplier(supplierName, supplierAddress, supplierGstin, sac,
+                gstRate == null || gstRate.isBlank() ? null : new BigDecimal(gstRate.trim()));
     }
 
     /** The step-up "target" the owner asks /v1/auth/mfa/verify for: binds the confirmation to one plan and one timing. */
@@ -141,19 +149,41 @@ public class OwnerPlanService implements PlanAccount {
         boolean more = rows.size() > n;
         List<OwnerPlanRepository.Invoice> page = more ? rows.subList(0, n) : rows;
         String next = more ? new Cursor(page.get(n - 1).issuedAt(), page.get(n - 1).id()).encode() : null;
-        return new InvoicePage(page.stream().map(OwnerPlanService::item).toList(), next);
+        return new InvoicePage(page.stream().map(this::item).toList(), next);
     }
 
     @Transactional(readOnly = true)
     public InvoiceItem invoice(UUID id) {
-        return repo.invoice(tenantContext.current(), id).map(OwnerPlanService::item)
+        return repo.invoice(tenantContext.current(), id).map(this::item)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "No such invoice for this clinic."));
     }
 
-    /** pdfUrl stays null: the legal tax invoice PDF (GST/VAT of Nabd's entity) is issued by the subscription billing gateway. */
-    private static InvoiceItem item(OwnerPlanRepository.Invoice i) {
+    /** ADM-037 AC4: the GST tax invoice PDF, rendered here (no network). 404 for another clinic's invoice; 422 outside India or in a
+     * currency other than INR; 503 until Nabd's GSTIN, SAC and rate are configured (never guessed). */
+    @Transactional(readOnly = true)
+    public byte[] invoicePdf(UUID id) {
+        UUID tenant = tenantContext.current();
+        var inv = repo.invoice(tenant, id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not-found", "Not found", "No such invoice for this clinic."));
+        if (!"due".equals(inv.status()) && !"paid".equals(inv.status())) { // RC8 m5: no tax invoice for a void invoice
+            throw new ApiException(HttpStatus.CONFLICT, "tax-invoice-not-issued", "TAX_INVOICE_NOT_ISSUED", "A tax invoice is only available for issued or paid invoices.");
+        }
+        var sub = repo.subscription(tenant).orElseThrow(ApiException::notFound);
+        if (!"IN".equalsIgnoreCase(sub.region()) || !"INR".equals(inv.currency())) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "tax-invoice-unsupported-market", "TAX_INVOICE_UNSUPPORTED_MARKET",
+                    "The GST tax invoice is available for Indian clinics billed in INR only.");
+        }
+        if (!supplier.configured()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "tax-invoice-not-configured", "TAX_INVOICE_NOT_CONFIGURED",
+                    "The tax invoice is not available yet. Contact Nabd support.");
+        }
+        return PlatformTaxInvoice.render(supplier, inv, sub.tenantName(), repo.clinicTaxId(tenant).orElse(null));
+    }
+
+    /** pdfUrl is set only when the tax invoice can be rendered (India, INR, supplier identity configured). */
+    private InvoiceItem item(OwnerPlanRepository.Invoice i) {
+        String pdf = supplier.configured() && "INR".equals(i.currency()) && !"void".equals(i.status()) ? "/v1/setup/subscription/invoices/" + i.id() + "/pdf" : null;
         return new InvoiceItem(i.id(), i.number(), i.kind(), i.periodStart() + "/" + i.periodEnd(), i.periodStart(), i.periodEnd(), i.amountMinor(),
-                i.currency(), i.status(), i.issuedAt(), null);
+                i.currency(), i.status(), i.issuedAt(), pdf);
     }
 
     // ---- change -------------------------------------------------------------------------------------------------------

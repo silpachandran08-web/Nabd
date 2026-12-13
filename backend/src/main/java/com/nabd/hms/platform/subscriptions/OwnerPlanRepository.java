@@ -170,6 +170,11 @@ class OwnerPlanRepository {
                 "WHERE tenant_id = ? AND id = ?", (rs, i) -> invoice(rs), tenantId, id).stream().findFirst();
     }
 
+    /** ADM-037 AC4: the clinic's own GSTIN (tenants.tax_id), null when none is on file. */
+    Optional<String> clinicTaxId(UUID tenantId) {
+        return Optional.ofNullable(jdbc.query("SELECT tax_id FROM tenants WHERE id = ?", rs -> rs.next() ? rs.getString(1) : null, tenantId));
+    }
+
     private static Timestamp ts(Instant i) {
         return i == null ? null : Timestamp.from(i);
     }
