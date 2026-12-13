@@ -61,6 +61,7 @@ public class LastVisitRepairJob implements ApplicationRunner {
             n = tx.execute(s -> {
                 tenantContext.set(tenantId);
                 jdbc.execute("SET LOCAL nabd.skip_updated_at = 'on'");
+                jdbc.execute("SET LOCAL statement_timeout = '30s'");
                 return jdbc.update("""
                         UPDATE queue_entries SET updated_at = created_at WHERE id IN (
                           SELECT id FROM queue_entries WHERE tenant_id = ? AND updated_at = ANY (?) AND updated_at <> created_at
