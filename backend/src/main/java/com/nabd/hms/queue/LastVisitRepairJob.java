@@ -63,9 +63,14 @@ public class LastVisitRepairJob implements ApplicationRunner {
                 jdbc.execute("SET LOCAL nabd.skip_updated_at = 'on'");
                 jdbc.execute("SET LOCAL statement_timeout = '30s'");
                 return jdbc.update("""
-                        UPDATE queue_entries SET updated_at = created_at WHERE id IN (
-                          SELECT id FROM queue_entries WHERE tenant_id = ? AND updated_at = ANY (?) AND updated_at <> created_at
-                          LIMIT ? FOR UPDATE SKIP LOCKED)""", ps -> {
+                        WITH batch AS MATERIALIZED (
+                          SELECT id FROM queue_entries
+                          WHERE tenant_id = ? AND updated_at = ANY (?) AND updated_at <> created_at
+                          LIMIT ? FOR UPDATE SKIP LOCKED
+                        )
+                        UPDATE queue_entries q SET updated_at = q.created_at
+                        FROM batch b
+                        WHERE q.id = b.id""", ps -> {
                     ps.setObject(1, tenantId);
                     ps.setArray(2, ps.getConnection().createArrayOf("timestamptz", ts));
                     ps.setInt(3, BATCH);
