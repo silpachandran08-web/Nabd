@@ -8,6 +8,7 @@ import com.nabd.hms.auth.dto.MfaSetupRequiredResponse;
 import com.nabd.hms.auth.dto.MfaVerifyRequest;
 import com.nabd.hms.auth.dto.RefreshRequest;
 import com.nabd.hms.auth.dto.SessionResponse;
+import com.nabd.hms.auth.dto.StepUpTokenResponse;
 import com.nabd.hms.auth.dto.TokenPairResponse;
 import com.nabd.hms.common.FieldCipher;
 import com.nabd.hms.common.ApiException;
@@ -169,6 +170,52 @@ public class PlatformAuthService {
         log.info("operator {} completed MFA", operator.id());
         audit.record(null, operator.id(), ip, "platform_auth.signed_in", "operator", operator.id(), Map.of("mfa", true));
         return mintTokenPair(operator, UUID.randomUUID(), ip, device, userAgent);
+    }
+
+    /**
+     * RC6-D1: authenticated platform operator re-proves TOTP for a short-lived step-up token bound to their session
+     * and the requested target (signed under the PLATFORM population issuer/key set).
+     */
+    @Transactional(noRollbackFor = ApiException.class)
+    public StepUpTokenResponse issueStepUpToken(Jwt callerJwt, String code, String target, String ip) {
+        UUID operatorId = UUID.fromString(callerJwt.getSubject());
+        Operator operator = repo.findById(operatorId).orElseThrow(this::mfaFailed);
+        if (!"active".equals(operator.status())) {
+            throw mfaFailed();
+        }
+        if (operator.mfaSecretEnc() == null) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "mfa-enrolment-required", "Authenticator enrolment required",
+                    "Set up an authenticator app before this action: it needs a one-time code.", Map.of("code", "MFA_ENROLMENT_REQUIRED"));
+        }
+        enforceAccountLockout(operator);
+        byte[] secret = cipher.tryDecrypt(operator.mfaSecretEnc(),
+                FieldCipher.Aad.of("platform", "master.operators", "mfa_secret", operator.id())).orElseThrow(this::mfaFailed);
+        long step = totpService.matchStep(secret, code, Instant.now(clock));
+        if (step < 0 || !repo.claimTotpStep(operator.id(), step)) {
+            repo.recordLoginAttempt(operator.id(), operator.email(), ip, false);
+            log.warn("operator step-up denied for operator {} — TOTP mismatch", operator.id());
+            audit.record(null, operator.id(), ip, "platform_auth.step_up_failed", "operator", operator.id(), null);
+            throw mfaFailed();
+        }
+        repo.recordLoginAttempt(operator.id(), operator.email(), ip, true);
+        Instant now = Instant.now(clock);
+        Instant exp = now.plusSeconds(300);
+        JwtClaimsSet.Builder claimsB = JwtClaimsSet.builder()
+                .issuer(ISSUER)
+                .issuedAt(now)
+                .expiresAt(exp)
+                .id(UUID.randomUUID().toString())
+                .subject(operator.id().toString())
+                .claim("purpose", "step_up")
+                .claim("sid", callerJwt.getClaimAsString("sid"));
+        if (target != null && !target.isBlank()) {
+            claimsB.claim("target", target);
+        }
+        TokenType.STEP_UP.stamp(claimsB, Audience.STEP_UP);
+        String token = jwtEncoder.encode(JwtEncoderParameters.from(claimsB.build())).getTokenValue();
+        audit.record(null, operator.id(), ip, "platform_auth.step_up_issued", "operator", operator.id(), null);
+        log.info("operator {} obtained a step-up token", operator.id());
+        return new StepUpTokenResponse(token, 300);
     }
 
     /** PLT-005: forced enrolment, step 1 — only a platform mfa_setup token from login reaches it. */

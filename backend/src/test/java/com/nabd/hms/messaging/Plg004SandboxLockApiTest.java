@@ -52,8 +52,8 @@ class Plg004SandboxLockApiTest extends ApiTestBase {
         UUID signup = UUID.randomUUID();
         su.update("INSERT INTO master.trial_signups (id, mobile_hash, ip_hash, market, region, clinic_name, specialty, status) VALUES (?,?,?,?,?,?,?, 'ready')",
                 signup, hmac("mobile:" + OWNER_MOBILE), "ip", "IN", "IN", "Sandbox Clinic", "dental");
-        su.update("INSERT INTO master.provisioning_jobs (id, tenant_slug, tenant_name, region, owner_email, owner_name, brand_name, path, origin, plan_code, demo_specialty, trial_signup_id, created_tenant_id) " +
-                "VALUES (?,?,?,?,?,?,?,'self_serve','self_serve','trial','dental',?,?)", UUID.randomUUID(), "sbx-" + t.slug(), "Sandbox Clinic", "IN", "o-" + signup + "@trial.nabd.invalid", "Owner", "Sandbox Clinic", signup, t.id());
+        su.update("INSERT INTO master.provisioning_jobs (id, tenant_slug, tenant_name, region, owner_email, owner_name, brand_name, path, origin, plan_code, demo_specialty, trial_signup_id, created_tenant_id, status) " +
+                "VALUES (?,?,?,?,?,?,?,'self_serve','self_serve','trial','dental',?,?,'done')", UUID.randomUUID(), "sbx-" + t.slug(), "Sandbox Clinic", "IN", "o-" + signup + "@trial.nabd.invalid", "Owner", "Sandbox Clinic", signup, t.id());
         su.update("UPDATE tenants SET status = 'trialing', data_gate = 'demo_only' WHERE id = ?", t.id());
         UUID plan = seedPlan("sbx-" + UUID.randomUUID().toString().substring(0, 8), 1000, "INR", 5);
         su.update("INSERT INTO master.subscriptions (tenant_id, plan_id, mrr_cents, currency, renewal_date, status, trial_ends_at) VALUES (?,?,1000,'INR',current_date + 30,'trialing', now() + interval '5 days')", t.id(), plan);

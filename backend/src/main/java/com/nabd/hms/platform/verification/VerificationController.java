@@ -70,19 +70,22 @@ class VerificationController {
 
     @PostMapping("/v1/platform/verifications/{id}/verify")
     @PreAuthorize("hasAuthority('onboarding:edit')")
-    VerificationService.View verify(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, HttpServletRequest http) {
-        return service.decide(id, true, null, UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
+    VerificationService.View verify(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, HttpServletRequest http,
+                                    @RequestHeader(value = "X-Step-Up-Token", required = false) String stepUpToken) {
+        return service.decide(id, true, null, UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), stepUpToken);
     }
 
     @PostMapping("/v1/platform/verifications/{id}/revoke")
     @PreAuthorize("hasAuthority('onboarding:edit')")
-    VerificationService.View revoke(@PathVariable UUID id, @Valid @RequestBody RejectRequest req, @AuthenticationPrincipal Jwt jwt, HttpServletRequest http) {
-        return service.revoke(id, req.reason(), UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
+    VerificationService.View revoke(@PathVariable UUID id, @Valid @RequestBody RejectRequest req, @AuthenticationPrincipal Jwt jwt, HttpServletRequest http,
+                                    @RequestHeader(value = "X-Step-Up-Token", required = false) String stepUpToken) {
+        return service.revoke(id, req.reason(), UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), stepUpToken);
     }
 
     @PostMapping("/v1/platform/verifications/{id}/reject")
     @PreAuthorize("hasAuthority('onboarding:edit')")
-    VerificationService.View reject(@PathVariable UUID id, @Valid @RequestBody RejectRequest req, @AuthenticationPrincipal Jwt jwt, HttpServletRequest http) {
-        return service.decide(id, false, req.reason(), UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http));
+    VerificationService.View reject(@PathVariable UUID id, @Valid @RequestBody RejectRequest req, @AuthenticationPrincipal Jwt jwt, HttpServletRequest http,
+                                    @RequestHeader(value = "X-Step-Up-Token", required = false) String stepUpToken) {
+        return service.decide(id, false, req.reason(), UUID.fromString(jwt.getSubject()), RequestMeta.clientIp(http), stepUpToken);
     }
 }

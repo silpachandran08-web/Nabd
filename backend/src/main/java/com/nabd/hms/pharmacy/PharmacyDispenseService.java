@@ -283,7 +283,11 @@ public class PharmacyDispenseService {
 
     @Transactional(readOnly = true)
     public DispenseDtos.Page forPatient(UUID patientId, String cursor, int limit) {
-        List<DispenseDtos.View> rows = repo.forPatient(tenant.current(), patientId, cursor == null || cursor.isBlank() ? null : Cursor.decode(cursor), limit + 1);
+        UUID t = tenant.current();
+        if (!repo.patientExists(t, patientId)) {
+            throw ApiException.notFound("Patient not found.");
+        }
+        List<DispenseDtos.View> rows = repo.forPatient(t, patientId, cursor == null || cursor.isBlank() ? null : Cursor.decode(cursor), limit + 1);
         String next = null;
         if (rows.size() > limit) {
             rows = rows.subList(0, limit);

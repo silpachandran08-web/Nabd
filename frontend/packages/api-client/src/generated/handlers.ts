@@ -788,6 +788,7 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
     http.post(`${baseUrl}/v1/platform/auth/refresh`, () => HttpResponse.json({"accessToken":"string","expiresIn":0,"refreshExpiresIn":0,"refreshToken":"string"}, { status: 200 })), // PlatformAuthController_refresh
     http.get(`${baseUrl}/v1/platform/auth/sessions`, () => HttpResponse.json([{"current":false,"device":"string","id":"00000000-0000-7000-8000-000000000000","ip":"string","lastSeenAt":"2026-01-01T00:00:00Z"}], { status: 200 })), // PlatformAuthController_listSessions
     http.delete(`${baseUrl}/v1/platform/auth/sessions/:id`, () => new HttpResponse(null, { status: 200 })), // PlatformAuthController_revokeSession
+    http.post(`${baseUrl}/v1/platform/auth/step-up`, () => HttpResponse.json({"expiresIn":0,"stepUpToken":"string"}, { status: 200 })), // PlatformAuthController_stepUp
     http.get(`${baseUrl}/v1/platform/billing/discounts`, () => HttpResponse.json({"data":[{"createdAt":"2026-01-01T00:00:00Z","id":"00000000-0000-7000-8000-000000000000","percent":0,"reason":"string","requestedBy":"00000000-0000-7000-8000-000000000000","requestedByName":"string","reviewedAt":"2026-01-01T00:00:00Z","reviewedBy":"00000000-0000-7000-8000-000000000000","reviewedByName":"string","status":"string","tenantId":"00000000-0000-7000-8000-000000000000","tenantName":"string"}],"page":{"limit":0,"nextCursor":"string"}}, { status: 200 })), // BillingController_listDiscounts
     http.post(`${baseUrl}/v1/platform/billing/discounts`, () => HttpResponse.json({"createdAt":"2026-01-01T00:00:00Z","id":"00000000-0000-7000-8000-000000000000","percent":0,"reason":"string","requestedBy":"00000000-0000-7000-8000-000000000000","requestedByName":"string","reviewedAt":"2026-01-01T00:00:00Z","reviewedBy":"00000000-0000-7000-8000-000000000000","reviewedByName":"string","status":"string","tenantId":"00000000-0000-7000-8000-000000000000","tenantName":"string"}, { status: 200 })), // BillingController_requestDiscount
     http.post(`${baseUrl}/v1/platform/billing/discounts/:id/approve`, () => HttpResponse.json({"createdAt":"2026-01-01T00:00:00Z","id":"00000000-0000-7000-8000-000000000000","percent":0,"reason":"string","requestedBy":"00000000-0000-7000-8000-000000000000","requestedByName":"string","reviewedAt":"2026-01-01T00:00:00Z","reviewedBy":"00000000-0000-7000-8000-000000000000","reviewedByName":"string","status":"string","tenantId":"00000000-0000-7000-8000-000000000000","tenantName":"string"}, { status: 200 })), // BillingController_approveDiscount
@@ -1179,4 +1180,4 @@ export function createHandlers<H>({ http, HttpResponse }: MswApi<H>, baseUrl = "
   ];
 }
 
-export const operationCount = 1165;
+export const operationCount = 1166;

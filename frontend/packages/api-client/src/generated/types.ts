@@ -921,6 +921,7 @@ export type OfflineSyncResponse = { results?: Array<Result>; };
 export type Op = { clientTime?: string; opId: string; payload: Record<string, Record<string, unknown>>; type: string; };
 export type OperatorLoginRequest = { email: string; pin: string; };
 export type OperatorProfileResponse = { email?: string; id?: string; name?: string; permissions?: Array<string>; role?: string; };
+export type OperatorStepUpRequest = { code: string; target?: string; };
 export type OperatorTrainingCompletion = { completedAt?: string; created?: boolean; dueAt?: string; id?: string; moduleId?: string; score?: number; };
 export type OperatorTrainingCompletionRequest = { moduleId: string; score: number; };
 export type OperatorTrainingRoster = { current?: number; moduleId?: string; operators?: Array<OperatorTrainingRosterEntry>; total?: number; };
@@ -2442,6 +2443,7 @@ export type Operations = {
   PlatformAuthController_refresh: { method: "post"; path: "/v1/platform/auth/refresh"; permission: "public"; pathParams: never; query: never; body: RefreshRequest; response: TokenPairResponse };
   PlatformAuthController_listSessions: { method: "get"; path: "/v1/platform/auth/sessions"; permission: "authenticated"; pathParams: never; query: { limit?: number; offset?: number; }; body: never; response: Array<SessionResponse> };
   PlatformAuthController_revokeSession: { method: "delete"; path: "/v1/platform/auth/sessions/{id}"; permission: "authenticated"; pathParams: { id: string; }; query: never; body: never; response: void };
+  PlatformAuthController_stepUp: { method: "post"; path: "/v1/platform/auth/step-up"; permission: "authenticated"; pathParams: never; query: never; body: OperatorStepUpRequest; response: StepUpTokenResponse };
   BillingController_listDiscounts: { method: "get"; path: "/v1/platform/billing/discounts"; permission: "billing_revenue:view"; pathParams: never; query: { limit?: number; cursor?: string; }; body: never; response: DiscountPage };
   BillingController_requestDiscount: { method: "post"; path: "/v1/platform/billing/discounts"; permission: "billing_revenue:edit"; pathParams: never; query: never; body: DiscountRequestCreate; response: DiscountResponse };
   BillingController_approveDiscount: { method: "post"; path: "/v1/platform/billing/discounts/{id}/approve"; permission: "billing_revenue:approve"; pathParams: { id: string; }; query: never; body: never; response: DiscountResponse };

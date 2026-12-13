@@ -131,8 +131,13 @@ public class VerificationService implements OperatorVerification {
         return repo.queue(status).stream().map(r -> new QueueItem(r.id(), r.tenantId(), r.tenantName(), r.kind(), r.number(), r.state(), r.status(), r.createdAt())).toList();
     }
 
+    public static String operatorStepUpTarget(String action, UUID id) {
+        return "platform-verification:" + action + ":" + id;
+    }
+
     @Transactional
-    public View decide(UUID id, boolean verified, String reason, UUID operatorId, String ip) {
+    public View decide(UUID id, boolean verified, String reason, UUID operatorId, String ip, String stepUpToken) {
+        stepUp.requireOperatorFor(stepUpToken, operatorId, operatorStepUpTarget(verified ? "verify" : "reject", id));
         VerificationRepository.Row r = repo.find(id).orElseThrow(() -> ApiException.notFound("No such registration."));
         if (!repo.decide(id, verified ? "verified" : "rejected", operatorId, verified ? null : reason)) {
             throw new ApiException(HttpStatus.CONFLICT, "ALREADY_DECIDED", "ALREADY_DECIDED", "This registration was already decided or was changed by the clinic.");
@@ -144,7 +149,8 @@ public class VerificationService implements OperatorVerification {
 
     /** IN4-O11: an operator withdraws a verification (licence lapsed, wrong number verified). The gate closes at once; entries already in the registers stay. */
     @Transactional
-    public View revoke(UUID id, String reason, UUID operatorId, String ip) {
+    public View revoke(UUID id, String reason, UUID operatorId, String ip, String stepUpToken) {
+        stepUp.requireOperatorFor(stepUpToken, operatorId, operatorStepUpTarget("revoke", id));
         VerificationRepository.Row r = repo.find(id).orElseThrow(() -> ApiException.notFound("No such registration."));
         if (!repo.revoke(id, reason)) {
             throw new ApiException(HttpStatus.CONFLICT, "NOT_VERIFIED", "NOT_VERIFIED", "Only a verified registration can be revoked.");

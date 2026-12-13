@@ -125,4 +125,8 @@ class PharmacyDispenseRepository {
         return heads.stream().map(h -> new DispenseDtos.View(h.id(), h.invoiceId(), h.status(), h.source(), h.prescriptionId(), h.worklistEntryId(),
                 h.patientId(), h.prescriberName(), h.prescriberId(), h.dispensedBy(), h.verifiedBy(), h.verifiedAt(), h.dispensedAt(), lines.getOrDefault(h.id(), List.of()))).toList();
     }
+
+    boolean patientExists(UUID tenantId, UUID patientId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM patients WHERE tenant_id = ? AND id = ?)", Boolean.class, tenantId, patientId));
+    }
 }
