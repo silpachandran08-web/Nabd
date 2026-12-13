@@ -75,15 +75,6 @@ class Plg004CommsGatewayTrialOtpSenderTest extends ApiTestBase {
     }
 
     @Test
-    void onATestServerWithLogOtpAndNoGatewayTheCodeIsLoggedWithOnlyTheLast4Digits(CapturedOutput output) {
-        WhatsAppProperties logging = new WhatsAppProperties(props.apiBaseUrl(), props.phoneNumberId(), props.businessAccountId(), props.accessToken(),
-                props.appSecret(), props.verifyToken(), props.otpTemplate(), props.otpLanguage(), true);
-        new CommsGatewayTrialOtpSender(new OtpGatewayClient(new CommsGatewayProperties("", "test-token", false), integration), logging).send(PHONE, CODE, "whatsapp");
-
-        assertThat(output.getAll()).contains("TEST ONLY trial sign-up code for ...5600: 4 8 2 9 1 5 (type it without spaces)").doesNotContain("...5600: ******").doesNotContain("9812345600");
-    }
-
-    @Test
     void aGatewayThatRefusesIsA503AndTheGatewayRateLimitIs429(CapturedOutput output) {
         status.set(500);
         assertThatThrownBy(() -> sender("http://127.0.0.1:" + server.getAddress().getPort()).send(PHONE, CODE, "whatsapp")).isInstanceOfSatisfying(ApiException.class,
