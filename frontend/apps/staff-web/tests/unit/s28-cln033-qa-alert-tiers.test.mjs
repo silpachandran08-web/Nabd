@@ -115,7 +115,10 @@ test("strings: en has every key the new components use; hi and ar have no consul
   for (const k of ["draft", "rx", "reported"]) assert.ok(c.rxInteractions.with[k], k);
   const used = [...new Set([...src("components/consult/rx/InterruptiveAlert.tsx").matchAll(/\bt\("(\w+)"/g)].map((m) => m[1]))];
   for (const k of used) assert.ok(c.rxAlertTier[k], `InterruptiveAlert uses t("${k}")`);
-  for (const l of ["hi", "ar"]) assert.equal(existsSync(`${pkg}messages/${l}/consult.json`), false, `${l}/consult.json exists: update this test`);
+  // hi/consult.json is a partial India stub (quick consult only, deep-merged over en); the rest of the clinical wording stays English until reviewed.
+  assert.equal(existsSync(`${pkg}messages/ar/consult.json`), false, "ar/consult.json exists: update this test");
+  const hiC = JSON.parse(readFileSync(`${pkg}messages/hi/consult.json`, "utf8"));
+  assert.equal(hiC.rxAlertTier, undefined, "hi has no reviewed rxAlertTier wording: it falls back to en");
 });
 
 // CLN-033-D3: the new one-tap reasons are the primary action on a clinical-safety alert and inherit `.btn` (36px).

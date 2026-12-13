@@ -1,7 +1,7 @@
 // ACC-032: the exceptions inbox helpers and the SSE mapping. Fakes only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { headline, sortItems, actionHref, actionPermission, removedIds, distanceText } from "../../app/components/exceptions/exceptionsLogic.ts";
+import { KIND_TITLE, headline, sortItems, actionHref, actionPermission, removedIds, distanceText } from "../../app/components/exceptions/exceptionsLogic.ts";
 import { resourcesFor, LIVE_RESOURCES } from "../../../../packages/api-client/sse/patch.ts";
 
 const it = (id, severity, createdAt, extra = {}) => ({ id, kind: "handoff", severity, refType: "conversation", refId: "r" + id, summary: "", params: {}, actions: [], createdAt, ...extra });
@@ -46,4 +46,9 @@ test("COM-044: a blocked package message is explained and links to packages only
   assert.match(headline({ kind: "package_nudge_blocked", params: { reason: "no_consent", purpose: "package_expiry" } }), /not agreed to messages/);
   assert.equal(actionHref({ kind: "package_nudge_blocked", refId: "x" }, "open_package"), "/packages");
   assert.equal(actionPermission("open_package"), "packages:view");
+});
+
+test("COM-023: an expired reminder reads as 'Reminder not sent' and tells the desk to call or message", () => {
+  assert.equal(KIND_TITLE.reminder_not_sent, "Reminder not sent");
+  assert.match(headline({ kind: "reminder_not_sent", params: { reminderKind: "t2h" } }), /could not be sent in time/);
 });

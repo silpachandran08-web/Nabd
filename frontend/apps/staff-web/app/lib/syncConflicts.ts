@@ -1,5 +1,5 @@
 // PHL-037: the offline-sync conflicts inbox (GET /pharmacy/sync/conflicts). Item codes, quantities and prices only.
-export type ConflictType = "oversold" | "price_changed" | "expired_batch" | "rx_unlinked" | "rx_already_dispensed";
+export type ConflictType = "oversold" | "price_changed" | "expired_batch" | "rx_unlinked" | "rx_already_dispensed" | "unverified_licence";
 export type Resolution = "counted" | "acknowledged" | "attested" | "other";
 
 export type SyncConflict = {
@@ -28,6 +28,7 @@ export const TYPE_LABEL: Record<ConflictType, string> = {
   expired_batch: "Expired batch",
   rx_unlinked: "Rx without a valid link",
   rx_already_dispensed: "Rx already dispensed",
+  unverified_licence: "Controlled sale on an unverified drug licence",
 };
 
 export const ACTION_LABEL: Record<string, string> = {

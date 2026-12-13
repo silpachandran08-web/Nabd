@@ -204,6 +204,10 @@
       "label": "Pharmacy insights",
       "short": "Insights"
     },
+    "ph-refills": {
+      "label": "Refill requests",
+      "short": "Refills"
+    },
     "ph-conflicts": {
       "label": "Sync conflicts",
       "short": "Conflicts"

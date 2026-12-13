@@ -266,4 +266,31 @@ class Phl014FromRxApiTest extends ApiTestBase {
         assertThat(fromRx(c, UUID.randomUUID().toString(), entry, Map.of()).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(count("SELECT count(*) FROM invoices WHERE tenant_id = ?", c.t())).isEqualTo(1);
     }
+
+    /** RC7-D2: one-click refuses more than one scheduled line (Schedule H/H1/X/NDPS) so one reason never acknowledges multiple scheduled medicines. */
+    @Test
+    void rc7d2_moreThanOneScheduledLineRefusesOneClickAndLeavesShelfUntouched() {
+        Ctx c = ctx();
+        UUID h1a = item(c, "Fr H1 one", "IN_H1"), h1b = item(c, "Fr H1 two", "IN_H1");
+        UUID batchA = receive(c, h1a, 20, 300), batchB = receive(c, h1b, 20, 300);
+        String twoH1 = rx(c, new Object[]{"Fr H1 one", 5}, new Object[]{"Fr H1 two", 5});
+        ResponseEntity<Map> refusedH1 = fromRx(c, UUID.randomUUID().toString(), twoH1, Map.of("scheduleAckReason", "Verified both"));
+        assertThat(refusedH1.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(String.valueOf(refusedH1.getBody().get("type"))).endsWith("multiple-scheduled-lines");
+        assertThat(count("SELECT count(*) FROM invoices WHERE tenant_id = ?", c.t())).isZero();
+        assertThat(count("SELECT qty_on_hand FROM stock_batches WHERE id = ?", batchA)).isEqualTo(20);
+        assertThat(count("SELECT qty_on_hand FROM stock_batches WHERE id = ?", batchB)).isEqualTo(20);
+
+        UUID h = item(c, "Fr H one", "IN_H"), otc = item(c, "Fr OTC ok", "OTC");
+        receive(c, h, 20, 300);
+        receive(c, otc, 20, 300);
+        String mixedTwoScheduled = rx(c, new Object[]{"Fr H one", 5}, new Object[]{"Fr H1 one", 5});
+        assertThat(fromRx(c, UUID.randomUUID().toString(), mixedTwoScheduled, Map.of("scheduleAckReason", "Verified")).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+
+        // One scheduled line + one OTC line is still allowed in one click
+        String oneScheduledPlusOtc = rx(c, new Object[]{"Fr H one", 5}, new Object[]{"Fr OTC ok", 5});
+        assertThat(fromRx(c, UUID.randomUUID().toString(), oneScheduledPlusOtc, Map.of()).getStatusCode())
+                .isEqualTo(HttpStatus.CREATED);
+    }
 }

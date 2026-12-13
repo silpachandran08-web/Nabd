@@ -273,14 +273,28 @@ public class PharmacyDispenseService {
         if ("dispensed".equals(entry.status()) && prior.isPresent()) {
             return replay(prior.get(), true);
         }
+        Map<String, PharmacyModels.RuleRow> rules = items.rulesForMarket(items.tenantMarket(t)).stream()
+                .collect(java.util.stream.Collectors.toMap(PharmacyModels.RuleRow::code, java.util.function.Function.identity()));
+        int scheduledFillable = 0;
         List<DispenseDtos.LineRequest> lines = new ArrayList<>();
         List<UUID> skipped = new ArrayList<>();
         for (DispenseDtos.ProposalLine p : proposal(entry.id(), null).lines()) {
             // one click bills at most the prescribed quantity of one fill: an unreadable sig (qty = whole refill allowance) or a sig above one fill is the pharmacist's choice
             boolean fillable = p.itemId() != null && p.inStock() && p.proposedQty() != null && p.proposedQty() <= p.prescribedQty().intValue();
-            if (!fillable) skipped.add(p.prescriptionItemId());
+            if (fillable) {
+                PharmacyModels.RuleRow rule = rules.get(items.scheduleClassOf(t, p.itemId()).orElse("OTC"));
+                if (rule != null && (rule.requiresRx() || rule.dispenseAckRequired() || rule.register() != null)) {
+                    scheduledFillable++;
+                }
+            } else {
+                skipped.add(p.prescriptionItemId());
+            }
             lines.add(new DispenseDtos.LineRequest(p.prescriptionItemId(), fillable ? p.itemId() : null, fillable ? p.proposedQty() : null,
                     fillable ? null : "Needs pharmacist choice", fillable ? req.scheduleAckReason() : null, null, null, null));
+        }
+        if (scheduledFillable > 1) { // RC7-D2: never share one scheduleAckReason across multiple scheduled lines
+            throw new ApiException(HttpStatus.CONFLICT, "multiple-scheduled-lines", "Dispense line by line",
+                    "One-click billing handles at most one scheduled medicine at a time; dispense each scheduled line individually.");
         }
         if (skipped.size() == lines.size()) {
             if (prior.isPresent()) return replay(prior.get(), true); // a partial entry whose remaining lines still cannot be filled: the earlier bill stands
@@ -323,7 +337,11 @@ public class PharmacyDispenseService {
 
     @Transactional(readOnly = true)
     public DispenseDtos.Page forPatient(UUID patientId, String cursor, int limit) {
-        List<DispenseDtos.View> rows = repo.forPatient(tenant.current(), patientId, cursor == null || cursor.isBlank() ? null : Cursor.decode(cursor), limit + 1);
+        UUID t = tenant.current();
+        if (!repo.patientExists(t, patientId)) {
+            throw ApiException.notFound("Patient not found.");
+        }
+        List<DispenseDtos.View> rows = repo.forPatient(t, patientId, cursor == null || cursor.isBlank() ? null : Cursor.decode(cursor), limit + 1);
         String next = null;
         if (rows.size() > limit) {
             rows = rows.subList(0, limit);

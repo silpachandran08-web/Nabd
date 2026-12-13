@@ -6,6 +6,7 @@ import com.nabd.hms.identity.integration.AbdmGateway;
 import com.nabd.hms.pharmacy.api.StockCommands;
 import com.nabd.hms.pharmacy.api.StockCommands.BatchReceipt;
 import com.nabd.hms.shared.security.Audience;
+import com.nabd.hms.shared.security.TokenPopulation;
 import com.nabd.hms.shared.security.TokenType;
 import com.nabd.hms.support.ApiTestBase;
 import org.junit.jupiter.api.Test;
@@ -63,9 +64,10 @@ class PlgLiveVerificationApiTest extends ApiTestBase {
         if (selfServe) {
             UUID signup = jdbc.queryForObject("INSERT INTO master.trial_signups (mobile_hash, ip_hash, market, region, clinic_name, specialty) VALUES (?,?,?,?,?,?) RETURNING id",
                     UUID.class, "h" + UUID.randomUUID(), "i" + UUID.randomUUID(), "in", "IN", "Test", "gp");
-            jdbc.update("INSERT INTO master.provisioning_jobs (tenant_slug, tenant_name, region, owner_email, owner_name, brand_name, created_tenant_id, origin, trial_signup_id) VALUES (?,?,?,?,?,?,?,?,?)",
+            jdbc.update("INSERT INTO master.provisioning_jobs (tenant_slug, tenant_name, region, owner_email, owner_name, brand_name, created_tenant_id, origin, trial_signup_id, status) VALUES (?,?,?,?,?,?,?,?,?,'done')",
                     t.slug(), "Test", "IN", "own@v.test", "Owner", "Brand", t.id(), "self_serve", signup);
         }
+        owner = com.nabd.hms.support.ClinicianFixture.licensed(owner); // the owner signs a prescription in IN4-O10
         return new Clinic(t, owner, loginAndGetAccessToken(owner));
     }
 
@@ -91,8 +93,19 @@ class PlgLiveVerificationApiTest extends ApiTestBase {
         return platformLoginAndGetAccessToken(seedOperator("impl-" + UUID.randomUUID() + "@nabd.internal", "implementation", false));
     }
 
-    private ResponseEntity<Map> decide(String op, Object id, String action, Map<String, Object> body) {
-        return exchange("/v1/platform/verifications/" + id + "/" + action, HttpMethod.POST, authedJsonBody(op, body), Map.class);
+    private String operatorStepUp(String opAccess, String target) throws Exception {
+        Map<String, Object> c = objectMapper.readValue(java.util.Base64.getUrlDecoder().decode(opAccess.split("\\.")[1]), Map.class);
+        Instant now = Instant.now();
+        JwtClaimsSet.Builder b = JwtClaimsSet.builder().issuer(TokenPopulation.PLATFORM.issuer()).issuedAt(now).expiresAt(now.plusSeconds(300))
+                .id(UUID.randomUUID().toString()).subject((String) c.get("sub")).claim("purpose", "step_up").claim("sid", c.get("sid"))
+                .claim("target", target);
+        TokenType.STEP_UP.stamp(b, Audience.STEP_UP);
+        return encoder.encode(JwtEncoderParameters.from(b.build())).getTokenValue();
+    }
+
+    private ResponseEntity<Map> decide(String op, Object id, String action, Map<String, Object> body) throws Exception {
+        String su = operatorStepUp(op, VerificationService.operatorStepUpTarget(action, UUID.fromString(String.valueOf(id))));
+        return exchange("/v1/platform/verifications/" + id + "/" + action, HttpMethod.POST, authedJsonBodyWithHeader(op, "X-Step-Up-Token", su, body), Map.class);
     }
 
     private static String gstin(String stateCode) {
@@ -213,6 +226,109 @@ class PlgLiveVerificationApiTest extends ApiTestBase {
         assertThat(decide(op, id, "verify", Map.of()).getStatusCode()).isEqualTo(HttpStatus.OK);
         receive.run();
         assertThat(inTenantTx(c.t().id(), () -> jdbc.queryForObject("SELECT count(*) FROM controlled_register_entries WHERE item_id = ?", Long.class, itemId))).isEqualTo(1);
+    }
+
+    @Test
+    void in4o10_offlineH1BillFromAnUnverifiedClinicSyncs_andIsFlaggedForOperatorReview_notDropped() {
+        Clinic c = clinic(true);
+        assertThat(exchange("/v1/pharmacy/settings", HttpMethod.PATCH, authedJsonBody(c.token(), Map.of("mode", "hybrid", "reason", "IN4-O10 test")), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        ResponseEntity<Map> item = exchange("/v1/pharmacy/items", HttpMethod.POST, authedJsonBody(c.token(), Map.of("name", "H1 offline " + UUID.randomUUID().toString().substring(0, 6),
+                "isRx", true, "price", 10.00, "taxRatePercent", 0, "scheduleClass", "IN_H1")), Map.class);
+        assertThat(item.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        UUID itemId = UUID.fromString((String) item.getBody().get("id"));
+        inTenantTx(c.t().id(), () -> stock.receiveBatch(itemId, new BatchReceipt("B" + UUID.randomUUID().toString().substring(0, 6), LocalDate.now().plusDays(300),
+                new BigDecimal("5.00"), new BigDecimal("1.0000"), 10, "A1", null, null), c.owner().id(), "GRN"));
+        // the H1 line carries a signed, linked prescription, so the Rx gate passes and only the unverified licence is left to flag
+        String patient = (String) exchange("/v1/patients", HttpMethod.POST, authedJsonBody(c.token(), Map.of("name", "O10 Patient", "phone", "+9198" + (10000000 + (int) (Math.random() * 89999999)),
+                "dob", "1970-01-01", "gender", "female")), Map.class).getBody().get("id");
+        String qe = (String) exchange("/v1/queue/check-in", HttpMethod.POST, authedJsonBody(c.token(), Map.of("patientId", patient, "doctorId", c.owner().id().toString())), Map.class).getBody().get("id");
+        ResponseEntity<Map> saved = exchange("/v1/clinical/prescriptions/" + qe, HttpMethod.PATCH, authedJsonBody(c.token(), Map.of("items", List.of(Map.of(
+                "drugName", "H1 drug", "dosage", "1 tab", "frequency", "BD", "duration", "5 days", "quantity", 2, "quantityUnit", "tablets")))), Map.class);
+        assertThat(saved.getStatusCode()).as("%s", saved.getBody()).isEqualTo(HttpStatus.OK);
+        String rxItem = (String) ((Map<?, ?>) ((List<?>) saved.getBody().get("items")).get(0)).get("id");
+        assertThat(exchange("/v1/clinical/prescriptions/" + qe + "/sign", HttpMethod.POST, authed(c.token()), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> bill = Map.of("clientId", UUID.randomUUID().toString(), "provisionalNo", "PH-OFF-DO10-0001", "createdAt", Instant.now().minusSeconds(3600).toString(),
+                "lines", List.of(Map.of("chargeCode", item.getBody().get("code"), "quantity", 1, "prescriptionItemId", rxItem, "scheduleAckReason", "Counter sale confirmed by the pharmacist")),
+                "payments", List.of(Map.of("method", "cash", "amount", 10.00)));
+
+        ResponseEntity<Map> r = exchange("/v1/pharmacy/sync/bills", HttpMethod.POST, authedJsonBody(c.token(), Map.of("deviceId", "DO10", "bills", List.of(bill))), Map.class);
+        assertThat(r.getStatusCode()).as("%s", r.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(((List<Map>) r.getBody().get("results")).get(0)).containsEntry("status", "created");
+        assertThat(inTenantTx(c.t().id(), () -> jdbc.queryForObject("SELECT count(*) FROM controlled_register_entries WHERE item_id = ? AND entry_kind = 'issue'", Long.class, itemId))).as("the sale is in the register").isEqualTo(1L);
+        assertThat(inTenantTx(c.t().id(), () -> jdbc.queryForObject("SELECT count(*) FROM sync_conflicts WHERE type = 'unverified_licence' AND status = 'open' AND severity = 'high'", Long.class))).isEqualTo(1L);
+        // a normal (online) controlled-drug movement is still refused on the same clinic
+        assertThatThrownBy(() -> inTenantTx(c.t().id(), () -> register.recordReceipt(itemId, null, 1, 1, c.owner().id(), null))).isInstanceOfSatisfying(ApiException.class,
+                e -> assertThat(e.typeSlug()).isEqualTo("VERIFICATION_REQUIRED"));
+    }
+
+    @Test
+    void in4o11_operatorRevokesAVerifiedRegistration_gateClosesAgain_auditedAndAnUnverifiedOrRepeatRevokeIs409() throws Exception {
+        Clinic c = clinic(true);
+        Object id = submit(c, Map.of("kind", "drug_licence", "number", "KA-B-223456", "licenceKey", "RETAIL_A")).getBody().get("id");
+        String op = operator();
+        assertThat(decide(op, id, "revoke", Map.of("reason", "too early")).getStatusCode())
+                .as("not verified yet").isEqualTo(HttpStatus.CONFLICT);
+        assertThat(decide(op, id, "verify", Map.of()).getStatusCode()).isEqualTo(HttpStatus.OK);
+        inTenantTx(c.t().id(), () -> gate.require(OperatorVerification.Need.CONTROLLED_DRUGS));
+        assertThat(decide(op, id, "revoke", Map.of("reason", " ")).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        ResponseEntity<Map> r = decide(op, id, "revoke", Map.of("reason", "licence lapsed"));
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(r.getBody()).containsEntry("status", "rejected").containsEntry("rejectReason", "licence lapsed");
+        assertThatThrownBy(() -> inTenantTx(c.t().id(), () -> gate.require(OperatorVerification.Need.CONTROLLED_DRUGS))).isInstanceOfSatisfying(ApiException.class,
+                e -> assertThat(e.typeSlug()).isEqualTo("VERIFICATION_REQUIRED"));
+        assertThat(decide(op, id, "revoke", Map.of("reason", "again")).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(inTenantTx(c.t().id(), () -> jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE action = 'platform_verification.revoked'", Long.class))).isEqualTo(1L);
+        // a clinic cannot reach the operator endpoint
+        assertThat(exchange("/v1/platform/verifications/" + id + "/revoke", HttpMethod.POST, authedJsonBody(c.token(), Map.of("reason", "x")), Map.class).getStatusCode().is4xxClientError()).isTrue();
+    }
+
+    @Test
+    void rc6d1_operatorVerifyRejectAndRevokeRequirePlatformStepUpBoundToActionAndRecord() throws Exception {
+        Clinic c = clinic(true);
+        Object id = submit(c, Map.of("kind", "drug_licence", "number", "KA-B-323456", "licenceKey", "RETAIL_A")).getBody().get("id");
+        SeededOperator mfaOp = seedOperator("impl-su-" + UUID.randomUUID() + "@nabd.internal", "implementation", true);
+        String challengeId = (String) http.postForEntity(url("/v1/platform/auth/login"),
+                jsonBody(Map.of("email", mfaOp.email(), "pin", STAFF_PIN)), Map.class).getBody().get("challengeId");
+        String op = (String) http.postForEntity(url("/v1/platform/auth/mfa/verify"),
+                jsonBody(Map.of("challengeId", challengeId, "code", totpCodeAtOffset(0))), Map.class).getBody().get("accessToken");
+        assertThat(op).isNotBlank();
+
+        // missing step-up on verify and reject -> 403 step-up-required
+        assertThat(exchange("/v1/platform/verifications/" + id + "/verify", HttpMethod.POST, authedJsonBody(op, Map.of()), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(exchange("/v1/platform/verifications/" + id + "/reject", HttpMethod.POST, authedJsonBody(op, Map.of("reason", "bad")), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+
+        // wrong-action target or clinic-population step-up token -> 403
+        String wrongAction = operatorStepUp(op, VerificationService.operatorStepUpTarget("reject", UUID.fromString(String.valueOf(id))));
+        assertThat(exchange("/v1/platform/verifications/" + id + "/verify", HttpMethod.POST, authedJsonBodyWithHeader(op, "X-Step-Up-Token", wrongAction, Map.of()), Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        String staffPopToken = stepUp(c.token(), VerificationService.operatorStepUpTarget("verify", UUID.fromString(String.valueOf(id))));
+        assertThat(exchange("/v1/platform/verifications/" + id + "/verify", HttpMethod.POST, authedJsonBodyWithHeader(op, "X-Step-Up-Token", staffPopToken, Map.of()), Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+
+        // real /v1/platform/auth/step-up mints a valid PLATFORM step-up token for verify
+        String verifyTarget = VerificationService.operatorStepUpTarget("verify", UUID.fromString(String.valueOf(id)));
+        ResponseEntity<Map> minted = exchange("/v1/platform/auth/step-up", HttpMethod.POST,
+                authedJsonBody(op, Map.of("code", totpCodeAtOffset(1), "target", verifyTarget)), Map.class);
+        assertThat(minted.getStatusCode()).isEqualTo(HttpStatus.OK);
+        String verifySu = (String) minted.getBody().get("stepUpToken");
+        assertThat(exchange("/v1/platform/verifications/" + id + "/verify", HttpMethod.POST,
+                authedJsonBodyWithHeader(op, "X-Step-Up-Token", verifySu, Map.of()), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        // missing step-up on revoke -> 403; valid step-up for revoke -> 200
+        assertThat(exchange("/v1/platform/verifications/" + id + "/revoke", HttpMethod.POST, authedJsonBody(op, Map.of("reason", "lapsed")), Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(decide(op, id, "revoke", Map.of("reason", "lapsed")).getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
+    void in4o9_aTrialOwnerWithoutAnAuthenticatorIsToldToEnrol_notGivenADeadEnd401_andCanEnrolFromTheSameSession() {
+        Clinic c = clinic(true);
+        ResponseEntity<Map> r = exchange("/v1/auth/mfa/verify", HttpMethod.POST, authedJsonBody(c.token(), Map.of("challengeId", "x", "code", "123456", "target", "verification")), Map.class);
+        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(String.valueOf(r.getBody().get("type"))).endsWith("mfa-enrolment-required");
+        ResponseEntity<Map> enrol = exchange("/v1/auth/mfa/enroll", HttpMethod.POST, authedJsonBody(c.token(), Map.of()), Map.class);
+        assertThat(enrol.getStatusCode()).as("the owner can start enrolment with the session they already have").isEqualTo(HttpStatus.OK);
+        assertThat(enrol.getBody()).containsKey("otpauthUri");
     }
 
     @Test

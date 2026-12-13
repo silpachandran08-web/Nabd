@@ -32,6 +32,26 @@ class DiscountApiTest extends ApiTestBase {
         return tenant.id();
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private Map findSubscription(String token, UUID tenantId) {
+        String cursor = null;
+        for (int page = 0; page < 50; page++) {
+            String path = "/v1/platform/billing/subscriptions?limit=100" + (cursor == null ? "" : "&cursor=" + cursor);
+            ResponseEntity<Map> list = exchange(path, HttpMethod.GET, authed(token), Map.class);
+            java.util.List<Map> data = (java.util.List<Map>) list.getBody().get("data");
+            for (Map row : data) {
+                if (tenantId.toString().equals(row.get("tenantId"))) {
+                    return row;
+                }
+            }
+            cursor = (String) list.getBody().get("nextCursor");
+            if (cursor == null || cursor.isBlank()) {
+                break;
+            }
+        }
+        throw new java.util.NoSuchElementException("Subscription not found for tenant " + tenantId);
+    }
+
     @Test
     void withinCapDiscountAutoApprovesAndReducesMrrImmediately() {
         String token = billingToken("billing5@nabd.internal");
@@ -45,9 +65,7 @@ class DiscountApiTest extends ApiTestBase {
         assertThat(resp.getBody().get("status")).isEqualTo("auto_approved");
 
         // mrr after a 10% cut on 100000 is 90000
-        ResponseEntity<Map> list = exchange("/v1/platform/billing/subscriptions", HttpMethod.GET, authed(token), Map.class);
-        java.util.List data = (java.util.List) list.getBody().get("data");
-        Map row = (Map) data.stream().filter(o -> ((Map) o).get("tenantId").equals(tenantId.toString())).findFirst().orElseThrow();
+        Map row = findSubscription(token, tenantId);
         assertThat(row.get("mrrCents")).isEqualTo(90000);
     }
 
@@ -68,9 +86,7 @@ class DiscountApiTest extends ApiTestBase {
         assertThat(approved.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(approved.getBody().get("status")).isEqualTo("approved");
 
-        ResponseEntity<Map> list = exchange("/v1/platform/billing/subscriptions", HttpMethod.GET, authed(requester), Map.class);
-        java.util.List data = (java.util.List) list.getBody().get("data");
-        Map row = (Map) data.stream().filter(o -> ((Map) o).get("tenantId").equals(tenantId.toString())).findFirst().orElseThrow();
+        Map row = findSubscription(requester, tenantId);
         assertThat(row.get("mrrCents")).isEqualTo(75000);
     }
 
@@ -101,9 +117,7 @@ class DiscountApiTest extends ApiTestBase {
                 authed(reviewer), Map.class);
         assertThat(rejected.getBody().get("status")).isEqualTo("rejected");
 
-        ResponseEntity<Map> list = exchange("/v1/platform/billing/subscriptions", HttpMethod.GET, authed(requester), Map.class);
-        java.util.List data = (java.util.List) list.getBody().get("data");
-        Map row = (Map) data.stream().filter(o -> ((Map) o).get("tenantId").equals(tenantId.toString())).findFirst().orElseThrow();
+        Map row = findSubscription(requester, tenantId);
         assertThat(row.get("mrrCents")).isEqualTo(100000);
     }
 
