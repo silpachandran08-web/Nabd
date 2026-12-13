@@ -26,6 +26,14 @@ test("bundle: over 1.5 MB breaches, exactly 1.5 MB passes", () => {
   assert.equal(checkBundles(f(1536 * 1024 + 1), budgets).breaches.length, 1);
 });
 
+test("bundle: a routeBundleKB override replaces the global budget for that route only", () => {
+  const b = { ...budgets, bundleBytes: 300 * 1024, routeBundleBytes: { "/arrivals": 450 * 1024 } };
+  const f = (route, bytes) => ({ [route]: [{ file: "static/chunks/a.js", bytes }] });
+  assert.equal(checkBundles(f("/arrivals", 450 * 1024), b).breaches.length, 0);
+  assert.equal(checkBundles(f("/arrivals", 451 * 1024), b).breaches[0].budget, "450 KB");
+  assert.equal(checkBundles(f("/login", 301 * 1024), b).breaches.length, 1);
+});
+
 test("breach report names route, metric, budget and the 3 largest chunks", () => {
   const files = { "/arrivals": ["a", "b", "c", "d"].map((n, i) => ({ file: `static/chunks/${n}.js`, bytes: (i + 1) * 500 * 1024 })) };
   const md = breachMarkdown("Bundle size", checkBundles(files, budgets));

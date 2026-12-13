@@ -91,6 +91,12 @@ server:
   port: 8080
   # OPS-053/OPS-025: on SIGTERM finish in-flight requests (phase timeout above, 25s) before exit, so a rolling restart drops none
   shutdown: graceful
+  # P-02: gzip JSON bodies. text/event-stream is deliberately absent: compressing SSE would buffer the live board.
+  # Kill-switch without a deploy: APP_HTTP_COMPRESSION=false.
+  compression:
+    enabled: ${APP_HTTP_COMPRESSION:true}
+    mime-types: application/json,application/problem+json
+    min-response-size: 2048
   # PLT-003: the client IP is the TCP peer unless the peer is a trusted proxy. Tomcat's RemoteIpValve only
   # honours X-Forwarded-For from internal-proxies; empty (the default here) = trust nobody. Set per cell,
   # e.g. APP_TRUSTED_PROXIES='10\.0\.0\.\d+' (regex).

@@ -29,8 +29,27 @@ fi
 
 SAMPLER=""
 if [ -n "${PERF_DB_URL:-}" ]; then
+  DB_CPUS=1
+  if [ -n "${PERF_PG_CONTAINER:-}" ]; then
+    # docker stats CPUPerc sums across all container cores (0..N*100%); normalize to % of available DB cores so report.mjs (< 70%) measures true DB CPU saturation.
+    DB_CPUS=$(awk -v nano="$(docker inspect --format '{{.HostConfig.NanoCpus}}' "$PERF_PG_CONTAINER" 2>/dev/null || echo 0)" \
+                  -v quota="$(docker inspect --format '{{.HostConfig.CpuQuota}}' "$PERF_PG_CONTAINER" 2>/dev/null || echo 0)" \
+                  -v period="$(docker inspect --format '{{.HostConfig.CpuPeriod}}' "$PERF_PG_CONTAINER" 2>/dev/null || echo 0)" \
+                  -v host="$(docker info --format '{{.NCPU}}' 2>/dev/null || echo 1)" \
+      'BEGIN {
+        if (nano + 0 > 0) c = (nano + 0) / 1000000000;
+        else if (quota + 0 > 0 && period + 0 > 0) c = (quota + 0) / (period + 0);
+        else if (host + 0 > 0) c = host + 0;
+        else c = 1;
+        printf "%.6f", (c > 0 ? c : 1);
+      }')
+  fi
   ( while :; do
-      cpu=""; [ -n "${PERF_PG_CONTAINER:-}" ] && cpu=$(docker stats --no-stream --format '{{.CPUPerc}}' "$PERF_PG_CONTAINER" | tr -d '%')
+      cpu=""
+      if [ -n "${PERF_PG_CONTAINER:-}" ]; then
+        raw=$(docker stats --no-stream --format '{{.CPUPerc}}' "$PERF_PG_CONTAINER" 2>/dev/null | tr -d '%' || true)
+        [ -n "$raw" ] && cpu=$(awk -v r="$raw" -v c="$DB_CPUS" 'BEGIN { if (r ~ /^[0-9]+(\.[0-9]+)?$/ && c + 0 > 0) printf "%.2f", (r + 0) / (c + 0) }')
+      fi
       conns=$(psql "$PERF_DB_URL" -tAc "SELECT count(*) FILTER (WHERE state = 'active') || ',' || count(*) FROM pg_stat_activity WHERE usename = 'nabd_app' AND pid <> pg_backend_pid()" 2>/dev/null || echo ",")
       echo "$(date +%s),$cpu,$conns" >> "$OUT/db-samples.csv"; sleep 5
     done ) & SAMPLER=$!
