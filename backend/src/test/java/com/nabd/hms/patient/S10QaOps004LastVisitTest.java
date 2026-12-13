@@ -235,11 +235,15 @@ class S10QaOps004LastVisitTest extends ApiTestBase {
     void ac3_batchesPast10kRows_andTheRepairDoesNotRestampThemWithNow() {
         Ctx c = ctx();
         String p = patient(c, "Bulk");
-        inTenantTx(c.t.id(), () -> jdbc.update("""
-                INSERT INTO queue_entries (tenant_id, patient_id, doctor_id, department_id, queue_date, token_number, status, created_at, updated_at)
-                SELECT ?, ?::uuid, ?, (SELECT id FROM departments WHERE tenant_id = ? AND is_default), date '2020-01-01' + (n / 200), (n % 200) + 1, 'completed',
-                       timestamptz '2020-01-01 08:00+00', ?::timestamptz FROM generate_series(1, 10050) n""",
-                c.t.id(), p, c.staff.id(), c.t.id(), STAMP.toString()));
+        inTenantTx(c.t.id(), () -> {
+            // Bulk fixture insert of 10,050 rows can exceed the 5s online HTTP statement_timeout on loaded CI runners.
+            jdbc.execute("SET LOCAL statement_timeout = '30s'");
+            jdbc.update("""
+                    INSERT INTO queue_entries (tenant_id, patient_id, doctor_id, department_id, queue_date, token_number, status, created_at, updated_at)
+                    SELECT ?, ?::uuid, ?, (SELECT id FROM departments WHERE tenant_id = ? AND is_default), date '2020-01-01' + (n / 200), (n % 200) + 1, 'completed',
+                           timestamptz '2020-01-01 08:00+00', ?::timestamptz FROM generate_series(1, 10050) n""",
+                    c.t.id(), p, c.staff.id(), c.t.id(), STAMP.toString());
+        });
         assertThat(job().run(c.t.id(), List.of(STAMP))).isEqualTo(10050);
         assertThat(inTenantTx(c.t.id(), () -> jdbc.queryForObject("SELECT count(*) FROM queue_entries WHERE updated_at <> created_at", Integer.class))).isZero();
         Map<String, Object> a = inTenantTx(c.t.id(), () -> jdbc.queryForMap("SELECT after::text AS after FROM audit_log WHERE action = 'maintenance.last_visit_repair'"));
@@ -321,11 +325,14 @@ class S10QaOps004LastVisitTest extends ApiTestBase {
     void nfr_findLastVisitAtUsesTheCompositePatientIndex_andIsFast() throws Exception {
         Ctx c = ctx();
         String p = patient(c, "Indexed");
-        // 20k other rows so the planner has a reason to use the index
-        inTenantTx(c.t.id(), () -> jdbc.update("""
-                INSERT INTO queue_entries (tenant_id, patient_id, doctor_id, department_id, queue_date, token_number, status)
-                SELECT ?, ?::uuid, ?, (SELECT id FROM departments WHERE tenant_id = ? AND is_default), date '2000-01-01' + (n / 100), (n % 100) + 1, 'completed' FROM generate_series(1, 20000) n""",
-                c.t.id(), p, c.staff.id(), c.t.id()));
+        // 20k other rows so the planner has a reason to use the index (fixture setup only; timed query runs in its own tx below)
+        inTenantTx(c.t.id(), () -> {
+            jdbc.execute("SET LOCAL statement_timeout = '30s'");
+            jdbc.update("""
+                    INSERT INTO queue_entries (tenant_id, patient_id, doctor_id, department_id, queue_date, token_number, status)
+                    SELECT ?, ?::uuid, ?, (SELECT id FROM departments WHERE tenant_id = ? AND is_default), date '2000-01-01' + (n / 100), (n % 100) + 1, 'completed' FROM generate_series(1, 20000) n""",
+                    c.t.id(), p, c.staff.id(), c.t.id());
+        });
         String other = patient(c, "Other");
         entry(c, other, "2026-03-02", 1, "completed", STAMP);
         try (Connection su = superuserConnection(); Statement st = su.createStatement()) {
